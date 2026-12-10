@@ -87,9 +87,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Run pre-commit hooks
-        # ruff and xenon already run in their own jobs.
+        # ruff already runs in its own job.
         env:
-          SKIP: ruff-check,ruff-format,xenon
+          SKIP: ruff-check,ruff-format
         run: uv run pre-commit run --all-files --show-diff-on-failure
   security-scan:
     runs-on: ubuntu-latest
@@ -101,16 +101,6 @@ jobs:
           python-version: "3.13"
       - name: Security scan with bandit
         run: uv run bandit -r src/
-  check-complexity:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-python-uv
-        with:
-          python-version: "3.13"
-      - name: Check code complexity with xenon
-        run: uv run xenon --max-absolute B --max-modules B --max-average A src/
   check-types:
     runs-on: ubuntu-latest
     strategy:
