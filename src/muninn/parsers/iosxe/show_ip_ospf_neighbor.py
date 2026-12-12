@@ -16,7 +16,7 @@ class OspfNeighborEntry(TypedDict):
 
     priority: int
     state: str
-    dead_time: str
+    dead_time: NotRequired[str]
     address: str
     role: NotRequired[str]
 
@@ -50,8 +50,8 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
     _NEIGHBOR_PATTERN = re.compile(
         rf"^(?P<neighbor_id>{IPV4_ADDRESS})\s+"
         r"(?P<priority>\d+)\s+"
-        r"(?P<state>\w+)/\s*(?P<role>DR|BDR|-)\s+"
-        r"(?P<dead_time>\d{2}:\d{2}:\d{2})\s+"
+        r"(?P<state>\w+)/\s*(?P<role>DR|BDR|DROTHER|-)\s+"
+        r"(?P<dead_time>\d{2}:\d{2}:\d{2}|-)\s+"
         rf"(?P<address>{IPV4_ADDRESS})\s+"
         r"(?P<interface>\S+)$"
     )
@@ -90,9 +90,12 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
                 entry: OspfNeighborEntry = {
                     "priority": int(match.group("priority")),
                     "state": match.group("state").upper(),
-                    "dead_time": match.group("dead_time"),
                     "address": match.group("address"),
                 }
+
+                # Demand circuits suppress hellos, so there is no dead time.
+                if match.group("dead_time") != "-":
+                    entry["dead_time"] = match.group("dead_time")
 
                 if role != "-":
                     entry["role"] = role
