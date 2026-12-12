@@ -24,7 +24,7 @@
                 },
                 "dead_time": {
                   "type": "str",
-                  "required": true
+                  "required": false
                 },
                 "address": {
                   "type": "str",
@@ -287,6 +287,30 @@
               "state": "FULL",
               "dead_time": "00:00:39",
               "address": "10.0.3.1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DROTHER neighbor, and a demand circuit neighbor with no dead time",
+      "input": "\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n10.255.0.2        0   2WAY/DROTHER    00:00:35    10.0.13.2       GigabitEthernet3\n10.255.0.2        0   FULL/  -           -        10.0.12.2       GigabitEthernet2\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet3": {
+            "10.255.0.2": {
+              "priority": 0,
+              "state": "2WAY",
+              "dead_time": "00:00:35",
+              "address": "10.0.13.2",
+              "role": "DROTHER"
+            }
+          },
+          "GigabitEthernet2": {
+            "10.255.0.2": {
+              "priority": 0,
+              "state": "FULL",
+              "address": "10.0.12.2"
             }
           }
         }
