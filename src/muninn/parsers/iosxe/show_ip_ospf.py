@@ -105,8 +105,10 @@ _PROCESS_HEADER = re.compile(
 )
 _DOMAIN_ID = re.compile(r"^\s*Domain ID type (?P<type>\S+), value (?P<value>\S+)")
 _VRF_LINE = re.compile(r"^\s*Connected to MPLS VPN Superbackbone, VRF (?P<vrf>\S+)")
-_ABR_LINE = re.compile(r"^\s*It is an area border router")
-_ASBR_LINE = re.compile(r"^\s*It is an autonomous system boundary router")
+_ROUTER_ROLE = re.compile(
+    r"^\s*It is an (?P<abr>area border)?(?: and )?"
+    r"(?P<asbr>autonomous system boundary)? router"
+)
 _BFD_LINE = re.compile(r"^\s*BFD is enabled")
 _REF_BW = re.compile(r"^\s*Reference bandwidth unit is (?P<bw>\d+) mbps")
 _SPF_INITIAL = re.compile(r"^\s*Initial SPF schedule delay (?P<val>\d+) msecs")
@@ -222,12 +224,11 @@ def _h_vrf(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
     proc["vrf"] = m.group("vrf")
 
 
-def _h_abr(proc: OspfProcessEntry, _sp: dict, _lp: dict, _m: re.Match) -> None:
-    proc["is_abr"] = True
-
-
-def _h_asbr(proc: OspfProcessEntry, _sp: dict, _lp: dict, _m: re.Match) -> None:
-    proc["is_asbr"] = True
+def _h_router_role(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
+    if m.group("abr"):
+        proc["is_abr"] = True
+    if m.group("asbr"):
+        proc["is_asbr"] = True
 
 
 def _h_bfd(proc: OspfProcessEntry, _sp: dict, _lp: dict, _m: re.Match) -> None:
@@ -395,8 +396,7 @@ def _h_max_lsa_ignore_count(
 _PROCESS_HANDLERS: list[tuple[re.Pattern[str], _ProcessHandler]] = [
     (_DOMAIN_ID, _h_domain),
     (_VRF_LINE, _h_vrf),
-    (_ABR_LINE, _h_abr),
-    (_ASBR_LINE, _h_asbr),
+    (_ROUTER_ROLE, _h_router_role),
     (_BFD_LINE, _h_bfd),
     (_REF_BW, _h_ref_bw),
     (_SPF_INITIAL, _h_spf_initial),
