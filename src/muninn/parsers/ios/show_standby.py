@@ -1,4 +1,4 @@
-"""Parser for 'show standby' command on IOS."""
+"""Parser for 'show standby' command on IOS and IOS-XE."""
 
 import re
 from collections.abc import Callable
@@ -103,7 +103,7 @@ _STANDBY_ROUTER_RE = re.compile(
     r"(?:\s+\(expires\s+in\s+\S+\s+sec\))?\s*$"
 )
 _PRIORITY_RE = re.compile(
-    r"^Priority\s+(?P<priority>\d+)\s+\(configured\s+(?P<configured>\d+)\)"
+    r"^Priority\s+(?P<priority>\d+)\s+\((?:configured|default)\s+(?P<configured>\d+)\)"
 )
 _GROUP_NAME_RE = re.compile(
     r"^(?:Group\s+name|IP\s+redundancy\s+name)\s+is\s+\"(?P<name>[^\"]+)\""
@@ -171,10 +171,10 @@ def _match_track_line(stripped: str) -> TrackEntry | None:
 
 
 def _parse_block(
-    header: re.Match[str], lines: list[str]
+    header: re.Match[str], lines: list[str], os: OS
 ) -> tuple[str, str, StandbyGroupEntry]:
     """Parse a single interface/group block into a StandbyGroupEntry."""
-    interface = canonical_interface_name(header.group("interface"), os=OS.CISCO_IOS)
+    interface = canonical_interface_name(header.group("interface"), os=os)
     group = header.group("group")
 
     entry: dict[str, object] = {
@@ -390,41 +390,40 @@ def _try_remaining_fields(
     return False
 
 
+def _parse_standby(output: str, os: OS) -> ShowStandbyResult:
+    """Collect standby groups using the platform's interface naming rules."""
+    blocks = _split_blocks(output)
+    if not blocks:
+        msg = "No HSRP standby groups found in output"
+        raise ValueError(msg)
+
+    interfaces: dict[str, StandbyInterfaceEntry] = {}
+    for header, lines in blocks:
+        interface, group, entry = _parse_block(header, lines, os)
+        _store_group(interfaces, interface, group, entry)
+
+    return {"interfaces": interfaces}
+
+
 @register(OS.CISCO_IOS, "show standby")
 class ShowStandbyParser(BaseParser[ShowStandbyResult]):
-    """Parser for 'show standby' command.
-
-    Example output:
-        Vlan50 - Group 50 (version 2)
-          State is Standby
-            1 state change, last state change 10w3d
-          Virtual IP address is 10.0.52.161
-    """
+    """Parser for 'show standby' on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})
 
     @classmethod
     def parse(cls, output: str) -> ShowStandbyResult:
-        """Parse 'show standby' output.
+        """Parse HSRP groups on IOS."""
+        return _parse_standby(output, cls.os)
 
-        Args:
-            output: Raw CLI output from 'show standby' command.
 
-        Returns:
-            Parsed data.
+@register(OS.CISCO_IOSXE, "show standby")
+class IOSXEShowStandbyParser(BaseParser[ShowStandbyResult]):
+    """Parser for 'show standby' on IOS-XE."""
 
-        Raises:
-            ValueError: If the output cannot be parsed.
-        """
-        blocks = _split_blocks(output)
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})
 
-        if not blocks:
-            msg = "No HSRP standby groups found in output"
-            raise ValueError(msg)
-
-        interfaces: dict[str, StandbyInterfaceEntry] = {}
-        for header, lines in blocks:
-            interface, group, entry = _parse_block(header, lines)
-            _store_group(interfaces, interface, group, entry)
-
-        return {"interfaces": interfaces}
+    @classmethod
+    def parse(cls, output: str) -> ShowStandbyResult:
+        """Parse HSRP groups on IOS-XE."""
+        return _parse_standby(output, cls.os)
