@@ -4,6 +4,18 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.13.0 - 2026-12-13
+
+### Added Parsers
+
+- Added `show standby` support on IOS-XE and recognized default HSRP priorities on IOS and IOS-XE.
+
+### Fixed Parsers
+
+- IOS-XE `show ip protocols` now returns the EIGRP router ID, distances and automatic summarization, the sources OSPF redistributes, and every source BGP redistributes instead of only the first.
+- IOS-XE `show isis neighbors detail` now returns each area address of a neighbor in several areas as its own item, instead of one joined string.
+
+
 ## 0.12.1 - 2026-12-13
 
 ### Fixed Parsers
