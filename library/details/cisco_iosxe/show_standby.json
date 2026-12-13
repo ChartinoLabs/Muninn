@@ -1,0 +1,377 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show standby",
+  "schema": {
+    "name": "ShowStandbyResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "StandbyInterfaceEntry",
+            "fields": {
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "StandbyGroupEntry",
+                    "fields": {
+                      "interface": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "group": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "version": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "state_changes": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "last_state_change": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "virtual_ip": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "secondary_virtual_ips": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false
+                      },
+                      "active_virtual_mac": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "local_virtual_mac": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "hello_time_sec": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "hold_time_sec": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "authentication_type": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "authentication_string": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "preemption": {
+                        "type": "bool",
+                        "required": true
+                      },
+                      "preemption_delay_min_sec": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "preemption_delay_reload_sec": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "active_router": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "active_router_priority": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "active_router_mac": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "standby_router": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "standby_router_priority": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "configured_priority": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "group_name": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "tracks": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "TrackEntry",
+                              "fields": {
+                                "type": {
+                                  "type": "str",
+                                  "required": true
+                                },
+                                "name": {
+                                  "type": "str",
+                                  "required": true
+                                },
+                                "state": {
+                                  "type": "str",
+                                  "required": false
+                                },
+                                "decrement": {
+                                  "type": "int",
+                                  "required": false
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HSRP v1 and v2 with router 1 active for group 10",
+      "input": "Ethernet0/1 - Group 10\n  State is Active\n    2 state changes, last state change 00:00:29\n  Virtual IP address is 192.0.2.10\n    Secondary virtual IP address 192.0.2.11\n    Secondary virtual IP address 192.0.2.12\n  Active virtual MAC address is 0000.0c07.ac0a (MAC In Use)\n    Local virtual MAC address is 0000.0c07.ac0a (v1 default)\n  Hello time 3 sec, hold time 10 sec\n    Next hello sent in 0.704 secs\n  Authentication MD5, key-string\n  Preemption enabled, delay min 3 secs, reload 5 secs\n  Active router is local\n  Standby router is 192.0.2.2, priority 110 (expires in 9.728 sec)\n  Priority 120 (configured 120)\n    Track object 7 state Up decrement 15\n  Group name is \"blue\" (cfgd)\n  FLAGS: 1/1\nEthernet0/1 - Group 20\n  State is Standby\n    1 state change, last state change 00:00:07\n  Virtual IP address is 192.0.2.20\n  Active virtual MAC address is 0000.0c07.ac14 (MAC Not In Use)\n    Local virtual MAC address is 0000.0c07.ac14 (v1 default)\n  Hello time 3 sec, hold time 10 sec\n    Next hello sent in 0.720 secs\n  Authentication text, string \"example\"\n  Preemption enabled\n  Active router is 192.0.2.2, priority 110 (expires in 9.696 sec)\n  Standby router is local\n  Priority 100 (default 100)\n    Track object 7 state Up decrement 5\n  Group name is \"hsrp-Et0/1-20\" (default)\n  FLAGS: 0/1\nEthernet0/2 - Group 300 (version 2)\n  State is Active\n    2 state changes, last state change 00:00:43\n  Virtual IP address is 198.51.100.30\n  Active virtual MAC address is 0000.0c9f.f12c (MAC In Use)\n    Local virtual MAC address is 0000.0c9f.f12c (v2 default)\n  Hello time 1 sec, hold time 4 sec\n    Next hello sent in 0.928 secs\n  Preemption enabled\n  Active router is local\n  Standby router is 198.51.100.2, priority 110 (expires in 3.824 sec)\n  Priority 120 (configured 120)\n  Group name is \"hsrp-Et0/2-300\" (default)\n  FLAGS: 1/1\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/1": {
+            "groups": {
+              "10": {
+                "active_router": "local",
+                "active_virtual_mac": "0000.0c07.ac0a",
+                "authentication_type": "MD5",
+                "configured_priority": 120,
+                "group": 10,
+                "group_name": "blue",
+                "hello_time_sec": 3,
+                "hold_time_sec": 10,
+                "interface": "Ethernet0/1",
+                "last_state_change": "00:00:29",
+                "local_virtual_mac": "0000.0c07.ac0a",
+                "preemption": true,
+                "preemption_delay_min_sec": 3,
+                "preemption_delay_reload_sec": 5,
+                "priority": 120,
+                "secondary_virtual_ips": [
+                  "192.0.2.11",
+                  "192.0.2.12"
+                ],
+                "standby_router": "192.0.2.2",
+                "standby_router_priority": 110,
+                "state": "Active",
+                "state_changes": 2,
+                "tracks": {
+                  "object": {
+                    "7": {
+                      "decrement": 15,
+                      "name": "7",
+                      "state": "Up",
+                      "type": "object"
+                    }
+                  }
+                },
+                "virtual_ip": "192.0.2.10"
+              },
+              "20": {
+                "active_router": "192.0.2.2",
+                "active_router_priority": 110,
+                "active_virtual_mac": "0000.0c07.ac14",
+                "authentication_string": "example",
+                "authentication_type": "text",
+                "configured_priority": 100,
+                "group": 20,
+                "group_name": "hsrp-Et0/1-20",
+                "hello_time_sec": 3,
+                "hold_time_sec": 10,
+                "interface": "Ethernet0/1",
+                "last_state_change": "00:00:07",
+                "local_virtual_mac": "0000.0c07.ac14",
+                "preemption": true,
+                "priority": 100,
+                "standby_router": "local",
+                "state": "Standby",
+                "state_changes": 1,
+                "tracks": {
+                  "object": {
+                    "7": {
+                      "decrement": 5,
+                      "name": "7",
+                      "state": "Up",
+                      "type": "object"
+                    }
+                  }
+                },
+                "virtual_ip": "192.0.2.20"
+              }
+            }
+          },
+          "Ethernet0/2": {
+            "groups": {
+              "300": {
+                "active_router": "local",
+                "active_virtual_mac": "0000.0c9f.f12c",
+                "configured_priority": 120,
+                "group": 300,
+                "group_name": "hsrp-Et0/2-300",
+                "hello_time_sec": 1,
+                "hold_time_sec": 4,
+                "interface": "Ethernet0/2",
+                "last_state_change": "00:00:43",
+                "local_virtual_mac": "0000.0c9f.f12c",
+                "preemption": true,
+                "priority": 120,
+                "standby_router": "198.51.100.2",
+                "standby_router_priority": 110,
+                "state": "Active",
+                "state_changes": 2,
+                "version": 2,
+                "virtual_ip": "198.51.100.30"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "HSRP v1 and v2 with router 2 active for group 20",
+      "input": "Ethernet0/1 - Group 10\n  State is Standby\n    1 state change, last state change 00:00:11\n  Virtual IP address is 192.0.2.10\n    Secondary virtual IP address 192.0.2.11\n    Secondary virtual IP address 192.0.2.12\n  Active virtual MAC address is 0000.0c07.ac0a (MAC Not In Use)\n    Local virtual MAC address is 0000.0c07.ac0a (v1 default)\n  Hello time 3 sec, hold time 10 sec\n    Next hello sent in 2.288 secs\n  Authentication MD5, key-string\n  Preemption enabled, delay min 3 secs, reload 5 secs\n  Active router is 192.0.2.1, priority 120 (expires in 10.560 sec)\n  Standby router is local\n  Priority 110 (configured 110)\n    Track object 7 state Up decrement 15\n  Group name is \"blue\" (cfgd)\n  FLAGS: 0/1\nEthernet0/1 - Group 20\n  State is Active\n    2 state changes, last state change 00:00:29\n  Virtual IP address is 192.0.2.20\n  Active virtual MAC address is 0000.0c07.ac14 (MAC In Use)\n    Local virtual MAC address is 0000.0c07.ac14 (v1 default)\n  Hello time 3 sec, hold time 10 sec\n    Next hello sent in 1.168 secs\n  Authentication text, string \"example\"\n  Preemption enabled\n  Active router is local\n  Standby router is 192.0.2.1, priority 100 (expires in 9.840 sec)\n  Priority 110 (configured 110)\n    Track object 7 state Up decrement 5\n  Group name is \"hsrp-Et0/1-20\" (default)\n  FLAGS: 1/1\nEthernet0/2 - Group 300 (version 2)\n  State is Standby\n    1 state change, last state change 00:00:36\n  Virtual IP address is 198.51.100.30\n  Active virtual MAC address is 0000.0c9f.f12c (MAC Not In Use)\n    Local virtual MAC address is 0000.0c9f.f12c (v2 default)\n  Hello time 1 sec, hold time 4 sec\n    Next hello sent in 0.064 secs\n  Preemption enabled\n  Active router is 198.51.100.1, priority 120 (expires in 4.080 sec)\n    MAC address is aabb.cc00.1920\n  Standby router is local\n  Priority 110 (configured 110)\n  Group name is \"hsrp-Et0/2-300\" (default)\n  FLAGS: 0/1\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/1": {
+            "groups": {
+              "10": {
+                "active_router": "192.0.2.1",
+                "active_router_priority": 120,
+                "active_virtual_mac": "0000.0c07.ac0a",
+                "authentication_type": "MD5",
+                "configured_priority": 110,
+                "group": 10,
+                "group_name": "blue",
+                "hello_time_sec": 3,
+                "hold_time_sec": 10,
+                "interface": "Ethernet0/1",
+                "last_state_change": "00:00:11",
+                "local_virtual_mac": "0000.0c07.ac0a",
+                "preemption": true,
+                "preemption_delay_min_sec": 3,
+                "preemption_delay_reload_sec": 5,
+                "priority": 110,
+                "secondary_virtual_ips": [
+                  "192.0.2.11",
+                  "192.0.2.12"
+                ],
+                "standby_router": "local",
+                "state": "Standby",
+                "state_changes": 1,
+                "tracks": {
+                  "object": {
+                    "7": {
+                      "decrement": 15,
+                      "name": "7",
+                      "state": "Up",
+                      "type": "object"
+                    }
+                  }
+                },
+                "virtual_ip": "192.0.2.10"
+              },
+              "20": {
+                "active_router": "local",
+                "active_virtual_mac": "0000.0c07.ac14",
+                "authentication_string": "example",
+                "authentication_type": "text",
+                "configured_priority": 110,
+                "group": 20,
+                "group_name": "hsrp-Et0/1-20",
+                "hello_time_sec": 3,
+                "hold_time_sec": 10,
+                "interface": "Ethernet0/1",
+                "last_state_change": "00:00:29",
+                "local_virtual_mac": "0000.0c07.ac14",
+                "preemption": true,
+                "priority": 110,
+                "standby_router": "192.0.2.1",
+                "standby_router_priority": 100,
+                "state": "Active",
+                "state_changes": 2,
+                "tracks": {
+                  "object": {
+                    "7": {
+                      "decrement": 5,
+                      "name": "7",
+                      "state": "Up",
+                      "type": "object"
+                    }
+                  }
+                },
+                "virtual_ip": "192.0.2.20"
+              }
+            }
+          },
+          "Ethernet0/2": {
+            "groups": {
+              "300": {
+                "active_router": "198.51.100.1",
+                "active_router_mac": "aabb.cc00.1920",
+                "active_router_priority": 120,
+                "active_virtual_mac": "0000.0c9f.f12c",
+                "configured_priority": 110,
+                "group": 300,
+                "group_name": "hsrp-Et0/2-300",
+                "hello_time_sec": 1,
+                "hold_time_sec": 4,
+                "interface": "Ethernet0/2",
+                "last_state_change": "00:00:36",
+                "local_virtual_mac": "0000.0c9f.f12c",
+                "preemption": true,
+                "priority": 110,
+                "standby_router": "local",
+                "state": "Standby",
+                "state_changes": 1,
+                "version": 2,
+                "virtual_ip": "198.51.100.30"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
