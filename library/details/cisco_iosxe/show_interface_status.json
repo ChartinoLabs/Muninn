@@ -280,6 +280,107 @@
           }
         }
       }
+    },
+    {
+      "name": "Ethernet and port-channel rows with blank names and an err-disabled access port",
+      "input": "Port         Name               Status       Vlan       Duplex  Speed Type\nEt0/0        management         connected    routed       full   auto 10/100/1000BaseTX\nEt0/1        Peer trunk         connected    trunk        full   auto 10/100/1000BaseTX\nEt0/2        Lab access         err-disabled 42           full   auto 10/100/1000BaseTX\nEt0/3                           disabled     1            full   auto 10/100/1000BaseTX\nPo1          Trunk bundle       connected    trunk        full   auto 10/100/1000BaseTX\nPo2          Spare access       notconnect   42           full   auto 10/100/1000BaseTX\nPo3                             disabled     routed       full   auto 10/100/1000BaseTX\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/0": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "routed",
+            "type": "10/100/1000BaseTX",
+            "name": "management"
+          },
+          "Ethernet0/1": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "trunk",
+            "type": "10/100/1000BaseTX",
+            "name": "Peer trunk"
+          },
+          "Ethernet0/2": {
+            "status": "err-disabled",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "42",
+            "type": "10/100/1000BaseTX",
+            "name": "Lab access"
+          },
+          "Ethernet0/3": {
+            "status": "disabled",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "1",
+            "type": "10/100/1000BaseTX"
+          },
+          "Port-channel1": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "trunk",
+            "type": "10/100/1000BaseTX",
+            "name": "Trunk bundle"
+          },
+          "Port-channel2": {
+            "status": "notconnect",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "42",
+            "type": "10/100/1000BaseTX",
+            "name": "Spare access"
+          },
+          "Port-channel3": {
+            "status": "disabled",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "routed",
+            "type": "10/100/1000BaseTX"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ethernet-only excerpt with routed, trunk and access ports",
+      "input": "Port         Name               Status       Vlan       Duplex  Speed Type\nEt0/0        management         connected    routed       full   auto 10/100/1000BaseTX\nEt0/1        Peer trunk         connected    trunk        full   auto 10/100/1000BaseTX\nEt0/2                           connected    42           full   auto 10/100/1000BaseTX\nEt0/3        Routed spare       connected    routed       full   auto 10/100/1000BaseTX\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/0": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "routed",
+            "type": "10/100/1000BaseTX",
+            "name": "management"
+          },
+          "Ethernet0/1": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "trunk",
+            "type": "10/100/1000BaseTX",
+            "name": "Peer trunk"
+          },
+          "Ethernet0/2": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "42",
+            "type": "10/100/1000BaseTX"
+          },
+          "Ethernet0/3": {
+            "status": "connected",
+            "duplex": "full",
+            "speed": "auto",
+            "vlan": "routed",
+            "type": "10/100/1000BaseTX",
+            "name": "Routed spare"
+          }
+        }
+      }
     }
   ]
 }

@@ -667,6 +667,124 @@
           }
         }
       }
+    },
+    {
+      "name": "VLAN 10 with per-port loop guard and unqualified PortFast on adjacent ports",
+      "input": " VLAN0010 is executing the rstp compatible Spanning Tree protocol\n  Bridge Identifier has priority 24576, sysid 10, address aabb.cc00.0300\n  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6\n  We are the root of the spanning tree\n  Topology change flag set, detected flag not set\n  Number of topology changes 3 last change occurred 00:00:10 ago\n          from Ethernet0/2\n  Times:  hold 1, topology change 35, notification 2\n          hello 2, max age 20, forward delay 15\n  Timers: hello 0, topology change 25, notification 0, aging 300\n\n Port 2 (Ethernet0/1) of VLAN0010 is designated forwarding\n   Port path cost 100, Port priority 128, Port Identifier 128.2.\n   Designated root has priority 24586, address aabb.cc00.0300\n   Designated bridge has priority 24586, address aabb.cc00.0300\n   Designated port id is 128.2, designated path cost 0\n   Timers: message age 0, forward delay 0, hold 0\n   Number of transitions to forwarding state: 1\n   Link type is point-to-point by default\n   BPDU: sent 8, received 4\n\n Port 3 (Ethernet0/2) of VLAN0010 is designated forwarding\n   Port path cost 100, Port priority 128, Port Identifier 128.3.\n   Designated root has priority 24586, address aabb.cc00.0300\n   Designated bridge has priority 24586, address aabb.cc00.0300\n   Designated port id is 128.3, designated path cost 0\n   Timers: message age 0, forward delay 0, hold 0\n   Number of transitions to forwarding state: 1\n   Link type is point-to-point by default\n   Loop guard is enabled on the port\n   BPDU: sent 7, received 2\n\n Port 4 (Ethernet0/3) of VLAN0010 is designated blocking\n   Port path cost 100, Port priority 128, Port Identifier 128.4.\n   Designated root has priority 24586, address aabb.cc00.0300\n   Designated bridge has priority 24586, address aabb.cc00.0300\n   Designated port id is 128.4, designated path cost 0\n   Timers: message age 0, forward delay 2, hold 0\n   Number of transitions to forwarding state: 0\n   The port is in the portfast mode\n   Link type is point-to-point by default\n   BPDU: sent 10, received 0\n",
+      "expected": {
+        "instances": {
+          "VLAN0010": {
+            "name": "VLAN0010",
+            "protocol": "rstp",
+            "is_root": true,
+            "ports": {
+              "Ethernet0/1": {
+                "name": "Ethernet0/1",
+                "port_num": 2,
+                "status": "designated forwarding",
+                "port_path_cost": 100,
+                "port_priority": 128,
+                "port_identifier": "128.2",
+                "designated_root_priority": 24586,
+                "designated_root_address": "aabb.cc00.0300",
+                "designated_bridge_priority": 24586,
+                "designated_bridge_address": "aabb.cc00.0300",
+                "designated_port_id": "128.2",
+                "designated_path_cost": 0,
+                "timers": {
+                  "message_age": 0,
+                  "forward_delay": 0,
+                  "hold": 0
+                },
+                "forwarding_transitions": 1,
+                "link_type": "point-to-point",
+                "bpdu": {
+                  "sent": 8,
+                  "received": 4
+                }
+              },
+              "Ethernet0/2": {
+                "name": "Ethernet0/2",
+                "port_num": 3,
+                "status": "designated forwarding",
+                "port_path_cost": 100,
+                "port_priority": 128,
+                "port_identifier": "128.3",
+                "designated_root_priority": 24586,
+                "designated_root_address": "aabb.cc00.0300",
+                "designated_bridge_priority": 24586,
+                "designated_bridge_address": "aabb.cc00.0300",
+                "designated_port_id": "128.3",
+                "designated_path_cost": 0,
+                "timers": {
+                  "message_age": 0,
+                  "forward_delay": 0,
+                  "hold": 0
+                },
+                "forwarding_transitions": 1,
+                "link_type": "point-to-point",
+                "bpdu": {
+                  "sent": 7,
+                  "received": 2
+                },
+                "loop_guard": "enabled"
+              },
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "port_num": 4,
+                "status": "designated blocking",
+                "port_path_cost": 100,
+                "port_priority": 128,
+                "port_identifier": "128.4",
+                "designated_root_priority": 24586,
+                "designated_root_address": "aabb.cc00.0300",
+                "designated_bridge_priority": 24586,
+                "designated_bridge_address": "aabb.cc00.0300",
+                "designated_port_id": "128.4",
+                "designated_path_cost": 0,
+                "timers": {
+                  "message_age": 0,
+                  "forward_delay": 2,
+                  "hold": 0
+                },
+                "forwarding_transitions": 0,
+                "link_type": "point-to-point",
+                "bpdu": {
+                  "sent": 10,
+                  "received": 0
+                },
+                "portfast_mode": "portfast"
+              }
+            },
+            "bridge_priority": 24576,
+            "sys_id_ext": 10,
+            "bridge_address": "aabb.cc00.0300",
+            "hello_time": 2,
+            "max_age": 20,
+            "forward_delay": 15,
+            "transmit_hold_count": 6,
+            "topology_change_flag": true,
+            "topology_detected_flag": false,
+            "topology_changes": 3,
+            "last_change": "00:00:10",
+            "topology_change_from": "Ethernet0/2",
+            "times": {
+              "hold": 1,
+              "topology_change": 35,
+              "notification": 2,
+              "hello": 2,
+              "max_age": 20,
+              "forward_delay": 15
+            },
+            "timers": {
+              "hello": 0,
+              "topology_change": 25,
+              "notification": 0,
+              "aging": 300
+            }
+          }
+        }
+      }
     }
   ]
 }
