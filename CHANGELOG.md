@@ -4,6 +4,20 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.14.0 - 2026-12-13
+
+### Updated Parsers
+
+- IOS and IOS-XE BGP summary commands now return each neighbor's session `state`, with `Established` when the device prints a prefix count instead. `state_pfxrcd` is unchanged.
+- `show spanning-tree summary` on IOS and IOS-XE now parses MST mode, with port counts under `mst_instances` and `summary.total_msts` in place of `summary.total_vlans`. VLAN ranges in `root_bridge_for` are expanded.
+
+### Fixed Parsers
+
+- `show cdp neighbors` and `show lldp neighbors` on IOS and IOS-XE now return no neighbors when the protocol is off or the device has none. They previously raised a parse error.
+- `show interfaces` on IOS and IOS-XE now keeps the tunnel TTL, fast tunneling, key and sequencing settings when a tunnel has a key, sequencing is on or fast tunneling is off.
+- `show vtp status` on IOS and IOS-XE now returns the VLAN feature's mode with VTP version 3, not the last feature's, and parses transparent and off modes, which have no `configuration_revision`.
+
+
 ## 0.13.0 - 2026-12-13
 
 ### Added Parsers
