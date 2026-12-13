@@ -452,6 +452,64 @@
           }
         }
       }
+    },
+    {
+      "name": "IS-IS process without a tag, so the output has no Tag line",
+      "input": "System Id       Type Interface     IP Address      State Holdtime Circuit Id\nIFSTATUS-2      L1   Et0/1         10.5.5.2        UP    7        IFSTATUS-2.01\n  Area Address(es): 49.0001\n  SNPA: aabb.cc00.1310\n  State Changed: 00:02:01\n  LAN Priority: 64\n  Format: Phase V\n  Remote TID: 0\n  Local TID:  0\n  Interface name: Ethernet0/1\nIFSTATUS-2      L2   Et0/1         10.5.5.2        UP    7        IFSTATUS-2.01\n  Area Address(es): 49.0001\n  SNPA: aabb.cc00.1310\n  State Changed: 00:02:00\n  LAN Priority: 64\n  Format: Phase V\n  Remote TID: 0\n  Local TID:  0\n  Interface name: Ethernet0/1\n",
+      "expected": {
+        "tags": {
+          "null": {
+            "IFSTATUS-2": {
+              "interfaces": {
+                "Ethernet0/1": {
+                  "adjacencies": {
+                    "L1": {
+                      "ip_address": "10.5.5.2",
+                      "state": "UP",
+                      "holdtime": 7,
+                      "circuit_id": "IFSTATUS-2.01",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "snpa": "aabb.cc00.1310",
+                      "state_changed": "00:02:01",
+                      "format": "Phase V",
+                      "remote_tid": [
+                        0
+                      ],
+                      "local_tid": [
+                        0
+                      ],
+                      "interface_name": "Ethernet0/1",
+                      "neighbor_circuit_id": 0
+                    },
+                    "L2": {
+                      "ip_address": "10.5.5.2",
+                      "state": "UP",
+                      "holdtime": 7,
+                      "circuit_id": "IFSTATUS-2.01",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "snpa": "aabb.cc00.1310",
+                      "state_changed": "00:02:00",
+                      "format": "Phase V",
+                      "remote_tid": [
+                        0
+                      ],
+                      "local_tid": [
+                        0
+                      ],
+                      "interface_name": "Ethernet0/1",
+                      "neighbor_circuit_id": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

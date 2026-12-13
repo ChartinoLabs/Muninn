@@ -136,6 +136,49 @@
         },
         "total_path_count": 6
       }
+    },
+    {
+      "name": "IS-IS process without a tag, so the output has no Tag line",
+      "input": "IS-IS TID 0 paths to level-1 routers\nSystem Id            Metric     Next-Hop             Interface   SNPA\nIFSTATUS-1           --\nIFSTATUS-2           10         IFSTATUS-2           Et0/1       aabb.cc00.1310\n\nIS-IS TID 0 paths to level-2 routers\nSystem Id            Metric     Next-Hop             Interface   SNPA\nIFSTATUS-1           --\nIFSTATUS-2           10         IFSTATUS-2           Et0/1       aabb.cc00.1310\n",
+      "expected": {
+        "tags": {
+          "null": {
+            "TID 0 (level-1)": {
+              "IFSTATUS-1": {
+                "is_local": true,
+                "paths": {}
+              },
+              "IFSTATUS-2": {
+                "is_local": false,
+                "paths": {
+                  "Ethernet0/1": {
+                    "metric": 10,
+                    "next_hop": "IFSTATUS-2",
+                    "snpa": "aabb.cc00.1310"
+                  }
+                }
+              }
+            },
+            "TID 0 (level-2)": {
+              "IFSTATUS-1": {
+                "is_local": true,
+                "paths": {}
+              },
+              "IFSTATUS-2": {
+                "is_local": false,
+                "paths": {
+                  "Ethernet0/1": {
+                    "metric": 10,
+                    "next_hop": "IFSTATUS-2",
+                    "snpa": "aabb.cc00.1310"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "total_path_count": 2
+      }
     }
   ]
 }
