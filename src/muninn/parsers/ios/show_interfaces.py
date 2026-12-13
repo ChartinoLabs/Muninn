@@ -242,13 +242,14 @@ _TUNNEL_SOURCE_RE = re.compile(
 )
 _TUNNEL_PROTO_RE = re.compile(r"^\s*Tunnel protocol/transport\s+(.+?)\s*$")
 _TUNNEL_TTL_RE = re.compile(
-    r"^\s*Tunnel TTL\s+(\d+)(?:,\s*Fast tunneling (enabled))?\s*$"
+    r"^\s*Tunnel TTL\s+(\d+)(?:,\s*Fast tunneling (enabled|disabled))?\s*$"
 )
 _TUNNEL_MTU_RE = re.compile(r"^\s*Tunnel transport MTU\s+(\d+) bytes\s*$")
 _TUNNEL_TX_BW_RE = re.compile(r"^\s*Tunnel transmit bandwidth\s+(\d+)\s*\(kbps\)\s*$")
 _TUNNEL_RX_BW_RE = re.compile(r"^\s*Tunnel receive bandwidth\s+(\d+)\s*\(kbps\)\s*$")
 _TUNNEL_KEY_SEQ_RE = re.compile(
-    r"^\s*Key (disabled|enabled),\s*sequencing (disabled|enabled)\s*$"
+    r"^\s*Key ([^\s,]+),\s*"
+    r"(sequencing disabled|sequencing enabled|Order sequence numbers)\b"
 )
 _TUNNEL_CKSUM_RE = re.compile(r"^\s*Checksumming of packets (disabled|enabled)\s*$")
 _TUNNEL_IPSEC_RE = re.compile(r"^\s*Tunnel IPSec profile:\s*(\S+)\s*$")
@@ -588,7 +589,7 @@ def _apply_tunnel_line(line: str, tunnel: TunnelInfo) -> None:
     if m:
         tunnel["ttl"] = int(m.group(1))
         if m.group(2):
-            tunnel["fast_tunneling"] = True
+            tunnel["fast_tunneling"] = m.group(2) == "enabled"
         return
 
     for pattern, key in _TUNNEL_INT_FIELDS:
@@ -600,7 +601,7 @@ def _apply_tunnel_line(line: str, tunnel: TunnelInfo) -> None:
     m = _TUNNEL_KEY_SEQ_RE.match(line)
     if m:
         tunnel["key_disabled"] = m.group(1) == "disabled"
-        tunnel["sequencing_disabled"] = m.group(2) == "disabled"
+        tunnel["sequencing_disabled"] = m.group(2) == "sequencing disabled"
         return
 
     m = _TUNNEL_CKSUM_RE.match(line)
