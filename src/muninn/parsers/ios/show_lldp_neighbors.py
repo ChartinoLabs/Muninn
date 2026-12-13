@@ -83,7 +83,8 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
         Raises:
             ValueError: If no neighbors or total count found.
         """
-        if cls._NOT_ENABLED_PATTERN.search(output):
+        # A neighbor could use this message as its name, so rule out a table.
+        if "Device ID" not in output and cls._NOT_ENABLED_PATTERN.search(output):
             return {"neighbors": {}, "total_entries": 0}
 
         neighbors: dict[str, dict[str, LldpNeighborEntry]] = {}
