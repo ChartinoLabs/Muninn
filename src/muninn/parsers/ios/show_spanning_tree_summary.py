@@ -9,22 +9,28 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 
-_MODE_RE = re.compile(r"^Switch is in (?P<mode>\S+) mode\s*$", re.IGNORECASE)
+_MODE_RE = re.compile(
+    r"^Switch is in (?P<mode>\S+) mode(?:\s+\(.+\))?\s*$", re.IGNORECASE
+)
 _ROOT_BRIDGE_RE = re.compile(r"^Root bridge for\s*:\s*(?P<targets>.+?)\s*$")
 _PATHCOST_RE = re.compile(
-    r"^Configured Pathcost method used is (?P<method>\S+)\s*$", re.IGNORECASE
+    r"^Configured Pathcost method used is (?P<method>\S+)(?:\s+\(.+\))?\s*$",
+    re.IGNORECASE,
 )
 _FEATURE_RE = re.compile(r"^(?P<label>\S.+?)\s{2,}is\s+(?P<state>.+?)\s*$")
 _TABLE_HEADER_RE = re.compile(
     r"^\s*Name\s+Blocking\s+Listening\s+Learning\s+Forwarding\s+STP Active\s*$",
     re.IGNORECASE,
 )
-_VLAN_ROW_RE = re.compile(
-    r"^VLAN(?P<vlan>\d+)\s+(?P<blocking>\d+)\s+(?P<listening>\d+)\s+"
+_ROOT_RANGE_RE = re.compile(
+    r"^(?P<kind>VLAN|MST)(?P<first>\d+)(?:-(?:VLAN|MST)?(?P<last>\d+))?$", re.IGNORECASE
+)
+_INSTANCE_ROW_RE = re.compile(
+    r"^(?P<kind>VLAN|MST)(?P<id>\d+)\s+(?P<blocking>\d+)\s+(?P<listening>\d+)\s+"
     r"(?P<learning>\d+)\s+(?P<forwarding>\d+)\s+(?P<active>\d+)\s*$"
 )
 _SUMMARY_ROW_RE = re.compile(
-    r"^(?P<total>\d+)\s+vlans?\s+(?P<blocking>\d+)\s+(?P<listening>\d+)\s+"
+    r"^(?P<total>\d+)\s+(?P<kind>vlan|mst)s?\s+(?P<blocking>\d+)\s+(?P<listening>\d+)\s+"
     r"(?P<learning>\d+)\s+(?P<forwarding>\d+)\s+(?P<active>\d+)\s*$",
     re.IGNORECASE,
 )
@@ -70,7 +76,7 @@ class StpDefaults(TypedDict):
 
 
 class VlanCounts(TypedDict):
-    """Schema for a per-VLAN port-state count row."""
+    """Schema for a per-VLAN or per-MST-instance port-state count row."""
 
     blocking: int
     listening: int
@@ -80,9 +86,10 @@ class VlanCounts(TypedDict):
 
 
 class VlanSummary(TypedDict):
-    """Schema for the totals footer of the per-VLAN table."""
+    """Schema for the totals footer. MST mode counts instances, not VLANs."""
 
-    total_vlans: int
+    total_vlans: NotRequired[int]
+    total_msts: NotRequired[int]
     blocking: int
     listening: int
     learning: int
@@ -98,6 +105,7 @@ class ShowSpanningTreeSummaryResult(TypedDict):
     defaults: StpDefaults
     pathcost_method: NotRequired[str]
     vlans: dict[str, VlanCounts]
+    mst_instances: NotRequired[dict[str, VlanCounts]]
     summary: NotRequired[VlanSummary]
 
 
@@ -147,8 +155,9 @@ def _parse_root_bridge_targets(targets: str) -> list[str]:
     r"""Parse the 'Root bridge for:' value into a list of VLAN IDs.
 
     "none" becomes an empty list. Comma-separated VLAN names like
-    "VLAN0001, VLAN0005" become ["1", "5"]. Entries that do not match
-    the ``VLAN\d+`` format are kept verbatim.
+    "VLAN0001, VLAN0005" become ["1", "5"]. MST instances keep their prefix,
+    and ranges are expanded, so "MST0-MST1" becomes ["MST0", "MST1"]. Any
+    other entry is kept verbatim.
     """
     stripped = targets.strip()
     if stripped.lower() == "none":
@@ -158,8 +167,14 @@ def _parse_root_bridge_targets(targets: str) -> list[str]:
         token = token.strip()
         if not token:
             continue
-        vlan_match = re.match(r"^VLAN(\d+)$", token, re.IGNORECASE)
-        items.append(str(int(vlan_match.group(1))) if vlan_match else token)
+        match = _ROOT_RANGE_RE.match(token)
+        if match is None:
+            items.append(token)
+            continue
+        prefix = "MST" if match.group("kind").upper() == "MST" else ""
+        first = int(match.group("first"))
+        last = int(match.group("last") or first)
+        items.extend(f"{prefix}{number}" for number in range(first, last + 1))
     return items
 
 
@@ -175,13 +190,17 @@ def _try_feature(line: str, defaults: dict[str, str]) -> bool:
     return True
 
 
-def _try_vlan_row(line: str, vlans: dict[str, VlanCounts]) -> bool:
-    """Attempt to parse a `VLANxxxx ...` per-VLAN data row."""
-    match = _VLAN_ROW_RE.match(line)
+def _try_instance_row(line: str, result: dict) -> bool:
+    """Attempt to parse a `VLANxxxx ...` or `MSTx ...` data row."""
+    match = _INSTANCE_ROW_RE.match(line)
     if match is None:
         return False
-    vlan_id = str(int(match.group("vlan")))
-    vlans[vlan_id] = {
+    number = str(int(match.group("id")))
+    if match.group("kind") == "MST":
+        rows, key = result.setdefault("mst_instances", {}), f"MST{number}"
+    else:
+        rows, key = result["vlans"], number
+    rows[key] = {
         "blocking": int(match.group("blocking")),
         "listening": int(match.group("listening")),
         "learning": int(match.group("learning")),
@@ -197,19 +216,23 @@ def _try_summary_row(line: str) -> VlanSummary | None:
     Matches both forms emitted by IOS / IOS-XE:
 
     - ``N vlan[s] <counts>`` (one or more VLANs in the table).
+    - ``N mst[s] <counts>`` (MST mode).
     - ``Total <counts>`` (no VLANs in the table; IOS-XE on platforms such as
       the ISR 1100 emits this in place of the ``0 vlans`` row).
     """
     match = _SUMMARY_ROW_RE.match(line)
     if match is not None:
-        return {
-            "total_vlans": int(match.group("total")),
+        total = int(match.group("total"))
+        is_mst = match.group("kind").lower() == "mst"
+        counts: VlanSummary = {
             "blocking": int(match.group("blocking")),
             "listening": int(match.group("listening")),
             "learning": int(match.group("learning")),
             "forwarding": int(match.group("forwarding")),
             "stp_active": int(match.group("active")),
         }
+        counts["total_msts" if is_mst else "total_vlans"] = total
+        return counts
     total_match = _TOTAL_ROW_RE.match(line)
     if total_match is None:
         return None
@@ -250,7 +273,7 @@ def _process_line(line: str, result: dict) -> None:
         result["summary"] = summary
         return
 
-    if _try_vlan_row(line, result["vlans"]):
+    if _try_instance_row(line, result):
         return
 
     _try_feature(line, result["defaults"])

@@ -101,8 +101,9 @@ def _try_string_patterns(stripped: str, result: dict) -> bool:
         match = pattern.match(stripped)
         if match:
             value = match.group(1)
+            # VTP version 3 repeats the mode for each feature. VLAN comes first.
             if value:
-                result[key] = value
+                result.setdefault(key, value)
             return True
     return False
 
