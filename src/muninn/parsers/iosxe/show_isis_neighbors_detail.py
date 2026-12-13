@@ -357,7 +357,7 @@ def _insert_adjacency(
     adjacency: IsisAdjacencyDetail,
 ) -> None:
     """Insert an adjacency detail into the nested tag/neighbor/interface/type tree."""
-    neighbors = tags[current_tag]
+    neighbors = tags.setdefault(current_tag, {})
     if system_id not in neighbors:
         neighbors[system_id] = IsisNeighborDetail(interfaces={})
 
@@ -371,7 +371,7 @@ def _insert_adjacency(
 def _process_lines(lines: list[str]) -> dict[str, dict[str, IsisNeighborDetail]]:
     """Walk all lines, returning tag-keyed nested neighbor structures."""
     tags: dict[str, dict[str, IsisNeighborDetail]] = {}
-    current_tag: str | None = None
+    current_tag = "null"  # A process without a tag prints no Tag line.
     idx = 0
 
     while idx < len(lines):
@@ -391,7 +391,7 @@ def _process_lines(lines: list[str]) -> dict[str, dict[str, IsisNeighborDetail]]
             continue
 
         neighbor_match = _NEIGHBOR_ROW_PATTERN.match(stripped)
-        if neighbor_match and current_tag is not None:
+        if neighbor_match:
             interface = canonical_interface_name(
                 neighbor_match.group("interface"), os=OS.CISCO_IOSXE
             )
