@@ -4,6 +4,17 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.12.0 - 2026-12-13
+
+### Fixed Parsers
+
+- On IOS and IOS-XE, `show lldp neighbors` and `show cdp neighbors` no longer drop neighbors on some port types, `Fi` ports are named `FiveGigabitEthernet` in every parser, and `show macsec summary` no longer leaves a trailing space in interface names.
+
+### Breaking Changes
+
+- `muninn.utils.canonical_interface_name` now requires the `os` keyword.
+
+
 ## 0.11.2 - 2026-12-13
 
 ### Fixed Parsers
