@@ -74,6 +74,7 @@ class NeighborEntry(TypedDict):
     in_queue: int
     out_queue: int
     up_down: str
+    state: str
     state_pfxrcd: str
 
 
@@ -214,6 +215,11 @@ def _parse_activity(lines: list[str]) -> ActivityInfo | None:
     return None
 
 
+def _session_state(state_pfxrcd: str) -> str:
+    """Return the session state. IOS prints a prefix count once established."""
+    return "Established" if state_pfxrcd.isdecimal() else state_pfxrcd
+
+
 def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
     """Parse the neighbor table from lines after the header."""
     neighbors: dict[str, NeighborEntry] = {}
@@ -239,6 +245,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
                 "in_queue": int(m.group(7)),
                 "out_queue": int(m.group(8)),
                 "up_down": m.group(9),
+                "state": _session_state(m.group(10)),
                 "state_pfxrcd": m.group(10),
             }
             continue
@@ -262,6 +269,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
                     "in_queue": int(m.group(6)),
                     "out_queue": int(m.group(7)),
                     "up_down": m.group(8),
+                    "state": _session_state(m.group(9)),
                     "state_pfxrcd": m.group(9),
                 }
                 pending_address = None
