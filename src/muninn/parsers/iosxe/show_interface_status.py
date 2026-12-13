@@ -72,7 +72,7 @@ class ShowInterfaceStatusParser(BaseParser[ShowInterfaceStatusResult]):
     # Column-position based parsing.  IOS-XE output uses fixed-width columns
     # but widths vary across platforms, so we match on known tokens instead.
     _INTERFACE_PATTERN = re.compile(
-        r"^(?P<port>(?:Gi|Te|Tw|Fo|Fa|Po|Tu|Lo|Vl|Se|Ap|Hu)\S*)\s+"
+        r"^(?P<port>[A-Z][A-Za-z]*\d[\w/.:-]*)\s+"
         r"(?P<rest>.+)$"
     )
 

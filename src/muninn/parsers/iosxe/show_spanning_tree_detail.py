@@ -152,12 +152,12 @@ _LINK_TYPE_RE = re.compile(
 
 # The port is in the portfast edge trunk mode
 _PORTFAST_RE = re.compile(
-    r"^The\s+port\s+is\s+in\s+the\s+portfast\s+(?P<mode>.+?)\s+mode\s*$"
+    r"^The\s+port\s+is\s+in\s+the\s+portfast(?:\s+(?P<mode>\S.*?))?\s+mode\s*$"
 )
 
 # Loop guard is enabled by default on the port
 _LOOP_GUARD_RE = re.compile(
-    r"^Loop\s+guard\s+is\s+(?P<state>\w+)\s+by\s+default\s+on\s+the\s+port\s*$"
+    r"^Loop\s+guard\s+is\s+(?P<state>\w+)(?:\s+by\s+default)?\s+on\s+the\s+port\s*$"
 )
 
 # BPDU: sent 608135, received 0
@@ -577,7 +577,7 @@ def _apply_link_type(match: re.Match[str], port: dict) -> None:
 
 def _apply_portfast(match: re.Match[str], port: dict) -> None:
     """Populate the portfast mode (e.g. ``edge``, ``edge trunk``)."""
-    port["portfast_mode"] = match.group("mode").strip()
+    port["portfast_mode"] = match.group("mode") or "portfast"
 
 
 def _apply_loop_guard(match: re.Match[str], port: dict) -> None:
