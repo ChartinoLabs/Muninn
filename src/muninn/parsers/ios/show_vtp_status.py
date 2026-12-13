@@ -21,7 +21,7 @@ class ShowVtpStatusResult(TypedDict):
     operating_mode: str
     max_vlans: int
     existing_vlans: int
-    configuration_revision: int
+    configuration_revision: NotRequired[int]
     vtp_version_capable: NotRequired[str]
     domain_name: NotRequired[str]
     pruning_mode: NotRequired[str]
@@ -186,7 +186,6 @@ _REQUIRED_FIELDS = (
     "operating_mode",
     "max_vlans",
     "existing_vlans",
-    "configuration_revision",
 )
 
 
