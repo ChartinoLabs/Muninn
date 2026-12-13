@@ -54,6 +54,8 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
     # Pattern for total entries line
     _TOTAL_PATTERN = re.compile(r"^Total entries displayed:\s*(?P<total>\d+)", re.I)
 
+    _NOT_ENABLED_PATTERN = re.compile(r"^\s*% LLDP is not enabled\s*$", re.M)
+
     @classmethod
     def _match_neighbor(cls, line: str, column: int) -> re.Match[str] | None:
         """Split a full-width device ID before its last word can join the port."""
@@ -76,10 +78,14 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
 
         Returns:
             Parsed LLDP neighbors keyed by local interface, then device_id.
+            Empty when LLDP is off or the device lists no neighbors.
 
         Raises:
             ValueError: If no neighbors or total count found.
         """
+        if cls._NOT_ENABLED_PATTERN.search(output):
+            return {"neighbors": {}, "total_entries": 0}
+
         neighbors: dict[str, dict[str, LldpNeighborEntry]] = {}
         total_entries: int | None = None
 
@@ -120,7 +126,7 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
 
                 neighbors[local_intf][device_id] = entry
 
-        if not neighbors:
+        if not neighbors and total_entries != 0:
             msg = "No LLDP neighbors found in output"
             raise ValueError(msg)
 

@@ -57,6 +57,8 @@ class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
 
     _TOTAL_PATTERN = re.compile(r"Total (?:cdp )?entries displayed\s*:\s*(\d+)", re.I)
 
+    _NOT_ENABLED_PATTERN = re.compile(r"^\s*% CDP is not enabled\s*$", re.M)
+
     # Matches a full data line: optional device_id, interface, holdtime, rest
     _LINE_PATTERN = re.compile(
         rf"^(?P<device_id>\S.*?)?\s+"
@@ -188,10 +190,14 @@ class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
 
         Returns:
             Parsed CDP neighbors keyed by local interface, then device_id.
+            Empty when CDP is off or the device lists no neighbors.
 
         Raises:
             ValueError: If no neighbors found or no header detected.
         """
+        if cls._NOT_ENABLED_PATTERN.search(output):
+            return {"neighbors": {}, "total_entries": 0}
+
         lines = output.splitlines()
         start_idx = cls._find_data_start(lines)
 
@@ -220,7 +226,7 @@ class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
             elif not stripped[0].isspace():
                 pending_device_id = stripped
 
-        if not neighbors:
+        if not neighbors and total_entries != 0:
             msg = "No CDP neighbors found in output"
             raise ValueError(msg)
 
