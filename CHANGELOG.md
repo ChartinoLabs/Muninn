@@ -4,6 +4,14 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.12.1 - 2026-12-13
+
+### Fixed Parsers
+
+- IOS-XE `show ip sla statistics` now returns no operations, instead of raising `ParseError`, when the device has none configured.
+- IOS-XE `show isis neighbors detail`, `show isis topology` and `show isis node summary` now parse an IS-IS process that has no tag, under the tag `null`.
+
+
 ## 0.12.0 - 2026-12-13
 
 ### Fixed Parsers
