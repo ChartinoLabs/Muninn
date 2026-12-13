@@ -43,6 +43,8 @@ class ShowIpSlaStatisticsResult(TypedDict):
 
 
 # Module-level compiled regexes
+# Printed alone when no operations are configured.
+_HEADER_ONLY_RE = re.compile(r"\s*IPSLAs Latest Operation Statistics\s*")
 _OPERATION_ID_RE = re.compile(r"^IPSLA operation id:\s*(?P<id>\d+)\s*$")
 _LATEST_RTT_RE = re.compile(r"^Latest RTT:\s*(?P<value>.+?)\s*$")
 _TYPE_OF_OPERATION_RE = re.compile(r"^Type of operation:\s*(?P<value>.+?)\s*$")
@@ -149,10 +151,11 @@ class ShowIpSlaStatisticsParser(BaseParser[ShowIpSlaStatisticsResult]):
             output: Raw CLI output from the command.
 
         Returns:
-            Parsed IP SLA statistics keyed by operation id.
+            Parsed IP SLA statistics keyed by operation id, empty when the
+            device has no operations.
 
         Raises:
-            ValueError: If no IP SLA operations are found in the output.
+            ValueError: If the output holds neither operations nor just the header.
         """
         operations: dict[str, IpSlaOperationEntry] = {}
         current: IpSlaOperationEntry | None = None
@@ -171,7 +174,7 @@ class ShowIpSlaStatisticsParser(BaseParser[ShowIpSlaStatisticsResult]):
                 operations,
             )
 
-        if not operations:
+        if not operations and not _HEADER_ONLY_RE.fullmatch(output):
             msg = "No IP SLA operations found in output"
             raise ValueError(msg)
 

@@ -196,7 +196,7 @@ class ShowIsisTopologyParser(BaseParser["ShowIsisTopologyResult"]):
             ValueError: If no topology tables found in output.
         """
         all_tags: dict[str, dict[str, dict[str, IsisTopologySystem]]] = {}
-        current_tag: str | None = None
+        current_tag = "null"  # A process without a tag prints no Tag line.
         current_table_key: str | None = None
         last_system_id: str | None = None
         last_metric: int = 0
@@ -215,13 +215,13 @@ class ShowIsisTopologyParser(BaseParser["ShowIsisTopologyResult"]):
                 continue
 
             header_match = _TABLE_HEADER_PATTERN.match(stripped)
-            if header_match and current_tag is not None:
+            if header_match:
                 current_table_key = cls._table_key(header_match)
                 all_tags.setdefault(current_tag, {})[current_table_key] = {}
                 last_system_id = None
                 continue
 
-            if current_tag is None or current_table_key is None:
+            if current_table_key is None:
                 continue
 
             systems = all_tags[current_tag][current_table_key]

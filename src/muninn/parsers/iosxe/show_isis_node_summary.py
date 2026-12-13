@@ -82,7 +82,7 @@ class ShowIsisNodeSummaryParser(BaseParser["ShowIsisNodeSummaryResult"]):
             ValueError: If no IS-IS node information found in output.
         """
         all_tags: dict[str, dict[str, list[str]]] = {}
-        current_tag: str | None = None
+        current_tag = "null"  # A process without a tag prints no Tag line.
 
         for line in output.splitlines():
             stripped = line.strip()
@@ -95,8 +95,7 @@ class ShowIsisNodeSummaryParser(BaseParser["ShowIsisNodeSummaryResult"]):
                 all_tags.setdefault(current_tag, {})
                 continue
 
-            if current_tag is not None:
-                cls._handle_node_line(stripped, all_tags, current_tag)
+            cls._handle_node_line(stripped, all_tags, current_tag)
 
         return cls._build_result(all_tags)
 
@@ -112,8 +111,8 @@ class ShowIsisNodeSummaryParser(BaseParser["ShowIsisNodeSummaryResult"]):
         if node_match:
             level_key = f"level-{node_match.group('level')}"
             system_id = node_match.group("system_id")
-            all_tags[current_tag].setdefault(level_key, [])
-            all_tags[current_tag][level_key].append(system_id)
+            levels = all_tags.setdefault(current_tag, {})
+            levels.setdefault(level_key, []).append(system_id)
 
     @classmethod
     def _build_result(
