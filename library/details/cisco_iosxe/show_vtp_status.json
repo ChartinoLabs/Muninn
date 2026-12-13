@@ -22,7 +22,7 @@
       },
       "configuration_revision": {
         "type": "int",
-        "required": true
+        "required": false
       },
       "vtp_version_capable": {
         "type": "str",
@@ -105,6 +105,37 @@
         "existing_vlans": 5,
         "configuration_revision": 0,
         "md5_digest": "0x57 0xCD 0x40 0x65 0x63 0x59 0x47 0xBD 0x56 0x9D 0x4A 0x3E 0xA5 0x69 0x35 0xBC"
+      }
+    },
+    {
+      "name": "VTP version 3 client, where the mode is repeated for each feature",
+      "input": "VTP Version capable             : 1 to 3\nVTP version running             : 3\nVTP Domain Name                 : L2GLOB\nVTP Pruning Mode                : Enabled (Operationally Enabled)\nVTP Traps Generation            : Disabled\nDevice ID                       : aabb.cc80.2400\n\nFeature VLAN:\n--------------\nVTP Operating Mode                : Client\nNumber of existing VLANs          : 7\nNumber of existing extended VLANs : 0\nMaximum VLANs supported locally   : 4096\nConfiguration Revision            : 0\nPrimary ID                        : 0000.0000.0000\nPrimary Description               :\nMD5 digest                        :\n\n\nFeature MST:\n--------------\nVTP Operating Mode                : Transparent\n\n\nFeature UNKNOWN:\n--------------\nVTP Operating Mode                : Transparent\n",
+      "expected": {
+        "vtp_version_capable": "1 to 3",
+        "vtp_version_running": 3,
+        "domain_name": "L2GLOB",
+        "pruning_mode": "Enabled (Operationally Enabled)",
+        "traps_generation": "Disabled",
+        "device_id": "aabb.cc80.2400",
+        "operating_mode": "Client",
+        "existing_vlans": 7,
+        "max_vlans": 4096,
+        "configuration_revision": 0
+      }
+    },
+    {
+      "name": "VTP version 3 in transparent mode, which prints no configuration revision",
+      "input": "VTP Version capable             : 1 to 3\nVTP version running             : 3\nVTP Domain Name                 : L2GLOB\nVTP Pruning Mode                : Enabled (Operationally Disabled)\nVTP Traps Generation            : Disabled\nDevice ID                       : aabb.cc80.2400\n\nFeature VLAN:\n--------------\nVTP Operating Mode                : Transparent\nNumber of existing VLANs          : 7\nNumber of existing extended VLANs : 0\nMaximum VLANs supported locally   : 4096\n\n\nFeature MST:\n--------------\nVTP Operating Mode                : Transparent\n\n\nFeature UNKNOWN:\n--------------\nVTP Operating Mode                : Transparent\n",
+      "expected": {
+        "vtp_version_capable": "1 to 3",
+        "vtp_version_running": 3,
+        "domain_name": "L2GLOB",
+        "pruning_mode": "Enabled (Operationally Disabled)",
+        "traps_generation": "Disabled",
+        "device_id": "aabb.cc80.2400",
+        "operating_mode": "Transparent",
+        "existing_vlans": 7,
+        "max_vlans": 4096
       }
     }
   ]

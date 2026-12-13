@@ -111,13 +111,28 @@
         },
         "required": true
       },
+      "mst_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "VlanCounts"
+          }
+        },
+        "required": false
+      },
       "summary": {
         "type": {
           "name": "VlanSummary",
           "fields": {
             "total_vlans": {
               "type": "int",
-              "required": true
+              "required": false
+            },
+            "total_msts": {
+              "type": "int",
+              "required": false
             },
             "blocking": {
               "type": "int",
@@ -212,6 +227,53 @@
           "learning": 0,
           "forwarding": 1,
           "stp_active": 1
+        }
+      }
+    },
+    {
+      "name": "MST mode with two instances and this switch as root for both",
+      "input": "Switch is in mst mode (IEEE Standard)\nRoot bridge for: MST0-MST1\nEtherChannel misconfig guard            is enabled\nExtended system ID                      is enabled\nPortfast Default                        is enabled\nPortFast BPDU Guard Default            is enabled\nPortfast BPDU Filter Default           is disabled\nLoopguard Default                      is enabled\nUplinkFast                              is disabled\nBackboneFast                            is disabled\nConfigured Pathcost method used is long\n\nName                   Blocking Listening Learning Forwarding STP Active\n---------------------- -------- --------- -------- ---------- ----------\nMST0                         2         0        0          1          3\nMST1                         2         0        0          0          2\n---------------------- -------- --------- -------- ---------- ----------\n2 msts                       4         0        0          1          5\n",
+      "expected": {
+        "defaults": {
+          "etherchannel_misconfig_guard": "enabled",
+          "extended_system_id": "enabled",
+          "portfast_default": "enabled",
+          "portfast_bpdu_guard_default": "enabled",
+          "portfast_bpdu_filter_default": "disabled",
+          "loopguard_default": "enabled",
+          "uplinkfast": "disabled",
+          "backbonefast": "disabled"
+        },
+        "vlans": {},
+        "mode": "mst",
+        "root_bridge_for": [
+          "MST0",
+          "MST1"
+        ],
+        "pathcost_method": "long",
+        "mst_instances": {
+          "MST0": {
+            "blocking": 2,
+            "listening": 0,
+            "learning": 0,
+            "forwarding": 1,
+            "stp_active": 3
+          },
+          "MST1": {
+            "blocking": 2,
+            "listening": 0,
+            "learning": 0,
+            "forwarding": 0,
+            "stp_active": 2
+          }
+        },
+        "summary": {
+          "blocking": 4,
+          "listening": 0,
+          "learning": 0,
+          "forwarding": 1,
+          "stp_active": 5,
+          "total_msts": 2
         }
       }
     }

@@ -391,6 +391,39 @@
         },
         "total_entries": 11
       }
+    },
+    {
+      "name": "CDP is turned off",
+      "input": "% CDP is not enabled\n",
+      "expected": {
+        "neighbors": {},
+        "total_entries": 0
+      }
+    },
+    {
+      "name": "CDP is on but there are no neighbors",
+      "input": "Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge\n                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone,\n                  D - Remote, C - CVTA, M - Two-port Mac Relay\n\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\n\nTotal cdp entries displayed : 0\n",
+      "expected": {
+        "neighbors": {},
+        "total_entries": 0
+      }
+    },
+    {
+      "name": "Lab header with an edited neighbor row whose name matches the CDP off message",
+      "input": "Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge\n                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone,\n                  D - Remote, C - CVTA, M - Two-port Mac Relay\n\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\n% CDP is not enabled\n                 Eth 0/1           177             R S I  Linux Uni Eth 0/1\n\nTotal cdp entries displayed : 1\n",
+      "expected": {
+        "neighbors": {
+          "Ethernet0/1": {
+            "% CDP is not enabled": {
+              "hold_time": 177,
+              "port_id": "Ethernet0/1",
+              "capabilities": "R S I",
+              "platform": "Linux Uni"
+            }
+          }
+        },
+        "total_entries": 1
+      }
     }
   ]
 }
