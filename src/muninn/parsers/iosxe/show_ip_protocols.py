@@ -135,19 +135,24 @@ _TIMERS_RE = re.compile(
     r"flushed after (?P<flush>\d+)$"
 )
 _DEFAULT_METRIC_RE = re.compile(r"^Default redistribution metric is (?P<m>\d+)$")
-_ROUTER_ID_RE = re.compile(r"^Router ID (?P<rid>\S+)$")
+_ROUTER_ID_RE = re.compile(r"^Router(?: ID|-ID:) (?P<rid>\S+)$")  # EIGRP: "Router-ID:"
 _ROUTER_ROLE_RE = re.compile(r"^It is an? (?P<role>.+) router$")
 _AREAS_RE = re.compile(
     r"^Number of areas in this router is (?P<total>\d+)\. (?P<normal>\d+) normal "
     r"(?P<stub>\d+) stub (?P<nssa>\d+) nssa$"
 )
-_REDISTRIBUTING_RE = re.compile(r"^Redistributing: (?P<list>.+)$")
+_REDISTRIBUTING_RE = re.compile(
+    r"^Redistributing(?: External Routes from,|: (?P<list>.+))$"
+)
+_REDISTRIBUTION_DETAIL_RE = re.compile(r"(?: with metric |, includes ).*$")
+_LIST_COMMA_RE = re.compile(r", (?![^(]*\))")  # Not inside "(internal, external)"
 _IGP_SYNC_RE = re.compile(r"^IGP synchronization is (?P<state>enabled|disabled)$")
 _AUTO_ROUTE_SUM_RE = re.compile(
     r"^Automatic route summarization is (?P<state>enabled|disabled)$"
 )
 _AUTO_NET_SUM_RE = re.compile(
-    r"^Automatic network summarization is (?P<state>(?:not )?in effect)$"
+    r"^Automatic (?:network summarization is|Summarization:) "
+    r"(?P<state>(?:not )?in effect|enabled|disabled)$"
 )
 _VERSION_CONTROL_RE = re.compile(
     r"^Default version control: send version (?P<send>.+?), "
@@ -158,6 +163,9 @@ _DISTANCE_DEFAULT_RE = re.compile(r"^Distance: \(default is (?P<d>\d+)\)$")
 _DISTANCE_BGP_RE = re.compile(
     r"^Distance: external (?P<external>\d+) internal (?P<internal>\d+) "
     r"local (?P<local>\d+)$"
+)
+_DISTANCE_EIGRP_RE = re.compile(
+    r"^Distance: internal (?P<internal>\d+) external (?P<external>\d+)$"
 )
 _EXPLICIT_AREA_RE = re.compile(
     r"^Routing on Interfaces Configured Explicitly \(Area (?P<area>[^)]+)\):$"
@@ -213,8 +221,6 @@ def _kv_simple(proto: dict, line: str) -> bool:
         proto["router_id"] = m.group("rid")
     elif m := _MAX_PATH_RE.match(line):
         proto["maximum_path"] = int(m.group("n"))
-    elif m := _REDISTRIBUTING_RE.match(line):
-        proto["redistributing"] = m.group("list").split(", ")
     else:
         return False
     return True
@@ -235,7 +241,7 @@ def _kv_timers(proto: dict, line: str) -> bool:
         proto["default_receive_version"] = m.group("recv")
     elif m := _DISTANCE_DEFAULT_RE.match(line):
         proto["distance"] = {"default": int(m.group("d"))}
-    elif m := _DISTANCE_BGP_RE.match(line):
+    elif m := _DISTANCE_BGP_RE.match(line) or _DISTANCE_EIGRP_RE.match(line):
         proto["distance"] = {k: int(v) for k, v in m.groupdict().items()}
     else:
         return False
@@ -255,7 +261,10 @@ def _kv_flags(proto: dict, line: str) -> bool:
     elif m := _AUTO_ROUTE_SUM_RE.match(line):
         proto["automatic_route_summarization"] = m.group("state") == "enabled"
     elif m := _AUTO_NET_SUM_RE.match(line):
-        proto["automatic_network_summarization"] = m.group("state") == "in effect"
+        proto["automatic_network_summarization"] = m.group("state") in {
+            "in effect",
+            "enabled",
+        }
     else:
         return False
     return True
@@ -347,6 +356,11 @@ def _item_explicit(state: _State, proto: dict, raw: str) -> None:
     explicit.setdefault(state.area, []).append(_canon(raw.strip()))
 
 
+def _item_redistributing(state: _State, proto: dict, raw: str) -> None:
+    sources = _REDISTRIBUTION_DETAIL_RE.sub("", raw.strip())
+    proto.setdefault("redistributing", []).extend(_LIST_COMMA_RE.split(sources))
+
+
 def _item_passive(state: _State, proto: dict, raw: str) -> None:
     proto.setdefault("passive_interfaces", []).append(_canon(raw.strip()))
 
@@ -357,6 +371,7 @@ _ITEM_HANDLERS: dict[str, Callable[[_State, dict, str], None]] = {
     "routing_information_sources": _item_source,
     "explicit": _item_explicit,
     "passive_interfaces": _item_passive,
+    "redistributing": _item_redistributing,
     "routing_for_networks": _item_network,
     "address_summarization": _item_summary,
 }
@@ -366,6 +381,8 @@ def _parse_item(state: _State, raw: str) -> None:
     """Handle a 4-space-indented item line under the current section."""
     if state.section in _ITEM_HANDLERS:
         _ITEM_HANDLERS[state.section](state, cast(dict, state.proto), raw)
+    elif m := _ROUTER_ID_RE.match(raw.strip()):
+        cast(dict, state.proto)["router_id"] = m.group("rid")
 
 
 def _parse_key_line(state: _State, line: str) -> None:
@@ -376,6 +393,11 @@ def _parse_key_line(state: _State, line: str) -> None:
         return
     if m := _EXPLICIT_AREA_RE.match(line):
         state.section, state.area = "explicit", m.group("area")
+        return
+    if m := _REDISTRIBUTING_RE.match(line):
+        state.section = "redistributing"
+        if m.group("list"):
+            _item_redistributing(state, proto, m.group("list"))
         return
     for handler in _KV_HANDLERS:
         if handler(proto, line):

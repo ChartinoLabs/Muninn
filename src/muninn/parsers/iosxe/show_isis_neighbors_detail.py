@@ -156,9 +156,7 @@ def _build_srv6_endx(match: re.Match[str]) -> tuple[str, Srv6EndxSid]:
 def _handle_area_addr(
     m: re.Match[str], details: dict[str, Any], _a: dict[str, Any], _s: dict[str, Any]
 ) -> None:
-    details["area_addresses"] = [
-        a.strip() for a in m.group("value").split(",") if a.strip()
-    ]
+    details["area_addresses"] = [a for a in re.split(r"[,\s]+", m.group("value")) if a]
 
 
 def _handle_snpa(

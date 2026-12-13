@@ -1,0 +1,210 @@
+{
+    "protocols": {
+        "application": {
+            "protocol": "application",
+            "sending_updates_every_seconds": 0,
+            "invalid_after_seconds": 0,
+            "hold_down_seconds": 0,
+            "flushed_after_seconds": 0,
+            "maximum_path": 32,
+            "distance": {
+                "default": 4
+            }
+        },
+        "isis CORE": {
+            "protocol": "isis",
+            "instance": "CORE",
+            "redistributing": [
+                "isis"
+            ],
+            "maximum_path": 3,
+            "routing_for_networks": [
+                "Ethernet0/1",
+                "Ethernet0/2"
+            ],
+            "passive_interfaces": [
+                "Loopback11"
+            ],
+            "routing_information_sources": {
+                "172.23.2.1": {
+                    "distance": 115,
+                    "last_update": "00:04:16"
+                }
+            },
+            "distance": {
+                "default": 115
+            }
+        },
+        "ospf 10": {
+            "protocol": "ospf",
+            "instance": "10",
+            "router_id": "172.23.1.1",
+            "area_border_router": true,
+            "as_boundary_router": true,
+            "redistributing": [
+                "connected",
+                "static",
+                "eigrp 20",
+                "rip",
+                "bgp 65001"
+            ],
+            "number_of_areas": {
+                "total": 2,
+                "normal": 1,
+                "stub": 1,
+                "nssa": 0
+            },
+            "maximum_path": 3,
+            "ospf_networks": {
+                "172.22.1.0": {
+                    "0.0.0.3": {
+                        "area": "0"
+                    }
+                }
+            },
+            "routing_on_interfaces_configured_explicitly": {
+                "0": [
+                    "Ethernet0/2"
+                ],
+                "11": [
+                    "Loopback11"
+                ]
+            },
+            "passive_interfaces": [
+                "Loopback11"
+            ],
+            "routing_information_sources": {
+                "172.23.2.1": {
+                    "distance": 111,
+                    "last_update": "00:11:11"
+                }
+            },
+            "distance": {
+                "default": 111
+            }
+        },
+        "eigrp 20": {
+            "protocol": "eigrp",
+            "instance": "20",
+            "redistributing": [
+                "static",
+                "ospf 10"
+            ],
+            "router_id": "172.23.1.1",
+            "automatic_network_summarization": false,
+            "maximum_path": 3,
+            "routing_for_networks": [
+                "172.22.0.0",
+                "172.23.0.0"
+            ],
+            "passive_interfaces": [
+                "Loopback11"
+            ],
+            "routing_information_sources": {
+                "172.22.1.2": {
+                    "distance": 91,
+                    "last_update": "00:11:02"
+                },
+                "172.22.2.2": {
+                    "distance": 91,
+                    "last_update": "00:11:02"
+                }
+            },
+            "distance": {
+                "internal": 91,
+                "external": 171
+            }
+        },
+        "rip": {
+            "protocol": "rip",
+            "output_delay_milliseconds": 12,
+            "incoming_metric_offset": {
+                "offset": 2,
+                "access_list": "35"
+            },
+            "sending_updates_every_seconds": 25,
+            "next_update_due_seconds": 21,
+            "invalid_after_seconds": 150,
+            "hold_down_seconds": 150,
+            "flushed_after_seconds": 200,
+            "default_redistribution_metric": 3,
+            "redistributing": [
+                "static",
+                "rip"
+            ],
+            "default_send_version": "2",
+            "default_receive_version": "2",
+            "interfaces": {
+                "Ethernet0/1": {
+                    "send_version": "2",
+                    "receive_version": "2",
+                    "triggered_rip": false,
+                    "key_chain": "RIPKEY"
+                },
+                "Ethernet0/2": {
+                    "send_version": "2",
+                    "receive_version": "2",
+                    "triggered_rip": false,
+                    "key_chain": "RIPKEY"
+                }
+            },
+            "automatic_network_summarization": false,
+            "address_summarization": {
+                "172.23.0.0/16": {
+                    "interfaces": [
+                        "Ethernet0/1"
+                    ]
+                }
+            },
+            "maximum_path": 3,
+            "routing_for_networks": [
+                "172.22.0.0",
+                "172.23.0.0"
+            ],
+            "passive_interfaces": [
+                "Loopback11"
+            ],
+            "routing_information_sources": {
+                "172.22.1.2": {
+                    "distance": 121,
+                    "last_update": "00:00:16"
+                },
+                "172.22.2.2": {
+                    "distance": 121,
+                    "last_update": "00:00:22"
+                }
+            },
+            "distance": {
+                "default": 121
+            }
+        },
+        "bgp 65001": {
+            "protocol": "bgp",
+            "instance": "65001",
+            "igp_synchronization": false,
+            "automatic_route_summarization": false,
+            "redistributing": [
+                "static",
+                "ospf 10 (internal)"
+            ],
+            "neighbors": {
+                "172.22.1.2": {
+                    "route_map": "LAB-IN"
+                }
+            },
+            "maximum_path": 2,
+            "routing_information_sources": {
+                "172.22.1.2": {
+                    "distance": 21,
+                    "last_update": "00:11:02"
+                }
+            },
+            "distance": {
+                "external": 21,
+                "internal": 201,
+                "local": 202
+            }
+        }
+    },
+    "nsf_aware": true
+}
