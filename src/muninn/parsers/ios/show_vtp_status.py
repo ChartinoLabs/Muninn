@@ -21,7 +21,7 @@ class ShowVtpStatusResult(TypedDict):
     operating_mode: str
     max_vlans: int
     existing_vlans: int
-    configuration_revision: int
+    configuration_revision: NotRequired[int]
     vtp_version_capable: NotRequired[str]
     domain_name: NotRequired[str]
     pruning_mode: NotRequired[str]
@@ -101,8 +101,9 @@ def _try_string_patterns(stripped: str, result: dict) -> bool:
         match = pattern.match(stripped)
         if match:
             value = match.group(1)
+            # VTP version 3 repeats the mode for each feature. VLAN comes first.
             if value:
-                result[key] = value
+                result.setdefault(key, value)
             return True
     return False
 
@@ -185,7 +186,6 @@ _REQUIRED_FIELDS = (
     "operating_mode",
     "max_vlans",
     "existing_vlans",
-    "configuration_revision",
 )
 
 
