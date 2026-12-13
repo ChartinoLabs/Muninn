@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -72,7 +73,7 @@ class ShowInterfaceStatusParser(BaseParser[ShowInterfaceStatusResult]):
     # Column-position based parsing.  IOS-XE output uses fixed-width columns
     # but widths vary across platforms, so we match on known tokens instead.
     _INTERFACE_PATTERN = re.compile(
-        r"^(?P<port>[A-Z][A-Za-z]*\d[\w/.:-]*)\s+"
+        rf"^(?P<port>{INTERFACE_NAME})\s+"
         r"(?P<rest>.+)$"
     )
 

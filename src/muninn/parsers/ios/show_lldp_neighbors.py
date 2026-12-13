@@ -5,6 +5,8 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._lldp_common import normalize_remote_port
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -43,16 +45,7 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
     # Capability codes are single uppercase letters separated by commas (R, B, T, etc.)
     _NEIGHBOR_PATTERN = re.compile(
         r"^(?P<device_id>.+?)\s+"
-        r"(?P<local_intf>(?:Gi|Fa|Te|Fo|Fi|Hu|Et|Po|Vl|Lo|Tu|Se|Mg)\S+)\s+"
-        r"(?P<hold_time>\d+)\s+"
-        r"(?:(?P<capability>[A-Z,]+)\s+)?"
-        r"(?P<port_id>\S+)$"
-    )
-
-    # Pattern for wrapped long device names (no space between device_id and local_intf)
-    # long_name_swt.josh-vGi0/2          120        R               Gi0/0
-    _WRAPPED_NEIGHBOR_PATTERN = re.compile(
-        r"^(?P<device_id>.+?)(?P<local_intf>(?:Gi|Fa|Te|Fo|Fi|Hu|Et|Po|Vl|Lo|Tu|Se|Mg)\S+)\s+"
+        rf"(?P<local_intf>{INTERFACE_NAME})\s+"
         r"(?P<hold_time>\d+)\s+"
         r"(?:(?P<capability>[A-Z,]+)\s+)?"
         r"(?P<port_id>\S+)$"
@@ -61,19 +54,18 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
     # Pattern for total entries line
     _TOTAL_PATTERN = re.compile(r"^Total entries displayed:\s*(?P<total>\d+)", re.I)
 
-    # Pattern to detect if port_id looks like an interface
-    _INTERFACE_PATTERN = re.compile(
-        r"^(?:Gi(?:g(?:abit)?)?|Fa(?:s(?:t)?)?|Eth?|Te(?:n)?|Fo(?:r(?:ty)?)?|"
-        r"Fi(?:ve)?|Hu(?:n(?:dred)?)?|mgmt|Lo|Vlan|Po|Tu|Se|nve)(?:Ethernet)?\d",
-        re.IGNORECASE,
-    )
-
     @classmethod
-    def _normalize_port_id(cls, port_id: str) -> str:
-        """Normalize port_id if it looks like an interface name."""
-        if cls._INTERFACE_PATTERN.match(port_id):
-            return canonical_interface_name(port_id, os=OS.CISCO_IOS)
-        return port_id
+    def _match_neighbor(cls, line: str, column: int) -> re.Match[str] | None:
+        """Split a full-width device ID before its last word can join the port."""
+        if (
+            len(line) > column
+            and not line[column - 1].isspace()
+            and not line[column].isspace()
+        ):
+            match = cls._NEIGHBOR_PATTERN.match(line[:column] + " " + line[column:])
+            if match:
+                return match
+        return cls._NEIGHBOR_PATTERN.match(line)
 
     @classmethod
     def parse(cls, output: str) -> ShowLldpNeighborsResult:
@@ -91,6 +83,8 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
         neighbors: dict[str, dict[str, LldpNeighborEntry]] = {}
         total_entries: int | None = None
 
+        header = re.search(r"^Device ID\s+(?=Local Intf)", output, re.MULTILINE)
+        port_column = len(header[0]) if header else 20
         for line in output.splitlines():
             line = line.strip()
             if not line:
@@ -102,12 +96,7 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
                 total_entries = int(total_match.group("total"))
                 continue
 
-            # Try standard neighbor pattern first
-            match = cls._NEIGHBOR_PATTERN.match(line)
-            if not match:
-                # Try wrapped pattern for long device names
-                match = cls._WRAPPED_NEIGHBOR_PATTERN.match(line)
-
+            match = cls._match_neighbor(line, port_column)
             if match:
                 device_id = match.group("device_id")
                 local_intf = canonical_interface_name(
@@ -115,7 +104,7 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
                 )
                 hold_time = int(match.group("hold_time"))
                 capability = match.group("capability")
-                port_id = cls._normalize_port_id(match.group("port_id"))
+                port_id = normalize_remote_port(match.group("port_id"))
 
                 # Initialize interface dict if needed
                 if local_intf not in neighbors:

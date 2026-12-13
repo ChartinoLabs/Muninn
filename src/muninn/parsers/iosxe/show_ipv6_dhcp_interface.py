@@ -425,7 +425,7 @@ class ShowIpv6DhcpInterfaceParser(BaseParser[ShowIpv6DhcpInterfaceResult]):
         interfaces: dict[str, InterfaceEntry] = {}
 
         for raw_intf, mode, lines in blocks:
-            intf_name = canonical_interface_name(raw_intf)
+            intf_name = canonical_interface_name(raw_intf, os=OS.CISCO_IOSXE)
 
             if mode == "client":
                 interfaces[intf_name] = _parse_client_block(lines)

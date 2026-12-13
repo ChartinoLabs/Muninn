@@ -72,7 +72,7 @@ def _add_port_to_link(
     port: str,
 ) -> None:
     """Add a port to a link, creating the link entry if needed."""
-    normalized = canonical_interface_name(port)
+    normalized = canonical_interface_name(port, os=OS.CISCO_IOSXE)
     links = switches[switch_num]["links"]
     if link_num not in links:
         links[link_num] = SVLLink(ports=[normalized])

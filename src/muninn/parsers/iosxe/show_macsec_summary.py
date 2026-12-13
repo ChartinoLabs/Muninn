@@ -96,7 +96,9 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
             parts = [parts[0], parts[2], parts[3]]
         if len(parts) < 3:
             return False
-        interface = cls._normalize_interface(parts[0].strip().rstrip(":"))
+        interface = cls._normalize_interface(
+            parts[0].strip().removesuffix(":").rstrip()
+        )
         result["macsec_enabled"][interface] = {
             "receive_sc": int(parts[1].strip()),
             "vlan": int(parts[2].strip()),

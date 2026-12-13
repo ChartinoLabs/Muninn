@@ -494,7 +494,7 @@ class ShowControllersHundredGigabitEthernetParser(
             else:
                 end = len(lines)
             block_lines = lines[start:end]
-            intf_name = canonical_interface_name(raw_name)
+            intf_name = canonical_interface_name(raw_name, os=OS.CISCO_IOSXR)
             result[intf_name] = cls._parse_interface_block(block_lines)
 
         return result

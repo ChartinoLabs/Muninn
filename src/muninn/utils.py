@@ -82,7 +82,7 @@ def _rewrite_ios_gige(name: str) -> str:
     return name
 
 
-def canonical_interface_name(name: str, *, os: OS | None = None) -> str:
+def canonical_interface_name(name: str, *, os: OS) -> str:
     """Return the canonical form of an interface name.
 
     Thin shim around ``netutils.interface.canonical_interface_name`` that

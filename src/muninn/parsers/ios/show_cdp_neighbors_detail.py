@@ -3,13 +3,12 @@
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
-from netutils.interface import canonical_interface_name
-
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 
 class CdpNeighborDetailEntry(TypedDict):
@@ -238,8 +237,8 @@ class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
         platform, capabilities = cls._extract_platform_capabilities(block)
         hold_match = cls._HOLDTIME_PATTERN.search(block)
 
-        local_interface = canonical_interface_name(intf_match.group(1))
-        port_id = canonical_interface_name(intf_match.group(2))
+        local_interface = canonical_interface_name(intf_match.group(1), os=OS.CISCO_IOS)
+        port_id = canonical_interface_name(intf_match.group(2), os=OS.CISCO_IOS)
 
         entry: CdpNeighborDetailEntry = {
             "device_id": device_match.group(1).strip(),

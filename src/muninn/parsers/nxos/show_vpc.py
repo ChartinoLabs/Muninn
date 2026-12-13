@@ -3,12 +3,11 @@
 import re
 from typing import Any, ClassVar, NotRequired, TypedDict, cast
 
-from netutils.interface import canonical_interface_name
-
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 
 class PeerLinkEntry(TypedDict):
@@ -158,7 +157,7 @@ def _parse_peer_link_line(stripped: str) -> tuple[str, PeerLinkEntry] | None:
     active_vlans = m.group(4).strip()
 
     entry: PeerLinkEntry = {
-        "port": canonical_interface_name(m.group(2)),
+        "port": canonical_interface_name(m.group(2), os=OS.CISCO_NXOS),
         "status": m.group(3),
     }
     if active_vlans and active_vlans != "-":

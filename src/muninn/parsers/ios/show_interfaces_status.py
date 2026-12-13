@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -30,17 +31,14 @@ _STATUS_ALTERNATION = "|".join(_STATUS_TOKENS)
 # Header line: starts with 'Port' followed by 'Name', 'Status', etc.
 _HEADER_RE = re.compile(r"^\s*Port\s+Name\s+Status\b")
 
-# Interface line: a token starting with an uppercase letter followed by
-# digits/slashes (Gi1/0/1, Te1/1/2, Po1, Fa0, Lo0, Vlan10, ...).  Used only
-# for boolean `.match()` checks during wrap detection, so the port token
-# itself is captured non-greedily without naming.
-_PORT_TOKEN_RE = re.compile(r"^[A-Z][A-Za-z]*\d[\w/.:-]*\s")
+# Detect the start of a new row during wrap handling.
+_PORT_TOKEN_RE = re.compile(rf"^{INTERFACE_NAME}\s")
 
 # Full data line with all five required columns (Port + optional Name +
 # Status, Vlan, Duplex, Speed) and an optional Type that may be empty
 # (terminal-wrapped) or contain spaces (e.g. "Not Present").
 _DATA_LINE_RE = re.compile(
-    r"^(?P<port>[A-Z][A-Za-z]*\d[\w/.:-]*)"
+    rf"^(?P<port>{INTERFACE_NAME})"
     r"(?:\s{2,}(?P<name>\S.*?))?"
     r"\s+(?P<status>" + _STATUS_ALTERNATION + r")"
     r"\s+(?P<vlan>\S+)"
