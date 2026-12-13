@@ -4,6 +4,18 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.11.1 - 2026-12-13
+
+### Fixed Parsers
+
+- `show ip ospf neighbor` on IOS and IOS-XE no longer drops neighbors in `2WAY/DROTHER`, or neighbors on demand circuits, whose dead time is `-`. `dead_time` is now optional and is left out for those.
+- `show ip ospf` on IOS-XE now sets `is_abr` and `is_asbr` for a router that is both an area border and an autonomous system boundary router. Previously neither was set.
+
+### Internal
+
+- Dropped xenon in favour of Ruff's built-in cyclomatic complexity checks (C90/mccabe, max-complexity 10). ([#1519](https://github.com/ChartinoLabs/Muninn/pull/1519))
+
+
 ## 0.11.0 - 2026-11-22
 
 ### Added Parsers
