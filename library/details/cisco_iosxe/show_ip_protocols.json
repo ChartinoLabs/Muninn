@@ -578,6 +578,220 @@
         },
         "nsf_aware": true
       }
+    },
+    {
+      "name": "OSPF, EIGRP, RIP, BGP and IS-IS with several redistribution sources",
+      "input": "*** IP Routing is NSF aware ***\n\nRouting Protocol is \"application\"\n  Sending updates every 0 seconds\n  Invalid after 0 seconds, hold down 0, flushed after 0\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Maximum path: 32\n  Routing for Networks:\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n  Distance: (default is 4)\n\nRouting Protocol is \"isis CORE\"\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Redistributing: isis\n  Address Summarization:\n    None\n  Maximum path: 3\n  Routing for Networks:\n    Ethernet0/1\n    Ethernet0/2\n  Passive Interface(s):\n    Loopback11\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n    172.23.2.1           115      00:04:16\n  Distance: (default is 115)\n\nRouting Protocol is \"ospf 10\"\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Router ID 172.23.1.1\n  It is an area border and autonomous system boundary router\n Redistributing External Routes from,\n    connected with metric mapped to 20, includes subnets in redistribution\n    static, includes subnets in redistribution\n    eigrp 20 with metric mapped to 7, includes subnets in redistribution\n    rip, includes subnets in redistribution\n    bgp 65001, includes subnets in redistribution\n  Number of areas in this router is 2. 1 normal 1 stub 0 nssa\n  Maximum path: 3\n  Routing for Networks:\n    172.22.1.0 0.0.0.3 area 0\n  Routing on Interfaces Configured Explicitly (Area 0):\n    Ethernet0/2\n  Routing on Interfaces Configured Explicitly (Area 11):\n    Loopback11\n  Passive Interface(s):\n    Loopback11\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n    172.23.2.1           111      00:11:11\n  Distance: (default is 111)\n\nRouting Protocol is \"eigrp 20\"\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Default networks flagged in outgoing updates\n  Default networks accepted from incoming updates\n  Redistributing: static, ospf 10\n  EIGRP-IPv4 Protocol for AS(20)\n    Metric weight K1=1, K2=0, K3=1, K4=0, K5=0\n    Soft SIA disabled\n    NSF-aware route hold timer is 240\n    Router-ID: 172.23.1.1\n    Topology : 0 (base)\n      Active Timer: 3 min\n      Distance: internal 91 external 171\n      Maximum path: 3\n      Maximum hopcount 100\n      Maximum metric variance 1\n      Total Prefix Count: 5\n      Total Redist Count: 1\n\n  Automatic Summarization: disabled\n  Maximum path: 3\n  Routing for Networks:\n    172.22.0.0\n    172.23.0.0\n  Passive Interface(s):\n    Loopback11\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n    172.22.1.2            91      00:11:02\n    172.22.2.2            91      00:11:02\n  Distance: internal 91 external 171\n\nRouting Protocol is \"rip\"\n  Output delay 12 milliseconds between packets\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Incoming routes will have 2 added to metric if on list 35\n  Sending updates every 25 seconds, next due in 21 seconds\n  Invalid after 150 seconds, hold down 150, flushed after 200\n  Default redistribution metric is 3\n  Redistributing: static, rip\n  Default version control: send version 2, receive version 2\n    Interface                           Send  Recv  Triggered RIP  Key-chain\n    Ethernet0/1                         2     2          No        RIPKEY\n    Ethernet0/2                         2     2          No        RIPKEY\n  Automatic network summarization is not in effect\n  Address Summarization:\n    172.23.0.0/16 for Ethernet0/1\n  Maximum path: 3\n  Routing for Networks:\n    172.22.0.0\n    172.23.0.0\n  Passive Interface(s):\n    Loopback11\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n    172.22.1.2           121      00:00:16\n    172.22.2.2           121      00:00:22\n  Distance: (default is 121)\n\nRouting Protocol is \"bgp 65001\"\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  IGP synchronization is disabled\n  Automatic route summarization is disabled\n  Redistributing: static\n                  ospf 10 (internal)\n  Neighbor(s):\n    Address          FiltIn FiltOut DistIn DistOut Weight RouteMap\n    172.22.1.2                                            LAB-IN\n  Maximum path: 2\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n    172.22.1.2            21      00:11:02\n  Distance: external 21 internal 201 local 202\n",
+      "expected": {
+        "protocols": {
+          "application": {
+            "protocol": "application",
+            "sending_updates_every_seconds": 0,
+            "invalid_after_seconds": 0,
+            "hold_down_seconds": 0,
+            "flushed_after_seconds": 0,
+            "maximum_path": 32,
+            "distance": {
+              "default": 4
+            }
+          },
+          "isis CORE": {
+            "protocol": "isis",
+            "instance": "CORE",
+            "redistributing": [
+              "isis"
+            ],
+            "maximum_path": 3,
+            "routing_for_networks": [
+              "Ethernet0/1",
+              "Ethernet0/2"
+            ],
+            "passive_interfaces": [
+              "Loopback11"
+            ],
+            "routing_information_sources": {
+              "172.23.2.1": {
+                "distance": 115,
+                "last_update": "00:04:16"
+              }
+            },
+            "distance": {
+              "default": 115
+            }
+          },
+          "ospf 10": {
+            "protocol": "ospf",
+            "instance": "10",
+            "router_id": "172.23.1.1",
+            "area_border_router": true,
+            "as_boundary_router": true,
+            "redistributing": [
+              "connected",
+              "static",
+              "eigrp 20",
+              "rip",
+              "bgp 65001"
+            ],
+            "number_of_areas": {
+              "total": 2,
+              "normal": 1,
+              "stub": 1,
+              "nssa": 0
+            },
+            "maximum_path": 3,
+            "ospf_networks": {
+              "172.22.1.0": {
+                "0.0.0.3": {
+                  "area": "0"
+                }
+              }
+            },
+            "routing_on_interfaces_configured_explicitly": {
+              "0": [
+                "Ethernet0/2"
+              ],
+              "11": [
+                "Loopback11"
+              ]
+            },
+            "passive_interfaces": [
+              "Loopback11"
+            ],
+            "routing_information_sources": {
+              "172.23.2.1": {
+                "distance": 111,
+                "last_update": "00:11:11"
+              }
+            },
+            "distance": {
+              "default": 111
+            }
+          },
+          "eigrp 20": {
+            "protocol": "eigrp",
+            "instance": "20",
+            "redistributing": [
+              "static",
+              "ospf 10"
+            ],
+            "router_id": "172.23.1.1",
+            "automatic_network_summarization": false,
+            "maximum_path": 3,
+            "routing_for_networks": [
+              "172.22.0.0",
+              "172.23.0.0"
+            ],
+            "passive_interfaces": [
+              "Loopback11"
+            ],
+            "routing_information_sources": {
+              "172.22.1.2": {
+                "distance": 91,
+                "last_update": "00:11:02"
+              },
+              "172.22.2.2": {
+                "distance": 91,
+                "last_update": "00:11:02"
+              }
+            },
+            "distance": {
+              "internal": 91,
+              "external": 171
+            }
+          },
+          "rip": {
+            "protocol": "rip",
+            "output_delay_milliseconds": 12,
+            "incoming_metric_offset": {
+              "offset": 2,
+              "access_list": "35"
+            },
+            "sending_updates_every_seconds": 25,
+            "next_update_due_seconds": 21,
+            "invalid_after_seconds": 150,
+            "hold_down_seconds": 150,
+            "flushed_after_seconds": 200,
+            "default_redistribution_metric": 3,
+            "redistributing": [
+              "static",
+              "rip"
+            ],
+            "default_send_version": "2",
+            "default_receive_version": "2",
+            "interfaces": {
+              "Ethernet0/1": {
+                "send_version": "2",
+                "receive_version": "2",
+                "triggered_rip": false,
+                "key_chain": "RIPKEY"
+              },
+              "Ethernet0/2": {
+                "send_version": "2",
+                "receive_version": "2",
+                "triggered_rip": false,
+                "key_chain": "RIPKEY"
+              }
+            },
+            "automatic_network_summarization": false,
+            "address_summarization": {
+              "172.23.0.0/16": {
+                "interfaces": [
+                  "Ethernet0/1"
+                ]
+              }
+            },
+            "maximum_path": 3,
+            "routing_for_networks": [
+              "172.22.0.0",
+              "172.23.0.0"
+            ],
+            "passive_interfaces": [
+              "Loopback11"
+            ],
+            "routing_information_sources": {
+              "172.22.1.2": {
+                "distance": 121,
+                "last_update": "00:00:16"
+              },
+              "172.22.2.2": {
+                "distance": 121,
+                "last_update": "00:00:22"
+              }
+            },
+            "distance": {
+              "default": 121
+            }
+          },
+          "bgp 65001": {
+            "protocol": "bgp",
+            "instance": "65001",
+            "igp_synchronization": false,
+            "automatic_route_summarization": false,
+            "redistributing": [
+              "static",
+              "ospf 10 (internal)"
+            ],
+            "neighbors": {
+              "172.22.1.2": {
+                "route_map": "LAB-IN"
+              }
+            },
+            "maximum_path": 2,
+            "routing_information_sources": {
+              "172.22.1.2": {
+                "distance": 21,
+                "last_update": "00:11:02"
+              }
+            },
+            "distance": {
+              "external": 21,
+              "internal": 201,
+              "local": 202
+            }
+          }
+        },
+        "nsf_aware": true
+      }
     }
   ]
 }
