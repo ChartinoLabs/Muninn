@@ -51,3 +51,8 @@ SEPARATOR_DASH_SPACE = r"^[-\s]+$"
 
 SEPARATOR_DASH_RE = re.compile(SEPARATOR_DASH, re.MULTILINE)
 SEPARATOR_DASH_SPACE_RE = re.compile(SEPARATOR_DASH_SPACE, re.MULTILINE)
+
+# Interface token with an optional hyphenated prefix, slot path, channel
+# and subinterface. Keep separators and capture groups in the caller.
+INTERFACE_NAME = r"[A-Za-z]+(?:-[A-Za-z]+)*\d+(?:/\d+)*(?::\d+)?(?:\.\d+)?"
+INTERFACE_NAME_RE = re.compile(INTERFACE_NAME)

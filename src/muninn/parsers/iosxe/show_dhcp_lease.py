@@ -138,7 +138,7 @@ def _parse_lease_block(lines: list[str]) -> tuple[str, DhcpLeaseEntry]:
 
         if match := _IP_ADDR_PATTERN.match(line):
             entry["ip_address"] = match.group("ip")
-            interface = canonical_interface_name(match.group("intf"))
+            interface = canonical_interface_name(match.group("intf"), os=OS.CISCO_IOSXE)
             continue
 
         for pattern, handler in _FIELD_HANDLERS:

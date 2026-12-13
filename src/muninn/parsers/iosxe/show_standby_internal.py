@@ -137,7 +137,9 @@ def _parse_vip_section(
         if m:
             entries[m.group("hash")] = {
                 "ip": m.group("ip"),
-                "interface": canonical_interface_name(m.group("intf")),
+                "interface": canonical_interface_name(
+                    m.group("intf"), os=OS.CISCO_IOSXE
+                ),
                 "group": int(m.group("group")),
             }
             idx += 1
@@ -166,7 +168,7 @@ def _parse_mac_section(
         if m:
             pending = (
                 m.group("hash"),
-                canonical_interface_name(m.group("intf")),
+                canonical_interface_name(m.group("intf"), os=OS.CISCO_IOSXE),
                 m.group("mac"),
             )
             idx += 1

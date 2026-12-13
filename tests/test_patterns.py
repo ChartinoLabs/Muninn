@@ -5,6 +5,8 @@ import re
 import pytest
 
 from muninn.patterns import (
+    INTERFACE_NAME,
+    INTERFACE_NAME_RE,
     IPV4_ADDRESS,
     IPV4_ADDRESS_RE,
     IPV4_PREFIX,
@@ -210,3 +212,29 @@ class TestSeparatorDashSpace:
         """Pre-compiled RE locates columnar separator in multi-line text."""
         text = "VLAN  Name   Status\n---- ------ ------\n1     default"
         assert SEPARATOR_DASH_SPACE_RE.search(text)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Tw1/0/1",
+        "Twe0/1:2",
+        "Ap1/0/1.2",
+        "Port-channel1",
+        "mgmt0",
+        "FourHundredGigE1/0/1",
+    ],
+)
+def test_interface_name(name: str) -> None:
+    """Match a complete port or embed it without adding capture groups."""
+    assert INTERFACE_NAME_RE.fullmatch(name)
+    assert re.findall(rf"({INTERFACE_NAME})\s", name + " ") == [name]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["", "Port", "123", "0012.7fff.04d7", "Device_With_A_1", "Gi1/0/1 description"],
+)
+def test_non_interface(name: str) -> None:
+    """Reject non-port tokens."""
+    assert not INTERFACE_NAME_RE.fullmatch(name)

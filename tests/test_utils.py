@@ -78,3 +78,12 @@ class TestCanonicalInterfaceNameCiscoACI:
     def test_mgmt0_preserved(self) -> None:
         """``mgmt0`` keeps its NX-OS form instead of becoming ``Management0``."""
         assert canonical_interface_name("mgmt0", os=OS.CISCO_ACI) == "mgmt0"
+
+
+def test_os_required() -> None:
+    """Callers must supply platform context by keyword."""
+    import inspect
+
+    parameter = inspect.signature(canonical_interface_name).parameters["os"]
+    assert parameter.kind == inspect.Parameter.KEYWORD_ONLY
+    assert parameter.default is inspect.Parameter.empty

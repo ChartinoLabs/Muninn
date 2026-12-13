@@ -75,7 +75,9 @@ class ShowIpVrfInterfacesParser(BaseParser[ShowIpVrfInterfacesResult]):
                 vrf = match.group("vrf")
                 protocol = match.group("protocol")
 
-                interface_name = canonical_interface_name(raw_interface)
+                interface_name = canonical_interface_name(
+                    raw_interface, os=OS.CISCO_IOS
+                )
 
                 entry: VrfInterfaceEntry = {
                     "vrf": vrf,

@@ -3,24 +3,15 @@
 import re
 from typing import Any, ClassVar, Literal, NotRequired, TypedDict, cast
 
-from netutils.interface import canonical_interface_name
-
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._lldp_common import normalize_remote_port
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 _NOT_ADVERTISED = "- not advertised"
-
-_INTERFACE_RE = re.compile(
-    r"^(?:Gi(?:gabitEthernet)?|Fa(?:stEthernet)?|Eth(?:ernet)?|"
-    r"Te(?:nGigabitEthernet)?|Fo(?:rtyGigabitEthernet)?|"
-    r"Hu(?:ndredGigE)?|mgmt|Management|Lo(?:opback)?|"
-    r"Vlan|Po(?:rt-channel)?|Tu(?:nnel)?|Se(?:rial)?|"
-    r"nve|BDI|Twe(?:ntyFiveGigE)?)\d",
-    re.IGNORECASE,
-)
 
 
 OptionalStrField = Literal[
@@ -30,13 +21,6 @@ OptionalStrField = Literal[
     "system_capabilities",
     "enabled_capabilities",
 ]
-
-
-def _canonicalize_if_interface(value: str) -> str:
-    """Return canonical form if value looks like an interface name."""
-    if _INTERFACE_RE.match(value):
-        return canonical_interface_name(value)
-    return value
 
 
 # Key prefixes that may have "- not advertised" appended
@@ -234,8 +218,8 @@ def _is_not_advertised(line: str) -> bool:
 def _outer_neighbor_key(local_intf: str | None, port_id_raw: str) -> str:
     """Top-level key: canonical local interface, or port id when local is absent."""
     if local_intf is not None:
-        return canonical_interface_name(local_intf)
-    return _canonicalize_if_interface(port_id_raw)
+        return canonical_interface_name(local_intf, os=OS.CISCO_IOS)
+    return normalize_remote_port(port_id_raw)
 
 
 def _build_entry(
@@ -254,7 +238,7 @@ def _build_entry(
 
     entry: LldpNeighborDetailEntry = {
         "chassis_id": str(chassis_id),
-        "port_id": _canonicalize_if_interface(str(port_id)),
+        "port_id": normalize_remote_port(str(port_id)),
         "time_remaining": int(str(time_remaining)),
     }
 
@@ -268,7 +252,7 @@ def _build_entry(
     for key in _optional_str_fields:
         val = fields.get(key)
         if val is not None:
-            entry[key] = _canonicalize_if_interface(str(val))
+            entry[key] = normalize_remote_port(str(val))
 
     mgmt = fields.get("management_addresses")
     if mgmt:

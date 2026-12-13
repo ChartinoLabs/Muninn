@@ -63,7 +63,7 @@ def _is_header_or_separator(line: str) -> bool:
 
 def _entry_from_row_match(m: re.Match[str]) -> tuple[str, PowerInlinePriorityEntry]:
     """Build an interface entry from a row regex match."""
-    name = canonical_interface_name(m.group("interface"))
+    name = canonical_interface_name(m.group("interface"), os=OS.CISCO_IOSXE)
     entry: PowerInlinePriorityEntry = {
         "admin_state": m.group("admin_state"),
         "oper_state": m.group("oper_state"),

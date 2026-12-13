@@ -110,7 +110,9 @@ def _parse_type_line(line: str, entry: TrackEntry) -> bool:
     match = _INTERFACE_LINE.match(line)
     if match:
         entry["track_type"] = "Interface"
-        entry["object_name"] = canonical_interface_name(match.group("name"))
+        entry["object_name"] = canonical_interface_name(
+            match.group("name"), os=OS.CISCO_IOSXE
+        )
         entry["parameter"] = match.group("parameter")
         return True
 
@@ -176,7 +178,7 @@ def _parse_detail_line(line: str, entry: TrackEntry) -> bool:
         entry["first_hop_interface_state"] = match.group("state")
         if match.group("prev_interface"):
             entry["prev_first_hop_interface"] = canonical_interface_name(
-                match.group("prev_interface")
+                match.group("prev_interface"), os=OS.CISCO_IOSXE
             )
         return True
 
@@ -206,7 +208,7 @@ def _parse_tracked_by_line(line: str, entry: TrackEntry) -> bool:
         return False
 
     name = match.group("name")
-    interface = canonical_interface_name(match.group("interface"))
+    interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_IOSXE)
     group_id = int(match.group("group_id"))
     tracked_entry: TrackedByEntry = {
         "name": name,

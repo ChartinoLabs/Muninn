@@ -107,7 +107,9 @@ class ShowMplsL2transportVcParser(BaseParser[ShowMplsL2transportVcResult]):
                 vc_id = match.group("vc_id")
                 status = match.group("status")
 
-                interface_name = canonical_interface_name(raw_interface)
+                interface_name = canonical_interface_name(
+                    raw_interface, os=OS.CISCO_IOS
+                )
 
                 entry: VcEntry = {
                     "local_interface": interface_name,

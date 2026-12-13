@@ -75,7 +75,7 @@ def _parse_port_channel_status(raw: str) -> tuple[str, str, str]:
     if not match:
         msg = f"Cannot parse port-channel status: {raw}"
         raise ValueError(msg)
-    name = canonical_interface_name(match.group(1))
+    name = canonical_interface_name(match.group(1), os=OS.CISCO_IOS)
     flags = match.group(2)
     layer = _LAYER_MAP.get(flags[0], flags[0])
     status = _STATUS_MAP.get(flags[1], flags[1])
@@ -88,7 +88,7 @@ def _parse_member_ports(text: str) -> dict[str, MemberPort]:
     for match in re.finditer(r"(\S+?)\(([^)]+)\)", text):
         raw_iface = match.group(1)
         port_status = match.group(2)
-        iface = canonical_interface_name(raw_iface)
+        iface = canonical_interface_name(raw_iface, os=OS.CISCO_IOS)
         members[iface] = MemberPort(
             interface=iface,
             status=port_status,

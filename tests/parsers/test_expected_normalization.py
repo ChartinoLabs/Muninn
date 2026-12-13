@@ -67,13 +67,13 @@ def _looks_like_interface(value: str) -> bool:
     return bool(interface_pattern.match(value))
 
 
-def _normalize_string(value: str, *, os: OS | None = None) -> str:
+def _normalize_string(value: str, *, os: OS) -> str:
     if _looks_like_interface(value):
         return canonical_interface_name(value, os=os)
     return value
 
 
-def _normalize(value: JSONValue, *, os: OS | None = None) -> JSONValue:
+def _normalize(value: JSONValue, *, os: OS) -> JSONValue:
     if isinstance(value, dict):
         normalized: dict[str, JSONValue] = {}
         for key, item in value.items():

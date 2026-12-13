@@ -28,9 +28,9 @@ class ShowCdpNeighborsResult(TypedDict):
 
 # Generic pattern matching an interface-like token:
 # alphabetic prefix, optional space, then digits/slashes/dots/colons.
-_INTF_PATTERN = r"[A-Za-z]+\s*[\d/:.]+?"
+_INTF_PATTERN = r"[A-Za-z]+(?:-[A-Za-z]+)*\s*[\d/:.]+?"
 
-_COLLAPSE_SPACE = re.compile(r"^([A-Za-z]+)\s+(\d)")
+_COLLAPSE_SPACE = re.compile(r"^([A-Za-z]+(?:-[A-Za-z]+)*)\s+(\d)")
 
 # netutils recognizes "Se" but not "Ser" as Serial abbreviation
 _REMAP_SER = re.compile(r"^Ser(\d)")

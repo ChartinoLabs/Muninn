@@ -116,6 +116,12 @@ def generate_test_id(os_name: str, command: str, test_case_path: Path) -> str:
 
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     """Generate parametrized test cases for parser tests."""
+    if "ios_fixture" in metafunc.fixturenames:
+        cases = [case for case in discover_test_cases() if case[0] in {"ios", "iosxe"}]
+        metafunc.parametrize(
+            "ios_fixture", cases, ids=[generate_test_id(*case) for case in cases]
+        )
+
     if "parser_test_case" in metafunc.fixturenames:
         test_cases = discover_test_cases()
 
