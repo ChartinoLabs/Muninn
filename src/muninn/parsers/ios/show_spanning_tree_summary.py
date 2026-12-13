@@ -23,7 +23,8 @@ _TABLE_HEADER_RE = re.compile(
     re.IGNORECASE,
 )
 _ROOT_RANGE_RE = re.compile(
-    r"^(?P<kind>VLAN|MST)(?P<first>\d+)(?:-(?:VLAN|MST)?(?P<last>\d+))?$", re.IGNORECASE
+    r"^(?P<kind>VLAN|MST)(?P<first>\d{1,4})(?:-(?:VLAN|MST)?(?P<last>\d{1,4}))?$",
+    re.IGNORECASE,
 )
 _INSTANCE_ROW_RE = re.compile(
     r"^(?P<kind>VLAN|MST)(?P<id>\d+)\s+(?P<blocking>\d+)\s+(?P<listening>\d+)\s+"
