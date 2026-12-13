@@ -4,6 +4,14 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.11.2 - 2026-12-13
+
+### Fixed Parsers
+
+- Fixed IOS and IOS-XE `show interface status` dropping Ethernet and other numbered ports with unrecognized prefixes.
+- Fixed IOS-XE `show spanning-tree detail` omitting plain PortFast mode and per-port loop guard.
+
+
 ## 0.11.1 - 2026-12-13
 
 ### Fixed Parsers
