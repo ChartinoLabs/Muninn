@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import logging
 import pkgutil
+import re
 import sys
 import threading
 from pathlib import Path
@@ -18,6 +19,17 @@ from muninn.parser import BaseParser
 from muninn.registry import ParserCandidate, ParserSource, RuntimeRegistry
 
 logger = logging.getLogger(__name__)
+
+# Whole replies that mean there is nothing to report, usually because a feature is
+# not configured. IOS-XR prints a timestamp before every reply, even an empty one.
+_NOTHING_TO_REPORT = {
+    OS.CISCO_IOSXR: re.compile(
+        r"\s*(?:\w{3} \w{3} +\d+ [\d:.]+ \S+[ \t]*(?:\n|$))?"
+        r"\s*(?:No IS-IS instances found"
+        r"|% BGP instance '[^']+' not active"
+        r"|% No matching routes found)?\s*"
+    ),
+}
 
 
 def _source_order_for_mode(mode: ExecutionMode) -> tuple[ParserSource, ...]:
@@ -261,7 +273,8 @@ class MuninnRuntime:
     ) -> dict[str, Any]:
         """Parse CLI output into structured data with policy-based fallback."""
         resolved_os = resolve_os(os)
-        if not output.strip():
+        nothing = _NOTHING_TO_REPORT.get(resolved_os)
+        if not output.strip() or (nothing and nothing.fullmatch(output)):
             raise EmptyOutputError(resolved_os.value.name, command)
 
         execution_mode, candidate_order, candidates, fallback_on_invalid_result = (
