@@ -4,6 +4,16 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.14.1 - 2026-12-13
+
+### Fixed Parsers
+
+- `show call-home` on IOS and IOS-XE now returns configured mail servers in `mail_servers` and snapshot commands in `snapshot_commands`. They were missing from the result.
+- `show cdp` on IOS and IOS-XE now reports CDP as off for `% CDP is not enabled`, which previously raised a parse error, and returns version 1 when CDPv2 advertisements are off.
+- `show isis database detail` on IOS-XE now returns inter-area and external prefixes, with the kind in `route_type`. They were missing from the result.
+- `show spanning-tree` on IOS and IOS-XE now returns ports blocked by root guard and similar checks (`BKN*100`). They were missing from the interface table.
+
+
 ## 0.14.0 - 2026-12-13
 
 ### Updated Parsers
