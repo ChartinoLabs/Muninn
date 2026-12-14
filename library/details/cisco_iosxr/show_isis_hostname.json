@@ -14,8 +14,11 @@
             "value": {
               "name": "IsisHostnameEntry",
               "fields": {
-                "level": {
-                  "type": "int",
+                "levels": {
+                  "type": {
+                    "type": "list",
+                    "items": "int"
+                  },
                   "required": true
                 },
                 "hostname": {
@@ -42,34 +45,81 @@
         "instances": {
           "64512": {
             "1930.0000.2001": {
-              "level": 2,
+              "levels": [
+                2
+              ],
               "hostname": "RouterA",
               "local": true
             },
             "1920.0000.2002": {
-              "level": 2,
+              "levels": [
+                2
+              ],
               "hostname": "RouterB",
               "local": false
             },
             "1920.0000.2003": {
-              "level": 2,
+              "levels": [
+                2
+              ],
               "hostname": "RouterC",
               "local": false
             },
             "1920.0000.2052": {
-              "level": 2,
+              "levels": [
+                2
+              ],
               "hostname": "RouterD",
               "local": false
             },
             "1920.0000.2051": {
-              "level": 2,
+              "levels": [
+                2
+              ],
               "hostname": "RouterE",
               "local": false
             },
             "1920.0000.2053": {
-              "level": 2,
+              "levels": [
+                2
+              ],
               "hostname": "RouterF",
               "local": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two instances, with mappings learned at both levels",
+      "input": "Mon Dec 14 13:36:30.097 UTC\n\nIS-IS CORE hostnames\nLevel  System ID      Dynamic Hostname\n 1,2 * 0000.0000.0001 XRISIS-1\n 1,2   0000.0000.0002 XRISIS-2\n\nIS-IS EXTRA hostnames\nLevel  System ID      Dynamic Hostname\n 2   * 0000.0000.0011 XRISIS-1\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "0000.0000.0001": {
+              "levels": [
+                1,
+                2
+              ],
+              "hostname": "XRISIS-1",
+              "local": true
+            },
+            "0000.0000.0002": {
+              "levels": [
+                1,
+                2
+              ],
+              "hostname": "XRISIS-2",
+              "local": false
+            }
+          },
+          "EXTRA": {
+            "0000.0000.0011": {
+              "levels": [
+                2
+              ],
+              "hostname": "XRISIS-1",
+              "local": true
             }
           }
         }

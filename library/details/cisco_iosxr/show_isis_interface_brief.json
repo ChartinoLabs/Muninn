@@ -109,6 +109,58 @@
           }
         }
       }
+    },
+    {
+      "name": "Two instances with passive interfaces that have no MTU",
+      "input": "Mon Dec 14 13:36:28.109 UTC\n\nIS-IS CORE Interfaces\n    Interface      All     Adjs    Adj Topos  Adv Topos  CLNS   MTU    Prio\n                   OK    L1   L2    Run/Cfg    Run/Cfg                L1   L2\n-----------------  ---  ---------  ---------  ---------  ----  ----  --------\nLo10               Yes    -    -      0/0        2/2     No       -    -    -\nGi0/0/0/0          Yes    1*   1*     2/2        2/2     Up    1497   64   64\nGi0/0/0/1          Yes    1    1      2/2        2/2     Up    1497    -    -\n\nIS-IS EXTRA Interfaces\n    Interface      All     Adjs    Adj Topos  Adv Topos  CLNS   MTU    Prio\n                   OK    L1   L2    Run/Cfg    Run/Cfg                L1   L2\n-----------------  ---  ---------  ---------  ---------  ----  ----  --------\nLo10               Yes    -    -      0/0        1/1     No       -    -    -\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "Loopback10": {
+              "all_ok": "Yes",
+              "clns_state": "No",
+              "adj_topos_running": 0,
+              "adj_topos_configured": 0,
+              "adv_topos_running": 2,
+              "adv_topos_configured": 2
+            },
+            "GigabitEthernet0/0/0/0": {
+              "all_ok": "Yes",
+              "clns_state": "Up",
+              "mtu": 1497,
+              "adjacencies_l1": 1,
+              "adjacencies_l2": 1,
+              "priority_l1": 64,
+              "priority_l2": 64,
+              "adj_topos_running": 2,
+              "adj_topos_configured": 2,
+              "adv_topos_running": 2,
+              "adv_topos_configured": 2
+            },
+            "GigabitEthernet0/0/0/1": {
+              "all_ok": "Yes",
+              "clns_state": "Up",
+              "mtu": 1497,
+              "adjacencies_l1": 1,
+              "adjacencies_l2": 1,
+              "adj_topos_running": 2,
+              "adj_topos_configured": 2,
+              "adv_topos_running": 2,
+              "adv_topos_configured": 2
+            }
+          },
+          "EXTRA": {
+            "Loopback10": {
+              "all_ok": "Yes",
+              "clns_state": "No",
+              "adj_topos_running": 0,
+              "adj_topos_configured": 0,
+              "adv_topos_running": 1,
+              "adv_topos_configured": 1
+            }
+          }
+        }
+      }
     }
   ]
 }

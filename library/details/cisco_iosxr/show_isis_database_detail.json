@@ -89,21 +89,21 @@
                   },
                   "is_neighbors": {
                     "type": {
-                      "type": "list",
-                      "items": {
-                        "name": "IsisIsNeighborEntry",
-                        "fields": {
-                          "neighbor_id": {
-                            "type": "str",
-                            "required": true
-                          },
-                          "metric": {
-                            "type": "int",
-                            "required": true
-                          },
-                          "mt": {
-                            "type": "str",
-                            "required": false
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "IsisIsNeighborEntry",
+                          "fields": {
+                            "metrics": {
+                              "type": {
+                                "type": "list",
+                                "items": "int"
+                              },
+                              "required": true
+                            }
                           }
                         }
                       }
@@ -112,21 +112,18 @@
                   },
                   "ip_reachability": {
                     "type": {
-                      "type": "list",
-                      "items": {
-                        "name": "IsisIpReachabilityEntry",
-                        "fields": {
-                          "prefix": {
-                            "type": "str",
-                            "required": true
-                          },
-                          "metric": {
-                            "type": "int",
-                            "required": true
-                          },
-                          "mt": {
-                            "type": "str",
-                            "required": false
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "IsisReachabilityEntry",
+                          "fields": {
+                            "metric": {
+                              "type": "int",
+                              "required": true
+                            }
                           }
                         }
                       }
@@ -135,22 +132,14 @@
                   },
                   "ipv6_reachability": {
                     "type": {
-                      "type": "list",
-                      "items": {
-                        "name": "IsisIpv6ReachabilityEntry",
-                        "fields": {
-                          "prefix": {
-                            "type": "str",
-                            "required": true
-                          },
-                          "metric": {
-                            "type": "int",
-                            "required": true
-                          },
-                          "mt": {
-                            "type": "str",
-                            "required": false
-                          }
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "type": "ref",
+                          "name": "IsisReachabilityEntry"
                         }
                       }
                     },
@@ -167,7 +156,11 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "value": "int"
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "int"
+          }
         },
         "required": false
       },
@@ -175,7 +168,11 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "value": "int"
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "int"
+          }
         },
         "required": false
       }
@@ -193,10 +190,10 @@
                 "sequence_number": "0x00009f02",
                 "checksum": "0xe364",
                 "holdtime": 471,
-                "holdtime_received": 1200,
                 "att": 0,
                 "p_bit": 0,
                 "ol": 0,
+                "holdtime_received": 1200,
                 "area_address": "49.0001",
                 "lsp_mtu": 1492,
                 "nlpid": [
@@ -211,66 +208,63 @@
                 "ip_address": "192.0.2.1",
                 "ipv6_address": "2001:db8::1",
                 "hostname": "RouterA",
-                "is_neighbors": [
-                  {
-                    "neighbor_id": "RouterB.00",
-                    "metric": 100
+                "is_neighbors": {
+                  "Standard": {
+                    "RouterB.00": {
+                      "metrics": [
+                        100,
+                        10
+                      ]
+                    }
                   },
-                  {
-                    "neighbor_id": "RouterB.00",
-                    "metric": 10
-                  },
-                  {
-                    "neighbor_id": "RouterB.00",
-                    "metric": 100,
-                    "mt": "MT (IPv6 Unicast)"
-                  },
-                  {
-                    "neighbor_id": "RouterC.00",
-                    "metric": 10,
-                    "mt": "MT (IPv6 Unicast)"
+                  "IPv6 Unicast": {
+                    "RouterB.00": {
+                      "metrics": [
+                        100
+                      ]
+                    },
+                    "RouterC.00": {
+                      "metrics": [
+                        10
+                      ]
+                    }
                   }
-                ],
-                "ip_reachability": [
-                  {
-                    "prefix": "198.51.100.0/30",
-                    "metric": 100
-                  },
-                  {
-                    "prefix": "198.51.100.4/30",
-                    "metric": 10
-                  },
-                  {
-                    "prefix": "192.0.2.1/32",
-                    "metric": 0
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "198.51.100.0/30": {
+                      "metric": 100
+                    },
+                    "198.51.100.4/30": {
+                      "metric": 10
+                    },
+                    "192.0.2.1/32": {
+                      "metric": 0
+                    }
                   }
-                ],
-                "ipv6_reachability": [
-                  {
-                    "prefix": "2001:db8::1/128",
-                    "metric": 0,
-                    "mt": "MT (IPv6 Unicast)"
-                  },
-                  {
-                    "prefix": "2001:db8:a00:1::/48",
-                    "metric": 1,
-                    "mt": "MT (IPv6 Unicast)"
-                  },
-                  {
-                    "prefix": "2001:db8:1:3312::/64",
-                    "metric": 10,
-                    "mt": "MT (IPv6 Unicast)"
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::1/128": {
+                      "metric": 0
+                    },
+                    "2001:db8:a00:1::/48": {
+                      "metric": 1
+                    },
+                    "2001:db8:1:3312::/64": {
+                      "metric": 10
+                    }
                   }
-                ]
+                }
               },
               "RouterB.00-00": {
                 "sequence_number": "0x00009ee1",
                 "checksum": "0x0e65",
                 "holdtime": 693,
-                "holdtime_received": 1200,
                 "att": 0,
                 "p_bit": 0,
                 "ol": 0,
+                "holdtime_received": 1200,
                 "area_address": "49.0001",
                 "lsp_mtu": 1492,
                 "nlpid": [
@@ -285,47 +279,46 @@
                 "ip_address": "192.0.2.2",
                 "ipv6_address": "2001:db8::2",
                 "hostname": "RouterB",
-                "is_neighbors": [
-                  {
-                    "neighbor_id": "RouterA.00",
-                    "metric": 100
+                "is_neighbors": {
+                  "Standard": {
+                    "RouterA.00": {
+                      "metrics": [
+                        100,
+                        10
+                      ]
+                    }
                   },
-                  {
-                    "neighbor_id": "RouterA.00",
-                    "metric": 10
-                  },
-                  {
-                    "neighbor_id": "RouterA.00",
-                    "metric": 10,
-                    "mt": "MT (IPv6 Unicast)"
+                  "IPv6 Unicast": {
+                    "RouterA.00": {
+                      "metrics": [
+                        10
+                      ]
+                    }
                   }
-                ],
-                "ip_reachability": [
-                  {
-                    "prefix": "198.51.100.8/30",
-                    "metric": 100
-                  },
-                  {
-                    "prefix": "198.51.100.12/30",
-                    "metric": 10
-                  },
-                  {
-                    "prefix": "192.0.2.2/32",
-                    "metric": 0
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "198.51.100.8/30": {
+                      "metric": 100
+                    },
+                    "198.51.100.12/30": {
+                      "metric": 10
+                    },
+                    "192.0.2.2/32": {
+                      "metric": 0
+                    }
                   }
-                ],
-                "ipv6_reachability": [
-                  {
-                    "prefix": "2001:db8::2/128",
-                    "metric": 0,
-                    "mt": "MT (IPv6 Unicast)"
-                  },
-                  {
-                    "prefix": "2001:db8:a00:2::/48",
-                    "metric": 1,
-                    "mt": "MT (IPv6 Unicast)"
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::2/128": {
+                      "metric": 0
+                    },
+                    "2001:db8:a00:2::/48": {
+                      "metric": 1
+                    }
                   }
-                ]
+                }
               },
               "RouterC.00-00": {
                 "sequence_number": "0x00009ee4",
@@ -349,61 +342,449 @@
                 "ip_address": "192.0.2.3",
                 "ipv6_address": "2001:db8::3",
                 "hostname": "RouterC",
-                "is_neighbors": [
-                  {
-                    "neighbor_id": "RouterA.00",
-                    "metric": 100
+                "is_neighbors": {
+                  "Standard": {
+                    "RouterA.00": {
+                      "metrics": [
+                        100,
+                        10
+                      ]
+                    }
                   },
-                  {
-                    "neighbor_id": "RouterA.00",
-                    "metric": 10
-                  },
-                  {
-                    "neighbor_id": "RouterA.00",
-                    "metric": 10,
-                    "mt": "MT (IPv6 Unicast)"
-                  },
-                  {
-                    "neighbor_id": "RouterB.00",
-                    "metric": 10,
-                    "mt": "MT (IPv6 Unicast)"
+                  "IPv6 Unicast": {
+                    "RouterA.00": {
+                      "metrics": [
+                        10
+                      ]
+                    },
+                    "RouterB.00": {
+                      "metrics": [
+                        10
+                      ]
+                    }
                   }
-                ],
-                "ip_reachability": [
-                  {
-                    "prefix": "198.51.100.16/30",
-                    "metric": 100
-                  },
-                  {
-                    "prefix": "198.51.100.20/30",
-                    "metric": 10
-                  },
-                  {
-                    "prefix": "192.0.2.3/32",
-                    "metric": 0
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "198.51.100.16/30": {
+                      "metric": 100
+                    },
+                    "198.51.100.20/30": {
+                      "metric": 10
+                    },
+                    "192.0.2.3/32": {
+                      "metric": 0
+                    }
                   }
-                ],
-                "ipv6_reachability": [
-                  {
-                    "prefix": "2001:db8::3/128",
-                    "metric": 0,
-                    "mt": "MT (IPv6 Unicast)"
-                  },
-                  {
-                    "prefix": "2001:db8:a00:3::/48",
-                    "metric": 1,
-                    "mt": "MT (IPv6 Unicast)"
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::3/128": {
+                      "metric": 0
+                    },
+                    "2001:db8:a00:3::/48": {
+                      "metric": 1
+                    }
                   }
-                ]
+                }
               }
             }
           }
         },
         "total_lsp_count": {
-          "Level-2": 3
+          "64512": {
+            "Level-2": 3
+          }
         },
         "local_lsp_count": {
-          "Level-2": 1
+          "64512": {
+            "Level-2": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Two instances and both levels",
+      "input": "Mon Dec 14 13:36:29.377 UTC\n\nIS-IS CORE (Level-1) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRISIS-1.00-00      * 0x00000006   0x2652        1197 /*            0/0/1\n  Area Address:   49.0001\n  LSP MTU:        1492\n  NLPID:          0xcc\n  NLPID:          0x8e\n  MT:             Standard (IPv4 Unicast)\n  MT:             IPv6 Unicast                                 0/0/1\n  IP Address:     192.0.2.1\n  IPv6 Address:   2001:db8:10::1\n  Hostname:       XRISIS-1\n  Router Cap:     192.0.2.1 D:0 S:0\n  Metric: 10         IS-Extended XRISIS-1.01\n  Metric: 20         MT (IPv6 Unicast) IS-Extended XRISIS-1.01\n  Metric: 21         MT (IPv6 Unicast) IS-Extended XRISIS-2.00\n  Metric: 10         IP-Extended 10.10.0.0/30\n  Metric: 11         IP-Extended 10.10.1.0/30\n  Metric: 0          IP-Extended 192.0.2.1/32\n  Metric: 20         MT (IPv6 Unicast) IPv6 2001:db8::/64\n  Metric: 21         MT (IPv6 Unicast) IPv6 2001:db8:1::/64\n  Metric: 0          MT (IPv6 Unicast) IPv6 2001:db8:10::1/128\nXRISIS-1.01-00        0x00000003   0x8246        1197 /*            0/0/0\n  Metric: 0          IS-Extended XRISIS-2.00\n  Metric: 0          IS-Extended XRISIS-1.00\nXRISIS-2.00-00        0x00000006   0xd124        1197 /1200         0/0/0\n  Area Address:   49.0001\n  LSP MTU:        1492\n  NLPID:          0xcc\n  NLPID:          0x8e\n  MT:             Standard (IPv4 Unicast)\n  MT:             IPv6 Unicast                                 0/0/0\n  IP Address:     192.0.2.2\n  IPv6 Address:   2001:db8:10::2\n  Hostname:       XRISIS-2\n  Router Cap:     192.0.2.2 D:0 S:0\n  Metric: 10         IS-Extended XRISIS-1.01\n  Metric: 21         MT (IPv6 Unicast) IS-Extended XRISIS-1.00\n  Metric: 20         MT (IPv6 Unicast) IS-Extended XRISIS-1.01\n  Metric: 10         IP-Extended 10.10.0.0/30\n  Metric: 11         IP-Extended 10.10.1.0/30\n  Metric: 0          IP-Extended 192.0.2.2/32\n  Metric: 20         MT (IPv6 Unicast) IPv6 2001:db8::/64\n  Metric: 21         MT (IPv6 Unicast) IPv6 2001:db8:1::/64\n  Metric: 0          MT (IPv6 Unicast) IPv6 2001:db8:10::2/128\n\n Total Level-1 LSP count: 3     Local Level-1 LSP count: 1\n\nIS-IS CORE (Level-2) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRISIS-1.00-00      * 0x00000007   0x0b6e        1197 /*            0/0/1\n  Area Address:   49.0001\n  LSP MTU:        1492\n  NLPID:          0xcc\n  NLPID:          0x8e\n  MT:             Standard (IPv4 Unicast)\n  MT:             IPv6 Unicast                                 0/0/1\n  IP Address:     192.0.2.1\n  IPv6 Address:   2001:db8:10::1\n  Hostname:       XRISIS-1\n  Router Cap:     192.0.2.1 D:0 S:0\n  Metric: 10         IS-Extended XRISIS-1.01\n  Metric: 20         MT (IPv6 Unicast) IS-Extended XRISIS-1.01\n  Metric: 21         MT (IPv6 Unicast) IS-Extended XRISIS-2.00\n  Metric: 10         IP-Extended 10.10.0.0/30\n  Metric: 11         IP-Extended 10.10.1.0/30\n  Metric: 0          IP-Extended 192.0.2.1/32\n  Metric: 20         MT (IPv6 Unicast) IPv6 2001:db8::/64\n  Metric: 21         MT (IPv6 Unicast) IPv6 2001:db8:1::/64\n  Metric: 0          MT (IPv6 Unicast) IPv6 2001:db8:10::1/128\nXRISIS-1.01-00        0x00000003   0x8246        1197 /*            0/0/0\n  Metric: 0          IS-Extended XRISIS-2.00\n  Metric: 0          IS-Extended XRISIS-1.00\nXRISIS-2.00-00        0x00000007   0x2009        1197 /1200         0/0/0\n  Area Address:   49.0001\n  LSP MTU:        1492\n  NLPID:          0xcc\n  NLPID:          0x8e\n  MT:             Standard (IPv4 Unicast)\n  MT:             IPv6 Unicast                                 0/0/0\n  IP Address:     192.0.2.2\n  IPv6 Address:   2001:db8:10::2\n  Hostname:       XRISIS-2\n  Router Cap:     192.0.2.2 D:0 S:0\n  Metric: 10         IS-Extended XRISIS-1.01\n  Metric: 21         MT (IPv6 Unicast) IS-Extended XRISIS-1.00\n  Metric: 20         MT (IPv6 Unicast) IS-Extended XRISIS-1.01\n  Metric: 10         IP-Extended 10.10.0.0/30\n  Metric: 11         IP-Extended 10.10.1.0/30\n  Metric: 10         IP-Extended 192.0.2.1/32\n  Metric: 0          IP-Extended 192.0.2.2/32\n  Metric: 20         MT (IPv6 Unicast) IPv6 2001:db8::/64\n  Metric: 21         MT (IPv6 Unicast) IPv6 2001:db8:1::/64\n  Metric: 20         MT (IPv6 Unicast) IPv6 2001:db8:10::1/128\n  Metric: 0          MT (IPv6 Unicast) IPv6 2001:db8:10::2/128\n\n Total Level-2 LSP count: 3     Local Level-2 LSP count: 1\n\nIS-IS EXTRA (Level-2) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRISIS-1.00-00      * 0x00000003   0x4714        1198 /*            0/0/0\n  Area Address:   49.0002\n  LSP MTU:        1492\n  NLPID:          0xcc\n  IP Address:     192.0.2.1\n  Hostname:       XRISIS-1\n  Metric: 0          IP-Extended 192.0.2.1/32\n\n Total Level-2 LSP count: 1     Local Level-2 LSP count: 1\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "Level-1": {
+              "XRISIS-1.00-00": {
+                "sequence_number": "0x00000006",
+                "checksum": "0x2652",
+                "holdtime": 1197,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 1,
+                "is_local": true,
+                "area_address": "49.0001",
+                "lsp_mtu": 1492,
+                "nlpid": [
+                  "0xcc",
+                  "0x8e"
+                ],
+                "mt": [
+                  "Standard (IPv4 Unicast)",
+                  "IPv6 Unicast"
+                ],
+                "ip_address": "192.0.2.1",
+                "ipv6_address": "2001:db8:10::1",
+                "hostname": "XRISIS-1",
+                "is_neighbors": {
+                  "Standard": {
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        10
+                      ]
+                    }
+                  },
+                  "IPv6 Unicast": {
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        20
+                      ]
+                    },
+                    "XRISIS-2.00": {
+                      "metrics": [
+                        21
+                      ]
+                    }
+                  }
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "10.10.0.0/30": {
+                      "metric": 10
+                    },
+                    "10.10.1.0/30": {
+                      "metric": 11
+                    },
+                    "192.0.2.1/32": {
+                      "metric": 0
+                    }
+                  }
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::/64": {
+                      "metric": 20
+                    },
+                    "2001:db8:1::/64": {
+                      "metric": 21
+                    },
+                    "2001:db8:10::1/128": {
+                      "metric": 0
+                    }
+                  }
+                }
+              },
+              "XRISIS-1.01-00": {
+                "sequence_number": "0x00000003",
+                "checksum": "0x8246",
+                "holdtime": 1197,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 0,
+                "is_neighbors": {
+                  "Standard": {
+                    "XRISIS-2.00": {
+                      "metrics": [
+                        0
+                      ]
+                    },
+                    "XRISIS-1.00": {
+                      "metrics": [
+                        0
+                      ]
+                    }
+                  }
+                }
+              },
+              "XRISIS-2.00-00": {
+                "sequence_number": "0x00000006",
+                "checksum": "0xd124",
+                "holdtime": 1197,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 0,
+                "holdtime_received": 1200,
+                "area_address": "49.0001",
+                "lsp_mtu": 1492,
+                "nlpid": [
+                  "0xcc",
+                  "0x8e"
+                ],
+                "mt": [
+                  "Standard (IPv4 Unicast)",
+                  "IPv6 Unicast"
+                ],
+                "ip_address": "192.0.2.2",
+                "ipv6_address": "2001:db8:10::2",
+                "hostname": "XRISIS-2",
+                "is_neighbors": {
+                  "Standard": {
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        10
+                      ]
+                    }
+                  },
+                  "IPv6 Unicast": {
+                    "XRISIS-1.00": {
+                      "metrics": [
+                        21
+                      ]
+                    },
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        20
+                      ]
+                    }
+                  }
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "10.10.0.0/30": {
+                      "metric": 10
+                    },
+                    "10.10.1.0/30": {
+                      "metric": 11
+                    },
+                    "192.0.2.2/32": {
+                      "metric": 0
+                    }
+                  }
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::/64": {
+                      "metric": 20
+                    },
+                    "2001:db8:1::/64": {
+                      "metric": 21
+                    },
+                    "2001:db8:10::2/128": {
+                      "metric": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Level-2": {
+              "XRISIS-1.00-00": {
+                "sequence_number": "0x00000007",
+                "checksum": "0x0b6e",
+                "holdtime": 1197,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 1,
+                "is_local": true,
+                "area_address": "49.0001",
+                "lsp_mtu": 1492,
+                "nlpid": [
+                  "0xcc",
+                  "0x8e"
+                ],
+                "mt": [
+                  "Standard (IPv4 Unicast)",
+                  "IPv6 Unicast"
+                ],
+                "ip_address": "192.0.2.1",
+                "ipv6_address": "2001:db8:10::1",
+                "hostname": "XRISIS-1",
+                "is_neighbors": {
+                  "Standard": {
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        10
+                      ]
+                    }
+                  },
+                  "IPv6 Unicast": {
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        20
+                      ]
+                    },
+                    "XRISIS-2.00": {
+                      "metrics": [
+                        21
+                      ]
+                    }
+                  }
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "10.10.0.0/30": {
+                      "metric": 10
+                    },
+                    "10.10.1.0/30": {
+                      "metric": 11
+                    },
+                    "192.0.2.1/32": {
+                      "metric": 0
+                    }
+                  }
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::/64": {
+                      "metric": 20
+                    },
+                    "2001:db8:1::/64": {
+                      "metric": 21
+                    },
+                    "2001:db8:10::1/128": {
+                      "metric": 0
+                    }
+                  }
+                }
+              },
+              "XRISIS-1.01-00": {
+                "sequence_number": "0x00000003",
+                "checksum": "0x8246",
+                "holdtime": 1197,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 0,
+                "is_neighbors": {
+                  "Standard": {
+                    "XRISIS-2.00": {
+                      "metrics": [
+                        0
+                      ]
+                    },
+                    "XRISIS-1.00": {
+                      "metrics": [
+                        0
+                      ]
+                    }
+                  }
+                }
+              },
+              "XRISIS-2.00-00": {
+                "sequence_number": "0x00000007",
+                "checksum": "0x2009",
+                "holdtime": 1197,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 0,
+                "holdtime_received": 1200,
+                "area_address": "49.0001",
+                "lsp_mtu": 1492,
+                "nlpid": [
+                  "0xcc",
+                  "0x8e"
+                ],
+                "mt": [
+                  "Standard (IPv4 Unicast)",
+                  "IPv6 Unicast"
+                ],
+                "ip_address": "192.0.2.2",
+                "ipv6_address": "2001:db8:10::2",
+                "hostname": "XRISIS-2",
+                "is_neighbors": {
+                  "Standard": {
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        10
+                      ]
+                    }
+                  },
+                  "IPv6 Unicast": {
+                    "XRISIS-1.00": {
+                      "metrics": [
+                        21
+                      ]
+                    },
+                    "XRISIS-1.01": {
+                      "metrics": [
+                        20
+                      ]
+                    }
+                  }
+                },
+                "ip_reachability": {
+                  "Standard": {
+                    "10.10.0.0/30": {
+                      "metric": 10
+                    },
+                    "10.10.1.0/30": {
+                      "metric": 11
+                    },
+                    "192.0.2.1/32": {
+                      "metric": 10
+                    },
+                    "192.0.2.2/32": {
+                      "metric": 0
+                    }
+                  }
+                },
+                "ipv6_reachability": {
+                  "IPv6 Unicast": {
+                    "2001:db8::/64": {
+                      "metric": 20
+                    },
+                    "2001:db8:1::/64": {
+                      "metric": 21
+                    },
+                    "2001:db8:10::1/128": {
+                      "metric": 20
+                    },
+                    "2001:db8:10::2/128": {
+                      "metric": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "EXTRA": {
+            "Level-2": {
+              "XRISIS-1.00-00": {
+                "sequence_number": "0x00000003",
+                "checksum": "0x4714",
+                "holdtime": 1198,
+                "att": 0,
+                "p_bit": 0,
+                "ol": 0,
+                "is_local": true,
+                "area_address": "49.0002",
+                "lsp_mtu": 1492,
+                "nlpid": [
+                  "0xcc"
+                ],
+                "ip_address": "192.0.2.1",
+                "hostname": "XRISIS-1",
+                "ip_reachability": {
+                  "Standard": {
+                    "192.0.2.1/32": {
+                      "metric": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "total_lsp_count": {
+          "CORE": {
+            "Level-1": 3,
+            "Level-2": 3
+          },
+          "EXTRA": {
+            "Level-2": 1
+          }
+        },
+        "local_lsp_count": {
+          "CORE": {
+            "Level-1": 1,
+            "Level-2": 1
+          },
+          "EXTRA": {
+            "Level-2": 1
+          }
         }
       }
     }
