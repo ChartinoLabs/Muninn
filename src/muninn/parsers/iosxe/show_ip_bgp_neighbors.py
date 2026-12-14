@@ -67,8 +67,8 @@ class NeighborEntry(TypedDict):
     state_duration: NotRequired[str]
     hold_time: int
     keepalive_interval: int
-    last_read: str
-    last_write: str
+    last_read: NotRequired[str]
+    last_write: NotRequired[str]
     message_stats: MessageStats
     connections_established: int
     connections_dropped: int
@@ -88,11 +88,15 @@ class ShowIpBgpNeighborsResult(TypedDict):
 
 # --- Compiled regex patterns ---
 
+# Looser than the full header, so a header we can't read raises an error instead
+# of adding its lines to the previous neighbor.
+_NEIGHBOR_START_RE = re.compile(r"^BGP neighbor is (?P<neighbor>[^\s,]+)")
+
 _NEIGHBOR_HEADER_RE = re.compile(
     r"^BGP neighbor is (?P<neighbor>\S+),\s+"
     r"(?:vrf (?P<vrf>\S+),\s+)?"
     r"remote AS (?P<remote_as>\d+),\s+"
-    r"(?:local AS (?P<local_as>\d+),\s+)?"
+    r"(?:local AS (?P<local_as>\d+)[^,]*,\s+)?"
     r"(?P<link_type>\S+) link"
 )
 
@@ -170,7 +174,7 @@ def _split_neighbor_blocks(
     current_lines: list[str] = []
 
     for line in output.splitlines():
-        m = _NEIGHBOR_HEADER_RE.match(line)
+        m = _NEIGHBOR_START_RE.match(line)
         if m:
             if current_ip is not None:
                 blocks.append((current_ip, current_lines))
@@ -493,8 +497,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
         "bgp_state": "Unknown",
         "hold_time": 0,
         "keepalive_interval": 0,
-        "last_read": "",
-        "last_write": "",
         "message_stats": _build_empty_message_stats(),
         "connections_established": 0,
         "connections_dropped": 0,
@@ -565,6 +567,7 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 @register(OS.CISCO_IOSXE, "show ip bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp neighbors")
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
+@register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")
 @register(OS.CISCO_IOS, "show ip bgp vpnv4 all neighbors")
 class ShowIpBgpNeighborsParser(BaseParser["ShowIpBgpNeighborsResult"]):
     """Parser for 'show ip bgp neighbors' on IOS-XE.
