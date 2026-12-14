@@ -1,0 +1,352 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bgp ipv6 unicast",
+  "schema": {
+    "name": "ShowBgpAllResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AddressFamilyEntry",
+            "fields": {
+              "table_version": {
+                "type": "int",
+                "required": false
+              },
+              "router_id": {
+                "type": "str",
+                "required": false
+              },
+              "route_distinguishers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "RdEntry",
+                    "fields": {
+                      "rd": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "default_vrf": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "vrf_router_id": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "af_private_import_to_af": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "pfx_count": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pfx_limit": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "paths": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "PathEntry",
+                                    "fields": {
+                                      "status_codes": {
+                                        "type": "str",
+                                        "required": true
+                                      },
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": false
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": true
+                                      },
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false
+                                      },
+                                      "locprf": {
+                                        "type": "int",
+                                        "required": false
+                                      },
+                                      "weight": {
+                                        "type": "int",
+                                        "required": true
+                                      },
+                                      "as_path": {
+                                        "type": "str",
+                                        "required": false
+                                      },
+                                      "origin": {
+                                        "type": "str",
+                                        "required": true
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true
+                              }
+                            }
+                          }
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "RouteEntry"
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local, aggregate and received networks, with long prefixes that wrap",
+      "input": "BGP table version is 7, local router ID is 192.0.2.1\nStatus codes: s suppressed, d damped, h history, * valid, > best, i - internal,\n              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,\n              x best-external, a additional-path, c RIB-compressed,\n              t secondary path, L long-lived-stale,\nOrigin codes: i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>   2001:DB8:A1::/64 ::                       0         32768 i\n *>   2001:DB8:A1::/48 ::                                 32768 i\n *>   2001:DB8:A2::/64 2001:DB8:12::2           0             0 65002 i\n *                     2001:DB8::2              0             0 65002 i\n *>   2001:DB8:A2::/48 2001:DB8:12::2           0             0 65002 i\n *                     2001:DB8::2              0             0 65002 i\n *>   2001:DB8:B1:AAAA:BBBB:CCCC:DDDD:1/128\n                      ::                       0         32768 i\n *>   2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128\n                      2001:DB8:12::2           0             0 65002 i\n *                     2001:DB8::2              0             0 65002 i\n",
+      "expected": {
+        "address_families": {
+          "IPv6 Unicast": {
+            "table_version": 7,
+            "router_id": "192.0.2.1",
+            "routes": {
+              "2001:DB8:A1::/64": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "i",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:A1::/48": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "i"
+                  }
+                ]
+              },
+              "2001:DB8:A2::/64": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2001:DB8:12::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  },
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2001:DB8::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:A2::/48": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2001:DB8:12::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  },
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2001:DB8::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:B1:AAAA:BBBB:CCCC:DDDD:1/128": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "i",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2001:DB8:12::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  },
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2001:DB8::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Next hops long enough to push the metric and path onto the next line",
+      "input": "BGP table version is 10, local router ID is 192.0.2.1\nStatus codes: s suppressed, d damped, h history, * valid, > best, i - internal,\n              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,\n              x best-external, a additional-path, c RIB-compressed,\n              t secondary path, L long-lived-stale,\nOrigin codes: i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>   2001:DB8:A1::/64 ::                       0         32768 i\n *>   2001:DB8:A1::/48 ::                                 32768 i\n *>   2001:DB8:A2::/64 2001:DB8:12:0:AAAA:BBBB:CCCC:2\n                                                0             0 65002 i\n *                     2001:DB8::2              0             0 65002 i\n *>   2001:DB8:A2::/48 2001:DB8:12:0:AAAA:BBBB:CCCC:2\n                                                0             0 65002 i\n *                     2001:DB8::2              0             0 65002 i\n *>   2001:DB8:B1:AAAA:BBBB:CCCC:DDDD:1/128\n                      ::                       0         32768 i\n *>   2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128\n                      2001:DB8:12:0:AAAA:BBBB:CCCC:2\n                                                0             0 65002 i\n *                     2001:DB8::2              0             0 65002 i\n",
+      "expected": {
+        "address_families": {
+          "IPv6 Unicast": {
+            "table_version": 10,
+            "router_id": "192.0.2.1",
+            "routes": {
+              "2001:DB8:A1::/64": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "i",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:A1::/48": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "i"
+                  }
+                ]
+              },
+              "2001:DB8:A2::/64": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2001:DB8:12:0:AAAA:BBBB:CCCC:2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  },
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2001:DB8::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:A2::/48": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2001:DB8:12:0:AAAA:BBBB:CCCC:2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  },
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2001:DB8::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:B1:AAAA:BBBB:CCCC:DDDD:1/128": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "i",
+                    "metric": 0
+                  }
+                ]
+              },
+              "2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2001:DB8:12:0:AAAA:BBBB:CCCC:2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  },
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2001:DB8::2",
+                    "weight": 0,
+                    "origin": "i",
+                    "as_path": "65002",
+                    "metric": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "BGP is not configured",
+      "input": "% BGP not active\n",
+      "expected": {
+        "address_families": {}
+      }
+    }
+  ]
+}

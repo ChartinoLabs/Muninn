@@ -1,0 +1,750 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bgp ipv6 unicast neighbors",
+  "schema": {
+    "name": "ShowIpBgpNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "NeighborEntry",
+            "fields": {
+              "remote_as": {
+                "type": "int",
+                "required": true
+              },
+              "local_as": {
+                "type": "int",
+                "required": false
+              },
+              "link_type": {
+                "type": "str",
+                "required": true
+              },
+              "vrf": {
+                "type": "str",
+                "required": false
+              },
+              "description": {
+                "type": "str",
+                "required": false
+              },
+              "peer_group": {
+                "type": "str",
+                "required": false
+              },
+              "bgp_version": {
+                "type": "int",
+                "required": true
+              },
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "bgp_state": {
+                "type": "str",
+                "required": true
+              },
+              "state_duration": {
+                "type": "str",
+                "required": false
+              },
+              "hold_time": {
+                "type": "int",
+                "required": true
+              },
+              "keepalive_interval": {
+                "type": "int",
+                "required": true
+              },
+              "last_read": {
+                "type": "str",
+                "required": false
+              },
+              "last_write": {
+                "type": "str",
+                "required": false
+              },
+              "message_stats": {
+                "type": {
+                  "name": "MessageStats",
+                  "fields": {
+                    "opens_sent": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "opens_rcvd": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "notifications_sent": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "notifications_rcvd": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "updates_sent": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "updates_rcvd": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "keepalives_sent": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "keepalives_rcvd": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "route_refresh_sent": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "route_refresh_rcvd": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "total_sent": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "total_rcvd": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                },
+                "required": true
+              },
+              "connections_established": {
+                "type": "int",
+                "required": true
+              },
+              "connections_dropped": {
+                "type": "int",
+                "required": true
+              },
+              "last_reset": {
+                "type": "str",
+                "required": false
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "AddressFamilyInfo",
+                    "fields": {
+                      "table_version": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "neighbor_version": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "peer_group": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "inbound_soft_reconfig": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "community_attr_sent": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "prefix_activity": {
+                        "type": {
+                          "name": "PrefixActivity",
+                          "fields": {
+                            "prefixes_current_sent": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "prefixes_current_rcvd": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "prefixes_total_sent": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "prefixes_total_rcvd": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "implicit_withdraw_sent": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "implicit_withdraw_rcvd": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "explicit_withdraw_sent": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "explicit_withdraw_rcvd": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "used_as_bestpath": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "used_as_multipath": {
+                              "type": "int",
+                              "required": true
+                            }
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "local_host": {
+                "type": "str",
+                "required": false
+              },
+              "local_port": {
+                "type": "int",
+                "required": false
+              },
+              "foreign_host": {
+                "type": "str",
+                "required": false
+              },
+              "foreign_port": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Established, shut down and unreachable neighbors",
+      "input": "BGP neighbor is 2001:DB8::2,  remote AS 65002, external link\n  BGP version 4, remote router ID 192.0.2.2\n  BGP state = Established, up for 00:01:17\n  Last read 00:00:07, last write 00:00:07, hold time is 180, keepalive interval is 60 seconds\n  Last update received: 00:00:07\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv6 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                5          3\n    Keepalives:             2          2\n    Route Refresh:          0          0\n    Total:                  8          6\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  Session: 2001:DB8::2\n  BGP table version 7, neighbor version 7/0\n  Output queue size : 0\n  Index 1, Advertise bit 0\n  1 update-group member\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               6          3 (Consumes 480 bytes)\n    Prefixes Total:                 6          3\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 2, min 0\n  Current session network count peaked at 3 entries at 02:08:58 Dec 14 2026 UTC (00:00:07.402 ago)\n  Highest network count observed at 3 entries at 02:08:58 Dec 14 2026 UTC (00:00:07.402 ago)\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8::2\n  Route to peer address reachability Up: 2; Down: 1\n    Last notification 00:00:46\n  Connections established 1; dropped 0\n  Last reset never\n  External BGP neighbor may be up to 3 hops away.\n  External BGP neighbor NOT configured for connected checks (multi-hop no-disable-connected-check)\n  Interface associated: (none) (peering address NOT in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 3\nLocal host: 2001:DB8::1, Local port: 179\nForeign host: 2001:DB8::2, Foreign port: 27725\nConnection tableid (VRF): 0\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x265F6):\nTimer          Starts    Wakeups            Next\nRetrans             4          0             0x0\nTimeWait            0          0             0x0\nAckHold             4          2             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            0          0             0x0\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 2783288770  snduna: 2783289251  sndnxt: 2783289251\nirs: 2651548779  rcvnxt: 2651549085\n\nsndwnd:  15904  scale:      0  maxrcvwnd:  16384\nrcvwnd:  16079  scale:      0  delrcvwnd:    305\n\nSRTT: 413 ms, RTTO: 3205 ms, RTV: 2792 ms, KRTT: 0 ms\nminRTT: 0 ms, maxRTT: 1000 ms, ACK hold: 120 ms\nuptime: 77880 ms, Sent idletime: 7139 ms, Receive idletime: 7018 ms\nStatus Flags: passive open, gen tcbs\nOption Flags: nagle, path mtu capable, SACK option permitted\n  win-scale\nIP Precedence value : 6\nWindow update Optimisation : Enabled\nACK Optimisation : Dynamic ACK Tuning Enabled\n\nDatagrams (max data segment is 1440 bytes):\nPeer MSS:       1440\nRcvd: 9 (out of order: 0), with data: 4, total data bytes: 305\nSent: 8 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 8, total data bytes: 824\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x7C360702B6A8  FREE\n\nBGP neighbor is 2001:DB8:12::2,  remote AS 65002, external link\n Description: eBGP on link A\n  BGP version 4, remote router ID 192.0.2.2\n  BGP state = Established, up for 00:01:17\n  Last read 00:00:07, last write 00:00:07, hold time is 180, keepalive interval is 60 seconds\n  Last update received: 00:00:07\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv6 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                3          3\n    Keepalives:             2          2\n    Route Refresh:          0          0\n    Total:                  6          6\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  Session: 2001:DB8:12::2\n  BGP table version 7, neighbor version 7/0\n  Output queue size : 0\n  Index 2, Advertise bit 1\n  2 update-group member\n  Inbound soft reconfiguration allowed\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               3          3 (Consumes 480 bytes)\n    Prefixes Total:                 3          3\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          3\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Bestpath from this peer:              3        n/a\n    Total:                                3          0\n  Number of NLRIs in the update sent: max 2, min 0\n  Current session network count peaked at 3 entries at 02:08:58 Dec 14 2026 UTC (00:00:07.403 ago)\n  Highest network count observed at 3 entries at 02:08:58 Dec 14 2026 UTC (00:00:07.403 ago)\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8:12::2\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 00:01:26\n  Connections established 1; dropped 0\n  Last reset never\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associated: Ethernet0/1 (peering address in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\nLocal host: 2001:DB8:12::1, Local port: 179\nForeign host: 2001:DB8:12::2, Foreign port: 39971\nConnection tableid (VRF): 0\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x265F6):\nTimer          Starts    Wakeups            Next\nRetrans             4          0             0x0\nTimeWait            0          0             0x0\nAckHold             4          1             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            0          0             0x0\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 1960961034  snduna: 1960961372  sndnxt: 1960961372\nirs: 4073735388  rcvnxt: 4073735726\n\nsndwnd:  16047  scale:      0  maxrcvwnd:  16384\nrcvwnd:  16047  scale:      0  delrcvwnd:    337\n\nSRTT: 413 ms, RTTO: 3205 ms, RTV: 2792 ms, KRTT: 0 ms\nminRTT: 0 ms, maxRTT: 1000 ms, ACK hold: 120 ms\nuptime: 77878 ms, Sent idletime: 7139 ms, Receive idletime: 7018 ms\nStatus Flags: passive open, gen tcbs\nOption Flags: nagle, path mtu capable, SACK option permitted\n  win-scale\nIP Precedence value : 6\nWindow update Optimisation : Enabled\nACK Optimisation : Dynamic ACK Tuning Enabled\n\nDatagrams (max data segment is 1440 bytes):\nPeer MSS:       1440\nRcvd: 9 (out of order: 0), with data: 4, total data bytes: 337\nSent: 7 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 7, total data bytes: 641\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x7C360702B5D8  FREE\n\nBGP neighbor is 2001:DB8:EEEE::1,  remote AS 65010, external link\n Administratively shut down\n  BGP version 4, remote router ID 0.0.0.0\n  BGP state = Idle, down for never\n  Last update received: n/a\n  Neighbor sessions:\n    0 active, is not multisession capable (disabled)\n    Stateful switchover support enabled: NO\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  BGP table version 7, neighbor version 1/7\n  Output queue size : 0\n  Index 0, Advertise bit 0\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               0          0\n    Prefixes Total:                 0          0\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 0, min 0\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8:EEEE::1\n  Route to peer address reachability Up: 0; Down: 0\n    Last notification never\n  Connections established 0; dropped 0\n  Last reset never\n  External BGP neighbor not directly connected.\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associated: (none) (peering address NOT in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\n  No active TCP connection\n\nBGP neighbor is 2001:DB8:FFFF:FFFF:FFFF:FFFF:FFFF:1,  remote AS 65001, internal link\n  BGP version 4, remote router ID 0.0.0.0\n  BGP state = Idle, down for never\n  Last update received: n/a\n  Neighbor sessions:\n    0 active, is not multisession capable (disabled)\n    Stateful switchover support enabled: NO\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: IPv6 Unicast\n  BGP table version 7, neighbor version 1/7\n  Output queue size : 0\n  Index 0, Advertise bit 0\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               0          0\n    Prefixes Total:                 0          0\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 0, min 0\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8:FFFF:FFFF:FFFF:FFFF:FFFF:1\n  Route to peer address reachability Up: 0; Down: 0\n    Last notification never\n  Connections established 0; dropped 0\n  Last reset never\n  Interface associated: (none) (peering address NOT in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\n  No active TCP connection\n",
+      "expected": {
+        "neighbors": {
+          "2001:DB8::2": {
+            "remote_as": 65002,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "192.0.2.2",
+            "bgp_state": "Established",
+            "hold_time": 180,
+            "keepalive_interval": 60,
+            "message_stats": {
+              "opens_sent": 1,
+              "opens_rcvd": 1,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 5,
+              "updates_rcvd": 3,
+              "keepalives_sent": 2,
+              "keepalives_rcvd": 2,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 8,
+              "total_rcvd": 6
+            },
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 7,
+                "neighbor_version": 7,
+                "prefix_activity": {
+                  "prefixes_current_sent": 6,
+                  "prefixes_current_rcvd": 3,
+                  "prefixes_total_sent": 6,
+                  "prefixes_total_rcvd": 3,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "state_duration": "00:01:17",
+            "last_read": "00:00:07",
+            "last_write": "00:00:07",
+            "local_host": "2001:DB8::1",
+            "local_port": 179,
+            "foreign_host": "2001:DB8::2",
+            "foreign_port": 27725
+          },
+          "2001:DB8:12::2": {
+            "remote_as": 65002,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "192.0.2.2",
+            "bgp_state": "Established",
+            "hold_time": 180,
+            "keepalive_interval": 60,
+            "message_stats": {
+              "opens_sent": 1,
+              "opens_rcvd": 1,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 3,
+              "updates_rcvd": 3,
+              "keepalives_sent": 2,
+              "keepalives_rcvd": 2,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 6,
+              "total_rcvd": 6
+            },
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 7,
+                "neighbor_version": 7,
+                "inbound_soft_reconfig": true,
+                "prefix_activity": {
+                  "prefixes_current_sent": 3,
+                  "prefixes_current_rcvd": 3,
+                  "prefixes_total_sent": 3,
+                  "prefixes_total_rcvd": 3,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 3,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "description": "eBGP on link A",
+            "state_duration": "00:01:17",
+            "last_read": "00:00:07",
+            "last_write": "00:00:07",
+            "local_host": "2001:DB8:12::1",
+            "local_port": 179,
+            "foreign_host": "2001:DB8:12::2",
+            "foreign_port": 39971
+          },
+          "2001:DB8:EEEE::1": {
+            "remote_as": 65010,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "0.0.0.0",
+            "bgp_state": "Idle",
+            "hold_time": 0,
+            "keepalive_interval": 0,
+            "message_stats": {
+              "opens_sent": 0,
+              "opens_rcvd": 0,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 0,
+              "updates_rcvd": 0,
+              "keepalives_sent": 0,
+              "keepalives_rcvd": 0,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 0,
+              "total_rcvd": 0
+            },
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 7,
+                "neighbor_version": 1,
+                "prefix_activity": {
+                  "prefixes_current_sent": 0,
+                  "prefixes_current_rcvd": 0,
+                  "prefixes_total_sent": 0,
+                  "prefixes_total_rcvd": 0,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "state_duration": "never"
+          },
+          "2001:DB8:FFFF:FFFF:FFFF:FFFF:FFFF:1": {
+            "remote_as": 65001,
+            "link_type": "internal",
+            "bgp_version": 4,
+            "router_id": "0.0.0.0",
+            "bgp_state": "Idle",
+            "hold_time": 0,
+            "keepalive_interval": 0,
+            "message_stats": {
+              "opens_sent": 0,
+              "opens_rcvd": 0,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 0,
+              "updates_rcvd": 0,
+              "keepalives_sent": 0,
+              "keepalives_rcvd": 0,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 0,
+              "total_rcvd": 0
+            },
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 7,
+                "neighbor_version": 1,
+                "prefix_activity": {
+                  "prefixes_current_sent": 0,
+                  "prefixes_current_rcvd": 0,
+                  "prefixes_total_sent": 0,
+                  "prefixes_total_rcvd": 0,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "state_duration": "never"
+          }
+        }
+      }
+    },
+    {
+      "name": "Local AS options, peer group, link-local and IBGP neighbors",
+      "input": "BGP neighbor is 2001:DB8::2,  remote AS 65002,  local AS 65001 no-prepend replace-as, external link\n Description: Direct external\n Member of peer-group EDGE for session parameters\n  BGP version 4, remote router ID 192.0.2.2\n  BGP state = Established, up for 00:00:41\n  Last read 00:00:01, last write 00:00:01, hold time is 30, keepalive interval is 10 seconds\n  Configured hold time is 30, keepalive interval is 10 seconds\n  Minimum holdtime from neighbor is 0 seconds\n  Last update received: 00:00:11\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv6 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                7          7\n    Keepalives:             6          6\n    Route Refresh:          0          0\n    Total:                 14         14\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  Session: 2001:DB8::2\n  BGP table version 16, neighbor version 16/0\n  Output queue size : 0\n  Index 5, Advertise bit 0\n  5 update-group member\n  EDGE peer-group member\n  Inbound soft reconfiguration allowed\n  My AS number is allowed for 1 number of times\n  Community attribute sent to this neighbor\n  Extended-community attribute sent to this neighbor\n  Default weight 100\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               6          3 (Consumes 960 bytes)\n    Prefixes Total:                 9          6\n    Implicit Withdraw:              3          0\n    Explicit Withdraw:              0          3\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n    Saved (soft-reconfig):        n/a          3 (Consumes 480 bytes)\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    AS_PATH loop:                       n/a          3\n    Total:                                0          3\n  Number of NLRIs in the update sent: max 2, min 0\n  Current session network count peaked at 6 entries at 02:44:50 Dec 14 2026 UTC (00:00:42.034 ago)\n  Highest network count observed at 6 entries at 02:44:50 Dec 14 2026 UTC (00:00:42.034 ago)\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8::2\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 00:03:26\n  Connections established 2; dropped 1\n  Last reset 00:00:42, due to Local AS change of session 1\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associated: Ethernet0/1 (peering address in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\nLocal host: 2001:DB8::1, Local port: 22646\nForeign host: 2001:DB8::2, Foreign port: 179\nConnection tableid (VRF): 0\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x113503):\nTimer          Starts    Wakeups            Next\nRetrans             9          0             0x0\nTimeWait            0          0             0x0\nAckHold             9          6             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0        0x19B9CE\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 1397045212  snduna: 1397046040  sndnxt: 1397046040\nirs:  788965987  rcvnxt:  788966847\n\nsndwnd:  15557  scale:      0  maxrcvwnd:  16384\nrcvwnd:  15525  scale:      0  delrcvwnd:    859\n\nSRTT: 699 ms, RTTO: 2656 ms, RTV: 1957 ms, KRTT: 0 ms\nminRTT: 0 ms, maxRTT: 1000 ms, ACK hold: 120 ms\nuptime: 41717 ms, Sent idletime: 1074 ms, Receive idletime: 1194 ms\nStatus Flags: active open\nOption Flags: nagle, path mtu capable, SACK option permitted\n  win-scale\nIP Precedence value : 6\nWindow update Optimisation : Enabled\nACK Optimisation : Dynamic ACK Tuning Enabled\n\nDatagrams (max data segment is 1440 bytes):\nPeer MSS:       1440\nRcvd: 17 (out of order: 0), with data: 9, total data bytes: 859\nSent: 18 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 18, total data bytes: 1571\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x712114924D10  FREE\n\nBGP neighbor is 2001:DB8::99,  remote AS 65199, external link\n Administratively shut down\n  BGP version 4, remote router ID 0.0.0.0\n  BGP state = Idle, down for never\n  Last update received: n/a\n  Neighbor sessions:\n    0 active, is not multisession capable (disabled)\n    Stateful switchover support enabled: NO\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  BGP table version 16, neighbor version 1/16\n  Output queue size : 0\n  Index 0, Advertise bit 0\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               0          0\n    Prefixes Total:                 0          0\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 0, min 0\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8::99\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 00:03:25\n  Connections established 0; dropped 0\n  Last reset never\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associated: (none) (peering address NOT in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\n  No active TCP connection\n\nBGP neighbor is 2001:DB8:2::2,  remote AS 65000, internal link\n Description: Internal\n  BGP version 4, remote router ID 192.0.2.2\n  BGP state = Established, up for 00:03:13\n  Last read 00:00:41, last write 00:00:41, hold time is 180, keepalive interval is 60 seconds\n  Last update received: 00:00:41\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv6 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                9          9\n    Keepalives:             3          3\n    Route Refresh:          0          0\n    Total:                 13         13\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: IPv6 Unicast\n  Session: 2001:DB8:2::2\n  BGP table version 16, neighbor version 16/0\n  Output queue size : 0\n  Index 3, Advertise bit 2\n  3 update-group member\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               6          3 (Consumes 480 bytes)\n    Prefixes Total:                 9          3\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              3          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    MP_REACH NEXT_HOP is us:                     n/a          6\n    Bestpath from this peer:              3        n/a\n    Total:                                3          6\n  Number of NLRIs in the update sent: max 2, min 0\n  Current session network count peaked at 3 entries at 02:43:26 Dec 14 2026 UTC (00:02:06.037 ago)\n  Highest network count observed at 3 entries at 02:43:26 Dec 14 2026 UTC (00:02:06.037 ago)\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8:2::2\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 00:03:26\n  Connections established 1; dropped 0\n  Last reset never\n  Interface associated: (none) (peering address in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 255\nLocal host: 2001:DB8:2::1, Local port: 17092\nForeign host: 2001:DB8:2::2, Foreign port: 179\nConnection tableid (VRF): 0\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x113506):\nTimer          Starts    Wakeups            Next\nRetrans             8          0             0x0\nTimeWait            0          0             0x0\nAckHold             8          6             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0        0x1769C3\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 3928892319  snduna: 3928893151  sndnxt: 3928893151\nirs:  231289734  rcvnxt:  231290574\n\nsndwnd:  15553  scale:      0  maxrcvwnd:  16384\nrcvwnd:  15545  scale:      0  delrcvwnd:    839\n\nSRTT: 656 ms, RTTO: 2806 ms, RTV: 2150 ms, KRTT: 0 ms\nminRTT: 1 ms, maxRTT: 1000 ms, ACK hold: 120 ms\nuptime: 193295 ms, Sent idletime: 41595 ms, Receive idletime: 41595 ms\nStatus Flags: active open\nOption Flags: nagle, path mtu capable, SACK option permitted\n  win-scale\nIP Precedence value : 6\nWindow update Optimisation : Enabled\nACK Optimisation : Dynamic ACK Tuning Enabled\n\nDatagrams (max data segment is 1440 bytes):\nPeer MSS:       1440\nRcvd: 15 (out of order: 0), with data: 8, total data bytes: 839\nSent: 16 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 16, total data bytes: 1495\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x712113C365B0  FREE\n\nBGP neighbor is 2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2,  remote AS 65002,  local AS 65001 no-prepend, external link\n Description: External loopback\n  BGP version 4, remote router ID 192.0.2.2\n  BGP state = Established, up for 00:00:41\n  Last read 00:00:11, last write 00:00:10, hold time is 180, keepalive interval is 60 seconds\n  Last update received: 00:00:11\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv6 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                7          7\n    Keepalives:             2          2\n    Route Refresh:          0          0\n    Total:                 10         10\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  Session: 2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2\n  BGP table version 16, neighbor version 16/0\n  Output queue size : 0\n  Index 6, Advertise bit 1\n  6 update-group member\n  My AS number is allowed for 1 number of times\n  Default weight 150\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               3          3 (Consumes 480 bytes)\n    Prefixes Total:                 6          6\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              3          3\n    Used as bestpath:             n/a          3\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Bestpath from this peer:              3        n/a\n    Total:                                3          0\n  Number of NLRIs in the update sent: max 2, min 0\n  Current session network count peaked at 6 entries at 02:44:50 Dec 14 2026 UTC (00:00:42.037 ago)\n  Highest network count observed at 6 entries at 02:44:50 Dec 14 2026 UTC (00:00:42.037 ago)\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 00:03:26\n  Connections established 2; dropped 1\n  Last reset 00:00:42, due to Local AS change of session 1\n  External BGP neighbor may be up to 3 hops away.\n  External BGP neighbor NOT configured for connected checks (multi-hop no-disable-connected-check)\n  Interface associated: (none) (peering address NOT in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 3\nLocal host: 2001:DB8:12:ABCD:AAAA:BBBB:CCCC:1, Local port: 60269\nForeign host: 2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2, Foreign port: 179\nConnection tableid (VRF): 0\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x113507):\nTimer          Starts    Wakeups            Next\nRetrans             5          0             0x0\nTimeWait            0          0             0x0\nAckHold             5          2             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0        0x19B9CE\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 1832670543  snduna: 1832671123  sndnxt: 1832671123\nirs: 1012649149  rcvnxt: 1012649729\n\nsndwnd:  15805  scale:      0  maxrcvwnd:  16384\nrcvwnd:  15805  scale:      0  delrcvwnd:    579\n\nSRTT: 487 ms, RTTO: 3168 ms, RTV: 2681 ms, KRTT: 0 ms\nminRTT: 0 ms, maxRTT: 1000 ms, ACK hold: 120 ms\nuptime: 41721 ms, Sent idletime: 10999 ms, Receive idletime: 10878 ms\nStatus Flags: active open\nOption Flags: nagle, path mtu capable, SACK option permitted\n  win-scale\nIP Precedence value : 6\nWindow update Optimisation : Enabled\nACK Optimisation : Dynamic ACK Tuning Enabled\n\nDatagrams (max data segment is 1440 bytes):\nPeer MSS:       1440\nRcvd: 9 (out of order: 0), with data: 5, total data bytes: 579\nSent: 10 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 10, total data bytes: 1003\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x712114924C40  FREE\n\nBGP neighbor is 2001:DB8:DEAD::99,  remote AS 65198,  local AS 65003 no-prepend replace-as dual-as, external link\n  BGP version 4, remote router ID 0.0.0.0\n  BGP state = Idle, down for never\n  Last update received: n/a\n  Neighbor sessions:\n    0 active, is not multisession capable (disabled)\n    Stateful switchover support enabled: NO\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 30 seconds\n\n For address family: IPv6 Unicast\n  BGP table version 16, neighbor version 1/16\n  Output queue size : 0\n  Index 0, Advertise bit 0\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               0          0\n    Prefixes Total:                 0          0\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 0, min 0\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to 2001:DB8:DEAD::99\n  Route to peer address reachability Up: 0; Down: 0\n    Last notification never\n  Connections established 0; dropped 0\n  Last reset never\n  External BGP neighbor not directly connected.\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associated: (none) (peering address NOT in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\n  No active TCP connection\n\nBGP neighbor is FE80::2%Ethernet0/1,  remote AS 65000, internal link\n Description: Link local\n  BGP version 4, remote router ID 192.0.2.2\n  BGP state = Established, up for 00:03:11\n  Last read 00:00:41, last write 00:00:41, hold time is 180, keepalive interval is 60 seconds\n  Last update received: 00:00:41\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv6 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                9          9\n    Keepalives:             3          3\n    Route Refresh:          0          0\n    Total:                 13         13\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: IPv6 Unicast\n  Session: FE80::2%Ethernet0/1\n  BGP table version 16, neighbor version 16/0\n  Output queue size : 0\n  Index 4, Advertise bit 3\n  4 update-group member\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               6          6 (Consumes 960 bytes)\n    Prefixes Total:                 9          9\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              3          3\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Bestpath from iBGP peer:              3        n/a\n    Total:                                3          0\n  Number of NLRIs in the update sent: max 2, min 0\n  Current session network count peaked at 6 entries at 02:43:27 Dec 14 2026 UTC (00:02:05.039 ago)\n  Highest network count observed at 6 entries at 02:43:27 Dec 14 2026 UTC (00:02:05.039 ago)\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 1\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: never\n  Last Received Refresh End-of-rib: never\n\t\t\t\t       Sent\t  Rcvd\n\tRefresh activity:\t       ----\t  ----\n\t  Refresh Start-of-RIB          0          0\n\t  Refresh End-of-RIB            0          0\n\n  Address tracking is enabled, the RIB does have a route to FE80::2%Ethernet0/1\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 00:03:26\n  Connections established 1; dropped 0\n  Last reset never\n  Interface associated: Ethernet0/1 (peering address in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 255\nLocal host: FE80::1, Local port: 49508\nForeign host: FE80::2, Foreign port: 179\nConnection tableid (VRF): 301989891\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x113508):\nTimer          Starts    Wakeups            Next\nRetrans             8          0             0x0\nTimeWait            0          0             0x0\nAckHold             8          6             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0        0x1771B8\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 2854076069  snduna: 2854076933  sndnxt: 2854076933\nirs:  567075683  rcvnxt:  567076555\n\nsndwnd:  15521  scale:      0  maxrcvwnd:  16384\nrcvwnd:  15513  scale:      0  delrcvwnd:    871\n\nSRTT: 656 ms, RTTO: 2806 ms, RTV: 2150 ms, KRTT: 0 ms\nminRTT: 1 ms, maxRTT: 1000 ms, ACK hold: 120 ms\nuptime: 191250 ms, Sent idletime: 41598 ms, Receive idletime: 41598 ms\nStatus Flags: active open\nOption Flags: VRF id set, nagle, path mtu capable, SACK option permitted\n  win-scale\nIP Precedence value : 6\nWindow update Optimisation : Enabled\nACK Optimisation : Dynamic ACK Tuning Enabled\n\nDatagrams (max data segment is 1440 bytes):\nPeer MSS:       1440\nRcvd: 15 (out of order: 0), with data: 8, total data bytes: 871\nSent: 16 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 16, total data bytes: 1527\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x712114924F80  FREE\n",
+      "expected": {
+        "neighbors": {
+          "2001:DB8::2": {
+            "remote_as": 65002,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "192.0.2.2",
+            "bgp_state": "Established",
+            "hold_time": 30,
+            "keepalive_interval": 10,
+            "message_stats": {
+              "opens_sent": 1,
+              "opens_rcvd": 1,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 7,
+              "updates_rcvd": 7,
+              "keepalives_sent": 6,
+              "keepalives_rcvd": 6,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 14,
+              "total_rcvd": 14
+            },
+            "connections_established": 2,
+            "connections_dropped": 1,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 16,
+                "neighbor_version": 16,
+                "peer_group": "EDGE",
+                "inbound_soft_reconfig": true,
+                "community_attr_sent": true,
+                "prefix_activity": {
+                  "prefixes_current_sent": 6,
+                  "prefixes_current_rcvd": 3,
+                  "prefixes_total_sent": 9,
+                  "prefixes_total_rcvd": 6,
+                  "implicit_withdraw_sent": 3,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 3,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "local_as": 65001,
+            "description": "Direct external",
+            "peer_group": "EDGE",
+            "state_duration": "00:00:41",
+            "last_read": "00:00:01",
+            "last_write": "00:00:01",
+            "last_reset": "00:00:42, due to Local AS change of session 1",
+            "local_host": "2001:DB8::1",
+            "local_port": 22646,
+            "foreign_host": "2001:DB8::2",
+            "foreign_port": 179
+          },
+          "2001:DB8::99": {
+            "remote_as": 65199,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "0.0.0.0",
+            "bgp_state": "Idle",
+            "hold_time": 0,
+            "keepalive_interval": 0,
+            "message_stats": {
+              "opens_sent": 0,
+              "opens_rcvd": 0,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 0,
+              "updates_rcvd": 0,
+              "keepalives_sent": 0,
+              "keepalives_rcvd": 0,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 0,
+              "total_rcvd": 0
+            },
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 16,
+                "neighbor_version": 1,
+                "prefix_activity": {
+                  "prefixes_current_sent": 0,
+                  "prefixes_current_rcvd": 0,
+                  "prefixes_total_sent": 0,
+                  "prefixes_total_rcvd": 0,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "state_duration": "never"
+          },
+          "2001:DB8:2::2": {
+            "remote_as": 65000,
+            "link_type": "internal",
+            "bgp_version": 4,
+            "router_id": "192.0.2.2",
+            "bgp_state": "Established",
+            "hold_time": 180,
+            "keepalive_interval": 60,
+            "message_stats": {
+              "opens_sent": 1,
+              "opens_rcvd": 1,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 9,
+              "updates_rcvd": 9,
+              "keepalives_sent": 3,
+              "keepalives_rcvd": 3,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 13,
+              "total_rcvd": 13
+            },
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 16,
+                "neighbor_version": 16,
+                "prefix_activity": {
+                  "prefixes_current_sent": 6,
+                  "prefixes_current_rcvd": 3,
+                  "prefixes_total_sent": 9,
+                  "prefixes_total_rcvd": 3,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 3,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "description": "Internal",
+            "state_duration": "00:03:13",
+            "last_read": "00:00:41",
+            "last_write": "00:00:41",
+            "local_host": "2001:DB8:2::1",
+            "local_port": 17092,
+            "foreign_host": "2001:DB8:2::2",
+            "foreign_port": 179
+          },
+          "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2": {
+            "remote_as": 65002,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "192.0.2.2",
+            "bgp_state": "Established",
+            "hold_time": 180,
+            "keepalive_interval": 60,
+            "message_stats": {
+              "opens_sent": 1,
+              "opens_rcvd": 1,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 7,
+              "updates_rcvd": 7,
+              "keepalives_sent": 2,
+              "keepalives_rcvd": 2,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 10,
+              "total_rcvd": 10
+            },
+            "connections_established": 2,
+            "connections_dropped": 1,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 16,
+                "neighbor_version": 16,
+                "prefix_activity": {
+                  "prefixes_current_sent": 3,
+                  "prefixes_current_rcvd": 3,
+                  "prefixes_total_sent": 6,
+                  "prefixes_total_rcvd": 6,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 3,
+                  "explicit_withdraw_rcvd": 3,
+                  "used_as_bestpath": 3,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "local_as": 65001,
+            "description": "External loopback",
+            "state_duration": "00:00:41",
+            "last_read": "00:00:11",
+            "last_write": "00:00:10",
+            "last_reset": "00:00:42, due to Local AS change of session 1",
+            "local_host": "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:1",
+            "local_port": 60269,
+            "foreign_host": "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2",
+            "foreign_port": 179
+          },
+          "2001:DB8:DEAD::99": {
+            "remote_as": 65198,
+            "link_type": "external",
+            "bgp_version": 4,
+            "router_id": "0.0.0.0",
+            "bgp_state": "Idle",
+            "hold_time": 0,
+            "keepalive_interval": 0,
+            "message_stats": {
+              "opens_sent": 0,
+              "opens_rcvd": 0,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 0,
+              "updates_rcvd": 0,
+              "keepalives_sent": 0,
+              "keepalives_rcvd": 0,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 0,
+              "total_rcvd": 0
+            },
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 16,
+                "neighbor_version": 1,
+                "prefix_activity": {
+                  "prefixes_current_sent": 0,
+                  "prefixes_current_rcvd": 0,
+                  "prefixes_total_sent": 0,
+                  "prefixes_total_rcvd": 0,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 0,
+                  "explicit_withdraw_rcvd": 0,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "local_as": 65003,
+            "state_duration": "never"
+          },
+          "FE80::2%Ethernet0/1": {
+            "remote_as": 65000,
+            "link_type": "internal",
+            "bgp_version": 4,
+            "router_id": "192.0.2.2",
+            "bgp_state": "Established",
+            "hold_time": 180,
+            "keepalive_interval": 60,
+            "message_stats": {
+              "opens_sent": 1,
+              "opens_rcvd": 1,
+              "notifications_sent": 0,
+              "notifications_rcvd": 0,
+              "updates_sent": 9,
+              "updates_rcvd": 9,
+              "keepalives_sent": 3,
+              "keepalives_rcvd": 3,
+              "route_refresh_sent": 0,
+              "route_refresh_rcvd": 0,
+              "total_sent": 13,
+              "total_rcvd": 13
+            },
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "address_families": {
+              "IPv6 Unicast": {
+                "table_version": 16,
+                "neighbor_version": 16,
+                "prefix_activity": {
+                  "prefixes_current_sent": 6,
+                  "prefixes_current_rcvd": 6,
+                  "prefixes_total_sent": 9,
+                  "prefixes_total_rcvd": 9,
+                  "implicit_withdraw_sent": 0,
+                  "implicit_withdraw_rcvd": 0,
+                  "explicit_withdraw_sent": 3,
+                  "explicit_withdraw_rcvd": 3,
+                  "used_as_bestpath": 0,
+                  "used_as_multipath": 0
+                }
+              }
+            },
+            "description": "Link local",
+            "state_duration": "00:03:11",
+            "last_read": "00:00:41",
+            "last_write": "00:00:41",
+            "local_host": "FE80::1",
+            "local_port": 49508,
+            "foreign_host": "FE80::2",
+            "foreign_port": 179
+          }
+        }
+      }
+    }
+  ]
+}

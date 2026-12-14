@@ -1,0 +1,146 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 route bgp",
+  "schema": {
+    "name": "ShowIpv6RouteResult",
+    "fields": {
+      "vrf": {
+        "type": "str",
+        "required": true
+      },
+      "entry_count": {
+        "type": "int",
+        "required": true
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RouteEntry",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": true
+              },
+              "network": {
+                "type": "str",
+                "required": true
+              },
+              "admin_distance": {
+                "type": "int",
+                "required": true
+              },
+              "metric": {
+                "type": "int",
+                "required": true
+              },
+              "tag": {
+                "type": "int",
+                "required": false
+              },
+              "next_hops": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "NextHopEntry",
+                    "fields": {
+                      "type": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "next_hop_vrf": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "interface_vrf": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local aggregate and received routes",
+      "input": "IPv6 Routing Table - default - 23 entries\nCodes: C - Connected, L - Local, S - Static, U - Per-user Static route\n       B - BGP, R - RIP, H - NHRP, HG - NHRP registered\n       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1\n       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP\n       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination\n       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter\n       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1\n       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations\n       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy\n       lp - LISP publications, ls - LISP destinations-summary, a - Application\n       m - OMP\nB   2001:DB8:A1::/48 [200/0]\n     via Null0, directly connected\nB   2001:DB8:A2::/48 [20/0], tag 65002\n     via FE80::2, Ethernet0/1\nB   2001:DB8:A2::/64 [20/0], tag 65002\n     via FE80::2, Ethernet0/1\nB   2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128 [20/0], tag 65002\n     via FE80::2, Ethernet0/1\n",
+      "expected": {
+        "vrf": "default",
+        "entry_count": 23,
+        "routes": {
+          "2001:DB8:A1::/48": {
+            "protocol": "B",
+            "network": "2001:DB8:A1::/48",
+            "admin_distance": 200,
+            "metric": 0,
+            "next_hops": [
+              {
+                "type": "directly connected",
+                "interface": "Null0"
+              }
+            ]
+          },
+          "2001:DB8:A2::/48": {
+            "protocol": "B",
+            "network": "2001:DB8:A2::/48",
+            "admin_distance": 20,
+            "metric": 0,
+            "next_hops": [
+              {
+                "type": "via",
+                "next_hop": "FE80::2",
+                "interface": "Ethernet0/1"
+              }
+            ],
+            "tag": 65002
+          },
+          "2001:DB8:A2::/64": {
+            "protocol": "B",
+            "network": "2001:DB8:A2::/64",
+            "admin_distance": 20,
+            "metric": 0,
+            "next_hops": [
+              {
+                "type": "via",
+                "next_hop": "FE80::2",
+                "interface": "Ethernet0/1"
+              }
+            ],
+            "tag": 65002
+          },
+          "2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128": {
+            "protocol": "B",
+            "network": "2001:DB8:B2:AAAA:BBBB:CCCC:DDDD:1/128",
+            "admin_distance": 20,
+            "metric": 0,
+            "next_hops": [
+              {
+                "type": "via",
+                "next_hop": "FE80::2",
+                "interface": "Ethernet0/1"
+              }
+            ],
+            "tag": 65002
+          }
+        }
+      }
+    }
+  ]
+}
