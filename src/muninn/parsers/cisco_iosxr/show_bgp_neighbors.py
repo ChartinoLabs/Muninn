@@ -26,7 +26,7 @@ class AddressFamilyDetail(TypedDict):
     prefixes_advertised: int
     prefixes_suppressed: int
     prefixes_withdrawn: int
-    max_prefixes_allowed: int
+    max_prefixes_allowed: NotRequired[int]
     route_refresh_received: int
     route_refresh_sent: int
     is_route_reflector_client: NotRequired[bool]
@@ -101,7 +101,6 @@ def _parse_af_detail(lines: list[str]) -> AddressFamilyDetail:
         "prefixes_advertised": 0,
         "prefixes_suppressed": 0,
         "prefixes_withdrawn": 0,
-        "max_prefixes_allowed": 0,
         "route_refresh_received": 0,
         "route_refresh_sent": 0,
     }

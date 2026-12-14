@@ -13,12 +13,12 @@ class IsisHostnameEntry(TypedDict):
     """Schema for a single IS-IS hostname mapping entry.
 
     Attributes:
-        level: IS-IS level (e.g., ``1``, ``2``).
+        levels: IS-IS levels the mapping was learned at (e.g., ``[1, 2]``).
         hostname: The dynamic hostname associated with this system ID.
         local: Whether this entry is the local system (marked with ``*``).
     """
 
-    level: int
+    levels: list[int]
     hostname: str
     local: bool
 
@@ -42,8 +42,9 @@ _INSTANCE_HEADER = re.compile(r"^IS-IS\s+(?P<instance>\S+)\s+hostnames\s*$")
 # Hostname entry line:
 #   " 2   * 1930.0000.2001 RouterA"
 #   " 2     1920.0000.2002 RouterB"
+#   " 1,2   1920.0000.2003 RouterC"
 _HOSTNAME_ENTRY = re.compile(
-    r"^\s*(?P<level>\d+)\s+(?P<local>\*?)\s*"
+    r"^\s*(?P<levels>[\d,]+)\s+(?P<local>\*?)\s*"
     r"(?P<system_id>[0-9a-fA-F]{4}\.[0-9a-fA-F]{4}\.[0-9a-fA-F]{4})\s+"
     r"(?P<hostname>\S+)\s*$"
 )
@@ -104,7 +105,7 @@ class ShowIsisHostnameParser(BaseParser["ShowIsisHostnameResult"]):
             if entry_match and current_instance is not None:
                 system_id = entry_match.group("system_id")
                 entry: IsisHostnameEntry = {
-                    "level": int(entry_match.group("level")),
+                    "levels": [int(v) for v in entry_match.group("levels").split(",")],
                     "hostname": entry_match.group("hostname"),
                     "local": entry_match.group("local") == "*",
                 }

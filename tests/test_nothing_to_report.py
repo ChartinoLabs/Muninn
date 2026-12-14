@@ -23,6 +23,11 @@ def runtime() -> Muninn:
     [
         ("show isis neighbors", "No IS-IS instances found\n"),
         ("show bgp vpnv4 unicast summary", "% BGP instance 'default' not active\n"),
+        (
+            "show bgp vrf EMPTY summary",
+            "% None of the requested address families are configured"
+            " for instance 'default'(40600)\n",
+        ),
         ("show route ipv4 isis", "% No matching routes found\n"),
         ("show mpls interfaces", "\n"),
     ],

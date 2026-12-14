@@ -13,9 +13,9 @@ from muninn.tags import ParserTag
 class MulticastSettings(TypedDict):
     """Schema for multicast settings within an EVI."""
 
-    source_connected: str
-    igmp_snooping_proxy: str
-    mld_snooping_proxy: str
+    source_connected: NotRequired[str]
+    igmp_snooping_proxy: NotRequired[str]
+    mld_snooping_proxy: NotRequired[str]
 
 
 class EvpnEviDetailEntry(TypedDict):
@@ -165,11 +165,7 @@ _FIELD_DISPATCH: list[tuple[re.Pattern[str], _FieldHandler]] = [
 
 def _parse_multicast_lines(lines: list[str], start: int) -> MulticastSettings:
     """Parse multicast sub-section lines starting from a given index."""
-    settings: MulticastSettings = {
-        "source_connected": "No",
-        "igmp_snooping_proxy": "No",
-        "mld_snooping_proxy": "No",
-    }
+    settings: MulticastSettings = {}
     for line in lines[start:]:
         m = _SOURCE_CONNECTED_RE.match(line)
         if m:
