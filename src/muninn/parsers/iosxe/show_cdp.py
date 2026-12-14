@@ -36,9 +36,10 @@ _HOLDTIME_PATTERN = re.compile(
 )
 
 #         Sending CDPv2 advertisements is  enabled
+#         Sending CDPv2 advertisements is not enabled
 _CDP_VERSION_PATTERN = re.compile(
     r"^\s*Sending\s+CDPv(?P<version>\d+)\s+advertisements\s+is\s+"
-    r"(?P<enabled>enabled|disabled)$",
+    r"(?P<enabled>enabled|not\s+enabled|disabled)$",
     re.IGNORECASE,
 )
 
@@ -48,9 +49,9 @@ _DEVICE_ID_TYPE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# CDP is not enabled
+# % CDP is not enabled
 _CDP_NOT_ENABLED_PATTERN = re.compile(
-    r"^\s*CDP\s+is\s+not\s+enabled$",
+    r"^\s*(?:%\s*)?CDP\s+is\s+not\s+enabled\s*$",
     re.IGNORECASE,
 )
 
@@ -85,8 +86,9 @@ def _parse_line(line: str, fields: _CdpFields) -> None:
 
     match = _CDP_VERSION_PATTERN.match(line)
     if match:
-        if match.group("enabled").lower() == "enabled":
-            fields.cdp_version = int(match.group("version"))
+        enabled = match.group("enabled").lower() == "enabled"
+        # Without CDPv2 the device only sends version 1.
+        fields.cdp_version = int(match.group("version")) if enabled else 1
         return
 
     match = _DEVICE_ID_TYPE_PATTERN.match(line)
