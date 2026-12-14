@@ -111,6 +111,38 @@
             "snapshot_command": {
               "type": "str",
               "required": false
+            },
+            "mail_servers": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "MailServer",
+                  "fields": {
+                    "address": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "priority": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "secure": {
+                      "type": "str",
+                      "required": false
+                    }
+                  }
+                }
+              },
+              "required": false
+            },
+            "snapshot_commands": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "value": "str"
+              },
+              "required": false
             }
           }
         },
@@ -219,6 +251,80 @@
           "CiscoTAC-1": {
             "status": "INACTIVE"
           }
+        }
+      }
+    },
+    {
+      "name": "Configured contact data, mail servers and snapshot command",
+      "input": "Current call home settings:\n    call home feature : enable\n    call home message's from address: router@example.com\n    call home message's reply-to address: ops@example.com\n\n    vrf for call-home messages: LAB\n\n    contact person's email address: noc@example.com\n\n    contact person's phone number: +1-202-555-0100\n    street address: 123 Example Street\n    customer ID: 12345\n    contract ID: 23456\n    site ID: 34567\n\n    source ip address: Not yet set up\n    source interface: Loopback123\n    Mail-server[1]: Address: 192.0.2.25 Priority: 1 Secure: none\n    Mail-server[2]: Address: 192.0.2.26 Priority: 2 Secure: tls\n    http proxy: 192.0.2.80:8080\n    http secure:\n      server identity check: enabled\n    http resolve-hostname: ipv4-first\n\n    Diagnostic signature: enabled\n    Profile: CiscoTAC-1 (status: INACTIVE)\n\n    Smart licensing messages: disabled\n\n    aaa-authorization: enable\n    aaa-authorization username: labops\n\n    data-privacy: high\n    syslog throttling: disable\n\n    Rate-limit: 37 message(s) per minute\n\n    Snapshot command[0]: show clock\n\nAvailable alert groups:\n    Keyword                  State   Description\n    ------------------------ ------- -------------------------------\n    configuration            Enable  configuration info\n    crash                    Disable crash and traceback info\n    inventory                Enable  inventory info\n    snapshot                 Enable  snapshot info\n    syslog                   Enable  syslog info\n\nProfiles:\n    Profile Name: CiscoTAC-1\n    Profile Name: LAB-NOC\n",
+      "expected": {
+        "settings": {
+          "call_home_feature": "enable",
+          "call_home_messages_from_address": "router@example.com",
+          "call_home_messages_reply_to_address": "ops@example.com",
+          "vrf_for_call_home_messages": "LAB",
+          "contact_persons_email_address": "noc@example.com",
+          "contact_persons_phone_number": "+1-202-555-0100",
+          "street_address": "123 Example Street",
+          "customer_id": "12345",
+          "contract_id": "23456",
+          "site_id": "34567",
+          "source_ip_address": "Not yet set up",
+          "source_interface": "Loopback123",
+          "mail_servers": {
+            "1": {
+              "address": "192.0.2.25",
+              "priority": 1
+            },
+            "2": {
+              "address": "192.0.2.26",
+              "priority": 2,
+              "secure": "tls"
+            }
+          },
+          "http_proxy": "192.0.2.80:8080",
+          "http_secure": {
+            "server_identity_check": "enabled"
+          },
+          "http_resolve_hostname": "ipv4-first",
+          "diagnostic_signature": "enabled",
+          "smart_licensing_messages": "disabled",
+          "aaa_authorization": "enable",
+          "aaa_authorization_username": "labops",
+          "data_privacy": "high",
+          "syslog_throttling": "disable",
+          "rate_limit": "37 message(s) per minute",
+          "snapshot_commands": {
+            "0": "show clock"
+          }
+        },
+        "alert_groups": {
+          "configuration": {
+            "state": "enable",
+            "description": "configuration info"
+          },
+          "crash": {
+            "state": "disable",
+            "description": "crash and traceback info"
+          },
+          "inventory": {
+            "state": "enable",
+            "description": "inventory info"
+          },
+          "snapshot": {
+            "state": "enable",
+            "description": "snapshot info"
+          },
+          "syslog": {
+            "state": "enable",
+            "description": "syslog info"
+          }
+        },
+        "profiles": {
+          "CiscoTAC-1": {
+            "status": "INACTIVE"
+          },
+          "LAB-NOC": {}
         }
       }
     }

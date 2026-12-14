@@ -254,6 +254,10 @@
                         "metric": {
                           "type": "int",
                           "required": true
+                        },
+                        "route_type": {
+                          "type": "str",
+                          "required": false
                         }
                       }
                     }
@@ -275,6 +279,10 @@
                           "required": true
                         },
                         "mt": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "route_type": {
                           "type": "str",
                           "required": false
                         }
@@ -522,6 +530,571 @@
                   "prefix": "fd00:3:1::/48",
                   "metric": 1,
                   "mt": "MT-IPv6"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Routes leaked between levels and redistributed IPv6 static routes",
+      "input": "Tag LAB:\nIS-IS Level-1 Link State Database:\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd      ATT/P/OL\nISISDB-1.00-00      * 0x00000016   0x04A2                1190/*         0/0/0\n  Area Address: 49.0001\n  NLPID:        0xCC 0x8E\n  Topology:     IPv4 (0x0)\n                IPv6 (0x2)\n  Router ID:    10.255.0.1\n  Router CAP:   10.255.0.1, D:0, S:0\n    Segment Routing: I:1 V:0, SRGB Base: 16000 Range: 8000\n    Segment Routing Local Block: SRLB Base: 15000 Range: 1000\n    Flex algorithm: 128 Metric-Type: Min-delay Alg-type: SPF Priority: 150\n      Flex-Algo Definition Flags:\n       M:1\n      Flex-algo Exclude-any Ext Admin Group:\n       0x00000004\n      Flex-algo Include-any Ext Admin Group:\n       0x00000002\n    Flex algorithm: 129 Metric-Type: IGP Alg-type: SPF Priority: 140\n      Flex-algo Include-all Ext Admin Group:\n       0x00000008\n    Segment Routing Algorithms: SPF, Strict-SPF, Flex-algo 128\n    Segment Routing Algorithms: Flex-algo 129\n    SRv6 Oflag:0\n    Node-MSD\n      MSD: 16\n      MSD SRH Max SL: 16\n      MSD SRH Max End Pop: 16\n      MSD SRH Max T.encaps: 16\n      MSD SRH Max End D: 16\n  Hostname: ISISDB-1\n  Metric: 10         IS-Extended ISISDB-2.00\n  Metric: 10         IS-Extended ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-2.00\n  IP Address:   10.255.0.1\n  Metric: 10         IP 10.255.0.1/32\n  Metric: 10         IP 10.12.1.0/24\n  Metric: 10         IP 10.12.2.0/24\n  Metric: 55         IP-Interarea 192.0.2.0/24\n  IPv6 Address: 2001:DB8:10::1\n  IPv6 Router ID: 2001:DB8:10::1\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:1::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:2::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:10::1/128\n  Metric: 0          IPv6 (MT-IPv6) 2001:DB8:100::/48\n  SRv6 Locator: (MT-IPv6) 2001:DB8:100::/48 Metric:0 Algorithm:0\n    End SID: 2001:DB8:100:: uN (PSP/USD)\n      SID Structure:\n        Block Length: 32, Node-ID Length: 16, Func-Length: 0, Args-Length: 80\nISISDB-1.01-00      * 0x00000002   0x77C9                1123/*         0/0/0\n  Metric: 0          IS-Extended ISISDB-1.00\n  Metric: 0          IS-Extended ISISDB-2.00\nISISDB-2.00-00        0x00000018   0xC784                1189/1200      0/0/0\n  Area Address: 49.0001\n  NLPID:        0xCC 0x8E\n  Topology:     IPv4 (0x0)\n                IPv6 (0x2)\n  Router ID:    10.255.0.2\n  Router CAP:   10.255.0.2, D:0, S:0\n    Segment Routing: I:1 V:0, SRGB Base: 16000 Range: 8000\n    Segment Routing Local Block: SRLB Base: 15000 Range: 1000\n    Flex algorithm: 128 Metric-Type: Min-delay Alg-type: SPF Priority: 140\n      Flex-Algo Definition Flags:\n       M:1\n      Flex-algo Exclude-any Ext Admin Group:\n       0x00000004\n      Flex-algo Include-any Ext Admin Group:\n       0x00000002\n    Flex algorithm: 129 Metric-Type: IGP Alg-type: SPF Priority: 150\n      Flex-algo Include-all Ext Admin Group:\n       0x00000008\n    Segment Routing Algorithms: SPF, Strict-SPF, Flex-algo 128\n    Segment Routing Algorithms: Flex-algo 129\n    SRv6 Oflag:0\n    Node-MSD\n      MSD: 16\n      MSD SRH Max SL: 16\n      MSD SRH Max End Pop: 16\n      MSD SRH Max T.encaps: 16\n      MSD SRH Max End D: 16\n  Hostname: ISISDB-2\n  Metric: 10         IS-Extended ISISDB-1.00\n  Metric: 10         IS-Extended ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-1.00\n  IP Address:   10.255.0.2\n  Metric: 10         IP 10.255.0.2/32\n  Metric: 10         IP 10.12.1.0/24\n  Metric: 10         IP 10.12.2.0/24\n  Metric: 55         IP-Interarea 192.0.1.0/24\n  IPv6 Address: 2001:DB8:10::2\n  IPv6 Router ID: 2001:DB8:10::2\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:1::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:2::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:10::2/128\n  Metric: 0          IPv6 (MT-IPv6) 2001:DB8:200::/48\n  SRv6 Locator: (MT-IPv6) 2001:DB8:200::/48 Metric:0 Algorithm:0\n    End SID: 2001:DB8:200:: uN (PSP/USD)\n      SID Structure:\n        Block Length: 32, Node-ID Length: 16, Func-Length: 0, Args-Length: 80\nIS-IS Level-2 Link State Database:\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd      ATT/P/OL\nISISDB-1.00-00      * 0x0000001A   0x2FBC                1190/*         0/0/0\n  Area Address: 49.0001\n  NLPID:        0xCC 0x8E\n  Topology:     IPv4 (0x0)\n                IPv6 (0x2)\n  Router ID:    10.255.0.1\n  Router CAP:   10.255.0.1, D:0, S:0\n    Segment Routing: I:1 V:0, SRGB Base: 16000 Range: 8000\n    Segment Routing Local Block: SRLB Base: 15000 Range: 1000\n    Flex algorithm: 128 Metric-Type: Min-delay Alg-type: SPF Priority: 150\n      Flex-Algo Definition Flags:\n       M:1\n      Flex-algo Exclude-any Ext Admin Group:\n       0x00000004\n      Flex-algo Include-any Ext Admin Group:\n       0x00000002\n    Flex algorithm: 129 Metric-Type: IGP Alg-type: SPF Priority: 140\n      Flex-algo Include-all Ext Admin Group:\n       0x00000008\n    Segment Routing Algorithms: SPF, Strict-SPF, Flex-algo 128\n    Segment Routing Algorithms: Flex-algo 129\n    SRv6 Oflag:0\n    Node-MSD\n      MSD: 16\n      MSD SRH Max SL: 16\n      MSD SRH Max End Pop: 16\n      MSD SRH Max T.encaps: 16\n      MSD SRH Max End D: 16\n  Hostname: ISISDB-1\n  Metric: 10         IS-Extended ISISDB-2.00\n  Metric: 10         IS-Extended ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-2.00\n  IP Address:   10.255.0.1\n  Metric: 10         IP 10.255.0.1/32\n  Metric: 10         IP 10.12.1.0/24\n  Metric: 10         IP 10.12.2.0/24\n  Metric: 20         IP 10.255.0.2/32\n  Metric: 45         IP 192.0.1.0/24\n  IPv6 Address: 2001:DB8:10::1\n  IPv6 Router ID: 2001:DB8:10::1\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:1::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:2::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:10::1/128\n  Metric: 20         IPv6 (MT-IPv6) 2001:DB8:10::2/128\n  Metric: 55         IPv6-Ext (MT-IPv6) 2001:DB8:101::/64\n  Metric: 0          IPv6 (MT-IPv6) 2001:DB8:100::/48\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:200::/48\n  SRv6 Locator: (MT-IPv6) 2001:DB8:100::/48 Metric:0 Algorithm:0\n    End SID: 2001:DB8:100:: uN (PSP/USD)\n      SID Structure:\n        Block Length: 32, Node-ID Length: 16, Func-Length: 0, Args-Length: 80\nISISDB-1.01-00      * 0x00000002   0x8F3A                1123/*         0/0/0\n  Metric: 0          IS-Extended ISISDB-1.00\n  Metric: 0          IS-Extended ISISDB-2.00\nISISDB-2.00-00        0x00000018   0xFB9A                1189/1200      0/0/0\n  Area Address: 49.0001\n  NLPID:        0xCC 0x8E\n  Topology:     IPv4 (0x0)\n                IPv6 (0x2)\n  Router ID:    10.255.0.2\n  Router CAP:   10.255.0.2, D:0, S:0\n    Segment Routing: I:1 V:0, SRGB Base: 16000 Range: 8000\n    Segment Routing Local Block: SRLB Base: 15000 Range: 1000\n    Flex algorithm: 128 Metric-Type: Min-delay Alg-type: SPF Priority: 140\n      Flex-Algo Definition Flags:\n       M:1\n      Flex-algo Exclude-any Ext Admin Group:\n       0x00000004\n      Flex-algo Include-any Ext Admin Group:\n       0x00000002\n    Flex algorithm: 129 Metric-Type: IGP Alg-type: SPF Priority: 150\n      Flex-algo Include-all Ext Admin Group:\n       0x00000008\n    Segment Routing Algorithms: SPF, Strict-SPF, Flex-algo 128\n    Segment Routing Algorithms: Flex-algo 129\n    SRv6 Oflag:0\n    Node-MSD\n      MSD: 16\n      MSD SRH Max SL: 16\n      MSD SRH Max End Pop: 16\n      MSD SRH Max T.encaps: 16\n      MSD SRH Max End D: 16\n  Hostname: ISISDB-2\n  Metric: 10         IS-Extended ISISDB-1.00\n  Metric: 10         IS-Extended ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-1.01\n  Metric: 10         IS (MT-IPv6) ISISDB-1.00\n  IP Address:   10.255.0.2\n  Metric: 10         IP 10.255.0.2/32\n  Metric: 20         IP 10.255.0.1/32\n  Metric: 10         IP 10.12.1.0/24\n  Metric: 10         IP 10.12.2.0/24\n  Metric: 45         IP 192.0.2.0/24\n  IPv6 Address: 2001:DB8:10::2\n  IPv6 Router ID: 2001:DB8:10::2\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:1::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:2::/64\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:10::2/128\n  Metric: 20         IPv6 (MT-IPv6) 2001:DB8:10::1/128\n  Metric: 55         IPv6-Ext (MT-IPv6) 2001:DB8:102::/64\n  Metric: 0          IPv6 (MT-IPv6) 2001:DB8:200::/48\n  Metric: 10         IPv6 (MT-IPv6) 2001:DB8:100::/48\n  SRv6 Locator: (MT-IPv6) 2001:DB8:200::/48 Metric:0 Algorithm:0\n    End SID: 2001:DB8:200:: uN (PSP/USD)\n      SID Structure:\n        Block Length: 32, Node-ID Length: 16, Func-Length: 0, Args-Length: 80\n",
+      "expected": {
+        "tag": "LAB",
+        "levels": {
+          "Level-1": {
+            "ISISDB-1.00-00": {
+              "sequence_number": "0x00000016",
+              "checksum": "0x04A2",
+              "holdtime": 1190,
+              "att": 0,
+              "p_bit": 0,
+              "ol": 0,
+              "is_local": true,
+              "area_address": "49.0001",
+              "nlpid": [
+                "0xCC",
+                "0x8E"
+              ],
+              "topologies": [
+                "IPv4 (0x0)",
+                "IPv6 (0x2)"
+              ],
+              "router_id": "10.255.0.1",
+              "router_cap": {
+                "address": "10.255.0.1",
+                "d_flag": 0,
+                "s_flag": 0
+              },
+              "sr_srgb": {
+                "base": 16000,
+                "range": 8000
+              },
+              "sr_srlb": {
+                "base": 15000,
+                "range": 1000
+              },
+              "node_msd": 16,
+              "hostname": "ISISDB-1",
+              "is_neighbors": [
+                {
+                  "neighbor_id": "ISISDB-2.00",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "neighbor_id": "ISISDB-2.00",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "ip_address": "10.255.0.1",
+              "ip_reachability": [
+                {
+                  "prefix": "10.255.0.1/32",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.1.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.2.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "192.0.2.0/24",
+                  "metric": 55,
+                  "route_type": "interarea"
+                }
+              ],
+              "ipv6_address": "2001:DB8:10::1",
+              "ipv6_router_id": "2001:DB8:10::1",
+              "ipv6_reachability": [
+                {
+                  "prefix": "2001:DB8:1::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:2::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:10::1/128",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:100::/48",
+                  "metric": 0,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "srv6_locators": [
+                {
+                  "prefix": "2001:DB8:100::/48",
+                  "metric": 0,
+                  "algorithm": 0,
+                  "mt": "MT-IPv6",
+                  "end_sids": [
+                    {
+                      "sid": "2001:DB8:100::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD",
+                      "sid_structure": {
+                        "block_length": 32,
+                        "node_id_length": 16,
+                        "func_length": 0,
+                        "args_length": 80
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "ISISDB-1.01-00": {
+              "sequence_number": "0x00000002",
+              "checksum": "0x77C9",
+              "holdtime": 1123,
+              "att": 0,
+              "p_bit": 0,
+              "ol": 0,
+              "is_local": true,
+              "is_neighbors": [
+                {
+                  "neighbor_id": "ISISDB-1.00",
+                  "metric": 0
+                },
+                {
+                  "neighbor_id": "ISISDB-2.00",
+                  "metric": 0
+                }
+              ]
+            },
+            "ISISDB-2.00-00": {
+              "sequence_number": "0x00000018",
+              "checksum": "0xC784",
+              "holdtime": 1189,
+              "att": 0,
+              "p_bit": 0,
+              "ol": 0,
+              "holdtime_received": 1200,
+              "area_address": "49.0001",
+              "nlpid": [
+                "0xCC",
+                "0x8E"
+              ],
+              "topologies": [
+                "IPv4 (0x0)",
+                "IPv6 (0x2)"
+              ],
+              "router_id": "10.255.0.2",
+              "router_cap": {
+                "address": "10.255.0.2",
+                "d_flag": 0,
+                "s_flag": 0
+              },
+              "sr_srgb": {
+                "base": 16000,
+                "range": 8000
+              },
+              "sr_srlb": {
+                "base": 15000,
+                "range": 1000
+              },
+              "node_msd": 16,
+              "hostname": "ISISDB-2",
+              "is_neighbors": [
+                {
+                  "neighbor_id": "ISISDB-1.00",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "neighbor_id": "ISISDB-1.00",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "ip_address": "10.255.0.2",
+              "ip_reachability": [
+                {
+                  "prefix": "10.255.0.2/32",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.1.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.2.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "192.0.1.0/24",
+                  "metric": 55,
+                  "route_type": "interarea"
+                }
+              ],
+              "ipv6_address": "2001:DB8:10::2",
+              "ipv6_router_id": "2001:DB8:10::2",
+              "ipv6_reachability": [
+                {
+                  "prefix": "2001:DB8:1::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:2::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:10::2/128",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:200::/48",
+                  "metric": 0,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "srv6_locators": [
+                {
+                  "prefix": "2001:DB8:200::/48",
+                  "metric": 0,
+                  "algorithm": 0,
+                  "mt": "MT-IPv6",
+                  "end_sids": [
+                    {
+                      "sid": "2001:DB8:200::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD",
+                      "sid_structure": {
+                        "block_length": 32,
+                        "node_id_length": 16,
+                        "func_length": 0,
+                        "args_length": 80
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "Level-2": {
+            "ISISDB-1.00-00": {
+              "sequence_number": "0x0000001A",
+              "checksum": "0x2FBC",
+              "holdtime": 1190,
+              "att": 0,
+              "p_bit": 0,
+              "ol": 0,
+              "is_local": true,
+              "area_address": "49.0001",
+              "nlpid": [
+                "0xCC",
+                "0x8E"
+              ],
+              "topologies": [
+                "IPv4 (0x0)",
+                "IPv6 (0x2)"
+              ],
+              "router_id": "10.255.0.1",
+              "router_cap": {
+                "address": "10.255.0.1",
+                "d_flag": 0,
+                "s_flag": 0
+              },
+              "sr_srgb": {
+                "base": 16000,
+                "range": 8000
+              },
+              "sr_srlb": {
+                "base": 15000,
+                "range": 1000
+              },
+              "node_msd": 16,
+              "hostname": "ISISDB-1",
+              "is_neighbors": [
+                {
+                  "neighbor_id": "ISISDB-2.00",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "neighbor_id": "ISISDB-2.00",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "ip_address": "10.255.0.1",
+              "ip_reachability": [
+                {
+                  "prefix": "10.255.0.1/32",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.1.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.2.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.255.0.2/32",
+                  "metric": 20
+                },
+                {
+                  "prefix": "192.0.1.0/24",
+                  "metric": 45
+                }
+              ],
+              "ipv6_address": "2001:DB8:10::1",
+              "ipv6_router_id": "2001:DB8:10::1",
+              "ipv6_reachability": [
+                {
+                  "prefix": "2001:DB8:1::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:2::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:10::1/128",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:10::2/128",
+                  "metric": 20,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:101::/64",
+                  "metric": 55,
+                  "mt": "MT-IPv6",
+                  "route_type": "ext"
+                },
+                {
+                  "prefix": "2001:DB8:100::/48",
+                  "metric": 0,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:200::/48",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "srv6_locators": [
+                {
+                  "prefix": "2001:DB8:100::/48",
+                  "metric": 0,
+                  "algorithm": 0,
+                  "mt": "MT-IPv6",
+                  "end_sids": [
+                    {
+                      "sid": "2001:DB8:100::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD",
+                      "sid_structure": {
+                        "block_length": 32,
+                        "node_id_length": 16,
+                        "func_length": 0,
+                        "args_length": 80
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "ISISDB-1.01-00": {
+              "sequence_number": "0x00000002",
+              "checksum": "0x8F3A",
+              "holdtime": 1123,
+              "att": 0,
+              "p_bit": 0,
+              "ol": 0,
+              "is_local": true,
+              "is_neighbors": [
+                {
+                  "neighbor_id": "ISISDB-1.00",
+                  "metric": 0
+                },
+                {
+                  "neighbor_id": "ISISDB-2.00",
+                  "metric": 0
+                }
+              ]
+            },
+            "ISISDB-2.00-00": {
+              "sequence_number": "0x00000018",
+              "checksum": "0xFB9A",
+              "holdtime": 1189,
+              "att": 0,
+              "p_bit": 0,
+              "ol": 0,
+              "holdtime_received": 1200,
+              "area_address": "49.0001",
+              "nlpid": [
+                "0xCC",
+                "0x8E"
+              ],
+              "topologies": [
+                "IPv4 (0x0)",
+                "IPv6 (0x2)"
+              ],
+              "router_id": "10.255.0.2",
+              "router_cap": {
+                "address": "10.255.0.2",
+                "d_flag": 0,
+                "s_flag": 0
+              },
+              "sr_srgb": {
+                "base": 16000,
+                "range": 8000
+              },
+              "sr_srlb": {
+                "base": 15000,
+                "range": 1000
+              },
+              "node_msd": 16,
+              "hostname": "ISISDB-2",
+              "is_neighbors": [
+                {
+                  "neighbor_id": "ISISDB-1.00",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10
+                },
+                {
+                  "neighbor_id": "ISISDB-1.01",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "neighbor_id": "ISISDB-1.00",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "ip_address": "10.255.0.2",
+              "ip_reachability": [
+                {
+                  "prefix": "10.255.0.2/32",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.255.0.1/32",
+                  "metric": 20
+                },
+                {
+                  "prefix": "10.12.1.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "10.12.2.0/24",
+                  "metric": 10
+                },
+                {
+                  "prefix": "192.0.2.0/24",
+                  "metric": 45
+                }
+              ],
+              "ipv6_address": "2001:DB8:10::2",
+              "ipv6_router_id": "2001:DB8:10::2",
+              "ipv6_reachability": [
+                {
+                  "prefix": "2001:DB8:1::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:2::/64",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:10::2/128",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:10::1/128",
+                  "metric": 20,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:102::/64",
+                  "metric": 55,
+                  "mt": "MT-IPv6",
+                  "route_type": "ext"
+                },
+                {
+                  "prefix": "2001:DB8:200::/48",
+                  "metric": 0,
+                  "mt": "MT-IPv6"
+                },
+                {
+                  "prefix": "2001:DB8:100::/48",
+                  "metric": 10,
+                  "mt": "MT-IPv6"
+                }
+              ],
+              "srv6_locators": [
+                {
+                  "prefix": "2001:DB8:200::/48",
+                  "metric": 0,
+                  "algorithm": 0,
+                  "mt": "MT-IPv6",
+                  "end_sids": [
+                    {
+                      "sid": "2001:DB8:200::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD",
+                      "sid_structure": {
+                        "block_length": 32,
+                        "node_id_length": 16,
+                        "func_length": 0,
+                        "args_length": 80
+                      }
+                    }
+                  ]
                 }
               ]
             }

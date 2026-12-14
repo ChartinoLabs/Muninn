@@ -336,6 +336,155 @@
           }
         }
       }
+    },
+    {
+      "name": "Root guard is blocking Ethernet0/2",
+      "input": "VLAN0010\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    4106\n             Address     aabb.cc00.2f00\n             Cost        42\n             Port        2 (Ethernet0/1)\n             Hello Time   3 sec  Max Age 22 sec  Forward Delay 16 sec\n\n  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)\n             Address     aabb.cc00.3000\n             Hello Time   3 sec  Max Age 22 sec  Forward Delay 16 sec\n             Aging Time  300 sec\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nEt0/1               Root FWD 42        128.2    P2p\nEt0/2               Desg BKN*100        64.3    Shr *ROOT_Inc\nEt0/3               Desg FWD 100       128.4    P2p Edge\n\n\n\nVLAN0020\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    8212\n             Address     aabb.cc00.3000\n             This bridge is the root\n             Hello Time   3 sec  Max Age 22 sec  Forward Delay 16 sec\n\n  Bridge ID  Priority    8212   (priority 8192 sys-id-ext 20)\n             Address     aabb.cc00.3000\n             Hello Time   3 sec  Max Age 22 sec  Forward Delay 16 sec\n             Aging Time  300 sec\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nEt0/1               Desg FWD 42        128.2    P2p\nEt0/2               Desg FWD 100        64.3    Shr\n\n\n\nVLAN0030\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    4126\n             Address     aabb.cc00.2f00\n             Cost        42\n             Port        2 (Ethernet0/1)\n             Hello Time   3 sec  Max Age 22 sec  Forward Delay 16 sec\n\n  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)\n             Address     aabb.cc00.3000\n             Hello Time   3 sec  Max Age 22 sec  Forward Delay 16 sec\n             Aging Time  300 sec\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nEt0/1               Root FWD 42        128.2    P2p\nEt0/2               Desg BKN*100        64.3    Shr *ROOT_Inc\n",
+      "expected": {
+        "instances": {
+          "VLAN0010": {
+            "name": "VLAN0010",
+            "protocol": "rstp",
+            "root_id": {
+              "priority": 4106,
+              "address": "aabb.cc00.2f00",
+              "cost": 42,
+              "port_number": 2,
+              "port_name": "Ethernet0/1",
+              "hello_time": 3,
+              "max_age": 22,
+              "forward_delay": 16
+            },
+            "bridge_id": {
+              "is_root": false,
+              "priority": 32778,
+              "priority_base": 32768,
+              "sys_id_ext": 10,
+              "address": "aabb.cc00.3000",
+              "hello_time": 3,
+              "max_age": 22,
+              "forward_delay": 16,
+              "aging_time": 300
+            },
+            "interfaces": {
+              "Ethernet0/1": {
+                "name": "Ethernet0/1",
+                "role": "root",
+                "status": "forwarding",
+                "cost": 42,
+                "priority": 128,
+                "port_number": 2,
+                "type": "P2p"
+              },
+              "Ethernet0/2": {
+                "name": "Ethernet0/2",
+                "role": "designated",
+                "status": "broken",
+                "cost": 100,
+                "priority": 64,
+                "port_number": 3,
+                "type": "Shr *ROOT_Inc"
+              },
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 100,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              }
+            }
+          },
+          "VLAN0020": {
+            "name": "VLAN0020",
+            "protocol": "rstp",
+            "root_id": {
+              "priority": 8212,
+              "address": "aabb.cc00.3000",
+              "hello_time": 3,
+              "max_age": 22,
+              "forward_delay": 16
+            },
+            "bridge_id": {
+              "is_root": true,
+              "priority": 8212,
+              "priority_base": 8192,
+              "sys_id_ext": 20,
+              "address": "aabb.cc00.3000",
+              "hello_time": 3,
+              "max_age": 22,
+              "forward_delay": 16,
+              "aging_time": 300
+            },
+            "interfaces": {
+              "Ethernet0/1": {
+                "name": "Ethernet0/1",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 42,
+                "priority": 128,
+                "port_number": 2,
+                "type": "P2p"
+              },
+              "Ethernet0/2": {
+                "name": "Ethernet0/2",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 100,
+                "priority": 64,
+                "port_number": 3,
+                "type": "Shr"
+              }
+            }
+          },
+          "VLAN0030": {
+            "name": "VLAN0030",
+            "protocol": "rstp",
+            "root_id": {
+              "priority": 4126,
+              "address": "aabb.cc00.2f00",
+              "cost": 42,
+              "port_number": 2,
+              "port_name": "Ethernet0/1",
+              "hello_time": 3,
+              "max_age": 22,
+              "forward_delay": 16
+            },
+            "bridge_id": {
+              "is_root": false,
+              "priority": 32798,
+              "priority_base": 32768,
+              "sys_id_ext": 30,
+              "address": "aabb.cc00.3000",
+              "hello_time": 3,
+              "max_age": 22,
+              "forward_delay": 16,
+              "aging_time": 300
+            },
+            "interfaces": {
+              "Ethernet0/1": {
+                "name": "Ethernet0/1",
+                "role": "root",
+                "status": "forwarding",
+                "cost": 42,
+                "priority": 128,
+                "port_number": 2,
+                "type": "P2p"
+              },
+              "Ethernet0/2": {
+                "name": "Ethernet0/2",
+                "role": "designated",
+                "status": "broken",
+                "cost": 100,
+                "priority": 64,
+                "port_number": 3,
+                "type": "Shr *ROOT_Inc"
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
