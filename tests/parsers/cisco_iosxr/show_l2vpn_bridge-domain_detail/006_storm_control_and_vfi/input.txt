@@ -1,0 +1,35 @@
+Bridge group: LAB, bridge-domain: BLUE, id: 1, state: up, ShgId: 0, MSTi: 0
+  Flooding:
+    Broadcast & Multicast: enabled
+    Unknown unicast: enabled
+  MAC limit: 512, Action: limit, no-flood, Notification: syslog, trap
+  Storm Control:
+    Broadcast: enabled(500 kbps)
+    Multicast: disabled
+    Unknown unicast: disabled
+  List of ACs:
+    AC: GigabitEthernet0/0/0/1.100, state is up
+      Flooding:
+        Broadcast & Multicast: enabled
+        Unknown unicast: enabled
+      MAC limit: 512, Action: limit, no-flood, Notification: syslog, trap
+      Storm Control:
+        Broadcast: disabled
+        Multicast: enabled(100 pps)
+        Unknown unicast: disabled
+    AC: GigabitEthernet0/0/0/1.101, state is down (Admin)
+      Storm Control: bridge-domain policer
+  List of VFIs:
+    VFI WAN (up)
+      PW: neighbor 192.0.2.2, PW ID 100, state is down ( all ready ) (Transport LSP Down)
+        Ignore MTU mismatch: Disabled
+        Transmit MTU zero: Disabled
+        Force PW UP: Inactive
+        Nexthop type: IPV4 192.0.2.2
+      MAC learning: enabled
+      Flooding:
+        Broadcast & Multicast: enabled
+        Unknown unicast: enabled
+      MAC aging time: 300 s, Type: inactivity
+      MAC limit: 512, Action: limit, no-flood, Notification: syslog, trap
+      Storm Control: bridge-domain policer

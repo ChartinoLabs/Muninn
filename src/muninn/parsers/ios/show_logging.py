@@ -122,14 +122,10 @@ _SYSLOG_RE = re.compile(
     r"filtering\s*(disabled|enabled)\)"
 )
 
-_CONSOLE_LEVEL_RE = re.compile(
-    r"^\s*Console logging:\s*level\s+(\S+),\s*(\d+)\s*messages?\s*logged,\s*"
-    r"xml\s*(disabled|enabled)"
-)
 _CONSOLE_DISABLED_RE = re.compile(r"^\s*Console logging:\s*disabled")
 
 _SECTION_RE = re.compile(
-    r"^\s*(Monitor|Buffer)\s+logging:\s*level\s+(\S+),\s*(\d+)\s*messages?\s*logged,\s*"
+    r"^\s*(Console|Monitor|Buffer)\s+logging:\s*level\s+(\S+),\s*(\d+)\s*messages?\s*logged,\s*"
     r"xml\s*(disabled|enabled)"
 )
 
@@ -143,7 +139,7 @@ _FILE_LOGGING_RE = re.compile(r"^\s*File logging:\s*(disabled|enabled)")
 
 _PERSISTENT_RE = re.compile(
     r"^\s*Persistent logging:\s*(disabled|enabled)"
-    r"(?:,\s*url\s+(\S+))?"
+    r"(?:,\s*url\s+([^,\s]+))?"
     r"(?:,\s*disk space\s+(\d+)\s*bytes)?"
     r"(?:,\s*file size\s+(\d+)\s*bytes)?"
     r"(?:,\s*batch size\s+(\d+)\s*bytes)?"
@@ -203,23 +199,10 @@ def _parse_syslog_header(output: str) -> SyslogEntry | None:
     }
 
 
-def _parse_console(line: str) -> LoggingSectionEntry | None:
-    """Parse console logging line."""
-    m = _CONSOLE_DISABLED_RE.match(line)
-    if m:
-        return {"enabled": False}
-    m = _CONSOLE_LEVEL_RE.match(line)
-    if m:
-        return {
-            "level": m.group(1),
-            "messages_logged": int(m.group(2)),
-            "xml_disabled": m.group(3) == "disabled",
-        }
-    return None
-
-
 def _parse_section(line: str) -> tuple[str, LoggingSectionEntry] | None:
-    """Parse monitor or buffer logging line."""
+    """Parse console, monitor or buffer logging lines."""
+    if _CONSOLE_DISABLED_RE.match(line):
+        return "console", {"enabled": False}
     m = _SECTION_RE.match(line)
     if not m:
         return None
@@ -399,11 +382,6 @@ def _parse_log_message(line: str) -> LogMessageEntry | None:
 
 def _try_simple_config_line(line: str, result: dict) -> bool:
     """Try to parse simple single-line config fields. Returns True if matched."""
-    console = _parse_console(line)
-    if console is not None:
-        result["console_logging"] = console
-        return True
-
     m = _EXCEPTION_RE.match(line)
     if m:
         result["exception_logging"] = {"size_bytes": int(m.group(1))}
@@ -435,13 +413,12 @@ def _parse_config_section(lines: list[str]) -> dict:
         if _try_simple_config_line(line, result):
             continue
 
-        # Monitor/Buffer logging
+        # Console/Monitor/Buffer logging
         section = _parse_section(line)
         if section is not None:
             name, entry = section
-            if i + 1 < len(lines) and "filtering" in lines[i + 1]:
-                filt_line = lines[i + 1].strip()
-                entry["filtering_disabled"] = "filtering disabled" in filt_line
+            if i + 1 < len(lines) and (filt := _HOST_FILTER_RE.match(lines[i + 1])):
+                entry["filtering_disabled"] = filt[1] == "disabled"
             result[f"{name}_logging"] = entry
             continue
 

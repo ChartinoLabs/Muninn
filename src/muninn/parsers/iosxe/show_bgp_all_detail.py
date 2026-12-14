@@ -40,6 +40,13 @@ class PathEntry(TypedDict):
     external: NotRequired[bool]
     received_only: NotRequired[bool]
     via: NotRequired[str]
+    inaccessible: NotRequired[bool]
+    aggregator_as: NotRequired[int]
+    aggregator_id: NotRequired[str]
+    atomic_aggregate: NotRequired[bool]
+    imported_from_rd: NotRequired[str]
+    imported_from_prefix: NotRequired[str]
+    imported_from_scope: NotRequired[str]
     next_hop_metric: NotRequired[int]
     evpn_label: NotRequired[int]
     updated: NotRequired[str]
@@ -54,6 +61,7 @@ class RouteEntry(TypedDict):
     table: NotRequired[str]
     paths: list[PathEntry]
     no_best_path: NotRequired[bool]
+    no_table: NotRequired[bool]
     not_advertised_to_any_peer: NotRequired[bool]
     advertised_to_update_groups: NotRequired[list[int]]
     flag: NotRequired[str]
@@ -104,7 +112,7 @@ _ROUTE_FULL_PREFIX_RE = re.compile(
 )
 
 _PATHS_RE = re.compile(
-    r"^\s*Paths:\s+\((\d+)\s+available,\s+best\s+#(\d+),\s+table\s+([^,)\s]+)"
+    r"^\s*Paths:\s+\((\d+)\s+available,\s+best\s+#(\d+),\s+(?:table\s+([^,)\s]+)|no\s+table)"
     r"(?:,\s*(.+?)\s*)?\)\s*$"
 )
 
@@ -131,7 +139,7 @@ _ORIGIN_LINE_RE = re.compile(
 _NEXT_HOP_RE = re.compile(
     r"^\s+(?P<nexthop>\S+)"
     r"(?:\s+\(metric\s+(?P<nh_metric>\d+)\s*\))?"  # optional (metric N)
-    r"(?:\s+\((?:inaccessible|via\s+(?P<via>vrf\s+\S+|default))\))?"
+    r"(?:\s+\((?:(?P<inaccessible>inaccessible)|via\s+(?P<via>vrf\s+\S+|default))\)){0,2}"
     r"\s+from\s+(?P<from>\S+)"
     r"\s+\((?P<rid>[^)]+)\)"
 )
@@ -172,19 +180,34 @@ def _extract_as_path(line: str) -> tuple[str, bool]:
     return stripped.split(",")[0].strip(), received_only
 
 
+def _apply_path_source(line: str, path: PathEntry) -> None:
+    """Read source metadata following the AS path."""
+    aggregate = re.search(r"\(aggregated by (\d+) (\S+?)\)", line)
+    if aggregate:
+        path["aggregator_as"] = int(aggregate[1])
+        path["aggregator_id"] = aggregate[2]
+    imported = re.search(
+        r"imported path from (?:(\d+(?:\.\d+)*:\d+):)?(\S+)(?: \(([^)]+)\))?", line
+    )
+    if imported:
+        if imported[1]:
+            path["imported_from_rd"] = imported[1]
+        path["imported_from_prefix"] = imported[2]
+        if imported[3]:
+            path["imported_from_scope"] = imported[3]
+
+
 def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None, int]:
     """Parse a single BGP path starting from the AS path / source line.
 
     Returns the parsed PathEntry and the next line index.
     """
-    if idx >= len(lines):
-        return None, idx
+    if idx + 1 >= len(lines):
+        return None, len(lines)
 
-    as_path, received_only = _extract_as_path(lines[idx])
+    source = lines[idx]
+    as_path, received_only = _extract_as_path(source)
     idx += 1
-
-    if idx >= len(lines):
-        return None, idx
 
     # Next line should be the next-hop line
     nh_match = _NEXT_HOP_RE.match(lines[idx])
@@ -200,6 +223,9 @@ def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None
         "valid": False,
         "best": False,
     }
+    _apply_path_source(source, path)
+    if nh_match["inaccessible"]:
+        path["inaccessible"] = True
     if received_only:
         path["received_only"] = True
     nh_metric = nh_match.group("nh_metric")
@@ -243,6 +269,7 @@ _ORIGIN_INT_FIELDS: tuple[tuple[str, str], ...] = (
 )
 
 _ORIGIN_BOOL_FLAGS: tuple[tuple[str, str], ...] = (
+    ("atomic-aggregate", "atomic_aggregate"),
     ("internal", "internal"),
     ("external", "external"),
     ("sourced", "sourced"),
@@ -335,7 +362,7 @@ def _parse_route_header(
     str | None,
     int,
     int,
-    str,
+    str | None,
     str | None,
     str | None,
     bool,
@@ -396,7 +423,7 @@ def _parse_route_header(
 
 def _parse_paths_line(
     lines: list[str], idx: int
-) -> tuple[int, int, str, str | None, bool, int]:
+) -> tuple[int, int, str | None, str | None, bool, int]:
     """Parse the 'Paths:' line.
 
     Returns (available, best, table, rib_failure, no_best_path, idx).
@@ -455,7 +482,9 @@ def _parse_route_block(lines: list[str], idx: int) -> tuple[str, RouteEntry, int
         route["no_best_path"] = True
     else:
         route["best_path"] = best_path
-    if table:
+    if table is None:
+        route["no_table"] = True
+    elif table:
         route["table"] = table
     if not_advertised_to_any:
         route["not_advertised_to_any_peer"] = True

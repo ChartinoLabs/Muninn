@@ -5,7 +5,7 @@ and numeric limits (e.g., VPLS max MAC addresses).
 """
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -36,6 +36,7 @@ class ShowL2vpnForwardingCapabilityResult(TypedDict):
         platform_supports_mac_move_through_modify_action: MAC move MODIFY action flag.
         platform_supports_msti_flood_protection: MSTI Flood protection flag.
         platform_supports_msti_based_mcast_df_election: MSTI-based Mcast DF Election.
+        platform_keys_oles_using_disposition_label_sid: OLE key selection.
         platform_requires_pw_pin_down_for_bridging: PW-PIN down for bridging flag.
         platform_does_not_expect_l3fib_ecd_notification: L3FIB ECD notification flag.
         platform_supports_bridge_mac_notification_batching: MAC notification batching.
@@ -85,7 +86,8 @@ class ShowL2vpnForwardingCapabilityResult(TypedDict):
     platform_supports_ltep_nhop_ecd_notifications: bool
     platform_does_evpn_style_mac_ip_learning_always: bool
     platform_always_backwalks_mac_on_i_l_nhop_ecd_notif: bool
-    platform_always_needs_notification_on_msti_change: bool
+    platform_always_needs_notification_on_msti_change: NotRequired[bool]
+    platform_keys_oles_using_disposition_label_sid: NotRequired[bool]
     platform_requires_garp_na_on_ndf_to_df: bool
     platform_requires_pw_pin_down_for_bridging_2: bool
     platform_supports_binding_down_ac_pws_with_iid: bool
@@ -129,6 +131,9 @@ _KEY_MAP: dict[str, str] = {
     ),
     "platform supports msti-based mcast df election": (
         "platform_supports_msti_based_mcast_df_election"
+    ),
+    "platform keys oles using disposition label/sid": (
+        "platform_keys_oles_using_disposition_label_sid"
     ),
     "platform requires pw-pin down for bridging": (
         "platform_requires_pw_pin_down_for_bridging"

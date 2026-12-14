@@ -1,4 +1,4 @@
-"""IOS-XR replies that mean a feature is not configured."""
+"""Cisco replies with no configured feature or no table rows."""
 
 import time
 
@@ -30,14 +30,85 @@ def runtime() -> Muninn:
         ),
         ("show route ipv4 isis", "% No matching routes found\n"),
         ("show mpls interfaces", "\n"),
+        (
+            "show evpn evi mac",
+            "VPN-ID  Encap  MAC address  IP address  Nexthop  Label  SID\n"
+            "------  -----  -----------  ----------  -------  -----  ---\n",
+        ),
+        ("show l2vpn bridge-domain detail", "Legend: pp = Partially Programmed.\n"),
+        (
+            "show l2vpn bridge-domain brief",
+            "Legend: pp = Partially Programmed.\n"
+            "Bridge Group:Bridge-Domain Name  ID  State  Num ACs/up  "
+            "Num PWs/up  Num PBBs/up  Num VNIs/up\n"
+            "------------------------------- --  -----  ----------  "
+            "----------  -----------  -----------\n",
+        ),
+        (
+            "show l2vpn forwarding capability location 0/0/CPU0",
+            "L2FIB Platform Capabilities:\n",
+        ),
+        (
+            "show l2vpn forwarding message counters private location 0/0/CPU0",
+            "Messages exchanged with L2FIB Collaborators:\n"
+            "--------------------------------------\n"
+            "     Message  Count  Info1  Info2  Time\n"
+            "     =======  =====  =====  =====  ====\n",
+        ),
+        (
+            "show l2vpn xconnect",
+            "Legend: ST = State, UP = Up, DN = Down, AD = Admin Down, "
+            "UR = Unresolved,\n"
+            "        SB = Standby, SR = Standby Ready, (PP) = Partially Programmed,\n"
+            "        LU = Local Up, RU = Remote Up, CO = Connected, "
+            "(SI) = Seamless Inactive\n\n"
+            "XConnect           Segment 1        Segment 2\n"
+            "Group  Name  ST    Description  ST  Description  ST\n"
+            "---------------    ---------------  ---------------\n",
+        ),
     ],
 )
 def test_iosxr_unconfigured_feature_is_empty_output(
     runtime: Muninn, timestamp: str, command: str, reply: str
 ) -> None:
-    """A lone status line or timestamp counts as empty output."""
+    """A status line, timestamp or table header alone counts as empty output."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios-xr", command, timestamp + reply)
+
+
+@pytest.mark.parametrize(
+    ("command", "reply"),
+    [
+        ("show ip bgp", "% BGP not active\n"),
+        ("show bgp all", "% BGP not active\n"),
+        ("show bgp all detail", "% BGP not active\n"),
+        ("show bgp all", "For address family: VPNv4 Unicast\n"),
+        ("show bgp all detail", "For address family: VPNv4 Unicast\n"),
+        (
+            "show route-map all",
+            "STATIC routemaps\nDYNAMIC routemaps\n"
+            "Current active dynamic routemaps = 0\n",
+        ),
+        (
+            "show ip arp",
+            "Protocol  Address  Age (min)  Hardware Addr  Type  Interface\n",
+        ),
+        (
+            "show isis database",
+            "Tag CORE:\nIS-IS Level-1 Link State Database:\n"
+            "LSPID  LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\n",
+        ),
+        (
+            "show isis neighbors",
+            "Tag CORE:\n"
+            "System Id  Type  Interface  IP Address  State  Holdtime  Circuit Id\n",
+        ),
+    ],
+)
+def test_iosxe_empty_output(runtime: Muninn, command: str, reply: str) -> None:
+    """Recognize inactive BGP and tables without rows."""
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("ios-xe", command, reply)
 
 
 @pytest.mark.parametrize("extra", ["garbage\n", "% Invalid input detected\n"])

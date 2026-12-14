@@ -13,7 +13,8 @@ from muninn.tags import ParserTag
 class ArpEntry(TypedDict):
     """Schema for a single ARP entry."""
 
-    hardware_addr: str
+    hardware_addr: NotRequired[str]
+    incomplete: NotRequired[bool]
     type: str
     age: NotRequired[int]
     interface: NotRequired[str]
@@ -42,7 +43,7 @@ class ShowIpArpParser(BaseParser[ShowIpArpResult]):
         r"^Internet\s+"
         rf"(?P<address>{IPV4_ADDRESS})\s+"
         r"(?P<age>-|\d+)\s+"
-        rf"(?P<hardware_addr>{MAC_ADDRESS})\s+"
+        rf"(?P<hardware_addr>{MAC_ADDRESS}|Incomplete)\s+"
         r"(?P<type>\S+)"
         r"(?:\s+(?P<interface>\S+))?",
         re.IGNORECASE,
@@ -76,10 +77,11 @@ class ShowIpArpParser(BaseParser[ShowIpArpResult]):
                 entry_type = match.group("type")
                 interface = match.group("interface")
 
-                entry: ArpEntry = {
-                    "hardware_addr": hardware_addr,
-                    "type": entry_type,
-                }
+                entry: ArpEntry = {"type": entry_type}
+                if hardware_addr == "incomplete":
+                    entry["incomplete"] = True
+                else:
+                    entry["hardware_addr"] = hardware_addr
 
                 # Add age only if not "-" (local entry)
                 if age_str != "-":
