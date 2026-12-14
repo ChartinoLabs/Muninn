@@ -1,7 +1,7 @@
 """Parser for 'show isis database' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -33,16 +33,24 @@ class IsisLspEntry(TypedDict):
     is_local: NotRequired[bool]
 
 
+class IsisDatabaseInstance(TypedDict):
+    """LSPs belonging to a single tag."""
+
+    levels: dict[str, dict[str, IsisLspEntry]]
+
+
 class ShowIsisDatabaseResult(TypedDict):
     """Schema for 'show isis database' parsed output.
 
     Attributes:
-        tag: IS-IS instance tag.
+        instances: Databases keyed by tag when multiple tags are present.
+        tag: IS-IS instance tag for a single database.
         levels: Mapping of level name to LSP entries keyed by LSPID.
     """
 
-    tag: str
-    levels: dict[str, dict[str, IsisLspEntry]]
+    tag: NotRequired[str]
+    levels: NotRequired[dict[str, dict[str, IsisLspEntry]]]
+    instances: NotRequired[dict[str, IsisDatabaseInstance]]
 
 
 # "Tag 1:" or "Tag 64512:" at start of output
@@ -122,7 +130,8 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
         Raises:
             ValueError: If no LSP entries found in output.
         """
-        tag: str = "null"
+        instances: dict[str, IsisDatabaseInstance] = {}
+        tag = "null"
         levels: dict[str, dict[str, IsisLspEntry]] = {}
         current_level: str | None = None
 
@@ -134,6 +143,8 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
             tag_match = _TAG_PATTERN.match(line)
             if tag_match:
                 tag = tag_match.group("tag")
+                levels = instances.setdefault(tag, {"levels": {}})["levels"]
+                current_level = None
                 continue
 
             # Check for level header
@@ -166,9 +177,10 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
                 )
                 levels[current_level][lsp_id] = lsp
 
+        if len(instances) > 1:
+            return {"instances": instances}
         if not levels:
             msg = "No IS-IS LSP entries found in output"
             raise ValueError(msg)
 
-        result = {"tag": tag, "levels": levels}
-        return cast(ShowIsisDatabaseResult, result)
+        return {"tag": tag, "levels": levels}

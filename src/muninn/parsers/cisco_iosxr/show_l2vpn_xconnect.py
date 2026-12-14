@@ -52,6 +52,7 @@ class Xconnect(TypedDict):
     seamless_inactive: NotRequired[bool]
     segment_1: Segment
     segment_2: Segment
+    backup: NotRequired[Segment]
 
 
 class ShowL2vpnXconnectResult(TypedDict):
@@ -126,6 +127,11 @@ def _segment(description: list[str], state_token: str) -> dict:
 def _xconnect(tokens: list[str]) -> tuple[str, str, dict]:
     """Build an xconnect from the tokens of one table block."""
     group, name, xc_state, *rest = tokens
+    backup = None
+    if "Backup" in rest:
+        idx = rest.index("Backup")
+        backup = _segment(rest[idx + 1 : -1], rest[-1])
+        rest = rest[:idx]
     state_idx = [i for i, t in enumerate(rest) if _STATE_TOKEN_RE.match(t)]
     if len(state_idx) != 2:
         msg = f"Cannot split xconnect segments: {tokens!r}"
@@ -134,6 +140,8 @@ def _xconnect(tokens: list[str]) -> tuple[str, str, dict]:
     entry = _state(xc_state)
     entry["segment_1"] = _segment(rest[:first], rest[first])
     entry["segment_2"] = _segment(rest[first + 1 : second], rest[second])
+    if backup:
+        entry["backup"] = backup
     return group, name, entry
 
 

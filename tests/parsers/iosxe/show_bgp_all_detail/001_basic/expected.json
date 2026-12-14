@@ -95,6 +95,73 @@
                     "rib_failure": "RIB-failure(17)",
                     "table": "default",
                     "version": 4
+                },
+                "198.18.0.0/16": {
+                    "version": 5,
+                    "paths_available": 3,
+                    "paths": [
+                        {
+                            "as_path": "Local",
+                            "origin": "IGP",
+                            "next_hop": "10.0.1.2",
+                            "from_peer": "10.0.1.2",
+                            "router_id": "192.0.2.2",
+                            "valid": true,
+                            "best": false,
+                            "aggregator_as": 65000,
+                            "aggregator_id": "192.0.2.2",
+                            "metric": 0,
+                            "localpref": 100,
+                            "atomic_aggregate": true,
+                            "internal": true,
+                            "rx_pathid": "0",
+                            "tx_pathid": "0",
+                            "updated": "Dec 14 2026 15:25:11 UTC",
+                            "refresh_epoch": 1
+                        },
+                        {
+                            "as_path": "65102",
+                            "origin": "IGP",
+                            "next_hop": "10.0.2.2",
+                            "from_peer": "10.0.2.2",
+                            "router_id": "192.0.2.2",
+                            "valid": true,
+                            "best": false,
+                            "aggregator_as": 65000,
+                            "aggregator_id": "192.0.2.1",
+                            "localpref": 100,
+                            "atomic_aggregate": true,
+                            "external": true,
+                            "rx_pathid": "0",
+                            "tx_pathid": "0",
+                            "updated": "Dec 14 2026 15:25:08 UTC",
+                            "refresh_epoch": 1
+                        },
+                        {
+                            "as_path": "Local",
+                            "origin": "IGP",
+                            "next_hop": "0.0.0.0",
+                            "from_peer": "0.0.0.0",
+                            "router_id": "192.0.2.1",
+                            "valid": true,
+                            "best": true,
+                            "aggregator_as": 65000,
+                            "aggregator_id": "192.0.2.1",
+                            "localpref": 100,
+                            "weight": 32768,
+                            "atomic_aggregate": true,
+                            "rx_pathid": "0",
+                            "tx_pathid": "0x0",
+                            "updated": "Dec 14 2026 15:22:34 UTC",
+                            "refresh_epoch": 1
+                        }
+                    ],
+                    "best_path": 3,
+                    "table": "default",
+                    "advertised_to_update_groups": [
+                        4,
+                        5
+                    ]
                 }
             }
         },
@@ -159,7 +226,8 @@
                             "router_id": "10.1.1.2",
                             "rx_pathid": "0",
                             "tx_pathid": "0",
-                            "valid": true
+                            "valid": true,
+                            "inaccessible": true
                         }
                     ],
                     "paths_available": 2,
@@ -216,7 +284,8 @@
                             "router_id": "10.1.1.2",
                             "rx_pathid": "0",
                             "tx_pathid": "0",
-                            "valid": true
+                            "valid": true,
+                            "inaccessible": true
                         }
                     ],
                     "paths_available": 3,
@@ -258,6 +327,74 @@
                             "version": 2
                         }
                     }
+                },
+                "65000:1": {
+                    "routes": {
+                        "172.16.1.0/24": {
+                            "version": 0,
+                            "paths_available": 1,
+                            "paths": [
+                                {
+                                    "as_path": "Local",
+                                    "origin": "incomplete",
+                                    "next_hop": "0.0.0.0",
+                                    "from_peer": "0.0.0.0",
+                                    "router_id": "192.0.2.1",
+                                    "valid": true,
+                                    "best": false,
+                                    "inaccessible": true,
+                                    "via": "vrf BLUE",
+                                    "metric": 0,
+                                    "localpref": 100,
+                                    "weight": 32768,
+                                    "sourced": true,
+                                    "extended_community": "RT:65000:100",
+                                    "rx_pathid": "0",
+                                    "tx_pathid": "0",
+                                    "updated": "Dec 14 2026 15:21:24 UTC",
+                                    "refresh_epoch": 1
+                                }
+                            ],
+                            "no_best_path": true,
+                            "not_advertised_to_any_peer": true
+                        }
+                    },
+                    "rd": "65000:1",
+                    "default_vrf": "BLUE"
+                },
+                "65000:2": {
+                    "routes": {
+                        "172.16.2.0/24": {
+                            "version": 8,
+                            "paths_available": 1,
+                            "paths": [
+                                {
+                                    "as_path": "Local",
+                                    "origin": "incomplete",
+                                    "next_hop": "10.0.1.2",
+                                    "from_peer": "10.0.1.2",
+                                    "router_id": "192.0.2.2",
+                                    "valid": true,
+                                    "best": true,
+                                    "via": "default",
+                                    "metric": 0,
+                                    "localpref": 100,
+                                    "internal": true,
+                                    "extended_community": "RT:65000:100",
+                                    "mpls_labels_in": "nolabel",
+                                    "mpls_labels_out": "16",
+                                    "rx_pathid": "0",
+                                    "tx_pathid": "0x0",
+                                    "updated": "Dec 14 2026 15:25:08 UTC",
+                                    "refresh_epoch": 1
+                                }
+                            ],
+                            "best_path": 1,
+                            "no_table": true,
+                            "not_advertised_to_any_peer": true
+                        }
+                    },
+                    "rd": "65000:2"
                 }
             }
         },

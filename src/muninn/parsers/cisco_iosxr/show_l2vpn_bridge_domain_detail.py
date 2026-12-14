@@ -74,6 +74,14 @@ class PdSystemData(TypedDict):
     af_lif_ipv6: str
 
 
+class StormPolicy(TypedDict):
+    """Storm control for one traffic class."""
+
+    enabled: bool
+    rate: NotRequired[int]
+    unit: NotRequired[str]
+
+
 class L2Settings(TypedDict):
     """L2 settings shared by bridge domains, ACs and pseudowires."""
 
@@ -105,6 +113,7 @@ class L2Settings(TypedDict):
     igmp_snooping_profile: NotRequired[str]
     mld_snooping_profile: NotRequired[str]
     storm_control: NotRequired[str]
+    storm_control_policies: NotRequired[dict[str, StormPolicy]]
     static_mac_addresses: NotRequired[list[str]]
 
 
@@ -137,6 +146,11 @@ class FlowLabelFlags(TypedDict):
 class PseudowireEntry(L2Settings):
     """Schema for a pseudowire (access PW or VFI PW)."""
 
+    ignore_mtu_mismatch: NotRequired[str]
+    transmit_mtu_zero: NotRequired[str]
+    force_pw_up: NotRequired[str]
+    nexthop_type: NotRequired[str]
+    nexthop: NotRequired[str]
     is_evpn: bool
     state: str
     state_detail: str
@@ -174,16 +188,11 @@ class PseudowireEntry(L2Settings):
     storm_control_drops: NotRequired[StormControlDrops]
 
 
-class VfiEntry(TypedDict):
+class VfiEntry(L2Settings):
     """Schema for a VFI; pseudowires keyed by neighbor then PW ID."""
 
     state: str
     pseudowires: NotRequired[dict[str, dict[str, PseudowireEntry]]]
-    dhcpv4_snooping: NotRequired[str]
-    dhcpv4_snooping_profile: NotRequired[str]
-    igmp_snooping: NotRequired[str]
-    igmp_snooping_profile: NotRequired[str]
-    mld_snooping_profile: NotRequired[str]
     drops_illegal_vlan: NotRequired[int]
     drops_illegal_length: NotRequired[int]
 
@@ -224,6 +233,7 @@ class AcEntry(L2Settings):
 class BridgeDomainEntry(L2Settings):
     """Schema for a single bridge domain."""
 
+    bridge_domain_id: int
     bridge_group: str
     bridge_domain_name: str
     state: str
@@ -257,7 +267,7 @@ class BridgeDomainEntry(L2Settings):
 class ShowL2vpnBridgeDomainDetailResult(TypedDict):
     """Schema for 'show l2vpn bridge-domain detail' parsed output.
 
-    Bridge domains are keyed by bridge-domain ID (as a string), matching
+    Bridge domains are keyed by group:name, matching
     'show l2vpn bridge-domain brief'.
     """
 
@@ -269,6 +279,9 @@ _PLACEHOLDERS = frozenset({"none", "not set", "unknown"})
 
 # Simple "Label: value" lines. Value is a tuple path into the current object.
 _SIMPLE_FIELDS: dict[str, tuple[tuple[str, ...], Callable[[str], Any]]] = {
+    "Ignore MTU mismatch": (("ignore_mtu_mismatch",), str),
+    "Transmit MTU zero": (("transmit_mtu_zero",), str),
+    "Force PW UP": (("force_pw_up",), str),
     "Coupled state": (("coupled_state",), str),
     "VINE state": (("vine_state",), str),
     "MAC learning": (("mac_learning",), str),
@@ -325,6 +338,8 @@ _MAC_LIST_HEADERS = {
 }
 
 _SECTION_HEADERS = {
+    "Storm Control": "storm_control",
+    "Flooding": "flooding",
     "Statistics": "statistics",
     "Storm control drop counters": "storm_control_drops",
     "Dynamic ARP inspection drop counters": "dynamic_arp_inspection_drops",
@@ -366,7 +381,7 @@ _AC_MTU_RE = re.compile(
 )
 _MAC_AGING_RE = re.compile(r"^MAC aging time: (?P<secs>\d+) s, Type: (?P<type>\S+)$")
 _MAC_LIMIT_RE = re.compile(
-    r"^MAC limit: (?P<limit>\d+), Action: (?P<action>\S+), "
+    r"^MAC limit: (?P<limit>\d+), Action: (?P<action>.+?), "
     r"Notification: (?P<notif>.+)$"
 )
 _MAC_LIMIT_REACHED_RE = re.compile(
@@ -385,7 +400,7 @@ _PD_RE = re.compile(
     r"^PD System Data: AF-LIF-IPv4: (?P<v4>\S+)\s+AF-LIF-IPv6: (?P<v6>\S+)$"
 )
 _SECTION_RE = re.compile(
-    r"^(?P<label>Statistics|Storm control drop counters|"
+    r"^(?P<label>Flooding|Storm Control|Statistics|Storm control drop counters|"
     r"Dynamic ARP inspection drop counters|IP source guard drop counters|"
     r"VFI Statistics):$"
 )
@@ -394,6 +409,11 @@ _TRAFFIC_RE = re.compile(
     r"(?: \((?P<detail>[^)]*)\))?, sent (?P<tx>\d+)$"
 )
 _TRAFFIC_DETAIL_RE = re.compile(r"(?P<name>[a-z ]+?) (?P<value>\d+)")
+_NEXTHOP_RE = re.compile(r"^Nexthop type: (\S+)\s+(\S+)$")
+_POLICY_RE = re.compile(
+    r"^(Broadcast|Multicast|Unknown unicast): (enabled|disabled)"
+    r"(?:\((\d+)\s+(\w+)\))?$"
+)
 _STORM_RE = re.compile(
     r"^(?P<kind>packets|bytes): broadcast (?P<bc>\d+), "
     r"multicast (?P<mc>\d+), unknown unicast (?P<uu>\d+)$"
@@ -466,6 +486,7 @@ def _put(obj: dict[str, Any], key: str, value: str, conv: Callable = str) -> Non
 
 def _on_bd(m: re.Match[str], st: _State) -> None:
     bd: dict[str, Any] = {
+        "bridge_domain_id": int(m.group("id")),
         "bridge_group": m.group("group"),
         "bridge_domain_name": m.group("name"),
         "state": m.group("state"),
@@ -473,7 +494,7 @@ def _on_bd(m: re.Match[str], st: _State) -> None:
     }
     if m.group("msti"):
         bd["msti"] = int(m.group("msti"))
-    st.bridge_domains[m.group("id")] = bd
+    st.bridge_domains[f"{m['group']}:{m['name']}"] = bd
     st.bd = bd
     st.list_kind = ""
     st.vfi = None
@@ -606,6 +627,24 @@ def _on_traffic(m: re.Match[str], st: _State) -> None:
     st.obj.setdefault("statistics", {})[m.group("kind")] = counters
 
 
+def _on_nexthop(m: re.Match[str], st: _State) -> None:
+    st.obj["nexthop_type"], st.obj["nexthop"] = m.groups()
+
+
+def _on_policy(m: re.Match[str], st: _State) -> None:
+    kind, state, rate, unit = m.groups()
+    if st.section != "storm_control":
+        _handle_simple(m.group(), st)
+        return
+    policy: StormPolicy = {"enabled": state == "enabled"}
+    if rate:
+        policy["rate"] = int(rate)
+        policy["unit"] = unit
+    st.obj.setdefault("storm_control_policies", {})[kind.lower().replace(" ", "_")] = (
+        policy
+    )
+
+
 def _on_storm(m: re.Match[str], st: _State) -> None:
     st.obj.setdefault("storm_control_drops", {})[m.group("kind")] = {
         "broadcast": int(m.group("bc")),
@@ -735,6 +774,8 @@ _DISPATCH: tuple[tuple[re.Pattern[str], _Handler], ...] = (
     (_PD_RE, _on_pd),
     (_SECTION_RE, _on_section),
     (_TRAFFIC_RE, _on_traffic),
+    (_NEXTHOP_RE, _on_nexthop),
+    (_POLICY_RE, _on_policy),
     (_STORM_RE, _on_storm),
     (_DROPS_RE, _on_drops),
     (_VFI_DROPS_RE, _on_vfi_drops),
@@ -838,6 +879,7 @@ def _handle_line(line: str, st: _State) -> None:
     _handle_simple(stripped, st)
 
 
+@register(OS.CISCO_IOSXR, r"show l2vpn bridge-domain detail location (?P<location>\S+)")
 @register(OS.CISCO_IOSXR, "show l2vpn bridge-domain detail")
 class ShowL2vpnBridgeDomainDetailParser(
     BaseParser["ShowL2vpnBridgeDomainDetailResult"],
@@ -854,7 +896,7 @@ class ShowL2vpnBridgeDomainDetailParser(
             output: Raw CLI output from the command.
 
         Returns:
-            Bridge domains keyed by bridge-domain ID.
+            Bridge domains keyed by group:name.
 
         Raises:
             ValueError: If no bridge domain is found in the output.

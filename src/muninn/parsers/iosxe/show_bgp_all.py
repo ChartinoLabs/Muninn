@@ -29,12 +29,23 @@ class RouteEntry(TypedDict):
     paths: list[PathEntry]
 
 
+class RouteMapEntry(TypedDict):
+    """A VRF import or export policy and its prefix usage."""
+
+    name: str
+    address_family: str
+    pfx_count: int
+    pfx_limit: int
+
+
 class RdEntry(TypedDict):
     """Schema for a route distinguisher section."""
 
     rd: str
     default_vrf: NotRequired[str]
     vrf_router_id: NotRequired[str]
+    import_map: NotRequired[RouteMapEntry]
+    export_map: NotRequired[RouteMapEntry]
     af_private_import_to_af: NotRequired[str]
     pfx_count: NotRequired[int]
     pfx_limit: NotRequired[int]
@@ -417,6 +428,28 @@ def _handle_rd_line(stripped: str, sec: _AfSectionState) -> bool:
     return True
 
 
+_ROUTE_MAP_RE = re.compile(
+    r"^(Import|Export) Map: (.+?), Address-Family: (.+?), "
+    r"Pfx Count/Limit: (\d+)/(\d+)$"
+)
+
+
+def _handle_route_map(stripped: str, sec: _AfSectionState) -> bool:
+    match = _ROUTE_MAP_RE.match(stripped)
+    if not match or not sec.current_rd:
+        return False
+    direction, name, family, count, limit = match.groups()
+    policy = RouteMapEntry(
+        name=name, address_family=family, pfx_count=int(count), pfx_limit=int(limit)
+    )
+    rd = sec.rd_entries[sec.current_rd]
+    if direction == "Import":
+        rd["import_map"] = policy
+    else:
+        rd["export_map"] = policy
+    return True
+
+
 def _handle_af_private_import(stripped: str, sec: _AfSectionState) -> bool:
     """Try to parse an AF-Private Import line. Returns True if matched."""
     m = _AF_PRIVATE_IMPORT_RE.match(stripped)
@@ -446,6 +479,7 @@ def _process_af_line(line: str, stripped: str, sec: _AfSectionState) -> None:
     handled = (
         _handle_table_version(stripped, sec)
         or _handle_rd_line(stripped, sec)
+        or _handle_route_map(stripped, sec)
         or _handle_af_private_import(stripped, sec)
     )
 

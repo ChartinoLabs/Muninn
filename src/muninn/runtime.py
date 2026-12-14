@@ -23,12 +23,35 @@ logger = logging.getLogger(__name__)
 # Whole replies that mean there is nothing to report, usually because a feature is
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
 _NOTHING_TO_REPORT = {
+    OS.CISCO_IOSXE: re.compile(
+        r"Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
+        r"|(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
+        r"State\s+Holdtime\s+Circuit Id\s*)+"
+        r"|(?:(?:Tag \S+:\s+)?IS-IS Level-[12] Link State Database:\s+"
+        r"LSPID\s+LSP Seq Num\s+LSP Checksum\s+LSP Holdtime/Rcvd\s+ATT/P/OL\s*)+"
+        r"|(?:For address family: [\w-]+(?: [\w-]+)*\s*)+"
+        r"|STATIC routemaps\s+DYNAMIC routemaps\s+"
+        r"Current active dynamic routemaps\s*=\s*0"
+    ),
     OS.CISCO_IOSXR: re.compile(
         r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+(?:\s+|$))?"
         r"(?:No IS-IS instances found"
         r"|% BGP instance '[^'\n]+' not active"
         r"|% None of the requested address families are configured"
         r" for instance '[^'\n]+'\(\d+\)"
+        r"|Legend: pp = Partially Programmed\."
+        r"|L2FIB Platform Capabilities:"
+        r"|Messages exchanged with L2FIB Collaborators:\s+-+\s+"
+        r"Message\s+Count\s+Info1\s+Info2\s+Time\s+=+(?:\s+=+){4}"
+        r"|(?:Legend: pp = Partially Programmed\.\s+)?"
+        r"Bridge Group:Bridge-Domain Name\s+ID\s+State\s+Num ACs/up\s+"
+        r"Num PWs/up\s+Num PBBs/up\s+Num VNIs/up\s+-+(?:\s+-+){6}"
+        r"|(?:Legend: ST = State,[^\n]+\s+SB = Standby,[^\n]+"
+        r"\s+LU = Local Up,[^\n]+\s+)?"
+        r"XConnect\s+Segment 1\s+Segment 2\s+Group\s+Name\s+ST\s+"
+        r"Description\s+ST\s+Description\s+ST\s+-+(?:\s+-+){2}"
+        r"|VPN-ID\s+Encap\s+MAC address\s+IP address\s+Nexthop\s+Label\s+SID"
+        r"\s+-+(?:\s+-+){6}"
         r"|% No matching routes found)?"
     ),
 }
@@ -277,7 +300,20 @@ class MuninnRuntime:
         resolved_os = resolve_os(os)
         nothing = _NOTHING_TO_REPORT.get(resolved_os)
         text = output.strip()
-        if not text or (nothing and nothing.fullmatch(text)):
+        # Other BGP commands can have an explicit inactive result schema.
+        inactive_bgp = (
+            resolved_os is OS.CISCO_IOSXE
+            and text == "% BGP not active"
+            and " ".join(command.lower().split())
+            in {
+                "show ip bgp",
+                "show bgp all",
+                "show ip bgp all",
+                "show bgp all detail",
+                "show ip bgp all detail",
+            }
+        )
+        if not text or inactive_bgp or (nothing and nothing.fullmatch(text)):
             raise EmptyOutputError(resolved_os.value.name, command)
 
         execution_mode, candidate_order, candidates, fallback_on_invalid_result = (

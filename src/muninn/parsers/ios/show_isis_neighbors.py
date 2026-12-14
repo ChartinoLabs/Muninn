@@ -39,7 +39,7 @@ class ShowIsisNeighborsResult(TypedDict):
 
 _NEIGHBOR_ROW_PATTERN = re.compile(
     r"^(?P<system_id>\S+)\s+"
-    r"(?P<type>L[12])\s+"
+    r"(?P<type>L1L2|L[12])\s+"
     r"(?P<interface>\S+)\s+"
     r"(?P<ip_address>\S+)\s+"
     r"(?P<state>\S+)\s+"

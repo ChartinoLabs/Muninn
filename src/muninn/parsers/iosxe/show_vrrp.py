@@ -26,6 +26,7 @@ class VrrpGroupEntry(TypedDict):
     virtual_mac_address: str
     advertisement_interval_secs: float
     preemption: str
+    preemption_delay_min_secs: NotRequired[int]
     priority: int
     configured_priority: NotRequired[int]
     master_router_ip: NotRequired[str]
@@ -86,7 +87,7 @@ _ADV_INTERVAL_PATTERN = re.compile(
 )
 
 _PREEMPTION_PATTERN = re.compile(
-    r"^Preemption\s+(?P<preemption>\S+)",
+    r"^Preemption\s+(?P<preemption>[^,\s]+)(?:,\s+delay min (?P<delay>\d+) secs?)?",
 )
 
 _PRIORITY_PATTERN = re.compile(
@@ -192,6 +193,8 @@ def _apply_adv_interval(entry: VrrpGroupEntry, match: re.Match[str]) -> None:
 def _apply_preemption(entry: VrrpGroupEntry, match: re.Match[str]) -> None:
     """Apply preemption match."""
     entry["preemption"] = match.group("preemption")
+    if match["delay"]:
+        entry["preemption_delay_min_secs"] = int(match["delay"])
 
 
 def _apply_flags(entry: VrrpGroupEntry, match: re.Match[str]) -> None:
@@ -353,7 +356,7 @@ class ShowVrrpParser(BaseParser[ShowVrrpResult]):
             if current_entry is None:
                 continue
 
-            _parse_field_line(stripped, current_entry)
+            _parse_field_line(line, current_entry)
 
         if not interfaces:
             msg = "No VRRP entries found in output"
@@ -393,8 +396,12 @@ def _start_new_entry(
 
 def _parse_field_line(line: str, entry: VrrpGroupEntry) -> None:
     """Parse a single field line and apply it to the entry."""
+    stripped = line.strip()
     for pattern, field in _FIELD_PARSERS:
-        match = pattern.match(line)
+        match = pattern.match(stripped)
         if match:
             _FIELD_DISPATCH[field](entry, match)
             return
+    # Some IPv4 groups print an unlabelled description before the state.
+    if not entry["state"] and line == line.lstrip():
+        entry["description"] = stripped

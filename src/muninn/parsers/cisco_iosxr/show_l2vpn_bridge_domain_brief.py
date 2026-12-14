@@ -1,4 +1,4 @@
-"""Parser for 'show l2vpn bridge-domain brief location' on Cisco IOS-XR.
+"""Parser for 'show l2vpn bridge-domain brief' on Cisco IOS-XR.
 
 Parses the L2VPN bridge-domain brief summary table which shows bridge domain
 IDs, names, states, and attachment circuit / pseudowire / PBB / VNI counts.
@@ -19,6 +19,7 @@ from muninn.tags import ParserTag
 class BridgeDomainEntry(TypedDict):
     """Schema for a single bridge domain in the brief summary."""
 
+    bridge_domain_id: int
     bridge_group: str
     bridge_domain_name: str
     state: str
@@ -33,7 +34,7 @@ class BridgeDomainEntry(TypedDict):
 
 
 class ShowL2vpnBridgeDomainBriefResult(TypedDict):
-    """Schema for 'show l2vpn bridge-domain brief location' parsed output."""
+    """Schema for 'show l2vpn bridge-domain brief' parsed output."""
 
     bridge_domains: dict[str, BridgeDomainEntry]
 
@@ -58,6 +59,7 @@ _BD_CONTINUATION_RE = re.compile(
 )
 
 
+@register(OS.CISCO_IOSXR, "show l2vpn bridge-domain brief")
 @register(
     OS.CISCO_IOSXR,
     r"show l2vpn bridge-domain brief location (?P<location>\S+)",
@@ -65,7 +67,7 @@ _BD_CONTINUATION_RE = re.compile(
 class ShowL2vpnBridgeDomainBriefParser(
     BaseParser["ShowL2vpnBridgeDomainBriefResult"],
 ):
-    """Parser for 'show l2vpn bridge-domain brief location' on IOS-XR.
+    """Parser for 'show l2vpn bridge-domain brief' on IOS-XR.
 
     Parses the tabular bridge-domain brief output containing BD ID, name,
     state, and AC/PW/PBB/VNI counts. Handles line-wrapping where PBB and
@@ -76,13 +78,13 @@ class ShowL2vpnBridgeDomainBriefParser(
 
     @classmethod
     def parse(cls, output: str) -> "ShowL2vpnBridgeDomainBriefResult":
-        """Parse 'show l2vpn bridge-domain brief location' output.
+        """Parse 'show l2vpn bridge-domain brief' output.
 
         Args:
             output: Raw CLI output from the command.
 
         Returns:
-            Parsed bridge domain brief summary data keyed by BD ID.
+            Parsed bridge domain brief summary data keyed by group:name.
         """
         lines = output.splitlines()
         bridge_domains: dict[str, BridgeDomainEntry] = {}
@@ -126,6 +128,7 @@ class ShowL2vpnBridgeDomainBriefParser(
         bd_id = m.group("bd_id")
 
         entry: BridgeDomainEntry = {
+            "bridge_domain_id": int(bd_id),
             "bridge_group": group,
             "bridge_domain_name": name,
             "state": m.group("state"),
@@ -140,9 +143,9 @@ class ShowL2vpnBridgeDomainBriefParser(
         }
 
         if m.group("num_pbbs") is not None:
-            bridge_domains[bd_id] = entry
+            bridge_domains[group_name] = entry
             return None, None
-        return bd_id, entry
+        return group_name, entry
 
     @classmethod
     def _handle_continuation(

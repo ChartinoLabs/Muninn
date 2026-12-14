@@ -49,7 +49,7 @@ class TransformSet(TypedDict):
     """Schema for a single transform set entry under a profile.
 
     Attributes:
-        transforms: Ordered list of transform tokens
+        transforms: Ordered transforms with any algorithm size attached
             (e.g. ``["esp-aes", "esp-sha-hmac"]``).
     """
 
@@ -69,6 +69,7 @@ class IpsecProfile(TypedDict):
             ``False`` when ``N``. Omitted if the line is absent.
         responder_only: ``True`` when ``Responder-Only (Y/N)`` is ``Y``;
             ``False`` when ``N``. Omitted if the line is absent.
+        dh_group: Diffie-Hellman group used for PFS.
         pfs: ``True`` when ``PFS (Y/N)`` is ``Y``; ``False`` when ``N``.
             Omitted if the line is absent.
         mixed_mode: Free-form value of the ``Mixed-mode`` line
@@ -84,6 +85,7 @@ class IpsecProfile(TypedDict):
     dualstack: NotRequired[bool]
     responder_only: NotRequired[bool]
     pfs: NotRequired[bool]
+    dh_group: NotRequired[str]
     mixed_mode: NotRequired[str]
     transform_sets: NotRequired[dict[str, TransformSet]]
 
@@ -115,7 +117,7 @@ def _parse_transform_set_line(line: str) -> tuple[str, TransformSet] | None:
     match = _TRANSFORM_SET_ENTRY_RE.match(line)
     if match is None:
         return None
-    transforms = match.group("transforms").split()
+    transforms = re.findall(r"\S+(?:\s+\d+\b)?", match.group("transforms"))
     return match.group("name"), {"transforms": transforms}
 
 
@@ -166,8 +168,12 @@ def _handle_profile_line(
         return False
 
     kv_match = _KEY_VALUE_RE.match(line)
-    if kv_match is not None and kv_match.group("key").strip().lower() == "mixed-mode":
-        profile["mixed_mode"] = kv_match.group("value").strip()
+    if kv_match:
+        field = {"mixed-mode": "mixed_mode", "dh group": "dh_group"}.get(
+            kv_match["key"].strip().lower()
+        )
+        if field:
+            profile[field] = kv_match["value"].strip()
 
     return False
 

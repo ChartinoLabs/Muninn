@@ -155,7 +155,21 @@ class EvpnMulticastReplication(TypedDict):
     total: int
     default: int
     stitching: int
-    isid: int
+    isid: NotRequired[int]
+
+
+class LabelBlock(TypedDict):
+    """Endpoints printed for the IMC label block."""
+
+    start: int
+    end: int
+
+
+class ServiceGroups(TypedDict):
+    """Service group binding counts."""
+
+    bound: int
+    unbound: int
 
 
 class ShowL2vpnForwardingSummaryResult(TypedDict):
@@ -177,6 +191,8 @@ class ShowL2vpnForwardingSummaryResult(TypedDict):
     ipmac_statistics: IpmacStatistics
     p2mp_ptree_entries: int
     pwhe_main_port_entries: int
+    evpn_imc_label_block: NotRequired[LabelBlock]
+    service_groups: NotRequired[ServiceGroups]
     evpn_multicast_replication: EvpnMulticastReplication
 
 
@@ -292,8 +308,8 @@ _PWHE_MAINPORT_RE = re.compile(r"Number of PWHE Main-port entries:\s*(?P<count>\
 # EVPN Multicast Replication
 _EVPN_MCAST_RE = re.compile(
     r"Number of EVPN Multicast Replication lists:\s*(?P<total>\d+)\s*"
-    r"\((?P<default>\d+) default,\s*(?P<stitching>\d+) stitching,\s*"
-    r"(?P<isid>\d+) isid\)"
+    r"\((?P<default>\d+) default,\s*(?P<stitching>\d+) stitching"
+    r"(?:,\s*(?P<isid>\d+) isid)?\)"
 )
 
 # Nexthop type name normalization
@@ -450,6 +466,18 @@ class ShowL2vpnForwardingSummaryParser(
             pwhe_main_port_entries=pwhe_mainport,
             evpn_multicast_replication=evpn_mcast,
         )
+        block = re.search(r"EVPN IMC Label Block:\s*(\d+)\s*-\s*(\d+)", output)
+        if block:
+            result["evpn_imc_label_block"] = LabelBlock(
+                start=int(block[1]), end=int(block[2])
+            )
+        groups = re.search(
+            r"Number of service groups:\s+Bound:\s*(\d+)\s+Unbound:\s*(\d+)", output
+        )
+        if groups:
+            result["service_groups"] = ServiceGroups(
+                bound=int(groups[1]), unbound=int(groups[2])
+            )
         if evpn_e_tree_label is not None:
             result["evpn_e_tree_local_label"] = evpn_e_tree_label
         return result
@@ -815,13 +843,15 @@ class ShowL2vpnForwardingSummaryParser(
         for line in lines:
             m = _EVPN_MCAST_RE.search(line)
             if m:
-                return {
+                counts: EvpnMulticastReplication = {
                     "total": int(m.group("total")),
                     "default": int(m.group("default")),
                     "stitching": int(m.group("stitching")),
-                    "isid": int(m.group("isid")),
                 }
-        return {"total": 0, "default": 0, "stitching": 0, "isid": 0}
+                if m.group("isid") is not None:
+                    counts["isid"] = int(m.group("isid"))
+                return counts
+        return {"total": 0, "default": 0, "stitching": 0}
 
     @staticmethod
     def _xid_name_to_key(name: str) -> str | None:

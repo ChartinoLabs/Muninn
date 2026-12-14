@@ -70,6 +70,7 @@ class RoundTripDelayTable(TypedDict):
     """Schema for a round-trip delay statistics table.
 
     Attributes:
+        macs_per_sample: Number of MACs in a PUNTING rate sample.
         unit: The unit of measurement (us or ns).
         entries: Dict of entry key to delay row. Keys are derived from
             the object/action columns when present, or a sequential
@@ -77,6 +78,7 @@ class RoundTripDelayTable(TypedDict):
     """
 
     unit: str
+    macs_per_sample: NotRequired[int]
     entries: dict[str, RoundTripDelayEntry]
 
 
@@ -141,7 +143,10 @@ _RTD_HEADER = re.compile(
 )
 
 # PUNTING rate header (different naming pattern)
-_PUNTING_HEADER = re.compile(r"^\s+(?P<name>PUNTING rate)\s+\((?P<unit>\w+).*?\)\s*$")
+_PUNTING_HEADER = re.compile(
+    r"^\s+(?P<name>PUNTING rate)\s+\((?P<unit>\w+)"
+    r"(?: to punt (?P<macs>\d+) MACs)?\)\s*$"
+)
 
 # Numeric data line for delay tables (5+ columns)
 _RTD_DATA_LINE = re.compile(
@@ -402,8 +407,7 @@ def _parse_rtd_tables(
     """
     tables: dict[str, RoundTripDelayTable] = {}
     i = start
-    current_name: str | None = None
-    current_unit: str | None = None
+    current: RoundTripDelayTable | None = None
     current_entries: list[RoundTripDelayEntry] = []
     pending_object: str | None = None
 
@@ -412,19 +416,18 @@ def _parse_rtd_tables(
 
         rtd_match = _match_rtd_header(line)
         if rtd_match:
-            if current_name is not None and current_unit is not None:
-                tables[current_name] = RoundTripDelayTable(
-                    unit=current_unit,
-                    entries=_entries_to_dict(current_entries),
-                )
-            current_name = rtd_match.group("name")
-            current_unit = rtd_match.group("unit")
+            if current is not None:
+                current["entries"] = _entries_to_dict(current_entries)
+            current = RoundTripDelayTable(unit=rtd_match["unit"], entries={})
+            if macs := rtd_match.groupdict().get("macs"):
+                current["macs_per_sample"] = int(macs)
+            tables[rtd_match["name"]] = current
             current_entries = []
             pending_object = None
             i += 1
             continue
 
-        if current_name is not None:
+        if current is not None:
             consumed, pending_object = _process_rtd_data_line(
                 line, current_entries, pending_object
             )
@@ -434,11 +437,8 @@ def _parse_rtd_tables(
 
         i += 1
 
-    if current_name is not None and current_unit is not None:
-        tables[current_name] = RoundTripDelayTable(
-            unit=current_unit,
-            entries=_entries_to_dict(current_entries),
-        )
+    if current is not None:
+        current["entries"] = _entries_to_dict(current_entries)
 
     return tables
 

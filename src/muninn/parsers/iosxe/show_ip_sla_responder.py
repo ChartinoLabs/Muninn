@@ -9,9 +9,47 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 
+class PermanentResponder(TypedDict):
+    """Permanent responder details keyed by protocol, address and port."""
+
+    vrf: NotRequired[str]
+
+
+_COUNTERS = re.compile(
+    r"Number of control( v2)? message received:\s*(\d+)\s+Number of errors:\s*(\d+)"
+)
+_PROTOCOL = re.compile(r"(udpEcho|tcpConnect) Responder:")
+_ENDPOINT = re.compile(r"([\da-fA-F:.]+)\s+(\d+)(?:\s+(\S+))?")
+
+
+def _parse_details(output: str, result: dict) -> None:
+    """Collect each control version and permanent listener independently."""
+    protocol = None
+    for raw in output.splitlines():
+        line = raw.strip()
+        if counts := _COUNTERS.fullmatch(line):
+            prefix = "control_v2" if counts[1] else "control"
+            result[f"{prefix}_messages_received"] = int(counts[2])
+            result[f"{prefix}_errors"] = int(counts[3])
+        elif header := _PROTOCOL.fullmatch(line):
+            protocol = header[1]
+        elif protocol and (row := _ENDPOINT.fullmatch(line)):
+            listeners = result.setdefault("permanent_responders", {}).setdefault(
+                protocol, {}
+            )
+            listeners.setdefault(row[1], {})[row[2]] = {"vrf": row[3]} if row[3] else {}
+
+
 class ShowIpSlaResponderResult(TypedDict):
     """Schema for 'show ip sla responder' parsed output."""
 
+    control_messages_received: NotRequired[int]
+    control_errors: NotRequired[int]
+    control_v2_messages_received: NotRequired[int]
+    control_v2_errors: NotRequired[int]
+    permanent_responders: NotRequired[
+        dict[str, dict[str, dict[str, PermanentResponder]]]
+    ]
     general_responder_enabled: bool
     general_responder_control_port: NotRequired[int]
     general_responder_control_v2_port: NotRequired[int]
@@ -107,4 +145,5 @@ class ShowIpSlaResponderParser(BaseParser[ShowIpSlaResponderResult]):
                 msg = f"Missing required field: {required}"
                 raise ValueError(msg)
 
+        _parse_details(output, result)
         return cast(ShowIpSlaResponderResult, result)
