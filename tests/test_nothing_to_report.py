@@ -84,6 +84,7 @@ def test_iosxr_unconfigured_feature_is_empty_output(
         ("show bgp all detail", "% BGP not active\n"),
         ("show bgp all", "For address family: VPNv4 Unicast\n"),
         ("show bgp all detail", "For address family: VPNv4 Unicast\n"),
+        ("show route-map all", "STATIC routemaps\nDYNAMIC routemaps\n"),
         (
             "show route-map all",
             "STATIC routemaps\nDYNAMIC routemaps\n"
