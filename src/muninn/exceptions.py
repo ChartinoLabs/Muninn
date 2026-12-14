@@ -56,7 +56,11 @@ class ParseError(MuninnError):
 
 
 class EmptyOutputError(MuninnError):
-    """Raised when CLI output is empty or whitespace only."""
+    """Raised when CLI output holds nothing to parse.
+
+    The output is blank or, on IOS-XR, only a timestamp or a message that the
+    feature is not configured.
+    """
 
     def __init__(self, os: str, command: str) -> None:
         """Initialize the exception.
