@@ -17,6 +17,14 @@ class HttpSecureSettings(TypedDict, total=False):
     server_identity_check: str
 
 
+class MailServer(TypedDict):
+    """Schema for one configured mail server."""
+
+    address: str
+    priority: int
+    secure: NotRequired[str]
+
+
 class CallHomeSettings(TypedDict, total=False):
     """Schema for the flat settings block at the top of ``show call-home``."""
 
@@ -44,6 +52,8 @@ class CallHomeSettings(TypedDict, total=False):
     syslog_throttling: str
     rate_limit: str
     snapshot_command: str
+    mail_servers: dict[str, MailServer]
+    snapshot_commands: dict[str, str]
 
 
 class AlertGroup(TypedDict):
@@ -130,6 +140,15 @@ _SECTION_HEADERS = {
 _ALERT_GROUP_PATTERN = re.compile(
     r"^\s*(?P<keyword>\S+)\s+(?P<state>Enable|Disable)\s+(?P<description>.+)$"
 )
+# Mail-server[1]: Address: 192.0.2.25 Priority: 1 Secure: none
+_MAIL_SERVER_PATTERN = re.compile(
+    r"^Mail-server\[(?P<index>\d+)\]:\s*Address:\s*(?P<address>\S+)\s+"
+    r"Priority:\s*(?P<priority>\d+)\s+Secure:\s*(?P<secure>\S+)$"
+)
+# Snapshot command[0]: show clock
+_SNAPSHOT_COMMAND_PATTERN = re.compile(
+    r"^Snapshot command\[(?P<index>\d+)\]:\s*(?P<command>.+)$"
+)
 _PROFILE_STATUS_PATTERN = re.compile(
     r"^(?P<name>.+?)\s*\(status:\s*(?P<status>[^)]+)\)\s*$"
 )
@@ -156,6 +175,24 @@ def _capture_profile_status(
         return True
     profile_statuses[match.group("name").strip()] = match.group("status").strip()
     return True
+
+
+def _capture_indexed_setting(stripped: str, settings: CallHomeSettings) -> bool:
+    """Record a numbered mail server or snapshot command."""
+    if match := _MAIL_SERVER_PATTERN.match(stripped):
+        server: MailServer = {
+            "address": match.group("address"),
+            "priority": int(match.group("priority")),
+        }
+        if match.group("secure") != "none":
+            server["secure"] = match.group("secure")
+        settings.setdefault("mail_servers", {})[match.group("index")] = server
+        return True
+    if match := _SNAPSHOT_COMMAND_PATTERN.match(stripped):
+        commands = settings.setdefault("snapshot_commands", {})
+        commands[match.group("index")] = match.group("command")
+        return True
+    return False
 
 
 def _parse_settings_line(
@@ -295,6 +332,8 @@ class ShowCallHomeParser(BaseParser[ShowCallHomeResult]):
         if section == "settings":
             if _capture_profile_status(stripped, profile_statuses):
                 return nested_setting
+            if _capture_indexed_setting(stripped, result["settings"]):
+                return None
             return _parse_settings_line(
                 line=line,
                 stripped=stripped,
