@@ -99,7 +99,7 @@ _AGING_RE = re.compile(r"^\s*Aging Time\s+(\d+)\s+sec\s*$")
 _IS_ROOT_RE = re.compile(r"^\s*This bridge is the root\s*$")
 _INTF_RE = re.compile(
     r"^(\S+)\s+(Root|Desg|Altn|Mstr|Back)\s+"
-    r"(FWD|BLK|LRN|LIS|BKN\*?)\s+"
+    r"(FWD|BLK|LRN|LIS|BKN\*?)\s*"  # a broken port has no space: BKN*100
     r"(\d+)\s+(\d+)\.(\d+)\s+(.+?)\s*$"
 )
 _SEPARATOR_RE = re.compile(r"^-{4,}")
