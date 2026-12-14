@@ -22,6 +22,7 @@ class IsisIpReachabilityEntry(TypedDict):
 
     prefix: str
     metric: int
+    route_type: NotRequired[str]
 
 
 class IsisIpv6ReachabilityEntry(TypedDict):
@@ -30,6 +31,7 @@ class IsisIpv6ReachabilityEntry(TypedDict):
     prefix: str
     metric: int
     mt: NotRequired[str]
+    route_type: NotRequired[str]
 
 
 class RouterCapEntry(TypedDict):
@@ -179,13 +181,18 @@ _METRIC_IS = re.compile(
 
 # Metric lines for IP reachability:
 # "  Metric: 100        IP 10.1.5.16/30"
-_METRIC_IP = re.compile(r"^\s+Metric:\s+(?P<metric>\d+)\s+IP\s+(?P<prefix>\S+)\s*$")
+# "  Metric: 55         IP-Interarea 192.0.2.0/24"
+_METRIC_IP = re.compile(
+    r"^\s+Metric:\s+(?P<metric>\d+)\s+"
+    r"IP(?:-(?P<type>\S+))?\s+(?P<prefix>\S+)\s*$"
+)
 
 # Metric lines for IPv6 reachability:
 # "  Metric: 10         IPv6 (MT-IPv6) 2001:DB8::53/128"
+# "  Metric: 55         IPv6-Ext (MT-IPv6) 2001:DB8:101::/64"
 _METRIC_IPV6 = re.compile(
     r"^\s+Metric:\s+(?P<metric>\d+)\s+"
-    r"IPv6\s+(?:\((?P<mt>[^)]+)\)\s+)?(?P<prefix>\S+)\s*$"
+    r"IPv6(?:-(?P<type>\S+))?\s+(?:\((?P<mt>[^)]+)\)\s+)?(?P<prefix>\S+)\s*$"
 )
 
 # SR/SRv6 TLV patterns
@@ -308,6 +315,15 @@ def _parse_capability_tlv(line: str, lsp: IsisLspEntry) -> bool:
     return False
 
 
+def _set_route_type(
+    entry: IsisIpReachabilityEntry | IsisIpv6ReachabilityEntry,
+    match: re.Match[str],
+) -> None:
+    """Record the route type when the prefix has one, such as ``interarea``."""
+    if match.group("type"):
+        entry["route_type"] = match.group("type").lower()
+
+
 def _parse_metric_tlv(line: str, lsp: IsisLspEntry) -> bool:
     """Try to parse metric-based TLV fields. Returns True if matched."""
     is_match = _METRIC_IS.match(line)
@@ -332,6 +348,7 @@ def _parse_metric_tlv(line: str, lsp: IsisLspEntry) -> bool:
             "prefix": ip_metric_match.group("prefix"),
             "metric": int(ip_metric_match.group("metric")),
         }
+        _set_route_type(ip_entry, ip_metric_match)
         lsp["ip_reachability"].append(ip_entry)
         return True
 
@@ -346,6 +363,7 @@ def _parse_metric_tlv(line: str, lsp: IsisLspEntry) -> bool:
         mt_val = ipv6_metric_match.group("mt")
         if mt_val:
             v6_entry["mt"] = mt_val
+        _set_route_type(v6_entry, ipv6_metric_match)
         lsp["ipv6_reachability"].append(v6_entry)
         return True
 
