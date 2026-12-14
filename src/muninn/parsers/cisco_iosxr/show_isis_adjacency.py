@@ -37,10 +37,11 @@ class ShowIsisAdjacencyResult(TypedDict):
 
     Top-level keys are IS-IS instance IDs. Each instance maps levels to
     adjacency tables keyed by system ID and canonical interface name.
+    Adjacency counts are keyed by instance and level.
     """
 
     instances: dict[str, dict[str, dict[str, dict[str, IsisAdjacencyEntry]]]]
-    total_adjacency_count: NotRequired[int]
+    total_adjacency_count: NotRequired[dict[str, dict[str, int]]]
 
 
 # Instance/level header: "IS-IS <tag> Level-<n> adjacencies:"
@@ -103,7 +104,7 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
         instances: dict[str, dict[str, dict[str, dict[str, IsisAdjacencyEntry]]]] = {}
         current_instance: str | None = None
         current_level: str | None = None
-        total_adjacency_count: int | None = None
+        totals: dict[str, dict[str, int]] = {}
         pending: dict | None = None
 
         for line in output.splitlines():
@@ -122,7 +123,10 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
             total_match = _TOTAL_PATTERN.match(stripped)
             if total_match:
                 pending = cls._flush(instances, pending)
-                total_adjacency_count = int(total_match.group("count"))
+                if current_instance is not None and current_level is not None:
+                    totals.setdefault(current_instance, {})[current_level] = int(
+                        total_match.group("count")
+                    )
                 continue
 
             adj_match = _ADJACENCY_LINE1.match(stripped)
@@ -143,8 +147,8 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
             raise ValueError(msg)
 
         result: ShowIsisAdjacencyResult = {"instances": instances}
-        if total_adjacency_count is not None:
-            result["total_adjacency_count"] = total_adjacency_count
+        if totals:
+            result["total_adjacency_count"] = totals
         return result
 
     @classmethod

@@ -49,7 +49,7 @@ _INTF_RE = re.compile(
     r"\s+(?P<adj_run>\d+)/(?P<adj_cfg>\d+)"
     r"\s+(?P<adv_run>\d+)/(?P<adv_cfg>\d+)"
     r"\s+(?P<clns>\S+)"
-    r"\s+(?P<mtu>\d+)"
+    r"\s+(?P<mtu>\d+|-)"
     r"\s+(?P<prio_l1>\S+)"
     r"\s+(?P<prio_l2>\S+)"
     r")?\s*$"
@@ -135,7 +135,9 @@ class ShowIsisInterfaceBriefParser(
             return entry
 
         entry["clns_state"] = match.group("clns")
-        entry["mtu"] = int(match.group("mtu"))
+        # Passive interfaces have no MTU
+        if match.group("mtu") != "-":
+            entry["mtu"] = int(match.group("mtu"))
 
         # Adjacencies: dash means not applicable, strip trailing '*'
         adj_l1 = match.group("adj_l1")

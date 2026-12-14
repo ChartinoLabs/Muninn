@@ -72,10 +72,9 @@ class InterfaceStats(TypedDict):
     levels: NotRequired[dict[str, InterfaceLevelStats]]
 
 
-class ShowIsisStatisticsResult(TypedDict):
-    """Schema for 'show isis statistics' parsed output."""
+class IsisInstanceStatistics(TypedDict):
+    """Statistics for one IS-IS instance."""
 
-    instance: str
     pdu_counters: dict[str, PduCounter]
     lsp_retransmissions: int
     lsp_checksum_errors: int
@@ -83,6 +82,12 @@ class ShowIsisStatisticsResult(TypedDict):
     input_queue: QueueStats
     levels: dict[str, LevelStats]
     interfaces: dict[str, InterfaceStats]
+
+
+class ShowIsisStatisticsResult(TypedDict):
+    """Schema for 'show isis statistics' parsed output, keyed by instance ID."""
+
+    instances: dict[str, IsisInstanceStatistics]
 
 
 # Header: "IS-IS <instance> Packet and Event Statistics"
@@ -112,7 +117,8 @@ _QUEUE_HEADER = re.compile(
 # Queue sub-fields
 _HIGH_WATER_MARK = re.compile(r"^\s+High\s+Water\s+Mark:\s+(?P<value>\d+)\s*$")
 _TOTAL_TRAFFIC = re.compile(r"^\s+Total\s+Traffic:\s+(?P<value>\d+)\s*$")
-_DROPS = re.compile(r"^\s+Drops:\s+(?P<value>\d+)\s*$")
+_DROPS = re.compile(r"^\s+(?:Total\s+)?Drops:\s+(?P<value>\d+)\s*$")
+_HWM_SET = re.compile(r"^\s+HWM\s+Set:")
 
 # Level header (global section): "  Level-2" or "  Level-1"
 _GLOBAL_LEVEL_HEADER = re.compile(r"^\s{2}Level-(?P<level>[12])\s*$")
@@ -230,6 +236,9 @@ def _parse_queue_fields(lines: list[str], idx: int) -> tuple[QueueStats, int]:
             queue["total_traffic"] = int(tt.group("value"))
             idx += 1
             continue
+        if _HWM_SET.match(sub_line):
+            idx += 1
+            continue
         dr = _DROPS.match(sub_line)
         if dr:
             queue["drops"] = int(dr.group("value"))
@@ -343,14 +352,34 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
             output: Raw CLI output from command.
 
         Returns:
-            Parsed statistics data including global counters, queue stats,
-            per-level route calculations, and per-interface statistics.
+            Parsed statistics keyed by IS-IS instance: global counters, queue
+            stats, per-level route calculations and per-interface statistics.
 
         Raises:
             ValueError: If no IS-IS statistics header found in output.
         """
-        lines = output.splitlines()
-        instance: str | None = None
+        sections: dict[str, list[str]] = {}
+        current: list[str] | None = None
+        for line in output.splitlines():
+            header = _INSTANCE_HEADER.match(line.rstrip())
+            if header:
+                current = sections.setdefault(header.group("instance"), [])
+            elif current is not None:
+                current.append(line)
+
+        if not sections:
+            msg = "No IS-IS statistics header found in output"
+            raise ValueError(msg)
+
+        return {
+            "instances": {
+                name: cls._parse_instance(lines) for name, lines in sections.items()
+            }
+        }
+
+    @classmethod
+    def _parse_instance(cls, lines: list[str]) -> IsisInstanceStatistics:
+        """Parse the lines that follow one instance header."""
         pdu_counters: dict[str, PduCounter] = {}
         lsp_retransmissions: int | None = None
         lsp_checksum_errors: int | None = None
@@ -370,7 +399,6 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
                 line,
                 lines,
                 idx,
-                instance_out := [instance],
                 pdu_counters,
                 lsp_retransmissions_out := [lsp_retransmissions],
                 lsp_checksum_errors_out := [lsp_checksum_errors],
@@ -379,18 +407,12 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
                 levels,
                 interfaces,
             )
-            instance = instance_out[0]
             lsp_retransmissions = lsp_retransmissions_out[0]
             lsp_checksum_errors = lsp_checksum_errors_out[0]
             update_queue = update_queue_out[0]
             input_queue = input_queue_out[0]
 
-        if instance is None:
-            msg = "No IS-IS statistics header found in output"
-            raise ValueError(msg)
-
         return {
-            "instance": instance,
             "pdu_counters": pdu_counters,
             "lsp_retransmissions": lsp_retransmissions or 0,
             "lsp_checksum_errors": lsp_checksum_errors or 0,
@@ -406,7 +428,6 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
         line: str,
         lines: list[str],
         idx: int,
-        instance_out: list[str | None],
         pdu_counters: dict[str, PduCounter],
         lsp_retrans_out: list[int | None],
         lsp_chksum_out: list[int | None],
@@ -420,7 +441,6 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
             line,
             lines,
             idx,
-            instance_out,
             pdu_counters,
             lsp_retrans_out,
             lsp_chksum_out,
@@ -439,7 +459,6 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
         line: str,
         lines: list[str],
         idx: int,
-        instance_out: list[str | None],
         pdu_counters: dict[str, PduCounter],
         lsp_retrans_out: list[int | None],
         lsp_chksum_out: list[int | None],
@@ -448,11 +467,6 @@ class ShowIsisStatisticsParser(BaseParser["ShowIsisStatisticsResult"]):
         interfaces: dict[str, InterfaceStats],
     ) -> int | None:
         """Try to match global counter lines. Returns next idx or None."""
-        m = _INSTANCE_HEADER.match(line)
-        if m:
-            instance_out[0] = m.group("instance")
-            return idx + 1
-
         m = _PDU_ROW.match(line)
         if m:
             pdu_type, counter = _parse_pdu_row(m)

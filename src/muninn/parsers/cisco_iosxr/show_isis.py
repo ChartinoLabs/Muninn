@@ -139,7 +139,7 @@ _SRLB_PATTERN = re.compile(
     r"^\s+SRLB\s+allocated:\s+(?P<start>\d+)\s+-\s+(?P<end>\d+)\s*$"
 )
 _SRGB_PATTERN = re.compile(
-    r"^\s+SRGB\s+allocated:\s+(?P<start>\d+)\s+-\s+(?P<end>\d+)\s*$"
+    r"^\s+SRGB\s+(?:\(index\s+\d+\)\s+)?allocated:\s+(?P<start>\d+)\s+-\s+(?P<end>\d+)\s*$"
 )
 _SRV6_LOCATOR_PATTERN = re.compile(r"^\s+(?P<name>\S+)\s+\((?P<status>[^)]+)\)\s*$")
 _INTERFACE_PATTERN = re.compile(

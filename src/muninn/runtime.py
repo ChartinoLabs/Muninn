@@ -27,6 +27,8 @@ _NOTHING_TO_REPORT = {
         r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+(?:\s+|$))?"
         r"(?:No IS-IS instances found"
         r"|% BGP instance '[^'\n]+' not active"
+        r"|% None of the requested address families are configured"
+        r" for instance '[^'\n]+'\(\d+\)"
         r"|% No matching routes found)?"
     ),
 }

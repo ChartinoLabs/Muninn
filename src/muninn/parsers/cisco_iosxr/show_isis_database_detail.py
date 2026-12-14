@@ -10,31 +10,23 @@ from muninn.tags import ParserTag
 
 
 class IsisIsNeighborEntry(TypedDict):
-    """Schema for an IS-IS IS-Extended neighbor."""
+    """Schema for an IS-IS neighbor. Parallel links give one metric each."""
 
-    neighbor_id: str
+    metrics: list[int]
+
+
+class IsisReachabilityEntry(TypedDict):
+    """Schema for a reachable IPv4 or IPv6 prefix."""
+
     metric: int
-    mt: NotRequired[str]
-
-
-class IsisIpReachabilityEntry(TypedDict):
-    """Schema for an IP reachability (prefix) entry."""
-
-    prefix: str
-    metric: int
-    mt: NotRequired[str]
-
-
-class IsisIpv6ReachabilityEntry(TypedDict):
-    """Schema for an IPv6 reachability (prefix) entry."""
-
-    prefix: str
-    metric: int
-    mt: NotRequired[str]
 
 
 class IsisLspEntry(TypedDict):
-    """Schema for a single IS-IS LSP entry."""
+    """Schema for a single IS-IS LSP entry.
+
+    Neighbors and prefixes are keyed by topology (``Standard`` when the device
+    names none), then by neighbor ID or prefix.
+    """
 
     sequence_number: str
     checksum: str
@@ -52,21 +44,21 @@ class IsisLspEntry(TypedDict):
     hostname: NotRequired[str]
     lsp_mtu: NotRequired[int]
     mt: NotRequired[list[str]]
-    is_neighbors: NotRequired[list[IsisIsNeighborEntry]]
-    ip_reachability: NotRequired[list[IsisIpReachabilityEntry]]
-    ipv6_reachability: NotRequired[list[IsisIpv6ReachabilityEntry]]
+    is_neighbors: NotRequired[dict[str, dict[str, IsisIsNeighborEntry]]]
+    ip_reachability: NotRequired[dict[str, dict[str, IsisReachabilityEntry]]]
+    ipv6_reachability: NotRequired[dict[str, dict[str, IsisReachabilityEntry]]]
 
 
 class ShowIsisDatabaseDetailResult(TypedDict):
     """Schema for 'show isis database detail' parsed output.
 
     Top-level keys are IS-IS instances, each containing level information
-    and LSP entries keyed by LSPID.
+    and LSP entries keyed by LSPID. LSP counts are keyed by instance and level.
     """
 
     instances: dict[str, dict[str, dict[str, IsisLspEntry]]]
-    total_lsp_count: NotRequired[dict[str, int]]
-    local_lsp_count: NotRequired[dict[str, int]]
+    total_lsp_count: NotRequired[dict[str, dict[str, int]]]
+    local_lsp_count: NotRequired[dict[str, dict[str, int]]]
 
 
 # Database header: "IS-IS <instance> (Level-X) Link State Database"
@@ -104,21 +96,13 @@ _IPV6_ADDRESS = re.compile(r"^\s+IPv6 Address:\s+(?P<ip>\S+)\s*$")
 _HOSTNAME = re.compile(r"^\s+Hostname:\s+(?P<hostname>\S+)\s*$")
 _MT = re.compile(r"^\s+MT:\s+(?P<mt>.+?)(?:\s+\d/\d/\d)?\s*$")
 
-# Metric-based TLV lines
-_METRIC_IS_EXTENDED = re.compile(
+# Metric-based TLV lines:
+#   "  Metric: 10         IS-Extended RouterB.00"
+#   "  Metric: 0          MT (IPv6 Unicast) IPv6 2001:db8::1/128"
+_METRIC = re.compile(
     r"^\s+Metric:\s+(?P<metric>\d+)\s+"
-    r"(?:(?P<mt>MT\s+\([^)]+\))\s+)?"
-    r"IS-Extended\s+(?P<neighbor>\S+)\s*$"
-)
-_METRIC_IP_EXTENDED = re.compile(
-    r"^\s+Metric:\s+(?P<metric>\d+)\s+"
-    r"(?:(?P<mt>MT\s+\([^)]+\))\s+)?"
-    r"IP-Extended\s+(?P<prefix>\S+)\s*$"
-)
-_METRIC_IPV6 = re.compile(
-    r"^\s+Metric:\s+(?P<metric>\d+)\s+"
-    r"(?:(?P<mt>MT\s+\([^)]+\))\s+)?"
-    r"IPv6\s+(?P<prefix>\S+)\s*$"
+    r"(?:MT\s+\((?P<topology>[^)]+)\)\s+)?"
+    r"(?P<kind>IS-Extended|IP-Extended|IPv6)\s+(?P<target>\S+)\s*$"
 )
 
 
@@ -196,62 +180,37 @@ def _parse_capability_tlv(line: str, lsp: IsisLspEntry) -> bool:
 
 def _parse_metric_tlv(line: str, lsp: IsisLspEntry) -> bool:
     """Try to parse metric-based TLV fields. Returns True if matched."""
-    is_match = _METRIC_IS_EXTENDED.match(line)
-    if is_match:
-        if "is_neighbors" not in lsp:
-            lsp["is_neighbors"] = []
-        entry = IsisIsNeighborEntry(
-            neighbor_id=is_match.group("neighbor"),
-            metric=int(is_match.group("metric")),
-        )
-        mt_value = is_match.group("mt")
-        if mt_value:
-            entry["mt"] = mt_value.strip()
-        lsp["is_neighbors"].append(entry)
-        return True
+    match = _METRIC.match(line)
+    if not match:
+        return False
 
-    ip_ext_match = _METRIC_IP_EXTENDED.match(line)
-    if ip_ext_match:
-        if "ip_reachability" not in lsp:
-            lsp["ip_reachability"] = []
-        entry_ip = IsisIpReachabilityEntry(
-            prefix=ip_ext_match.group("prefix"),
-            metric=int(ip_ext_match.group("metric")),
-        )
-        mt_value = ip_ext_match.group("mt")
-        if mt_value:
-            entry_ip["mt"] = mt_value.strip()
-        lsp["ip_reachability"].append(entry_ip)
-        return True
-
-    ipv6_ext_match = _METRIC_IPV6.match(line)
-    if ipv6_ext_match:
-        if "ipv6_reachability" not in lsp:
-            lsp["ipv6_reachability"] = []
-        entry_v6 = IsisIpv6ReachabilityEntry(
-            prefix=ipv6_ext_match.group("prefix"),
-            metric=int(ipv6_ext_match.group("metric")),
-        )
-        mt_value = ipv6_ext_match.group("mt")
-        if mt_value:
-            entry_v6["mt"] = mt_value.strip()
-        lsp["ipv6_reachability"].append(entry_v6)
-        return True
-
-    return False
+    metric = int(match.group("metric"))
+    topology = match.group("topology") or "Standard"
+    target = match.group("target")
+    if match.group("kind") == "IS-Extended":
+        neighbors = lsp.setdefault("is_neighbors", {}).setdefault(topology, {})
+        neighbors.setdefault(target, {"metrics": []})["metrics"].append(metric)
+    elif match.group("kind") == "IP-Extended":
+        prefixes = lsp.setdefault("ip_reachability", {}).setdefault(topology, {})
+        prefixes[target] = {"metric": metric}
+    else:
+        prefixes = lsp.setdefault("ipv6_reachability", {}).setdefault(topology, {})
+        prefixes[target] = {"metric": metric}
+    return True
 
 
 def _record_lsp_counts(
     match: re.Match[str],
-    total_counts: dict[str, int],
-    local_counts: dict[str, int],
+    instance: str,
+    total_counts: dict[str, dict[str, int]],
+    local_counts: dict[str, dict[str, int]],
 ) -> None:
     """Record total and local LSP counts from a footer match."""
     level = match.group("level")
-    total_counts[level] = int(match.group("count"))
+    total_counts.setdefault(instance, {})[level] = int(match.group("count"))
     local_raw = match.group("local_count")
     if local_raw:
-        local_counts[level] = int(local_raw)
+        local_counts.setdefault(instance, {})[level] = int(local_raw)
 
 
 @register(OS.CISCO_IOSXR, "show isis database detail")
@@ -284,8 +243,8 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
             ValueError: If no LSP entries found in output.
         """
         instances: dict[str, dict[str, dict[str, IsisLspEntry]]] = {}
-        total_lsp_count: dict[str, int] = {}
-        local_lsp_count: dict[str, int] = {}
+        total_lsp_count: dict[str, dict[str, int]] = {}
+        local_lsp_count: dict[str, dict[str, int]] = {}
         current_instance: str | None = None
         current_level: str | None = None
         current_lsp: IsisLspEntry | None = None
@@ -313,7 +272,12 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
 
             total_match = _TOTAL_PATTERN.match(line)
             if total_match:
-                _record_lsp_counts(total_match, total_lsp_count, local_lsp_count)
+                _record_lsp_counts(
+                    total_match,
+                    current_instance or "default",
+                    total_lsp_count,
+                    local_lsp_count,
+                )
                 continue
 
             if current_lsp is not None:
@@ -332,8 +296,8 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
     @staticmethod
     def _build_result(
         instances: dict[str, dict[str, dict[str, IsisLspEntry]]],
-        total_lsp_count: dict[str, int],
-        local_lsp_count: dict[str, int],
+        total_lsp_count: dict[str, dict[str, int]],
+        local_lsp_count: dict[str, dict[str, int]],
     ) -> "ShowIsisDatabaseDetailResult":
         """Assemble the final result dict from parsed components."""
         result: ShowIsisDatabaseDetailResult = {"instances": instances}
