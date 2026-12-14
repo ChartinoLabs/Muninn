@@ -96,7 +96,13 @@ class ShowL2vpnForwardingMessageCountersResult(TypedDict):
     round_trip_delays: dict[str, RoundTripDelayTable]
 
 
-# Line 1 of a counter entry: "     message name:   count   info1"
+# Whole entry on one line: "     message name:   count   info1   info2   [timestamp]"
+_COUNTER_LINE = re.compile(
+    r"^\s{4,}(?P<message>\S.*?):?\s+(?P<count>\d+)\s+(?P<info1>0x[0-9a-fA-F]+)\s+"
+    r"(?P<info2>0x[0-9a-fA-F]+)(?:\s+(?P<time>\w+\s+\d+\s+\d+:\d+:\d+\.\d+))?\s*$"
+)
+
+# Wrapped output, line 1 of a counter entry: "     message name:   count   info1"
 _COUNTER_LINE1 = re.compile(
     r"^\s{4,}(?P<message>.+?):\s+(?P<count>\d+)\s+(?P<info1>0x[0-9a-fA-F]+)\s*$"
 )
@@ -210,6 +216,20 @@ def _parse_counter_section(
 
         if _is_section_boundary(line):
             break
+
+        whole = _COUNTER_LINE.match(line)
+        if whole:
+            entry: MessageCounterEntry = {
+                "count": int(whole.group("count")),
+                "info1": whole.group("info1"),
+                "info2": whole.group("info2"),
+            }
+            if whole.group("time"):
+                entry["time"] = whole.group("time")
+            counters[whole.group("message").strip()] = entry
+            pending_message = None
+            i += 1
+            continue
 
         # Try line 1 pattern (with or without colon)
         line1_result = _try_counter_line1(line)
