@@ -76,6 +76,13 @@
                     "name": "Segment"
                   },
                   "required": true
+                },
+                "backup": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Segment"
+                  },
+                  "required": false
                 }
               }
             }
@@ -195,6 +202,56 @@
                 "state": "down",
                 "neighbor": "10.100.0.1",
                 "pw_id": 1979
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show l2vpn xconnect with backup pw",
+      "input": "Mon Dec 14 15:21:43.914 UTC\nLegend: ST = State, UP = Up, DN = Down, AD = Admin Down, UR = Unresolved,\n        SB = Standby, SR = Standby Ready, (PP) = Partially Programmed,\n        LU = Local Up, RU = Remote Up, CO = Connected, (SI) = Seamless Inactive\n\nXConnect                   Segment 1                       Segment 2\nGroup      Name       ST   Description            ST       Description            ST\n------------------------   -----------------------------   -----------------------------\nSERVICES   LOCAL      UP   Gi0/0/0/1.200          UP       Gi0/0/0/1.201          UP\n----------------------------------------------------------------------------------------\nSERVICES   PROTECTED  DN   Gi0/0/0/1.203          UP       192.0.2.2       203    DN\n                                                           Backup\n                                                           192.0.2.99      204    DN\n----------------------------------------------------------------------------------------\nSERVICES   REMOTE     DN   Gi0/0/0/1.202          UP       192.0.2.2       202    DN\n----------------------------------------------------------------------------------------\n",
+      "expected": {
+        "groups": {
+          "SERVICES": {
+            "LOCAL": {
+              "state": "up",
+              "segment_1": {
+                "state": "up",
+                "interface": "GigabitEthernet0/0/0/1.200"
+              },
+              "segment_2": {
+                "state": "up",
+                "interface": "GigabitEthernet0/0/0/1.201"
+              }
+            },
+            "PROTECTED": {
+              "state": "down",
+              "segment_1": {
+                "state": "up",
+                "interface": "GigabitEthernet0/0/0/1.203"
+              },
+              "segment_2": {
+                "state": "down",
+                "neighbor": "192.0.2.2",
+                "pw_id": 203
+              },
+              "backup": {
+                "neighbor": "192.0.2.99",
+                "pw_id": 204,
+                "state": "down"
+              }
+            },
+            "REMOTE": {
+              "state": "down",
+              "segment_1": {
+                "state": "up",
+                "interface": "GigabitEthernet0/0/0/1.202"
+              },
+              "segment_2": {
+                "state": "down",
+                "neighbor": "192.0.2.2",
+                "pw_id": 202
               }
             }
           }

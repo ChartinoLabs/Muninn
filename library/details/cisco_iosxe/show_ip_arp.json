@@ -13,7 +13,11 @@
             "fields": {
               "hardware_addr": {
                 "type": "str",
-                "required": true
+                "required": false
+              },
+              "incomplete": {
+                "type": "bool",
+                "required": false
               },
               "type": {
                 "type": "str",
@@ -153,6 +157,24 @@
           "10.0.0.0": {
             "hardware_addr": "aabb.cc03.8200",
             "type": "SRP-A"
+          }
+        }
+      }
+    },
+    {
+      "name": "show ip arp with incomplete",
+      "input": "Protocol  Address          Age (min)  Hardware Addr   Type   Interface\nInternet  192.0.2.1               -   aabb.cc00.4210  ARPA   Ethernet0/1\nInternet  192.0.2.2               0   Incomplete      ARPA\n",
+      "expected": {
+        "arp_entries": {
+          "192.0.2.1": {
+            "hardware_addr": "aabb.cc00.4210",
+            "type": "ARPA",
+            "interface": "Ethernet0/1"
+          },
+          "192.0.2.2": {
+            "incomplete": true,
+            "type": "ARPA",
+            "age": 0
           }
         }
       }

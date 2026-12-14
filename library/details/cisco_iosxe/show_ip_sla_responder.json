@@ -4,6 +4,46 @@
   "schema": {
     "name": "ShowIpSlaResponderResult",
     "fields": {
+      "control_messages_received": {
+        "type": "int",
+        "required": false
+      },
+      "control_errors": {
+        "type": "int",
+        "required": false
+      },
+      "control_v2_messages_received": {
+        "type": "int",
+        "required": false
+      },
+      "control_v2_errors": {
+        "type": "int",
+        "required": false
+      },
+      "permanent_responders": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "PermanentResponder",
+                "fields": {
+                  "vrf": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
       "general_responder_enabled": {
         "type": "bool",
         "required": true
@@ -31,6 +71,32 @@
         "general_responder_control_v2_port": 1167,
         "general_responder_enabled": false,
         "permanent_port_responder_enabled": false
+      }
+    },
+    {
+      "name": "show ip sla responder with permanent ports",
+      "input": "\tGeneral IP SLA Responder on Control port 1967\n\tGeneral IP SLA Responder on Control V2 port 1167\nGeneral IP SLA Responder is: Enabled\nNumber of control message received: 0 Number of errors: 0\nRecent sources:\nRecent error sources:\n\nNumber of control v2 message received: 0 Number of errors: 0\nRecent sources:\nRecent error sources:\n\n\tPermanent Port IP SLA Responder\nPermanent Port IP SLA Responder is: Enabled\n\nudpEcho Responder:\n  IP Address\t\t Port \t Vrf Name\n  192.0.2.1      \t 5001\n\ntcpConnect Responder:\n  IP Address\t\t Port \t Vrf Name\n  198.51.100.1   \t 5002\n",
+      "expected": {
+        "general_responder_control_port": 1967,
+        "general_responder_control_v2_port": 1167,
+        "general_responder_enabled": true,
+        "permanent_port_responder_enabled": true,
+        "control_messages_received": 0,
+        "control_errors": 0,
+        "control_v2_messages_received": 0,
+        "control_v2_errors": 0,
+        "permanent_responders": {
+          "udpEcho": {
+            "192.0.2.1": {
+              "5001": {}
+            }
+          },
+          "tcpConnect": {
+            "198.51.100.1": {
+              "5002": {}
+            }
+          }
+        }
       }
     }
   ]

@@ -392,7 +392,8 @@
         "console_logging": {
           "level": "debugging",
           "messages_logged": 594,
-          "xml_disabled": true
+          "xml_disabled": true,
+          "filtering_disabled": true
         },
         "monitor_logging": {
           "level": "debugging",
@@ -694,7 +695,8 @@
         "console_logging": {
           "level": "debugging",
           "messages_logged": 9789,
-          "xml_disabled": true
+          "xml_disabled": true,
+          "filtering_disabled": true
         },
         "monitor_logging": {
           "level": "debugging",
@@ -735,7 +737,10 @@
         },
         "persistent_logging": {
           "enabled": true,
-          "url": "bootflash:/syslog,"
+          "url": "bootflash:/syslog",
+          "disk_space_bytes": 104857600,
+          "file_size_bytes": 10485760,
+          "batch_size_bytes": 4096
         }
       }
     },
@@ -869,11 +874,14 @@
         "logs": [],
         "persistent_logging": {
           "enabled": true,
-          "url": "bootflash:/,",
+          "url": "bootflash:/",
           "threshold_capacity": 5,
           "immediate": true,
           "protected": true,
-          "notify": true
+          "notify": true,
+          "disk_space_bytes": 16384,
+          "file_size_bytes": 8192,
+          "batch_size_bytes": 4096
         }
       }
     },
@@ -893,7 +901,8 @@
         "console_logging": {
           "level": "debugging",
           "messages_logged": 734,
-          "xml_disabled": true
+          "xml_disabled": true,
+          "filtering_disabled": true
         },
         "monitor_logging": {
           "level": "debugging",
@@ -1005,6 +1014,110 @@
             "vrf": "MGMT"
           }
         ]
+      }
+    },
+    {
+      "name": "show logging with explicit sizes",
+      "input": "Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)\n    Console logging: level errors, 67 messages logged, xml disabled,\n                     filtering disabled\n    Monitor logging: level warnings, 0 messages logged, xml disabled,\n                     filtering disabled\n    Buffer logging:  level informational, 140 messages logged, xml disabled,\n                    filtering disabled\n    Exception Logging: size (4096 bytes)\n    Count and timestamp logging messages: enabled\n    Persistent logging: enabled, url unix:/syslog, disk space 1048576 bytes, file size 65536 bytes, batch size 8192 bytes, threshold capacity 80  , immediate , protected , notify\n",
+      "expected": {
+        "syslog": {
+          "enabled": true,
+          "messages_dropped": 0,
+          "messages_rate_limited": 2,
+          "flushes": 0,
+          "overruns": 0,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "console_logging": {
+          "level": "errors",
+          "messages_logged": 67,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "monitor_logging": {
+          "level": "warnings",
+          "messages_logged": 0,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "buffer_logging": {
+          "level": "informational",
+          "messages_logged": 140,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "count_and_timestamp_logging": true,
+        "trap_logging": {
+          "level": "informational",
+          "message_lines_logged": 0
+        },
+        "log_buffer_size_bytes": 0,
+        "logs": [],
+        "exception_logging": {
+          "size_bytes": 4096
+        },
+        "persistent_logging": {
+          "enabled": true,
+          "url": "unix:/syslog",
+          "threshold_capacity": 80,
+          "immediate": true,
+          "protected": true,
+          "notify": true,
+          "disk_space_bytes": 1048576,
+          "file_size_bytes": 65536,
+          "batch_size_bytes": 8192
+        }
+      }
+    },
+    {
+      "name": "show logging with default sizes",
+      "input": "Syslog logging: enabled (0 messages dropped, 2 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)\n    Console logging: level errors, 67 messages logged, xml disabled,\n                     filtering disabled\n    Monitor logging: level warnings, 0 messages logged, xml disabled,\n                     filtering disabled\n    Buffer logging:  level informational, 140 messages logged, xml disabled,\n                    filtering disabled\n    Exception Logging: size (4096 bytes)\n    Count and timestamp logging messages: enabled\n    Persistent logging: enabled, url unix:/syslog, disk space 214747955 bytes, file size 262144 bytes, batch size 4096 bytes\n",
+      "expected": {
+        "syslog": {
+          "enabled": true,
+          "messages_dropped": 0,
+          "messages_rate_limited": 2,
+          "flushes": 0,
+          "overruns": 0,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "console_logging": {
+          "level": "errors",
+          "messages_logged": 67,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "monitor_logging": {
+          "level": "warnings",
+          "messages_logged": 0,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "buffer_logging": {
+          "level": "informational",
+          "messages_logged": 140,
+          "xml_disabled": true,
+          "filtering_disabled": true
+        },
+        "count_and_timestamp_logging": true,
+        "trap_logging": {
+          "level": "informational",
+          "message_lines_logged": 0
+        },
+        "log_buffer_size_bytes": 0,
+        "logs": [],
+        "exception_logging": {
+          "size_bytes": 4096
+        },
+        "persistent_logging": {
+          "enabled": true,
+          "url": "unix:/syslog",
+          "disk_space_bytes": 214747955,
+          "file_size_bytes": 262144,
+          "batch_size_bytes": 4096
+        }
       }
     }
   ]

@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show l2vpn bridge-domain brief",
+  "schema": {
+    "name": "ShowL2vpnBridgeDomainBriefResult",
+    "fields": {
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "BridgeDomainEntry",
+            "fields": {
+              "bridge_domain_id": {
+                "type": "int",
+                "required": true
+              },
+              "bridge_group": {
+                "type": "str",
+                "required": true
+              },
+              "bridge_domain_name": {
+                "type": "str",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "num_acs": {
+                "type": "int",
+                "required": true
+              },
+              "num_acs_up": {
+                "type": "int",
+                "required": true
+              },
+              "num_pws": {
+                "type": "int",
+                "required": true
+              },
+              "num_pws_up": {
+                "type": "int",
+                "required": true
+              },
+              "num_pbbs": {
+                "type": "int",
+                "required": true
+              },
+              "num_pbbs_up": {
+                "type": "int",
+                "required": true
+              },
+              "num_vnis": {
+                "type": "int",
+                "required": true
+              },
+              "num_vnis_up": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show l2vpn bridge-domain brief with wide rows",
+      "input": "Mon Dec 14 15:21:44.374 UTC\nLegend: pp = Partially Programmed.\nBridge Group:Bridge-Domain Name  ID    State          Num ACs/up   Num PWs/up    Num PBBs/up Num VNIs/up\n-------------------------------- ----- -------------- ------------ ------------- ----------- -----------\nLAB:BLUE                         1     up             3/2          1/1           0/0         0/0\nLAB:GREEN                        2     up             1/1          2/1           0/0         0/0\nLAB:RED                          0     up             1/1          0/0           0/0         0/0\n",
+      "expected": {
+        "bridge_domains": {
+          "LAB:BLUE": {
+            "bridge_domain_id": 1,
+            "bridge_group": "LAB",
+            "bridge_domain_name": "BLUE",
+            "state": "up",
+            "num_acs": 3,
+            "num_acs_up": 2,
+            "num_pws": 1,
+            "num_pws_up": 1,
+            "num_pbbs": 0,
+            "num_pbbs_up": 0,
+            "num_vnis": 0,
+            "num_vnis_up": 0
+          },
+          "LAB:GREEN": {
+            "bridge_domain_id": 2,
+            "bridge_group": "LAB",
+            "bridge_domain_name": "GREEN",
+            "state": "up",
+            "num_acs": 1,
+            "num_acs_up": 1,
+            "num_pws": 2,
+            "num_pws_up": 1,
+            "num_pbbs": 0,
+            "num_pbbs_up": 0,
+            "num_vnis": 0,
+            "num_vnis_up": 0
+          },
+          "LAB:RED": {
+            "bridge_domain_id": 0,
+            "bridge_group": "LAB",
+            "bridge_domain_name": "RED",
+            "state": "up",
+            "num_acs": 1,
+            "num_acs_up": 1,
+            "num_pws": 0,
+            "num_pws_up": 0,
+            "num_pbbs": 0,
+            "num_pbbs_up": 0,
+            "num_vnis": 0,
+            "num_vnis_up": 0
+          }
+        }
+      }
+    }
+  ]
+}

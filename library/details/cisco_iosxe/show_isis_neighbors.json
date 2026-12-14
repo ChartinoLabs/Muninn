@@ -58,5 +58,38 @@
       }
     }
   },
-  "examples": []
+  "examples": [
+    {
+      "name": "show isis neighbors with dual level",
+      "input": "Tag CORE:\nSystem Id       Type Interface     IP Address      State Holdtime Circuit Id\nXERT-2          L1L2 Et0/1         10.0.1.2        UP    21       02\nXERT-2          L1L2 Et0/2         10.0.2.2        UP    23       03\n\nTag EDGE:\nSystem Id       Type Interface     IP Address      State Holdtime Circuit Id\n",
+      "expected": {
+        "neighbors": {
+          "XERT-2": {
+            "interfaces": {
+              "Ethernet0/1": {
+                "adjacencies": {
+                  "L1L2": {
+                    "state": "UP",
+                    "holdtime": 21,
+                    "circuit_id": "02",
+                    "ip_address": "10.0.1.2"
+                  }
+                }
+              },
+              "Ethernet0/2": {
+                "adjacencies": {
+                  "L1L2": {
+                    "state": "UP",
+                    "holdtime": 23,
+                    "circuit_id": "03",
+                    "ip_address": "10.0.2.2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

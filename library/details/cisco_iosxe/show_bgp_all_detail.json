@@ -152,6 +152,34 @@
                                 "type": "str",
                                 "required": false
                               },
+                              "inaccessible": {
+                                "type": "bool",
+                                "required": false
+                              },
+                              "aggregator_as": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "aggregator_id": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "atomic_aggregate": {
+                                "type": "bool",
+                                "required": false
+                              },
+                              "imported_from_rd": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "imported_from_prefix": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "imported_from_scope": {
+                                "type": "str",
+                                "required": false
+                              },
                               "next_hop_metric": {
                                 "type": "int",
                                 "required": false
@@ -170,6 +198,10 @@
                         "required": true
                       },
                       "no_best_path": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "no_table": {
                         "type": "bool",
                         "required": false
                       },
@@ -245,8 +277,8 @@
   },
   "examples": [
     {
-      "name": "Multiple address families with IPv4, IPv6, VPNv4, and VPNv6 routes",
-      "input": "R1#show bgp all detail\nFor address family: IPv4 Unicast\n\nBGP routing table entry for 10.4.1.1/32, version 4\nPaths: (1 available, best #1, table default, RIB-failure(17))\nAdvertised to update-groups:\n   3\nRefresh Epoch 1\nLocal\n  0.0.0.0 from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nBGP routing table entry for 10.16.2.2/32, version 2\nPaths: (1 available, best #1, table default)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  10.1.1.2 from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal, best\n    rx pathid: 0, tx pathid: 0x0\nBGP routing table entry for 10.1.1.0/24, version 5\nPaths: (2 available, best #1, table default)\nAdvertised to update-groups:\n   3\nRefresh Epoch 1\nLocal\n  0.0.0.0 from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nRefresh Epoch 1\nLocal\n  10.1.1.2 from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\n\nFor address family: IPv6 Unicast\n\nBGP routing table entry for 2001:1:1:1::1/128, version 4\nPaths: (1 available, best #1, table default)\nAdvertised to update-groups:\n   1\nRefresh Epoch 1\nLocal\n  :: from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nBGP routing table entry for 2001:2:2:2::2/128, version 2\nPaths: (2 available, best #1, table default)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  2001:DB8:1:1::2 from 2001:DB8:1:1::2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal, best\n    rx pathid: 0, tx pathid: 0x0\nRefresh Epoch 1\nLocal\n  ::FFFF:10.1.1.2 (inaccessible) from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\nBGP routing table entry for 2001:DB8:1:1::/64, version 5\nPaths: (3 available, best #1, table default)\nAdvertised to update-groups:\n   1\nRefresh Epoch 1\nLocal\n  :: from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nRefresh Epoch 1\nLocal\n  2001:DB8:1:1::2 from 2001:DB8:1:1::2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\nRefresh Epoch 1\nLocal\n  ::FFFF:10.1.1.2 (inaccessible) from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\n\nFor address family: VPNv4 Unicast\n\n\nRoute Distinguisher: 100:100 (default for vrf VRF1)\nBGP routing table entry for 100:100:10.229.11.11/32, version 2\nPaths: (1 available, best #1, table VRF1)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  0.0.0.0 (via vrf VRF1) from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\n\nFor address family: VPNv6 Unicast\n\n\nRoute Distinguisher: 100:100 (default for vrf VRF1)\nBGP routing table entry for [100:100]2001:11:11::11/128, version 2\nPaths: (1 available, best #1, table VRF1)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  :: (via vrf VRF1) from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\n\nFor address family: IPv4 Multicast\n\n\nFor address family: L2VPN E-VPN\n\n\nFor address family: VPNv4 Multicast\n\n\nFor address family: MVPNv4 Unicast\n\n\nFor address family: MVPNv6 Unicast\n\n\nFor address family: VPNv6 Multicast\n\n\nFor address family: VPNv4 Flowspec\n\n\nFor address family: VPNv6 Flowspec\n",
+      "name": "Multiple families including IPv4 aggregates and inaccessible and tableless VPNv4 paths",
+      "input": "R1#show bgp all detail\nFor address family: IPv4 Unicast\n\nBGP routing table entry for 10.4.1.1/32, version 4\nPaths: (1 available, best #1, table default, RIB-failure(17))\nAdvertised to update-groups:\n   3\nRefresh Epoch 1\nLocal\n  0.0.0.0 from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nBGP routing table entry for 10.16.2.2/32, version 2\nPaths: (1 available, best #1, table default)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  10.1.1.2 from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal, best\n    rx pathid: 0, tx pathid: 0x0\nBGP routing table entry for 10.1.1.0/24, version 5\nPaths: (2 available, best #1, table default)\nAdvertised to update-groups:\n   3\nRefresh Epoch 1\nLocal\n  0.0.0.0 from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nRefresh Epoch 1\nLocal\n  10.1.1.2 from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\n\nBGP routing table entry for 198.18.0.0/16, version 5\n  Paths: (3 available, best #3, table default)\n  Advertised to update-groups:\n     4          5\n  Refresh Epoch 1\n  Local, (aggregated by 65000 192.0.2.2)\n    10.0.1.2 from 10.0.1.2 (192.0.2.2)\n      Origin IGP, metric 0, localpref 100, valid, internal, atomic-aggregate\n      rx pathid: 0, tx pathid: 0\n      Updated on Dec 14 2026 15:25:11 UTC\n  Refresh Epoch 1\n  65102, (aggregated by 65000 192.0.2.1)\n    10.0.2.2 from 10.0.2.2 (192.0.2.2)\n      Origin IGP, localpref 100, valid, external, atomic-aggregate\n      rx pathid: 0, tx pathid: 0\n      Updated on Dec 14 2026 15:25:08 UTC\n  Refresh Epoch 1\n  Local, (aggregated by 65000 192.0.2.1)\n    0.0.0.0 from 0.0.0.0 (192.0.2.1)\n      Origin IGP, localpref 100, weight 32768, valid, aggregated, local, atomic-aggregate, best\n      rx pathid: 0, tx pathid: 0x0\n      Updated on Dec 14 2026 15:22:34 UTC\n\nFor address family: IPv6 Unicast\n\nBGP routing table entry for 2001:1:1:1::1/128, version 4\nPaths: (1 available, best #1, table default)\nAdvertised to update-groups:\n   1\nRefresh Epoch 1\nLocal\n  :: from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nBGP routing table entry for 2001:2:2:2::2/128, version 2\nPaths: (2 available, best #1, table default)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  2001:DB8:1:1::2 from 2001:DB8:1:1::2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal, best\n    rx pathid: 0, tx pathid: 0x0\nRefresh Epoch 1\nLocal\n  ::FFFF:10.1.1.2 (inaccessible) from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\nBGP routing table entry for 2001:DB8:1:1::/64, version 5\nPaths: (3 available, best #1, table default)\nAdvertised to update-groups:\n   1\nRefresh Epoch 1\nLocal\n  :: from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\nRefresh Epoch 1\nLocal\n  2001:DB8:1:1::2 from 2001:DB8:1:1::2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\nRefresh Epoch 1\nLocal\n  ::FFFF:10.1.1.2 (inaccessible) from 10.1.1.2 (10.1.1.2)\n    Origin incomplete, metric 0, localpref 100, valid, internal\n    rx pathid: 0, tx pathid: 0\n\nFor address family: VPNv4 Unicast\n\n\nRoute Distinguisher: 100:100 (default for vrf VRF1)\nBGP routing table entry for 100:100:10.229.11.11/32, version 2\nPaths: (1 available, best #1, table VRF1)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  0.0.0.0 (via vrf VRF1) from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\n\nRoute Distinguisher: 65000:1 (default for vrf BLUE)\nBGP routing table entry for 65000:1:172.16.1.0/24, version 0\n  Paths: (1 available, no best path)\n  Not advertised to any peer\n  Refresh Epoch 1\n  Local\n    0.0.0.0 (inaccessible) (via vrf BLUE) from 0.0.0.0 (192.0.2.1)\n      Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced\n      Extended Community: RT:65000:100\n      rx pathid: 0, tx pathid: 0\n      Updated on Dec 14 2026 15:21:24 UTC\n\nRoute Distinguisher: 65000:2\nBGP routing table entry for 65000:2:172.16.2.0/24, version 8\n  Paths: (1 available, best #1, no table)\n  Not advertised to any peer\n  Refresh Epoch 1\n  Local\n    10.0.1.2 (via default) from 10.0.1.2 (192.0.2.2)\n      Origin incomplete, metric 0, localpref 100, valid, internal, best\n      Extended Community: RT:65000:100\n      mpls labels in/out nolabel/16\n      rx pathid: 0, tx pathid: 0x0\n      Updated on Dec 14 2026 15:25:08 UTC\n\nFor address family: VPNv6 Unicast\n\n\nRoute Distinguisher: 100:100 (default for vrf VRF1)\nBGP routing table entry for [100:100]2001:11:11::11/128, version 2\nPaths: (1 available, best #1, table VRF1)\nNot advertised to any peer\nRefresh Epoch 1\nLocal\n  :: (via vrf VRF1) from 0.0.0.0 (10.1.1.1)\n    Origin incomplete, metric 0, localpref 100, weight 32768, valid, sourced, best\n    rx pathid: 0, tx pathid: 0x0\n\nFor address family: IPv4 Multicast\n\n\nFor address family: L2VPN E-VPN\n\n\nFor address family: VPNv4 Multicast\n\n\nFor address family: MVPNv4 Unicast\n\n\nFor address family: MVPNv6 Unicast\n\n\nFor address family: VPNv6 Multicast\n\n\nFor address family: VPNv4 Flowspec\n\n\nFor address family: VPNv6 Flowspec\n",
       "expected": {
         "address_families": {
           "IPv4 Unicast": {
@@ -344,6 +376,73 @@
                 "rib_failure": "RIB-failure(17)",
                 "table": "default",
                 "version": 4
+              },
+              "198.18.0.0/16": {
+                "version": 5,
+                "paths_available": 3,
+                "paths": [
+                  {
+                    "as_path": "Local",
+                    "origin": "IGP",
+                    "next_hop": "10.0.1.2",
+                    "from_peer": "10.0.1.2",
+                    "router_id": "192.0.2.2",
+                    "valid": true,
+                    "best": false,
+                    "aggregator_as": 65000,
+                    "aggregator_id": "192.0.2.2",
+                    "metric": 0,
+                    "localpref": 100,
+                    "atomic_aggregate": true,
+                    "internal": true,
+                    "rx_pathid": "0",
+                    "tx_pathid": "0",
+                    "updated": "Dec 14 2026 15:25:11 UTC",
+                    "refresh_epoch": 1
+                  },
+                  {
+                    "as_path": "65102",
+                    "origin": "IGP",
+                    "next_hop": "10.0.2.2",
+                    "from_peer": "10.0.2.2",
+                    "router_id": "192.0.2.2",
+                    "valid": true,
+                    "best": false,
+                    "aggregator_as": 65000,
+                    "aggregator_id": "192.0.2.1",
+                    "localpref": 100,
+                    "atomic_aggregate": true,
+                    "external": true,
+                    "rx_pathid": "0",
+                    "tx_pathid": "0",
+                    "updated": "Dec 14 2026 15:25:08 UTC",
+                    "refresh_epoch": 1
+                  },
+                  {
+                    "as_path": "Local",
+                    "origin": "IGP",
+                    "next_hop": "0.0.0.0",
+                    "from_peer": "0.0.0.0",
+                    "router_id": "192.0.2.1",
+                    "valid": true,
+                    "best": true,
+                    "aggregator_as": 65000,
+                    "aggregator_id": "192.0.2.1",
+                    "localpref": 100,
+                    "weight": 32768,
+                    "atomic_aggregate": true,
+                    "rx_pathid": "0",
+                    "tx_pathid": "0x0",
+                    "updated": "Dec 14 2026 15:22:34 UTC",
+                    "refresh_epoch": 1
+                  }
+                ],
+                "best_path": 3,
+                "table": "default",
+                "advertised_to_update_groups": [
+                  4,
+                  5
+                ]
               }
             }
           },
@@ -408,7 +507,8 @@
                     "router_id": "10.1.1.2",
                     "rx_pathid": "0",
                     "tx_pathid": "0",
-                    "valid": true
+                    "valid": true,
+                    "inaccessible": true
                   }
                 ],
                 "paths_available": 2,
@@ -465,7 +565,8 @@
                     "router_id": "10.1.1.2",
                     "rx_pathid": "0",
                     "tx_pathid": "0",
-                    "valid": true
+                    "valid": true,
+                    "inaccessible": true
                   }
                 ],
                 "paths_available": 3,
@@ -507,6 +608,74 @@
                     "version": 2
                   }
                 }
+              },
+              "65000:1": {
+                "routes": {
+                  "172.16.1.0/24": {
+                    "version": 0,
+                    "paths_available": 1,
+                    "paths": [
+                      {
+                        "as_path": "Local",
+                        "origin": "incomplete",
+                        "next_hop": "0.0.0.0",
+                        "from_peer": "0.0.0.0",
+                        "router_id": "192.0.2.1",
+                        "valid": true,
+                        "best": false,
+                        "inaccessible": true,
+                        "via": "vrf BLUE",
+                        "metric": 0,
+                        "localpref": 100,
+                        "weight": 32768,
+                        "sourced": true,
+                        "extended_community": "RT:65000:100",
+                        "rx_pathid": "0",
+                        "tx_pathid": "0",
+                        "updated": "Dec 14 2026 15:21:24 UTC",
+                        "refresh_epoch": 1
+                      }
+                    ],
+                    "no_best_path": true,
+                    "not_advertised_to_any_peer": true
+                  }
+                },
+                "rd": "65000:1",
+                "default_vrf": "BLUE"
+              },
+              "65000:2": {
+                "routes": {
+                  "172.16.2.0/24": {
+                    "version": 8,
+                    "paths_available": 1,
+                    "paths": [
+                      {
+                        "as_path": "Local",
+                        "origin": "incomplete",
+                        "next_hop": "10.0.1.2",
+                        "from_peer": "10.0.1.2",
+                        "router_id": "192.0.2.2",
+                        "valid": true,
+                        "best": true,
+                        "via": "default",
+                        "metric": 0,
+                        "localpref": 100,
+                        "internal": true,
+                        "extended_community": "RT:65000:100",
+                        "mpls_labels_in": "nolabel",
+                        "mpls_labels_out": "16",
+                        "rx_pathid": "0",
+                        "tx_pathid": "0x0",
+                        "updated": "Dec 14 2026 15:25:08 UTC",
+                        "refresh_epoch": 1
+                      }
+                    ],
+                    "best_path": 1,
+                    "no_table": true,
+                    "not_advertised_to_any_peer": true
+                  }
+                },
+                "rd": "65000:2"
               }
             }
           },
@@ -1233,7 +1402,10 @@
                         "rx_pathid": "0",
                         "tx_pathid": "0",
                         "valid": true,
-                        "via": "default"
+                        "via": "default",
+                        "imported_from_rd": "10.55.117.38:3014",
+                        "imported_from_prefix": "0.0.0.0/0",
+                        "imported_from_scope": "global"
                       }
                     ],
                     "paths_available": 2,

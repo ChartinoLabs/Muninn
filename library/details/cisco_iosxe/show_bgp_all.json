@@ -38,6 +38,37 @@
                         "type": "str",
                         "required": false
                       },
+                      "import_map": {
+                        "type": {
+                          "name": "RouteMapEntry",
+                          "fields": {
+                            "name": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "address_family": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "pfx_count": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "pfx_limit": {
+                              "type": "int",
+                              "required": true
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "export_map": {
+                        "type": {
+                          "type": "ref",
+                          "name": "RouteMapEntry"
+                        },
+                        "required": false
+                      },
                       "af_private_import_to_af": {
                         "type": "str",
                         "required": false
@@ -945,6 +976,36 @@
                       }
                     ]
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show bgp all with route maps",
+      "input": "For address family: VPNv4 Unicast\nRoute Distinguisher: 65000:1 (default for vrf BLUE) VRF Router ID 192.0.2.101\nImport Map: IMPORT, Address-Family: IPv4 Unicast, Pfx Count/Limit: 1/100\nExport Map: IMPORT, Address-Family: IPv4 Unicast, Pfx Count/Limit: 0/120\n",
+      "expected": {
+        "address_families": {
+          "VPNv4 Unicast": {
+            "route_distinguishers": {
+              "65000:1": {
+                "rd": "65000:1",
+                "routes": {},
+                "default_vrf": "BLUE",
+                "vrf_router_id": "192.0.2.101",
+                "import_map": {
+                  "name": "IMPORT",
+                  "address_family": "IPv4 Unicast",
+                  "pfx_count": 1,
+                  "pfx_limit": 100
+                },
+                "export_map": {
+                  "name": "IMPORT",
+                  "address_family": "IPv4 Unicast",
+                  "pfx_count": 0,
+                  "pfx_limit": 120
                 }
               }
             }

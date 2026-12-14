@@ -45,6 +45,10 @@
                                 "type": "str",
                                 "required": true
                               },
+                              "preemption_delay_min_secs": {
+                                "type": "int",
+                                "required": false
+                              },
                               "priority": {
                                 "type": "int",
                                 "required": true
@@ -238,6 +242,50 @@
                     },
                     "virtual_ip_address": "FE80::1",
                     "virtual_mac_address": "0000.5E00.020A"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show vrrp with description and delay",
+      "input": "Ethernet0/1 - Group 10\nFront\n  State is Master\n  Virtual IP address is 192.0.2.10\n  Virtual MAC address is 0000.5e00.010a\n  Advertisement interval is 1.000 sec\n  Preemption enabled, delay min 5 secs\n  Priority is 127 (cfgd 145)\n    Track object 21 state Up decrement 12\n    Track object 22 state Down decrement 18\n  Master Router is 192.0.2.1 (local), priority is 127\n  Master Advertisement interval is 1.000 sec\n  Master Down interval is 3.433 sec\n  FLAGS: 1/1\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/1": {
+            "groups": {
+              "10": {
+                "address_families": {
+                  "IPv4": {
+                    "state": "Master",
+                    "virtual_ip_address": "192.0.2.10",
+                    "virtual_mac_address": "0000.5e00.010a",
+                    "advertisement_interval_secs": 1.0,
+                    "preemption": "enabled",
+                    "priority": 127,
+                    "address_family": "IPv4",
+                    "configured_priority": 145,
+                    "track_objects": {
+                      "21": {
+                        "state": "Up",
+                        "decrement": 12
+                      },
+                      "22": {
+                        "state": "Down",
+                        "decrement": 18
+                      }
+                    },
+                    "master_router_ip": "192.0.2.1",
+                    "master_router_is_local": true,
+                    "master_router_priority": 127,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.433,
+                    "flags": "1/1",
+                    "description": "Front",
+                    "preemption_delay_min_secs": 5
                   }
                 }
               }

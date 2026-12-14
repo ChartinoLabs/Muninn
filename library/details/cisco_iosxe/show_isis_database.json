@@ -6,7 +6,7 @@
     "fields": {
       "tag": {
         "type": "str",
-        "required": true
+        "required": false
       },
       "levels": {
         "type": {
@@ -54,7 +54,34 @@
             }
           }
         },
-        "required": true
+        "required": false
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "IsisDatabaseInstance",
+            "fields": {
+              "levels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "IsisLspEntry"
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
       }
     }
   },
@@ -121,6 +148,73 @@
               "p_bit": 0,
               "ol": 0,
               "is_local": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show isis database with multiple tags",
+      "input": "Tag CORE:\nIS-IS Level-1 Link State Database:\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd      ATT/P/OL\nXERT-1.00-00        * 0x00000009   0xC1CC                1157/*         0/0/0\nXERT-2.00-00          0x00000008   0xFB8F                1157/1199      0/0/0\nIS-IS Level-2 Link State Database:\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd      ATT/P/OL\nXERT-1.00-00        * 0x0000000D   0x85E3                1157/*         0/0/0\nXERT-2.00-00          0x00000008   0x016A                1156/1200      0/0/0\n\nTag EDGE:\nIS-IS Level-1 Link State Database:\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd      ATT/P/OL\nXERT-1.00-00        * 0x00000002   0xA722                 958/*         0/0/0\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "levels": {
+              "Level-1": {
+                "XERT-1.00-00": {
+                  "sequence_number": "0x00000009",
+                  "checksum": "0xC1CC",
+                  "holdtime": 1157,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                },
+                "XERT-2.00-00": {
+                  "sequence_number": "0x00000008",
+                  "checksum": "0xFB8F",
+                  "holdtime": 1157,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "holdtime_received": 1199
+                }
+              },
+              "Level-2": {
+                "XERT-1.00-00": {
+                  "sequence_number": "0x0000000D",
+                  "checksum": "0x85E3",
+                  "holdtime": 1157,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                },
+                "XERT-2.00-00": {
+                  "sequence_number": "0x00000008",
+                  "checksum": "0x016A",
+                  "holdtime": 1156,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "holdtime_received": 1200
+                }
+              }
+            }
+          },
+          "EDGE": {
+            "levels": {
+              "Level-1": {
+                "XERT-1.00-00": {
+                  "sequence_number": "0x00000002",
+                  "checksum": "0xA722",
+                  "holdtime": 958,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                }
+              }
             }
           }
         }

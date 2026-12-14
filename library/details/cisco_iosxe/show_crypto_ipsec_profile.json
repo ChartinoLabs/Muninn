@@ -35,6 +35,10 @@
                 "type": "bool",
                 "required": false
               },
+              "dh_group": {
+                "type": "str",
+                "required": false
+              },
               "mixed_mode": {
                 "type": "str",
                 "required": false
@@ -87,6 +91,37 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ipsec profile with dh group",
+      "input": "IPSEC profile EDGE\n\tSecurity association lifetime: 512000 kilobytes/2400 seconds\n\tDualstack (Y/N): N\n\n\tResponder-Only (Y/N): N\n\tPFS (Y/N): Y\n\tDH group:  group14\n\tMixed-mode : Disabled\n\tTransform sets={\n\t\tBLUE:  { esp-256-aes esp-sha256-hmac  } ,\n\t\tGREEN:  { esp-gcm 256  } ,\n\t}\n",
+      "expected": {
+        "profiles": {
+          "EDGE": {
+            "name": "EDGE",
+            "security_association_lifetime_kilobytes": 512000,
+            "security_association_lifetime_seconds": 2400,
+            "dualstack": false,
+            "responder_only": false,
+            "pfs": true,
+            "mixed_mode": "Disabled",
+            "transform_sets": {
+              "BLUE": {
+                "transforms": [
+                  "esp-256-aes",
+                  "esp-sha256-hmac"
+                ]
+              },
+              "GREEN": {
+                "transforms": [
+                  "esp-gcm 256"
+                ]
+              }
+            },
+            "dh_group": "group14"
           }
         }
       }
