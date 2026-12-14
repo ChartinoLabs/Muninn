@@ -134,6 +134,8 @@ def _parse_route_line(line: str) -> RouteEntry | None:
 
 @register(OS.CISCO_IOS, "show ipv6 route")
 @register(OS.CISCO_IOSXE, "show ipv6 route")
+@register(OS.CISCO_IOSXE, "show ipv6 route bgp")
+@register(OS.CISCO_IOSXE, "show ipv6 route ospf")
 class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
     """Parser for 'show ipv6 route' on IOS/IOS-XE."""
 

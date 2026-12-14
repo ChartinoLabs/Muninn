@@ -67,8 +67,8 @@ class NeighborEntry(TypedDict):
     state_duration: NotRequired[str]
     hold_time: int
     keepalive_interval: int
-    last_read: str
-    last_write: str
+    last_read: NotRequired[str]
+    last_write: NotRequired[str]
     message_stats: MessageStats
     connections_established: int
     connections_dropped: int
@@ -493,8 +493,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
         "bgp_state": "Unknown",
         "hold_time": 0,
         "keepalive_interval": 0,
-        "last_read": "",
-        "last_write": "",
         "message_stats": _build_empty_message_stats(),
         "connections_established": 0,
         "connections_dropped": 0,
@@ -565,6 +563,7 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 @register(OS.CISCO_IOSXE, "show ip bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp neighbors")
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
+@register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")
 @register(OS.CISCO_IOS, "show ip bgp vpnv4 all neighbors")
 class ShowIpBgpNeighborsParser(BaseParser["ShowIpBgpNeighborsResult"]):
     """Parser for 'show ip bgp neighbors' on IOS-XE.

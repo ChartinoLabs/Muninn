@@ -80,18 +80,21 @@ _AF_PRIVATE_IMPORT_RE = re.compile(
     r"\s+Pfx Count/Limit:\s+(?P<count>\d+)/(?P<limit>\d+)\s*$"
 )
 
+# Local routes print "::" and 6VPE next hops are IPv4-mapped (::FFFF:192.0.2.1).
+_IPV6_NEXT_HOP = r"[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*"
+
 _ROUTE_RE = re.compile(
     r"^(?P<prefix>[* >sxSdhmrbi]{2,5})"
     r"\s*"
     r"(?P<network>\S+)?"
     r"\s+"
-    rf"(?P<nexthop>{IPV4_ADDRESS}|[:0-9A-Fa-f]+:[:0-9A-Fa-f]+)"
-    r"(?=\s)"
+    rf"(?P<nexthop>{IPV4_ADDRESS}|{_IPV6_NEXT_HOP})"
+    r"(?=\s|$)"
 )
 
 _CONTINUATION_RE = re.compile(
     r"^\s+"
-    rf"(?P<nexthop>{IPV4_ADDRESS}|[:0-9A-Fa-f]+:[:0-9A-Fa-f]+)"
+    rf"(?P<nexthop>{IPV4_ADDRESS}|{_IPV6_NEXT_HOP})"
     r"(?=\s)"
 )
 
@@ -235,6 +238,7 @@ class _RouteState:
         "pending_status",
         "pending_path_type",
         "awaiting_data",
+        "wrapped_next_hop",
     )
 
     def __init__(self) -> None:
@@ -242,6 +246,7 @@ class _RouteState:
         self.pending_status: str = ""
         self.pending_path_type: str = ""
         self.awaiting_data: bool = False
+        self.wrapped_next_hop: re.Match[str] | None = None
 
 
 def _add_path(
@@ -337,7 +342,16 @@ def _process_route_line(
     state: _RouteState,
 ) -> None:
     """Dispatch a single route data line to the appropriate handler."""
+    if state.wrapped_next_hop is not None:
+        _handle_route_line(state.wrapped_next_hop, line, cols, routes, state)
+        state.wrapped_next_hop = None
+        return
+
     m = _ROUTE_RE.match(line)
+    if m and not line[m.end() :].strip():
+        # A long next hop pushes the metric and path onto the following line.
+        state.wrapped_next_hop = m
+        return
     if m:
         _handle_route_line(m, line, cols, routes, state)
         return
