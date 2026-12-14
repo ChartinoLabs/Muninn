@@ -190,11 +190,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_ip_route/002_mixed_protocols_ecmp/expected.json",
         # log_entries uses list-of-dicts; no natural unique key for syslog messages.
         "cisco_iosxr/show_logging/001_basic/expected.json",
-        # is_neighbors/ip_reachability/ipv6_reachability use list-of-dicts; no natural
-        # unique key (multiple parallel links to same neighbor with different metrics).
         # event_trace_history uses list-of-dicts; no natural unique key for event
         # trace entries (same event can repeat at the same timestamp).
         "cisco_iosxr/show_l2vpn_forwarding_message_counters/001_basic/expected.json",
+        "cisco_iosxr/show_l2vpn_forwarding_message_counters/002_single_line/expected.json",
         # state_change_history uses list-of-dicts; no natural unique key for HSRP
         # state transitions (several can share one timestamp).
         "cisco_iosxr/show_hsrp_detail/001_ipv4_ipv6_coup_resign/expected.json",
