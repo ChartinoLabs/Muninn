@@ -1,8 +1,8 @@
-"""Parser for 'show ip ospf' command on IOS-XE."""
+"""Parser for 'show ip ospf' and 'show ipv6 ospf' commands on IOS-XE."""
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,10 +11,48 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 
+class AreaRange(TypedDict):
+    """Schema for an area range (prefix summarized at the area border)."""
+
+    is_active: bool
+    advertise: bool
+    cost: NotRequired[int]
+
+
+class RedistributionSource(TypedDict):
+    """Schema for a redistributed route source."""
+
+    metric: NotRequired[int]
+    metric_type: NotRequired[int]
+    tag: NotRequired[int]
+    route_map: NotRequired[str]
+    includes_subnets: NotRequired[bool]
+
+
+class DefaultRoute(TypedDict):
+    """Schema for the default route the process originates."""
+
+    always: bool
+    metric: NotRequired[int]
+    metric_type: NotRequired[int]
+    route_map: NotRequired[str]
+
+
+class MaxMetric(TypedDict):
+    """Schema for the maximum-metric (stub router) setting."""
+
+    condition: str
+    is_active: bool
+
+
 class AreaEntry(TypedDict):
     """Schema for a single OSPF area."""
 
     area_type: str
+    is_active: bool
+    no_summary: NotRequired[bool]
+    default_route_cost: NotRequired[int]
+    ranges: NotRequired[dict[str, AreaRange]]
     num_interfaces: int
     num_loopback_interfaces: NotRequired[int]
     authentication: NotRequired[str]
@@ -51,6 +89,7 @@ class OspfProcessEntry(TypedDict):
     """Schema for a single OSPF process."""
 
     router_id: str
+    is_shutdown: NotRequired[bool]
     vrf: NotRequired[str]
     domain_id: NotRequired[str]
     domain_id_type: NotRequired[str]
@@ -91,6 +130,13 @@ class OspfProcessEntry(TypedDict):
     max_lsa_reset_time_mins: NotRequired[int]
     max_lsa_ignore_count_allowed: NotRequired[int]
     max_lsa_current_ignore_count: NotRequired[int]
+    redistribution: NotRequired[dict[str, RedistributionSource]]
+    redistribution_max_prefixes: NotRequired[int]
+    redistribution_warning_threshold_pct: NotRequired[int]
+    default_route: NotRequired[DefaultRoute]
+    max_metric: NotRequired[MaxMetric]
+    graceful_restart_helper: NotRequired[bool]
+    rfc1583_compatible: NotRequired[bool]
     areas: dict[str, AreaEntry]
 
 
@@ -101,8 +147,28 @@ class ShowIpOspfResult(TypedDict):
 
 
 _PROCESS_HEADER = re.compile(
-    rf'^\s*Routing Process "ospf (?P<pid>\d+)" with ID (?P<rid>{IPV4_ADDRESS})'
+    rf'^\s*Routing Process "ospf(?:v3)? (?P<pid>\d+)" with ID (?P<rid>{IPV4_ADDRESS})'
 )
+_SHUTDOWN = re.compile(r"^\s*Routing Process is shutdown")
+_REDISTRIBUTION = re.compile(r"^(?P<indent>\s*)Redistributing External Routes from")
+_REDISTRIBUTION_MAX = re.compile(
+    r"^\s*Maximum limit of redistributed prefixes (?P<val>\d+)"
+)
+_REDISTRIBUTION_SOURCE = re.compile(
+    r"^\s*(?P<source>[a-z][\w-]*(?: \S+)??)(?: with (?P<options>[^,]+))?"
+    r"(?P<subnets>, includes subnets in redistribution)?\s*$"
+)
+_ROUTE_OPTIONS = re.compile(
+    r"\b(?P<name>metric|metric-type|tag|route-map) (?:mapped to )?(?P<value>\S+)"
+)
+_DEFAULT_ROUTE = re.compile(r"^\s*Originate Default Route(?P<options>.*)$")
+_MAX_METRIC = re.compile(
+    r"^\s*Condition: (?P<condition>.+), State: (?P<state>active|inactive)"
+)
+_GRACEFUL_RESTART = re.compile(
+    r"^\s*Graceful restart helper support (?P<state>enabled|disabled)"
+)
+_RFC1583 = re.compile(r"^\s*RFC1583 compatibility (?P<state>enabled|disabled)")
 _DOMAIN_ID = re.compile(r"^\s*Domain ID type (?P<type>\S+), value (?P<value>\S+)")
 _VRF_LINE = re.compile(r"^\s*Connected to MPLS VPN Superbackbone, VRF (?P<vrf>\S+)")
 _ROUTER_ROLE = re.compile(
@@ -176,15 +242,28 @@ _MAX_LSA_IGNORE_COUNT = re.compile(
     r"\s*current ignore-count (?P<current>\d+)"
 )
 _AREA_HEADER = re.compile(
-    r"^\s+Area (?:BACKBONE\((?P<bb>\d+)\)|(?P<id>\d+(?:\.\d+\.\d+\.\d+)?))\s*$"
+    r"^\s+Area (?:BACKBONE\((?P<bb>\d+)\)|(?P<id>\d+(?:\.\d+\.\d+\.\d+)?))"
+    r"(?P<inactive> \(Inactive\))?\s*$"
 )
-_AREA_STUB_MARKER = re.compile(r"^\s*It is a stub area", re.IGNORECASE)
-_AREA_NSSA_MARKER = re.compile(r"^\s*It is a NSSA area", re.IGNORECASE)
+_AREA_TYPE_MARKER = re.compile(
+    r"^\s*It is a (?P<type>stub|NSSA) area(?P<no_summary>, no summary LSA)?",
+    re.IGNORECASE,
+)
+_AREA_DEFAULT_COST = re.compile(
+    r"^\s*Generates (?:stub|NSSA) default route with cost (?P<cost>\d+)",
+    re.IGNORECASE,
+)
+_AREA_RANGE = re.compile(
+    r"^\s*(?P<prefix>\S+/\d+) (?P<state>Active|Passive)(?:\((?P<cost>\d+)[^)]*\))?"
+    r" (?P<advertise>Advertise|DoNotAdvertise)"
+)
 _AREA_INTERFACES = re.compile(
     r"^\s*Number of interfaces in this area is (?P<count>\d+)"
     r"(?:\s+\((?P<loopback>\d+) loopback\))?"
 )
-_AREA_AUTH = re.compile(r"^\s*Area has (?P<auth>.+?)$")
+_AREA_AUTH = re.compile(
+    r"^\s*(?:Area has (?P<auth>.+?)|(?P<ipsec>\S+ Authentication, SPI \d+))\s*$"
+)
 _AREA_SPF_LAST = re.compile(r"^\s*SPF algorithm last executed (?P<ago>\S+) ago")
 _AREA_SPF_COUNT = re.compile(r"^\s*SPF algorithm executed (?P<count>\d+) times")
 _AREA_NUM_LSA = re.compile(
@@ -218,6 +297,45 @@ _AreaHandler = Callable[[AreaEntry, re.Match[str]], None]
 def _h_domain(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
     proc["domain_id"] = m.group("value")
     proc["domain_id_type"] = m.group("type")
+
+
+def _h_shutdown(proc: OspfProcessEntry, _sp: dict, _lp: dict, _m: re.Match) -> None:
+    proc["is_shutdown"] = True
+
+
+def _route_options(text: str) -> dict[str, int | str]:
+    """Return the metric, metric type, tag and route map named in the text."""
+    return {
+        m["name"].replace("-", "_"): m["value"]
+        if m["name"] == "route-map"
+        else int(m["value"])
+        for m in _ROUTE_OPTIONS.finditer(text)
+    }
+
+
+def _h_default_route(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
+    options = m.group("options")
+    proc["default_route"] = {
+        "always": options.rstrip().endswith(" always"),
+        **_route_options(options),
+    }
+
+
+def _h_max_metric(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
+    proc["max_metric"] = {
+        "condition": m.group("condition"),
+        "is_active": m.group("state") == "active",
+    }
+
+
+def _h_graceful_restart(
+    proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match
+) -> None:
+    proc["graceful_restart_helper"] = m.group("state") == "enabled"
+
+
+def _h_rfc1583(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
+    proc["rfc1583_compatible"] = m.group("state") == "enabled"
 
 
 def _h_vrf(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
@@ -394,6 +512,11 @@ def _h_max_lsa_ignore_count(
 
 
 _PROCESS_HANDLERS: list[tuple[re.Pattern[str], _ProcessHandler]] = [
+    (_SHUTDOWN, _h_shutdown),
+    (_DEFAULT_ROUTE, _h_default_route),
+    (_MAX_METRIC, _h_max_metric),
+    (_GRACEFUL_RESTART, _h_graceful_restart),
+    (_RFC1583, _h_rfc1583),
     (_DOMAIN_ID, _h_domain),
     (_VRF_LINE, _h_vrf),
     (_ROUTER_ROLE, _h_router_role),
@@ -431,12 +554,24 @@ _PROCESS_HANDLERS: list[tuple[re.Pattern[str], _ProcessHandler]] = [
 ]
 
 
-def _ah_stub(area: AreaEntry, _m: re.Match) -> None:
-    area["area_type"] = "stub"
+def _ah_type(area: AreaEntry, m: re.Match) -> None:
+    area["area_type"] = m.group("type").lower()
+    if m.group("no_summary"):
+        area["no_summary"] = True
 
 
-def _ah_nssa(area: AreaEntry, _m: re.Match) -> None:
-    area["area_type"] = "nssa"
+def _ah_default_cost(area: AreaEntry, m: re.Match) -> None:
+    area["default_route_cost"] = int(m.group("cost"))
+
+
+def _ah_range(area: AreaEntry, m: re.Match) -> None:
+    entry: AreaRange = {
+        "is_active": m.group("state") == "Active",
+        "advertise": m.group("advertise") == "Advertise",
+    }
+    if m.group("cost"):
+        entry["cost"] = int(m.group("cost"))
+    area.setdefault("ranges", {})[m.group("prefix")] = entry
 
 
 def _ah_interfaces(area: AreaEntry, m: re.Match) -> None:
@@ -446,7 +581,7 @@ def _ah_interfaces(area: AreaEntry, m: re.Match) -> None:
 
 
 def _ah_auth(area: AreaEntry, m: re.Match) -> None:
-    area["authentication"] = m.group("auth").strip()
+    area["authentication"] = m.group("auth") or m.group("ipsec")
 
 
 def _ah_spf_last(area: AreaEntry, m: re.Match) -> None:
@@ -484,8 +619,9 @@ def _ah_flood_list(area: AreaEntry, m: re.Match) -> None:
 
 
 _AREA_HANDLERS: list[tuple[re.Pattern[str], _AreaHandler]] = [
-    (_AREA_STUB_MARKER, _ah_stub),
-    (_AREA_NSSA_MARKER, _ah_nssa),
+    (_AREA_TYPE_MARKER, _ah_type),
+    (_AREA_DEFAULT_COST, _ah_default_cost),
+    (_AREA_RANGE, _ah_range),
     (_AREA_INTERFACES, _ah_interfaces),
     (_AREA_SPF_LAST, _ah_spf_last),
     (_AREA_SPF_COUNT, _ah_spf_count),
@@ -522,14 +658,6 @@ def _dispatch_area_line(line: str, area: AreaEntry) -> None:
             return
 
 
-def _area_id_and_default_type(m: re.Match[str]) -> tuple[str, str]:
-    """Return (area_id, default_area_type) from an area-header match."""
-    bb = m.group("bb")
-    if bb is not None:
-        return bb, "backbone"
-    return m.group("id"), "normal"
-
-
 def _finalize_timers(
     proc: OspfProcessEntry,
     spf_parts: dict[str, int],
@@ -554,10 +682,14 @@ def _finalize_timers(
 
 
 def _parse_area(
-    lines: list[str], idx: int, default_area_type: str
+    lines: list[str], idx: int, header: re.Match[str]
 ) -> tuple[AreaEntry, int]:
     """Parse an area section starting after the area header line."""
-    area: AreaEntry = {"area_type": default_area_type, "num_interfaces": 0}
+    area: AreaEntry = {
+        "area_type": "normal" if header.group("bb") is None else "backbone",
+        "is_active": header.group("inactive") is None,
+        "num_interfaces": 0,
+    }
     while idx < len(lines):
         line = lines[idx]
         if _PROCESS_HEADER.match(line) or _AREA_HEADER.match(line):
@@ -565,6 +697,30 @@ def _parse_area(
         _dispatch_area_line(line, area)
         idx += 1
     return area, idx
+
+
+def _parse_redistribution(
+    lines: list[str], idx: int, indent: int, proc: OspfProcessEntry
+) -> int:
+    """Parse the indented lines below 'Redistributing External Routes from,'."""
+    sources: dict[str, RedistributionSource] = {}
+    while idx < len(lines):
+        line = lines[idx]
+        if len(line) - len(line.lstrip()) <= indent:
+            break
+        idx += 1
+        if m := _REDISTRIBUTION_MAX.match(line):
+            proc["redistribution_max_prefixes"] = int(m.group("val"))
+        elif m := _MAX_LSA_THRESHOLD.match(line):
+            proc["redistribution_warning_threshold_pct"] = int(m.group("pct"))
+        elif m := _REDISTRIBUTION_SOURCE.match(line):
+            source = cast(RedistributionSource, _route_options(m["options"] or ""))
+            if m.group("subnets"):
+                source["includes_subnets"] = True
+            sources[m.group("source")] = source
+    if sources:
+        proc["redistribution"] = sources
+    return idx
 
 
 def _parse_process(
@@ -582,9 +738,11 @@ def _parse_process(
             break
         area_match = _AREA_HEADER.match(line)
         if area_match:
-            area_id, default_type = _area_id_and_default_type(area_match)
-            area, idx = _parse_area(lines, idx + 1, default_type)
-            proc["areas"][area_id] = area
+            area_id = area_match.group("bb") or area_match.group("id")
+            proc["areas"][area_id], idx = _parse_area(lines, idx + 1, area_match)
+            continue
+        if m := _REDISTRIBUTION.match(line):
+            idx = _parse_redistribution(lines, idx + 1, len(m.group("indent")), proc)
             continue
         _dispatch_process_line(line, proc, spf_parts, lsa_parts)
         idx += 1
@@ -595,6 +753,8 @@ def _parse_process(
 
 @register(OS.CISCO_IOSXE, "show ip ospf")
 @register(OS.CISCO_IOSXE, r"show ip ospf (?P<process_id>\d+)")
+@register(OS.CISCO_IOSXE, "show ipv6 ospf")
+@register(OS.CISCO_IOSXE, r"show ipv6 ospf (?P<process_id>\d+)")
 class ShowIpOspfParser(BaseParser[ShowIpOspfResult]):
     """Parser for 'show ip ospf' command.
 
