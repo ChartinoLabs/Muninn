@@ -88,11 +88,15 @@ class ShowIpBgpNeighborsResult(TypedDict):
 
 # --- Compiled regex patterns ---
 
+# Looser than the full header, so a header we can't read raises an error instead
+# of adding its lines to the previous neighbor.
+_NEIGHBOR_START_RE = re.compile(r"^BGP neighbor is (?P<neighbor>[^\s,]+)")
+
 _NEIGHBOR_HEADER_RE = re.compile(
     r"^BGP neighbor is (?P<neighbor>\S+),\s+"
     r"(?:vrf (?P<vrf>\S+),\s+)?"
     r"remote AS (?P<remote_as>\d+),\s+"
-    r"(?:local AS (?P<local_as>\d+),\s+)?"
+    r"(?:local AS (?P<local_as>\d+)[^,]*,\s+)?"
     r"(?P<link_type>\S+) link"
 )
 
@@ -170,7 +174,7 @@ def _split_neighbor_blocks(
     current_lines: list[str] = []
 
     for line in output.splitlines():
-        m = _NEIGHBOR_HEADER_RE.match(line)
+        m = _NEIGHBOR_START_RE.match(line)
         if m:
             if current_ip is not None:
                 blocks.append((current_ip, current_lines))
