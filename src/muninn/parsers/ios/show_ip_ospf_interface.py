@@ -23,6 +23,7 @@ class NeighborEntry(TypedDict):
     """Adjacent OSPF neighbor on an interface."""
 
     role: NotRequired[str]
+    hello_suppressed: NotRequired[bool]
 
 
 class AuthenticationEntry(TypedDict):
@@ -64,7 +65,7 @@ class OspfInterfaceEntry(TypedDict):
     line_protocol: str
     interface_id: int
     area: str
-    attached_via: str
+    attached_via: NotRequired[str]
     process_id: int
     router_id: str
     network_type: str
@@ -210,13 +211,16 @@ _FLOOD_SCAN_TIME_RE = re.compile(
 _DCBITLESS_RE = re.compile(
     r"^\s*DoNotAge LSA not allowed \(Number of DCbitless LSA is (\d+)\)\s*$"
 )
-_DONOTAGE_ALLOWED_RE = re.compile(r"^\s*DoNotAge LSA allowed\.\s*$")
+_DONOTAGE_ALLOWED_RE = re.compile(r"^\s*DoNotAge LSA allowed\.?\s*$")
 
 # --- Neighbors ---
 _NEIGHBOR_COUNT_RE = re.compile(
     r"^\s*Neighbor Count is (\d+),\s*Adjacent neighbor count is (\d+)\s*$"
 )
-_ADJACENT_RE = re.compile(r"^\s*Adjacent with neighbor (\S+)\s*(?:\((.+?)\))?\s*$")
+_ADJACENT_RE = re.compile(
+    r"^\s*Adjacent with neighbor (\S+)\s*(?:\((?!Hello)(.+?)\))?"
+    r"\s*(\(Hello suppressed\))?\s*$"
+)
 _SUPPRESS_RE = re.compile(r"^\s*Suppress hello for (\d+) neighbor\(s\)\s*$")
 
 
@@ -480,6 +484,8 @@ def _parse_neighbors(lines: list[str], entry: dict) -> None:
             neighbor_entry: NeighborEntry = {}
             if m.group(2):
                 neighbor_entry["role"] = m.group(2)
+            if m.group(3):
+                neighbor_entry["hello_suppressed"] = True
             neighbors[neighbor_id] = neighbor_entry
             continue
 
