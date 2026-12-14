@@ -30,8 +30,8 @@ _NOTHING_TO_REPORT = {
         r"|(?:(?:Tag \S+:\s+)?IS-IS Level-[12] Link State Database:\s+"
         r"LSPID\s+LSP Seq Num\s+LSP Checksum\s+LSP Holdtime/Rcvd\s+ATT/P/OL\s*)+"
         r"|(?:For address family: [\w-]+(?: [\w-]+)*\s*)+"
-        r"|STATIC routemaps\s+DYNAMIC routemaps\s+"
-        r"Current active dynamic routemaps\s*=\s*0"
+        r"|STATIC routemaps\s+DYNAMIC routemaps"
+        r"(?:\s+Current active dynamic routemaps\s*=\s*0)?"
     ),
     OS.CISCO_IOSXR: re.compile(
         r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+(?:\s+|$))?"
