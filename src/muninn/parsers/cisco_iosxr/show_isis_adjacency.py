@@ -18,6 +18,7 @@ class IsisAdjacencyEntry(TypedDict):
         state: Adjacency state (e.g., ``Up``, ``Down``, ``Init``).
         hold_time: Hold timer countdown in seconds.
         uptime: Time since adjacency formed (e.g., ``5w0d``, ``3d12h``).
+            Omitted while the adjacency is not up.
         nsf: Non-stop forwarding capability (``Yes`` or ``No``).
         ipv4_bfd: IPv4 BFD session state. Omitted when not configured.
         ipv6_bfd: IPv6 BFD session state. Omitted when not configured.
@@ -26,7 +27,7 @@ class IsisAdjacencyEntry(TypedDict):
     snpa: str
     state: str
     hold_time: int
-    uptime: str
+    uptime: NotRequired[str]
     nsf: str
     ipv4_bfd: NotRequired[str]
     ipv6_bfd: NotRequired[str]
@@ -62,7 +63,7 @@ _ADJACENCY_LINE1 = re.compile(
     r"(?P<snpa>\S+)\s+"
     r"(?P<state>\w+)\s+"
     r"(?P<hold_time>\d+)\s+"
-    r"(?P<uptime>\S+)"
+    r"(?P<uptime>not up|\S+)"
     r"(?:\s+(?P<nsf>Yes|No)"
     r"(?:\s+(?P<ipv4_bfd>\S+)\s+(?P<ipv6_bfd>\S+))?"
     r")?\s*$"
@@ -220,9 +221,10 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
             "snpa": pending["snpa"],
             "state": pending["state"],
             "hold_time": pending["hold_time"],
-            "uptime": pending["uptime"],
             "nsf": pending["nsf"] or "Yes",
         }
+        if pending["uptime"] != "not up":
+            entry["uptime"] = pending["uptime"]
 
         # Only include BFD fields when they have a meaningful value
         ipv4_bfd = pending.get("ipv4_bfd")

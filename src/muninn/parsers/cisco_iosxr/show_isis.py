@@ -130,6 +130,7 @@ _METRIC_PATTERN = re.compile(r"^\s+Metric:\s+(?P<metric>\d+)\s*$")
 _TE_ENABLED_PATTERN = re.compile(r"^\s+TE\s+Enabled\s*$")
 _NO_REDISTRIBUTED_PATTERN = re.compile(r"^\s+No\s+protocols\s+redistributed\s*$")
 _REDISTRIBUTED_PATTERN = re.compile(r"^\s+(?P<protocol>\S+)\s+redistributed\s*$")
+_REDISTRIBUTING_PATTERN = re.compile(r"^(?P<indent>\s+)Redistributing:\s*$")
 _DISTANCE_PATTERN = re.compile(r"^\s+Distance:\s+(?P<distance>\d+)\s*$")
 _ADVERTISE_PASSIVE_PATTERN = re.compile(
     r"^\s+Advertise\s+Passive\s+Interface\s+Prefixes\s+Only:\s+"
@@ -187,6 +188,7 @@ class _ParseState:
     current_topology: IsisTopology | None = None
     current_level: str | None = None
     current_level_entry: IsisTopologyLevel | None = None
+    redistributing_indent: int | None = None
     in_sr_mpls: bool = False
     in_srv6: bool = False
     in_srv6_locators: bool = False
@@ -392,6 +394,9 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         topo = state.current_topology
         assert topo is not None  # noqa: S101  # nosec B101
 
+        if cls._handle_redistributing(line, topo, state):
+            return True
+
         if _RIB_CONNECTED_PATTERN.match(line):
             topo["rib_connected"] = True
             return True
@@ -425,6 +430,23 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
             topo["advertise_passive_only"] = m.group("val") == "Yes"
             return True
 
+        return False
+
+    @staticmethod
+    def _handle_redistributing(
+        line: str, topo: IsisTopology, state: _ParseState
+    ) -> bool:
+        """Handle "Redistributing:" and the protocols indented below it."""
+        m = _REDISTRIBUTING_PATTERN.match(line)
+        if m:
+            state.redistributing_indent = len(m.group("indent"))
+            return True
+        if state.redistributing_indent is None:
+            return False
+        if len(line) - len(line.lstrip()) > state.redistributing_indent:
+            topo["redistributed_protocols"].append(line.strip())
+            return True
+        state.redistributing_indent = None
         return False
 
     @classmethod
