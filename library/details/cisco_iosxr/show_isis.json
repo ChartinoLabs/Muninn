@@ -489,6 +489,154 @@
           }
         }
       }
+    },
+    {
+      "name": "Two instances, one redistributing connected routes, with SRv6",
+      "input": "Mon Dec 14 13:57:01.700 UTC\n\nIS-IS Router: CORE\n  System Id: 0000.0000.0001\n  Hostname: XRISIS-1\n  IS Levels: level-1-2\n  Manual area address(es):\n    49.0001\n  Routing for area address(es):\n    49.0001\n  Multi-Instance Id: 0\n  Running on: RP/0/RP0/CPU0\n  Job Id: 1003\n  PID: 5271\n  Respawn count: 1\n  Started: Mon 2026 Dec 14 13:56:38.451 UTC\n  Null0 ready: Mon 2026 Dec 14 13:56:38.828 UTC\n  Protocol shutdown: No\n  System memory state: Normal\n    Last change: never\n  Memory state: Normal\n    Last change: never\n    Last/Initial memory usage/limit: 1598853/2147483648 0%\n  Memory state monitoring interval: 60 s\n  Memory usage/limit: 24625863/2147483648 1%\n  Memory usage specifics (count/bytes):\n    Nodes: 6/2448\n    LSPs: 6/2538\n    Links: 16/19584\n    Prefixes: 40/37880\n    Nets: 10/6880\n    Paths: 18/1728\n  LSP MTU: 1492\n  LSP Full: level-1: No, level-2: No\n  LSP fast flooding: Disabled\n    Max LSP Tx: 1000\n    PSNP Delay: 500 ms\n  PSNP interval: 50 ms\n  Non-stop forwarding: IETF NSF Restart enabled\n  Most recent startup mode: Cold Restart\n  MFI LSD registered: Yes\n    MFI LSD last registered: Mon 2026 Dec 14 13:56:45.436 UTC\n  TE connection status: Up\n    TE connection up: Mon 2026 Dec 14 13:56:51.146 UTC\n    TE connection flaps: 0\n  XTC connection status: Up\n    XTC connection up: Mon 2026 Dec 14 13:56:51.143 UTC\n    XTC connection flaps: 0\n  BFD connection status: Up\n    BFD connection up: Mon 2026 Dec 14 13:56:39.652 UTC\n    BFD connection flaps: 0\n  BFD HA role change: never\n    BFD client HA role: none\n    BFD server HA role: none\n  Overload Bit: not configured\n  Maximum Metric: not configured\n  Topologies supported by IS-IS:\n    IPv4 Unicast\n      Rib connected\n      Level-1\n        Metric style (generate/accept): Wide/Wide\n        Metric: 10\n        TE Enabled\n      Level-2\n        Metric style (generate/accept): Wide/Wide\n        Metric: 10\n        TE Enabled\n      No protocols redistributed\n      Distance: 115\n      Advertise Passive Interface Prefixes Only: No\n    IPv6 Unicast\n      Rib connected\n      Level-1\n        Metric: 10\n      Level-2\n        Metric: 10\n      No protocols redistributed\n      Distance: 115\n      Advertise Passive Interface Prefixes Only: No\n  SR-MPLS:\n    SRLB allocated: 15000 - 15999\n    SRGB (index 0) notified: Mon 2026 Dec 14 13:56:39.478 UTC\n    SRGB (index 0) allocated: 16000 - 23999\n  SRv6:\n    Configured locators:\n      LAB (Active)\n\n    Interfaces supported by IS-IS CORE:\n    Loopback10 is running passively (passive in configuration)\n    GigabitEthernet0/0/0/0 is running actively (active in configuration)\n    GigabitEthernet0/0/0/1 is running actively (active in configuration)\n\nIS-IS Router: EXTRA\n  System Id: 0000.0000.0011\n  Hostname: XRISIS-1\n  IS Levels: level-2-only\n  Manual area address(es):\n    49.0002\n  Routing for area address(es):\n    49.0002\n  Multi-Instance Id: 0\n  Running on: RP/0/RP0/CPU0\n  Job Id: 1004\n  PID: 5273\n  Respawn count: 1\n  Started: Mon 2026 Dec 14 13:56:38.555 UTC\n  Null0 ready: Mon 2026 Dec 14 13:56:38.951 UTC\n  Protocol shutdown: No\n  System memory state: Normal\n    Last change: never\n  Memory state: Normal\n    Last change: never\n    Last/Initial memory usage/limit: 1598581/2147483648 0%\n  Memory state monitoring interval: 60 s\n  Memory usage/limit: 13828495/2147483648 0%\n  Memory usage specifics (count/bytes):\n    Nodes: 1/408\n    LSPs: 1/425\n    Links: 0/0\n    Prefixes: 4/3680\n    Nets: 4/1216\n    Paths: 0/0\n  LSP MTU: 1492\n  LSP Full: level-1: No, level-2: No\n  LSP fast flooding: Disabled\n    Max LSP Tx: 1000\n    PSNP Delay: 500 ms\n  PSNP interval: 50 ms\n  Non-stop forwarding: Disabled\n  Most recent startup mode: Cold Restart\n  MFI LSD registered: No\n    MFI LSD last registered: never\n  TE connection status: Up\n    TE connection up: Mon 2026 Dec 14 13:56:49.174 UTC\n    TE connection flaps: 0\n  XTC connection status: Down\n    XTC connection up: never\n    XTC connection flaps: 0\n  BFD connection status: Up\n    BFD connection up: Mon 2026 Dec 14 13:56:39.847 UTC\n    BFD connection flaps: 0\n  BFD HA role change: never\n    BFD client HA role: none\n    BFD server HA role: none\n  Overload Bit: not configured\n  Maximum Metric: not configured\n  Topologies supported by IS-IS:\n    IPv4 Unicast\n      Rib connected\n      Level-2\n        Metric style (generate/accept): Wide/Wide\n        Metric: 10\n      Redistributing:\n        Connected\n      Distance: 115\n      Advertise Passive Interface Prefixes Only: No\n\n    Interfaces supported by IS-IS EXTRA:\n    Loopback10 is running passively (passive in configuration)\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "instance_id": "CORE",
+            "system_id": "0000.0000.0001",
+            "is_levels": "level-1-2",
+            "manual_area_addresses": [
+              "49.0001"
+            ],
+            "routing_area_addresses": [
+              "49.0001"
+            ],
+            "multi_instance_id": 0,
+            "job_id": 1003,
+            "pid": 5271,
+            "respawn_count": 1,
+            "started": "Mon 2026 Dec 14 13:56:38.451 UTC",
+            "null0_ready": "Mon 2026 Dec 14 13:56:38.828 UTC",
+            "lsp_mtu": 1492,
+            "lsp_full_level1": false,
+            "lsp_full_level2": false,
+            "non_stop_forwarding": "IETF NSF Restart enabled",
+            "most_recent_startup_mode": "Cold Restart",
+            "te_connection_status": "Up",
+            "xtc_connection_status": "Up",
+            "overload_bit": "not configured",
+            "maximum_metric": "not configured",
+            "topologies": {
+              "IPv4 Unicast": {
+                "rib_connected": true,
+                "levels": {
+                  "Level-1": {
+                    "metric": 10,
+                    "metric_style_generate": "Wide",
+                    "metric_style_accept": "Wide",
+                    "te_enabled": true
+                  },
+                  "Level-2": {
+                    "metric": 10,
+                    "metric_style_generate": "Wide",
+                    "metric_style_accept": "Wide",
+                    "te_enabled": true
+                  }
+                },
+                "redistributed_protocols": [],
+                "distance": 115,
+                "advertise_passive_only": false
+              },
+              "IPv6 Unicast": {
+                "rib_connected": true,
+                "levels": {
+                  "Level-1": {
+                    "metric": 10
+                  },
+                  "Level-2": {
+                    "metric": 10
+                  }
+                },
+                "redistributed_protocols": [],
+                "distance": 115,
+                "advertise_passive_only": false
+              }
+            },
+            "interfaces": {
+              "Loopback10": {
+                "running_state": "running passively",
+                "config_state": "passive in configuration"
+              },
+              "GigabitEthernet0/0/0/0": {
+                "running_state": "running actively",
+                "config_state": "active in configuration"
+              },
+              "GigabitEthernet0/0/0/1": {
+                "running_state": "running actively",
+                "config_state": "active in configuration"
+              }
+            },
+            "hostname": "XRISIS-1",
+            "sr_mpls": {
+              "srlb_start": 15000,
+              "srlb_end": 15999,
+              "srgb_start": 16000,
+              "srgb_end": 23999
+            },
+            "srv6": {
+              "locators": {
+                "LAB": {
+                  "status": "Active"
+                }
+              }
+            }
+          },
+          "EXTRA": {
+            "instance_id": "EXTRA",
+            "system_id": "0000.0000.0011",
+            "is_levels": "level-2-only",
+            "manual_area_addresses": [
+              "49.0002"
+            ],
+            "routing_area_addresses": [
+              "49.0002"
+            ],
+            "multi_instance_id": 0,
+            "job_id": 1004,
+            "pid": 5273,
+            "respawn_count": 1,
+            "started": "Mon 2026 Dec 14 13:56:38.555 UTC",
+            "null0_ready": "Mon 2026 Dec 14 13:56:38.951 UTC",
+            "lsp_mtu": 1492,
+            "lsp_full_level1": false,
+            "lsp_full_level2": false,
+            "non_stop_forwarding": "Disabled",
+            "most_recent_startup_mode": "Cold Restart",
+            "te_connection_status": "Up",
+            "xtc_connection_status": "Down",
+            "overload_bit": "not configured",
+            "maximum_metric": "not configured",
+            "topologies": {
+              "IPv4 Unicast": {
+                "rib_connected": true,
+                "levels": {
+                  "Level-2": {
+                    "metric": 10,
+                    "metric_style_generate": "Wide",
+                    "metric_style_accept": "Wide"
+                  }
+                },
+                "redistributed_protocols": [
+                  "Connected"
+                ],
+                "distance": 115,
+                "advertise_passive_only": false
+              }
+            },
+            "interfaces": {
+              "Loopback10": {
+                "running_state": "running passively",
+                "config_state": "passive in configuration"
+              }
+            },
+            "hostname": "XRISIS-1"
+          }
+        }
+      }
     }
   ]
 }
