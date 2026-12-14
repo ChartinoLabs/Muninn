@@ -1,0 +1,1101 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 ospf database",
+  "schema": {
+    "name": "ShowIpv6OspfDatabaseResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Ospfv3ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "Ospfv3LsaEntry",
+                          "fields": {
+                            "age": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "do_not_age": {
+                              "type": "bool",
+                              "required": false
+                            },
+                            "seq": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "link_count": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bits": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "router_count": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "destination_router_id": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "referenced_lsa_type": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "referenced_lsa_id": {
+                              "type": "int",
+                              "required": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "as_external": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "Ospfv3LsaEntry"
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three processes, one without LSAs, with normal and stub areas",
+      "input": "\n            OSPFv3 Router with ID (192.0.2.1) (Process ID 1)\n\n\t\tRouter Link States (Area 0)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       74          0x80000008  0            1           B E\n 192.0.2.2       111         0x80000006  0            1           B E\n\n\t\tNet Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Rtr count\n 192.0.2.2       119         0x80000001  2          2\n\n\t\tInter Area Prefix Link States (Area 0)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       157         0x80000002  2001:DB8:100::/48\n 192.0.2.1       153         0x80000001  2001:DB8:21::/64\n 192.0.2.1       7           0x80000001  2001:DB8:201::/64\n 192.0.2.2       157         0x80000002  2001:DB8:100::/48\n 192.0.2.2       159         0x80000001  2001:DB8:202::1/128\n 192.0.2.2       157         0x80000001  2001:DB8:21::/64\n\n\t\tInter Area Router Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Dest RtrID\n 192.0.2.1       157         0x80000001  3221225986 192.0.2.2\n 192.0.2.2       157         0x80000001  3221225985 192.0.2.1\n\n\t\tLink (Type-8) Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       157         0x80000002  2          Et0/1\n 192.0.2.2       157         0x80000002  2          Et0/1\n\n\t\tIntra Area Prefix Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       118         0x80000003  0          0x2001      0\n 192.0.2.2       119         0x80000003  0          0x2001      0\n 192.0.2.2       119         0x80000001  2048       0x2002      2\n\n\t\tRouter Link States (Area 1)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       74          0x80000007  0            1           B E\n 192.0.2.2       158         0x80000006  0            1           B E\n\n\t\tInter Area Prefix Link States (Area 1)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       160         0x80000001  2001:DB8::1/128\n 192.0.2.1       157         0x80000001  2001:DB8:12::/64\n 192.0.2.1       117         0x80000001  2001:DB8::2/128\n 192.0.2.1       117         0x80000001  2001:DB8:202::1/128\n 192.0.2.1       7           0x80000001  2001:DB8:201::/64\n 192.0.2.2       159         0x80000001  2001:DB8::2/128\n 192.0.2.2       159         0x80000001  2001:DB8:202::1/128\n 192.0.2.2       157         0x80000001  2001:DB8:12::/64\n 192.0.2.2       119         0x80000001  2001:DB8::1/128\n 192.0.2.2       3607        0x80000002  2001:DB8:201::1/128\n 192.0.2.2       8           0x80000001  2001:DB8:201::/64\n\n\t\tInter Area Router Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Dest RtrID\n 192.0.2.1       117         0x80000001  3221225986 192.0.2.2\n 192.0.2.2       119         0x80000001  3221225985 192.0.2.1\n\n\t\tLink (Type-8) Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       157         0x80000002  3          Et0/2\n 192.0.2.2       157         0x80000002  3          Et0/2\n\n\t\tIntra Area Prefix Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       156         0x80000002  0          0x2001      0\n 192.0.2.2       157         0x80000002  0          0x2001      0\n\n\t\tRouter Link States (Area 2)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       7           0x80000005  0            0           B\n\n\t\tInter Area Prefix Link States (Area 2)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       160         0x80000001  ::/0\n\n\t\tLink (Type-8) Link States (Area 2)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       7           0x80000001  8          Lo2\n\n\t\tIntra Area Prefix Link States (Area 2)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       7           0x80000002  0          0x2001      0\n\n\t\tType-5 AS External Link States\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       160         0x80000001  ::/0\n 192.0.2.1       158         0x80000001  2001:DB8:F1::/48\n 192.0.2.2       158         0x80000001  2001:DB8:F2::/48\n\n            OSPFv3 Router with ID (192.0.2.53) (Process ID 5)\n\n            OSPFv3 Router with ID (192.0.2.9) (Process ID 9)\n\n\t\tRouter Link States (Area 5)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.9       8           0x80000003  0            0           E\n\n\t\tRouter Link States (Area 0.0.0.77)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.9       8           0x80000003  0            0           None\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "router_id": "192.0.2.1",
+            "areas": {
+              "0": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 74,
+                      "seq": "0x80000008",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 111,
+                      "seq": "0x80000006",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  }
+                },
+                "net": {
+                  "192.0.2.2": {
+                    "2": {
+                      "age": 119,
+                      "seq": "0x80000001",
+                      "router_count": 2
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "2001:DB8:100::/48": {
+                      "age": 157,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 153,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::/64": {
+                      "age": 7,
+                      "seq": "0x80000001"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2001:DB8:100::/48": {
+                      "age": 157,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 159,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 157,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "inter_area_router": {
+                  "192.0.2.1": {
+                    "3221225986": {
+                      "age": 157,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3221225985": {
+                      "age": 157,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.1"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "2": {
+                      "age": 157,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/1"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2": {
+                      "age": 157,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/1"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 118,
+                      "seq": "0x80000003",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 119,
+                      "seq": "0x80000003",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    },
+                    "2048": {
+                      "age": 119,
+                      "seq": "0x80000001",
+                      "referenced_lsa_type": "0x2002",
+                      "referenced_lsa_id": 2
+                    }
+                  }
+                }
+              },
+              "1": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 74,
+                      "seq": "0x80000007",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 158,
+                      "seq": "0x80000006",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "2001:DB8::1/128": {
+                      "age": 160,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 157,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8::2/128": {
+                      "age": 117,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 117,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::/64": {
+                      "age": 7,
+                      "seq": "0x80000001"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2001:DB8::2/128": {
+                      "age": 159,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 159,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 157,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8::1/128": {
+                      "age": 119,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::1/128": {
+                      "age": 3607,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:201::/64": {
+                      "age": 8,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "inter_area_router": {
+                  "192.0.2.1": {
+                    "3221225986": {
+                      "age": 117,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3221225985": {
+                      "age": 119,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.1"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "3": {
+                      "age": 157,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3": {
+                      "age": 157,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/2"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 156,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 157,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  }
+                }
+              },
+              "2": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 7,
+                      "seq": "0x80000005",
+                      "link_count": 0,
+                      "bits": "B"
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "::/0": {
+                      "age": 160,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "8": {
+                      "age": 7,
+                      "seq": "0x80000001",
+                      "interface": "Loopback2"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 7,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  }
+                }
+              }
+            },
+            "as_external": {
+              "192.0.2.1": {
+                "::/0": {
+                  "age": 160,
+                  "seq": "0x80000001"
+                },
+                "2001:DB8:F1::/48": {
+                  "age": 158,
+                  "seq": "0x80000001"
+                }
+              },
+              "192.0.2.2": {
+                "2001:DB8:F2::/48": {
+                  "age": 158,
+                  "seq": "0x80000001"
+                }
+              }
+            }
+          },
+          "5": {
+            "router_id": "192.0.2.53",
+            "areas": {}
+          },
+          "9": {
+            "router_id": "192.0.2.9",
+            "areas": {
+              "5": {
+                "router": {
+                  "192.0.2.9": {
+                    "0": {
+                      "age": 8,
+                      "seq": "0x80000003",
+                      "link_count": 0,
+                      "bits": "E"
+                    }
+                  }
+                }
+              },
+              "0.0.0.77": {
+                "router": {
+                  "192.0.2.9": {
+                    "0": {
+                      "age": 8,
+                      "seq": "0x80000003",
+                      "link_count": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Normal and NSSA areas with external LSAs",
+      "input": "\n            OSPFv3 Router with ID (192.0.2.2) (Process ID 1)\n\n\t\tRouter Link States (Area 0)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       3           0x80000008  0            1           B E\n 192.0.2.2       38          0x80000006  0            1           B E\n\n\t\tNet Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Rtr count\n 192.0.2.2       46          0x80000001  2          2\n\n\t\tInter Area Prefix Link States (Area 0)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       85          0x80000002  2001:DB8:100::/48\n 192.0.2.1       88          0x80000001  2001:DB8:201::1/128\n 192.0.2.1       82          0x80000001  2001:DB8:21::/64\n 192.0.2.2       84          0x80000002  2001:DB8:100::/48\n 192.0.2.2       87          0x80000001  2001:DB8:202::1/128\n 192.0.2.2       84          0x80000001  2001:DB8:21::/64\n\n\t\tInter Area Router Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Dest RtrID\n 192.0.2.1       85          0x80000001  3221225986 192.0.2.2\n 192.0.2.2       84          0x80000001  3221225985 192.0.2.1\n\n\t\tLink (Type-8) Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       86          0x80000002  2          Et0/1\n 192.0.2.2       85          0x80000002  2          Et0/1\n\n\t\tIntra Area Prefix Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       47          0x80000003  0          0x2001      0\n 192.0.2.2       46          0x80000003  0          0x2001      0\n 192.0.2.2       46          0x80000001  2048       0x2002      2\n\n\t\tRouter Link States (Area 1)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       3           0x80000007  0            1           B E\n 192.0.2.2       85          0x80000006  0            1           B E\n\n\t\tInter Area Prefix Link States (Area 1)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       88          0x80000001  2001:DB8::1/128\n 192.0.2.1       87          0x80000001  2001:DB8:201::1/128\n 192.0.2.1       86          0x80000001  2001:DB8:12::/64\n 192.0.2.1       46          0x80000001  2001:DB8::2/128\n 192.0.2.1       46          0x80000001  2001:DB8:202::1/128\n 192.0.2.2       87          0x80000001  2001:DB8::2/128\n 192.0.2.2       87          0x80000001  2001:DB8:202::1/128\n 192.0.2.2       84          0x80000001  2001:DB8:12::/64\n 192.0.2.2       46          0x80000001  2001:DB8::1/128\n 192.0.2.2       46          0x80000001  2001:DB8:201::1/128\n\n\t\tInter Area Router Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Dest RtrID\n 192.0.2.1       46          0x80000001  3221225986 192.0.2.2\n 192.0.2.2       46          0x80000001  3221225985 192.0.2.1\n\n\t\tLink (Type-8) Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       85          0x80000002  3          Et0/2\n 192.0.2.2       84          0x80000002  3          Et0/2\n\n\t\tIntra Area Prefix Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       85          0x80000002  0          0x2001      0\n 192.0.2.2       84          0x80000002  0          0x2001      0\n\n\t\tRouter Link States (Area 3)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.2       87          0x80000004  0            0           B E\n\n\t\tInter Area Prefix Link States (Area 3)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.2       87          0x80000001  2001:DB8::2/128\n 192.0.2.2       84          0x80000002  2001:DB8:100::/48\n 192.0.2.2       84          0x80000001  2001:DB8:21::/64\n 192.0.2.2       84          0x80000001  2001:DB8:12::/64\n 192.0.2.2       45          0x80000003  2001:DB8:201::1/128\n 192.0.2.2       45          0x80000003  2001:DB8::1/128\n\n\t\tType-7 AS External Link States (Area 3)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.2       86          0x80000001  2001:DB8:F2::/48\n\n\t\tIntra Area Prefix Link States (Area 3)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.2       87          0x80000001  0          0x2001      0\n\n\t\tType-5 AS External Link States\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       88          0x80000001  ::/0\n 192.0.2.1       86          0x80000001  2001:DB8:F1::/48\n 192.0.2.2       86          0x80000001  2001:DB8:F2::/48\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "router_id": "192.0.2.2",
+            "areas": {
+              "0": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 3,
+                      "seq": "0x80000008",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 38,
+                      "seq": "0x80000006",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  }
+                },
+                "net": {
+                  "192.0.2.2": {
+                    "2": {
+                      "age": 46,
+                      "seq": "0x80000001",
+                      "router_count": 2
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "2001:DB8:100::/48": {
+                      "age": 85,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:201::1/128": {
+                      "age": 88,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 82,
+                      "seq": "0x80000001"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2001:DB8:100::/48": {
+                      "age": 84,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 87,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 84,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "inter_area_router": {
+                  "192.0.2.1": {
+                    "3221225986": {
+                      "age": 85,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3221225985": {
+                      "age": 84,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.1"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "2": {
+                      "age": 86,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/1"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2": {
+                      "age": 85,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/1"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 47,
+                      "seq": "0x80000003",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 46,
+                      "seq": "0x80000003",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    },
+                    "2048": {
+                      "age": 46,
+                      "seq": "0x80000001",
+                      "referenced_lsa_type": "0x2002",
+                      "referenced_lsa_id": 2
+                    }
+                  }
+                }
+              },
+              "1": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 3,
+                      "seq": "0x80000007",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 85,
+                      "seq": "0x80000006",
+                      "link_count": 1,
+                      "bits": "B E"
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "2001:DB8::1/128": {
+                      "age": 88,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::1/128": {
+                      "age": 87,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 86,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8::2/128": {
+                      "age": 46,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 46,
+                      "seq": "0x80000001"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2001:DB8::2/128": {
+                      "age": 87,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 87,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 84,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8::1/128": {
+                      "age": 46,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::1/128": {
+                      "age": 46,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "inter_area_router": {
+                  "192.0.2.1": {
+                    "3221225986": {
+                      "age": 46,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3221225985": {
+                      "age": 46,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.1"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "3": {
+                      "age": 85,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3": {
+                      "age": 84,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/2"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 85,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 84,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  }
+                }
+              },
+              "3": {
+                "router": {
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 87,
+                      "seq": "0x80000004",
+                      "link_count": 0,
+                      "bits": "B E"
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.2": {
+                    "2001:DB8::2/128": {
+                      "age": 87,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:100::/48": {
+                      "age": 84,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 84,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 84,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::1/128": {
+                      "age": 45,
+                      "seq": "0x80000003"
+                    },
+                    "2001:DB8::1/128": {
+                      "age": 45,
+                      "seq": "0x80000003"
+                    }
+                  }
+                },
+                "as_external": {
+                  "192.0.2.2": {
+                    "2001:DB8:F2::/48": {
+                      "age": 86,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 87,
+                      "seq": "0x80000001",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  }
+                }
+              }
+            },
+            "as_external": {
+              "192.0.2.1": {
+                "::/0": {
+                  "age": 88,
+                  "seq": "0x80000001"
+                },
+                "2001:DB8:F1::/48": {
+                  "age": 86,
+                  "seq": "0x80000001"
+                }
+              },
+              "192.0.2.2": {
+                "2001:DB8:F2::/48": {
+                  "age": 86,
+                  "seq": "0x80000001"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Do-not-age LSA learned over a virtual link",
+      "input": "\n            OSPFv3 Router with ID (192.0.2.1) (Process ID 1)\n\n\t\tRouter Link States (Area 0)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       74          0x80000010  0            2           B E\n 192.0.2.2       1     (DNA) 0x80000009  0            2           B E\n\n\t\tNet Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Rtr count\n 192.0.2.2       688         0x80000001  2          2\n\n\t\tInter Area Prefix Link States (Area 0)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       78          0x80000004  2001:DB8:100::/48\n 192.0.2.1       723         0x80000001  2001:DB8:21::/64\n 192.0.2.1       577         0x80000001  2001:DB8:201::/64\n 192.0.2.2       726         0x80000002  2001:DB8:100::/48\n 192.0.2.2       728         0x80000001  2001:DB8:202::1/128\n 192.0.2.2       726         0x80000001  2001:DB8:21::/64\n\n\t\tInter Area Router Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Dest RtrID\n 192.0.2.1       78          0x80000001  3221225986 192.0.2.2\n 192.0.2.2       726         0x80000001  3221225985 192.0.2.1\n\n\t\tLink (Type-8) Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       727         0x80000002  2          Et0/1\n 192.0.2.2       334         0x80000003  2          Et0/1\n\n\t\tIntra Area Prefix Link States (Area 0)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       77          0x80000005  0          0x2001      0\n 192.0.2.2       688         0x80000003  0          0x2001      0\n 192.0.2.2       688         0x80000001  2048       0x2002      2\n\n\t\tRouter Link States (Area 1)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       78          0x8000000D  0            1           B E V\n 192.0.2.2       79          0x80000009  0            1           B E V\n\n\t\tInter Area Prefix Link States (Area 1)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       729         0x80000001  2001:DB8::1/128\n 192.0.2.1       726         0x80000001  2001:DB8:12::/64\n 192.0.2.1       77          0x80000004  2001:DB8::2/128\n 192.0.2.1       77          0x80000004  2001:DB8:202::1/128\n 192.0.2.1       577         0x80000001  2001:DB8:201::/64\n 192.0.2.2       729         0x80000001  2001:DB8::2/128\n 192.0.2.2       729         0x80000001  2001:DB8:202::1/128\n 192.0.2.2       114         0x80000002  2001:DB8:12::/64\n 192.0.2.2       114         0x80000002  2001:DB8::1/128\n 192.0.2.2       114         0x80000002  2001:DB8:201::/64\n\n\t\tInter Area Router Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Dest RtrID\n 192.0.2.1       77          0x80000004  3221225986 192.0.2.2\n 192.0.2.2       114         0x80000002  3221225985 192.0.2.1\n\n\t\tLink (Type-8) Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       726         0x80000002  3          Et0/2\n 192.0.2.2       727         0x80000002  3          Et0/2\n\n\t\tIntra Area Prefix Link States (Area 1)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       726         0x80000002  0          0x2001      0\n 192.0.2.2       727         0x80000002  0          0x2001      0\n\n\t\tRouter Link States (Area 2)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.1       113         0x80000007  0            0           B\n\n\t\tInter Area Prefix Link States (Area 2)\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       113         0x80000002  ::/0\n\n\t\tLink (Type-8) Link States (Area 2)\n\nADV Router       Age         Seq#        Link ID    Interface\n 192.0.2.1       577         0x80000001  8          Lo2\n\n\t\tIntra Area Prefix Link States (Area 2)\n\nADV Router       Age         Seq#        Link ID    Ref-lstype  Ref-LSID\n 192.0.2.1       577         0x80000002  0          0x2001      0\n\n\t\tType-5 AS External Link States\n\nADV Router       Age         Seq#        Prefix\n 192.0.2.1       113         0x80000001  2001:DB8:90::/64\n 192.0.2.1       113         0x80000001  2001:DB8:A1::/64\n 192.0.2.1       113         0x80000001  2001:DB8:B1:AAAA:BBBB:CCCC:DDDD:1/128\n 192.0.2.2       728         0x80000001  2001:DB8:F2::/48\n\n            OSPFv3 Router with ID (192.0.2.53) (Process ID 5)\n\n            OSPFv3 Router with ID (192.0.2.9) (Process ID 9)\n\n\t\tRouter Link States (Area 5)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.9       578         0x80000003  0            0           E\n\n\t\tRouter Link States (Area 0.0.0.77)\n\nADV Router       Age         Seq#        Fragment ID  Link count  Bits\n 192.0.2.9       577         0x80000003  0            0           None\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "router_id": "192.0.2.1",
+            "areas": {
+              "0": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 74,
+                      "seq": "0x80000010",
+                      "link_count": 2,
+                      "bits": "B E"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 1,
+                      "seq": "0x80000009",
+                      "do_not_age": true,
+                      "link_count": 2,
+                      "bits": "B E"
+                    }
+                  }
+                },
+                "net": {
+                  "192.0.2.2": {
+                    "2": {
+                      "age": 688,
+                      "seq": "0x80000001",
+                      "router_count": 2
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "2001:DB8:100::/48": {
+                      "age": 78,
+                      "seq": "0x80000004"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 723,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:201::/64": {
+                      "age": 577,
+                      "seq": "0x80000001"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2001:DB8:100::/48": {
+                      "age": 726,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 728,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:21::/64": {
+                      "age": 726,
+                      "seq": "0x80000001"
+                    }
+                  }
+                },
+                "inter_area_router": {
+                  "192.0.2.1": {
+                    "3221225986": {
+                      "age": 78,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3221225985": {
+                      "age": 726,
+                      "seq": "0x80000001",
+                      "destination_router_id": "192.0.2.1"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "2": {
+                      "age": 727,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/1"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2": {
+                      "age": 334,
+                      "seq": "0x80000003",
+                      "interface": "Ethernet0/1"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 77,
+                      "seq": "0x80000005",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 688,
+                      "seq": "0x80000003",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    },
+                    "2048": {
+                      "age": 688,
+                      "seq": "0x80000001",
+                      "referenced_lsa_type": "0x2002",
+                      "referenced_lsa_id": 2
+                    }
+                  }
+                }
+              },
+              "1": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 78,
+                      "seq": "0x8000000D",
+                      "link_count": 1,
+                      "bits": "B E V"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 79,
+                      "seq": "0x80000009",
+                      "link_count": 1,
+                      "bits": "B E V"
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "2001:DB8::1/128": {
+                      "age": 729,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 726,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8::2/128": {
+                      "age": 77,
+                      "seq": "0x80000004"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 77,
+                      "seq": "0x80000004"
+                    },
+                    "2001:DB8:201::/64": {
+                      "age": 577,
+                      "seq": "0x80000001"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "2001:DB8::2/128": {
+                      "age": 729,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:202::1/128": {
+                      "age": 729,
+                      "seq": "0x80000001"
+                    },
+                    "2001:DB8:12::/64": {
+                      "age": 114,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8::1/128": {
+                      "age": 114,
+                      "seq": "0x80000002"
+                    },
+                    "2001:DB8:201::/64": {
+                      "age": 114,
+                      "seq": "0x80000002"
+                    }
+                  }
+                },
+                "inter_area_router": {
+                  "192.0.2.1": {
+                    "3221225986": {
+                      "age": 77,
+                      "seq": "0x80000004",
+                      "destination_router_id": "192.0.2.2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3221225985": {
+                      "age": 114,
+                      "seq": "0x80000002",
+                      "destination_router_id": "192.0.2.1"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "3": {
+                      "age": 726,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/2"
+                    }
+                  },
+                  "192.0.2.2": {
+                    "3": {
+                      "age": 727,
+                      "seq": "0x80000002",
+                      "interface": "Ethernet0/2"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 726,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  },
+                  "192.0.2.2": {
+                    "0": {
+                      "age": 727,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  }
+                }
+              },
+              "2": {
+                "router": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 113,
+                      "seq": "0x80000007",
+                      "link_count": 0,
+                      "bits": "B"
+                    }
+                  }
+                },
+                "inter_area_prefix": {
+                  "192.0.2.1": {
+                    "::/0": {
+                      "age": 113,
+                      "seq": "0x80000002"
+                    }
+                  }
+                },
+                "link": {
+                  "192.0.2.1": {
+                    "8": {
+                      "age": 577,
+                      "seq": "0x80000001",
+                      "interface": "Loopback2"
+                    }
+                  }
+                },
+                "intra_area_prefix": {
+                  "192.0.2.1": {
+                    "0": {
+                      "age": 577,
+                      "seq": "0x80000002",
+                      "referenced_lsa_type": "0x2001",
+                      "referenced_lsa_id": 0
+                    }
+                  }
+                }
+              }
+            },
+            "as_external": {
+              "192.0.2.1": {
+                "2001:DB8:90::/64": {
+                  "age": 113,
+                  "seq": "0x80000001"
+                },
+                "2001:DB8:A1::/64": {
+                  "age": 113,
+                  "seq": "0x80000001"
+                },
+                "2001:DB8:B1:AAAA:BBBB:CCCC:DDDD:1/128": {
+                  "age": 113,
+                  "seq": "0x80000001"
+                }
+              },
+              "192.0.2.2": {
+                "2001:DB8:F2::/48": {
+                  "age": 728,
+                  "seq": "0x80000001"
+                }
+              }
+            }
+          },
+          "5": {
+            "router_id": "192.0.2.53",
+            "areas": {}
+          },
+          "9": {
+            "router_id": "192.0.2.9",
+            "areas": {
+              "5": {
+                "router": {
+                  "192.0.2.9": {
+                    "0": {
+                      "age": 578,
+                      "seq": "0x80000003",
+                      "link_count": 0,
+                      "bits": "E"
+                    }
+                  }
+                }
+              },
+              "0.0.0.77": {
+                "router": {
+                  "192.0.2.9": {
+                    "0": {
+                      "age": 577,
+                      "seq": "0x80000003",
+                      "link_count": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,885 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 ospf interface",
+  "schema": {
+    "name": "ShowIpv6OspfInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Ospfv3InterfaceEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "line_protocol": {
+                "type": "str",
+                "required": true
+              },
+              "link_local_address": {
+                "type": "str",
+                "required": false
+              },
+              "interface_id": {
+                "type": "int",
+                "required": true
+              },
+              "area": {
+                "type": "str",
+                "required": true
+              },
+              "process_id": {
+                "type": "int",
+                "required": true
+              },
+              "instance_id": {
+                "type": "int",
+                "required": true
+              },
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "network_type": {
+                "type": "str",
+                "required": true
+              },
+              "cost": {
+                "type": "int",
+                "required": true
+              },
+              "transmit_delay": {
+                "type": "int",
+                "required": false
+              },
+              "state": {
+                "type": "str",
+                "required": false
+              },
+              "priority": {
+                "type": "int",
+                "required": false
+              },
+              "dr_router_id": {
+                "type": "str",
+                "required": false
+              },
+              "dr_address": {
+                "type": "str",
+                "required": false
+              },
+              "bdr_router_id": {
+                "type": "str",
+                "required": false
+              },
+              "bdr_address": {
+                "type": "str",
+                "required": false
+              },
+              "hello_interval": {
+                "type": "int",
+                "required": false
+              },
+              "dead_interval": {
+                "type": "int",
+                "required": false
+              },
+              "wait_interval": {
+                "type": "int",
+                "required": false
+              },
+              "retransmit_interval": {
+                "type": "int",
+                "required": false
+              },
+              "hello_due_in": {
+                "type": "str",
+                "required": false
+              },
+              "passive": {
+                "type": "bool",
+                "required": false
+              },
+              "graceful_restart_helper": {
+                "type": "bool",
+                "required": false
+              },
+              "ipsec": {
+                "type": {
+                  "name": "IpsecEntry",
+                  "fields": {
+                    "authentication": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "encryption": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "spi": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "is_area_level": {
+                      "type": "bool",
+                      "required": true
+                    },
+                    "secure_socket_state": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "secure_socket_errors": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "demand_circuit": {
+                "type": "bool",
+                "required": false
+              },
+              "flood_reduction": {
+                "type": "bool",
+                "required": false
+              },
+              "stub_host": {
+                "type": "bool",
+                "required": false
+              },
+              "bfd_enabled": {
+                "type": "bool",
+                "required": false
+              },
+              "donotage_lsa_allowed": {
+                "type": "bool",
+                "required": false
+              },
+              "flood_stats": {
+                "type": {
+                  "name": "FloodStatsEntry",
+                  "fields": {
+                    "index": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "queue_length": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "last_scan_length": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "max_scan_length": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "last_scan_time_msec": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "max_scan_time_msec": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "neighbor_count": {
+                "type": "int",
+                "required": false
+              },
+              "adjacent_neighbor_count": {
+                "type": "int",
+                "required": false
+              },
+              "suppress_hello_count": {
+                "type": "int",
+                "required": false
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "NeighborEntry",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "hello_suppressed": {
+                        "type": "bool",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Broadcast, point-to-point, loopback and virtual link interfaces in two processes",
+      "input": "OSPFv3_VL0 is up, line protocol is up\n  Interface ID 11\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type VIRTUAL_LINK, Cost: 25\n  Configured as demand circuit\n  Run as demand circuit\n  DoNotAge LSA allowed\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:02\n  Graceful restart helper support enabled\n  Index 1/3/6, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 0, maximum is 0\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\nLoopback0 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 6 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nEthernet0/1 is up, line protocol is up\n  Link Local Address FE80::1, Interface ID 2 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type BROADCAST, Cost: 10\n  Transmit Delay is 1 sec, State BDR, Priority 1\n  Designated Router (ID) 192.0.2.2, local address FE80::2\n  Backup Designated router (ID) 192.0.2.1, local address FE80::1\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:03\n  Graceful restart helper support enabled\n  Index 1/2/4, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 1, maximum is 2\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 192.0.2.2  (Designated Router)\n  Suppress hello for 0 neighbor(s)\nLoopback1 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 7 (snmp-if-index)\n  Area 1, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nEthernet0/2 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C20, Interface ID 3 (snmp-if-index)\n  Area 1, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type POINT_TO_POINT, Cost: 25\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:04\n  Graceful restart helper support enabled\n  Index 1/2/5, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 1, maximum is 3\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 192.0.2.2\n  Suppress hello for 0 neighbor(s)\nLoopback2 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 8 (snmp-if-index)\n  Area 2, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type POINT_TO_POINT, Cost: 1\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  Graceful restart helper support enabled\n  Index 1/1/3, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 0, maximum is 0\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\nLoopback90 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 12 (snmp-if-index)\n  Area 5, Process ID 9, Instance ID 0, Router ID 192.0.2.9\n  Network Type POINT_TO_POINT, Cost: 1\n  SHA-1 authentication (Area) SPI 500, secure socket UP (errors: 0)\n  Transmit Delay is 1 sec, State DOWN, BFD enabled\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\nLoopback91 is administratively down, line protocol is down\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 13 (snmp-if-index)\n  Area 0.0.0.77, Process ID 9, Instance ID 0, Router ID 192.0.2.9\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\n",
+      "expected": {
+        "interfaces": {
+          "OSPFv3_VL0": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:02",
+            "demand_circuit": true,
+            "donotage_lsa_allowed": true,
+            "neighbor_count": 0,
+            "adjacent_neighbor_count": 0,
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/3/6",
+              "queue_length": 0,
+              "last_scan_length": 0,
+              "max_scan_length": 0,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "interface_id": 11,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "VIRTUAL_LINK",
+            "cost": 25,
+            "graceful_restart_helper": true
+          },
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 6,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "Ethernet0/1": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "BDR",
+            "priority": 1,
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:03",
+            "neighbor_count": 1,
+            "adjacent_neighbor_count": 1,
+            "neighbors": {
+              "192.0.2.2": {
+                "role": "Designated Router"
+              }
+            },
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/2/4",
+              "queue_length": 0,
+              "last_scan_length": 1,
+              "max_scan_length": 2,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::1",
+            "interface_id": 2,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "BROADCAST",
+            "cost": 10,
+            "dr_router_id": "192.0.2.2",
+            "dr_address": "FE80::2",
+            "bdr_router_id": "192.0.2.1",
+            "bdr_address": "FE80::1",
+            "graceful_restart_helper": true
+          },
+          "Loopback1": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 7,
+            "area": "0.0.0.1",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "Ethernet0/2": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:04",
+            "neighbor_count": 1,
+            "adjacent_neighbor_count": 1,
+            "neighbors": {
+              "192.0.2.2": {}
+            },
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/2/5",
+              "queue_length": 0,
+              "last_scan_length": 1,
+              "max_scan_length": 3,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C20",
+            "interface_id": 3,
+            "area": "0.0.0.1",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "POINT_TO_POINT",
+            "cost": 25,
+            "graceful_restart_helper": true
+          },
+          "Loopback2": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "neighbor_count": 0,
+            "adjacent_neighbor_count": 0,
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/1/3",
+              "queue_length": 0,
+              "last_scan_length": 0,
+              "max_scan_length": 0,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 8,
+            "area": "0.0.0.2",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "POINT_TO_POINT",
+            "cost": 1,
+            "graceful_restart_helper": true
+          },
+          "Loopback90": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "DOWN",
+            "bfd_enabled": true,
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 12,
+            "area": "0.0.0.5",
+            "process_id": 9,
+            "instance_id": 0,
+            "router_id": "192.0.2.9",
+            "network_type": "POINT_TO_POINT",
+            "cost": 1,
+            "ipsec": {
+              "authentication": "SHA-1",
+              "spi": 500,
+              "is_area_level": true,
+              "secure_socket_state": "UP",
+              "secure_socket_errors": 0
+            }
+          },
+          "Loopback91": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 13,
+            "area": "0.0.0.77",
+            "process_id": 9,
+            "instance_id": 0,
+            "router_id": "192.0.2.9",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "IPsec encryption, area authentication, demand circuits and suppressed hellos",
+      "input": "Loopback51 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 16 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nOSPFv3_VL0 is up, line protocol is up\n  Interface ID 11\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type VIRTUAL_LINK, Cost: 25\n  Configured as demand circuit\n  Run as demand circuit\n  DoNotAge LSA allowed\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:07\n  Graceful restart helper support enabled\n  Index 1/3/6, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 1, maximum is 2\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 192.0.2.2  (Hello suppressed)\n  Suppress hello for 1 neighbor(s)\nLoopback0 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 6 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nEthernet0/1 is up, line protocol is up\n  Link Local Address FE80::1, Interface ID 2 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type BROADCAST, Cost: 10\n  Reduce LSA flooding.\n  Configured as demand circuit\n  Run as demand circuit\n  DoNotAge LSA allowed\n  AES-CBC-128 encryption SHA-1 auth SPI 600, secure socket UP (errors: 0)\n  Transmit Delay is 1 sec, State BDR, Priority 1, BFD enabled\n  Designated Router (ID) 192.0.2.2, local address FE80::2\n  Backup Designated router (ID) 192.0.2.1, local address FE80::1\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:09\n  Graceful restart helper support enabled\n  Index 1/2/4, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 1, maximum is 3\n  Last flood scan time is 0 msec, maximum is 1 msec\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 192.0.2.2  (Designated Router)\n  Suppress hello for 0 neighbor(s)\nLoopback1 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 7 (snmp-if-index)\n  Area 1, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nEthernet0/2 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C20, Interface ID 3 (snmp-if-index)\n  Area 1, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type POINT_TO_POINT, Cost: 25\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:08\n  Graceful restart helper support enabled\n  Index 1/2/5, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 3, maximum is 4\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 192.0.2.2\n  Suppress hello for 0 neighbor(s)\nLoopback2 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 8 (snmp-if-index)\n  Area 2, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type POINT_TO_POINT, Cost: 1\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  Graceful restart helper support enabled\n  Index 1/1/3, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 0, maximum is 0\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\nLoopback90 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 12 (snmp-if-index)\n  Area 5, Process ID 9, Instance ID 0, Router ID 192.0.2.9\n  Network Type POINT_TO_POINT, Cost: 1\n  SHA-1 authentication (Area) SPI 500, secure socket UP (errors: 0)\n  Transmit Delay is 1 sec, State DOWN, BFD enabled\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\nLoopback91 is administratively down, line protocol is down\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 13 (snmp-if-index)\n  Area 0.0.0.77, Process ID 9, Instance ID 0, Router ID 192.0.2.9\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\n",
+      "expected": {
+        "interfaces": {
+          "Loopback51": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 16,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "OSPFv3_VL0": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:07",
+            "demand_circuit": true,
+            "donotage_lsa_allowed": true,
+            "neighbor_count": 1,
+            "adjacent_neighbor_count": 1,
+            "neighbors": {
+              "192.0.2.2": {
+                "hello_suppressed": true
+              }
+            },
+            "suppress_hello_count": 1,
+            "flood_stats": {
+              "index": "1/3/6",
+              "queue_length": 0,
+              "last_scan_length": 1,
+              "max_scan_length": 2,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "interface_id": 11,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "VIRTUAL_LINK",
+            "cost": 25,
+            "graceful_restart_helper": true
+          },
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 6,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "Ethernet0/1": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "BDR",
+            "priority": 1,
+            "bfd_enabled": true,
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:09",
+            "demand_circuit": true,
+            "donotage_lsa_allowed": true,
+            "neighbor_count": 1,
+            "adjacent_neighbor_count": 1,
+            "neighbors": {
+              "192.0.2.2": {
+                "role": "Designated Router"
+              }
+            },
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/2/4",
+              "queue_length": 0,
+              "last_scan_length": 1,
+              "max_scan_length": 3,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 1
+            },
+            "link_local_address": "FE80::1",
+            "interface_id": 2,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "BROADCAST",
+            "cost": 10,
+            "flood_reduction": true,
+            "ipsec": {
+              "authentication": "SHA-1",
+              "spi": 600,
+              "is_area_level": false,
+              "secure_socket_state": "UP",
+              "secure_socket_errors": 0,
+              "encryption": "AES-CBC-128"
+            },
+            "dr_router_id": "192.0.2.2",
+            "dr_address": "FE80::2",
+            "bdr_router_id": "192.0.2.1",
+            "bdr_address": "FE80::1",
+            "graceful_restart_helper": true
+          },
+          "Loopback1": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 7,
+            "area": "0.0.0.1",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "Ethernet0/2": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:08",
+            "neighbor_count": 1,
+            "adjacent_neighbor_count": 1,
+            "neighbors": {
+              "192.0.2.2": {}
+            },
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/2/5",
+              "queue_length": 0,
+              "last_scan_length": 3,
+              "max_scan_length": 4,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C20",
+            "interface_id": 3,
+            "area": "0.0.0.1",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "POINT_TO_POINT",
+            "cost": 25,
+            "graceful_restart_helper": true
+          },
+          "Loopback2": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "neighbor_count": 0,
+            "adjacent_neighbor_count": 0,
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/1/3",
+              "queue_length": 0,
+              "last_scan_length": 0,
+              "max_scan_length": 0,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 8,
+            "area": "0.0.0.2",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "POINT_TO_POINT",
+            "cost": 1,
+            "graceful_restart_helper": true
+          },
+          "Loopback90": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "DOWN",
+            "bfd_enabled": true,
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 12,
+            "area": "0.0.0.5",
+            "process_id": 9,
+            "instance_id": 0,
+            "router_id": "192.0.2.9",
+            "network_type": "POINT_TO_POINT",
+            "cost": 1,
+            "ipsec": {
+              "authentication": "SHA-1",
+              "spi": 500,
+              "is_area_level": true,
+              "secure_socket_state": "UP",
+              "secure_socket_errors": 0
+            }
+          },
+          "Loopback91": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 13,
+            "area": "0.0.0.77",
+            "process_id": 9,
+            "instance_id": 0,
+            "router_id": "192.0.2.9",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Passive interface, interface waiting for DR election and virtual link down",
+      "input": "Loopback51 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 16 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nOSPFv3_VL0 is down, line protocol is down\n  Interface ID 11\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type VIRTUAL_LINK, Cost: 65535\n  Configured as demand circuit\n  Run as demand circuit\n  DoNotAge LSA allowed\n  Transmit Delay is 1 sec, State DOWN\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\nLoopback0 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 6 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nEthernet0/1 is up, line protocol is up\n  Link Local Address FE80::1, Interface ID 2 (snmp-if-index)\n  Area 0, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type BROADCAST, Cost: 10\n  Reduce LSA flooding.\n  Transmit Delay is 1 sec, State WAITING, Priority 1, BFD enabled\n  No designated router on this network\n  No backup designated router on this network\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:01\n    Wait time before Designated router selection 00:00:22\n  Graceful restart helper support enabled\n  Index 1/2/4, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 1, maximum is 3\n  Last flood scan time is 0 msec, maximum is 1 msec\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\nLoopback1 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 7 (snmp-if-index)\n  Area 1, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nEthernet0/2 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C20, Interface ID 3 (snmp-if-index)\n  Area 1, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type POINT_TO_POINT, Cost: 25\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    No Hellos (Passive interface)\n  Graceful restart helper support enabled\n  Index 1/2/5, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 1, maximum is 3\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\nLoopback2 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 8 (snmp-if-index)\n  Area 2, Process ID 1, Instance ID 0, Router ID 192.0.2.1\n  Network Type POINT_TO_POINT, Cost: 1\n  Transmit Delay is 1 sec, State POINT_TO_POINT\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  Graceful restart helper support enabled\n  Index 1/1/3, flood queue length 0\n  Next 0x0(0)/0x0(0)/0x0(0)\n  Last flood scan length is 0, maximum is 0\n  Last flood scan time is 0 msec, maximum is 0 msec\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\nLoopback90 is up, line protocol is up\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 12 (snmp-if-index)\n  Area 5, Process ID 9, Instance ID 0, Router ID 192.0.2.9\n  Network Type POINT_TO_POINT, Cost: 1\n  SHA-1 authentication (Area) SPI 500, secure socket UP (errors: 0)\n  Transmit Delay is 1 sec, State DOWN, BFD enabled\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\nLoopback91 is administratively down, line protocol is down\n  Link Local Address FE80::A8BB:CCFF:FE00:3C00, Interface ID 13 (snmp-if-index)\n  Area 0.0.0.77, Process ID 9, Instance ID 0, Router ID 192.0.2.9\n  Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\n",
+      "expected": {
+        "interfaces": {
+          "Loopback51": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 16,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "OSPFv3_VL0": {
+            "status": "down",
+            "line_protocol": "down",
+            "transmit_delay": 1,
+            "state": "DOWN",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "demand_circuit": true,
+            "donotage_lsa_allowed": true,
+            "interface_id": 11,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "VIRTUAL_LINK",
+            "cost": 65535
+          },
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 6,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "Ethernet0/1": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "WAITING",
+            "priority": 1,
+            "bfd_enabled": true,
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "hello_due_in": "00:00:01",
+            "neighbor_count": 0,
+            "adjacent_neighbor_count": 0,
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/2/4",
+              "queue_length": 0,
+              "last_scan_length": 1,
+              "max_scan_length": 3,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 1
+            },
+            "link_local_address": "FE80::1",
+            "interface_id": 2,
+            "area": "0.0.0.0",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "BROADCAST",
+            "cost": 10,
+            "flood_reduction": true,
+            "graceful_restart_helper": true
+          },
+          "Loopback1": {
+            "status": "up",
+            "line_protocol": "up",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 7,
+            "area": "0.0.0.1",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          },
+          "Ethernet0/2": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "passive": true,
+            "neighbor_count": 0,
+            "adjacent_neighbor_count": 0,
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/2/5",
+              "queue_length": 0,
+              "last_scan_length": 1,
+              "max_scan_length": 3,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C20",
+            "interface_id": 3,
+            "area": "0.0.0.1",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "POINT_TO_POINT",
+            "cost": 25,
+            "graceful_restart_helper": true
+          },
+          "Loopback2": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "POINT_TO_POINT",
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "neighbor_count": 0,
+            "adjacent_neighbor_count": 0,
+            "suppress_hello_count": 0,
+            "flood_stats": {
+              "index": "1/1/3",
+              "queue_length": 0,
+              "last_scan_length": 0,
+              "max_scan_length": 0,
+              "last_scan_time_msec": 0,
+              "max_scan_time_msec": 0
+            },
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 8,
+            "area": "0.0.0.2",
+            "process_id": 1,
+            "instance_id": 0,
+            "router_id": "192.0.2.1",
+            "network_type": "POINT_TO_POINT",
+            "cost": 1,
+            "graceful_restart_helper": true
+          },
+          "Loopback90": {
+            "status": "up",
+            "line_protocol": "up",
+            "transmit_delay": 1,
+            "state": "DOWN",
+            "bfd_enabled": true,
+            "hello_interval": 10,
+            "dead_interval": 40,
+            "wait_interval": 40,
+            "retransmit_interval": 5,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 12,
+            "area": "0.0.0.5",
+            "process_id": 9,
+            "instance_id": 0,
+            "router_id": "192.0.2.9",
+            "network_type": "POINT_TO_POINT",
+            "cost": 1,
+            "ipsec": {
+              "authentication": "SHA-1",
+              "spi": 500,
+              "is_area_level": true,
+              "secure_socket_state": "UP",
+              "secure_socket_errors": 0
+            }
+          },
+          "Loopback91": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "stub_host": true,
+            "link_local_address": "FE80::A8BB:CCFF:FE00:3C00",
+            "interface_id": 13,
+            "area": "0.0.0.77",
+            "process_id": 9,
+            "instance_id": 0,
+            "router_id": "192.0.2.9",
+            "network_type": "LOOPBACK",
+            "cost": 1
+          }
+        }
+      }
+    }
+  ]
+}

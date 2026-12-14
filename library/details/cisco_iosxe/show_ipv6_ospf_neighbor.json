@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 ospf neighbor",
+  "schema": {
+    "name": "ShowIpv6OspfNeighborResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Ospfv3NeighborEntry",
+              "fields": {
+                "priority": {
+                  "type": "int",
+                  "required": true
+                },
+                "state": {
+                  "type": "str",
+                  "required": true
+                },
+                "role": {
+                  "type": "str",
+                  "required": false
+                },
+                "dead_time": {
+                  "type": "str",
+                  "required": false
+                },
+                "interface_id": {
+                  "type": "int",
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "One neighbor on a broadcast link and on a point-to-point link",
+      "input": "\n            OSPFv3 Router with ID (192.0.2.1) (Process ID 1)\n\nNeighbor ID     Pri   State           Dead Time   Interface ID    Interface\n192.0.2.2         1   FULL/DR         00:00:38    2               Ethernet0/1\n192.0.2.2         0   FULL/  -        00:00:31    3               Ethernet0/2\n",
+      "expected": {
+        "neighbors": {
+          "Ethernet0/1": {
+            "192.0.2.2": {
+              "priority": 1,
+              "state": "FULL",
+              "interface_id": 2,
+              "role": "DR",
+              "dead_time": "00:00:38"
+            }
+          },
+          "Ethernet0/2": {
+            "192.0.2.2": {
+              "priority": 0,
+              "state": "FULL",
+              "interface_id": 3,
+              "dead_time": "00:00:31"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Virtual link neighbor with suppressed hellos and no dead time",
+      "input": "\n            OSPFv3 Router with ID (192.0.2.1) (Process ID 1)\n\nNeighbor ID     Pri   State           Dead Time   Interface ID    Interface\n192.0.2.2         0   FULL/  -           -        12              OSPFv3_VL0\n192.0.2.2         1   FULL/DR         00:00:31    2               Ethernet0/1\n192.0.2.2         0   FULL/  -        00:00:37    3               Ethernet0/2\n",
+      "expected": {
+        "neighbors": {
+          "OSPFv3_VL0": {
+            "192.0.2.2": {
+              "priority": 0,
+              "state": "FULL",
+              "interface_id": 12
+            }
+          },
+          "Ethernet0/1": {
+            "192.0.2.2": {
+              "priority": 1,
+              "state": "FULL",
+              "interface_id": 2,
+              "role": "DR",
+              "dead_time": "00:00:31"
+            }
+          },
+          "Ethernet0/2": {
+            "192.0.2.2": {
+              "priority": 0,
+              "state": "FULL",
+              "interface_id": 3,
+              "dead_time": "00:00:37"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

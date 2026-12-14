@@ -15,6 +15,10 @@
                 "type": "str",
                 "required": true
               },
+              "is_shutdown": {
+                "type": "bool",
+                "required": false
+              },
               "vrf": {
                 "type": "str",
                 "required": false
@@ -211,6 +215,94 @@
                 "type": "int",
                 "required": false
               },
+              "redistribution": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "RedistributionSource",
+                    "fields": {
+                      "metric": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "metric_type": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "tag": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "route_map": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "includes_subnets": {
+                        "type": "bool",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "redistribution_max_prefixes": {
+                "type": "int",
+                "required": false
+              },
+              "redistribution_warning_threshold_pct": {
+                "type": "int",
+                "required": false
+              },
+              "default_route": {
+                "type": {
+                  "name": "DefaultRoute",
+                  "fields": {
+                    "always": {
+                      "type": "bool",
+                      "required": true
+                    },
+                    "metric": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "metric_type": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "route_map": {
+                      "type": "str",
+                      "required": false
+                    }
+                  }
+                },
+                "required": false
+              },
+              "max_metric": {
+                "type": {
+                  "name": "MaxMetric",
+                  "fields": {
+                    "condition": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "is_active": {
+                      "type": "bool",
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "graceful_restart_helper": {
+                "type": "bool",
+                "required": false
+              },
+              "rfc1583_compatible": {
+                "type": "bool",
+                "required": false
+              },
               "areas": {
                 "type": {
                   "type": "dict",
@@ -221,6 +313,42 @@
                       "area_type": {
                         "type": "str",
                         "required": true
+                      },
+                      "is_active": {
+                        "type": "bool",
+                        "required": true
+                      },
+                      "no_summary": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "default_route_cost": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "ranges": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "name": "AreaRange",
+                            "fields": {
+                              "is_active": {
+                                "type": "bool",
+                                "required": true
+                              },
+                              "advertise": {
+                                "type": "bool",
+                                "required": true
+                              },
+                              "cost": {
+                                "type": "int",
+                                "required": false
+                              }
+                            }
+                          }
+                        },
+                        "required": false
                       },
                       "num_interfaces": {
                         "type": "int",
