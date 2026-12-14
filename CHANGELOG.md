@@ -4,6 +4,27 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.15.0 - 2026-12-14
+
+### Added Parsers
+
+- Added IOS-XE parsers for `show bgp ipv6 unicast`, `show bgp ipv6 unicast summary`, `show bgp ipv6 unicast neighbors`, `show ipv6 route bgp` and `show ipv6 route ospf`.
+- Added IOS-XE parsers for `show ipv6 ospf`, `show ipv6 ospf interface`, `show ipv6 ospf neighbor`, `show ipv6 ospf neighbor detail` and `show ipv6 ospf database`.
+
+### Updated Parsers
+
+- IOS-XE `show ip ospf` now returns redistribution, default route, maximum metric and area range settings, and whether each area is active.
+
+### Fixed Parsers
+
+- IOS and IOS-XE `show ip ospf interface` no longer reports `Hello suppressed` as a neighbor's role. It is now the `hello_suppressed` flag.
+- IOS-XE `show bgp all` now returns IPv6 networks the router originates (next hop `::`), and paths whose next hop is IPv4-mapped or long enough to wrap the line. They were dropped.
+- IOS-XE `show bgp all` now returns an empty result when BGP is not configured, instead of an error.
+- IOS-XE `show ip bgp neighbors` no longer drops a neighbor whose `local-as` has options such as `no-prepend replace-as`, or adds its details to the previous neighbor.
+- IOS-XE `show ip bgp neighbors` no longer returns empty `last_read` and `last_write` values for neighbors that have no session.
+- IOS-XE `show ip ospf` no longer drops areas marked `(Inactive)`, or reports the redistribution warning threshold as the LSA limit's threshold.
+
+
 ## 0.14.1 - 2026-12-13
 
 ### Fixed Parsers
