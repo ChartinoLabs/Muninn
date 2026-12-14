@@ -1,5 +1,7 @@
 """IOS-XR replies that mean a feature is not configured."""
 
+import time
+
 import pytest
 
 from muninn import EmptyOutputError, Muninn, ParseError
@@ -46,3 +48,14 @@ def test_other_systems_are_unaffected(runtime: Muninn) -> None:
     """The IOS-XR replies mean nothing on other systems."""
     with pytest.raises(ParseError):
         runtime.parse("ios-xe", "show version", "No IS-IS instances found\n")
+
+
+def test_long_whitespace_is_matched_quickly(runtime: Muninn) -> None:
+    """Blank space around the output doesn't slow the check down."""
+    output = TIMESTAMP + " \n" * 5000 + "garbage\n"
+    start = time.perf_counter()
+    with pytest.raises(ParseError):
+        runtime.parse("ios-xr", "show isis neighbors", output)
+    with pytest.raises(ParseError):
+        runtime.parse("ios-xr", "show isis neighbors", " \n" * 5000 + "garbage\n")
+    assert time.perf_counter() - start < 1

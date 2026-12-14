@@ -24,10 +24,10 @@ logger = logging.getLogger(__name__)
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
 _NOTHING_TO_REPORT = {
     OS.CISCO_IOSXR: re.compile(
-        r"\s*(?:\w{3} \w{3} +\d+ [\d:.]+ \S+[ \t]*(?:\n|$))?"
-        r"\s*(?:No IS-IS instances found"
-        r"|% BGP instance '[^']+' not active"
-        r"|% No matching routes found)?\s*"
+        r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+(?:\s+|$))?"
+        r"(?:No IS-IS instances found"
+        r"|% BGP instance '[^'\n]+' not active"
+        r"|% No matching routes found)?"
     ),
 }
 
@@ -274,7 +274,8 @@ class MuninnRuntime:
         """Parse CLI output into structured data with policy-based fallback."""
         resolved_os = resolve_os(os)
         nothing = _NOTHING_TO_REPORT.get(resolved_os)
-        if not output.strip() or (nothing and nothing.fullmatch(output)):
+        text = output.strip()
+        if not text or (nothing and nothing.fullmatch(text)):
             raise EmptyOutputError(resolved_os.value.name, command)
 
         execution_mode, candidate_order, candidates, fallback_on_invalid_result = (
