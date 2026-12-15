@@ -1,0 +1,82 @@
+{
+  "os": "cisco_aci",
+  "command": "show ip interface mgmt0",
+  "schema": {
+    "name": "ShowIpInterfaceMgmtResult",
+    "fields": {
+      "vrf": {
+        "type": "str",
+        "required": false
+      },
+      "protocol_status": {
+        "type": "str",
+        "required": true
+      },
+      "link_status": {
+        "type": "str",
+        "required": true
+      },
+      "admin_status": {
+        "type": "str",
+        "required": true
+      },
+      "ip_mtu": {
+        "type": "int",
+        "required": false
+      },
+      "proxy_arp": {
+        "type": "bool",
+        "required": false
+      },
+      "local_proxy_arp": {
+        "type": "bool",
+        "required": false
+      },
+      "multicast_routing": {
+        "type": "bool",
+        "required": false
+      },
+      "icmp_redirects": {
+        "type": "bool",
+        "required": false
+      },
+      "directed_broadcast": {
+        "type": "bool",
+        "required": false
+      },
+      "forwarding": {
+        "type": "bool",
+        "required": false
+      },
+      "icmp_unreachables": {
+        "type": "bool",
+        "required": false
+      },
+      "icmp_port_unreachable": {
+        "type": "bool",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cisco DevNet Nexus NX-API 10.3(x) show ip interface mgmt0 excerpt, addressing omitted, verify on ACI",
+      "input": "IP Interface Status for VRF \"management\"(2)\nmgmt0, Interface status: protocol-up/link-up/admin-up, iod: 2,\n  IP MTU: 1500 bytes (using link MTU)\n  IP proxy ARP : disabled\n  IP Local Proxy ARP : disabled\n  IP multicast routing: disabled\n  IP icmp redirects: enabled\n  IP directed-broadcast: disabled\n  IP Forwarding: disabled\n  IP icmp unreachables (except port): disabled\n  IP icmp port-unreachable: enabled\n",
+      "expected": {
+        "vrf": "management",
+        "protocol_status": "up",
+        "link_status": "up",
+        "admin_status": "up",
+        "ip_mtu": 1500,
+        "proxy_arp": false,
+        "local_proxy_arp": false,
+        "multicast_routing": false,
+        "icmp_redirects": true,
+        "directed_broadcast": false,
+        "forwarding": false,
+        "icmp_unreachables": false,
+        "icmp_port_unreachable": true
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "os": "cisco_aci",
   "command": "show vlan",
   "schema": {
-    "name": "ShowVlanResult",
+    "name": "AciVlanResult",
     "fields": {
       "vlans": {
         "type": {
@@ -72,6 +72,36 @@
           "items": "int"
         },
         "required": false
+      },
+      "tenant_vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "TenantVlan",
+            "fields": {
+              "statuses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              },
+              "ethernet_ports": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              },
+              "port_channel_count": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
       }
     }
   },
@@ -95,10 +125,70 @@
       }
     },
     {
-      "name": "ACI spine switch (N9K-C9332C), no VLANs (empty tables); captured from a lab fabric, identifiers scrubbed",
-      "input": "\n VLAN Name                             Status    Ports\n ---- -------------------------------- --------- -------------------------------\n\n VLAN Type  Vlan-mode\n ---- ----- ----------\n",
+      "name": "Cisco Community 3147305, bridge domain and wrapped EPG names excerpt",
+      "input": " VLAN Name                             Status    Ports\n ---- -------------------------------- --------- -------------------------------\n 16   aci-demo:aci-demo-bd             active    Eth1/7\n 17   aci-demo:aci-demo-applicatoin    active    Eth1/7\n      :aci-demo-db\n 18   aci-demo:aci-demo-applicatoin    active    Eth1/7\n      :aci-demo-app\n VLAN Type  Vlan-mode\n ---- ----- ----------\n 16   enet  CE\n 17   enet  CE\n 18   enet  CE\n",
       "expected": {
-        "vlans": {}
+        "vlans": {
+          "16": {
+            "vlan_id": 16,
+            "name": "aci-demo:aci-demo-bd",
+            "status": "active",
+            "ports": [
+              "Ethernet1/7"
+            ],
+            "type": "enet",
+            "vlan_mode": "CE"
+          },
+          "17": {
+            "vlan_id": 17,
+            "name": "aci-demo:aci-demo-applicatoin:aci-demo-db",
+            "status": "active",
+            "ports": [
+              "Ethernet1/7"
+            ],
+            "type": "enet",
+            "vlan_mode": "CE"
+          },
+          "18": {
+            "vlan_id": 18,
+            "name": "aci-demo:aci-demo-applicatoin:aci-demo-app",
+            "status": "active",
+            "ports": [
+              "Ethernet1/7"
+            ],
+            "type": "enet",
+            "vlan_mode": "CE"
+          }
+        },
+        "tenant_vlans": {
+          "aci-demo:aci-demo-bd": {
+            "statuses": [
+              "active"
+            ],
+            "ethernet_ports": [
+              "Ethernet1/7"
+            ],
+            "port_channel_count": 0
+          },
+          "aci-demo:aci-demo-applicatoin:aci-demo-db": {
+            "statuses": [
+              "active"
+            ],
+            "ethernet_ports": [
+              "Ethernet1/7"
+            ],
+            "port_channel_count": 0
+          },
+          "aci-demo:aci-demo-applicatoin:aci-demo-app": {
+            "statuses": [
+              "active"
+            ],
+            "ethernet_ports": [
+              "Ethernet1/7"
+            ],
+            "port_channel_count": 0
+          }
+        }
       }
     }
   ]

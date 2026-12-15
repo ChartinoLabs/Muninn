@@ -1,0 +1,120 @@
+{
+  "os": "cisco_aci",
+  "command": "show interface switchport",
+  "schema": {
+    "name": "ShowInterfaceSwitchportResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SwitchportEntry",
+            "fields": {
+              "switchport": {
+                "type": "str",
+                "required": true
+              },
+              "operational_mode": {
+                "type": "str",
+                "required": false
+              },
+              "access_vlan": {
+                "type": "int",
+                "required": false
+              },
+              "trunk_native_vlan": {
+                "type": "int",
+                "required": false
+              },
+              "trunk_vlans_allowed": {
+                "type": "str",
+                "required": false
+              },
+              "switchport_monitor": {
+                "type": "str",
+                "required": false
+              },
+              "switchport_isolated": {
+                "type": "str",
+                "required": false
+              },
+              "switchport_block_multicast": {
+                "type": "str",
+                "required": false
+              },
+              "switchport_block_unicast": {
+                "type": "str",
+                "required": false
+              },
+              "access_vlan_name": {
+                "type": "str",
+                "required": false
+              },
+              "trunk_native_vlan_name": {
+                "type": "str",
+                "required": false
+              },
+              "voice_vlan": {
+                "type": "int",
+                "required": false
+              },
+              "extended_trust_state": {
+                "type": "str",
+                "required": false
+              },
+              "admin_private_vlan": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "str"
+                },
+                "required": false
+              },
+              "operational_private_vlan": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cisco ACI Switch Command Reference 11.x, S Commands, switchport excerpt",
+      "input": "Name: Ethernet1/1\n  Switchport: Enabled\n  Switchport Monitor: not-a-span-dest\n  Operational Mode: trunk\n  Access Mode Vlan: unknown (default)\n  Trunking Native Mode VLAN: unknown (default)\n  Trunking VLANs Allowed: none\n  FabricPath Topology List Allowed: 0\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/1": {
+            "switchport": "Enabled",
+            "switchport_monitor": "not-a-span-dest",
+            "operational_mode": "trunk",
+            "access_vlan_name": "default",
+            "trunk_native_vlan_name": "default"
+          }
+        }
+      }
+    },
+    {
+      "name": "Cisco Community 3016623, numeric native VLAN, switchport excerpt",
+      "input": "Name: Ethernet1/27\n  Switchport: Enabled\n  Switchport Monitor: not-a-span-dest\n  Operational Mode: trunk\n  Access Mode Vlan: 18 (default)\n  Trunking Native Mode VLAN: 18 (default)\n  Trunking VLANs Allowed: 4,17-18,32-36\n  FabricPath Topology List Allowed: 0\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/27": {
+            "switchport": "Enabled",
+            "switchport_monitor": "not-a-span-dest",
+            "operational_mode": "trunk",
+            "access_vlan_name": "default",
+            "trunk_native_vlan_name": "default",
+            "access_vlan": 18,
+            "trunk_native_vlan": 18,
+            "trunk_vlans_allowed": "4,17-18,32-36"
+          }
+        }
+      }
+    }
+  ]
+}

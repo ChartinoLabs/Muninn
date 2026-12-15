@@ -95,6 +95,38 @@
           }
         },
         "required": false
+      },
+      "fabric_peer_link_status": {
+        "type": "str",
+        "required": false
+      },
+      "members": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VpcMember",
+            "fields": {
+              "port": {
+                "type": "str",
+                "required": true
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "consistency": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "members_up": {
+        "type": "int",
+        "required": false
       }
     }
   },
@@ -137,6 +169,43 @@
         "type_2_consistency_status": "failed",
         "type_2_inconsistency_reason": "vPC peer-link does not exist",
         "operational_layer3_peer_router": "Disabled"
+      }
+    },
+    {
+      "name": "Cisco ACI Switch Command Reference 11.x, S Commands, vPC with virtual peer link and wrapped consistency result",
+      "input": "vPC domain id                       : 10\nPeer status                         : peer adjacency formed ok\nvPC keep-alive status               : Disabled\nConfiguration consistency status    : success\nPer-vlan consistency status         : success\nType-2 inconsistency reason         : Consistency Check Not Performed\nvPC role                            : primary, operational secondary\nNumber of vPCs configured           : 3\nPeer Gateway                        : Disabled\nDual-active excluded VLANs          : -\nGraceful Consistency Check          : Enabled\nAuto-recovery status                : Enabled (timeout = 240 seconds)\nOperational Layer3 Peer             : Disabled\n\nvPC Peer-link status\n---------------------------------------------------------------------------\nid   Port   Status Active vlans\n--   ----   ------ ------------\n1           up     -\n\nvPC status\n---------------------------------------------------------------------------\nid   Port   Status Consistency Reason                    Active vlans\n--   ----   ------ ----------- ------                    ------------\n343  Po1    up     success     success                   2501-2550\n\n1    Po3    up     success     success                   2\n\n344  Po5    down*  Not         Consistency Check Not      -\n                    Applicable  Performed\n",
+      "expected": {
+        "domain_id": 10,
+        "peer_status": "peer adjacency formed ok",
+        "keepalive_status": "Disabled",
+        "configuration_consistency_status": "success",
+        "per_vlan_consistency_status": "success",
+        "type_2_inconsistency_reason": "Consistency Check Not Performed",
+        "vpc_role": "primary, operational secondary",
+        "number_of_vpcs": 3,
+        "peer_gateway": "Disabled",
+        "graceful_consistency_check": "Enabled",
+        "auto_recovery_status": "Enabled (timeout = 240 seconds)",
+        "operational_layer3_peer_router": "Disabled",
+        "fabric_peer_link_status": "up",
+        "members_up": 2,
+        "members": {
+          "343": {
+            "port": "Port-channel1",
+            "status": "up",
+            "consistency": "success"
+          },
+          "1": {
+            "port": "Port-channel3",
+            "status": "up",
+            "consistency": "success"
+          },
+          "344": {
+            "port": "Port-channel5",
+            "status": "down*",
+            "consistency": "Not Applicable"
+          }
+        }
       }
     }
   ]

@@ -1,0 +1,99 @@
+{
+  "os": "cisco_aci",
+  "command": "show vrf all detail",
+  "schema": {
+    "name": "ShowVrfDetailResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VrfDetailEntry",
+            "fields": {
+              "vrf_id": {
+                "type": "int",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "vpn_id": {
+                "type": "str",
+                "required": false
+              },
+              "rd": {
+                "type": "str",
+                "required": false
+              },
+              "max_routes": {
+                "type": "int",
+                "required": true
+              },
+              "mid_threshold": {
+                "type": "int",
+                "required": true
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "AddressFamilyEntry",
+                    "fields": {
+                      "table_id": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "fwd_id": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cisco CommunityLive FY22Jun ACI ykamimura slide 21, tenant VRF excerpt",
+      "input": "VRF-Name: training:vrf1, VRF-ID: 24, State: Up\nVPNID: unknown\nRD: 107:2129934\nMax Routes: 0  Mid-Threshold: 0\nTable-ID: 0x80000018, AF: IPv6, Fwd-ID: 0x80000018, State: Up\nTable-ID: 0x00000018, AF: IPv4, Fwd-ID: 0x00000018, State: Up\n",
+      "expected": {
+        "vrfs": {
+          "training:vrf1": {
+            "vrf_id": 24,
+            "state": "Up",
+            "vpn_id": "unknown",
+            "rd": "107:2129934",
+            "max_routes": 0,
+            "mid_threshold": 0,
+            "address_families": {
+              "IPv6": {
+                "table_id": "0x80000018",
+                "fwd_id": "0x80000018",
+                "state": "Up"
+              },
+              "IPv4": {
+                "table_id": "0x00000018",
+                "fwd_id": "0x00000018",
+                "state": "Up"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
