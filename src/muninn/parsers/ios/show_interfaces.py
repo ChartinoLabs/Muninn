@@ -873,6 +873,11 @@ def _parse_block(lines: list[str]) -> InterfaceEntry | None:
 @register(OS.CISCO_IOSXE, "show interfaces")
 @register(
     OS.CISCO_IOSXE,
+    r"show interface (?P<interface>(?:[A-Za-z][A-Za-z-]* ?)?\d[\w./:-]*)",
+    doc_template="show interface <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show interfaces (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
     doc_template="show interfaces <interface>",
 )

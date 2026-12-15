@@ -1,5 +1,7 @@
 """Empty and multi-client IOS-XE switching responses."""
 
+from pathlib import Path
+
 import pytest
 
 from muninn import EmptyOutputError, Muninn
@@ -78,3 +80,21 @@ def test_trunk_tables_by_port() -> None:
     assert ports["Port-channel1"]["forwarding_vlans"] == ["10"]
     assert ports["Port-channel2"]["allowed_vlans"] == []
     assert "forwarding_vlans" not in ports["Port-channel2"]
+
+
+def test_stackwise_link_continuation() -> None:
+    """A link number without a switch number starts a new link on that switch."""
+    fixture = (
+        Path(__file__).parent
+        / "parsers/iosxe/show_stackwise-virtual/001_basic/input.txt"
+    )
+    # Hand-made variation on the hardware fixture, moving one port to link 2.
+    reply = fixture.read_text().replace(
+        "                                HundredGigE1/0/52",
+        "        2                       HundredGigE1/0/52",
+    )
+    result = Muninn().parse("ios-xe", "show stackwise-virtual", reply)
+    assert result["switches"]["1"]["links"] == {
+        "1": {"ports": ["HundredGigabitEthernet1/0/51"]},
+        "2": {"ports": ["HundredGigabitEthernet1/0/52"]},
+    }

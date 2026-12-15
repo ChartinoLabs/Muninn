@@ -13,7 +13,7 @@ class ModuleEntry(TypedDict):
     """Schema for a single module entry."""
 
     ports: int
-    card_type: str
+    card_type: NotRequired[str]
     model: str
     serial: NotRequired[str]
     mac_address: NotRequired[str]
@@ -42,6 +42,12 @@ class ShowModuleResult(TypedDict):
     modules: dict[str, ModuleEntry]
     chassis: NotRequired[ChassisInfo]
 
+
+# Fixed switches report inventory and versions in one row, without Card Type.
+_SWITCH_ROW = re.compile(
+    r"^(?P<mod>\d+)\s+(?P<ports>\d+)\s+(?P<model>\S+)\s+(?P<serial>\S+)\s+"
+    r"(?P<mac>\w{4}\.\w{4}\.\w{4})\s+(?P<hw>\S+)\s+(?P<sw>\S+)$"
+)
 
 # Module card table row:
 # 1   48   48-Port 10GE / 25GE        C9600-LC-48YL  CAT2431L0MD
@@ -159,6 +165,15 @@ def _parse_line(
 
     if m := _CHASSIS_TYPE.match(line):
         chassis_type = m.group("chassis_type")
+    elif m := _SWITCH_ROW.match(line):
+        modules[m["mod"]] = ModuleEntry(
+            ports=int(m["ports"]),
+            model=m["model"],
+            serial=m["serial"],
+            mac_address=m["mac"],
+            hw=m["hw"],
+            sw=m["sw"],
+        )
     elif m := _MODULE_ROW.match(line):
         _parse_module_row(m, modules)
     elif m := _MAC_ROW.match(line):

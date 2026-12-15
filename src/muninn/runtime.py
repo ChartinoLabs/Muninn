@@ -21,9 +21,53 @@ from muninn.registry import ParserCandidate, ParserSource, RuntimeRegistry
 logger = logging.getLogger(__name__)
 
 
+# Only whole, recognized table headings count as empty. In particular a
+# sensor row remains useful even if the fan and supply tables below are empty.
+_CATALYST_HEADERS = {
+    "show controllers ethernet-controller": r"Transmit\s+\S+\s+Receive"
+    r"(?:\s+LAST UPDATE \d+ msecs AGO)?",
+    "show switch": r"(?:Switch/Stack Mac Address : [^\n]+\s+)?"
+    r"(?:Mac persistency wait time: [^\n]+\s+)?(?:H/W\s+Current\s+)?"
+    r"Switch#\s+Role\s+Mac Address\s+Priority\s+Version\s+State",
+    "show module": r"(?:Chassis Type: \S+\s+)?"
+    r"(?:Mod\s+Ports\s+Card Type\s+Model\s+Serial No\."
+    r"|Switch\s+Ports\s+Model\s+Serial No\.\s+MAC address\s+Hw Ver\.\s+Sw Ver\.)",
+    "show environment all": r"(?:show environment all"
+    r"|Sensor List: Environmental Monitoring"
+    r"|Sensor\s+Location\s+State\s+Reading\s+Range\(min-max\)"
+    r"|Switch\s+FAN\s+Speed\s+State(?:\s+Airflow direction)?"
+    r"|SW\s+PID\s+Serial#\s+Status\s+Sys Pwr\s+PoE Pwr\s+Watts)",
+    "show stackwise-virtual": r"(?:Stackwise Virtual Configuration:"
+    r"|Switch\s+Stackwise Virtual Link\s+Ports)",
+    "show platform software audit summary": r"(?:=+\s+)?AUDIT LOG ON "
+    r"(?:ACTIVE|STANDBY|chassis \d+ route-processor \d+)",
+    "show power inline": r"(?:Module\s+Available\s+Used\s+Remaining(?:\s+\(Watts\)){3}"
+    r"|Interface\s+Admin\s+Oper\s+Power\s+Device\s+Class"
+    r"(?:\s+Max)?(?:\s+\(Watts\))?)",
+}
+
+
+def _empty_catalyst_table(command: str, text: str) -> bool:
+    """Allow repeated headings and separator lines, but never discard data."""
+    if command.startswith("show controllers ethernet-controller "):
+        command = "show controllers ethernet-controller"
+    header = _CATALYST_HEADERS.get(command)
+    if not header:
+        return False
+    if re.fullmatch(
+        r"(?i)(?:%\s*)?(?:stackwise[ -]virtual|power inline) "
+        r"(?:is )?not (?:active|running)\.?",
+        text,
+    ):
+        return True
+    return bool(re.fullmatch(rf"(?:{header})(?:\s+(?:[-+]+|{header}))*", text))
+
+
 def _empty_iosxe_table(command: str, text: str) -> bool:
     """Check replies whose meaning depends on the IOS-XE command."""
     command = " ".join(command.lower().split())
+    if _empty_catalyst_table(command, text):
+        return True
     # Other CDP commands can return a structured disabled state.
     if command == "show cdp interface":
         return text == "% CDP is not enabled"
@@ -117,8 +161,6 @@ _NOTHING_TO_REPORT = {
         r"|Slot\s+Type\s+State\s+Insert time \(ago\)\s+-+\s+-+\s+-+\s+-+"
         r"|(?:\*\*State Acronym:[^\n]+\s+)?Resource\s+Usage\s+Max\s+Warning\s+"
         r"Critical\s+State\s+-+"
-        r"|=+\s+AUDIT LOG ON (?:ACTIVE|STANDBY|chassis \d+ route-processor \d+)"
-        r"\s+-+"
         r"|PID\s+Runtime\(ms\)\s+Invoked\s+uSecs\s+5Sec\s+1Min\s+5Min\s+TTY\s+Process"
         r"|Pid\s+Text\s+Data\s+Stack\s+Dynamic\s+RSS\s+Name\s+-+"
         r"|Current Boot Variables:(?:\s+Boot Variables on next reload:)?"
