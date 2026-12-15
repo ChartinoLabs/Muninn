@@ -18,7 +18,7 @@ class BfdNeighborEntry(TypedDict):
     local_discriminator: int
     remote_discriminator: int
     rh_rs: str
-    holddown: int
+    holddown: NotRequired[int]
     holddown_multiplier: int
     state: str
     vrf: str
@@ -37,9 +37,6 @@ class ShowBfdNeighborsResult(TypedDict):
     total_entries: NotRequired[int]
 
 
-# Matches the holddown field: digits followed by (multiplier)
-_HOLDDOWN_RE = re.compile(r"^(\d+)\((\d+)\)$")
-
 # Tabular data line — starts with optional * then an IP address
 _DATA_LINE_RE = re.compile(
     r"^\*?"
@@ -47,31 +44,12 @@ _DATA_LINE_RE = re.compile(
     rf"(?P<neigh_addr>{IPV4_ADDRESS})\s+"
     r"(?P<ld>\d+)/(?P<rd>\d+)\s+"
     r"(?P<rh_rs>\S+)\s+"
-    r"(?P<holddown>\d+\(\d+\))\s+"
+    r"(?P<holddown>\d+|N/A)\((?P<multiplier>\d+)\)\s+"
     r"(?P<state>\S+)\s+"
     r"(?P<intf>\S+)\s+"
     r"(?P<vrf>\S+)\s+"
-    r"(?P<type>\S+)\s*$"
+    r"(?P<type>\S+)(?:\s+\S+)?\s*$"
 )
-
-
-def _parse_holddown(raw: str) -> tuple[int, int]:
-    """Parse holddown field like '862(3)' into (holddown, multiplier).
-
-    Args:
-        raw: Raw holddown string from CLI output.
-
-    Returns:
-        Tuple of (holddown_ms, multiplier).
-
-    Raises:
-        ValueError: If the holddown format is invalid.
-    """
-    m = _HOLDDOWN_RE.match(raw)
-    if not m:
-        msg = f"Invalid holddown format: {raw!r}"
-        raise ValueError(msg)
-    return int(m.group(1)), int(m.group(2))
 
 
 @register(OS.CISCO_NXOS, "show bfd neighbors")
@@ -106,20 +84,23 @@ class ShowBfdNeighborsParser(BaseParser["ShowBfdNeighborsResult"]):
             neigh_addr = m.group("neigh_addr")
             interface = canonical_interface_name(m.group("intf"), os=OS.CISCO_NXOS)
 
-            holddown, multiplier = _parse_holddown(m.group("holddown"))
-
             entry: BfdNeighborEntry = {
                 "our_address": m.group("our_addr"),
                 "local_discriminator": int(m.group("ld")),
                 "remote_discriminator": int(m.group("rd")),
                 "rh_rs": m.group("rh_rs"),
-                "holddown": holddown,
-                "holddown_multiplier": multiplier,
+                "holddown_multiplier": int(m.group("multiplier")),
                 "state": m.group("state"),
                 "vrf": m.group("vrf"),
                 "session_type": m.group("type"),
             }
 
+            if m["holddown"] != "N/A":
+                entry["holddown"] = int(m["holddown"])
+            if interface in neighbors.get(neigh_addr, {}):
+                raise ValueError(
+                    f"Duplicate BFD session for {neigh_addr} on {interface}"
+                )
             if neigh_addr not in neighbors:
                 neighbors[neigh_addr] = {}
             neighbors[neigh_addr][interface] = entry

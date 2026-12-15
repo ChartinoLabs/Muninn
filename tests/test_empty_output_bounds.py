@@ -1,0 +1,28 @@
+"""Empty-output patterns never run on long replies."""
+
+import time
+
+import pytest
+
+from muninn import Muninn
+
+
+@pytest.mark.parametrize(
+    ("os", "command", "reply"),
+    [
+        ("nxos", "show hardware rate-limiter", "a " * 20000 + "not runnin"),
+        (
+            "nxos",
+            "show hardware rate-limiter",
+            "R-L Class Config Allowed Dropped Total" + " " * 20000 + "x",
+        ),
+    ],
+)
+def test_long_replies_are_quick(os: str, command: str, reply: str) -> None:
+    """A long reply that almost matches doesn't make the pattern backtrack."""
+    start = time.perf_counter()
+    try:
+        Muninn().parse(os, command, reply)
+    except Exception:  # noqa: BLE001, S110 - only the time matters
+        pass
+    assert time.perf_counter() - start < 1
