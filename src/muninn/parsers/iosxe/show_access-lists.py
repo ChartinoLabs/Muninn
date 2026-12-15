@@ -57,7 +57,7 @@ _IPV6_ACE_RE = re.compile(
 )
 
 # Match count: (NNN matches) or (NNN match)
-_MATCH_COUNT_RE = re.compile(r"\((\d+)\s+matches?\)")
+_MATCH_COUNT_RE = re.compile(r"\((\d+)\s+match(?:es)?\)")
 
 
 def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
@@ -88,6 +88,9 @@ def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
     else:
         parsed = parse_extended_ace_body(body, ip_version=4)
 
+    # Keep the schedule name in the rule. Its current status belongs only
+    # to the parsed time range and flips without any configuration change.
+    full_line = re.sub(r"(\btime-range\s+\S+)\s+\((?:in)?active\)", r"\1", full_line)
     entry: dict[str, object] = {
         "sequence": sequence,
         "action": action,
@@ -151,6 +154,7 @@ def _try_header(
     return None
 
 
+@register(OS.CISCO_IOSXE, "show ip access-lists")
 @register(OS.CISCO_IOSXE, "show access-lists")
 class ShowAccessListsParser(BaseParser[ShowAccessListsResult]):
     """Parser for 'show access-lists' on IOS-XE.
@@ -189,6 +193,8 @@ class ShowAccessListsParser(BaseParser[ShowAccessListsResult]):
             header = _try_header(stripped)
             if header:
                 current_name, current_type, is_ipv6 = header
+                if current_name in access_lists:
+                    raise ValueError(f"Ambiguous ACL name: {current_name}")
                 access_lists[current_name] = {
                     "type": current_type,
                     "entries": {},
@@ -205,7 +211,10 @@ class ShowAccessListsParser(BaseParser[ShowAccessListsResult]):
 
             if entry:
                 seq_key = str(entry["sequence"])
-                access_lists[current_name]["entries"][seq_key] = entry
+                entries = access_lists[current_name]["entries"]
+                if seq_key in entries:
+                    raise ValueError(f"Duplicate sequence {seq_key} in {current_name}")
+                entries[seq_key] = entry
 
         if not access_lists:
             msg = "No access lists found in output"

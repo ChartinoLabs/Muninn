@@ -1,7 +1,7 @@
 """Parser for 'show crypto isakmp sa' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -23,7 +23,7 @@ _COLUMN_HEADER_RE = re.compile(
 # Status is a single non-whitespace word (e.g. ACTIVE, STANDBY).
 _ENTRY_RE = re.compile(
     r"^\s*(?P<dst>\S+)\s+(?P<src>\S+)\s+(?P<state>\S+)"
-    r"\s+(?P<conn_id>\d+)\s+(?P<status>\S+)\s*$"
+    r"\s+(?P<conn_id>\d+)\s+(?P<status>\S+)(?P<deleted>\s+\(deleted\))?\s*$"
 )
 
 
@@ -35,6 +35,13 @@ class IsakmpSaEntry(TypedDict):
     state: str
     conn_id: int
     status: str
+    deleted: NotRequired[bool]
+
+
+class EstablishedPeer(TypedDict):
+    """Distinct statuses across concurrent established SAs for two endpoints."""
+
+    statuses: list[str]
 
 
 class ShowCryptoIsakmpSaResult(TypedDict):
@@ -47,6 +54,7 @@ class ShowCryptoIsakmpSaResult(TypedDict):
     destination address.
     """
 
+    established_peers: NotRequired[dict[str, dict[str, EstablishedPeer]]]
     ipv4_sa: dict[str, IsakmpSaEntry]
     ipv6_sa: dict[str, IsakmpSaEntry]
 
@@ -63,6 +71,8 @@ def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:
         if not m:
             continue
         conn_id = int(m.group("conn_id"))
+        if str(conn_id) in entries:
+            raise ValueError("Duplicate connection in ISAKMP table")
         entries[str(conn_id)] = IsakmpSaEntry(
             dst=m.group("dst"),
             src=m.group("src"),
@@ -70,6 +80,8 @@ def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:
             conn_id=conn_id,
             status=m.group("status"),
         )
+        if m["deleted"]:
+            entries[str(conn_id)]["deleted"] = True
     return entries
 
 
@@ -134,8 +146,20 @@ class ShowCryptoIsakmpSaParser(BaseParser[ShowCryptoIsakmpSaResult]):
             msg = "No IPv4 or IPv6 Crypto ISAKMP SA section header found in output"
             raise ValueError(msg)
 
-        result: dict = {
+        result: ShowCryptoIsakmpSaResult = {
             "ipv4_sa": _parse_section(ipv4_lines),
             "ipv6_sa": _parse_section(ipv6_lines),
         }
-        return cast(ShowCryptoIsakmpSaResult, result)
+        # Initiator and responder can switch after a rekey. Group live
+        # associations by unordered endpoint pair, without connection IDs.
+        peers: dict[str, dict[str, EstablishedPeer]] = {}
+        for row in (*result["ipv4_sa"].values(), *result["ipv6_sa"].values()):
+            if row["state"] != "QM_IDLE" or row.get("deleted"):
+                continue
+            a, b = sorted((row["src"], row["dst"]))
+            peer = peers.setdefault(a, {}).setdefault(b, {"statuses": []})
+            if row["status"] not in peer["statuses"]:
+                peer["statuses"].append(row["status"])
+        if peers:
+            result["established_peers"] = peers
+        return result

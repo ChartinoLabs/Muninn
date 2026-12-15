@@ -64,10 +64,40 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
     return bool(re.fullmatch(rf"(?:{header})(?:\s+(?:[-+]+|{header}))*", text))
 
 
+_IOSXE_EMPTY_HEADERS = {
+    "show netconf-yang sessions": r"Number of sessions\s*:\s*0",
+    "show crypto isakmp sa": r"(?:IPv[46] Crypto ISAKMP SA\s*(?:"
+    r"dst\s+src\s+state\s+conn-id\s+status\s*)?)+",
+    "show crypto isakmp key": r"Keyring\s+Hostname/Address\s+Preshared Key",
+    "show crypto gdoi rekey sa": r"dst\s+src\s+conn-id\s+status",
+    "show crypto gdoi ipsec sa": r"(?:SA created for group \S+:\s*(?:\S+\d:\s*)?)+",
+    "show crypto gdoi gm pubkey": r"(?:GDOI Group:\s*\S+\s*)+",
+    "show crypto gdoi gm acl": r"(?:Group Name\s*:\s*\S+\s*"
+    r"(?:ACL (?:Downloaded From KS \S+|Configured Locally):\s*)*)+",
+    "show policy-map control-plane": r"Control Plane(?:\s+Service-policy input: \S+)?",
+    "show policy-map interface": r"\S+\d(?:\s+Service-policy output: \S+)?",
+    "show ip route 0.0.0.0": r"% Network not in table",
+    "show memory": r"Head\s+Total\(b\)\s+Used\(b\)\s+Free\(b\)"
+    r"\s+Lowest\(b\)\s+Largest\(b\)",
+    "show users": r"Line\s+User\s+Host\(s\)\s+Idle\s+Location"
+    r"(?:\s+Interface\s+User\s+Mode\s+Idle\s+Peer Address)?",
+}
+
+
+def _empty_feature_table(command: str, text: str) -> bool:
+    """Recognize only whole, command-specific empty replies."""
+    if command.startswith("show policy-map interface "):
+        command = "show policy-map interface"
+    elif command.startswith("show crypto gdoi gm acl "):
+        command = "show crypto gdoi gm acl"
+    header = _IOSXE_EMPTY_HEADERS.get(command)
+    return bool(header and re.fullmatch(header, text, re.IGNORECASE))
+
+
 def _empty_iosxe_table(command: str, text: str) -> bool:
     """Check replies whose meaning depends on the IOS-XE command."""
     command = " ".join(command.lower().split())
-    if _empty_catalyst_table(command, text):
+    if _empty_catalyst_table(command, text) or _empty_feature_table(command, text):
         return True
     # Other CDP commands can return a structured disabled state.
     if command == "show cdp interface":
@@ -194,7 +224,7 @@ _NOTHING_TO_REPORT = {
         r"|(?i:(?:%\s*)?NETCONF(?:-YANG)? (?:is )?not (?:active|running)\.?)"
         r"|(?:[RCS]: Global-lock on \w+ datastore\s+)*"
         r"(?:Number of sessions\s*:\s*0\s+)?session-id\s+transport\s+username\s+"
-        r"source-host\s+global-lock\s+-+"
+        r"source-host\s+global-lock(?:\s+-+)?"
         r"|Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
         r"(?:\s+<redacted>)*"
         r"|(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
@@ -202,7 +232,8 @@ _NOTHING_TO_REPORT = {
         r"|(?:(?:Tag \S+:\s+)?IS-IS Level-[12] Link State Database:\s+"
         r"LSPID\s+LSP Seq Num\s+LSP Checksum\s+LSP Holdtime/Rcvd\s+ATT/P/OL\s*)+"
         r"|(?:For address family: [\w-]+(?: [\w-]+)*\s*)+"
-        r"|(?i:(?:%\s*)?(?:(?:LLDP|CDP|UDLD|MST|DHCP snooping|Spanning tree)"
+        r"|(?i:(?:%\s*)?(?:(?:LLDP|CDP|UDLD|MST|ISAKMP|IPsec|"
+        r"GDOI|DHCP snooping|Spanning tree)"
         r"\s+(?:is\s+)?)?not (?:active|running)\.?)"
         r"|no spanning tree info available for \S+"
         r"|% Switch is not in mst mode|No Virtual LANs configured\."

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from muninn.exceptions import EmptyOutputError
+from muninn.exceptions import EmptyOutputError, ParseError
 from muninn.os import OS
 from muninn.runtime import Muninn
 
@@ -76,3 +78,56 @@ def test_ios_switching_empty(runtime: Muninn, command: str, output: str) -> None
     """Treat inactive features and bare headings as absent."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios", command, output)
+
+
+@pytest.mark.parametrize("command", ["show crypto isakmp sa", "show crypto isakmp key"])
+def test_isakmp_headings(runtime: Muninn, command: str) -> None:
+    """Use the original header-only captures as negative fixtures."""
+    folder = Path(__file__).parent / "iosxe" / command.replace(" ", "_")
+    text = (folder / "001_basic/input.txt").read_text()
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("iosxe", command, text)
+
+
+@pytest.mark.parametrize(
+    ("command", "output"),
+    [
+        ("show ip route 0.0.0.0", "% Network not in table"),
+        ("show memory", "Head    Total(b) Used(b) Free(b) Lowest(b) Largest(b)"),
+        ("show crypto gdoi rekey sa", "dst   src   conn-id   status"),
+        ("show crypto gdoi gm pubkey", "GDOI Group: test"),
+        ("show crypto gdoi gm acl local", "Group Name: blue\n ACL Configured Locally:"),
+        (
+            "show crypto gdoi gm acl download",
+            "Group Name: blue\n ACL Downloaded From KS 192.0.2.1:",
+        ),
+        (
+            "show crypto gdoi ipsec sa",
+            "SA created for group blue:\n  GigabitEthernet2:",
+        ),
+        ("show crypto gdoi rekey sa", "% GDOI is not active"),
+        ("show policy-map control-plane", "Control Plane"),
+        ("show policy-map interface Gi2 output", "GigabitEthernet2"),
+        ("show users", "Line User Host(s) Idle Location"),
+        ("show netconf-yang sessions", "There are no active sessions"),
+        ("show netconf-yang sessions", "Number of sessions : 0"),
+        (
+            "show netconf-yang sessions",
+            "session-id  transport    username    source-host    global-lock",
+        ),
+    ],
+)
+def test_iosxe_empty_tables(runtime: Muninn, command: str, output: str) -> None:
+    """Treat headings or a missing default route as absent data."""
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("iosxe", command, output)
+
+
+def test_starting_netconf_service(runtime: Muninn) -> None:
+    """A C8000V startup error is not a successful observation of zero sessions."""
+    with pytest.raises(ParseError):
+        runtime.parse(
+            "iosxe",
+            "show netconf-yang sessions",
+            "% Error: Currently unable to process request",
+        )

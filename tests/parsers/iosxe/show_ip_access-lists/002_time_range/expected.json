@@ -1,0 +1,47 @@
+{
+    "access_lists": {
+        "LAB-TIMED": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit tcp any any eq 443 time-range LAB-HOURS",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "443"
+                            ]
+                        },
+                        "time_range": {
+                            "name": "LAB-HOURS",
+                            "status": "inactive"
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "deny",
+                    "line": "deny ip any any",
+                    "parsed": {
+                        "protocol": "ip",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

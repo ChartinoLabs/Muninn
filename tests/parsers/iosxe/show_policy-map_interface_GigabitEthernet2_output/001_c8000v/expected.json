@@ -1,0 +1,58 @@
+{
+    "service_policies": {
+        "LAB-OUT": {
+            "direction": "output",
+            "classes": {
+                "PROBES": {
+                    "match_type": "match-any",
+                    "packets": 0,
+                    "bytes": 0,
+                    "offered_rate_bps": 0,
+                    "drop_rate_bps": 0,
+                    "queueing": {
+                        "queue_limit_packets": 80,
+                        "queue_depth": 0,
+                        "total_drops": 0,
+                        "no_buffer_drops": 0,
+                        "pkts_output": 0,
+                        "bytes_output": 0,
+                        "bandwidth_percent": 10
+                    },
+                    "qos_set": {
+                        "dscp": {
+                            "af21": {}
+                        }
+                    },
+                    "match": [
+                        "access-group name LAB-PROBE"
+                    ]
+                },
+                "class-default": {
+                    "match_type": "match-any",
+                    "packets": 2,
+                    "bytes": 120,
+                    "offered_rate_bps": 0,
+                    "drop_rate_bps": 0,
+                    "queueing": {
+                        "queue_limit_packets": 64,
+                        "queue_depth": 0,
+                        "total_drops": 0,
+                        "no_buffer_drops": 0,
+                        "pkts_output": 2,
+                        "bytes_output": 120
+                    },
+                    "shape": {
+                        "type": "average",
+                        "cir": 10000000,
+                        "bc": 40000,
+                        "be": 40000,
+                        "target_rate": 10000000
+                    },
+                    "match": [
+                        "any"
+                    ]
+                }
+            }
+        }
+    }
+}
