@@ -15,6 +15,7 @@ class FanEntry(TypedDict):
 
     speed: int
     state: str
+    airflow: NotRequired[str]
 
 
 class FanPsEntry(TypedDict):
@@ -72,27 +73,32 @@ class ShowEnvironmentAllResult(TypedDict):
     switches: dict[str, SwitchEntry]
 
 
+# Within a field only single spaces join words. Leave column padding untouched.
+_WORDS = r"\S+(?: \S+)*"
+
+# ISR locations can be slots or subslots and have no range column.
 # The sign is separated from the digits on a virtual switch ("-    999").
 _SENSOR_ROW = re.compile(
-    # Names and states are words joined by single spaces, so no two quantifiers
-    # compete for the same spaces.
-    r"^(?P<name>\S+(?: \S+)*)\s{2,}(?P<location>\d+)\s+(?P<state>\S+(?: \S+)*)\s{2,}"
-    r"(?:(?P<sign>-) *)?(?P<reading>\d+)\s+(?P<unit>\S+)\s+"
-    r"(?:na|(?P<minimum>-?\d+)\s*-\s*(?P<maximum>-?\d+))$",
+    rf"^(?P<name>{_WORDS})\s{{2,}}(?P<location>\S+)\s+(?P<state>{_WORDS})\s{{2,}}"
+    r"(?:(?P<sign>-) *)?(?P<reading>\d+)\s+(?P<unit>\S+)"
+    r"(?:\s+(?:na|(?P<minimum>-?\d+)\s*-\s*(?P<maximum>-?\d+)))?$",
     re.IGNORECASE,
 )
 
 # Fan table row: "  1     1 35840     OK"
 _FAN_ROW = re.compile(
-    r"^\s*(?P<switch>\d+)\s+(?P<fan>\d+)\s+(?P<speed>\d+)\s+(?P<state>\S+)\s*$"
+    r"^(?P<switch>\d+)\s+(?P<fan>\d+)\s+(?P<speed>\d+)\s+(?P<state>\S+)"
+    rf"(?:\s+(?P<airflow>{_WORDS}))?$"
 )
 
 # Fan PS status: "FAN PS-1 is OK" or "FAN PS-1 is NOT PRESENT"
-_FAN_PS = re.compile(r"^FAN\s+PS-(?P<ps>\d+)\s+is\s+(?P<state>.+?)\s*$", re.IGNORECASE)
+_FAN_PS = re.compile(
+    rf"^FAN\s+PS-(?P<ps>\d+)\s+is\s+(?P<state>{_WORDS})$", re.IGNORECASE
+)
 
 # System temperature header: "Switch 1: SYSTEM TEMPERATURE is OK"
 _SYS_TEMP = re.compile(
-    r"^Switch\s+(?P<switch>\d+):\s+SYSTEM\s+TEMPERATURE\s+is\s+(?P<state>.+?)\s*$",
+    rf"^Switch\s+(?P<switch>\d+):\s+SYSTEM\s+TEMPERATURE\s+is\s+(?P<state>{_WORDS})$",
     re.IGNORECASE,
 )
 
@@ -117,10 +123,10 @@ _PS_ROW = re.compile(
     r"^(?P<sw>\d+)(?P<slot>[A-Z])\s+"
     r"(?P<pid>\S+)\s+"
     r"(?P<serial>\S+)\s+"
-    r"(?P<status>.+?)\s{2,}"
+    rf"(?P<status>{_WORDS})\s{{2,}}"
     r"(?P<sys_pwr>\S+)\s+"
     r"(?P<poe_pwr>\S+)\s+"
-    r"(?P<watts>\d+)\s*$"
+    r"(?P<watts>\d+|(?i:unknown)|--)$"
 )
 
 # Power supply not present row: "3B  Not Present"
@@ -202,10 +208,13 @@ def _apply_fan_row(match: re.Match[str], switches: dict[str, SwitchEntry]) -> No
     sw = _get_or_create_switch(switches, match.group("switch"))
     if "fans" not in sw:
         sw["fans"] = {}
-    sw["fans"][match.group("fan")] = FanEntry(
+    entry = FanEntry(
         speed=int(match.group("speed")),
         state=match.group("state").lower(),
     )
+    if match["airflow"]:
+        entry["airflow"] = match["airflow"].lower()
+    sw["fans"][match["fan"]] = entry
 
 
 def _apply_fan_ps(
@@ -231,11 +240,15 @@ def _apply_ps_row(match: re.Match[str], switches: dict[str, SwitchEntry]) -> Non
     slot = match.group("slot")
     entry = PowerSupplyEntry(
         status=match.group("status").strip().lower(),
-        pid=match.group("pid"),
-        serial_number=match.group("serial"),
         system_power=match.group("sys_pwr").lower(),
-        watts=int(match.group("watts")),
     )
+    # An unpowered slot can report status without any hardware identification.
+    if match["pid"].lower() not in {"unknown", "--"}:
+        entry["pid"] = match["pid"]
+    if match["serial"].lower() not in {"unknown", "--"}:
+        entry["serial_number"] = match["serial"]
+    if match["watts"].isdigit():
+        entry["watts"] = int(match["watts"])
     poe = _normalize_poe(match.group("poe_pwr"))
     if poe is not None:
         entry["poe_power"] = poe
@@ -285,7 +298,7 @@ class ShowEnvironmentAllParser(BaseParser[ShowEnvironmentAllResult]):
             output: Raw CLI output from 'show environment all' command.
 
         Returns:
-            Parsed environment data keyed by switch number.
+            Parsed environment data keyed by switch number or sensor location.
 
         Raises:
             ValueError: If no environment data is found.
