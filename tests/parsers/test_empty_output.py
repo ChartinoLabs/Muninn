@@ -172,3 +172,45 @@ def test_xr_macsec_empty(runtime: Muninn, command: str, header: str) -> None:
                 "show macsec " + command,
                 "Tue Mar  3 12:34:56.123 UTC\n" + reply,
             )
+
+
+@pytest.mark.parametrize(
+    ("command", "output"),
+    [
+        ("show ntp associations", "% NTP is not running"),
+        (
+            "show ntp associations",
+            "address ref clock st when poll reach delay offset disp",
+        ),
+        ("show sdr", "Type NodeName NodeState RedState PartnerName\n---------"),
+        ("show memory summary", "node: node0_RP0_CPU0\n------"),
+        ("show flow monitor-map M", "Flow Monitor Map : M\n-------"),
+        ("show flow exporter-map E", "Flow Exporter Map : E\n---"),
+        ("show flow exporter E location 0/0/CPU0", "NetFlow is not active"),
+        ("show qos interface Gi0/0/0/0 input", "QoS not running"),
+        (
+            "show isis adjacency Gi0/0/0/1 detail",
+            "% No IS-IS instances are configured to use GigabitEthernet0/0/0/1",
+        ),
+        (
+            "show mpls interface",
+            "Interface LDP Tunnel Static Enabled\n--- --- --- --- ---",
+        ),
+        ("show install active summary", "Optional Packages Version\n---- ---"),
+    ],
+)
+def test_xr_inactive_or_heading(runtime: Muninn, command: str, output: str) -> None:
+    """Accept timestamped absence without swallowing real records."""
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("ios-xr", command, "Tue Dec 15 11:12:00.100 UTC\n" + output)
+
+
+def test_xr_no_labeled_peers(runtime: Muninn) -> None:
+    """A speaker row alone is not a peer."""
+    folder = Path(__file__).parent / "cisco_iosxr"
+    summary = folder / "show_bgp_vrf_ipv4_labeled-unicast_summary/001_xrd/input.txt"
+    header = summary.read_text().partition("St/PfxRcd")[0] + "St/PfxRcd"
+    with pytest.raises(EmptyOutputError):
+        runtime.parse(
+            "ios-xr", "show bgp vrf BLUE ipv4 labeled-unicast summary", header
+        )

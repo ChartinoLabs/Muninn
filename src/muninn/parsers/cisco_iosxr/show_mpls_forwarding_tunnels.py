@@ -26,6 +26,7 @@ class TunnelDetail(Tunnel, total=False):
 
     forwarding_class: int
     tunnel_weight: int
+    encapsulation_bytes: list[int]
 
 
 _ROW = re.compile(r"^(?:(\S+)\s+|\s+)[^\s:]+\s+(\S+)\s+(\S+)\s+\d+\s*$")
@@ -79,3 +80,23 @@ class ShowMplsForwardingTunnelsDetailParser(BaseParser[dict[str, TunnelDetail]])
     def parse(cls, output: str) -> dict[str, TunnelDetail]:
         """Read both path and tunnel weights."""
         return _tunnels(output)
+
+
+@register(OS.CISCO_IOSXR, r"show mpls forwarding tunnels (?P<tunnel>\d+) detail")
+class ShowMplsForwardingTunnelDetailParser(BaseParser[dict[str, TunnelDetail]]):
+    """Read the egress encapsulation sizes for a numbered tunnel."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
+
+    @classmethod
+    def parse(cls, output: str) -> dict[str, TunnelDetail]:
+        """Keep all distinct encapsulation sizes across parallel paths."""
+        tunnels = _tunnels(output)
+        if len(tunnels) != 1:
+            raise ValueError("Expected a single numbered forwarding tunnel")
+        sizes = {
+            int(size) for size in re.findall(r"MAC/Encaps: \d+/(\d+), MTU:", output)
+        }
+        if sizes:
+            next(iter(tunnels.values()))["encapsulation_bytes"] = sorted(sizes)
+        return tunnels

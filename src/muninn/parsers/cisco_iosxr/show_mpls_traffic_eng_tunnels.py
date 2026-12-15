@@ -36,6 +36,13 @@ class Tunnel(TypedDict, total=False):
     soft_preemption: str
     bfd: str
     forwarding_adjacency: str
+    tiebreaker: str
+    delay_limit: str
+    delay_measurement: str
+    invalidation_timeout_ms: int
+    invalidation_action: str
+    self_ping: str
+    reoptimize_on_affinity_failure: str
 
 
 class RemoteTunnel(TypedDict):
@@ -121,15 +128,15 @@ def _remote(result: ShowMplsTrafficEngTunnelsResult, block: str) -> None:
         ).setdefault(number, RemoteTunnel(signalling=[]))["signalling"].append(state[1])
 
 
-@register(OS.CISCO_IOSXR, r"show mpls traffic-eng tunnels (?P<tunnel>\d+)")
-@register(OS.CISCO_IOSXR, "show mpls traffic-eng tunnels")
-class ShowMplsTrafficEngTunnelsParser(BaseParser[ShowMplsTrafficEngTunnelsResult]):
+class _MplsTrafficEngTunnelsTable:
     """Parse tunnel configuration, path options and signalling state."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
+    _setting = staticmethod(_parse_line)
+
     @classmethod
-    def parse(cls, output: str) -> ShowMplsTrafficEngTunnelsResult:
+    def _parse(cls, output: str) -> ShowMplsTrafficEngTunnelsResult:
         """Return tunnel configuration, path options and signalling state."""
         result: ShowMplsTrafficEngTunnelsResult = {}
         for block in re.split(r"(?m)(?=^(?:Name:|LSP Tunnel ))", output):
@@ -148,9 +155,55 @@ class ShowMplsTrafficEngTunnelsParser(BaseParser[ShowMplsTrafficEngTunnelsResult
             for line in block.splitlines()[1:]:
                 if line.strip() == "History:":
                     break
-                _parse_line(tunnel, line.strip())
+                cls._setting(tunnel, line.strip())
             heads[name] = tunnel
         if not result:
             msg = "No tunnel configuration, path options and signalling state found"
             raise ValueError(msg)
         return result
+
+
+@register(OS.CISCO_IOSXR, r"show mpls traffic-eng tunnels (?P<tunnel>\d+)")
+@register(OS.CISCO_IOSXR, "show mpls traffic-eng tunnels")
+class ShowMplsTrafficEngTunnelsParser(
+    _MplsTrafficEngTunnelsTable, BaseParser[ShowMplsTrafficEngTunnelsResult]
+):
+    """Parse the full table."""
+
+    @classmethod
+    def parse(cls, output: str) -> ShowMplsTrafficEngTunnelsResult:
+        """Read all displayed entries."""
+        return cls._parse(output)
+
+
+@register(OS.CISCO_IOSXR, r"show mpls traffic-eng tunnel (?P<tunnel>\d+)")
+class ShowMplsTrafficEngTunnelParser(
+    _MplsTrafficEngTunnelsTable, BaseParser[ShowMplsTrafficEngTunnelsResult]
+):
+    """Read additional path-selection constraints on a numbered tunnel."""
+
+    @staticmethod
+    def _setting(tunnel: Tunnel, line: str) -> None:
+        _parse_line(tunnel, line)
+        label, _, raw = line.partition(":")
+        value = raw.strip()
+        match label:
+            case "Tiebreaker":
+                tunnel["tiebreaker"] = value
+            case "Delay-limit":
+                tunnel["delay_limit"] = value
+            case "Delay-measurement":
+                tunnel["delay_measurement"] = value
+            case "Self-ping":
+                tunnel["self_ping"] = value
+            case "Reoptimization after affinity failure":
+                tunnel["reoptimize_on_affinity_failure"] = value
+            case "Path-invalidation timeout":
+                if setting := re.match(r"(\d+) msec.*?, Action: (.+)", value):
+                    tunnel["invalidation_timeout_ms"] = int(setting[1])
+                    tunnel["invalidation_action"] = setting[2]
+
+    @classmethod
+    def parse(cls, output: str) -> ShowMplsTrafficEngTunnelsResult:
+        """Read the filtered output including additional detail fields."""
+        return cls._parse(output)

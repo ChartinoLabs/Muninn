@@ -1,0 +1,40 @@
+"""Parse IOS XR show install active summary."""
+
+import re
+from typing import ClassVar, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class ActiveSummary(TypedDict):
+    """Software release and optional package versions."""
+
+    label: str
+    packages: dict[str, str]
+
+
+@register(OS.CISCO_IOSXR, r"show install active summary")
+class ShowInstallActiveSummaryParser(BaseParser[ActiveSummary]):
+    """Read release labels and optional package versions."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
+
+    @classmethod
+    def parse(cls, output: str) -> ActiveSummary:
+        """Read release labels and optional package versions."""
+        label = re.search(r"(?m)^\s*Label\s*:\s*(\S+)", output)
+        header = re.search(r"(?m)^\s*Optional Packages\s+Version\s*$", output)
+        if not label or not header:
+            raise ValueError("Missing release or optional package header")
+        packages: dict[str, str] = {}
+        for line in output[header.end() :].splitlines():
+            if row := re.fullmatch(r"([\w.][\w.-]*)\s+(\S+)", line.strip()):
+                if row[1] in packages:
+                    raise ValueError(f"Duplicate package {row[1]}")
+                packages[row[1]] = row[2]
+        if not packages:
+            raise ValueError("No optional packages")
+        return {"label": label[1], "packages": packages}
