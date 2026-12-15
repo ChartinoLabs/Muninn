@@ -1,0 +1,47 @@
+"""Parse IOS-XE show ip pim vrf rp."""
+
+import re
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class GroupMapping(TypedDict):
+    """Selected RP for a multicast group."""
+
+    rp: str
+    uptime: NotRequired[str]
+    expires: NotRequired[str]
+
+
+class ShowIpPimVrfRpResult(TypedDict):
+    """Fields reported by show ip pim vrf rp."""
+
+    groups: dict[str, GroupMapping]
+
+
+@register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) rp")
+class ShowIpPimVrfRpParser(BaseParser[ShowIpPimVrfRpResult]):
+    """Parse show ip pim vrf rp."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowIpPimVrfRpResult:
+        """Extract structured data from the CLI reply."""
+        groups: dict[str, GroupMapping] = {}
+        for match in re.finditer(
+            r"Group: (\S+?), RP: ([\d.]+)(?:, uptime (\S+), expires (\S+))?", output
+        ):
+            group, address, uptime, expires = match.groups()
+            entry = GroupMapping(rp=address)
+            if uptime:
+                entry.update(uptime=uptime, expires=expires)
+            groups[group] = entry
+        if not groups:
+            msg = "No multicast group mappings found"
+            raise ValueError(msg)
+        return {"groups": groups}

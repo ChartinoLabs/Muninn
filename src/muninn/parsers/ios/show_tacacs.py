@@ -116,7 +116,7 @@ def _build_entry(fields: dict[str, str | int]) -> TacacsServerEntry:
     return entry
 
 
-def _parse_block(lines: list[str]) -> tuple[str, TacacsServerEntry] | None:
+def parse_tacacs_block(lines: list[str]) -> tuple[str, TacacsServerEntry] | None:
     """Parse a single TACACS+ server block into an (address, entry) tuple."""
     fields = _extract_fields(lines)
 
@@ -185,7 +185,7 @@ class ShowTacacsParser(BaseParser[ShowTacacsResult]):
             blocks.append(current_block)
 
         for block in blocks:
-            result = _parse_block(block)
+            result = parse_tacacs_block(block)
             if result is not None:
                 address, entry = result
                 servers[address] = entry

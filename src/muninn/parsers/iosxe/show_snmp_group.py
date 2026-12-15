@@ -1,0 +1,46 @@
+"""Parse IOS-XE show snmp group."""
+
+import re
+from typing import ClassVar, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.parsers.ios.show_snmp_group import SnmpGroupEntry, parse_snmp_group_block
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class ShowSnmpGroupResult(TypedDict):
+    """Fields reported by show snmp group."""
+
+    groups: dict[str, dict[str, dict[str, SnmpGroupEntry]]]
+    community_groups: dict[str, int]
+
+
+@register(OS.CISCO_IOSXE, r"show snmp group")
+class ShowSnmpGroupParser(BaseParser[ShowSnmpGroupResult]):
+    """Parse show snmp group."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowSnmpGroupResult:
+        """Extract structured data from the CLI reply."""
+        groups: dict[str, dict[str, dict[str, SnmpGroupEntry]]] = {}
+        counts: dict[str, int] = {}
+        for block in re.split(r"\n\s*\n", output):
+            entry = parse_snmp_group_block(block.splitlines())
+            if entry:
+                model = entry["security_model"]
+                if model.startswith("v3"):
+                    context = entry.get("context_name", "<default>")
+                    groups.setdefault(entry["group_name"], {}).setdefault(model, {})[
+                        context
+                    ] = entry
+                else:
+                    # v1/v2c group names are masked community strings.
+                    counts[model] = counts.get(model, 0) + 1
+        if not groups and not counts:
+            msg = "No SNMP groups found"
+            raise ValueError(msg)
+        return {"groups": groups, "community_groups": counts}

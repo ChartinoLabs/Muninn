@@ -81,7 +81,7 @@ def _extract_views(text: str) -> tuple[str | None, str | None, str | None]:
     return read_view, write_view, notify_view
 
 
-def _parse_block(lines: list[str]) -> SnmpGroupEntry | None:
+def parse_snmp_group_block(lines: list[str]) -> SnmpGroupEntry | None:
     """Parse a single SNMP group block into an entry.
 
     Args:
@@ -151,7 +151,7 @@ class ShowSnmpGroupParser(BaseParser[ShowSnmpGroupResult]):
 
         for line in output.splitlines():
             if _SEPARATOR_PATTERN.match(line) and current_block:
-                entry = _parse_block(current_block)
+                entry = parse_snmp_group_block(current_block)
                 if entry is not None:
                     group_entries = groups.setdefault(entry["group_name"], {})
                     group_entries[entry["security_model"]] = entry
@@ -161,7 +161,7 @@ class ShowSnmpGroupParser(BaseParser[ShowSnmpGroupResult]):
 
         # Process the last block
         if current_block:
-            entry = _parse_block(current_block)
+            entry = parse_snmp_group_block(current_block)
             if entry is not None:
                 group_entries = groups.setdefault(entry["group_name"], {})
                 group_entries[entry["security_model"]] = entry

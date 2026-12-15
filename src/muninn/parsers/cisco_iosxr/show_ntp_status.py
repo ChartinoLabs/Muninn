@@ -1,4 +1,4 @@
-"""Parser for 'show ntp status' command on Cisco IOS-XR."""
+"""Parser for 'show ntp status' command on Cisco IOS-XR and IOS-XE."""
 
 import re
 from collections.abc import Callable
@@ -21,6 +21,7 @@ class ShowNtpStatusResult(TypedDict):
 
     synchronized: bool
     stratum: int
+    uptime_centiseconds: NotRequired[int]
     refid: NotRequired[str]
     nominal_freq_hz: NotRequired[float]
     actual_freq_hz: NotRequired[float]
@@ -42,6 +43,7 @@ _NUM = r"-?[\d.]+"
 
 # One regex per output line; every named group maps to a result key.
 _LINE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"^ntp uptime is (?P<uptime_centiseconds>\d+) \(1/100 of seconds\)"),
     re.compile(
         r"^Clock is (?P<synchronized>synchronized|unsynchronized), "
         r"stratum (?P<stratum>\d+), "
@@ -79,6 +81,7 @@ _LINE_PATTERNS: tuple[re.Pattern[str], ...] = (
 _CONVERTERS: dict[str, Callable[[str], object]] = {
     "synchronized": lambda v: v == "synchronized",
     "stratum": int,
+    "uptime_centiseconds": int,
     "nominal_freq_hz": float,
     "actual_freq_hz": float,
     "precision_hz": lambda v: 2 ** int(v),
@@ -104,15 +107,16 @@ def _parse_line(line: str) -> dict[str, object]:
     return {}
 
 
+@register(OS.CISCO_IOSXE, "show ntp status")
 @register(OS.CISCO_IOSXR, "show ntp status")
 class ShowNtpStatusParser(BaseParser[ShowNtpStatusResult]):
-    """Parser for 'show ntp status' command on Cisco IOS-XR."""
+    """Parser for 'show ntp status' command on Cisco IOS-XR and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
 
     @classmethod
     def parse(cls, output: str) -> ShowNtpStatusResult:
-        """Parse 'show ntp status' output on Cisco IOS-XR.
+        """Parse 'show ntp status' output on Cisco IOS-XR and IOS-XE.
 
         Args:
             output: Raw CLI output from the command.

@@ -24,9 +24,9 @@ class ShowSnmpCommunityResult(TypedDict):
     communities: dict[str, SnmpCommunityEntry]
 
 
-_NAME_PATTERN = re.compile(r"^Community\s+name:\s+(?P<name>\S+)$")
-_INDEX_PATTERN = re.compile(r"^Community\s+Index:\s+(?P<index>\S+)$")
-_SECURITY_PATTERN = re.compile(r"^Community\s+SecurityName:\s+(?P<security_name>\S+)$")
+_NAME_PATTERN = re.compile(r"^Community\s+name:\s*(?P<name>\S+)$")
+_INDEX_PATTERN = re.compile(r"^Community\s+Index:\s*(?P<index>\S+)$")
+_SECURITY_PATTERN = re.compile(r"^Community\s+SecurityName:\s*(?P<security_name>\S+)$")
 _STORAGE_PATTERN = re.compile(
     r"^storage-type:\s+(?P<storage_type>\S+)\s+active"
     r"(?:\s+access-list:\s+(?P<access_list>\S+))?$"
@@ -39,7 +39,7 @@ _FIELD_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-def _parse_block(block: str) -> tuple[str, SnmpCommunityEntry] | None:
+def parse_snmp_community_block(block: str) -> tuple[str, SnmpCommunityEntry] | None:
     """Parse a single community block into a (name, entry) tuple."""
     fields: dict[str, str] = {}
     storage_match: re.Match[str] | None = None
@@ -101,7 +101,7 @@ class ShowSnmpCommunityParser(BaseParser[ShowSnmpCommunityResult]):
         blocks = re.split(r"\n\s*\n", output)
 
         for block in blocks:
-            result = _parse_block(block)
+            result = parse_snmp_community_block(block)
             if result is not None:
                 name, entry = result
                 communities[name] = entry

@@ -1,0 +1,42 @@
+"""Parse IOS-XE show snmp host."""
+
+import re
+from typing import ClassVar, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class ShowSnmpHostResult(TypedDict):
+    """Fields reported by show snmp host."""
+
+    hosts: dict[str, dict[str, dict[str, dict[str, int]]]]
+
+
+@register(OS.CISCO_IOSXE, r"show snmp host")
+class ShowSnmpHostParser(BaseParser[ShowSnmpHostResult]):
+    """Parse show snmp host."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowSnmpHostResult:
+        """Extract structured data from the CLI reply."""
+        hosts: dict[str, dict[str, dict[str, dict[str, int]]]] = {}
+        for match in re.finditer(
+            r"Notification host:\s*(\S+)\s+udp-port:\s*(\d+)\s+type:\s*(\S+)"
+            r"\s+user:.*?security model:\s*([^\n]+)",
+            output,
+        ):
+            address, port, kind, security = match.groups()
+            models = (
+                hosts.setdefault(address, {}).setdefault(port, {}).setdefault(kind, {})
+            )
+            model = security.strip()
+            models[model] = models.get(model, 0) + 1
+        if not hosts:
+            msg = "No SNMP notification hosts found"
+            raise ValueError(msg)
+        return {"hosts": hosts}
