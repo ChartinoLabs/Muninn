@@ -1,0 +1,32 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show clock detail",
+  "schema": {
+    "name": "ClockDetail",
+    "fields": {
+      "time": {
+        "type": "str",
+        "required": true
+      },
+      "timezone": {
+        "type": "str",
+        "required": true
+      },
+      "time_source": {
+        "type": "str",
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "UTC clock driven by the hardware calendar",
+      "input": "Tue Dec 15 11:11:45.073 UTC\n11:11:45.096 UTC Tue Dec 15 2026\nTimezone: UTC Timesource: Hardware calendar\n",
+      "expected": {
+        "time": "11:11:45.096",
+        "timezone": "UTC",
+        "time_source": "Hardware calendar"
+      }
+    }
+  ]
+}

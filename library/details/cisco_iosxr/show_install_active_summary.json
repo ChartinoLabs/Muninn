@@ -1,0 +1,34 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show install active summary",
+  "schema": {
+    "name": "ActiveSummary",
+    "fields": {
+      "label": {
+        "type": "str",
+        "required": true
+      },
+      "packages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Adapted Cisco command reference example for optional packages without software digest",
+      "input": "Active Packages:    XR: 140    All: 1100\nLabel:              7.5.2\nOptional Packages                          Version\n----------------------- --------------------------\nxr-bgp                                7.5.2v1.0.0-1\nxr-ospf                               7.5.2v1.0.0-1\n",
+      "expected": {
+        "label": "7.5.2",
+        "packages": {
+          "xr-bgp": "7.5.2v1.0.0-1",
+          "xr-ospf": "7.5.2v1.0.0-1"
+        }
+      }
+    }
+  ]
+}

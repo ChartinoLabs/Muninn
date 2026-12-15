@@ -1,0 +1,27 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show running-config flow exporter-map",
+  "schema": null,
+  "examples": [
+    {
+      "name": "Hand-made exporter configuration based on the lab configuration attempt",
+      "input": "flow exporter-map EXPORT\n destination 192.0.2.2\n source Loopback0\n transport udp 2055\n dscp 20\n version v9\n  template data timeout 60\n !\n!\nflow exporter-map BACKUP\n destination 192.0.2.3\n source Loopback0\n transport udp 9995\n version ipfix\n !\n!\n",
+      "expected": {
+        "EXPORT": {
+          "destination": "192.0.2.2",
+          "source_interface": "Loopback0",
+          "port": 2055,
+          "dscp": 20,
+          "version": "v9",
+          "data_timeout_seconds": 60
+        },
+        "BACKUP": {
+          "destination": "192.0.2.3",
+          "source_interface": "Loopback0",
+          "port": 9995,
+          "version": "ipfix"
+        }
+      }
+    }
+  ]
+}

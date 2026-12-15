@@ -1,0 +1,69 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show qos interface <interface> input",
+  "schema": {
+    "name": "InputPolicy",
+    "fields": {
+      "policy": {
+        "type": "str",
+        "required": false
+      },
+      "accounting": {
+        "type": "str",
+        "required": false
+      },
+      "classes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "QosClass",
+            "fields": {
+              "committed_kbps": {
+                "type": "int",
+                "required": false
+              },
+              "peak_kbps": {
+                "type": "int",
+                "required": false
+              },
+              "traffic_class": {
+                "type": "int",
+                "required": false
+              },
+              "conform_action": {
+                "type": "str",
+                "required": false
+              },
+              "exceed_action": {
+                "type": "str",
+                "required": false
+              },
+              "violate_action": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "children": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "ref",
+              "name": "QosClass"
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}
