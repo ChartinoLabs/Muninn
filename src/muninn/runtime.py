@@ -147,6 +147,35 @@ def _empty_security_table(command: str, text: str) -> bool:
     return bool(lines) and all(re.fullmatch(header, line, re.I) for line in lines)
 
 
+_XR_MACSEC_HEADER = re.compile(
+    r"(?:% ?)?(?:(?:MACsec(?: MKA)?|MKA)(?: process)? (?:is )?)?"
+    r"not (?:active|running)\.?|NODE: \S+"
+    r"|Interface(?:-Name)? Status Cipher[ -]Suite KeyChain(?: PSK/EAP(?: CKN)?)?"
+    r"|Interface(?:-Name)? Local-TxSCI # ?Peers Status Key-Server(?: PSK/EAP(?: CKN)?)?"
+    r"|(?:PSK/EAP )?CKN|Total Number of Policies ?= ?0"
+    r"|Policy Cipher Key-Svr Window Conf(?: Delay)?"
+    r"|name Suite Priority Size Offset(?: Protection)?"
+    r"|MKA Statistics for (?:Session on )?interface \(\S+\)"
+    r"|(?:MKA|IOX) Global Statistics|MKA (?:Session Totals|Error Counter Totals)"
+    r"|(?:CA |MKA )?(?:Session|CA|SA|SAK|PPK|MKPDU|MACsec|IDB) (?:Statistics|Failures)"
+    r"|(?:Interface|SC|(?:Rx|Tx)S[AC]) Stat(?:istic)?s"
+    r"|(?:RxSC|[RT]xSA) \d+:(?: \S+)?",
+    re.I,
+)
+
+
+def _empty_xr_macsec(command: str, text: str) -> bool:
+    """Match whole XR MACsec headings, leaving explicit session totals intact."""
+    if not command.lower().startswith("show macsec "):
+        return False
+    lines = [
+        " ".join(line.split()) for line in text.splitlines() if line.strip(" \t=-")
+    ]
+    if lines and re.fullmatch(r"\w{3} \w{3} \d+ [\d:.]+ \S+", lines[0]):
+        lines.pop(0)
+    return bool(lines) and all(_XR_MACSEC_HEADER.fullmatch(line) for line in lines)
+
+
 def _empty_iosxe_table(command: str, text: str) -> bool:
     """Check replies whose meaning depends on the IOS-XE command."""
     command = " ".join(command.lower().split())
@@ -670,6 +699,11 @@ class MuninnRuntime:
                 short
                 and resolved_os is OS.CISCO_IOSXE
                 and _empty_iosxe_table(command, text)
+            )
+            or (
+                short
+                and resolved_os is OS.CISCO_IOSXR
+                and _empty_xr_macsec(command, text)
             )
             or (short and nothing and nothing.fullmatch(text))
         ):

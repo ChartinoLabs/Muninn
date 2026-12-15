@@ -1,7 +1,7 @@
 """Parser for 'show macsec policy' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -16,7 +16,7 @@ class MacsecPolicyEntry(TypedDict):
     key_server_priority: int
     window_size: int
     conf_offset: int
-    delay_protection: bool
+    delay_protection: NotRequired[bool]
 
 
 class ShowMacsecPolicyResult(TypedDict):
@@ -52,8 +52,8 @@ _POLICY_ROW_RE = re.compile(
     r"(?P<cipher>\S+)\s+"
     r"(?P<ks_prio>\d+)\s+"
     r"(?P<window>\d+)\s+"
-    r"(?P<offset>\d+)\s+"
-    r"(?P<delay>TRUE|FALSE)\s*$",
+    r"(?P<offset>\d+)"
+    r"(?:\s+(?P<delay>TRUE|FALSE))?\s*$",
     re.IGNORECASE,
 )
 
@@ -86,7 +86,7 @@ class ShowMacsecPolicyParser(BaseParser["ShowMacsecPolicyResult"]):
             attributes.
 
         Raises:
-            ValueError: If no total policy count found in output.
+            ValueError: If the table contains no policies or repeats a name.
         """
         total_policies: int | None = None
         policies: dict[str, MacsecPolicyEntry] = {}
@@ -98,25 +98,32 @@ class ShowMacsecPolicyParser(BaseParser["ShowMacsecPolicyResult"]):
 
             total_match = _TOTAL_RE.match(stripped)
             if total_match:
+                if total_policies is not None:
+                    raise ValueError("Duplicate MACsec policy total")
                 total_policies = int(total_match.group("count"))
                 continue
 
             row_match = _POLICY_ROW_RE.match(stripped)
             if row_match:
                 name = row_match.group("name")
+                if name in policies:
+                    raise ValueError(f"Duplicate MACsec policy {name}")
                 policies[name] = MacsecPolicyEntry(
                     cipher_suite=row_match.group("cipher"),
                     key_server_priority=int(row_match.group("ks_prio")),
                     window_size=int(row_match.group("window")),
                     conf_offset=int(row_match.group("offset")),
-                    delay_protection=row_match.group("delay").upper() == "TRUE",
                 )
+                if delay := row_match.group("delay"):
+                    policies[name]["delay_protection"] = delay.upper() == "TRUE"
 
-        if total_policies is None:
-            msg = "No MACsec policy count found in output"
+        if not policies:
+            msg = "No MACsec policy rows found in output"
             raise ValueError(msg)
 
         return ShowMacsecPolicyResult(
-            total_policies=total_policies,
+            total_policies=total_policies
+            if total_policies is not None
+            else len(policies),
             policies=policies,
         )
