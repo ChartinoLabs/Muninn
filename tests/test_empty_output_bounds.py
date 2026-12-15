@@ -23,6 +23,16 @@ from muninn import Muninn
             "show logging",
             "Facility Default Severity Current Session Severity" + " " * 20000 + "x",
         ),
+        (
+            "ios",
+            "show ip route summary",
+            "IP routing table name is " + " " * 1400 + "#",
+        ),
+        (
+            "ios",
+            "show ip route summary",
+            "IP routing table name is " + " " * 20000 + "#",
+        ),
     ],
 )
 def test_long_replies_are_quick(os: str, command: str, reply: str) -> None:

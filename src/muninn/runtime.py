@@ -113,7 +113,7 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
 
 # Whole replies that mean there is nothing to report, usually because a feature is
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
-_MAX_EMPTY_REPLY = 4000
+_MAX_EMPTY_REPLY = 1500
 
 _NOTHING_TO_REPORT = {
     OS.CISCO_NXOS: re.compile(
@@ -150,7 +150,7 @@ _NOTHING_TO_REPORT = {
         r"|% No conditions found"
         r"|(?:Routing Table: +\S+\s+)?(?:Codes: [^\n]*(?:\n[ \t][^\n]*)*\s+)?"
         r"Gateway of last resort is not set"
-        r"|(?:IP routing table name is [^\n]+\s+)?"
+        r"|(?:IP routing table name is [^\n]+\n\s*)?"
         r"(?:IP routing table maximum-paths is \d+\s+)?"
         r"Route Source\s+Networks\s+Subnets\s+Replicates\s+Overhead\s+Memory \(bytes\)"
         r"|Host\s+Port\s+Flags\s+Age\s+Type\s+Address\(es\)"
