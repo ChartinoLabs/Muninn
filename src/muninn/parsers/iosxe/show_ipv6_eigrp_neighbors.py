@@ -1,7 +1,7 @@
 """Parser for 'show ipv6 eigrp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,7 +13,7 @@ from muninn.utils import canonical_interface_name
 class Ipv6EigrpNeighborEntry(TypedDict):
     """Schema for a single IPv6 EIGRP neighbor entry."""
 
-    handle: int
+    handle: NotRequired[int]
     hold_time: int
     uptime: str
     srtt: int
@@ -48,7 +48,7 @@ class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
     )
 
     _ROW_PATTERN = re.compile(
-        r"^(?P<handle>\d+)\s+"
+        r"^(?:(?P<handle>\d+)\s+)?"
         r"(?P<address>[0-9A-Fa-f:]+(?:%\S+)?)\s+"
         r"(?P<interface>\S+)\s+"
         r"(?P<hold>\d+)\s+"
@@ -74,6 +74,12 @@ class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
         """
         neighbors: dict[str, dict[str, Ipv6EigrpNeighborEntry]] = {}
 
+        # IOS-XE also prints the link-local address below the timer columns.
+        output = re.sub(
+            r"(?m)^[ \t]*\d+[ \t]+Link-local address:([^\n]+)\n\s*([\da-fA-F:]+)\s*$",
+            r"\2 \1",
+            output,
+        )
         for line in output.splitlines():
             line = line.strip()
             if not line:
@@ -91,8 +97,10 @@ class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
             if interface not in neighbors:
                 neighbors[interface] = {}
 
-            neighbors[interface][address] = Ipv6EigrpNeighborEntry(
-                handle=int(match.group("handle")),
+            if address in neighbors[interface]:
+                msg = "Ambiguous EIGRP neighbor on the same interface across ASes"
+                raise ValueError(msg)
+            entry = Ipv6EigrpNeighborEntry(
                 hold_time=int(match.group("hold")),
                 uptime=match.group("uptime"),
                 srtt=int(match.group("srtt")),
@@ -100,6 +108,12 @@ class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
                 queue_count=int(match.group("q_count")),
                 sequence_number=int(match.group("seq_num")),
             )
+
+            # Keep the legacy single-line result compatible. Wrapped rows
+            # do not need a router-assigned handle to identify the peer.
+            if match.group("handle") is not None:
+                entry["handle"] = int(match.group("handle"))
+            neighbors[interface][address] = entry
 
         if not neighbors:
             msg = "No EIGRP IPv6 neighbors found in output"

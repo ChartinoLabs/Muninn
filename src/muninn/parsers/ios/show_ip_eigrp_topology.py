@@ -44,7 +44,7 @@ class ShowIpEigrpTopologyResult(TypedDict):
 # Header line identifying AS and router ID
 # Matches both "IP-EIGRP Topology Table" and "EIGRP-IPv4 Topology Table"
 _AS_HEADER_RE = re.compile(
-    r"^(?:IP-EIGRP|EIGRP-IPv4)\s+Topology Table for AS\((\d+)\)/ID\((\S+)\)\s*$"
+    r"^(?:IP-EIGRP|EIGRP-IPv[46])\s+Topology Table for AS\((\d+)\)/ID\((\S+)\)\s*$"
 )
 
 # Route prefix line: P 10.1.1.0/24, 2 successors, FD is 264448[, tag is 53471]
@@ -52,7 +52,7 @@ _ROUTE_RE = re.compile(
     r"^(?P<code>[PpAaUuQqRrSs])\s+"
     r"(?P<prefix>\S+/\d+),\s+"
     r"(?P<successors>\d+)\s+successors?,\s+"
-    r"FD is (?P<fd>\S+)"
+    r"FD is (?P<fd>[^,\s]+)"
     r"(?:,\s+tag is (?P<tag>\d+))?\s*$"
 )
 
@@ -71,7 +71,7 @@ def _is_noise_line(line: str) -> bool:
     return line.startswith("Codes:") or line.startswith("       ") and "reply" in line
 
 
-def _parse_routes(lines: list[str]) -> dict[str, TopologyEntry]:
+def parse_routes(lines: list[str]) -> dict[str, TopologyEntry]:
     """Parse route entries from a set of lines within one AS section."""
     routes: dict[str, TopologyEntry] = {}
     current_entry: TopologyEntry | None = None
@@ -114,7 +114,7 @@ def _parse_routes(lines: list[str]) -> dict[str, TopologyEntry]:
     return routes
 
 
-def _split_as_sections(lines: list[str]) -> list[tuple[int, str, list[str]]]:
+def split_as_sections(lines: list[str]) -> list[tuple[int, str, list[str]]]:
     """Split output lines into per-AS sections."""
     sections: list[tuple[int, str, list[str]]] = []
     current_as: int | None = None
@@ -170,10 +170,10 @@ class ShowIpEigrpTopologyParser(BaseParser["ShowIpEigrpTopologyResult"]):
             ValueError: If the output cannot be parsed.
         """
         autonomous_systems: dict[str, AutonomousSystemEntry] = {}
-        sections = _split_as_sections(output.splitlines())
+        sections = split_as_sections(output.splitlines())
 
         for as_number, router_id, section_lines in sections:
-            routes = _parse_routes(section_lines)
+            routes = parse_routes(section_lines)
             as_key = str(as_number)
             autonomous_systems[as_key] = {
                 "as_number": as_number,

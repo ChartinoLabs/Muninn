@@ -357,6 +357,56 @@ def test_iosxr_unconfigured_feature_is_empty_output(
             "    global-lock\n"
             "-----------------------",
         ),
+        (
+            "show ip sla summary",
+            "IPSLAs Latest Operation Summary\n"
+            "Codes: * active, ^ inactive, ~ pending\n"
+            "All Stats are in milliseconds. Stats with u are in microseconds\n"
+            "\n"
+            "ID Type Destination Stats Return Last\n"
+            " Code Run\n"
+            "------------------------------",
+        ),
+        (
+            "show ip pim vrf management interface",
+            "% Multicast not enabled for vrf management",
+        ),
+        (
+            "show ip pim vrf RED interface",
+            "\nAddress Interface Ver/ Nbr Query DR DR\n Mode Count Intvl Prior",
+        ),
+        (
+            "show ip pim vrf RED neighbor",
+            "PIM Neighbor Table\n"
+            "Mode: B - Bidir Capable, DR - Designated Router, N - Default DR"
+            " Priority,\n"
+            " P - Proxy Capable, S - State Refresh Capable, G - GenID"
+            " Capable,\n"
+            " L - DR Load-balancing Capable\n"
+            "Neighbor Interface Uptime/Expires Ver DR\n"
+            "Address Prio/Mode",
+        ),
+        (
+            "show ntp associations",
+            "address ref clock st when poll reach delay offset disp\n"
+            "* sys.peer, # selected, + candidate, - outlyer, x falseticker, "
+            "~ configured",
+        ),
+        (
+            "show ipv6 eigrp neighbors",
+            "EIGRP-IPv6 Neighbors for AS(42)\n"
+            "H Address Interface Hold Uptime SRTT RTO Q Seq\n"
+            "  (sec) (ms) Cnt Num",
+        ),
+        (
+            "show ipv6 eigrp topology",
+            "EIGRP-IPv6 Topology Table for AS(42)/ID(10.10.10.1)\n"
+            "Codes: P - Passive, A - Active, U - Update, Q - Query, R - Reply,\n"
+            "       r - reply Status, s - sia Status",
+        ),
+        ("show ntp status", "%NTP is not enabled."),
+        ("show ipv6 eigrp neighbors", "EIGRP-IPv6 Neighbors for AS(42)"),
+        ("show ipv6 eigrp neighbors", "Not running"),
         ("show ip bgp", "% BGP not active\n"),
         ("show bgp all", "% BGP not active\n"),
         ("show bgp all detail", "% BGP not active\n"),

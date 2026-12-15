@@ -82,8 +82,7 @@ class ShowIpSlaSummaryResult(TypedDict):
 
     Attributes:
         operations: Mapping of operation ID to its latest-summary row.
-            Empty dict when the device has no IP SLA operations
-            configured (the CLI still prints the table header).
+            The runtime treats a header without rows as empty output.
     """
 
     operations: dict[str, IpSlaOperation]
@@ -162,9 +161,7 @@ class ShowIpSlaSummaryParser(BaseParser[ShowIpSlaSummaryResult]):
     """Parser for 'show ip sla summary' on IOS-XE.
 
     Produces a mapping of IP SLA operation ID to the latest summary row
-    (type, destination, stats, return code, last-run timestamp). An
-    empty mapping indicates the device has no operations configured;
-    the parser only fails when the expected table header is absent.
+    (type, destination, stats, return code, last-run timestamp).
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})
