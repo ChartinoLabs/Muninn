@@ -1,0 +1,113 @@
+{
+  "os": "cisco_nxos",
+  "command": "show hardware rate-limiter",
+  "schema": {
+    "name": "ShowHardwareRateLimiterResult",
+    "fields": {
+      "modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "RateLimit",
+              "fields": {
+                "config": {
+                  "type": "str",
+                  "required": true
+                },
+                "allowed": {
+                  "type": "int",
+                  "required": true
+                },
+                "dropped": {
+                  "type": "int",
+                  "required": true
+                },
+                "total": {
+                  "type": "int",
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-module classes including disabled span-egress",
+      "input": "Units for Config: packets per second (kilo bits per second for span-egress)\nAllowed, Dropped & Total: aggregated since last clear counters\n\n\nModule: 1\n  R-L Class             Config              Allowed              Dropped                Total\n +----------------+----------+--------------------+--------------------+--------------------+\n  L3 glean                 100                    0                    0                    0\n  L3 mcast loc-grp        3000                    0                    0                    0\n  access-list-log          100                    0                    0                    0\n  bfd                    10000                    0                    0                    0\n  exception                 50                    0                    0                    0\n  fex                     3000                    0                    0                    0\n  span                      50                    0                    0                    0\n  dpss                    6400                    0                    0                    0\n  sflow                  40000                    0                    0                    0\n  span-egress         disabled                    0                    0                    0\n",
+      "expected": {
+        "modules": {
+          "1": {
+            "L3 glean": {
+              "config": "100",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "L3 mcast loc-grp": {
+              "config": "3000",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "access-list-log": {
+              "config": "100",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "bfd": {
+              "config": "10000",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "exception": {
+              "config": "50",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "fex": {
+              "config": "3000",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "span": {
+              "config": "50",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "dpss": {
+              "config": "6400",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "sflow": {
+              "config": "40000",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            },
+            "span-egress": {
+              "config": "disabled",
+              "allowed": 0,
+              "dropped": 0,
+              "total": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

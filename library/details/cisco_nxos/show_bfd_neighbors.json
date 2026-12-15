@@ -32,7 +32,7 @@
                 },
                 "holddown": {
                   "type": "int",
-                  "required": true
+                  "required": false
                 },
                 "holddown_multiplier": {
                   "type": "int",
@@ -103,6 +103,26 @@
               "holddown": 729,
               "holddown_multiplier": 3,
               "state": "Up",
+              "vrf": "default",
+              "session_type": "SH"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Down BFD session with unavailable holddown and BSID column",
+      "input": "OurAddr         NeighAddr       LD/RD                 RH/RS           Holdown(mult)     State       Int                   Vrf                              Type     BSID\n10.0.0.1        10.0.0.2        1090519041/0          Down            N/A(3)            Down        Eth1/1                default                          SH       N/A\n",
+      "expected": {
+        "neighbors": {
+          "10.0.0.2": {
+            "Ethernet1/1": {
+              "our_address": "10.0.0.1",
+              "local_discriminator": 1090519041,
+              "remote_discriminator": 0,
+              "rh_rs": "Down",
+              "holddown_multiplier": 3,
+              "state": "Down",
               "vrf": "default",
               "session_type": "SH"
             }

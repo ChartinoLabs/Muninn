@@ -1,0 +1,224 @@
+{
+  "os": "cisco_nxos",
+  "command": "show logging",
+  "schema": {
+    "name": "ShowLoggingResult",
+    "fields": {
+      "destinations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Destination",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "severity": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "timestamp": {
+        "type": "str",
+        "required": false
+      },
+      "source_interface": {
+        "type": "str",
+        "required": false
+      },
+      "rate_limit": {
+        "type": "str",
+        "required": false
+      },
+      "origin_id": {
+        "type": "str",
+        "required": false
+      },
+      "rfc": {
+        "type": "str",
+        "required": false
+      },
+      "logflash_threshold": {
+        "type": "int",
+        "required": false
+      },
+      "logfile_name": {
+        "type": "str",
+        "required": false
+      },
+      "logfile_size": {
+        "type": "int",
+        "required": false
+      },
+      "facilities": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Logging settings and facility levels with event history removed",
+      "input": "Logging console:                enabled (Severity: critical)\nLogging monitor:                enabled (Severity: warnings)\nLogging linecard:               enabled (Severity: notifications)\nLogging timestamp:              Seconds\nLogging source-interface :      disabled\nLogging rate-limit:             enabled\nLogging server:                 disabled\nLogging origin_id :             disabled\nLogging RFC :                   disabled\nLogging logflash:               enabled (Severity: notifications)(threshold percentage: 0)\nLogging logfile:                enabled\n        Name - nxtext: Severity - notifications Size - 1048576\n\n\nFacility        Default Severity        Current Session Severity\n--------        ----------------        ------------------------\naaa                     3                       3\nacllog                  2                       2\naclmgr                  3                       3\naclqos                  5                       5\nadbm                    2                       2\narp                     3                       3\nauth                    0                       0\nauthpriv                3                       3\nbfd                     5                       5\nbgp                     5                       5\nbootvar                 5                       5\ncallhome                2                       2\ncapability              2                       2\ncdp                     2                       2\ncert_enroll             2                       2\ncfs                     3                       3\nclis                    3                       3\nclk_mgr                 2                       2\nconfcheck               2                       2\ncopp                    2                       2\ncore-dmon               3                       3\ncron                    3                       3\ndaemon                  3                       3\ndevice_test             3                       3\ndhclient                2                       2\ndiag_port_lb            2                       2\ndiagclient              2                       2\ndiagmgr                 2                       2\necp                     5                       5\neltm                    2                       2\neth_port_channel        5                       5\nethpm                   5                       5\nevmc                    5                       5\nevms                    2                       2\nfeature-mgr             2                       2\nfs-daemon               2                       2\nftp                     3                       3\nhmm                     5                       5\nicam                    5                       5\nifmgr                   5                       5\nigmp_1                  5                       5\ninterface-vlan          2                       2\nip                      3                       3\nipfib                   2                       2\nipqosmgr                4                       4\nipv6                    3                       3\nkern                    3                       3\nl2fm                    2                       2\nl2pt                    3                       3\nl3vm                    5                       5\nlacp                    2                       2\nlicmgr                  6                       6\nlocal0                  3                       3\nlocal1                  3                       3\nlocal2                  3                       3\nlocal3                  3                       3\nlocal4                  3                       3\nlocal5                  3                       3\nlocal6                  3                       3\nlocal7                  3                       3\nlpr                     3                       3\nm2rib                   2                       2\nm6rib                   5                       5\nmail                    3                       3\nmcm                     2                       2\nmfdm                    2                       2\nmmode                   2                       2\nmodule                  5                       5\nmonitor                 3                       3\nmrib                    5                       5\nmvsh                    2                       2\nnews                    3                       3\nntp                     2                       2\nnve                     5                       5\nospf_1                  5                       5\notm                     3                       3\npfstat                  2                       2\npim                     5                       5\npixm_gl                 4                       4\npixm_vl                 4                       4\nplatform                5                       5\nplcmgr                  2                       2\nplugin                  2                       2\nport-profile            2                       2\nradius                  3                       3\nres_mgr                 5                       5\nrpm                     5                       5\nsal                     2                       2\nsdaa                    5                       5\nsecurityd               3                       3\nsksd                    3                       3\nsmm                     4                       4\nsnmpd                   2                       2\nspan                    3                       3\nspm                     2                       2\nstp                     3                       3\nsyslog                  3                       3\nsysmgr                  3                       3\ntamnw                   2                       2\ntemplate_manager        2                       2\nu6rib                   5                       5\nufdm                    3                       3\nurib                    5                       5\nuser                    3                       3\nuucp                    3                       3\nvdc_mgr                 6                       6\nvirtual-service         5                       5\nvlan_mgr                2                       2\nvpc                     2                       2\nvshd                    5                       5\nxbar                    5                       5\nxmlma                   3                       3\n\n0(emergencies)          1(alerts)       2(critical)\n3(errors)               4(warnings)     5(notifications)\n6(information)          7(debugging\n",
+      "expected": {
+        "destinations": {
+          "console": {
+            "state": "enabled",
+            "severity": "critical"
+          },
+          "monitor": {
+            "state": "enabled",
+            "severity": "warnings"
+          },
+          "linecard": {
+            "state": "enabled",
+            "severity": "notifications"
+          },
+          "server": {
+            "state": "disabled"
+          },
+          "logflash": {
+            "state": "enabled",
+            "severity": "notifications"
+          },
+          "logfile": {
+            "state": "enabled",
+            "severity": "notifications"
+          }
+        },
+        "timestamp": "Seconds",
+        "source_interface": "disabled",
+        "rate_limit": "enabled",
+        "origin_id": "disabled",
+        "rfc": "disabled",
+        "logflash_threshold": 0,
+        "logfile_name": "nxtext",
+        "logfile_size": 1048576,
+        "facilities": {
+          "aaa": 3,
+          "acllog": 2,
+          "aclmgr": 3,
+          "aclqos": 5,
+          "adbm": 2,
+          "arp": 3,
+          "auth": 0,
+          "authpriv": 3,
+          "bfd": 5,
+          "bgp": 5,
+          "bootvar": 5,
+          "callhome": 2,
+          "capability": 2,
+          "cdp": 2,
+          "cert_enroll": 2,
+          "cfs": 3,
+          "clis": 3,
+          "clk_mgr": 2,
+          "confcheck": 2,
+          "copp": 2,
+          "core-dmon": 3,
+          "cron": 3,
+          "daemon": 3,
+          "device_test": 3,
+          "dhclient": 2,
+          "diag_port_lb": 2,
+          "diagclient": 2,
+          "diagmgr": 2,
+          "ecp": 5,
+          "eltm": 2,
+          "eth_port_channel": 5,
+          "ethpm": 5,
+          "evmc": 5,
+          "evms": 2,
+          "feature-mgr": 2,
+          "fs-daemon": 2,
+          "ftp": 3,
+          "hmm": 5,
+          "icam": 5,
+          "ifmgr": 5,
+          "igmp_1": 5,
+          "interface-vlan": 2,
+          "ip": 3,
+          "ipfib": 2,
+          "ipqosmgr": 4,
+          "ipv6": 3,
+          "kern": 3,
+          "l2fm": 2,
+          "l2pt": 3,
+          "l3vm": 5,
+          "lacp": 2,
+          "licmgr": 6,
+          "local0": 3,
+          "local1": 3,
+          "local2": 3,
+          "local3": 3,
+          "local4": 3,
+          "local5": 3,
+          "local6": 3,
+          "local7": 3,
+          "lpr": 3,
+          "m2rib": 2,
+          "m6rib": 5,
+          "mail": 3,
+          "mcm": 2,
+          "mfdm": 2,
+          "mmode": 2,
+          "module": 5,
+          "monitor": 3,
+          "mrib": 5,
+          "mvsh": 2,
+          "news": 3,
+          "ntp": 2,
+          "nve": 5,
+          "ospf_1": 5,
+          "otm": 3,
+          "pfstat": 2,
+          "pim": 5,
+          "pixm_gl": 4,
+          "pixm_vl": 4,
+          "platform": 5,
+          "plcmgr": 2,
+          "plugin": 2,
+          "port-profile": 2,
+          "radius": 3,
+          "res_mgr": 5,
+          "rpm": 5,
+          "sal": 2,
+          "sdaa": 5,
+          "securityd": 3,
+          "sksd": 3,
+          "smm": 4,
+          "snmpd": 2,
+          "span": 3,
+          "spm": 2,
+          "stp": 3,
+          "syslog": 3,
+          "sysmgr": 3,
+          "tamnw": 2,
+          "template_manager": 2,
+          "u6rib": 5,
+          "ufdm": 3,
+          "urib": 5,
+          "user": 3,
+          "uucp": 3,
+          "vdc_mgr": 6,
+          "virtual-service": 5,
+          "vlan_mgr": 2,
+          "vpc": 2,
+          "vshd": 5,
+          "xbar": 5,
+          "xmlma": 3
+        }
+      }
+    }
+  ]
+}
