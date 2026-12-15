@@ -126,10 +126,12 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
         others = first.pop("other_ports", {})
         if entry["port_id"] < first["port_id"]:
             first, entry = entry, first
-        if entry["port_id"] == first["port_id"] or entry["port_id"] in others:
-            raise ValueError(f"Duplicate LLDP advertisement on {local_intf}")
-        others[entry["port_id"]] = entry
-        first["other_ports"] = others
+        # Neighbors control these rows, so a repeated advertisement is ignored
+        # rather than failing the whole parse.
+        if entry["port_id"] != first["port_id"] and entry["port_id"] not in others:
+            others[entry["port_id"]] = entry
+        if others:
+            first["other_ports"] = others
         devices[device_id] = first
 
     @classmethod
