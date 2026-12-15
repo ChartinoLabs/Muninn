@@ -31,6 +31,12 @@ class IsisAdjacencyEntry(TypedDict):
     nsf: str
     ipv4_bfd: NotRequired[str]
     ipv6_bfd: NotRequired[str]
+    bfd_status: NotRequired[str]
+    adjacency_flaps: NotRequired[int]
+    area_addresses: NotRequired[list[str]]
+    ipv4_addresses: NotRequired[list[str]]
+    ipv6_addresses: NotRequired[list[str]]
+    topologies: NotRequired[list[str]]
 
 
 class ShowIsisAdjacencyResult(TypedDict):
@@ -70,6 +76,9 @@ _ADJACENCY_LINE1 = re.compile(
 )
 
 
+@register(OS.CISCO_IOSXR, r"show isis instance (?P<instance>\S+) adjacency detail")
+@register(OS.CISCO_IOSXR, r"show isis adjacency (?P<neighbor>\S+) detail")
+@register(OS.CISCO_IOSXR, "show isis adjacency detail")
 @register(OS.CISCO_IOSXR, "show isis adjacency")
 class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
     """Parser for 'show isis adjacency' command on IOS-XR.
@@ -139,7 +148,6 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
             # Continuation line (second line of a two-line entry)
             if pending is not None:
                 cls._apply_continuation(pending, stripped)
-                pending = cls._flush(instances, pending)
 
         cls._flush(instances, pending)
 
@@ -151,6 +159,24 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
         if totals:
             result["total_adjacency_count"] = totals
         return result
+
+    @staticmethod
+    def _detail(pending: dict, line: str) -> None:
+        """Keep detail lines with their adjacency until the next row or footer."""
+        label, _, raw = line.partition(":")
+        value = raw.strip()
+        fields = {
+            "Area Address": "area_addresses",
+            "Neighbor IPv4 Address": "ipv4_addresses",
+            "Neighbor IPv6 Address": "ipv6_addresses",
+            "Topology": "topologies",
+        }
+        if field := fields.get(label):
+            pending.setdefault(field, []).append(value.rstrip("*"))
+        elif label == "BFD Status":
+            pending["bfd_status"] = value
+        elif label == "Adjacency Flaps":
+            pending["adjacency_flaps"] = int(value)
 
     @classmethod
     def _flush(
@@ -184,9 +210,12 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
             "ipv6_bfd": match.group("ipv6_bfd"),
         }
 
-    @staticmethod
-    def _apply_continuation(pending: dict, stripped: str) -> None:
+    @classmethod
+    def _apply_continuation(cls, pending: dict, stripped: str) -> None:
         """Parse the continuation line and apply BFD/NSF values to pending."""
+        if ":" in stripped:
+            cls._detail(pending, stripped)
+            return
         tokens = stripped.split()
         if len(tokens) == 3 and tokens[0] in ("Yes", "No"):
             # NSF wrapped to line 2: nsf ipv4_bfd ipv6_bfd
@@ -235,4 +264,24 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
         if ipv6_bfd is not None and ipv6_bfd.lower() != "none":
             entry["ipv6_bfd"] = ipv6_bfd
 
+        _add_details(entry, pending)
+        if interface in level_table[system_id]:
+            msg = f"Duplicate adjacency for {system_id} on {interface}"
+            raise ValueError(msg)
         level_table[system_id][interface] = entry
+
+
+def _add_details(entry: IsisAdjacencyEntry, pending: dict) -> None:
+    """Copy optional detail fields without inventing missing values."""
+    if "bfd_status" in pending:
+        entry["bfd_status"] = pending["bfd_status"]
+    if "adjacency_flaps" in pending:
+        entry["adjacency_flaps"] = pending["adjacency_flaps"]
+    if "area_addresses" in pending:
+        entry["area_addresses"] = pending["area_addresses"]
+    if "ipv4_addresses" in pending:
+        entry["ipv4_addresses"] = pending["ipv4_addresses"]
+    if "ipv6_addresses" in pending:
+        entry["ipv6_addresses"] = pending["ipv6_addresses"]
+    if "topologies" in pending:
+        entry["topologies"] = pending["topologies"]

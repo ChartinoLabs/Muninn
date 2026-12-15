@@ -114,6 +114,8 @@ class ShowInterfacesResult(TypedDict):
 _UNKNOWN_SENTINEL = "Unknown"
 
 
+@register(OS.CISCO_IOSXR, r"show interfaces tunnel-te (?P<tunnel>\d+) detail")
+@register(OS.CISCO_IOSXR, "show interfaces detail")
 @register(OS.CISCO_IOSXR, "show interfaces")
 class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
     """Parser for 'show interfaces' command on Cisco IOS-XR.

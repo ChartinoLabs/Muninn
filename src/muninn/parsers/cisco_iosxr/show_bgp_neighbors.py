@@ -21,6 +21,7 @@ from muninn.tags import ParserTag
 class AddressFamilyDetail(TypedDict):
     """Schema for per-address-family details within a neighbor."""
 
+    remote_restart_time: NotRequired[int]
     accepted_prefixes: int
     bestpaths: int
     prefixes_advertised: int
@@ -42,6 +43,9 @@ class NeighborDetail(TypedDict):
     link_type: str
     router_id: str
     state: str
+    bfd_state: NotRequired[str]
+    local_as_options: NotRequired[list[str]]
+    state_reason: NotRequired[str]
     description: NotRequired[str]
     up_time: NotRequired[str]
     cluster_id: NotRequired[str]
@@ -68,12 +72,14 @@ ShowBgpNeighborsResult = dict[str, NeighborDetail]
 # Regex patterns
 # ---------------------------------------------------------------------------
 
-_NEIGHBOR_HEADER_RE = re.compile(r"^BGP neighbor is (\S+)")
-_REMOTE_AS_RE = re.compile(r"Remote AS (\S+), local AS (\S+), (internal|external) link")
+_NEIGHBOR_HEADER_RE = re.compile(r"^BGP neighbor is ([^,\s]+)")
+_REMOTE_AS_RE = re.compile(
+    r"^Remote AS (\S+), local AS ([^,]+), (?:(.+), )?(internal|external) link"
+)
 _DESCRIPTION_RE = re.compile(r"Description:\s+(.+?)\s*$")
 _ROUTER_ID_RE = re.compile(r"Remote router ID (\S+)")
 _CLUSTER_ID_RE = re.compile(r"^Cluster ID (\S+)")
-_STATE_RE = re.compile(r"BGP state = (\S+?)(?:,\s*up for (.+))?$")
+_STATE_RE = re.compile(r"^BGP state = ([^,\s]+)(?:,\s*up for (\S+)|\s+\((.+)\))?$")
 _HOLD_TIME_RE = re.compile(r"Hold time is (\d+), keepalive interval is (\d+) seconds")
 _RECEIVED_RE = re.compile(r"Received (\d+) messages, (\d+) notifications, \d+ in queue")
 _SENT_RE = re.compile(r"Sent (\d+) messages, (\d+) notifications, \d+ in queue")
@@ -106,7 +112,9 @@ def _parse_af_detail(lines: list[str]) -> AddressFamilyDetail:
     }
     for line in lines:
         stripped = line.strip()
-        if m := _ACCEPTED_PREFIXES_RE.search(stripped):
+        if m := re.match(r"Remote Restart time is (\d+) seconds", stripped):
+            result["remote_restart_time"] = int(m.group(1))
+        elif m := _ACCEPTED_PREFIXES_RE.search(stripped):
             result["accepted_prefixes"] = int(m.group(1))
             result["bestpaths"] = int(m.group(2))
         elif m := _PREFIX_ADV_RE.search(stripped):
@@ -174,13 +182,17 @@ def _split_af_sections(
 def _match_remote_as(m: re.Match[str], fields: dict) -> None:
     fields["remote_as"] = m.group(1)
     fields["local_as"] = m.group(2)
-    fields["link_type"] = m.group(3)
+    fields["link_type"] = m.group(4)
+    if m.group(3):
+        fields["local_as_options"] = m.group(3).split(", ")
 
 
 def _match_state(m: re.Match[str], fields: dict) -> None:
     fields["state"] = m.group(1)
     if m.group(2):
         fields["up_time"] = m.group(2)
+    if m.group(3):
+        fields["state_reason"] = m.group(3)
 
 
 def _match_hold_time(m: re.Match[str], fields: dict) -> None:
@@ -233,6 +245,7 @@ _HEADER_MATCHERS: list[tuple[re.Pattern[str], _MatchHandler]] = [
 ]
 
 _SIMPLE_HEADER_MATCHERS: list[tuple[re.Pattern[str], str, int, type]] = [
+    (re.compile(r"^BFD enabled \(([^)]+)\)"), "bfd_state", 1, str),
     (_DESCRIPTION_RE, "description", 1, str),
     (_ROUTER_ID_RE, "router_id", 1, str),
     (_CLUSTER_ID_RE, "cluster_id", 1, str),
@@ -265,6 +278,8 @@ def _build_neighbor_entry(
 
     address_families: dict[str, AddressFamilyDetail] = {}
     for af_name, af_lines in af_sections:
+        if af_name in address_families:
+            raise ValueError(f"Duplicate BGP address family {af_name}")
         address_families[af_name] = _parse_af_detail(af_lines)
 
     result: NeighborDetail = {
@@ -288,7 +303,17 @@ def _build_neighbor_entry(
         "address_families": address_families,
     }
 
-    # Add optional fields
+    _copy_optional_fields(header, result)
+    return result
+
+
+def _copy_optional_fields(header: dict, result: NeighborDetail) -> None:
+    if "bfd_state" in header:
+        result["bfd_state"] = header["bfd_state"]
+    if "local_as_options" in header:
+        result["local_as_options"] = header["local_as_options"]
+    if "state_reason" in header:
+        result["state_reason"] = header["state_reason"]
     if "description" in header:
         result["description"] = header["description"]
     if "up_time" in header:
@@ -299,8 +324,6 @@ def _build_neighbor_entry(
         result["last_reset"] = header["last_reset"]
     if "last_reset_reason" in header:
         result["last_reset_reason"] = header["last_reset_reason"]
-
-    return result
 
 
 @register(OS.CISCO_IOSXR, "show bgp neighbors")
@@ -331,8 +354,14 @@ class ShowBgpNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
             msg = "No BGP neighbor data found in output"
             raise ValueError(msg)
 
-        result: ShowBgpNeighborsResult = {}
-        for addr, lines in blocks:
-            result[addr] = _build_neighbor_entry(lines)
+        return _parse_blocks(blocks)
 
-        return result
+
+def _parse_blocks(blocks: list[tuple[str, list[str]]]) -> ShowBgpNeighborsResult:
+    result: ShowBgpNeighborsResult = {}
+    for addr, lines in blocks:
+        if addr in result:
+            raise ValueError(f"Duplicate BGP peer {addr}")
+        result[addr] = _build_neighbor_entry(lines)
+
+    return result

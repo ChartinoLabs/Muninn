@@ -16,12 +16,14 @@ class IsisSegmentRoutingLabelEntry(TypedDict):
 
     Attributes:
         prefix: IP prefix associated with the label (e.g., ``198.51.100.1/32``).
+        algorithm: Routing algorithm on newer versions of IOS-XR.
         interface: Interface name if the prefix is locally connected.
             Omitted when not present.
     """
 
     prefix: str
     interface: NotRequired[str]
+    algorithm: NotRequired[str]
 
 
 class ShowIsisSegmentRoutingLabelTableResult(TypedDict):
@@ -32,11 +34,14 @@ class ShowIsisSegmentRoutingLabelTableResult(TypedDict):
     """
 
     instances: dict[str, dict[str, IsisSegmentRoutingLabelEntry]]
+    # Algorithm tables also expose the set of prefixes without local labels.
+    prefixes: NotRequired[dict[str, dict[str, list[str]]]]
+    local_interfaces: NotRequired[dict[str, dict[str, dict[str, list[str]]]]]
 
 
 # Instance header: "IS-IS <instance> IS Label Table"
 _INSTANCE_HEADER_PATTERN = re.compile(
-    r"^IS-IS\s+(?P<instance>\S+)\s+IS\s+Label\s+Table\s*$"
+    r"^IS-IS\s+(?P<instance>\S+)\s+(?:IPv[46]\s+Unicast\s+)?IS\s+Label\s+Table\s*$"
 )
 
 # Column header line
@@ -105,27 +110,75 @@ class ShowIsisSegmentRoutingLabelTableParser(
         instances: dict[str, dict[str, IsisSegmentRoutingLabelEntry]] = {}
         current_instance: str | None = None
 
+        algorithms = False
         for line in output.splitlines():
             stripped = line.strip()
-            if not stripped or _is_skippable(stripped):
+            if _is_skippable(stripped):
                 continue
 
             instance_match = _INSTANCE_HEADER_PATTERN.match(stripped)
             if instance_match:
                 current_instance = instance_match.group("instance")
+                algorithms = False
                 instances.setdefault(current_instance, {})
                 continue
 
-            if current_instance is None:
+            if stripped.startswith("Label") and "Algorithm" in stripped:
+                algorithms = True
                 continue
-
             entry_match = _LABEL_ENTRY_PATTERN.match(stripped)
-            if entry_match:
+            if algorithms:
+                entry_match = re.fullmatch(
+                    r"(?P<label>\d+)\s+(?P<prefix>\S+)\s+(?P<algorithm>\S+)(?:\s+(?P<interface>\S+))?",
+                    stripped,
+                )
+            if current_instance is not None and entry_match:
                 label = entry_match.group("label")
-                instances[current_instance][label] = _build_entry(entry_match)
+                entry = _build_entry(entry_match)
+                if label in instances[current_instance]:
+                    msg = f"Duplicate label {label} for {current_instance}"
+                    raise ValueError(msg)
+                instances[current_instance][label] = entry
+                if algorithms:
+                    entry["algorithm"] = entry_match["algorithm"]
 
-        if not instances:
+        if not any(instances.values()):
             msg = "No IS-IS segment-routing label table entries found in output"
             raise ValueError(msg)
 
-        return {"instances": instances}
+        return _index_prefixes(instances)
+
+
+def _index_prefixes(
+    instances: dict[str, dict[str, IsisSegmentRoutingLabelEntry]],
+) -> ShowIsisSegmentRoutingLabelTableResult:
+    """Group algorithm rows independently of device-assigned label values."""
+    groups: dict[str, dict[str, set[str]]] = {}
+    local: dict[str, dict[str, dict[str, list[str]]]] = {}
+    for current_instance, rows in instances.items():
+        for entry in rows.values():
+            if "algorithm" not in entry:
+                continue
+            algorithm = entry["algorithm"]
+            prefix = entry["prefix"]
+            groups.setdefault(current_instance, {}).setdefault(algorithm, set()).add(
+                prefix
+            )
+            if "interface" in entry:
+                interfaces = (
+                    local.setdefault(current_instance, {})
+                    .setdefault(algorithm, {})
+                    .setdefault(prefix, [])
+                )
+                if entry["interface"] not in interfaces:
+                    interfaces.append(entry["interface"])
+
+    result: ShowIsisSegmentRoutingLabelTableResult = {"instances": instances}
+    if groups:
+        result["prefixes"] = {
+            instance: {algo: sorted(prefixes) for algo, prefixes in algorithms.items()}
+            for instance, algorithms in groups.items()
+        }
+    if local:
+        result["local_interfaces"] = local
+    return result

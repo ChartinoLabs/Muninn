@@ -21,12 +21,8 @@ class IsisReachabilityEntry(TypedDict):
     metric: int
 
 
-class IsisLspEntry(TypedDict):
-    """Schema for a single IS-IS LSP entry.
-
-    Neighbors and prefixes are keyed by topology (``Standard`` when the device
-    names none), then by neighbor ID or prefix.
-    """
+class IsisLspHeader(TypedDict):
+    """Fields carried by both summary and detailed database rows."""
 
     sequence_number: str
     checksum: str
@@ -36,6 +32,15 @@ class IsisLspEntry(TypedDict):
     p_bit: int
     ol: int
     is_local: NotRequired[bool]
+
+
+class IsisLspEntry(IsisLspHeader):
+    """Schema for a single IS-IS LSP entry.
+
+    Neighbors and prefixes are keyed by topology (``Standard`` when the device
+    names none), then by neighbor ID or prefix.
+    """
+
     area_address: NotRequired[str]
     nlpid: NotRequired[list[str]]
     router_id: NotRequired[str]
@@ -71,7 +76,7 @@ _DB_HEADER_PATTERN = re.compile(
 # LSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL
 # RouterA.00-00    *    0x00009ee4   0x159d        849  /*            0/0/0
 _LSP_PATTERN = re.compile(
-    r"^(?P<lsp_id>\S+\.\d+-\d+)\s+"
+    r"^(?P<lsp_id>\S+\.[0-9a-fA-F]+-[0-9a-fA-F]+)\s+"
     r"(?P<local>\*)?\s*"
     r"(?P<seq>0x[0-9a-fA-F]+)\s+"
     r"(?P<checksum>0x[0-9a-fA-F]+)\s+"
@@ -267,6 +272,9 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
                     current_instance, current_level, instances
                 )
                 lsp_id, current_lsp = _build_lsp_entry(lsp_match)
+                if lsp_id in instances[current_instance][current_level]:
+                    msg = f"Duplicate LSP ID {lsp_id}"
+                    raise ValueError(msg)
                 instances[current_instance][current_level][lsp_id] = current_lsp
                 continue
 

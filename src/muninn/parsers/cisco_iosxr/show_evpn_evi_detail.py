@@ -24,6 +24,7 @@ class EvpnEviDetailEntry(TypedDict):
     encapsulation: NotRequired[str]
     bridge_domain: str
     evi_type: str
+    l3vrf_label_mode: NotRequired[str]
     stitching: NotRequired[str]
     unicast_label: NotRequired[int]
     multicast_label: NotRequired[int]
@@ -139,6 +140,7 @@ def _set_non_none(key: str) -> _FieldHandler:
 
 # Dispatch table mapping regex patterns to field handlers.
 _FIELD_DISPATCH: list[tuple[re.Pattern[str], _FieldHandler]] = [
+    (re.compile(r"^\s+L3VRF Label Mode:\s+(.+)$"), _set_str("l3vrf_label_mode")),
     (_STITCHING_RE, _set_str("stitching")),
     (_UNICAST_LABEL_RE, _set_int("unicast_label")),
     (_MULTICAST_LABEL_RE, _set_int("multicast_label")),
@@ -310,6 +312,7 @@ def _parse_evi_block(
     return entry
 
 
+@register(OS.CISCO_IOSXR, r"show evpn evi vpn-id (?P<evi>\d+) detail")
 @register(OS.CISCO_IOSXR, "show evpn evi detail")
 class ShowEvpnEviDetailParser(BaseParser["ShowEvpnEviDetailResult"]):
     """Parser for 'show evpn evi detail' command on IOS-XR.

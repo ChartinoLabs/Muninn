@@ -222,6 +222,9 @@ class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
             port_key = entry["port_id"]
             by_local = neighbors.setdefault(local_if, {})
             by_device = by_local.setdefault(device_id, {})
+            if port_key in by_device:
+                msg = f"Duplicate CDP neighbor on {local_if}: {device_id} {port_key}"
+                raise ValueError(msg)
             by_device[port_key] = entry
 
         if not neighbors:

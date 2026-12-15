@@ -1,4 +1,4 @@
-"""Parser for 'show bgp vrf all ipv4 unicast summary' on Cisco IOS-XR.
+"""Parse IOS XR IPv4 unicast or labeled-unicast summaries across VRFs.
 
 IOS-XR ``show bgp vrf all ipv4 unicast summary`` displays BGP summary
 information for every VRF configured on the router.  Each VRF section
@@ -16,23 +16,13 @@ from typing import Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr.show_bgp_summary import (
+    NeighborEntry,
+    parse_summary_neighbors,
+)
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
-
-
-class NeighborEntry(TypedDict):
-    """Schema for a single BGP neighbor in a VRF summary table."""
-
-    spk: int
-    remote_as: str
-    msg_rcvd: int
-    msg_sent: int
-    tbl_ver: int
-    in_queue: int
-    out_queue: int
-    up_down: str
-    state_pfxrcd: str
 
 
 class ProcessEntry(TypedDict):
@@ -134,29 +124,6 @@ def _is_noise_line(stripped: str) -> bool:
     return stripped.endswith("#") or "#show " in stripped.lower()
 
 
-def _parse_neighbor_line(
-    line: str,
-    neighbors: dict[str, NeighborEntry],
-) -> None:
-    """Parse a single neighbor data line and add to the neighbors dict."""
-    tokens = line.split()
-    min_tokens = 10
-    if len(tokens) < min_tokens:
-        return
-    address = tokens[0]
-    neighbors[address] = {
-        "spk": int(tokens[1]),
-        "remote_as": tokens[2],
-        "msg_rcvd": int(tokens[3]),
-        "msg_sent": int(tokens[4]),
-        "tbl_ver": int(tokens[5]),
-        "in_queue": int(tokens[6]),
-        "out_queue": int(tokens[7]),
-        "up_down": tokens[8],
-        "state_pfxrcd": " ".join(tokens[9:]),
-    }
-
-
 def _parse_process_line(line: str) -> ProcessEntry | None:
     """Parse a Speaker process data line."""
     m = _SPEAKER_RE.match(line)
@@ -238,8 +205,6 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
         ValueError: If router identifier or local AS cannot be found.
     """
     fields: dict[str, Any] = {}
-    neighbors: dict[str, NeighborEntry] = {}
-    in_neighbor_table = False
 
     for raw_line in lines:
         stripped = raw_line.strip()
@@ -247,12 +212,7 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
             continue
 
         if _NEIGHBOR_HEADER_RE.match(stripped):
-            in_neighbor_table = True
-            continue
-
-        if in_neighbor_table:
-            _parse_neighbor_line(stripped, neighbors)
-            continue
+            break
 
         if _PROCESS_HEADER_RE.match(stripped):
             continue
@@ -268,7 +228,7 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
     result: VrfEntry = {
         "router_id": str(router_id),
         "local_as": str(local_as),
-        "neighbors": neighbors,
+        "neighbors": parse_summary_neighbors(lines),
     }
 
     optional_keys = (
@@ -292,11 +252,12 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
     return result
 
 
+@register(OS.CISCO_IOSXR, "show bgp vrf all ipv4 labeled-unicast summary")
 @register(OS.CISCO_IOSXR, "show bgp vrf all ipv4 unicast summary")
 class ShowBgpVrfAllIpv4UnicastSummaryParser(
     BaseParser["ShowBgpVrfAllIpv4UnicastSummaryResult"],
 ):
-    """Parser for 'show bgp vrf all ipv4 unicast summary' on Cisco IOS-XR.
+    """Parse IOS XR IPv4 unicast or labeled-unicast summaries across VRFs.
 
     Parses per-VRF BGP summary information including VRF state, route
     distinguisher, router ID, local AS, table metadata, the speaker

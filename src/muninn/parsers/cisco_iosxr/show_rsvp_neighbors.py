@@ -68,7 +68,7 @@ class ShowRsvpNeighborsParser(BaseParser["ShowRsvpNeighborsResult"]):
             global_match = _GLOBAL_NEIGHBOR_PATTERN.match(line.strip())
             if global_match:
                 current_global = global_match.group("global_neighbor")
-                result[current_global] = {"interfaces": {}}
+                result.setdefault(current_global, {"interfaces": {}})
                 continue
 
             if current_global is None:
@@ -79,6 +79,9 @@ class ShowRsvpNeighborsParser(BaseParser["ShowRsvpNeighborsResult"]):
                 interface_raw = intf_match.group("interface").strip()
                 interface = canonical_interface_name(interface_raw, os=OS.CISCO_IOSXR)
                 intf_neighbor = intf_match.group("intf_neighbor")
+                if interface in result[current_global]["interfaces"]:
+                    msg = "Duplicate RSVP interface for global neighbor"
+                    raise ValueError(msg)
                 result[current_global]["interfaces"][interface] = {
                     "interface_neighbor": intf_neighbor,
                 }

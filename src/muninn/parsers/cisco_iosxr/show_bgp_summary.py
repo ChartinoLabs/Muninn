@@ -249,7 +249,7 @@ def _extract_neighbor_lines(lines: list[str]) -> list[str]:
     return result
 
 
-def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
     """Parse neighbor table lines.
 
     Handles IOS-XR wrapping patterns:
@@ -381,7 +381,7 @@ def _parse_af_block(lines: list[str]) -> AddressFamilyEntry:
         msg = "Missing BGP main routing table version"
         raise ValueError(msg)
 
-    neighbors = _parse_neighbors(lines)
+    neighbors = parse_summary_neighbors(lines)
 
     result: AddressFamilyEntry = {
         "router_id": str(router_id),
@@ -448,6 +448,9 @@ def _split_af_sections(
     return sections
 
 
+@register(OS.CISCO_IOSXR, "show bgp ipv4 labeled-unicast summary")
+@register(OS.CISCO_IOSXR, "show bgp l2vpn vpws summary")
+@register(OS.CISCO_IOSXR, "show bgp l2vpn vpls summary")
 @register(OS.CISCO_IOSXR, "show bgp summary")
 class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
     """Parser for 'show bgp summary' on Cisco IOS-XR.

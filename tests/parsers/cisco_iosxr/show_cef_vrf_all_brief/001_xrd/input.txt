@@ -1,0 +1,67 @@
+Mon Dec 14 23:44:26.577 UTC
+
+VRF: **iid
+_____________
+
+Prefix              Next Hop            Interface
+------------------- ------------------- ------------------
+0.0.0.0/0           drop                default handler
+0.0.0.0/32          broadcast
+224.0.0.0/4         0.0.0.0/32
+224.0.0.0/24        receive
+255.255.255.255/32  broadcast
+
+VRF: BLUE
+_____________
+
+Prefix              Next Hop            Interface
+------------------- ------------------- ------------------
+0.0.0.0/0           drop                default handler
+0.0.0.0/32          broadcast
+10.1.1.0/24         attached            Loopback1
+10.1.1.0/32         broadcast           Loopback1
+10.1.1.1/32         receive             Loopback1
+10.1.1.255/32       broadcast           Loopback1
+10.1.2.0/24         10.255.0.2/32       <recursive>
+224.0.0.0/4         0.0.0.0/32
+224.0.0.0/24        receive
+255.255.255.255/32  broadcast
+
+VRF: RED
+_____________
+
+Prefix              Next Hop            Interface
+------------------- ------------------- ------------------
+0.0.0.0/0           drop                default handler
+0.0.0.0/32          broadcast
+10.2.1.0/24         attached            Loopback2
+10.2.1.0/32         broadcast           Loopback2
+10.2.1.1/32         receive             Loopback2
+10.2.1.255/32       broadcast           Loopback2
+10.2.2.0/24         10.255.0.2/32       <recursive>
+224.0.0.0/4         0.0.0.0/32
+224.0.0.0/24        receive
+255.255.255.255/32  broadcast
+
+VRF: default
+_____________
+
+Prefix              Next Hop            Interface
+------------------- ------------------- ------------------
+0.0.0.0/32          broadcast
+10.0.0.0/30         attached            GigabitEthernet0/0/0/0
+10.0.0.0/32         broadcast           GigabitEthernet0/0/0/0
+10.0.0.1/32         receive             GigabitEthernet0/0/0/0
+10.0.0.2/32         10.0.0.2/32         GigabitEthernet0/0/0/0
+10.0.0.3/32         broadcast           GigabitEthernet0/0/0/0
+10.0.1.0/30         attached            GigabitEthernet0/0/0/1
+10.0.1.0/32         broadcast           GigabitEthernet0/0/0/1
+10.0.1.1/32         receive             GigabitEthernet0/0/0/1
+10.0.1.2/32         10.0.1.2/32         GigabitEthernet0/0/0/1
+10.0.1.3/32         broadcast           GigabitEthernet0/0/0/1
+10.255.0.1/32       receive             Loopback0
+10.255.0.2/32       10.0.0.2/32         GigabitEthernet0/0/0/0
+                    10.0.1.2/32         GigabitEthernet0/0/0/1
+224.0.0.0/4         0.0.0.0/32
+224.0.0.0/24        receive
+255.255.255.255/32  broadcast
