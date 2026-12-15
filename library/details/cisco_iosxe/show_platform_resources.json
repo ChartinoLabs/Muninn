@@ -13,15 +13,15 @@
             "fields": {
               "status": {
                 "type": "str",
-                "required": true
+                "required": false
               },
               "role": {
                 "type": "str",
-                "required": true
+                "required": false
               },
               "state": {
                 "type": "str",
-                "required": true
+                "required": false
               },
               "resources": {
                 "type": {
@@ -798,6 +798,47 @@
             "role": "unknown",
             "state": "H",
             "status": "ok"
+          }
+        }
+      }
+    },
+    {
+      "name": "Fixed switch without a component heading; resources belong to the system",
+      "input": "**State Acronym: H - Healthy, W - Warning, C - Critical\nResource                 Usage                 Max             Warning         Critical        State\n----------------------------------------------------------------------------------------------------\n Control Processor       4.20%                 100%            90%             95%             H\n  DRAM                   2048MB(25%)           8192MB          85%             90%             H\n  TMPFS                  120MB(1%)             8192MB          40%             50%             H\n",
+      "expected": {
+        "components": {
+          "system": {
+            "resources": {
+              "Control Processor": {
+                "usage": 4.2,
+                "usage_unit": "%",
+                "max": 100,
+                "max_unit": "%",
+                "warning_percent": 90,
+                "critical_percent": 95,
+                "state": "H"
+              },
+              "DRAM": {
+                "usage": 2048,
+                "usage_unit": "MB",
+                "usage_percent": 25,
+                "max": 8192,
+                "max_unit": "MB",
+                "warning_percent": 85,
+                "critical_percent": 90,
+                "state": "H"
+              },
+              "TMPFS": {
+                "usage": 120,
+                "usage_unit": "MB",
+                "usage_percent": 1,
+                "max": 8192,
+                "max_unit": "MB",
+                "warning_percent": 40,
+                "critical_percent": 50,
+                "state": "H"
+              }
+            }
           }
         }
       }
