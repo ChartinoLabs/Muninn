@@ -44,6 +44,14 @@ class CiscoACI(OperatingSystem):
     aliases = ("aci", "cisco_aci", "aci-nxos", "aci_nxos")
 
 
+class CiscoISE(OperatingSystem):
+    """Cisco Identity Services Engine admin CLI."""
+
+    name = "cisco_ise"
+    display_name = "Cisco ISE"
+    aliases = ("ise", "cisco_ise")
+
+
 class CiscoIOSXE(OperatingSystem):
     """Cisco IOS-XE (Catalyst switches, ISR/ASR routers)."""
 
@@ -130,6 +138,7 @@ class OS(Enum):
 
     CISCO_NXOS = CiscoNXOS
     CISCO_ACI = CiscoACI
+    CISCO_ISE = CiscoISE
     CISCO_IOSXE = CiscoIOSXE
     CISCO_IOSXR = CiscoIOSXR
     CISCO_IOS = CiscoIOS

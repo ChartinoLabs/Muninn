@@ -6,6 +6,7 @@ from muninn.os import (
     OS,
     CiscoACI,
     CiscoIOSXE,
+    CiscoISE,
     CiscoNXOS,
     OperatingSystem,
     resolve_os,
@@ -31,6 +32,11 @@ class TestOperatingSystem:
         assert "aci" in CiscoACI.aliases
         assert not set(CiscoACI.aliases) & set(CiscoNXOS.aliases)
 
+    def test_cisco_ise(self) -> None:
+        """ISE has a separate OS for the appliance admin CLI."""
+        assert CiscoISE.name == "cisco_ise"
+        assert resolve_os(CiscoISE) is OS.CISCO_ISE
+
     def test_cisco_iosxe_has_name(self) -> None:
         """CiscoIOSXE has a canonical name."""
         assert CiscoIOSXE.name == "cisco_iosxe"
@@ -49,6 +55,7 @@ class TestDisplayName:
         ("os_member", "expected"),
         [
             (OS.CISCO_NXOS, "Cisco NX-OS"),
+            (OS.CISCO_ISE, "Cisco ISE"),
             (OS.CISCO_ACI, "Cisco ACI"),
             (OS.CISCO_IOSXE, "Cisco IOS-XE"),
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),
@@ -119,6 +126,8 @@ class TestResolveOS:
             ("ios-xe", OS.CISCO_IOSXE),
             ("IOSXE", OS.CISCO_IOSXE),
             ("  nxos  ", OS.CISCO_NXOS),  # whitespace stripped
+            ("ise", OS.CISCO_ISE),
+            (" CISCO_ISE ", OS.CISCO_ISE),
             ("aci", OS.CISCO_ACI),
             ("ACI", OS.CISCO_ACI),
             ("cisco_aci", OS.CISCO_ACI),
@@ -134,6 +143,8 @@ class TestResolveOS:
             "iosxe_hyphen",
             "iosxe_uppercase",
             "nxos_whitespace",
+            "ise_lowercase",
+            "ise_full",
             "aci_lowercase",
             "aci_uppercase",
             "aci_full",

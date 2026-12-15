@@ -1,0 +1,57 @@
+"""Parse ISE configuration and operational backup history."""
+
+import re
+from typing import ClassVar, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class Backup(TypedDict):
+    """A recorded backup attempt."""
+
+    timestamp: str
+    status: str
+
+
+class History(TypedDict):
+    """Files and most recent outcome for one type of backup."""
+
+    files: dict[str, Backup]
+    latest_status: str
+
+
+class ShowBackupHistoryResult(TypedDict):
+    """Backup history by repository and backup type."""
+
+    repositories: dict[str, dict[str, History]]
+
+
+@register(OS.CISCO_ISE, "show backup history")
+class ShowBackupHistoryParser(BaseParser[ShowBackupHistoryResult]):
+    """Read the chronological history printed by the ISE admin CLI."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
+
+    _ROW = re.compile(r"(.+?): backup (\S+-(CFG|OPS)-\S+) to repository (\S+): (.+)")
+
+    @classmethod
+    def parse(cls, output: str) -> ShowBackupHistoryResult:
+        """Keep filenames and timestamps out of the repository identity."""
+        result = ShowBackupHistoryResult(repositories={})
+        for line in output.splitlines():
+            if not line.strip():
+                continue
+            match = cls._ROW.fullmatch(line.strip())
+            if not match:
+                raise ValueError(f"Unexpected backup row: {line}")
+            timestamp, filename, kind, repository, status = match.groups()
+            kinds = result["repositories"].setdefault(repository, {})
+            history = kinds.setdefault(kind, History(files={}, latest_status=status))
+            history["files"][filename] = Backup(timestamp=timestamp, status=status)
+            history["latest_status"] = status
+        if not result["repositories"]:
+            raise ValueError("No ISE backups")
+        return result
