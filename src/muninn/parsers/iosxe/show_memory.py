@@ -1,0 +1,79 @@
+"""Parse the summary at the top of IOS-XE 'show memory'."""
+
+import re
+from io import StringIO
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class MemoryPool(TypedDict):
+    """Pool size and allocator statistics in bytes."""
+
+    total_bytes: int
+    used_bytes: int
+    free_bytes: int
+    lowest_bytes: int
+    largest_bytes: int
+
+
+class ShowMemoryResult(TypedDict):
+    """One row per named pool and optional dynamic heap statistics."""
+
+    pools: dict[str, MemoryPool]
+    dynamic_heap_limit_mb: NotRequired[int]
+    dynamic_heap_used_mb: NotRequired[int]
+
+
+_HEAD = re.compile(r"(?:0x)?[\da-fA-F]+")
+
+
+def _pool(line: str) -> list[str] | None:
+    """Split a pool row into name, total, used, free, lowest and largest."""
+    # Columns from the right, so a long line never backtracks.
+    parts = line.rsplit(None, 6)
+    if len(parts) != 7 or not _HEAD.fullmatch(parts[1]):
+        return None
+    if not all(part.isdigit() for part in parts[2:]):
+        return None
+    return [parts[0], *parts[2:]]
+
+
+_HEAP = re.compile(r"Dynamic heap limit\(MB\)\s+(\d+)\s+Use\(MB\)\s+(\d+)")
+
+
+@register(OS.CISCO_IOSXE, "show memory")
+class ShowMemoryParser(BaseParser[ShowMemoryResult]):
+    """Read the pool table without interpreting the following block dump."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowMemoryResult:
+        """Stop at the end of the summary and discard allocator addresses."""
+        result: ShowMemoryResult = {"pools": {}}
+        for raw in StringIO(output):
+            line = raw.strip()
+            if match := _pool(line):
+                name = match[0]
+                if name in result["pools"]:
+                    raise ValueError(f"Duplicate pool {name}")
+                result["pools"][name] = MemoryPool(
+                    total_bytes=int(match[1]),
+                    used_bytes=int(match[2]),
+                    free_bytes=int(match[3]),
+                    lowest_bytes=int(match[4]),
+                    largest_bytes=int(match[5]),
+                )
+            elif heap := _HEAP.fullmatch(line):
+                result["dynamic_heap_limit_mb"] = int(heap[1])
+                result["dynamic_heap_used_mb"] = int(heap[2])
+                break
+            elif result["pools"] and line:
+                break
+        if not result["pools"]:
+            raise ValueError("No memory pool summary")
+        return result

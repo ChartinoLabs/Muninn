@@ -1,0 +1,79 @@
+{
+    "access_lists": {
+        "LAB-SOURCES": {
+            "type": "Standard IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit 192.0.2.0, wildcard bits 0.0.0.3",
+                    "parsed": {
+                        "source": {
+                            "kind": "network",
+                            "value": "192.0.2.0",
+                            "wildcard": "0.0.0.3"
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "deny",
+                    "line": "deny any log",
+                    "parsed": {
+                        "source": {
+                            "kind": "any"
+                        },
+                        "log": true
+                    }
+                }
+            }
+        },
+        "LAB-PROBE": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit icmp 192.0.2.0 0.0.0.3 any echo",
+                    "parsed": {
+                        "protocol": "icmp",
+                        "source": {
+                            "kind": "network",
+                            "value": "192.0.2.0",
+                            "wildcard": "0.0.0.3"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "icmp_message": "echo"
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit udp host 192.0.2.2 any eq ntp",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "host",
+                            "value": "192.0.2.2"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "ntp"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "meraki-fqdn-dns": {
+            "type": "Extended IP access list",
+            "entries": {}
+        }
+    }
+}

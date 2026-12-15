@@ -55,7 +55,7 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
         Returns:
             Session count and sessions keyed by session id.
         """
-        session_count = 0
+        session_count: int | None = None
         sessions: dict[str, NetconfYangSessionEntry] = {}
 
         for raw in output.splitlines():
@@ -74,6 +74,8 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
             row_match = _SESSION_ROW_PATTERN.match(line)
             if row_match:
                 sid = row_match.group("id")
+                if sid in sessions:
+                    raise ValueError("Duplicate NETCONF session ID")
                 sessions[sid] = {
                     "transport": row_match.group("transport"),
                     "username": row_match.group("username"),
@@ -81,7 +83,9 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
                     "global_lock": row_match.group("lock"),
                 }
 
+        if not sessions:
+            raise ValueError("Missing NETCONF session rows")
         return ShowNetconfYangSessionsResult(
-            session_count=session_count,
+            session_count=len(sessions) if session_count is None else session_count,
             sessions=sessions,
         )

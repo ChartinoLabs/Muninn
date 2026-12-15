@@ -24,6 +24,7 @@ class ShowIpSlaAuthenticationResult(TypedDict):
             disabled or when no key-chain name is present in the output.
     """
 
+    authentication_method: NotRequired[str]
     authentication_enabled: bool
     key_chain: NotRequired[str]
 
@@ -93,6 +94,18 @@ class ShowIpSlaAuthenticationParser(BaseParser[ShowIpSlaAuthenticationResult]):
             ValueError: If the output does not contain a recognised
                 authentication status line.
         """
+        combined = re.search(
+            r"IP SLAs? control message uses (\S+) authentication, "
+            r"key chain name is:\s*(\S+)",
+            output,
+            re.IGNORECASE,
+        )
+        if combined:
+            return {
+                "authentication_enabled": True,
+                "authentication_method": combined[1],
+                "key_chain": combined[2],
+            }
         enabled: bool | None = None
         key_chain: str | None = None
 

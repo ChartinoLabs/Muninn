@@ -33,6 +33,7 @@ from muninn import Muninn
             "show ip route summary",
             "IP routing table name is " + " " * 20000 + "#",
         ),
+        ("ios-xe", "show memory", "Processor " + " a" * 3000 + " 7F 100 50 50 40 30"),
     ],
 )
 def test_long_replies_are_quick(os: str, command: str, reply: str) -> None:

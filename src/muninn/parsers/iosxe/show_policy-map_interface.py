@@ -908,3 +908,18 @@ class ShowPolicyMapInterfaceParser(
             raise ValueError(msg)
 
         return result
+
+
+@register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) output")
+class ShowOutputPolicyParser(BaseParser[InterfaceEntry]):
+    """Return the policy block for a single, explicitly selected interface."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.QOS})
+
+    @classmethod
+    def parse(cls, output: str) -> InterfaceEntry:
+        """Reuse the interface grammar without repeating the interface argument."""
+        interfaces = _build_result(output)
+        if len(interfaces) != 1:
+            raise ValueError("Expected one interface with an output policy")
+        return next(iter(interfaces.values()))

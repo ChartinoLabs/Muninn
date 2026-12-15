@@ -1,0 +1,28 @@
+ GigabitEthernet2
+
+  Service-policy output: LAB-OUT
+
+    Class-map: PROBES (match-any)
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: access-group name LAB-PROBE
+      Queueing
+      queue limit 80 packets
+      (queue depth/total drops/no-buffer drops) 0/0/0
+      (pkts output/bytes output) 0/0
+      bandwidth 10% (100000 kbps)
+
+      QoS Set
+        dscp af21
+          Marker statistics: Disabled
+
+    Class-map: class-default (match-any)
+      2 packets, 120 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any
+      Queueing
+      queue limit 64 packets
+      (queue depth/total drops/no-buffer drops) 0/0/0
+      (pkts output/bytes output) 2/120
+      shape (average) cir 10000000, bc 40000, be 40000
+      target shape rate 10000000

@@ -1,7 +1,7 @@
 """Parser for 'show crypto isakmp key' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -20,7 +20,8 @@ _HEADER_RE = re.compile(
 # device wraps it (rare); we treat the third column as the remainder of the
 # line so embedded whitespace inside the key value is preserved.
 _ENTRY_RE = re.compile(
-    r"^\s*(?P<keyring>\S+)\s+(?P<hostname_or_address>\S+)\s+(?P<preshared_key>.+?)\s*$"
+    r"^\s*(?P<keyring>\S+)\s+(?P<hostname_or_address>\S+)\s+"
+    r"(?:\[(?P<mask>[\d.]+)\]\s+)?(?P<preshared_key>.+?)\s*$"
 )
 
 
@@ -29,6 +30,7 @@ class IsakmpKeyEntry(TypedDict):
 
     keyring: str
     hostname_or_address: str
+    mask: NotRequired[str]
     preshared_key: str
 
 
@@ -37,7 +39,7 @@ class ShowCryptoIsakmpKeyResult(TypedDict):
 
     Preshared keys are scoped by keyring and identified by the peer's
     hostname or IP address. The output is therefore modeled as a
-    two-level mapping ``keys[<keyring>][<hostname_or_address>]``. When no
+    mapping by keyring then peer (including the mask if present). When no
     keys are configured the device prints only the column header; in that
     case ``keys`` is an empty dictionary.
     """
@@ -93,10 +95,19 @@ class ShowCryptoIsakmpKeyParser(BaseParser[ShowCryptoIsakmpKeyResult]):
             keyring = m.group("keyring")
             hostname_or_address = m.group("hostname_or_address")
             preshared_key = m.group("preshared_key").rstrip()
-            keys.setdefault(keyring, {})[hostname_or_address] = IsakmpKeyEntry(
+            entry = IsakmpKeyEntry(
                 keyring=keyring,
                 hostname_or_address=hostname_or_address,
                 preshared_key=preshared_key,
             )
+
+            peer = hostname_or_address
+            if mask := m.group("mask"):
+                entry["mask"] = mask
+                peer += "/" + mask
+            ring = keys.setdefault(keyring, {})
+            if peer in ring:
+                raise ValueError("Duplicate peer in keyring")
+            ring[peer] = entry
 
         return {"keys": keys}
