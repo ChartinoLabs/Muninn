@@ -15,6 +15,38 @@
                 "type": "str",
                 "required": false
               },
+              "sensors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "SensorEntry",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "reading": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "unit": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "minimum": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "maximum": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
               "fans": {
                 "type": {
                   "type": "dict",
@@ -268,6 +300,113 @@
               }
             },
             "system_temperature_state": "ok"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sensor list with absent supplies and negative virtual temperatures",
+      "input": "Sensor List: Environmental Monitoring\n Sensor          Location        State               Reading       Range(min-max)\n PS1 Vout        1               NOT PRESENT            0 mV          na\n PS1 Vin         1               NOT PRESENT            0 mV        90 - 264\n PS1 CURin       1               NOT PRESENT            0 mA          na\n PS1 Curout      1               NOT PRESENT            0 mA          na\n PS1 POWin       1               NOT PRESENT            0 mW          na\n PS1 POWout      1               NOT PRESENT            0 mW          na\n PS1 FAN         1               NOT PRESENT            0 rpm         na\n PS2 Vout        1               NOT PRESENT            0 mV          na\n PS2 Vin         1               NOT PRESENT            0 mV        90 - 264\n PS2 CURin       1               NOT PRESENT            0 mA          na\n PS2 CURout      1               NOT PRESENT            0 mA          na\n PS2 POWin       1               NOT PRESENT            0 mW          na\n PS2 POWout      1               NOT PRESENT            0 mW          na\n PS2 FAN         1               NOT PRESENT            0 rpm         na\n SYSTEM INLET    1               GREEN           -    999 Celsius   0 - 56\n SYSTEM OUTLET   1               GREEN           -    999 Celsius   0 - 125\n SYSTEM HOTSPOT  1               GREEN           -    999 Celsius   0 - 125\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n\nSW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n\n---------------------------------------------------\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "sensors": {
+              "PS1 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS1 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS1 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS1 Curout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS1 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS1 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS1 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "PS2 Vout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV"
+              },
+              "PS2 Vin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mV",
+                "minimum": 90,
+                "maximum": 264
+              },
+              "PS2 CURin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 CURout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mA"
+              },
+              "PS2 POWin": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 POWout": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "mW"
+              },
+              "PS2 FAN": {
+                "state": "not present",
+                "reading": 0,
+                "unit": "rpm"
+              },
+              "SYSTEM INLET": {
+                "state": "green",
+                "reading": -999,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 56
+              },
+              "SYSTEM OUTLET": {
+                "state": "green",
+                "reading": -999,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              },
+              "SYSTEM HOTSPOT": {
+                "state": "green",
+                "reading": -999,
+                "unit": "Celsius",
+                "minimum": 0,
+                "maximum": 125
+              }
+            }
           }
         }
       }
