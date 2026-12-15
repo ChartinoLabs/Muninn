@@ -30,11 +30,15 @@ class SubComponentEntry(TypedDict):
 
 
 class ComponentEntry(TypedDict):
-    """Schema for a top-level component (e.g., RP0, ESP0)."""
+    """Schema for a top-level component (e.g., RP0, ESP0).
 
-    status: str
-    role: str
-    state: str
+    Fixed switches print no component heading: their resources are under
+    "system", which has no status, role or state of its own.
+    """
+
+    status: NotRequired[str]
+    role: NotRequired[str]
+    state: NotRequired[str]
     resources: NotRequired[dict[str, ResourceEntry]]
     sub_components: NotRequired[dict[str, SubComponentEntry]]
 
@@ -161,7 +165,10 @@ def _process_line(
         return name, None
 
     if current_component is None:
-        return None, None
+        if not (_RESOURCE_VALUE.match(line) or _RESOURCE_PCT.match(line)):
+            return None, None
+        current_component = "system"
+        components.setdefault(current_component, ComponentEntry())
 
     if match := _RESOURCE_VALUE.match(line):
         res_name, entry = _parse_resource_value(match)
