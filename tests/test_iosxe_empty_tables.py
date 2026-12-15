@@ -1,5 +1,7 @@
 """Empty IOS-XE routing tables and inactive processes."""
 
+import time
+
 import pytest
 
 from muninn import EmptyOutputError, Muninn
@@ -105,3 +107,21 @@ def test_empty_catalyst_table(command: str, reply: str) -> None:
     """Do not learn empty inventory or counter blocks."""
     with pytest.raises(EmptyOutputError):
         Muninn().parse("ios-xe", command, reply)
+
+
+@pytest.mark.parametrize(
+    ("command", "reply"),
+    [
+        ("show switch", "Switch/Stack Mac Address : x" + " " * 20000 + "x"),
+        (
+            "show environment all",
+            "Sensor List: Environmental Monitoring\nx  1  " + "y  1  " * 3000 + "z",
+        ),
+    ],
+)
+def test_long_lines_parse_quickly(command: str, reply: str) -> None:
+    """A long malformed line doesn't make the header or row patterns backtrack."""
+    start = time.perf_counter()
+    with pytest.raises(Exception):  # noqa: B017, PT011 - only the time matters
+        Muninn().parse("ios-xe", command, reply)
+    assert time.perf_counter() - start < 1
