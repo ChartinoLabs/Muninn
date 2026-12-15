@@ -1,0 +1,37 @@
+{
+  "os": "cisco_ise",
+  "command": "show ntp",
+  "schema": {
+    "name": "ShowNtpResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true
+      },
+      "leap_status": {
+        "type": "str",
+        "required": false
+      },
+      "source_selected": {
+        "type": "bool",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized ISE admin CLI capture of show ntp",
+      "input": "Configured NTP Servers:\n\t 192.0.2.1\nReference ID    : C0000201 (ntp.example.org)\nStratum         : 4\nRef time (UTC)  : Wed Apr  9 02:30:00 2025\nSystem time     : 0.000438750 seconds fast of NTP time\nLast offset     : +0.000315505 seconds\nRMS offset      : 0.000660850 seconds\nFrequency       : 99.071 ppm slow\nResidual freq   : +0.003 ppm\nSkew            : 0.145 ppm\nRoot delay      : 0.047622707 seconds\nRoot dispersion : 0.069388524 seconds\nUpdate interval : 1024.5 seconds\nLeap status     : Normal\n\nMS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp.example.org     3  10   377   619  +2606us[+2922us] +/-   95ms\n\nM indicates the mode of the source.\n^ server, = peer, # local reference clock.\n\nS indicates the state of the sources.\n* Current time source, + Candidate, x False ticker, ? Connectivity lost, ~ Too much variability\n\nWarning: Output results may conflict during periods of changing synchronization.\n",
+      "expected": {
+        "servers": [
+          "192.0.2.1"
+        ],
+        "leap_status": "Normal",
+        "source_selected": true
+      }
+    }
+  ]
+}

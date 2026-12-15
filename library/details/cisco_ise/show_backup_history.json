@@ -1,0 +1,79 @@
+{
+  "os": "cisco_ise",
+  "command": "show backup history",
+  "schema": {
+    "name": "ShowBackupHistoryResult",
+    "fields": {
+      "repositories": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "History",
+              "fields": {
+                "files": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "Backup",
+                      "fields": {
+                        "timestamp": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "status": {
+                          "type": "str",
+                          "required": true
+                        }
+                      }
+                    }
+                  },
+                  "required": true
+                },
+                "latest_status": {
+                  "type": "str",
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Adapted from Cisco ISE 3.4 CLI Reference Guide, EXEC Show Mode, show backup history",
+      "input": "Tue Apr  8 01:15:06 UTC 2025: backup sample-CFG-250408-0110.tar.gpg to repository archive: success\nTue Apr  8 01:26:12 UTC 2025: backup data-OPS-250408-0120.tar.gpg to repository archive: success\n",
+      "expected": {
+        "repositories": {
+          "archive": {
+            "CFG": {
+              "files": {
+                "sample-CFG-250408-0110.tar.gpg": {
+                  "timestamp": "Tue Apr  8 01:15:06 UTC 2025",
+                  "status": "success"
+                }
+              },
+              "latest_status": "success"
+            },
+            "OPS": {
+              "files": {
+                "data-OPS-250408-0120.tar.gpg": {
+                  "timestamp": "Tue Apr  8 01:26:12 UTC 2025",
+                  "status": "success"
+                }
+              },
+              "latest_status": "success"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

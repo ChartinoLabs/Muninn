@@ -1,0 +1,82 @@
+{
+  "os": "cisco_ise",
+  "command": "show version",
+  "schema": {
+    "name": "ShowVersionResult",
+    "fields": {
+      "os_release": {
+        "type": "str",
+        "required": true
+      },
+      "os_build": {
+        "type": "str",
+        "required": true
+      },
+      "architecture": {
+        "type": "str",
+        "required": true
+      },
+      "hostname": {
+        "type": "str",
+        "required": true
+      },
+      "application": {
+        "type": {
+          "name": "ShowApplicationVersionIseResult",
+          "fields": {
+            "version": {
+              "type": "str",
+              "required": true
+            },
+            "patches": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": true
+            },
+            "patch_count": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized ISE admin CLI capture of show version",
+      "input": "Cisco Application Deployment Engine OS Release: 3.4\nADE-OS Build Version: 3.4.P.101\nADE-OS System Architecture: x86_64\n\nCopyright (c) 2005-2023 by Cisco Systems, Inc.\nAll rights reserved.\nHostname: ise-example\n\n\nVersion information of installed applications\n---------------------------------------------\n\nCisco Identity Services Engine\n---------------------------------------------\nVersion      : 3.4.0.608\nBuild Date   : Thu Aug  1 08:30:00 2024\nInstall Date : Tue Apr  8 07:10:00 2025\n",
+      "expected": {
+        "os_release": "3.4",
+        "os_build": "3.4.P.101",
+        "architecture": "x86_64",
+        "hostname": "ise-example",
+        "application": {
+          "version": "3.4.0.608",
+          "patches": [],
+          "patch_count": 0
+        }
+      }
+    },
+    {
+      "name": "ISE capture with an added patch block based on Cisco Install Patch on ISE",
+      "input": "Cisco Application Deployment Engine OS Release: 3.4\nADE-OS Build Version: 3.4.P.101\nADE-OS System Architecture: x86_64\n\nCopyright (c) 2005-2023 by Cisco Systems, Inc.\nAll rights reserved.\nHostname: ise-example\n\n\nVersion information of installed applications\n---------------------------------------------\n\nCisco Identity Services Engine\n---------------------------------------------\nVersion      : 3.4.0.608\nBuild Date   : Thu Aug  1 08:30:00 2024\nInstall Date : Tue Apr  8 07:10:00 2025\n\nCisco Identity Services Engine Patch\n---------------------------------------------\nVersion      : 2\nInstall Date : Wed Apr  9 08:30:00 2025\n",
+      "expected": {
+        "os_release": "3.4",
+        "os_build": "3.4.P.101",
+        "architecture": "x86_64",
+        "hostname": "ise-example",
+        "application": {
+          "version": "3.4.0.608",
+          "patches": [
+            "2"
+          ],
+          "patch_count": 1
+        }
+      }
+    }
+  ]
+}

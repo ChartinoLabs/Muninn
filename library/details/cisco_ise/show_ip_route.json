@@ -1,0 +1,77 @@
+{
+  "os": "cisco_ise",
+  "command": "show ip route",
+  "schema": {
+    "name": "ShowIpRouteResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Route",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized ISE admin CLI capture of show ip route",
+      "input": "Destination          Gateway              Iface\n-----------          -------              -----\n198.51.100.64/26       0.0.0.0              podman2\ndefault              192.0.2.1              eth0\ndefault              192.0.2.1              eth0\n192.0.2.0/24           0.0.0.0              eth0\n198.51.100.0/26       0.0.0.0              podman1\n198.51.100.128/26       0.0.0.0              podman3\n",
+      "expected": {
+        "routes": {
+          "198.51.100.64/26": {
+            "interfaces": {
+              "podman2": [
+                "0.0.0.0"
+              ]
+            }
+          },
+          "default": {
+            "interfaces": {
+              "eth0": [
+                "192.0.2.1"
+              ]
+            }
+          },
+          "192.0.2.0/24": {
+            "interfaces": {
+              "eth0": [
+                "0.0.0.0"
+              ]
+            }
+          },
+          "198.51.100.0/26": {
+            "interfaces": {
+              "podman1": [
+                "0.0.0.0"
+              ]
+            }
+          },
+          "198.51.100.128/26": {
+            "interfaces": {
+              "podman3": [
+                "0.0.0.0"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

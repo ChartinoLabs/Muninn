@@ -1,0 +1,46 @@
+{
+  "os": "cisco_ise",
+  "command": "show application version ise",
+  "schema": {
+    "name": "ShowApplicationVersionIseResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": true
+      },
+      "patches": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true
+      },
+      "patch_count": {
+        "type": "int",
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized ISE admin CLI capture of show application version ise",
+      "input": "Cisco Identity Services Engine\n---------------------------------------------\nVersion      : 3.4.0.608\nBuild Date   : Thu Aug  1 08:30:00 2024\nInstall Date : Tue Apr  8 07:10:00 2025\n",
+      "expected": {
+        "version": "3.4.0.608",
+        "patches": [],
+        "patch_count": 0
+      }
+    },
+    {
+      "name": "ISE capture with an added patch block based on Cisco Install Patch on ISE",
+      "input": "Cisco Identity Services Engine\n---------------------------------------------\nVersion      : 3.4.0.608\nBuild Date   : Thu Aug  1 08:30:00 2024\nInstall Date : Tue Apr  8 07:10:00 2025\n\nCisco Identity Services Engine Patch\n---------------------------------------------\nVersion      : 2\nInstall Date : Wed Apr  9 08:30:00 2025\n",
+      "expected": {
+        "version": "3.4.0.608",
+        "patches": [
+          "2"
+        ],
+        "patch_count": 1
+      }
+    }
+  ]
+}

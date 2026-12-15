@@ -1,0 +1,67 @@
+{
+  "os": "cisco_ise",
+  "command": "show cdp neighbors",
+  "schema": {
+    "name": "ShowCdpNeighborsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "device_type": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "address": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "ipv6_address": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Adapted from Cisco ISE 3.4 CLI Reference Guide, EXEC Show Mode, show cdp neighbors",
+      "input": "CDP Neighbor: 020000000001\n        Local Interface : GigabitEthernet0\n        Device Type     : ISE-1141VM-K9\n        Port            : eth0\n        Address         : 192.0.2.61\n        IPv6 Address    : 2001:db8:1::61\nCDP Neighbor: switch-a\n        Local Interface : GigabitEthernet0\n        Device Type     : cisco WS-C3560E-24TD\n        Port            : GigabitEthernet0/5\n        Address         : 192.0.2.62\n       IPv6 Address     : 2001:db8:1::62\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0": {
+            "020000000001": {
+              "eth0": {
+                "device_type": "ISE-1141VM-K9",
+                "address": "192.0.2.61",
+                "ipv6_address": "2001:db8:1::61"
+              }
+            },
+            "switch-a": {
+              "GigabitEthernet0/5": {
+                "device_type": "cisco WS-C3560E-24TD",
+                "address": "192.0.2.62",
+                "ipv6_address": "2001:db8:1::62"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

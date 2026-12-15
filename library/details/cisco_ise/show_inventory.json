@@ -1,0 +1,58 @@
+{
+  "os": "cisco_ise",
+  "command": "show inventory",
+  "schema": {
+    "name": "ShowInventoryResult",
+    "fields": {
+      "inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "InventoryItem",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true
+              },
+              "description": {
+                "type": "str",
+                "required": false
+              },
+              "pid": {
+                "type": "str",
+                "required": false
+              },
+              "vid": {
+                "type": "str",
+                "required": false
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized ISE admin CLI capture of show inventory",
+      "input": "inventory\n          NAME: \"ISE-VM-K9    chassis\", DESCR: \"ISE-VM-K9     chassis\"\n          PID: ISE-VM-K9,  VID: V01,   SN: EXA00000042\n\n          Manufacturer: VMware, Inc.\n          Product Name: VMware Virtual Platform\n          Total RAM Memory: 32639144 kB\n          CPU Core Count: 16\n          CPU 0: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 1: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 2: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 3: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 4: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 5: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 6: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 7: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 8: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 9: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 10: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 11: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 12: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 13: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 14: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          CPU 15: Model Info: Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz\n          Hard Disk Count(*): 1\n          Disk 0: Device Name: /dev/sda:\n          Disk 0: Capacity: 600GiB\n          NIC Count: 6\n          NIC 0: Device Name: eth0:\n          NIC 0: HW Address: 00:00:5e:00:53:25\n          NIC 0: Driver Descr: Intel(R) PRO/1000 Network Driver\n          NIC 1: Device Name: eth1:\n          NIC 1: HW Address: 00:00:5e:00:53:26\n          NIC 1: Driver Descr: Intel(R) PRO/1000 Network Driver\n          NIC 2: Device Name: eth2:\n          NIC 2: HW Address: 00:00:5e:00:53:27\n          NIC 2: Driver Descr: Intel(R) PRO/1000 Network Driver\n          NIC 3: Device Name: eth3:\n          NIC 3: HW Address: 00:00:5e:00:53:28\n          NIC 3: Driver Descr: Intel(R) PRO/1000 Network Driver\n          NIC 4: Device Name: eth4:\n          NIC 4: HW Address: 00:00:5e:00:53:29\n          NIC 4: Driver Descr: Intel(R) PRO/1000 Network Driver\n          NIC 5: Device Name: eth5:\n          NIC 5: HW Address: 00:00:5e:00:53:2a\n          NIC 5: Driver Descr: Intel(R) PRO/1000 Network Driver\n\n          (*) Hard Disk Count may be Logical.\n",
+      "expected": {
+        "inventory": {
+          "ISE-VM-K9    chassis": {
+            "name": "ISE-VM-K9    chassis",
+            "description": "ISE-VM-K9     chassis",
+            "pid": "ISE-VM-K9",
+            "vid": "V01",
+            "serial_number": "EXA00000042"
+          }
+        }
+      }
+    }
+  ]
+}
