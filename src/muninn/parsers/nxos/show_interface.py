@@ -175,11 +175,11 @@ _RATE_OUTPUT_RE = re.compile(
 )
 
 # --- RX/TX section headers ---
-_RX_HEADER_RE = re.compile(r"^\s*RX\s*$")
-_TX_HEADER_RE = re.compile(r"^\s*TX\s*$")
+_RX_HEADER_RE = re.compile(r"^\s*RX\s*$", re.I)
+_TX_HEADER_RE = re.compile(r"^\s*TX\s*$", re.I)
 
 # --- Counter value patterns (within RX/TX blocks) ---
-_COUNTER_LINE_RE = re.compile(r"(\d+)\s+([a-zA-Z][a-zA-Z/ ]*?)(?=\s{2,}|\s*$)")
+_COUNTER_LINE_RE = re.compile(r"(\d+)\s+([a-zA-Z][a-zA-Z/ ]*?)(?=\s+\d|\s*$)")
 
 
 # Map of counter field names from CLI output to our schema keys
@@ -195,6 +195,7 @@ _RX_FIELD_MAP: dict[str, str] = {
     "runts": "runts",
     "giants": "giants",
     "crc": "crc",
+    "CRC": "crc",
     "CRC/FCS": "crc",
     "no buffer": "no_buffer",
     "input error": "input_errors",
@@ -514,6 +515,7 @@ def _parse_block(lines: list[str]) -> InterfaceEntry | None:
     return cast(InterfaceEntry, entry)
 
 
+@register(OS.CISCO_ACI, "show interface")
 @register(OS.CISCO_NXOS, "show interface")
 class ShowInterfaceParser(BaseParser[ShowInterfaceResult]):
     """Parser for 'show interface' command on NX-OS.

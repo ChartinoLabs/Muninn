@@ -147,6 +147,52 @@ def _empty_security_table(command: str, text: str) -> bool:
     return bool(lines) and all(re.fullmatch(header, line, re.I) for line in lines)
 
 
+_ACI_LLDP = (
+    r"Capability codes:|\([RBW]\) .*|Device ID Local Intf Hold-time Capability Port ID"
+    r"|Total entries displayed: 0"
+)
+_ACI_IP_VRF = r'IP Interface Status for VRF "[^"]+"(?:\(\d+\))?'
+_ACI_HEADERS = {
+    "show vlan": r"VLAN Name Status Ports|VLAN Type Vlan-mode",
+    "show vpc": r"Legend:|\(\*\) - local vPC is down, forwarding via vPC peer-link"
+    r"|vPC (?:Peer-link )?status|id Port Status (?:Consistency Reason )?Active vlans",
+    "show module": r"(?:Mod|Lem|LFM|Xbar) (?:Ports Module-Type Model Status|Sw Hw"
+    r"|MAC-Address\(es\) Serial-Num|Online Diag Status)",
+    "show lldp neighbors": _ACI_LLDP,
+    "show lldp neighbors detail": _ACI_LLDP,
+    "show interface status": r"Port Name Status Vlan Duplex Speed Type"
+    r"|Interface Name Status Reason",
+    "show interface brief": r"Port VRF Status IP Address Speed MTU"
+    r"|(?:Ethernet|Port-channel) VLAN Type Mode Status Reason Speed (?:Port|Protocol)"
+    r"|Interface(?: Ch #| Status Description| Secondary VLAN\(Type\) Status Reason"
+    r"| Status IP Address Encap type MTU)?",
+    "show interface switchport": r"Name: \S+",
+    "show ip interface brief": _ACI_IP_VRF
+    + r"|Interface (?:IP )?Address Interface Status",
+    "show ip interface mgmt0": _ACI_IP_VRF,
+    "show vrf detail": r"VRF-Name VRF-ID State Reason",
+    "show vrf all detail": r"VRF-Name VRF-ID State Reason",
+    "show environment": r"(?:Fan|Power Supply|Power Usage Summary|Clock|Temperature):"
+    r"|Fan Model Hw (?:Direction )?Status|Power Actual Total|Actual Power"
+    r"|Supply Model Output Capacity Status|Module Model Draw Allocated Status"
+    r"|\(Watts ?\) \(Watts ?\)|Module Sensor MajorThresh MinorThres CurTemp Status"
+    r"|\(Celsius\) \(Celsius\) \(Celsius\)",
+    "show version": r"Software|Hardware|plugin",
+    "show inventory": r'NAME: "[^"]+", DESCR: "[^"]*"',
+}
+
+
+def _empty_aci_table(command: str, text: str) -> bool:
+    """Accept only known headings, even for multi-section ACI output."""
+    header = _ACI_HEADERS.get(command.lower())
+    if not header:
+        return False
+    lines = [
+        " ".join(line.split()) for line in text.splitlines() if line.strip(" \t-=")
+    ]
+    return bool(lines) and all(re.fullmatch(header, line, re.I) for line in lines)
+
+
 _XR_MACSEC_HEADER = re.compile(
     r"(?:% ?)?(?:(?:MACsec(?: MKA)?|MKA)(?: process)? (?:is )?)?"
     r"not (?:active|running)\.?|NODE: \S+"
@@ -232,6 +278,7 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
 _MAX_EMPTY_REPLY = 1500
 
 _NOTHING_TO_REPORT = {
+    OS.CISCO_ACI: re.compile(r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?", re.I),
     OS.CISCO_NXOS: re.compile(
         r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?"
         r"|(?:Units for Config:[^\n]*\n\s*Allowed, Dropped & Total:[^\n]*\n\s*)?"
@@ -712,6 +759,11 @@ class MuninnRuntime:
         short = len(text) <= _MAX_EMPTY_REPLY
         if (
             not text
+            or (
+                short
+                and resolved_os is OS.CISCO_ACI
+                and _empty_aci_table(command, text)
+            )
             or (
                 short
                 and resolved_os is OS.CISCO_IOSXE

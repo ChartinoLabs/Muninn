@@ -25,10 +25,7 @@ class ShowInventoryResult(TypedDict):
     inventory: dict[str, InventoryItem]
 
 
-@register(OS.CISCO_IOS, "show inventory")
-@register(OS.CISCO_IOSXE, "show inventory")
-@register(OS.CISCO_NXOS, "show inventory")
-class ShowInventoryParser(BaseParser[ShowInventoryResult]):
+class _InventoryParser:
     """Parser for 'show inventory' command.
 
     Parses hardware inventory information including chassis, modules,
@@ -41,6 +38,8 @@ class ShowInventoryParser(BaseParser[ShowInventoryResult]):
             ParserTag.SYSTEM,
         }
     )
+
+    _TRIM_PADDING: ClassVar[bool] = False
 
     # Pattern for NAME/DESCR line: NAME: "...", DESCR: "..."
     _NAME_DESCR_PATTERN = re.compile(
@@ -117,6 +116,11 @@ class ShowInventoryParser(BaseParser[ShowInventoryResult]):
             if name_match:
                 current_name = name_match.group("name")
                 current_descr = name_match.group("descr")
+                if cls._TRIM_PADDING:
+                    current_name = current_name.strip()
+                    current_descr = current_descr.strip()
+                    if current_name in inventory:
+                        raise ValueError(f"Repeated inventory location: {current_name}")
                 continue
 
             pid_match = cls._PID_VID_SN_PATTERN.match(line)
@@ -132,3 +136,17 @@ class ShowInventoryParser(BaseParser[ShowInventoryResult]):
             raise ValueError(msg)
 
         return ShowInventoryResult(inventory=inventory)
+
+
+@register(OS.CISCO_IOS, "show inventory")
+@register(OS.CISCO_IOSXE, "show inventory")
+@register(OS.CISCO_NXOS, "show inventory")
+class ShowInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
+    """Parse IOS, IOS XE and NX-OS inventory."""
+
+
+@register(OS.CISCO_ACI, "show inventory")
+class ShowAciInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
+    """ACI pads location labels and descriptions inside their quotes."""
+
+    _TRIM_PADDING = True

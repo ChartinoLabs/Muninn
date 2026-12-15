@@ -16,7 +16,7 @@ _Transform = Callable[[str], str | int]
 _FieldSpec = tuple[re.Pattern[str], str, _Transform]
 
 
-class LldpNeighborDetailEntry(TypedDict):
+class LldpPeer(TypedDict):
     """Schema for a single LLDP neighbor detail entry."""
 
     chassis_id: str
@@ -30,6 +30,12 @@ class LldpNeighborDetailEntry(TypedDict):
     management_address: NotRequired[str]
     management_address_ipv6: NotRequired[str]
     vlan_id: NotRequired[int]
+
+
+class LldpNeighborDetailEntry(LldpPeer):
+    """Additional peers on a shared link are keyed by chassis and port."""
+
+    other_peers: NotRequired[dict[str, dict[str, LldpPeer]]]
 
 
 class ShowLldpNeighborsDetailResult(TypedDict):
@@ -159,8 +165,26 @@ class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
         entry: dict[str, str | int],
     ) -> None:
         """Save a completed entry into the neighbors dict if valid."""
-        if local_port and entry.get("chassis_id"):
-            neighbors[local_port] = cast(LldpNeighborDetailEntry, entry)
+        if not local_port or not entry.get("chassis_id") or not entry.get("port_id"):
+            return
+        peer = cast(LldpNeighborDetailEntry, entry)
+        first = neighbors.get(local_port)
+        if first is None:
+            neighbors[local_port] = peer
+            return
+
+        # The LLDP MSAP identifier is the (chassis ID, port ID) pair.
+        others = first.pop("other_peers", {})
+        first_id = (first["chassis_id"], first["port_id"])
+        peer_id = (peer["chassis_id"], peer["port_id"])
+        if peer_id < first_id:
+            first, peer = peer, first
+        ports = others.setdefault(peer["chassis_id"], {})
+        if first_id == peer_id or peer["port_id"] in ports:
+            raise ValueError(f"Duplicate LLDP advertisement on {local_port}")
+        ports[peer["port_id"]] = peer
+        first["other_peers"] = others
+        neighbors[local_port] = first
 
     @classmethod
     def _try_match_field(cls, stripped: str, entry: dict[str, str | int]) -> bool:
