@@ -76,7 +76,8 @@ class ShowIpRouteSummaryResult(TypedDict):
 
 # Routing table header patterns
 _TABLE_NAME_RE = re.compile(
-    r"^IP routing table name is (?P<name>.+?)\s*(?:\([\w\d]+\))?\s*$"
+    # Words joined by single spaces (the line is stripped), so nothing backtracks.
+    r"^IP routing table name is (?P<name>\S+(?: \S+)*?)(?: *\(\w+\))?$"
 )
 _TABLE_MAX_PATHS_RE = re.compile(
     r"^IP routing table maximum-paths is (?P<max_paths>\d+)\s*$"
