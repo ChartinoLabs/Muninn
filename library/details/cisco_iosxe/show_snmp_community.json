@@ -1,0 +1,38 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp community",
+  "schema": {
+    "name": "ShowSnmpCommunityResult",
+    "fields": {
+      "active_count": {
+        "type": "int",
+        "required": true
+      },
+      "unrestricted_count": {
+        "type": "int",
+        "required": true
+      },
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show snmp community (iol)",
+      "input": "Community name: <redacted>\nCommunity Index: <redacted>\nCommunity SecurityName: <redacted>\nstorage-type: nonvolatile\t active\n\n\nCommunity name: <redacted>\nCommunity Index: <redacted>\nCommunity SecurityName: <redacted>\nstorage-type: nonvolatile\t active\taccess-list: 51\n",
+      "expected": {
+        "active_count": 2,
+        "unrestricted_count": 1,
+        "access_lists": {
+          "51": 1
+        }
+      }
+    }
+  ]
+}

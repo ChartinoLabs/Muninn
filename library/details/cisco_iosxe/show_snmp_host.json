@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp host",
+  "schema": {
+    "name": "ShowSnmpHostResult",
+    "fields": {
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": "int"
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show snmp host (iol)",
+      "input": "Notification host: 192.0.2.102\tudp-port: 162\ttype: trap\nuser: <redacted>\tsecurity model: v2c\n\nNotification host: 192.0.2.101\tudp-port: 162\ttype: trap\nuser: observer\tsecurity model: v3 noauth\n",
+      "expected": {
+        "hosts": {
+          "192.0.2.102": {
+            "162": {
+              "trap": {
+                "v2c": 1
+              }
+            }
+          },
+          "192.0.2.101": {
+            "162": {
+              "trap": {
+                "v3 noauth": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

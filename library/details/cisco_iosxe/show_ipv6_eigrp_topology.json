@@ -1,0 +1,236 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 eigrp topology",
+  "schema": {
+    "name": "ShowIpv6EigrpTopologyResult",
+    "fields": {
+      "autonomous_systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AutonomousSystem",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Route",
+                    "fields": {
+                      "code": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "successor_count": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "feasible_distance": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "tag": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "paths": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "PathMetrics",
+                              "fields": {
+                                "reported_distance": {
+                                  "type": "int",
+                                  "required": false
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ipv6 eigrp topology (iol)",
+      "input": "EIGRP-IPv6 Topology Table for AS(42)/ID(10.10.10.1)\nCodes: P - Passive, A - Active, U - Update, Q - Query, R - Reply,\n       r - reply Status, s - sia Status\n\nP 2001:DB8:30::/64, 1 successors, FD is 281600\n        via Connected, Ethernet0/2.30\nP 2001:DB8:2::/64, 1 successors, FD is 409600\n        via FE80::2 (409600/128256), Ethernet0/2.30\nP 2001:DB8:1::/64, 1 successors, FD is 128256\n        via Connected, Loopback42\n",
+      "expected": {
+        "autonomous_systems": {
+          "42": {
+            "router_id": "10.10.10.1",
+            "routes": {
+              "2001:DB8:30::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "Connected": {}
+                  }
+                },
+                "feasible_distance": 281600
+              },
+              "2001:DB8:2::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "FE80::2": {
+                      "reported_distance": 128256
+                    }
+                  }
+                },
+                "feasible_distance": 409600
+              },
+              "2001:DB8:1::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Loopback42": {
+                    "Connected": {}
+                  }
+                },
+                "feasible_distance": 128256
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv6 EIGRP topology with a tagged external route (redistributed)",
+      "input": "EIGRP-IPv6 Topology Table for AS(42)/ID(10.10.10.1)\nCodes: P - Passive, A - Active, U - Update, Q - Query, R - Reply,\n       r - reply Status, s - sia Status\n\nP 2001:DB8:30::/64, 1 successors, FD is 281600\n        via Connected, Ethernet0/2.30\nP 2001:DB8:99::/64, 1 successors, FD is 28160, tag is 123\n        via Rstatic (28160/0)\nP 2001:DB8:2::/64, 1 successors, FD is 409600\n        via FE80::2 (409600/128256), Ethernet0/2.30\nP 2001:DB8:1::/64, 1 successors, FD is 128256\n        via Connected, Loopback42\n",
+      "expected": {
+        "autonomous_systems": {
+          "42": {
+            "router_id": "10.10.10.1",
+            "routes": {
+              "2001:DB8:30::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "Connected": {}
+                  }
+                },
+                "feasible_distance": 281600
+              },
+              "2001:DB8:99::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "-": {
+                    "Rstatic": {
+                      "reported_distance": 0
+                    }
+                  }
+                },
+                "feasible_distance": 28160,
+                "tag": 123
+              },
+              "2001:DB8:2::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "FE80::2": {
+                      "reported_distance": 128256
+                    }
+                  }
+                },
+                "feasible_distance": 409600
+              },
+              "2001:DB8:1::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Loopback42": {
+                    "Connected": {}
+                  }
+                },
+                "feasible_distance": 128256
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv6 EIGRP topology with a tagged external route (external_peer)",
+      "input": "EIGRP-IPv6 Topology Table for AS(42)/ID(10.10.10.2)\nCodes: P - Passive, A - Active, U - Update, Q - Query, R - Reply,\n       r - reply Status, s - sia Status\n\nP 2001:DB8:30::/64, 1 successors, FD is 281600\n        via Connected, Ethernet0/2.30\nP 2001:DB8:99::/64, 1 successors, FD is 284160, tag is 123\n        via FE80::1 (284160/28160), Ethernet0/2.30\nP 2001:DB8:2::/64, 1 successors, FD is 128256\n        via Connected, Loopback42\nP 2001:DB8:1::/64, 1 successors, FD is 409600\n        via FE80::1 (409600/128256), Ethernet0/2.30\n",
+      "expected": {
+        "autonomous_systems": {
+          "42": {
+            "router_id": "10.10.10.2",
+            "routes": {
+              "2001:DB8:30::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "Connected": {}
+                  }
+                },
+                "feasible_distance": 281600
+              },
+              "2001:DB8:99::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "FE80::1": {
+                      "reported_distance": 28160
+                    }
+                  }
+                },
+                "feasible_distance": 284160,
+                "tag": 123
+              },
+              "2001:DB8:2::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Loopback42": {
+                    "Connected": {}
+                  }
+                },
+                "feasible_distance": 128256
+              },
+              "2001:DB8:1::/64": {
+                "code": "P",
+                "successor_count": 1,
+                "paths": {
+                  "Ethernet0/2.30": {
+                    "FE80::1": {
+                      "reported_distance": 128256
+                    }
+                  }
+                },
+                "feasible_distance": 409600
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

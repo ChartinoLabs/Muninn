@@ -1,0 +1,67 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 ospf graceful-restart",
+  "schema": {
+    "name": "ShowIpv6OspfGracefulRestartResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RestartProcess",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "helper_enabled": {
+                "type": "bool",
+                "required": true
+              },
+              "strict_lsa_checking": {
+                "type": "bool",
+                "required": true
+              },
+              "restarting_neighbors": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ipv6 ospf graceful-restart (iol)",
+      "input": "            OSPFv3 Router with ID (10.10.10.1) (Process ID 44)\n\n  Graceful Restart helper support enabled\n    strict-lsa-checking enabled\n    Number of neighbors performing Graceful Restart is 0\n",
+      "expected": {
+        "processes": {
+          "44": {
+            "router_id": "10.10.10.1",
+            "helper_enabled": true,
+            "strict_lsa_checking": true,
+            "restarting_neighbors": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "show ipv6 ospf graceful-restart (basic_local)",
+      "input": "            OSPFv3 Router with ID (10.10.10.1) (Process ID 44)\n\n  Graceful Restart helper support enabled\n    Number of neighbors performing Graceful Restart is 0\n",
+      "expected": {
+        "processes": {
+          "44": {
+            "router_id": "10.10.10.1",
+            "helper_enabled": true,
+            "strict_lsa_checking": false,
+            "restarting_neighbors": 0
+          }
+        }
+      }
+    }
+  ]
+}

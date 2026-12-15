@@ -34,6 +34,45 @@
           "configured": true
         }
       }
+    },
+    {
+      "name": "show ntp associations (iol)",
+      "input": "  address         ref clock       st   when   poll reach  delay  offset   disp\n*~127.127.1.1     .LOCL.           3      4     16    17  0.000   0.000 938.58\n * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured\n",
+      "expected": {
+        "127.127.1.1": {
+          "address": "127.127.1.1",
+          "ref_clock": ".LOCL.",
+          "stratum": 3,
+          "poll_seconds": 16,
+          "reach": 15,
+          "reach_raw": "17",
+          "delay_ms": 0.0,
+          "offset_ms": 0.0,
+          "dispersion_ms": 938.58,
+          "tally": "sys.peer",
+          "configured": true,
+          "when_seconds": 4
+        }
+      }
+    },
+    {
+      "name": "show ntp associations (peer)",
+      "input": "  address         ref clock       st   when   poll reach  delay  offset   disp\n ~192.0.2.1       .INIT.          16      6     16     0  0.000   0.000 15937.\n * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured\n",
+      "expected": {
+        "192.0.2.1": {
+          "address": "192.0.2.1",
+          "ref_clock": ".INIT.",
+          "stratum": 16,
+          "poll_seconds": 16,
+          "reach": 0,
+          "reach_raw": "0",
+          "delay_ms": 0.0,
+          "offset_ms": 0.0,
+          "dispersion_ms": 15937.0,
+          "configured": true,
+          "when_seconds": 6
+        }
+      }
     }
   ]
 }

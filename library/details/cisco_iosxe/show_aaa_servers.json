@@ -1,0 +1,167 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa servers",
+  "schema": {
+    "name": "ShowAaaServersResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RadiusServer",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": true
+              },
+              "auth_port": {
+                "type": "int",
+                "required": true
+              },
+              "accounting_port": {
+                "type": "int",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "dead_count": {
+                "type": "int",
+                "required": true
+              },
+              "quarantined": {
+                "type": "bool",
+                "required": true
+              },
+              "services": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "ServiceStats",
+                    "fields": {
+                      "requests": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "timeouts": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "failovers": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "retransmissions": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "unexpected": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "server_errors": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "incorrect": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "failures": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "malformed": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "bad_authenticators": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "throttled_timeouts": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "throttled_failures": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show aaa servers (iol)",
+      "input": "RADIUS: id 1, priority 1, host 192.0.2.110, auth-port 1812, acct-port 1813, hostname RADLAB\n     State: current UP, duration 52s, previous duration 0s\n     Dead: total time 0s, count 0\n     Quarantined: No\n     Authen: request 0, timeouts 0, failover 0, retransmission 0\n             Response: accept 0, reject 0, challenge 0\n             Response: unexpected 0, server error 0, incorrect 0, time 0ms\n             Transaction: success 0, failure 0\n             Throttled: transaction 0, timeout 0, failure 0\n             Malformed responses: 0\n             Bad authenticators: 0\n             Dot1x transactions:\n             Response: total responses: 0, avg response time: 0ms\n             Transaction: timeouts 0, failover 0\n             Transaction: total 0, success 0, failure 0\n             MAC auth transactions:\n             Response: total responses: 0, avg response time: 0ms\n             Transaction: timeouts 0, failover 0\n             Transaction: total 0, success 0, failure 0\n     Author: request 0, timeouts 0, failover 0, retransmission 0\n             Response: accept 0, reject 0, challenge 0\n             Response: unexpected 0, server error 0, incorrect 0, time 0ms\n             Transaction: success 0, failure 0\n             Throttled: transaction 0, timeout 0, failure 0\n             Malformed responses: 0\n             Bad authenticators: 0\n             MAC author transactions:\n             Response: total responses: 0, avg response time: 0ms\n             Transaction: timeouts 0, failover 0\n             Transaction: total 0, success 0, failure 0\n     Account: request 0, timeouts 0, failover 0, retransmission 0\n             Request: start 0, interim 0, stop 0\n             Response: start 0, interim 0, stop 0\n             Response: unexpected 0, server error 0, incorrect 0, time 0ms\n             Transaction: success 0, failure 0\n             Throttled: transaction 0, timeout 0, failure 0\n             Malformed responses: 0\n             Bad authenticators: 0\n     Elapsed time since counters last cleared: 0m\n     Estimated Outstanding Access Transactions: 0\n     Estimated Outstanding Accounting Transactions: 0\n     Estimated Throttled Access Transactions: 0\n     Estimated Throttled Accounting Transactions: 0\n     Maximum Throttled Transactions: access 0, accounting 0\n     Consecutive Response Failures: total 0\n             SMD Platform : max 0, current 0 total 0\n             WNCD Platform: max 0, current 0 total 0\n             IOSD Platform : max 0, current 0 total 0\n     Consecutive Timeouts: total 0\n             SMD Platform : max 0, current 0 total 0\n             WNCD Platform: max 0, current 0 total 0\n             IOSD Platform : max 0, current 0 total 0\n",
+      "expected": {
+        "servers": {
+          "RADLAB": {
+            "address": "192.0.2.110",
+            "auth_port": 1812,
+            "accounting_port": 1813,
+            "state": "UP",
+            "dead_count": 0,
+            "quarantined": false,
+            "services": {
+              "Authen": {
+                "requests": 0,
+                "timeouts": 0,
+                "failovers": 0,
+                "retransmissions": 0,
+                "unexpected": 0,
+                "server_errors": 0,
+                "incorrect": 0,
+                "failures": 0,
+                "malformed": 0,
+                "bad_authenticators": 0,
+                "throttled_timeouts": 0,
+                "throttled_failures": 0
+              },
+              "Author": {
+                "requests": 0,
+                "timeouts": 0,
+                "failovers": 0,
+                "retransmissions": 0,
+                "unexpected": 0,
+                "server_errors": 0,
+                "incorrect": 0,
+                "failures": 0,
+                "malformed": 0,
+                "bad_authenticators": 0,
+                "throttled_timeouts": 0,
+                "throttled_failures": 0
+              },
+              "Account": {
+                "requests": 0,
+                "timeouts": 0,
+                "failovers": 0,
+                "retransmissions": 0,
+                "unexpected": 0,
+                "server_errors": 0,
+                "incorrect": 0,
+                "failures": 0,
+                "malformed": 0,
+                "bad_authenticators": 0,
+                "throttled_timeouts": 0,
+                "throttled_failures": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

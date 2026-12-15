@@ -16,7 +16,7 @@
               "fields": {
                 "handle": {
                   "type": "int",
-                  "required": true
+                  "required": false
                 },
                 "hold_time": {
                   "type": "int",
@@ -76,6 +76,24 @@
               "sequence_number": 8,
               "srtt": 1996,
               "uptime": "00:05:07"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show ipv6 eigrp neighbors (iol)",
+      "input": "EIGRP-IPv6 Neighbors for AS(42)\nH   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq\n                                                   (sec)         (ms)       Cnt Num\n0   Link-local address:     Et0/2.30                 14 00:00:43    1   100  0  3\n    FE80::2\n",
+      "expected": {
+        "neighbors": {
+          "Ethernet0/2.30": {
+            "FE80::2": {
+              "hold_time": 14,
+              "uptime": "00:00:43",
+              "srtt": 1,
+              "rto": 100,
+              "queue_count": 0,
+              "sequence_number": 3
             }
           }
         }

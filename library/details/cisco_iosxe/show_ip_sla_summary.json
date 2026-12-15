@@ -48,10 +48,27 @@
   },
   "examples": [
     {
-      "name": "show ip sla summary output from TAC-R2 with no IP SLA operations configured (header-only table)",
-      "input": "IPSLAs Latest Operation Summary\nCodes: * active, ^ inactive, ~ pending\nAll Stats are in milliseconds. Stats with u are in microseconds\n\nID           Type        Destination       Stats       Return      Last\n                                                       Code        Run\n-----------------------------------------------------------------------\n",
+      "name": "show ip sla summary (iol)",
+      "input": "IPSLAs Latest Operation Summary\nCodes: * active, ^ inactive, ~ pending\nAll Stats are in milliseconds. Stats with u are in microseconds\n\nID           Type        Destination       Stats       Return      Last\n                                                       Code        Run\n-----------------------------------------------------------------------\n*11          icmp-echo   192.0.2.2         RTT=1       OK          2 seconds ago\n\n\n\n\n^12          udp-echo    192.0.2.2         -           Unknown     -\n",
       "expected": {
-        "operations": {}
+        "operations": {
+          "11": {
+            "operation_id": 11,
+            "operation_type": "icmp-echo",
+            "destination": "192.0.2.2",
+            "state": "active",
+            "stats": "RTT=1",
+            "return_code": "OK",
+            "last_run": "2 seconds ago"
+          },
+          "12": {
+            "operation_id": 12,
+            "operation_type": "udp-echo",
+            "destination": "192.0.2.2",
+            "state": "inactive",
+            "return_code": "Unknown"
+          }
+        }
       }
     }
   ]

@@ -1,0 +1,137 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp",
+  "schema": {
+    "name": "ShowSnmpResult",
+    "fields": {
+      "contact": {
+        "type": "str",
+        "required": false
+      },
+      "location": {
+        "type": "str",
+        "required": false
+      },
+      "global_trap": {
+        "type": "str",
+        "required": false
+      },
+      "logging": {
+        "type": "str",
+        "required": false
+      },
+      "max_packet_size": {
+        "type": "int",
+        "required": false
+      },
+      "input_queue_limit": {
+        "type": "int",
+        "required": false
+      },
+      "dispatcher_queue_limit": {
+        "type": "int",
+        "required": false
+      },
+      "packets_input": {
+        "type": "int",
+        "required": false
+      },
+      "bad_versions": {
+        "type": "int",
+        "required": false
+      },
+      "unknown_community": {
+        "type": "int",
+        "required": false
+      },
+      "illegal_operations": {
+        "type": "int",
+        "required": false
+      },
+      "encoding_errors": {
+        "type": "int",
+        "required": false
+      },
+      "input_drops": {
+        "type": "int",
+        "required": false
+      },
+      "dispatcher_drops": {
+        "type": "int",
+        "required": false
+      },
+      "packets_output": {
+        "type": "int",
+        "required": false
+      },
+      "too_big": {
+        "type": "int",
+        "required": false
+      },
+      "no_such_name": {
+        "type": "int",
+        "required": false
+      },
+      "bad_values": {
+        "type": "int",
+        "required": false
+      },
+      "general_errors": {
+        "type": "int",
+        "required": false
+      },
+      "traps": {
+        "type": "int",
+        "required": false
+      },
+      "notification_drops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "int"
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show snmp (iol)",
+      "input": "Chassis: LAB\nContact: Operations\nLocation: Lab\n0 SNMP packets input\n    0 Bad SNMP version errors\n    0 Unknown community name\n    0 Illegal operation for community name supplied\n    0 Encoding errors\n    0 Number of requested variables\n    0 Number of altered variables\n    0 Get-request PDUs\n    0 Get-next PDUs\n    0 Set-request PDUs\n    0 Input queue packet drops (Maximum queue size 1000)\n    0 Dispatcher queue packet drops (Maximum queue size 75)\n0 SNMP packets output\n    0 Too big errors (Maximum packet size 1500)\n    0 No such name errors\n    0 Bad values errors\n    0 General errors\n    0 Response PDUs\n    0 Trap PDUs\nPackets currently in SNMP process input queue: 0, max 1000\nPackets currently in SNMP PDU dispatcher queue: 0, max 75\nSNMP global trap: disabled\n\nSNMP logging: enabled\n    Logging to 192.0.2.101.162, 0/10, 0 sent, 0 dropped.\n    Logging to 192.0.2.102.162, 0/10, 0 sent, 0 dropped.\n",
+      "expected": {
+        "contact": "Operations",
+        "location": "Lab",
+        "packets_input": 0,
+        "bad_versions": 0,
+        "unknown_community": 0,
+        "illegal_operations": 0,
+        "encoding_errors": 0,
+        "input_drops": 0,
+        "input_queue_limit": 1000,
+        "dispatcher_drops": 0,
+        "dispatcher_queue_limit": 75,
+        "packets_output": 0,
+        "too_big": 0,
+        "max_packet_size": 1500,
+        "no_such_name": 0,
+        "bad_values": 0,
+        "general_errors": 0,
+        "traps": 0,
+        "global_trap": "disabled",
+        "logging": "enabled",
+        "notification_drops": {
+          "192.0.2.101": {
+            "162": 0
+          },
+          "192.0.2.102": {
+            "162": 0
+          }
+        }
+      }
+    }
+  ]
+}

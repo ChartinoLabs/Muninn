@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show tacacs",
+  "schema": {
+    "name": "ShowTacacsResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "TacacsServerEntry",
+              "fields": {
+                "server_port": {
+                  "type": "int",
+                  "required": true
+                },
+                "socket_opens": {
+                  "type": "int",
+                  "required": true
+                },
+                "socket_closes": {
+                  "type": "int",
+                  "required": true
+                },
+                "socket_aborts": {
+                  "type": "int",
+                  "required": true
+                },
+                "socket_errors": {
+                  "type": "int",
+                  "required": true
+                },
+                "socket_timeouts": {
+                  "type": "int",
+                  "required": true
+                },
+                "failed_connect_attempts": {
+                  "type": "int",
+                  "required": true
+                },
+                "total_packets_sent": {
+                  "type": "int",
+                  "required": true
+                },
+                "total_packets_recv": {
+                  "type": "int",
+                  "required": true
+                },
+                "server_name": {
+                  "type": "str",
+                  "required": false
+                },
+                "server_status": {
+                  "type": "str",
+                  "required": false
+                },
+                "authc_fail_count": {
+                  "type": "int",
+                  "required": false
+                },
+                "authz_fail_count": {
+                  "type": "int",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show tacacs (iol)",
+      "input": "Tacacs+ Server -  public  :\n               Server name: TACLAB\n            Server address: 192.0.2.111\n               Server port: 49\n              Socket opens:          0\n             Socket closes:          0\n             Socket aborts:          0\n             Socket errors:          0\n           Socket Timeouts:          0\n   Failed Connect Attempts:          0\n        Total Packets Sent:          0\n        Total Packets Recv:          0\n             Server Status: Alive\nContinous Authc fail count:          0\nContinous Authz fail count:          0\n",
+      "expected": {
+        "servers": {
+          "192.0.2.111": {
+            "49": {
+              "server_port": 49,
+              "socket_opens": 0,
+              "socket_closes": 0,
+              "socket_aborts": 0,
+              "socket_errors": 0,
+              "socket_timeouts": 0,
+              "failed_connect_attempts": 0,
+              "total_packets_sent": 0,
+              "total_packets_recv": 0,
+              "server_name": "TACLAB",
+              "server_status": "Alive",
+              "authc_fail_count": 0,
+              "authz_fail_count": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

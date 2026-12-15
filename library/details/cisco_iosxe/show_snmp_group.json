@@ -1,0 +1,112 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp group",
+  "schema": {
+    "name": "ShowSnmpGroupResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "SnmpGroupEntry",
+                "fields": {
+                  "group_name": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "security_model": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "context_name": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "storage_type": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "read_view": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "write_view": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "notify_view": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "row_status": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "access_list": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "community_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show snmp group (iol)",
+      "input": "groupname: OBSERVERS                        security model:v3 noauth\ncontextname: <no context specified>         storage-type: nonvolatile\nreadview : OBS                              writeview: <no writeview specified>\nnotifyview: *tv.FFFFFFFF.FFFFFFFF.FFFFFFFF.F\nrow status: active\n\ngroupname: OPERATORS                        security model:v3 priv\ncontextname: <no context specified>         storage-type: nonvolatile\nreadview : OBS                              writeview: OBS\nnotifyview: <no notifyview specified>\nrow status: active\taccess-list: 52\n\ngroupname: <redacted>   security model:v1\ncontextname: <no context specified>         storage-type: permanent\nreadview : <no readview specified>          writeview: <no writeview specified>\nnotifyview: *tv.FFFFFFFF.FFFFFFFF.FFFFFFFF.F\nrow status: active\n\ngroupname: <redacted>   security model:v2c\ncontextname: <no context specified>         storage-type: permanent\nreadview : <no readview specified>          writeview: <no writeview specified>\nnotifyview: *tv.FFFFFFFF.FFFFFFFF.FFFFFFFF.F\nrow status: active\n\ngroupname: <redacted>   security model:v1\ncontextname: <no context specified>         storage-type: permanent\nreadview : v1default                        writeview: <no writeview specified>\nnotifyview: <no notifyview specified>\nrow status: active\taccess-list: 51\n\ngroupname: <redacted>   security model:v2c\ncontextname: <no context specified>         storage-type: permanent\nreadview : v1default                        writeview: <no writeview specified>\nnotifyview: <no notifyview specified>\nrow status: active\taccess-list: 51\n",
+      "expected": {
+        "groups": {
+          "OBSERVERS": {
+            "v3 noauth": {
+              "<default>": {
+                "group_name": "OBSERVERS",
+                "security_model": "v3 noauth",
+                "storage_type": "nonvolatile",
+                "row_status": "active",
+                "read_view": "OBS",
+                "notify_view": "*tv.FFFFFFFF.FFFFFFFF.FFFFFFFF.F"
+              }
+            }
+          },
+          "OPERATORS": {
+            "v3 priv": {
+              "<default>": {
+                "group_name": "OPERATORS",
+                "security_model": "v3 priv",
+                "storage_type": "nonvolatile",
+                "row_status": "active",
+                "read_view": "OBS",
+                "write_view": "OBS",
+                "access_list": "52"
+              }
+            }
+          }
+        },
+        "community_groups": {
+          "v1": 2,
+          "v2c": 2
+        }
+      }
+    }
+  ]
+}

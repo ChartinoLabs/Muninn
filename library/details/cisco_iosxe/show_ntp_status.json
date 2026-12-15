@@ -1,0 +1,153 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ntp status",
+  "schema": {
+    "name": "ShowNtpStatusResult",
+    "fields": {
+      "synchronized": {
+        "type": "bool",
+        "required": true
+      },
+      "stratum": {
+        "type": "int",
+        "required": true
+      },
+      "uptime_centiseconds": {
+        "type": "int",
+        "required": false
+      },
+      "refid": {
+        "type": "str",
+        "required": false
+      },
+      "nominal_freq_hz": {
+        "type": "float",
+        "required": false
+      },
+      "actual_freq_hz": {
+        "type": "float",
+        "required": false
+      },
+      "precision_hz": {
+        "type": "int",
+        "required": false
+      },
+      "reftime": {
+        "type": "str",
+        "required": false
+      },
+      "reftime_date": {
+        "type": "str",
+        "required": false
+      },
+      "offset_ms": {
+        "type": "float",
+        "required": false
+      },
+      "root_delay_ms": {
+        "type": "float",
+        "required": false
+      },
+      "root_dispersion_ms": {
+        "type": "float",
+        "required": false
+      },
+      "peer_dispersion_ms": {
+        "type": "float",
+        "required": false
+      },
+      "loopfilter_state": {
+        "type": "str",
+        "required": false
+      },
+      "loopfilter_description": {
+        "type": "str",
+        "required": false
+      },
+      "drift": {
+        "type": "float",
+        "required": false
+      },
+      "poll_interval_seconds": {
+        "type": "int",
+        "required": false
+      },
+      "last_update_seconds_ago": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ntp status (iol)",
+      "input": "Clock is unsynchronized, stratum 4, reference is 127.127.1.1\nnominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10\nntp uptime is 5300 (1/100 of seconds), resolution is 4000\nreference time is EECB2621.8FDF3CF0 (02:36:17.562 UTC Tue Dec 15 2026)\nclock offset is 0.0000 msec, root delay is 0.00 msec\nroot dispersion is 939.63 msec, peer dispersion is 938.58 msec\nloopfilter state is 'FREQ' (Drift being measured), drift is 0.000000000 s/s\nsystem poll interval is 16, last update was 5 sec ago.\n",
+      "expected": {
+        "synchronized": false,
+        "stratum": 4,
+        "refid": "127.127.1.1",
+        "nominal_freq_hz": 250.0,
+        "actual_freq_hz": 250.0,
+        "precision_hz": 1024,
+        "uptime_centiseconds": 5300,
+        "reftime": "EECB2621.8FDF3CF0",
+        "reftime_date": "02:36:17.562 UTC Tue Dec 15 2026",
+        "offset_ms": 0.0,
+        "root_delay_ms": 0.0,
+        "root_dispersion_ms": 939.63,
+        "peer_dispersion_ms": 938.58,
+        "loopfilter_state": "FREQ",
+        "loopfilter_description": "Drift being measured",
+        "drift": 0.0,
+        "poll_interval_seconds": 16,
+        "last_update_seconds_ago": 5
+      }
+    },
+    {
+      "name": "show ntp status (peer)",
+      "input": "Clock is unsynchronized, stratum 16, no reference clock\nnominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10\nntp uptime is 5100 (1/100 of seconds), resolution is 4000\nreference time is 00000000.00000000 (00:00:00.000 UTC Mon Jan 1 1900)\nclock offset is 0.0000 msec, root delay is 0.00 msec\nroot dispersion is 0.76 msec, peer dispersion is 0.00 msec\nloopfilter state is 'NSET' (Never set), drift is 0.000000000 s/s\nsystem poll interval is 8, never updated.\n",
+      "expected": {
+        "synchronized": false,
+        "stratum": 16,
+        "nominal_freq_hz": 250.0,
+        "actual_freq_hz": 250.0,
+        "precision_hz": 1024,
+        "uptime_centiseconds": 5100,
+        "reftime": "00000000.00000000",
+        "reftime_date": "00:00:00.000 UTC Mon Jan 1 1900",
+        "offset_ms": 0.0,
+        "root_delay_ms": 0.0,
+        "root_dispersion_ms": 0.76,
+        "peer_dispersion_ms": 0.0,
+        "loopfilter_state": "NSET",
+        "loopfilter_description": "Never set",
+        "drift": 0.0,
+        "poll_interval_seconds": 8
+      }
+    },
+    {
+      "name": "Synchronized NTP client with measured drift",
+      "input": "Clock is synchronized, stratum 5, reference is 192.0.2.1\nnominal freq is 250.0000 Hz, actual freq is 250.0001 Hz, precision is 2**10\nntp uptime is 188600 (1/100 of seconds), resolution is 4000\nreference time is EECB2D22.40831320 (03:06:10.252 UTC Tue Dec 15 2026)\nclock offset is 0.0000 msec, root delay is 0.00 msec\nroot dispersion is 6.31 msec, peer dispersion is 3.28 msec\nloopfilter state is 'CTRL' (Normal Controlled Loop), drift is -0.000000554 s/s\nsystem poll interval is 16, last update was 52 sec ago.\n",
+      "expected": {
+        "synchronized": true,
+        "stratum": 5,
+        "refid": "192.0.2.1",
+        "nominal_freq_hz": 250.0,
+        "actual_freq_hz": 250.0001,
+        "precision_hz": 1024,
+        "uptime_centiseconds": 188600,
+        "reftime": "EECB2D22.40831320",
+        "reftime_date": "03:06:10.252 UTC Tue Dec 15 2026",
+        "offset_ms": 0.0,
+        "root_delay_ms": 0.0,
+        "root_dispersion_ms": 6.31,
+        "peer_dispersion_ms": 3.28,
+        "loopfilter_state": "CTRL",
+        "loopfilter_description": "Normal Controlled Loop",
+        "drift": -5.54e-07,
+        "poll_interval_seconds": 16,
+        "last_update_seconds_ago": 52
+      }
+    }
+  ]
+}

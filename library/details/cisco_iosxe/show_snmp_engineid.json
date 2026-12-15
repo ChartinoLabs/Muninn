@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp engineid",
+  "schema": {
+    "name": "ShowSnmpEngineidResult",
+    "fields": {
+      "local_engine_id": {
+        "type": "str",
+        "required": true
+      },
+      "remote_engines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "str"
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show snmp engineID (iol)",
+      "input": "Local SNMP engineID: 800000090300AABBCC004600\nRemote Engine ID          IP-addr    Port\n800000090300001122334455\t\tremote\t192.0.2.103\t162\n",
+      "expected": {
+        "local_engine_id": "800000090300AABBCC004600",
+        "remote_engines": {
+          "192.0.2.103": {
+            "162": "800000090300001122334455"
+          }
+        }
+      }
+    },
+    {
+      "name": "show snmp engineID (basic_local)",
+      "input": "Local SNMP engineID: 800000090300AABBCC004600\nRemote Engine ID          IP-addr    Port\n",
+      "expected": {
+        "local_engine_id": "800000090300AABBCC004600",
+        "remote_engines": {}
+      }
+    }
+  ]
+}
