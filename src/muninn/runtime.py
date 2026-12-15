@@ -113,16 +113,18 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
 
 # Whole replies that mean there is nothing to report, usually because a feature is
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
+_MAX_EMPTY_REPLY = 4000
+
 _NOTHING_TO_REPORT = {
     OS.CISCO_NXOS: re.compile(
         r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?"
-        r"|(?:Units for Config:[^\n]*\s+Allowed, Dropped & Total:[^\n]*\s+)?"
+        r"|(?:Units for Config:[^\n]*\n\s*Allowed, Dropped & Total:[^\n]*\n\s*)?"
         r"(?:(?:Module:\s*\S+\s+)?R-L Class\s+Config\s+Allowed\s+Dropped\s+Total"
         r"(?:\s+[-+]+)?\s*)+"
-        r"|(?:No power info,[^\n]*\s+)?(?:Fan:\s+-+\s+Fan\s+Model\s+Hw\s+"
+        r"|(?:No power info,[^\n]*\n\s*)?(?:Fan:\s+-+\s+Fan\s+Model\s+Hw\s+"
         r"(?:Direction\s+)?Status\s+-+\s*)?Temperature:\s+-+\s+Module\s+Sensor\s+"
         r"MajorThresh\s+MinorThres\s+CurTemp\s+Status(?:\s+\(Celsius\)){3}\s+-+"
-        r"|Facility\s+Default Severity\s+Current Session Severity(?:\s+[- ]+)?"
+        r"|Facility\s+Default Severity\s+Current Session Severity(?:\s+-[- ]*)?"
         r"|OurAddr\s+NeighAddr\s+LD/RD\s+RH/RS\s+Holdown\(mult\)"
         r"\s+State\s+Int\s+Vrf\s+Type(?:\s+BSID)?",
         re.IGNORECASE,
@@ -572,10 +574,16 @@ class MuninnRuntime:
         resolved_os = resolve_os(os)
         nothing = _NOTHING_TO_REPORT.get(resolved_os)
         text = output.strip()
+        # Empty replies are short; the patterns never run on long ones.
+        short = len(text) <= _MAX_EMPTY_REPLY
         if (
             not text
-            or (resolved_os is OS.CISCO_IOSXE and _empty_iosxe_table(command, text))
-            or (nothing and nothing.fullmatch(text))
+            or (
+                short
+                and resolved_os is OS.CISCO_IOSXE
+                and _empty_iosxe_table(command, text)
+            )
+            or (short and nothing and nothing.fullmatch(text))
         ):
             raise EmptyOutputError(resolved_os.value.name, command)
 

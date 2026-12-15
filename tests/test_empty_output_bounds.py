@@ -16,6 +16,13 @@ from muninn import Muninn
             "show hardware rate-limiter",
             "R-L Class Config Allowed Dropped Total" + " " * 20000 + "x",
         ),
+        ("nxos", "show hardware rate-limiter", "Units for Config:" + " " * 20000 + "x"),
+        ("nxos", "show environment", "No power info," + " " * 20000 + "x"),
+        (
+            "nxos",
+            "show logging",
+            "Facility Default Severity Current Session Severity" + " " * 20000 + "x",
+        ),
     ],
 )
 def test_long_replies_are_quick(os: str, command: str, reply: str) -> None:
