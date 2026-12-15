@@ -13,7 +13,7 @@ class MkaSessionTotals(TypedDict):
     """Schema for the MKA Session Totals block."""
 
     secured: int
-    fallback_secured: int
+    fallback_secured: NotRequired[int]
     reauthentication_attempts: int
     deleted_secured: int
     keepalive_timeouts: int
@@ -63,7 +63,7 @@ class MkaSessionFailures(TypedDict):
 
     bring_up_failures: int
     reauthentication_failures: int
-    duplicate_auth_mgr_handle: int
+    duplicate_auth_mgr_handle: NotRequired[int]
 
 
 class MkaSakFailures(TypedDict):
@@ -73,7 +73,7 @@ class MkaSakFailures(TypedDict):
     hash_key_generation: int
     sak_encryption_wrap: int
     sak_decryption_unwrap: int
-    sak_cipher_mismatch: int
+    sak_cipher_mismatch: NotRequired[int]
 
 
 class MkaCaFailures(TypedDict):
@@ -102,8 +102,8 @@ class MkaMkpduFailures(TypedDict):
     """Schema for the MKPDU Failures error block."""
 
     mkpdu_tx: int
-    mkpdu_rx_icv_verification: int
-    mkpdu_rx_fallback_icv_verification: int
+    mkpdu_rx_icv_verification: NotRequired[int]
+    mkpdu_rx_fallback_icv_verification: NotRequired[int]
     mkpdu_rx_validation: int
     mkpdu_rx_bad_peer_mn: int
     mkpdu_rx_non_recent_peerlist_mn: int
@@ -146,7 +146,9 @@ _SEC_SESSION_TOTALS = re.compile(r"^MKA\s+Session\s+Totals$", re.I)
 _SEC_CA_STATS = re.compile(r"^CA\s+Statistics$", re.I)
 _SEC_SA_STATS = re.compile(r"^SA\s+Statistics$", re.I)
 _SEC_MKPDU_STATS = re.compile(r"^MKPDU\s+Statistics$", re.I)
-_SEC_SESSION_FAIL = re.compile(r"^Session\s+Failures$", re.I)
+_SEC_SESSION_FAIL = re.compile(
+    r"^(?:MKA Error Counter Totals|Session\s+Failures)$", re.I
+)
 _SEC_SAK_FAIL = re.compile(r"^SAK\s+Failures$", re.I)
 _SEC_CA_FAIL = re.compile(r"^CA\s+Failures$", re.I)
 _SEC_MACSEC_FAIL = re.compile(r"^MACsec\s+Failures$", re.I)

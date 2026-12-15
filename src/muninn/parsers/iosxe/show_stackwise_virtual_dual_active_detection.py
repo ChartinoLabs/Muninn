@@ -1,7 +1,7 @@
 """Parser for 'show stackwise-virtual dual-active-detection' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -20,6 +20,24 @@ class ShowStackwiseVirtualDualActiveDetectionResult(TypedDict):
     """Schema for 'show stackwise-virtual dual-active-detection' parsed output."""
 
     switches: dict[str, dict[str, DadPortStatus]]
+    recovery_reload: NotRequired[dict[str, bool]]
+    in_recovery: NotRequired[bool]
+
+
+_RELOAD = re.compile(r"Recovery Reload for switch (\d+):\s*(Enabled|Disabled)", re.I)
+_RECOVERY = re.compile(r"In dual-active recovery mode:\s*(Yes|No)", re.I)
+
+
+def recovery_settings(output: str) -> tuple[dict[str, bool], bool | None]:
+    """Read settings common to fast hello and PAgP detection."""
+    reloads: dict[str, bool] = {}
+    recovery = None
+    for line in output.splitlines():
+        if match := _RELOAD.fullmatch(line.strip()):
+            reloads[match[1]] = match[2].lower() == "enabled"
+        elif match := _RECOVERY.fullmatch(line.strip()):
+            recovery = match[1].lower() == "yes"
+    return reloads, recovery
 
 
 _FULL = re.compile(
@@ -84,11 +102,17 @@ def _parse_dad_output(output: str) -> ShowStackwiseVirtualDualActiveDetectionRes
         if m := _CONT.match(line):
             _dad_append_cont(m, switches, current_switch)
 
-    if not switches:
+    reloads, recovery = recovery_settings(output)
+    if not switches and not reloads and recovery is None:
         msg = "No dual-active-detection data found in output"
         raise ValueError(msg)
 
-    return ShowStackwiseVirtualDualActiveDetectionResult(switches=switches)
+    result = ShowStackwiseVirtualDualActiveDetectionResult(switches=switches)
+    if reloads:
+        result["recovery_reload"] = reloads
+    if recovery is not None:
+        result["in_recovery"] = recovery
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show stackwise-virtual dual-active-detection")

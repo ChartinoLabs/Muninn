@@ -21,7 +21,7 @@ class TransmitSC(TypedDict):
     """Schema for MACsec Transmit SC details."""
 
     sci: str
-    transmitting: bool
+    transmitting: NotRequired[bool]
     transmit_sa: TransmitSA
 
 
@@ -38,7 +38,7 @@ class ReceiveSC(TypedDict):
     """Schema for MACsec Receive SC details."""
 
     sci: str
-    receiving: bool
+    receiving: NotRequired[bool]
     receive_sa: ReceiveSA
 
 
@@ -47,14 +47,14 @@ class ShowMacsecStatusInterfaceResult(TypedDict):
 
     ciphers_supported: list[str]
     cipher: str
-    confidentiality_offset: int
-    replay_window: int
-    delay_protect_enable: bool
+    confidentiality_offset: NotRequired[int]
+    replay_window: NotRequired[int]
+    delay_protect_enable: NotRequired[bool]
     access_control: str
     dot1q_in_clear: NotRequired[str]
-    include_sci: bool
-    transmit_sc: TransmitSC
-    receive_sc: ReceiveSC
+    include_sci: NotRequired[bool]
+    transmit_sc: NotRequired[TransmitSC]
+    receive_sc: NotRequired[ReceiveSC]
 
 
 _KV_PATTERN = re.compile(r"^\s*(?P<key>[^:]+):\s+(?P<value>.+)$")
@@ -109,12 +109,12 @@ class _CapabilitiesState:
     def __init__(self) -> None:
         self.ciphers_supported: list[str] = []
         self.cipher: str = ""
-        self.confidentiality_offset: int = 0
-        self.replay_window: int = 0
-        self.delay_protect_enable: bool = False
+        self.confidentiality_offset: int | None = None
+        self.replay_window: int | None = None
+        self.delay_protect_enable: bool | None = None
         self.access_control: str = ""
         self.dot1q_in_clear: str | None = None
-        self.include_sci: bool = False
+        self.include_sci: bool | None = None
         self.collecting_ciphers: bool = False
 
     def handle_kv(self, key_lower: str, value: str) -> None:
@@ -156,7 +156,7 @@ class _TransmitState:
 
     def __init__(self) -> None:
         self.sci: str = ""
-        self.transmitting: bool = False
+        self.transmitting: bool | None = None
         self.next_pn: int = 0
         self.delay_an: str | None = None
         self.delay_next_pn: int | None = None
@@ -190,7 +190,7 @@ class _ReceiveState:
 
     def __init__(self) -> None:
         self.sci: str = ""
-        self.receiving: bool = False
+        self.receiving: bool | None = None
         self.next_pn: int = 0
         self.an: int = 0
         self.delay_an: int | None = None
@@ -252,23 +252,27 @@ def _build_result(
     result: ShowMacsecStatusInterfaceResult = {
         "ciphers_supported": caps.ciphers_supported,
         "cipher": caps.cipher,
-        "confidentiality_offset": caps.confidentiality_offset,
-        "replay_window": caps.replay_window,
-        "delay_protect_enable": caps.delay_protect_enable,
         "access_control": caps.access_control,
-        "include_sci": caps.include_sci,
-        "transmit_sc": {
-            "sci": tx.sci,
-            "transmitting": tx.transmitting,
-            "transmit_sa": tx.build_sa(),
-        },
-        "receive_sc": {
-            "sci": rx.sci,
-            "receiving": rx.receiving,
-            "receive_sa": rx.build_sa(),
-        },
     }
+    if tx.sci or tx.transmitting is not None:
+        channel = TransmitSC(sci=tx.sci, transmit_sa=tx.build_sa())
+        if tx.transmitting is not None:
+            channel["transmitting"] = tx.transmitting
+        result["transmit_sc"] = channel
+    if rx.sci or rx.receiving is not None:
+        peer = ReceiveSC(sci=rx.sci, receive_sa=rx.build_sa())
+        if rx.receiving is not None:
+            peer["receiving"] = rx.receiving
+        result["receive_sc"] = peer
 
+    if caps.confidentiality_offset is not None:
+        result["confidentiality_offset"] = caps.confidentiality_offset
+    if caps.replay_window is not None:
+        result["replay_window"] = caps.replay_window
+    if caps.delay_protect_enable is not None:
+        result["delay_protect_enable"] = caps.delay_protect_enable
+    if caps.include_sci is not None:
+        result["include_sci"] = caps.include_sci
     if caps.dot1q_in_clear is not None:
         result["dot1q_in_clear"] = caps.dot1q_in_clear
 

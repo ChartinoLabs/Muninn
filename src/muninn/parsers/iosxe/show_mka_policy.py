@@ -81,7 +81,7 @@ _POLICY_ROW_RE = re.compile(
     r"""
     ^\s*
     (?P<name>\*?[A-Za-z0-9][A-Za-z0-9_\- ]*?\*?)   # policy name (possibly with spaces)
-    \s{2,}
+    \s+
     (?P<ks_prio>\d+)\s+
     (?P<delay_protect>\S+)\s+
     (?P<co>\d+)\s+
@@ -94,12 +94,8 @@ _POLICY_ROW_RE = re.compile(
     re.VERBOSE,
 )
 
-# Continuation rows beneath a policy row. They contain either an additional
-# cipher suite or additional interface names, never both. We distinguish them
-# by shape: cipher suite continuation has a single ``GCM-AES-XXX``-style
-# token, whereas interface continuations contain ``/`` characters.
-_CIPHER_CONT_RE = re.compile(r"^\s*(?P<cipher>GCM-AES-\d+)\s*$", re.IGNORECASE)
-_INTERFACE_CONT_RE = re.compile(r"^\s*(?P<interfaces>\S+/\S+(?:\s+\S+/\S+)*)\s*$")
+# Some images wrap both columns on the same line.
+_CIPHER_CONT_RE = re.compile(r"^GCM-AES-(?:XPN-)?\d+$", re.I)
 
 
 def _strip_default_markers(name: str) -> str:
@@ -185,7 +181,7 @@ class _Acc:
             "cipher_suites": [m.group("cipher")],
         }
         interfaces = m.group("interfaces")
-        if interfaces:
+        if interfaces and interfaces.upper() != "N/A":
             entry["interfaces_applied"] = _canonicalize_interfaces(interfaces.split())
         self.policies[name] = entry
         self.last_name = name
@@ -197,15 +193,13 @@ class _Acc:
         entry = self.policies.get(self.last_name)
         if entry is None:
             return
-        cipher_match = _CIPHER_CONT_RE.match(line)
-        if cipher_match:
-            entry["cipher_suites"].append(cipher_match.group("cipher"))
-            return
-        iface_match = _INTERFACE_CONT_RE.match(line)
-        if iface_match:
-            extra = _canonicalize_interfaces(iface_match.group("interfaces").split())
-            existing = entry.get("interfaces_applied", [])
-            entry["interfaces_applied"] = [*existing, *extra]
+        tokens = line.split()
+        if _CIPHER_CONT_RE.fullmatch(tokens[0]):
+            entry["cipher_suites"].append(tokens.pop(0))
+        if tokens and all("/" in token and token.upper() != "N/A" for token in tokens):
+            entry.setdefault("interfaces_applied", []).extend(
+                _canonicalize_interfaces(tokens)
+            )
 
     def result(self) -> ShowMkaPolicyResult:
         if not self.policies:
