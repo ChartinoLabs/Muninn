@@ -28,10 +28,38 @@
                 },
                 "psk_eap": {
                   "type": "str",
-                  "required": true
+                  "required": false
                 },
                 "ckn": {
                   "type": "str",
+                  "required": false
+                },
+                "fallback": {
+                  "type": {
+                    "name": "SummaryFields",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "cipher_suite": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "key_chain": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "psk_eap": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "ckn": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  },
                   "required": false
                 }
               }
@@ -46,19 +74,19 @@
       },
       "secured_sessions": {
         "type": "int",
-        "required": true
+        "required": false
       },
       "pending_sessions": {
         "type": "int",
-        "required": true
+        "required": false
       },
       "suspended_sessions": {
         "type": "int",
-        "required": true
+        "required": false
       },
       "active_sessions": {
         "type": "int",
-        "required": true
+        "required": false
       },
       "node_names": {
         "type": {
@@ -144,6 +172,58 @@
         "node_names": [
           "node0_0_CPU0"
         ]
+      }
+    },
+    {
+      "name": "Pre-fallback table from the ASR 9000 MACsec verification guide",
+      "input": "NODE: node0_0_CPU0\n==================================================================\nInterface     Status    Cipher Suite      KeyChain\n==================================================================\nFo0/0/0/1/0   Secured   GCM-AES-XPN-256   mac_chain\n\nTotal MACSec Sessions : 1\n     Secured Sessions : 1\n     Pending Sessions : 0\n",
+      "expected": {
+        "nodes": {
+          "node0_0_CPU0": {
+            "FortyGigabitEthernet0/0/0/1/0": {
+              "status": "Secured",
+              "cipher_suite": "GCM-AES-XPN-256",
+              "key_chain": "mac_chain"
+            }
+          }
+        },
+        "total_sessions": 1,
+        "secured_sessions": 1,
+        "pending_sessions": 0,
+        "node_names": [
+          "node0_0_CPU0"
+        ]
+      }
+    },
+    {
+      "name": "Primary and fallback from the ASR 9000 MACsec verification guide",
+      "input": "NODE: node0_0_CPU0\n========================================================================================\n   Interface-Name     Status     Cipher-Suite       KeyChain       PSK/EAP      CKN\n========================================================================================\n     Fo0/0/0/1/0      Secured  GCM-AES-XPN-256      mac_chain      PRIMARY      5555\n     Fo0/0/0/1/0      Active   GCM-AES-XPN-256      mac_chain_fb   FALLBACK     5556\n\nTotal MACSec Sessions : 2\n     Secured Sessions : 1\n     Pending Sessions : 0\n      Active Sessions : 1\n",
+      "expected": {
+        "nodes": {
+          "node0_0_CPU0": {
+            "FortyGigabitEthernet0/0/0/1/0": {
+              "status": "Secured",
+              "cipher_suite": "GCM-AES-XPN-256",
+              "key_chain": "mac_chain",
+              "psk_eap": "PRIMARY",
+              "ckn": "5555",
+              "fallback": {
+                "status": "Active",
+                "cipher_suite": "GCM-AES-XPN-256",
+                "key_chain": "mac_chain_fb",
+                "psk_eap": "FALLBACK",
+                "ckn": "5556"
+              }
+            }
+          }
+        },
+        "total_sessions": 2,
+        "secured_sessions": 1,
+        "pending_sessions": 0,
+        "node_names": [
+          "node0_0_CPU0"
+        ],
+        "active_sessions": 1
       }
     }
   ]

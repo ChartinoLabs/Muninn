@@ -24,6 +24,40 @@
           "ckn": "1A"
         }
       }
+    },
+    {
+      "name": "ASR 9000 guide with two roles on one port and sanitized SCI",
+      "input": "===============================================================================================\n   Interface-Name        Local-TxSCI       #Peers   Status   Key-Server   PSK/EAP      CKN\n===============================================================================================\n   Fo0/0/0/1/0        0200.0000.0042/0001     1      Secured      YES      PRIMARY     5555\n   Fo0/0/0/1/0        0200.0000.0042/0001     1      Active       YES     FALLBACK     5556\n",
+      "expected": {
+        "FortyGigabitEthernet0/0/0/1/0": {
+          "local_tx_sci": "0200.0000.0042/0001",
+          "peers": 1,
+          "status": "Secured",
+          "key_server": true,
+          "psk_eap": "PRIMARY",
+          "ckn": "5555",
+          "fallback": {
+            "local_tx_sci": "0200.0000.0042/0001",
+            "peers": 1,
+            "status": "Active",
+            "key_server": true,
+            "psk_eap": "FALLBACK",
+            "ckn": "5556"
+          }
+        }
+      }
+    },
+    {
+      "name": "ASR 9000 subinterface example with sanitized hexadecimal SCI",
+      "input": "==========================================================================\n      Interface         Local-TxSCI       # Peers   Status  Key-Server\n==========================================================================\n  Fo0/0/0/1/1.8      0200.0000.0043/001d      1     Secured     Yes\n",
+      "expected": {
+        "FortyGigabitEthernet0/0/0/1/1.8": {
+          "local_tx_sci": "0200.0000.0043/001d",
+          "peers": 1,
+          "status": "Secured",
+          "key_server": true
+        }
+      }
     }
   ]
 }
