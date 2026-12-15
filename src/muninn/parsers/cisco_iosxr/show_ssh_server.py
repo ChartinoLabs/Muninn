@@ -63,7 +63,7 @@ _FIELDS = {
     "Connection Timeout": "connection_timeout",
     "Netconf on SSH-port": "netconf_on_ssh_port",
     "PublicKey": "publickey",
-    "Password": "password",
+    "Password": "password",  # nosec B105 - authentication method name
     "Keyboard-Interactive": "keyboard_interactive",
     "Certificate Based": "certificate_based",
     "Backup Server": "backup_server",
