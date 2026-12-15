@@ -131,3 +131,44 @@ def test_starting_netconf_service(runtime: Muninn) -> None:
             "show netconf-yang sessions",
             "% Error: Currently unable to process request",
         )
+
+
+@pytest.mark.parametrize(
+    ("command", "header"),
+    [
+        (
+            "mka summary",
+            "NODE: node0_1_CPU0\n"
+            "Interface-Name Status Cipher-Suite KeyChain PSK/EAP\nCKN",
+        ),
+        (
+            "mka session",
+            "Interface-Name Local-TxSCI #Peers Status Key-Server\nPSK/EAP CKN",
+        ),
+        (
+            "mka statistics location 0/1/CPU0",
+            "MKA Global Statistics\nMKA Session Totals",
+        ),
+        (
+            "mka statistics interface Te0/1/0/9",
+            "MKA Statistics for Session on interface (Te0/1/0/9)\nCA Statistics",
+        ),
+        ("mka interface statistics interface Te0/1/0/9", "MKA IDB Statistics"),
+        ("secy stats interface Te0/1/0/9 sc", "Interface Stats\nSC Stats\nRxSC Stats"),
+        ("secy stats interface Te0/1/0/9 sc", "Interface Statistics\nSC Statistics"),
+        (
+            "policy",
+            "Total Number of Policies = 0\nPolicy Cipher Key-Svr Window Conf Delay\n"
+            "name Suite Priority Size Offset Protection",
+        ),
+    ],
+)
+def test_xr_macsec_empty(runtime: Muninn, command: str, header: str) -> None:
+    """Treat disabled MACsec and headings without rows as absent."""
+    for reply in ("Not active", "% MACsec MKA is not running", header + "\n======"):
+        with pytest.raises(EmptyOutputError):
+            runtime.parse(
+                "ios-xr",
+                "show macsec " + command,
+                "Tue Mar  3 12:34:56.123 UTC\n" + reply,
+            )
