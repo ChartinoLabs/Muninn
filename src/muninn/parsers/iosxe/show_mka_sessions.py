@@ -1,7 +1,7 @@
 """Parser for 'show mka sessions' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -25,18 +25,25 @@ class MkaSessionEntry(TypedDict):
     ckn: str
 
 
+class MkaVirtualPorts(TypedDict):
+    """Multiple sessions on a single interface, keyed by local virtual port."""
+
+    by_port: dict[str, MkaSessionEntry]
+
+
 class ShowMkaSessionsResult(TypedDict):
     """Schema for 'show mka sessions' parsed output.
 
     The ``sessions`` mapping is keyed by the canonical interface name. When the
     device reports no MKA sessions, the mapping is empty and the three totals
-    fields are still emitted from the header block.
+    fields are still emitted from the header block. Multiple virtual ports
+    on one interface are grouped under by_port instead of replacing a row.
     """
 
     total_mka_sessions: int
     secured_sessions: int
     pending_sessions: int
-    sessions: dict[str, MkaSessionEntry]
+    sessions: dict[str, MkaSessionEntry | MkaVirtualPorts]
 
 
 _TOTAL_RE = re.compile(r"^Total\s+MKA\s+Sessions\.+\s*(?P<value>\d+)\s*$", re.I)
@@ -114,7 +121,7 @@ class _Acc:
         # Row 1 of a pending session, awaiting its row 2 (Port-ID line).
         self.pending_top: dict[str, str] | None = None
         self.totals: dict[str, int] = {}
-        self.sessions: dict[str, MkaSessionEntry] = {}
+        self.sessions: dict[str, dict[str, MkaSessionEntry]] = {}
 
     def feed(self, raw: str) -> None:
         """Consume one raw input line."""
@@ -162,7 +169,7 @@ class _Acc:
         if not interface:
             return
         canonical = canonical_interface_name(interface, os=OS.CISCO_IOSXE)
-        self.sessions[canonical] = {
+        entry: MkaSessionEntry = {
             "interface": canonical,
             "local_tx_sci": top.get("Local-TxSCI", ""),
             "policy_name": top.get("Policy-Name", ""),
@@ -174,6 +181,11 @@ class _Acc:
             "status": bottom.get("Status", ""),
             "ckn": bottom.get("CKN", ""),
         }
+
+        ports = self.sessions.setdefault(canonical, {})
+        if entry["port_id"] in ports:
+            raise ValueError("Duplicate MKA virtual port on the same interface")
+        ports[entry["port_id"]] = entry
 
 
 @register(OS.CISCO_IOSXE, "show mka sessions")
@@ -201,15 +213,21 @@ class ShowMkaSessionsParser(BaseParser[ShowMkaSessionsResult]):
         for raw in output.splitlines():
             acc.feed(raw)
 
-        recognized = bool(acc.totals or acc.sessions or acc.top_cols is not None)
-        if not recognized:
+        if acc.pending_top or (
+            not acc.sessions and acc.totals.get("total_mka_sessions") != 0
+        ):
             msg = "Output does not look like 'show mka sessions'"
             raise ValueError(msg)
 
-        result: dict[str, object] = {
+        sessions: dict[str, MkaSessionEntry | MkaVirtualPorts] = {}
+        for interface, ports in acc.sessions.items():
+            if len(ports) == 1:
+                sessions[interface] = next(iter(ports.values()))
+            else:
+                sessions[interface] = {"by_port": ports}
+        return {
             "total_mka_sessions": acc.totals.get("total_mka_sessions", 0),
             "secured_sessions": acc.totals.get("secured_sessions", 0),
             "pending_sessions": acc.totals.get("pending_sessions", 0),
-            "sessions": acc.sessions,
+            "sessions": sessions,
         }
-        return cast(ShowMkaSessionsResult, result)

@@ -52,11 +52,11 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
         }
     )
 
-    _NO_CHANNELS_PATTERN = re.compile(r"^%?No\s+Secure\s+Channels$", re.I)
+    _NO_CHANNELS_PATTERN = re.compile(r"^%?\s*No\s+Secure\s+Channels\.?$", re.I)
     _SUMMARY_HEADER = re.compile(r"^Interface\s+Transmit\s+SC\s+Receive\s+SC$", re.I)
     _CAPABLE_HEADER = re.compile(r"^MACsec\s+Capable\s+Interface", re.I)
     _ENABLED_HEADER = re.compile(r"^MACsec\s+Enabled\s+Interface", re.I)
-    _SEPARATOR = re.compile(r"^[-=]+$")
+    _SEPARATOR = re.compile(r"^[-=\s]+$")
 
     @staticmethod
     def _normalize_interface(interface: str) -> str:
@@ -66,7 +66,7 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
     def _parse_summary_parts(
         cls, parts: list[str], result: ShowMacsecSummaryResult
     ) -> bool:
-        if len(parts) < 3:
+        if len(parts) != 3:
             return False
         interface = cls._normalize_interface(parts[0].strip())
         result["summary_interfaces"][interface] = {
@@ -145,7 +145,10 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
         if header_mode is not None:
             return header_mode, False
 
-        parts = re.split(r"\s{2,}", line)
+        if mode == "capable":
+            parts = re.split(r"\s{2,}", line)
+        else:
+            parts = line.split()
         if mode in handlers:
             handlers[mode](parts, result)
 
@@ -187,6 +190,17 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
                 return result
 
         if cls._has_data(result):
+            result["has_secure_channels"] = (
+                any(
+                    row["transmit_sc"] or row["receive_sc"]
+                    for row in result["summary_interfaces"].values()
+                )
+                or any(
+                    row.get("installed_rx_sc")
+                    for row in result["macsec_capable"].values()
+                )
+                or any(row["receive_sc"] for row in result["macsec_enabled"].values())
+            )
             return result
 
         msg = "No MACsec summary data found"

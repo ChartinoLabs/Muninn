@@ -32,8 +32,7 @@ class ShowStackwiseVirtualNeighborsResult(TypedDict):
 _FULL_ROW = re.compile(
     r"^(?P<switch>\d+)\s+"
     r"(?P<svl>\d+)\s+"
-    r"(?P<local>\S+)\s+"
-    r"(?P<remote>\S+)\s*$",
+    r"(?P<local>\S+)(?:\s+(?P<remote>\S+))?\s*$",
 )
 _CONT_TWO = re.compile(r"^\s+(?P<local>\S+)\s+(?P<remote>\S+)\s*$")
 _CONT_ONE = re.compile(r"^\s+(?P<local>\S+)\s*$")
@@ -75,9 +74,10 @@ def _parse_neighbors_table(lines: list[str]) -> dict[str, NeighborSwitchEntry]:
                     ports={},
                 )
             local = _canon(m.group("local"))
-            switches[sw]["ports"][local] = NeighborPortRemote(
-                remote_port=_canon(m.group("remote")),
-            )
+            entry = NeighborPortRemote()
+            if remote := m.group("remote"):
+                entry["remote_port"] = _canon(remote)
+            switches[sw]["ports"][local] = entry
             continue
 
         if current_switch is None:

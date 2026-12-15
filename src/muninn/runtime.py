@@ -94,10 +94,67 @@ def _empty_feature_table(command: str, text: str) -> bool:
     return bool(header and re.fullmatch(header, text, re.IGNORECASE))
 
 
+# These tables have multi-line legends and headings. Match each complete line
+# so a single counter, status setting or unfamiliar row prevents an empty result.
+_SECURITY_HEADERS = {
+    "show macsec summary": r"Interface\s+Transmit SC\s+Receive SC"
+    r"|MACsec Capable Interface\s+Extension\s+Installed Rx SC"
+    r"|MACsec Enabled Interface\s+Receive SC\s+VLAN",
+    "show macsec status interface": r"Capabilities:|(?:Transmit|Receive) S[AC]:",
+    "show macsec statistics interface": r"MACsec Statistics for \S+"
+    r"|(?:SecY|(?:Un)?Controlled Port|(?:Transmit|Receive) S[AC]) Counters"
+    r"(?: \(.*\))?",
+    "show mka sessions": r"Interface\s+Local-TxSCI\s+Policy-Name\s+"
+    r"Inherited\s+Key-Server"
+    r"|Port-ID\s+Peer-RxSCI\s+MACsec-Peers\s+Status\s+CKN",
+    "show mka policy": r"MKA Policy (?:defaults\s*:|Summary\.*)"
+    r"|Codes\s*: CO - .*|SAKR OLPL - .*|DP - Delay Protect, .*"
+    r"|Policy\s+KS\s+DP\s+CO\s+SAKR\s+ICVIND\s+Cipher\s+Interfaces"
+    r"|Name\s+Prio\s+OLPL\s+Suite\(s\)\s+Applied",
+    "show mka statistics": r"MKA (?:Global Statistics|Session Totals|"
+    r"Error Counter Totals)"
+    r"|(?:CA|SA|MKPDU) Statistics|(?:Session|SAK|CA|MACsec|MKPDU|SAK USE) Failures",
+    "show stackwise-virtual bandwidth": r"Switch\s+Bandwidth",
+    "show stackwise-virtual neighbors": r"Stackwise Virtual Link\(SVL\) "
+    r"Neighbors Information:"
+    r"|Switch\s+SVL\s+Local Port\s+Remote Port",
+    "show stackwise-virtual link": r"Stackwise Virtual Link\(SVL\) Information:"
+    r"|Flags:|(?:Link|Protocol) Status|U-Up\s+D-Down|S-Suspended\s+P-.*"
+    r"|Switch\s+SVL\s+Ports\s+Link-Status\s+Protocol-Status",
+    "show stackwise-virtual dual-active-detection": r"Dual-Active-Detection "
+    r"Configuration:"
+    r"|Switch\s+Dad port\s+Status",
+    "show stackwise-virtual dual-active-detection pagp": r"Channel group \d+"
+    r"|Dual-Active(?:\s+Partner){3}|Port\s+Detect Capable\s+Name\s+Port\s+Version",
+}
+
+
+def _empty_security_table(command: str, text: str) -> bool:
+    """Recognize inactive features and empty MACsec, MKA and SVL tables."""
+    if re.fullmatch(r"show macsec (?:statistics|status) interface \S+", command):
+        command = command.rsplit(" ", 1)[0]
+    header = _SECURITY_HEADERS.get(command)
+    if not header or len(text) > 4000:
+        return False
+    if re.fullmatch(
+        r"(?:%\s*)?(?:stackwise[ -]virtual|macsec|mka) (?:is )?"
+        r"not (?:active|running)\.?",
+        text,
+        re.I,
+    ):
+        return True
+    lines = [line.strip() for line in text.splitlines() if line.strip(" \t-=")]
+    return bool(lines) and all(re.fullmatch(header, line, re.I) for line in lines)
+
+
 def _empty_iosxe_table(command: str, text: str) -> bool:
     """Check replies whose meaning depends on the IOS-XE command."""
     command = " ".join(command.lower().split())
-    if _empty_catalyst_table(command, text) or _empty_feature_table(command, text):
+    if (
+        _empty_catalyst_table(command, text)
+        or _empty_feature_table(command, text)
+        or _empty_security_table(command, text)
+    ):
         return True
     # Other CDP commands can return a structured disabled state.
     if command == "show cdp interface":
