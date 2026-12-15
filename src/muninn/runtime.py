@@ -114,6 +114,19 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
 # Whole replies that mean there is nothing to report, usually because a feature is
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
 _NOTHING_TO_REPORT = {
+    OS.CISCO_NXOS: re.compile(
+        r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?"
+        r"|(?:Units for Config:[^\n]*\s+Allowed, Dropped & Total:[^\n]*\s+)?"
+        r"(?:(?:Module:\s*\S+\s+)?R-L Class\s+Config\s+Allowed\s+Dropped\s+Total"
+        r"(?:\s+[-+]+)?\s*)+"
+        r"|(?:No power info,[^\n]*\s+)?(?:Fan:\s+-+\s+Fan\s+Model\s+Hw\s+"
+        r"(?:Direction\s+)?Status\s+-+\s*)?Temperature:\s+-+\s+Module\s+Sensor\s+"
+        r"MajorThresh\s+MinorThres\s+CurTemp\s+Status(?:\s+\(Celsius\)){3}\s+-+"
+        r"|Facility\s+Default Severity\s+Current Session Severity(?:\s+[- ]+)?"
+        r"|OurAddr\s+NeighAddr\s+LD/RD\s+RH/RS\s+Holdown\(mult\)"
+        r"\s+State\s+Int\s+Vrf\s+Type(?:\s+BSID)?",
+        re.IGNORECASE,
+    ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
         r"|no spanning tree instance exists\.?"
