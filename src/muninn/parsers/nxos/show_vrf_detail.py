@@ -35,6 +35,7 @@ class ShowVrfDetailResult(TypedDict):
     vrfs: dict[str, VrfDetailEntry]
 
 
+@register(OS.CISCO_ACI, "show vrf all detail")
 @register(OS.CISCO_ACI, "show vrf detail")
 @register(OS.CISCO_NXOS, "show vrf detail")
 class ShowVrfDetailParser(BaseParser[ShowVrfDetailResult]):
@@ -105,7 +106,7 @@ class ShowVrfDetailParser(BaseParser[ShowVrfDetailResult]):
             if current_entry is None:
                 continue
 
-            _parse_detail_line(cls, stripped, current_entry)
+            cls._parse_detail_line(stripped, current_entry)
 
         if not vrfs:
             msg = "No VRFs found in output"
@@ -113,35 +114,35 @@ class ShowVrfDetailParser(BaseParser[ShowVrfDetailResult]):
 
         return ShowVrfDetailResult(vrfs=vrfs)
 
+    @classmethod
+    def _parse_detail_line(
+        cls,
+        line: str,
+        entry: VrfDetailEntry,
+    ) -> None:
+        """Parse a single detail line within a VRF block."""
+        if match := cls._VPNID.match(line):
+            entry["vpn_id"] = match.group("vpn_id")
+            return
 
-def _parse_detail_line(
-    cls,  # noqa: ANN001
-    line: str,
-    entry: VrfDetailEntry,
-) -> None:
-    """Parse a single detail line within a VRF block."""
-    if match := cls._VPNID.match(line):
-        entry["vpn_id"] = match.group("vpn_id")
-        return
+        if match := cls._RD.match(line):
+            rd_value = match.group("rd")
+            if rd_value not in ("--", "N/A"):
+                entry["rd"] = rd_value
+            return
 
-    if match := cls._RD.match(line):
-        rd_value = match.group("rd")
-        if rd_value not in ("--", "N/A"):
-            entry["rd"] = rd_value
-        return
+        if match := cls._MAX_ROUTES.match(line):
+            entry["max_routes"] = int(match.group("max_routes"))
+            entry["mid_threshold"] = int(match.group("mid_threshold"))
+            return
 
-    if match := cls._MAX_ROUTES.match(line):
-        entry["max_routes"] = int(match.group("max_routes"))
-        entry["mid_threshold"] = int(match.group("mid_threshold"))
-        return
-
-    if match := cls._TABLE_ID.match(line):
-        af_name = match.group("af")
-        af_entry = AddressFamilyEntry(
-            table_id=match.group("table_id"),
-            fwd_id=match.group("fwd_id"),
-            state=match.group("state"),
-        )
-        if "address_families" not in entry:
-            entry["address_families"] = {}
-        entry["address_families"][af_name] = af_entry
+        if match := cls._TABLE_ID.match(line):
+            af_name = match.group("af")
+            af_entry = AddressFamilyEntry(
+                table_id=match.group("table_id"),
+                fwd_id=match.group("fwd_id"),
+                state=match.group("state"),
+            )
+            if "address_families" not in entry:
+                entry["address_families"] = {}
+            entry["address_families"][af_name] = af_entry

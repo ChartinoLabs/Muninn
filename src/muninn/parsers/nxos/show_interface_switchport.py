@@ -18,10 +18,10 @@ class SwitchportEntry(TypedDict):
     """Schema for a single interface switchport entry."""
 
     switchport: str
-    operational_mode: str
-    access_vlan: int
-    trunk_native_vlan: int
-    trunk_vlans_allowed: str
+    operational_mode: NotRequired[str]
+    access_vlan: NotRequired[int]
+    trunk_native_vlan: NotRequired[int]
+    trunk_vlans_allowed: NotRequired[str]
     switchport_monitor: NotRequired[str]
     switchport_isolated: NotRequired[str]
     switchport_block_multicast: NotRequired[str]
@@ -47,10 +47,10 @@ class ShowInterfaceSwitchportResult(TypedDict):
 _NAME_RE = re.compile(r"^Name:\s+(\S+)\s*$")
 
 # Key-value line pattern: leading whitespace, label, colon, value
-_KV_RE = re.compile(r"^\s+(.+?)\s*:\s+(.*?)\s*$")
+_KV_RE = re.compile(r"^\s*(.+?)\s*:\s+(.*?)\s*$")
 
 # VLAN field pattern: "3 (Vlan not created)" or "1 (default)" or "none"
-_VLAN_WITH_NAME_RE = re.compile(r"^(\d+)\s+\((.+)\)$")
+_VLAN_WITH_NAME_RE = re.compile(r"^(\d+|unknown)\s+\((.+)\)$")
 
 
 # ---------------------------------------------------------------------------
@@ -96,18 +96,18 @@ _ADMIN_PV_MAP: dict[str, str] = {
 # ---------------------------------------------------------------------------
 
 
-def _parse_vlan_field(value: str) -> tuple[int, str | None]:
+def _parse_vlan_field(value: str) -> tuple[int | None, str]:
     """Parse a VLAN field value like '3 (Vlan not created)' or '1 (default)'.
 
     Returns:
-        Tuple of (vlan_id, vlan_name_or_none).
+        VLAN number (omitted when unknown) and the label in parentheses.
 
     Raises:
         ValueError: If the VLAN ID is not a valid integer.
     """
     m = _VLAN_WITH_NAME_RE.match(value)
     if m:
-        return int(m.group(1)), m.group(2)
+        return int(m[1]) if m[1].isdigit() else None, m[2]
     msg = f"Unable to parse VLAN field: {value!r}"
     raise ValueError(msg)
 
@@ -140,14 +140,16 @@ def _apply_vlan_fields(
     raw_access = fields.get("_access_vlan", "")
     if raw_access:
         access_id, access_name = _parse_vlan_field(raw_access)
-        entry["access_vlan"] = access_id
+        if access_id is not None:
+            entry["access_vlan"] = access_id
         if access_name:
             entry["access_vlan_name"] = access_name
 
     raw_native = fields.get("_trunk_native_vlan", "")
     if raw_native:
         native_id, native_name = _parse_vlan_field(raw_native)
-        entry["trunk_native_vlan"] = native_id
+        if native_id is not None:
+            entry["trunk_native_vlan"] = native_id
         if native_name:
             entry["trunk_native_vlan_name"] = native_name
 
@@ -195,13 +197,12 @@ def _build_entry(fields: dict[str, str]) -> SwitchportEntry:
     Raises:
         ValueError: If required VLAN fields cannot be parsed.
     """
-    entry: SwitchportEntry = {
-        "switchport": fields.get("switchport", ""),
-        "operational_mode": fields.get("operational_mode", ""),
-        "access_vlan": 0,
-        "trunk_native_vlan": 0,
-        "trunk_vlans_allowed": fields.get("trunk_vlans_allowed", ""),
-    }
+    entry: SwitchportEntry = {"switchport": fields["switchport"]}
+    if mode := fields.get("operational_mode"):
+        entry["operational_mode"] = mode
+    allowed = fields.get("trunk_vlans_allowed")
+    if allowed and allowed.lower() != "none":
+        entry["trunk_vlans_allowed"] = allowed
 
     _apply_vlan_fields(entry, fields)
     _apply_optional_fields(entry, fields)
@@ -234,6 +235,7 @@ def _process_kv_line(
 # ---------------------------------------------------------------------------
 
 
+@register(OS.CISCO_ACI, "show interface switchport")
 @register(OS.CISCO_NXOS, "show interface switchport")
 class ShowInterfaceSwitchportParser(BaseParser["ShowInterfaceSwitchportResult"]):
     """Parser for 'show interface switchport' on NX-OS.

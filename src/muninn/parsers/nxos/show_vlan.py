@@ -162,6 +162,8 @@ def _parse_basic_table(lines: list[str]) -> dict[str, VlanEntry]:
             vlans[vlan_field] = entry
             current_vlan_id = vlan_field
         elif current_vlan_id is not None:
+            # ACI wraps the application and EPG part of long VLAN names.
+            vlans[current_vlan_id]["name"] += _col_field(line, _NAME_COL, _STATUS_COL)
             ports_str = _col_field(line, _PORTS_COL)
             if ports_str:
                 vlans[current_vlan_id]["ports"].extend(_normalize_ports(ports_str))
@@ -300,10 +302,44 @@ def _find_sections(lines: list[str]) -> dict[str, tuple[int, int]]:
     return result
 
 
-@register(OS.CISCO_ACI, "show vlan")
+def _parse_tables(output: str) -> ShowVlanResult:
+    """Parse the common NX-OS and ACI VLAN tables."""
+    lines = output.splitlines()
+    sections = _find_sections(lines)
+
+    # Parse basic table (always present)
+    basic_start, basic_end = sections["basic"]
+    # Align the fixed columns with the heading (ACI indents one space).
+    offset = lines[basic_start].index("VLAN")
+    vlans = _parse_basic_table(
+        [line[offset:] for line in lines[basic_start + 2 : basic_end]]
+    )
+
+    # Parse type/vlan-mode table
+    if "type" in sections:
+        type_start, type_end = sections["type"]
+        _parse_type_table(lines[type_start:type_end], vlans)
+
+    # Parse private VLANs (merge into vlans dict)
+    if "private_vlan" in sections:
+        pv_start, pv_end = sections["private_vlan"]
+        _parse_private_vlans(lines[pv_start:pv_end], vlans)
+
+    result: ShowVlanResult = {"vlans": vlans}
+
+    # Parse Remote SPAN VLANs (optional)
+    if "remote_span" in sections:
+        rs_start, rs_end = sections["remote_span"]
+        remote_vlans = _parse_remote_span(lines[rs_start + 1 : rs_end])
+        if remote_vlans:
+            result["remote_span_vlans"] = remote_vlans
+
+    return result
+
+
 @register(OS.CISCO_NXOS, "show vlan")
 class ShowVlanParser(BaseParser[ShowVlanResult]):
-    """Parser for 'show vlan' on NX-OS."""
+    """Parse NX-OS VLAN tables."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {
@@ -314,31 +350,59 @@ class ShowVlanParser(BaseParser[ShowVlanResult]):
 
     @classmethod
     def parse(cls, output: str) -> ShowVlanResult:
-        """Parse 'show vlan' output on NX-OS."""
-        lines = output.splitlines()
-        sections = _find_sections(lines)
+        """Parse VLANs by their numeric identifiers."""
+        return _parse_tables(output)
 
-        # Parse basic table (always present)
-        basic_start, basic_end = sections["basic"]
-        vlans = _parse_basic_table(lines[basic_start + 2 : basic_end])
 
-        # Parse type/vlan-mode table
-        if "type" in sections:
-            type_start, type_end = sections["type"]
-            _parse_type_table(lines[type_start:type_end], vlans)
+class TenantVlan(TypedDict):
+    """Membership across all local VLANs for one named tenant object."""
 
-        # Parse private VLANs (merge into vlans dict)
-        if "private_vlan" in sections:
-            pv_start, pv_end = sections["private_vlan"]
-            _parse_private_vlans(lines[pv_start:pv_end], vlans)
+    statuses: list[str]
+    ethernet_ports: list[str]
+    port_channel_count: int
 
-        result: ShowVlanResult = {"vlans": vlans}
 
-        # Parse Remote SPAN VLANs (optional)
-        if "remote_span" in sections:
-            rs_start, rs_end = sections["remote_span"]
-            remote_vlans = _parse_remote_span(lines[rs_start + 1 : rs_end])
-            if remote_vlans:
-                result["remote_span_vlans"] = remote_vlans
+class AciVlanResult(ShowVlanResult):
+    """Include tenant membership independent of locally assigned VLAN numbers."""
 
+    tenant_vlans: NotRequired[dict[str, TenantVlan]]
+
+
+@register(OS.CISCO_ACI, "show vlan")
+class ShowAciVlanParser(BaseParser[AciVlanResult]):
+    """Group repeated tenant names without overwriting individual VLAN rows."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {
+            ParserTag.SWITCHING,
+            ParserTag.VLAN,
+        }
+    )
+
+    @classmethod
+    def parse(cls, output: str) -> AciVlanResult:
+        """Keep infrastructure and anonymous VLANs only in the raw VLAN map."""
+        result: AciVlanResult = {**_parse_tables(output)}
+        ports: dict[str, set[str]] = {}
+        statuses: dict[str, set[str]] = {}
+        for vlan in result["vlans"].values():
+            name = vlan["name"]
+            tenant, _, obj = name.partition(":")
+            if not tenant or not obj or tenant == "infra":
+                continue
+            ports.setdefault(name, set()).update(vlan["ports"])
+            statuses.setdefault(name, set()).add(vlan["status"])
+        if ports:
+            result["tenant_vlans"] = {
+                name: TenantVlan(
+                    statuses=sorted(statuses[name]),
+                    ethernet_ports=sorted(
+                        p for p in members if p.startswith("Ethernet")
+                    ),
+                    port_channel_count=sum(
+                        p.startswith("Port-channel") for p in members
+                    ),
+                )
+                for name, members in ports.items()
+            }
         return result

@@ -10,12 +10,18 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 
-class LldpNeighborEntry(TypedDict):
+class LldpAdvertisement(TypedDict):
     """Schema for a single LLDP neighbor entry."""
 
     hold_time: int
     port_id: str
     capabilities: NotRequired[str]
+
+
+class LldpNeighborEntry(LldpAdvertisement):
+    """Keep further remote ports on the same local port and device."""
+
+    other_ports: NotRequired[dict[str, LldpAdvertisement]]
 
 
 class ShowLldpNeighborsResult(TypedDict):
@@ -111,9 +117,20 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
         device_id: str,
         entry: LldpNeighborEntry,
     ) -> None:
-        if local_intf not in neighbors:
-            neighbors[local_intf] = {}
-        neighbors[local_intf][device_id] = entry
+        devices = neighbors.setdefault(local_intf, {})
+        first = devices.get(device_id)
+        if first is None:
+            devices[device_id] = entry
+            return
+        # Keep the primary advertisement deterministic across display orders.
+        others = first.pop("other_ports", {})
+        if entry["port_id"] < first["port_id"]:
+            first, entry = entry, first
+        if entry["port_id"] == first["port_id"] or entry["port_id"] in others:
+            raise ValueError(f"Duplicate LLDP advertisement on {local_intf}")
+        others[entry["port_id"]] = entry
+        first["other_ports"] = others
+        devices[device_id] = first
 
     @classmethod
     def _build_entry(

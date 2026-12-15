@@ -18,6 +18,14 @@ class PeerLinkEntry(TypedDict):
     active_vlans: NotRequired[str]
 
 
+class VpcMember(TypedDict):
+    """Local port and health of a member vPC."""
+
+    port: str
+    status: str
+    consistency: str
+
+
 class ShowVpcResult(TypedDict):
     """Schema for 'show vpc' parsed output on NX-OS."""
 
@@ -39,6 +47,9 @@ class ShowVpcResult(TypedDict):
     type_2_inconsistency_reason: NotRequired[str]
     operational_layer3_peer_router: NotRequired[str]
     peer_links: NotRequired[dict[str, PeerLinkEntry]]
+    fabric_peer_link_status: NotRequired[str]
+    members: NotRequired[dict[str, VpcMember]]
+    members_up: NotRequired[int]
 
 
 # Peer-link table entry pattern
@@ -166,6 +177,28 @@ def _parse_peer_link_line(stripped: str) -> tuple[str, PeerLinkEntry] | None:
     return (link_id, entry)
 
 
+def _parse_members(lines: str) -> dict[str, VpcMember]:
+    """Read the distinct member table, including wrapped consistency text."""
+    members: dict[str, VpcMember] = {}
+    rows = lines.splitlines()
+    for index, line in enumerate(rows):
+        match = re.match(r"^\s*(\d+)\s+(Po\d+)\s+(\S+)\s+(\S+)", line)
+        if not match:
+            continue
+        member_id, port, status, consistency = match.groups()
+        if member_id in members:
+            raise ValueError(f"Repeated vPC member ID: {member_id}")
+        if consistency == "Not" and index + 1 < len(rows):
+            if rows[index + 1].lstrip().startswith("Applicable"):
+                consistency = "Not Applicable"
+        members[member_id] = VpcMember(
+            port=canonical_interface_name(port, os=OS.CISCO_NXOS),
+            status=status,
+            consistency=consistency,
+        )
+    return members
+
+
 @register(OS.CISCO_ACI, "show vpc")
 @register(OS.CISCO_NXOS, "show vpc")
 class ShowVpcParser(BaseParser["ShowVpcResult"]):
@@ -202,12 +235,19 @@ class ShowVpcParser(BaseParser["ShowVpcResult"]):
 
         peer_links: dict[str, PeerLinkEntry] = {}
 
-        for line in output.splitlines():
+        # The ACI peer link runs over the fabric, with a blank Port column.
+        # Member IDs have their own namespace and can equal a peer-link ID.
+        sections = re.split(r"(?im)^\s*vPC status\s*$", output, maxsplit=1)
+        for line in sections[0].splitlines():
             stripped = line.strip()
             if not stripped:
                 continue
 
             if _try_kv_match(stripped, result):
+                continue
+
+            if fabric := re.fullmatch(r"\d+\s+(up|down)\s+-", stripped):
+                result["fabric_peer_link_status"] = fabric[1]
                 continue
 
             parsed = _parse_peer_link_line(stripped)
@@ -218,4 +258,12 @@ class ShowVpcParser(BaseParser["ShowVpcResult"]):
         if peer_links:
             result["peer_links"] = peer_links
 
+        if len(sections) == 2 and (members := _parse_members(sections[1])):
+            result["members"] = members
+            result["members_up"] = sum(m["status"] == "up" for m in members.values())
+        if not any(
+            result.get(k)
+            for k in ("peer_status", "peer_links", "members", "fabric_peer_link_status")
+        ):
+            raise ValueError("Missing vPC status")
         return cast(ShowVpcResult, result)
