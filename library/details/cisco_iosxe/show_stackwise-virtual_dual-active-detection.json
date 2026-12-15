@@ -23,6 +23,18 @@
           }
         },
         "required": true
+      },
+      "recovery_reload": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "bool"
+        },
+        "required": false
+      },
+      "in_recovery": {
+        "type": "bool",
+        "required": false
       }
     }
   },
@@ -48,6 +60,28 @@
               "status": "up"
             }
           }
+        }
+      }
+    },
+    {
+      "name": "Cisco StackWise Virtual guide DAD example with automatic reload disabled",
+      "input": "Recovery Reload for switch 1: Disabled\nRecovery Reload for switch 2: Disabled\nDual-Active-Detection Configuration:\n-------------------------------------\nSwitch Dad port Status\n------ ------------ ---------\n1 HundredGigabitEthernet1/5/0/1 up\n2 HundredGigabitEthernet2/5/0/1 up\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "HundredGigabitEthernet1/5/0/1": {
+              "status": "up"
+            }
+          },
+          "2": {
+            "HundredGigabitEthernet2/5/0/1": {
+              "status": "up"
+            }
+          }
+        },
+        "recovery_reload": {
+          "1": false,
+          "2": false
         }
       }
     }

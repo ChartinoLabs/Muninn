@@ -14,7 +14,7 @@
             },
             "fallback_secured": {
               "type": "int",
-              "required": true
+              "required": false
             },
             "reauthentication_attempts": {
               "type": "int",
@@ -141,7 +141,7 @@
                   },
                   "duplicate_auth_mgr_handle": {
                     "type": "int",
-                    "required": true
+                    "required": false
                   }
                 }
               },
@@ -169,7 +169,7 @@
                   },
                   "sak_cipher_mismatch": {
                     "type": "int",
-                    "required": true
+                    "required": false
                   }
                 }
               },
@@ -249,11 +249,11 @@
                   },
                   "mkpdu_rx_icv_verification": {
                     "type": "int",
-                    "required": true
+                    "required": false
                   },
                   "mkpdu_rx_fallback_icv_verification": {
                     "type": "int",
-                    "required": true
+                    "required": false
                   },
                   "mkpdu_rx_validation": {
                     "type": "int",
@@ -442,6 +442,76 @@
             "mkpdu_tx": 0,
             "mkpdu_rx_icv_verification": 44647,
             "mkpdu_rx_fallback_icv_verification": 0,
+            "mkpdu_rx_validation": 0,
+            "mkpdu_rx_bad_peer_mn": 0,
+            "mkpdu_rx_non_recent_peerlist_mn": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Cisco command reference with no Session Failures subheading",
+      "input": "MKA Global Statistics\n=====================\nMKA Session Totals\nSecured.................... 32\nReauthentication Attempts.. 31\nDeleted (Secured).......... 1\nKeepalive Timeouts......... 0\nCA Statistics\nPairwise CAKs Derived...... 32\nPairwise CAK Rekeys........ 31\nGroup CAKs Generated....... 0\nGroup CAKs Received........ 0\nSA Statistics\nSAKs Generated............. 32\nSAKs Rekeyed............... 31\nSAKs Received.............. 0\nSAK Responses Received..... 32\nMKPDU Statistics\nMKPDUs Validated & Rx...... 580\n\"Distributed SAK\"..... 0\n\"Distributed CAK\"..... 0\nMKPDUs Transmitted......... 597\n\"Distributed SAK\"..... 32\n\"Distributed CAK\"..... 0\nMKA Error Counter Totals\n========================\nBring-up Failures.................. 0\nReauthentication Failures.......... 0\nSAK Failures\nSAK Generation.................. 0\nHash Key Generation............. 0\nSAK Encryption/Wrap............. 0\nSAK Decryption/Unwrap........... 0\nCA Failures\nGroup CAK Generation............ 0\nGroup CAK Encryption/Wrap....... 0\nGroup CAK Decryption/Unwrap..... 0\nPairwise CAK Derivation......... 0\nCKN Derivation.................. 0\nICK Derivation.................. 0\nKEK Derivation.................. 0\nInvalid Peer MACsec Capability.. 2\nMACsec Failures\nRx SC Creation................... 0\nTx SC Creation................... 0\nRx SA Installation............... 0\nTx SA Installation............... 0\nMKPDU Failures\nMKPDU Tx......................... 0\nMKPDU Rx Validation.............. 0\nMKPDU Rx Bad Peer MN............. 0\nMKPDU Rx Non-recent Peerlist MN.. 0\n",
+      "expected": {
+        "mka_session_totals": {
+          "secured": 32,
+          "reauthentication_attempts": 31,
+          "deleted_secured": 1,
+          "keepalive_timeouts": 0
+        },
+        "ca_statistics": {
+          "pairwise_caks_derived": 32,
+          "pairwise_cak_rekeys": 31,
+          "group_caks_generated": 0,
+          "group_caks_received": 0
+        },
+        "sa_statistics": {
+          "saks_generated": 32,
+          "saks_rekeyed": 31,
+          "saks_received": 0,
+          "sak_responses_received": 32
+        },
+        "mkpdu_statistics": {
+          "mkpdus_validated_and_received": 580,
+          "mkpdus_validated_and_received_breakdown": {
+            "distributed_sak": 0,
+            "distributed_cak": 0
+          },
+          "mkpdus_transmitted": 597,
+          "mkpdus_transmitted_breakdown": {
+            "distributed_sak": 32,
+            "distributed_cak": 0
+          }
+        },
+        "mka_error_counter_totals": {
+          "session_failures": {
+            "bring_up_failures": 0,
+            "reauthentication_failures": 0
+          },
+          "sak_failures": {
+            "sak_generation": 0,
+            "hash_key_generation": 0,
+            "sak_encryption_wrap": 0,
+            "sak_decryption_unwrap": 0
+          },
+          "ca_failures": {
+            "group_cak_generation": 0,
+            "group_cak_encryption_wrap": 0,
+            "group_cak_decryption_unwrap": 0,
+            "pairwise_cak_derivation": 0,
+            "ckn_derivation": 0,
+            "ick_derivation": 0,
+            "kek_derivation": 0,
+            "invalid_peer_macsec_capability": 2
+          },
+          "macsec_failures": {
+            "rx_sc_creation": 0,
+            "tx_sc_creation": 0,
+            "rx_sa_installation": 0,
+            "tx_sa_installation": 0
+          },
+          "mkpdu_failures": {
+            "mkpdu_tx": 0,
             "mkpdu_rx_validation": 0,
             "mkpdu_rx_bad_peer_mn": 0,
             "mkpdu_rx_non_recent_peerlist_mn": 0

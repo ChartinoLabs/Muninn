@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show stackwise-virtual dual-active-detection pagp",
+  "schema": {
+    "name": "ShowStackwiseVirtualDualActiveDetectionPagpResult",
+    "fields": {
+      "enabled": {
+        "type": "bool",
+        "required": true
+      },
+      "in_recovery": {
+        "type": "bool",
+        "required": false
+      },
+      "recovery_reload": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "bool"
+        },
+        "required": false
+      },
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "PagpPartner",
+              "fields": {
+                "detect_capable": {
+                  "type": "bool",
+                  "required": true
+                },
+                "partner_name": {
+                  "type": "str",
+                  "required": false
+                },
+                "partner_port": {
+                  "type": "str",
+                  "required": false
+                },
+                "partner_version": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cisco StackWise Virtual guide ePAgP example with recovery settings",
+      "input": "Pagp dual-active detection enabled: Yes\nIn dual-active recovery mode: No\nRecovery Reload for switch 1: Enabled\nRecovery Reload for switch 2: Enabled\n\nChannel group 11\n                  Dual-Active           Partner              Partner         Partner\nPort              Detect Capable        Name                 Port            Version\nFo1/1/0/17          Yes                   PeerLab              Hu2/0/1         1.1\nFo2/1/0/21          Yes                   PeerLab              Hu1/0/4         1.1\n",
+      "expected": {
+        "enabled": true,
+        "in_recovery": false,
+        "recovery_reload": {
+          "1": true,
+          "2": true
+        },
+        "channel_groups": {
+          "11": {
+            "FortyGigabitEthernet1/1/0/17": {
+              "detect_capable": true,
+              "partner_name": "PeerLab",
+              "partner_port": "HundredGigabitEthernet2/0/1",
+              "partner_version": "1.1"
+            },
+            "FortyGigabitEthernet2/1/0/21": {
+              "detect_capable": true,
+              "partner_name": "PeerLab",
+              "partner_port": "HundredGigabitEthernet1/0/4",
+              "partner_version": "1.1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
