@@ -125,3 +125,52 @@ class ShowRouteVrfDefaultIpv4SummaryParser(BaseParser[dict[str, RouteCounts]]):
         if not result:
             raise ValueError("No route sources")
         return result
+
+
+class StaticLookup(TypedDict):
+    """Active target addresses in one recursive lookup table."""
+
+    next_hops: list[str]
+
+
+class StaticRoute(TypedDict, total=False):
+    """Active recursive and directly connected targets, without transient ages."""
+
+    lookups: dict[str, StaticLookup]
+    interfaces: list[str]
+    distance: int
+
+
+@register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) ipv4 static")
+class ShowRouteVrfIpv4StaticParser(BaseParser[dict[str, StaticRoute]]):
+    """Parse active static targets within a VRF."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> dict[str, StaticRoute]:
+        """Group equal-cost targets by prefix and lookup VRF."""
+        data = cast(ShowRouteResult, parse_route_table(output, _ROUTE))
+        result: dict[str, StaticRoute] = {}
+        for prefix, route in data["routes"].items():
+            active = [h for h in route["next_hops"] if not h["is_backup"]]
+            if not active:
+                continue
+            item: StaticRoute = {}
+            distances = {h.get("distance") for h in active}
+            if len(distances) == 1 and "distance" in active[0]:
+                item["distance"] = active[0]["distance"]
+            links = sorted({h["interface"] for h in active if "interface" in h})
+            if links:
+                item["interfaces"] = links
+            for hop in active:
+                if "next_hop" in hop:
+                    group = item.setdefault("lookups", {}).setdefault(
+                        hop.get("nexthop_vrf", "<local>"), {"next_hops": []}
+                    )["next_hops"]
+                    if hop["next_hop"] not in group:
+                        group.append(hop["next_hop"])
+            result[prefix] = item
+        if not result:
+            raise ValueError("No active static routes")
+        return result

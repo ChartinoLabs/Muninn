@@ -35,6 +35,8 @@ class IsisAdjacencyEntry(TypedDict):
     adjacency_flaps: NotRequired[int]
     area_addresses: NotRequired[list[str]]
     ipv4_addresses: NotRequired[list[str]]
+    primary_ipv4: NotRequired[str]
+    primary_ipv6: NotRequired[str]
     ipv6_addresses: NotRequired[list[str]]
     topologies: NotRequired[list[str]]
 
@@ -76,11 +78,7 @@ _ADJACENCY_LINE1 = re.compile(
 )
 
 
-@register(OS.CISCO_IOSXR, r"show isis instance (?P<instance>\S+) adjacency detail")
-@register(OS.CISCO_IOSXR, r"show isis adjacency (?P<neighbor>\S+) detail")
-@register(OS.CISCO_IOSXR, "show isis adjacency detail")
-@register(OS.CISCO_IOSXR, "show isis adjacency")
-class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
+class _IsisAdjacencyTable:
     """Parser for 'show isis adjacency' command on IOS-XR.
 
     Parses IS-IS adjacency information. Adjacencies are grouped by IS-IS
@@ -98,7 +96,7 @@ class ShowIsisAdjacencyParser(BaseParser["ShowIsisAdjacencyResult"]):
     )
 
     @classmethod
-    def parse(cls, output: str) -> "ShowIsisAdjacencyResult":
+    def _parse(cls, output: str) -> "ShowIsisAdjacencyResult":
         """Parse 'show isis adjacency' output.
 
         Args:
@@ -277,6 +275,10 @@ def _add_details(entry: IsisAdjacencyEntry, pending: dict) -> None:
         entry["bfd_status"] = pending["bfd_status"]
     if "adjacency_flaps" in pending:
         entry["adjacency_flaps"] = pending["adjacency_flaps"]
+    if "primary_ipv4" in pending:
+        entry["primary_ipv4"] = pending["primary_ipv4"]
+    if "primary_ipv6" in pending:
+        entry["primary_ipv6"] = pending["primary_ipv6"]
     if "area_addresses" in pending:
         entry["area_addresses"] = pending["area_addresses"]
     if "ipv4_addresses" in pending:
@@ -285,3 +287,45 @@ def _add_details(entry: IsisAdjacencyEntry, pending: dict) -> None:
         entry["ipv6_addresses"] = pending["ipv6_addresses"]
     if "topologies" in pending:
         entry["topologies"] = pending["topologies"]
+
+
+@register(OS.CISCO_IOSXR, r"show isis instance (?P<instance>\S+) adjacency detail")
+@register(
+    OS.CISCO_IOSXR,
+    r"show isis adjacency "
+    r"(?P<neighbor>(?!Bundle-Ether\d+ |Loopback\d+ |\d+ )[^/ ]+) detail",
+    doc_template="show isis adjacency <neighbor> detail",
+)
+@register(OS.CISCO_IOSXR, "show isis adjacency detail")
+@register(OS.CISCO_IOSXR, "show isis adjacency")
+class ShowIsisAdjacencyParser(_IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyResult]):
+    """Parse the full table."""
+
+    @classmethod
+    def parse(cls, output: str) -> ShowIsisAdjacencyResult:
+        """Read all displayed entries."""
+        return cls._parse(output)
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"show isis adjacency "
+    r"(?P<interface>\S+/\S+|Bundle-Ether\d+|Loopback\d+|\d+) detail",
+)
+class ShowIsisAdjacencyInterfaceDetailParser(
+    _IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyResult]
+):
+    """Preserve the starred addresses on the selected link."""
+
+    @staticmethod
+    def _detail(pending: dict, line: str) -> None:
+        _IsisAdjacencyTable._detail(pending, line)
+        if m := re.fullmatch(r"Neighbor IPv([46]) Address:\s+(\S+)\*", line):
+            field = f"primary_ipv{m[1]}"
+            if pending.setdefault(field, m[2]) != m[2]:
+                raise ValueError("Conflicting starred IS-IS addresses")
+
+    @classmethod
+    def parse(cls, output: str) -> ShowIsisAdjacencyResult:
+        """Read the filtered output including additional detail fields."""
+        return cls._parse(output)

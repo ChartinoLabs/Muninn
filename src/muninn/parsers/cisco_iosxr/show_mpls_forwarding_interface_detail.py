@@ -1,10 +1,17 @@
 """Parser for 'show mpls forwarding interface <interface> detail' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._forwarding import (
+    PREFIX_ROW,
+    TE_ROW,
+    PathDetails,
+    add_detail,
+    unique_path,
+)
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -13,6 +20,10 @@ from muninn.utils import canonical_interface_name
 class MplsForwardingDetailEntry(TypedDict, total=False):
     """Schema for a single MPLS forwarding table entry with detail."""
 
+    # Forwarding destinations can have several rows sharing a local label.
+    # Keep legacy SR records by label, and scope IP/TE paths by destination.
+    prefix_paths: dict[str, PathDetails]
+    tunnel_paths: dict[str, PathDetails]
     outgoing_label: str
     prefix_or_id: str
     outgoing_interface: str
@@ -172,10 +183,8 @@ class ShowMplsForwardingInterfaceDetailParser(
 ):
     """Parser for 'show mpls forwarding interface <intf> detail' on IOS-XR.
 
-    Parses the MPLS forwarding table detail output into a list of entries,
-    each containing summary fields (local label, outgoing label, prefix/ID,
-    outgoing interface, next hop, bytes switched) and detail fields (version,
-    priority, label stack, NHID, path indices, MTU, packets switched, etc.).
+    Group IP and TE rows by destination, preserving the original label
+    dictionary for segment routing entries without stable destinations.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -190,33 +199,40 @@ class ShowMplsForwardingInterfaceDetailParser(
             output: Raw CLI output from command.
 
         Returns:
-            Dict keyed by local label with MPLS forwarding detail entries.
+            IP prefixes, TE names and legacy local label records.
 
         Raises:
             ValueError: If no forwarding entries found in output.
         """
         result: ShowMplsForwardingInterfaceDetailResult = {}
         current: dict | None = None
-        current_label: str = ""
-
+        path: PathDetails | None = None
         for line in output.splitlines():
-            summary_match = _SUMMARY_LINE.match(line)
-            if summary_match:
-                if current is not None:
-                    _finalize_entry(current)
-                    result[current_label] = MplsForwardingDetailEntry(**current)  # type: ignore[typeddict-item]
-                current_label, current = _new_entry_from_summary(summary_match)
-                continue
-
-            if current is None:
-                continue
-
-            _parse_detail_line(line, current)
-
-        # Append the last entry
-        if current is not None:
-            _finalize_entry(current)
-            result[current_label] = MplsForwardingDetailEntry(**current)  # type: ignore[typeddict-item]
+            prefix = PREFIX_ROW.match(line)
+            tunnel = TE_ROW.match(line)
+            if prefix or tunnel:
+                current = None
+                if prefix:
+                    group = result.setdefault(prefix[1], {}).setdefault(
+                        "prefix_paths", {}
+                    )
+                    path = unique_path(group, prefix[3])
+                elif tunnel:
+                    group = result.setdefault(f"TE: {tunnel[1]}", {}).setdefault(
+                        "tunnel_paths", {}
+                    )
+                    path = unique_path(group, tunnel[3])
+            elif match := _SUMMARY_LINE.match(line):
+                path = None
+                label, current = _new_entry_from_summary(match)
+                if label in result:
+                    raise ValueError(f"Repeated MPLS label {label}")
+                result[label] = cast(MplsForwardingDetailEntry, current)
+            elif current is not None:
+                _parse_detail_line(line, current)
+                _finalize_entry(current)
+            elif path is not None:
+                add_detail(line, path)
 
         if not result:
             msg = "No MPLS forwarding entries found in output"

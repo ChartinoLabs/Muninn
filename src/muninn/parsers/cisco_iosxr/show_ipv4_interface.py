@@ -37,6 +37,7 @@ class IPv4InterfaceEntry(TypedDict, total=False):
     inbound_access_list: str
     inbound_common_access_list: str
     helper_address: str
+    unnumbered_source: str
 
 
 class ShowIPv4InterfaceResult(TypedDict):
@@ -48,6 +49,7 @@ class ShowIPv4InterfaceResult(TypedDict):
     interfaces: dict[str, IPv4InterfaceEntry]
 
 
+@register(OS.CISCO_IOSXR, "show ipv4 vrf all interface")
 @register(OS.CISCO_IOSXR, "show ipv4 interface")
 class ShowIPv4InterfaceParser(BaseParser[ShowIPv4InterfaceResult]):
     """Parser for 'show ipv4 interface' command on Cisco IOS-XR.
@@ -175,6 +177,8 @@ class ShowIPv4InterfaceParser(BaseParser[ShowIPv4InterfaceResult]):
                 current_name = canonical_interface_name(
                     header.group("name"), os=OS.CISCO_IOSXR
                 )
+                if current_name in interfaces:
+                    raise ValueError(f"Duplicate IPv4 interface {current_name}")
                 interfaces[current_name] = current
                 collecting_multicast = False
                 continue
@@ -236,6 +240,13 @@ class ShowIPv4InterfaceParser(BaseParser[ShowIPv4InterfaceResult]):
     @classmethod
     def _try_parse_address(cls, line: str, entry: IPv4InterfaceEntry) -> bool:
         """Try to parse IP address line. Returns True if matched."""
+        if source := re.search(
+            r"Interface is unnumbered\.\s+Using address of (\S+)", line
+        ):
+            entry["unnumbered_source"] = canonical_interface_name(
+                source[1], os=OS.CISCO_IOSXR
+            )
+            return True
         m = cls._ADDRESS.match(line)
         if not m:
             return False

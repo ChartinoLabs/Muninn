@@ -44,6 +44,10 @@ class NeighborDetail(TypedDict):
     router_id: str
     state: str
     bfd_state: NotRequired[str]
+    configured_hold_time: NotRequired[int]
+    configured_keepalive: NotRequired[int]
+    minimum_hold_time: NotRequired[int]
+    fast_fallover: NotRequired[bool]
     local_as_options: NotRequired[list[str]]
     state_reason: NotRequired[str]
     description: NotRequired[str]
@@ -365,3 +369,30 @@ def _parse_blocks(blocks: list[tuple[str, list[str]]]) -> ShowBgpNeighborsResult
         result[addr] = _build_neighbor_entry(lines)
 
     return result
+
+
+@register(OS.CISCO_IOSXR, r"show bgp neighbor (?P<neighbor>[a-fA-F\d:.]+)")
+class ShowBgpNeighborParser(BaseParser[ShowBgpNeighborsResult]):
+    """Include configured timers alongside the peer's negotiated values."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowBgpNeighborsResult:
+        """Read the single requested peer."""
+        peers = _parse_blocks(_split_neighbor_blocks(output))
+        if len(peers) != 1:
+            raise ValueError("Expected a single BGP neighbor")
+        peer = next(iter(peers.values()))
+        timers = re.search(
+            r"Configured hold time: (\d+), keepalive: (\d+), "
+            r"min acceptable hold time: (\d+)",
+            output,
+        )
+        if timers:
+            peer["configured_hold_time"] = int(timers[1])
+            peer["configured_keepalive"] = int(timers[2])
+            peer["minimum_hold_time"] = int(timers[3])
+        if fallover := re.search(r"Fast fallover is (not )?enabled", output):
+            peer["fast_fallover"] = not bool(fallover[1])
+        return peers
