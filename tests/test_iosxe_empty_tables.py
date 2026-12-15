@@ -40,3 +40,68 @@ def test_empty_table(command: str, reply: str) -> None:
     """Header-only tables have no observations."""
     with pytest.raises(EmptyOutputError):
         Muninn().parse("ios-xe", command, reply)
+
+
+@pytest.mark.parametrize(
+    ("command", "reply"),
+    [
+        ("show controllers ethernet-controller", "Transmit Gi1/0/1 Receive"),
+        (
+            "show controllers ethernet-controller Gi1/0/1",
+            "Transmit Gi1/0/1 Receive\nLAST UPDATE 10 msecs AGO",
+        ),
+        (
+            "show switch",
+            "Switch/Stack Mac Address : 0000.0000.0000 - Local Mac Address\n"
+            "Mac persistency wait time: Indefinite\n"
+            "H/W Current\n"
+            "Switch# Role Mac Address Priority Version State\n"
+            "-----",
+        ),
+        (
+            "show module",
+            "Switch Ports Model Serial No. MAC address Hw Ver. Sw Ver.\n"
+            "--- --- --- --- --- --- ---",
+        ),
+        (
+            "show module",
+            "Chassis Type: C9606R\n"
+            "Mod Ports Card Type Model Serial No.\n"
+            "---+---+---+---+---",
+        ),
+        (
+            "show environment all",
+            "Sensor List: Environmental Monitoring\n"
+            "Sensor Location State Reading Range(min-max)\n"
+            "Switch FAN Speed State Airflow direction\n"
+            "---\n"
+            "SW PID Serial# Status Sys Pwr PoE Pwr Watts\n"
+            "--- --- --- --- --- --- ---",
+        ),
+        (
+            "show stackwise-virtual",
+            "Stackwise Virtual Configuration:\n"
+            "-----\n"
+            "Switch Stackwise Virtual Link Ports\n"
+            "---- ---- ----",
+        ),
+        ("show stackwise-virtual", "% Stackwise Virtual is not active"),
+        (
+            "show power inline",
+            "Interface Admin Oper Power Device Class Max\n"
+            "(Watts)\n"
+            "--- --- --- --- --- --- ---",
+        ),
+        ("show power inline", "% Power inline is not running"),
+        (
+            "show power inline",
+            "Module Available Used Remaining\n(Watts) (Watts) (Watts)\n--- --- --- ---",
+        ),
+        ("show platform software audit summary", "AUDIT LOG ON ACTIVE\n----"),
+        ("show environment all", "show environment all\nSwitch FAN Speed State\n---"),
+    ],
+)
+def test_empty_catalyst_table(command: str, reply: str) -> None:
+    """Do not learn empty inventory or counter blocks."""
+    with pytest.raises(EmptyOutputError):
+        Muninn().parse("ios-xe", command, reply)

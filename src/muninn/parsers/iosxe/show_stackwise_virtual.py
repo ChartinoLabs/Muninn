@@ -108,7 +108,7 @@ def _parse_table_lines(
 
         if m := _SWITCH_LINK_ROW.match(stripped):
             current_switch, current_link = _handle_switch_link_row(m, switches)
-        elif (m := _LINK_ONLY_ROW.match(stripped)) and current_switch is not None:
+        elif (m := _LINK_ONLY_ROW.match(lines[idx])) and current_switch is not None:
             current_link = m.group("link")
             _add_port_to_link(switches, current_switch, current_link, m.group("port"))
         elif (

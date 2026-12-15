@@ -43,10 +43,21 @@ class PowerSupplyEntry(TypedDict):
     watts: NotRequired[int]
 
 
+class SensorEntry(TypedDict):
+    """Environmental monitor reading and optional operating range."""
+
+    state: str
+    reading: int
+    unit: str
+    minimum: NotRequired[int]
+    maximum: NotRequired[int]
+
+
 class SwitchEntry(TypedDict):
     """Schema for a single switch entry."""
 
     system_temperature_state: NotRequired[str]
+    sensors: NotRequired[dict[str, SensorEntry]]
     fans: NotRequired[dict[str, FanEntry]]
     fan_power_supplies: NotRequired[dict[str, FanPsEntry]]
     inlet_temperature: NotRequired[TemperatureEntry]
@@ -60,6 +71,14 @@ class ShowEnvironmentAllResult(TypedDict):
 
     switches: dict[str, SwitchEntry]
 
+
+# The sign is separated from the digits on a virtual switch ("-    999").
+_SENSOR_ROW = re.compile(
+    r"^(?P<name>.+?)\s{2,}(?P<location>\d+)\s+(?P<state>.+?)\s{2,}"
+    r"(?P<sign>-?)\s*(?P<reading>\d+)\s+(?P<unit>\S+)\s+"
+    r"(?:na|(?P<minimum>-?\d+)\s*-\s*(?P<maximum>-?\d+))$",
+    re.IGNORECASE,
+)
 
 # Fan table row: "  1     1 35840     OK"
 _FAN_ROW = re.compile(
@@ -155,6 +174,25 @@ def _build_temperature(
         yellow_threshold=yellow,
         red_threshold=red,
     )
+
+
+def _apply_sensor(match: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
+    """Sensor names include the supply or probe and repeat across locations."""
+    sw = _get_or_create_switch(switches, match["location"])
+    sensors = sw.setdefault("sensors", {})
+    name = match["name"]
+    if name in sensors:
+        msg = f"Repeated sensor {name} at location {match['location']}"
+        raise ValueError(msg)
+    entry = SensorEntry(
+        state=match["state"].lower(),
+        reading=int(match["sign"] + match["reading"]),
+        unit=match["unit"],
+    )
+    if match["minimum"] is not None:
+        entry["minimum"] = int(match["minimum"])
+        entry["maximum"] = int(match["maximum"])
+    sensors[name] = entry
 
 
 def _apply_fan_row(match: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
@@ -258,6 +296,10 @@ class ShowEnvironmentAllParser(BaseParser[ShowEnvironmentAllResult]):
         for line in output.splitlines():
             stripped = line.strip()
             if _is_skip_line(stripped):
+                continue
+
+            if match := _SENSOR_ROW.match(stripped):
+                _apply_sensor(match, switches)
                 continue
 
             current_switch, current_sensor, temp_parts = _process_line(

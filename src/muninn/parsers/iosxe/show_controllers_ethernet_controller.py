@@ -100,6 +100,12 @@ def _handle_tx_only_row(
 
 
 @register(OS.CISCO_IOSXE, "show controllers ethernet-controller")
+@register(
+    OS.CISCO_IOSXE,
+    r"show controllers ethernet-controller "
+    r"(?P<interface>(?:[A-Za-z][A-Za-z-]* ?)?\d[\w./:-]*)",
+    doc_template="show controllers ethernet-controller <interface>",
+)
 class ShowControllersEthernetControllerParser(
     BaseParser[ShowControllersEthernetControllerResult]
 ):
@@ -134,7 +140,7 @@ class ShowControllersEthernetControllerParser(
                 interface = canonical_interface_name(
                     if_match.group("interface"), os=OS.CISCO_IOSXE
                 )
-                result[interface] = _new_block()
+                result.setdefault(interface, _new_block())
                 current_key = interface
                 continue
 
