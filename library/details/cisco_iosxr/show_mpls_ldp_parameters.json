@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp parameters",
+  "schema": {
+    "name": "LdpParameters",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": false
+      },
+      "null_label": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": false
+      },
+      "transport_address": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": false
+      },
+      "hold_time": {
+        "type": "int",
+        "required": false
+      },
+      "keepalive_interval": {
+        "type": "int",
+        "required": false
+      },
+      "initial_backoff": {
+        "type": "int",
+        "required": false
+      },
+      "maximum_backoff": {
+        "type": "int",
+        "required": false
+      },
+      "link_holdtime": {
+        "type": "int",
+        "required": false
+      },
+      "link_interval": {
+        "type": "int",
+        "required": false
+      },
+      "targeted_holdtime": {
+        "type": "int",
+        "required": false
+      },
+      "targeted_interval": {
+        "type": "int",
+        "required": false
+      },
+      "quick_start": {
+        "type": "bool",
+        "required": false
+      },
+      "graceful_restart": {
+        "type": "bool",
+        "required": false
+      },
+      "nsr": {
+        "type": "bool",
+        "required": false
+      },
+      "memory_state": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd show mpls ldp parameters with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:27.154 UTC\n\nLDP Parameters:\n  Role: Active\n  Protocol Version: 1\n  Router ID: 10.255.0.1\n  Null Label:\n    IPv4: Implicit\n  Session:\n    Hold time: 180 sec\n    Keepalive interval: 60 sec\n    Backoff: Initial:15 sec, Maximum:120 sec\n  Discovery:\n    Link Hellos:     Holdtime:15 sec, Interval:5 sec\n    Targeted Hellos: Holdtime:90 sec, Interval:10 sec\n    Quick-start: Enabled (by default)\n    Transport address:\n      IPv4: 10.255.0.1\n  Graceful Restart:\n    Disabled\n  NSR: Disabled, Not Sync-ed\n  Timeouts:\n    Housekeeping periodic timer: 10 sec\n    Local binding: 300 sec\n    Forwarding state in LSD: 15 sec\n  Delay in AF Binding Withdrawl from peer: 180 sec\n  Max:\n    4300 interfaces (4000 attached, 300 TE tunnel), 2000 peers\n  OOR state\n    Memory: Normal\n  NHID Support: No\n",
+      "expected": {
+        "hold_time": 180,
+        "keepalive_interval": 60,
+        "initial_backoff": 15,
+        "maximum_backoff": 120,
+        "link_holdtime": 15,
+        "link_interval": 5,
+        "targeted_holdtime": 90,
+        "targeted_interval": 10,
+        "router_id": "10.255.0.1",
+        "null_label": {
+          "IPv4": "Implicit"
+        },
+        "transport_address": {
+          "IPv4": "10.255.0.1"
+        },
+        "quick_start": true,
+        "graceful_restart": false,
+        "nsr": false,
+        "memory_state": "Normal"
+      }
+    }
+  ]
+}

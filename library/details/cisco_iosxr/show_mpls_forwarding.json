@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls forwarding",
+  "schema": {
+    "name": "ForwardingResult",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true
+      },
+      "aggregates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": true
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd show mpls forwarding with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:26.080 UTC\nLocal  Outgoing    Prefix             Outgoing     Next Hop        Bytes\nLabel  Label       or ID              Interface                    Switched\n------ ----------- ------------------ ------------ --------------- ------------\n24000  Pop         10.255.0.2/32      Gi0/0/0/0    10.0.0.2        909\n       Pop         10.255.0.2/32      Gi0/0/0/1    10.0.1.2        0\n24001  Pop         TE: 20             Gi0/0/0/0    10.0.0.2        0\n24002  Pop         TE: 10             Gi0/0/0/1    10.0.1.2        0\n24003  Aggregate   BLUE: Per-VRF Aggr[V]   \\\n                                      BLUE                         0\n24004  Aggregate   RED: Per-VRF Aggr[V]   \\\n                                      RED                          0\n",
+      "expected": {
+        "prefixes": {
+          "10.255.0.2/32": {
+            "GigabitEthernet0/0/0/0": [
+              "10.0.0.2"
+            ],
+            "GigabitEthernet0/0/0/1": [
+              "10.0.1.2"
+            ]
+          }
+        },
+        "aggregates": {
+          "BLUE": "BLUE",
+          "RED": "RED"
+        },
+        "tunnels": {
+          "20": {
+            "GigabitEthernet0/0/0/0": [
+              "10.0.0.2"
+            ]
+          },
+          "10": {
+            "GigabitEthernet0/0/0/1": [
+              "10.0.1.2"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

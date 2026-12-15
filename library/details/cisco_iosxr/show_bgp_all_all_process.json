@@ -1,0 +1,157 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp all all process",
+  "schema": {
+    "name": "ShowBgpAllAllProcessResult",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true
+      },
+      "local_as": {
+        "type": "str",
+        "required": true
+      },
+      "cluster_id": {
+        "type": "str",
+        "required": false
+      },
+      "fast_external_fallover": {
+        "type": "bool",
+        "required": false
+      },
+      "neighbor_logging": {
+        "type": "bool",
+        "required": false
+      },
+      "enforce_first_as": {
+        "type": "bool",
+        "required": false
+      },
+      "default_local_preference": {
+        "type": "int",
+        "required": false
+      },
+      "default_keepalive": {
+        "type": "int",
+        "required": false
+      },
+      "graceful_restart": {
+        "type": "bool",
+        "required": false
+      },
+      "restart_time": {
+        "type": "int",
+        "required": false
+      },
+      "stale_path_timeout": {
+        "type": "int",
+        "required": false
+      },
+      "rib_purge_timeout": {
+        "type": "int",
+        "required": false
+      },
+      "update_delay": {
+        "type": "int",
+        "required": false
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "FamilySettings",
+            "fields": {
+              "dampening": {
+                "type": "bool",
+                "required": false
+              },
+              "client_reflection": {
+                "type": "bool",
+                "required": false
+              },
+              "dynamic_med": {
+                "type": "bool",
+                "required": false
+              },
+              "prefix_limit_reached": {
+                "type": "bool",
+                "required": false
+              },
+              "label_alloc_mode": {
+                "type": "str",
+                "required": false
+              },
+              "external_distance": {
+                "type": "int",
+                "required": false
+              },
+              "internal_distance": {
+                "type": "int",
+                "required": false
+              },
+              "local_distance": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd all all process with internal and external BGP sessions",
+      "input": "Mon Dec 14 23:50:49.555 UTC\n\nBGP Process Information:\nBGP is operating in STANDALONE mode\nAutonomous System number format: ASPLAIN\nAutonomous System: 65000\nRouter ID: 192.0.2.1 (manually configured)\nDefault Cluster ID: 192.0.2.99 (manually configured)\nActive Cluster IDs:  192.0.2.99\nFast external fallover enabled\nPlatform Loadbalance paths max: 64\nPlatform RLIMIT max: 85899345920 bytes\nMaximum limit for BMP buffer size: 4096 MB\nDefault value for BMP buffer size: 4096 MB\nCurrent limit for BMP buffer size: 4096 MB\nCurrent utilization of BMP buffer limit: 0 B\nNeighbor logging is enabled\nEnforce first AS enabled\nUse SR-Policy admin/metric of color-extcomm Nexthop during path comparison: disabled\nDefault local preference: 100\nDefault keepalive: 60\nGraceful restart enabled\nRestart time: 120\nStale path timeout time: 360\nRIB purge timeout time: 600\nNon-stop routing is enabled\n\nExtComm Color Nexthop validation: RIB\nUpdate delay: 120\nGeneric scan interval: 60\nConfigured Segment-routing Local Block: [0, 0]\nIn use Segment-routing Local Block: [15000, 15999]\nPlatform support mix of sr-policy and native nexthop: No\n  Last insert into reset queue: Dec 14 23:45:37.646, removed at Dec 14 23:45:37.646\nAdministrative Distance: external 20 internal 200 local 200\n\n\nAddress family: VPNv4 Unicast\n AS based ECMP Download Delay not configured\n OOR Flag 0 OOR Threshold 0\n Prefix Download Delay 0\n Inbound Route Delay 0 msec\nDampening is not enabled\nClient reflection is enabled in global config\nDynamic MED is Disabled\nDynamic MED interval : 10 minutes\nDynamic MED Timer : Not Running\nDynamic MED Periodic Timer : Not Running\nScan interval: 60\nTotal prefixes scanned: 0\nPrefixes scanned per segment: 100000\nNumber of scan segments: 1\nNexthop resolution minimum prefix-length: 0 (not configured)\nIPv6 Nexthop resolution minimum prefix-length: 0 (not configured)\nMain Table Version: 12\nTable version synced to RIB: 12\nTable version acked by RIB: 0\nUpdate-gen quick-withdraw: [Enabled]\nRIB has converged: version 0\nRIB table prefix-limit reached ?  [No], version 0\nRPKI version 1\nRPKI soft-reconfig version 1\nOrigin-AS validation is enabled for this address-family\nPermanent Network Unconfigured\nBGP NSR scoped sync stats:\n   Scoped Sync last msg failed: 0\n   Scoped Sync last msg resumed: 0\n   Scoped Sync default route stopped: 0\n   Scoped Sync default route resumed: 0\n   Scoped Sync default route lookup failure: 0\n\nOC-RIB Telemetry Neighbor Outbound Attributes Pool summary:\n                           Alloc           Free\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nPool 0:                    0               0\nAdministrative Distance: external 20 internal 200 local 200\n\n\nAddress family: IPv4 Unicast\n AS based ECMP Download Delay not configured\n OOR Flag 0 OOR Threshold 0\n Prefix Download Delay 0\n Inbound Route Delay 0 msec\nDampening is not enabled\nClient reflection is enabled in global config\nDynamic MED is Disabled\nDynamic MED interval : 10 minutes\nDynamic MED Timer : Not Running\nDynamic MED Periodic Timer : Not Running\nScan interval: 60\nTotal prefixes scanned: 0\nPrefixes scanned per segment: 100000\nNumber of scan segments: 1\nNexthop resolution minimum prefix-length: 0 (not configured)\nIPv6 Nexthop resolution minimum prefix-length: 0 (not configured)\nMain Table Version: 2\nTable version synced to RIB: 2\nTable version acked by RIB: 2\nUpdate-gen quick-withdraw: [Enabled]\nIGP notification: IGPs notified\nRIB has converged: version 0\nRIB table prefix-limit reached ?  [No], version 0\nPermanent Network Unconfigured\nLabel alloc mode: per-prefix\nBGP NSR scoped sync stats:\n   Scoped Sync last msg failed: 0\n   Scoped Sync last msg resumed: 0\n   Scoped Sync default route stopped: 0\n   Scoped Sync default route resumed: 0\n   Scoped Sync default route lookup failure: 0\n\nOC-RIB Telemetry Neighbor Outbound Attributes Pool summary:\n                           Alloc           Free\nPool 25:                   0               0\nPool 49:                   0               0\nPool 73:                   0               0\nPool 97:                   0               0\nPool 121:                  0               0\nPool 145:                  0               0\nPool 169:                  0               0\nPool 193:                  0               0\nPool 217:                  0               0\nPool 241:                  0               0\n\nNumber of Paths having particular number of OCRIB out attributes:\n                           Paths\n1 Out Attrs:               3959425824\nAdministrative Distance: external 20 internal 200 local 200\n\n\nAddress family: IPv6 Unicast\n AS based ECMP Download Delay not configured\n OOR Flag 0 OOR Threshold 0\n Prefix Download Delay 0\n Inbound Route Delay 0 msec\nDampening is not enabled\nClient reflection is enabled in global config\nDynamic MED is Disabled\nDynamic MED interval : 10 minutes\nDynamic MED Timer : Not Running\nDynamic MED Periodic Timer : Not Running\nScan interval: 60\nTotal prefixes scanned: 0\nPrefixes scanned per segment: 100000\nNumber of scan segments: 1\nNexthop resolution minimum prefix-length: 0 (not configured)\nIPv6 Nexthop resolution minimum prefix-length: 0 (not configured)\nMain Table Version: 2\nTable version synced to RIB: 2\nTable version acked by RIB: 2\nUpdate-gen quick-withdraw: [Enabled]\nRIB has converged: version 0\nRIB table prefix-limit reached ?  [No], version 0\nPermanent Network Unconfigured\nLabel alloc mode: per-prefix\nBGP NSR scoped sync stats:\n   Scoped Sync last msg failed: 0\n   Scoped Sync last msg resumed: 0\n   Scoped Sync default route stopped: 0\n   Scoped Sync default route resumed: 0\n   Scoped Sync default route lookup failure: 0\n\nOC-RIB Telemetry Neighbor Outbound Attributes Pool summary:\n                           Alloc           Free\nPool 25:                   0               0\nPool 49:                   0               0\nPool 73:                   0               0\nPool 97:                   0               0\nPool 121:                  0               0\nPool 145:                  0               0\nPool 169:                  0               0\nPool 193:                  0               0\nPool 217:                  0               0\nPool 241:                  0               0\n\nNumber of Paths having particular number of OCRIB out attributes:\n                           Paths\n1 Out Attrs:               32\nAdministrative Distance: external 20 internal 200 local 200\n\n\nNode                Process     Nbrs Estb Rst Upd-Rcvd Upd-Sent Nfn-Rcv Nfn-Snt\nnode0_RP0_CPU0      Speaker        3    2   3        3        3       0       0\n\nVRF all label alloc mode: no-label\n",
+      "expected": {
+        "router_id": "192.0.2.1",
+        "local_as": "65000",
+        "address_families": {
+          "VPNv4 Unicast": {
+            "dampening": false,
+            "client_reflection": true,
+            "dynamic_med": false,
+            "prefix_limit_reached": false,
+            "external_distance": 20,
+            "internal_distance": 200,
+            "local_distance": 200
+          },
+          "IPv4 Unicast": {
+            "dampening": false,
+            "client_reflection": true,
+            "dynamic_med": false,
+            "prefix_limit_reached": false,
+            "label_alloc_mode": "per-prefix",
+            "external_distance": 20,
+            "internal_distance": 200,
+            "local_distance": 200
+          },
+          "IPv6 Unicast": {
+            "dampening": false,
+            "client_reflection": true,
+            "dynamic_med": false,
+            "prefix_limit_reached": false,
+            "label_alloc_mode": "per-prefix",
+            "external_distance": 20,
+            "internal_distance": 200,
+            "local_distance": 200
+          }
+        },
+        "cluster_id": "192.0.2.99",
+        "default_local_preference": 100,
+        "default_keepalive": 60,
+        "restart_time": 120,
+        "stale_path_timeout": 360,
+        "rib_purge_timeout": 600,
+        "update_delay": 120,
+        "fast_external_fallover": true,
+        "neighbor_logging": true,
+        "enforce_first_as": true,
+        "graceful_restart": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls forwarding tunnels",
+  "schema": null,
+  "examples": [
+    {
+      "name": "XRd show mpls forwarding tunnels with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:24.658 UTC\nTunnel                     Outgoing    Outgoing     Next Hop        Bytes\nName                       Label       Interface                    Switched\n-------------------------- ----------- ------------ --------------- ------------\ntunnel-te10                Pop         Gi0/0/0/1    10.0.1.2        0\ntunnel-te20                Pop         Gi0/0/0/0    10.0.0.2        0\n",
+      "expected": {
+        "tunnel-te10": {
+          "interfaces": {
+            "GigabitEthernet0/0/0/1": {
+              "10.0.1.2": {}
+            }
+          }
+        },
+        "tunnel-te20": {
+          "interfaces": {
+            "GigabitEthernet0/0/0/0": {
+              "10.0.0.2": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

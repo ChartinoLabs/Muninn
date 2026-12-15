@@ -1,0 +1,33 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show route vrf all ipv4 bgp",
+  "schema": null,
+  "examples": [
+    {
+      "name": "XRd show route vrf all ipv4 bgp with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:27.887 UTC\n\nVRF: RED\n\n\nB    10.2.2.0/24 [200/0] via 10.255.0.2 (nexthop in vrf default), 00:00:20\n\nVRF: BLUE\n\n\nB    10.1.2.0/24 [200/0] via 10.255.0.2 (nexthop in vrf default), 00:00:20\n\nVRF: **iid\n\n\n% No matching routes found\n",
+      "expected": {
+        "RED": {
+          "10.2.2.0/24": {
+            "default": {
+              "10.255.0.2": {
+                "distance": 200,
+                "metric": 0
+              }
+            }
+          }
+        },
+        "BLUE": {
+          "10.1.2.0/24": {
+            "default": {
+              "10.255.0.2": {
+                "distance": 200,
+                "metric": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show isis database",
+  "schema": {
+    "name": "ShowIsisDatabaseResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "IsisLspHeader",
+                  "fields": {
+                    "sequence_number": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "checksum": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "holdtime": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "holdtime_received": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "att": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "p_bit": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "ol": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "is_local": {
+                      "type": "bool",
+                      "required": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote LSPs in two instances at both levels",
+      "input": "Mon Dec 14 23:44:11.036 UTC\n\nIS-IS CORE (Level-1) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRMISC-1.00-00      * 0x00000008   0x0a7e        1142 /*            0/0/0\nXRMISC-2.00-00        0x00000006   0x0b77        1146 /1200         0/0/0\n\n Total Level-1 LSP count: 2     Local Level-1 LSP count: 1\n\nIS-IS CORE (Level-2) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRMISC-1.00-00      * 0x0000000a   0x7610        1147 /*            0/0/0\nXRMISC-2.00-00        0x00000007   0x4642        1146 /1200         0/0/0\n\n Total Level-2 LSP count: 2     Local Level-2 LSP count: 1\n\nIS-IS EDGE (Level-1) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRMISC-1.00-00      * 0x00000008   0x76ce        1194 /*            0/0/0\nXRMISC-2.00-00        0x00000008   0x56e8        1193 /1200         0/0/0\n\n Total Level-1 LSP count: 2     Local Level-1 LSP count: 1\n\nIS-IS EDGE (Level-2) Link State Database\nLSPID                 LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL\nXRMISC-1.00-00      * 0x0000000a   0xe84e        1194 /*            0/0/0\nXRMISC-2.00-00        0x0000000a   0xc76c        1194 /1200         0/0/0\n\n Total Level-2 LSP count: 2     Local Level-2 LSP count: 1\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "Level-1": {
+              "XRMISC-1.00": {
+                "00": {
+                  "sequence_number": "0x00000008",
+                  "checksum": "0x0a7e",
+                  "holdtime": 1142,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                }
+              },
+              "XRMISC-2.00": {
+                "00": {
+                  "sequence_number": "0x00000006",
+                  "checksum": "0x0b77",
+                  "holdtime": 1146,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "holdtime_received": 1200
+                }
+              }
+            },
+            "Level-2": {
+              "XRMISC-1.00": {
+                "00": {
+                  "sequence_number": "0x0000000a",
+                  "checksum": "0x7610",
+                  "holdtime": 1147,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                }
+              },
+              "XRMISC-2.00": {
+                "00": {
+                  "sequence_number": "0x00000007",
+                  "checksum": "0x4642",
+                  "holdtime": 1146,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "holdtime_received": 1200
+                }
+              }
+            }
+          },
+          "EDGE": {
+            "Level-1": {
+              "XRMISC-1.00": {
+                "00": {
+                  "sequence_number": "0x00000008",
+                  "checksum": "0x76ce",
+                  "holdtime": 1194,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                }
+              },
+              "XRMISC-2.00": {
+                "00": {
+                  "sequence_number": "0x00000008",
+                  "checksum": "0x56e8",
+                  "holdtime": 1193,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "holdtime_received": 1200
+                }
+              }
+            },
+            "Level-2": {
+              "XRMISC-1.00": {
+                "00": {
+                  "sequence_number": "0x0000000a",
+                  "checksum": "0xe84e",
+                  "holdtime": 1194,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "is_local": true
+                }
+              },
+              "XRMISC-2.00": {
+                "00": {
+                  "sequence_number": "0x0000000a",
+                  "checksum": "0xc76c",
+                  "holdtime": 1194,
+                  "att": 0,
+                  "p_bit": 0,
+                  "ol": 0,
+                  "holdtime_received": 1200
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

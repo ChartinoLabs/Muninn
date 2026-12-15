@@ -1,0 +1,39 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls forwarding tunnels detail",
+  "schema": null,
+  "examples": [
+    {
+      "name": "XRd show mpls forwarding tunnels detail with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:24.911 UTC\nTunnel                     Outgoing    Outgoing     Next Hop        Bytes\nName                       Label       Interface                    Switched\n-------------------------- ----------- ------------ --------------- ------------\ntunnel-te10                Pop         Gi0/0/0/1    10.0.1.2        0\n     Updated: Dec 14 23:44:16.208\n     Version: 21, Priority: 1\n     Label Stack (Top -> Bottom): { Imp-Null }\n     NHID: 0x0, Encap-ID: N/A, Path idx: 0, Backup path idx: 0, Weight: 0\n     MAC/Encaps: 14/14, MTU: 1500\n     Outgoing Interface: GigabitEthernet0/0/0/1 (ifhandle 0x00000020)\n     Packets Switched: 0\n\n  Interface:\n    Name: tunnel-te10 (ifhandle 0x0000002c)\n    Local Label: 24002, Forwarding Class: 0, Weight: 0\n    Packets/Bytes Switched: 0/0\ntunnel-te20                Pop         Gi0/0/0/0    10.0.0.2        0\n     Updated: Dec 14 23:44:16.208\n     Version: 20, Priority: 1\n     Label Stack (Top -> Bottom): { Imp-Null }\n     NHID: 0x0, Encap-ID: N/A, Path idx: 0, Backup path idx: 0, Weight: 0\n     MAC/Encaps: 14/14, MTU: 1500\n     Outgoing Interface: GigabitEthernet0/0/0/0 (ifhandle 0x00000018)\n     Packets Switched: 0\n\n  Interface:\n    Name: tunnel-te20 (ifhandle 0x00000034)\n    Local Label: 24001, Forwarding Class: 0, Weight: 0\n    Packets/Bytes Switched: 0/0\n",
+      "expected": {
+        "tunnel-te10": {
+          "interfaces": {
+            "GigabitEthernet0/0/0/1": {
+              "10.0.1.2": {
+                "priority": 1,
+                "weight": 0,
+                "mtu": 1500
+              }
+            }
+          },
+          "forwarding_class": 0,
+          "tunnel_weight": 0
+        },
+        "tunnel-te20": {
+          "interfaces": {
+            "GigabitEthernet0/0/0/0": {
+              "10.0.0.2": {
+                "priority": 1,
+                "weight": 0,
+                "mtu": 1500
+              }
+            }
+          },
+          "forwarding_class": 0,
+          "tunnel_weight": 0
+        }
+      }
+    }
+  ]
+}

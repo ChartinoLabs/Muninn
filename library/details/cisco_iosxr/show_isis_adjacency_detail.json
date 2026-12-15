@@ -1,0 +1,179 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show isis adjacency detail",
+  "schema": {
+    "name": "ShowIsisAdjacencyResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "IsisAdjacencyEntry",
+                  "fields": {
+                    "snpa": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "hold_time": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "uptime": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "nsf": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "ipv4_bfd": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "ipv6_bfd": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "bfd_status": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "adjacency_flaps": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "area_addresses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false
+                    },
+                    "ipv4_addresses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false
+                    },
+                    "ipv6_addresses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false
+                    },
+                    "topologies": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "total_adjacency_count": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "int"
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dual-stack point-to-point adjacencies over a bundle",
+      "input": "Mon Dec 14 23:44:15.145 UTC\n\nIS-IS CORE Level-1 adjacencies:\nSystem Id      Interface                SNPA           State Hold Changed  NSF IPv4 IPv6\n                                                                               BFD  BFD\nXRMISC-2       BE10                     *PtoP*         Up    28   00:01:06 Yes None None\n  Area Address:           49.0000\n  Neighbor IPv4 Address:  10.0.1.2*\n  Adjacency SID:          24000\n  Non-FRR Adjacency SID:  24001\n  Neighbor IPv6 Address:  fe80::21c:10ff:fe79:70eb*\n  Topology:               IPv4 Unicast\n  Topology:               IPv6 Unicast\n  BFD Status:             Neighbor Useable (BFD Not Configured)\n  Adjacency Flaps:        0\n\nTotal adjacency count: 1\n\nIS-IS CORE Level-2 adjacencies:\nSystem Id      Interface                SNPA           State Hold Changed  NSF IPv4 IPv6\n                                                                               BFD  BFD\nXRMISC-2       BE10                     *PtoP*         Up    28   00:01:06 Yes None None\n  Area Address:           49.0000\n  Neighbor IPv4 Address:  10.0.1.2*\n  Adjacency SID:          24002\n  Non-FRR Adjacency SID:  24003\n  Neighbor IPv6 Address:  fe80::21c:10ff:fe79:70eb*\n  Topology:               IPv4 Unicast\n  Topology:               IPv6 Unicast\n  BFD Status:             Neighbor Useable (BFD Not Configured)\n  Adjacency Flaps:        0\n\nTotal adjacency count: 1\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "1": {
+              "XRMISC-2": {
+                "Bundle-Ether10": {
+                  "snpa": "*PtoP*",
+                  "state": "Up",
+                  "hold_time": 28,
+                  "nsf": "Yes",
+                  "uptime": "00:01:06",
+                  "bfd_status": "Neighbor Useable (BFD Not Configured)",
+                  "adjacency_flaps": 0,
+                  "area_addresses": [
+                    "49.0000"
+                  ],
+                  "ipv4_addresses": [
+                    "10.0.1.2"
+                  ],
+                  "ipv6_addresses": [
+                    "fe80::21c:10ff:fe79:70eb"
+                  ],
+                  "topologies": [
+                    "IPv4 Unicast",
+                    "IPv6 Unicast"
+                  ]
+                }
+              }
+            },
+            "2": {
+              "XRMISC-2": {
+                "Bundle-Ether10": {
+                  "snpa": "*PtoP*",
+                  "state": "Up",
+                  "hold_time": 28,
+                  "nsf": "Yes",
+                  "uptime": "00:01:06",
+                  "bfd_status": "Neighbor Useable (BFD Not Configured)",
+                  "adjacency_flaps": 0,
+                  "area_addresses": [
+                    "49.0000"
+                  ],
+                  "ipv4_addresses": [
+                    "10.0.1.2"
+                  ],
+                  "ipv6_addresses": [
+                    "fe80::21c:10ff:fe79:70eb"
+                  ],
+                  "topologies": [
+                    "IPv4 Unicast",
+                    "IPv6 Unicast"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "total_adjacency_count": {
+          "CORE": {
+            "1": 1,
+            "2": 1
+          }
+        }
+      }
+    }
+  ]
+}

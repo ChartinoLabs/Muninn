@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show l2vpn bridge-domain bd-name <bd> detail private no-statistics location <location>",
+  "schema": {
+    "name": "ShowL2vpnBridgeDomainPrivateResult",
+    "fields": {
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Domain",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "vine_state": {
+                "type": "str",
+                "required": false
+              },
+              "acs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Circuit",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "manager_state": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "pushes": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pops": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "pseudowires": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "Wire",
+                      "fields": {
+                        "state": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "ldp_session_state": {
+                          "type": "str",
+                          "required": false
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "vfis": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "str"
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

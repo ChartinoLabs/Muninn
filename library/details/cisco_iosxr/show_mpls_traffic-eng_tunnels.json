@@ -1,0 +1,429 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls traffic-eng tunnels",
+  "schema": {
+    "name": "ShowMplsTrafficEngTunnelsResult",
+    "fields": {
+      "heads": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Tunnel",
+            "fields": {
+              "destination": {
+                "type": "str",
+                "required": false
+              },
+              "signalled_name": {
+                "type": "str",
+                "required": false
+              },
+              "admin": {
+                "type": "str",
+                "required": false
+              },
+              "oper": {
+                "type": "str",
+                "required": false
+              },
+              "path": {
+                "type": "str",
+                "required": false
+              },
+              "signalling": {
+                "type": "str",
+                "required": false
+              },
+              "options": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "str"
+                },
+                "required": false
+              },
+              "bandwidth_kbps": {
+                "type": "int",
+                "required": false
+              },
+              "class_type": {
+                "type": "str",
+                "required": false
+              },
+              "setup_priority": {
+                "type": "int",
+                "required": false
+              },
+              "hold_priority": {
+                "type": "int",
+                "required": false
+              },
+              "affinity": {
+                "type": "str",
+                "required": false
+              },
+              "autoroute": {
+                "type": "str",
+                "required": false
+              },
+              "lockdown": {
+                "type": "str",
+                "required": false
+              },
+              "fast_reroute": {
+                "type": "str",
+                "required": false
+              },
+              "protection_desired": {
+                "type": "str",
+                "required": false
+              },
+              "path_protection": {
+                "type": "str",
+                "required": false
+              },
+              "metric_type": {
+                "type": "str",
+                "required": false
+              },
+              "hop_limit": {
+                "type": "str",
+                "required": false
+              },
+              "cost_limit": {
+                "type": "str",
+                "required": false
+              },
+              "auto_bw": {
+                "type": "str",
+                "required": false
+              },
+              "soft_preemption": {
+                "type": "str",
+                "required": false
+              },
+              "bfd": {
+                "type": "str",
+                "required": false
+              },
+              "forwarding_adjacency": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "remote": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "RemoteTunnel",
+                "fields": {
+                  "signalling": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show mpls traffic-eng tunnels with parallel RSVP links on XRd",
+      "input": "Mon Dec 14 23:43:34.638 UTC\n\n\nName: tunnel-te1  Destination: 10.99.0.2  Ifhandle:0x1c\n  Signalled-Name: PRIMARY1\n  Status:\n    Admin:    up Oper:   up   Path:  valid   Signalling: connected\n\n    path option 10,  type dynamic  (Basis for Setup, path weight 1)\n      Accumulative metrics: TE 1 IGP 1 Delay 300000\n      Accumulative biased metrics: TE 1 IGP 1 Delay 300000\n    path option 20,  type explicit SECOND\n    Last PCALC Error: Mon Dec 14 23:42:50 2026\n      Info: No path to destination, 10.99.0.2 (node unreachable)\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 10000 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:00:44 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:    10000 kbps (CT0) Priority:  3  2 Affinity: 0x0/0x0\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute:     IPv4  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Enabled, Protection Desired: Any\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n  History:\n    Tunnel has been up for: 00:00:12 (since Mon Dec 14 23:43:22 UTC 2026)\n    Current LSP:\n      Uptime: 00:00:12 (since Mon Dec 14 23:43:22 UTC 2026)\n\n  Path info (OSPF 10 area 0):\n  Hop0: 10.99.1.2\n  Hop1: 10.99.0.2\n\n\nName: tunnel-te2  Destination: 10.99.0.2  Ifhandle:0x24\n  Signalled-Name: XRTE-1_t2\n  Status:\n    Admin:    up Oper:   up   Path:  valid   Signalling: connected\n\n    path option 10,  type explicit SECOND (Basis for Setup, path weight 20)\n      Accumulative metrics: TE 20 IGP 20 Delay 300000\n      Accumulative biased metrics: TE 20 IGP 20 Delay 300000\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 20000 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:00:44 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:    20000 kbps (CT0) Priority:  7  7 Affinity: 0x2/0x2\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute: disabled  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Disabled, Protection Desired: None\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n  History:\n    Tunnel has been up for: 00:00:44 (since Mon Dec 14 23:42:50 UTC 2026)\n    Current LSP:\n      Uptime: 00:00:44 (since Mon Dec 14 23:42:50 UTC 2026)\n\n  Path info (OSPF 10 area 0):\n  Hop0: 10.99.2.2\n  Hop1: 10.99.0.2\n\n\nName: tunnel-te3  Destination: 10.99.0.2  Ifhandle:0x2c\n  Signalled-Name: XRTE-1_t3\n  Status:\n    Admin:    up Oper:   up   Path:  valid   Signalling: connected\n\n    path option 10,  type explicit SECOND (Basis for Setup, path weight 20)\n      Accumulative metrics: TE 20 IGP 20 Delay 300000\n      Accumulative biased metrics: TE 20 IGP 20 Delay 300000\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 0 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:00:44 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:        0 kbps (CT0) Priority:  7  7 Affinity: 0x2/0x2\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute: disabled  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Disabled, Protection Desired: None\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n  History:\n    Tunnel has been up for: 00:00:12 (since Mon Dec 14 23:43:22 UTC 2026)\n    Current LSP:\n      Uptime: 00:00:12 (since Mon Dec 14 23:43:22 UTC 2026)\n\n  Path info (OSPF 10 area 0):\n  Hop0: 10.99.2.2\n  Hop1: 10.99.0.2\n\n\nName: tunnel-te4  Destination: 192.0.2.2  Ifhandle:0x34\n  Signalled-Name: XRTE-1_t4\n  Status:\n    Admin:    up Oper: down   Path: not valid   Signalling: Down\n\n    path option 10,  type dynamic\n    Last PCALC Error: Mon Dec 14 23:42:50 2026\n      Info: Destination IP address, 192.0.2.2, not found in topology\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 0 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:00:44 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:        0 kbps (CT0) Priority:  7  7 Affinity: 0x0/0xffff\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute: disabled  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Disabled, Protection Desired: None\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n\n\nLSP Tunnel 10.99.0.2 1 [2] is signalled, Signaling State: up\n  Tunnel Name: PRIMARY2 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/0, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 1, Tun Inst 2, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 10000 kbps (CT0) Priority:  3  2 DSTE-class: no match\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.1.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.1.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=10000 kbits, burst=1000 bytes, peak rate=10000 kbits\n      Session Attributes: Local Prot: Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Empty\n      Fspec: avg rate=10000 kbits, burst=1000 bytes, peak rate=10000 kbits\n\nLSP Tunnel 10.99.0.2 2 [2] is signalled, Signaling State: up\n  Tunnel Name: XRTE-2_t2 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/1, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 2, Tun Inst 2, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 20000 kbps (CT0) Priority:  7  7 DSTE-class: 0\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.2.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.2.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=20000 kbits, burst=1000 bytes, peak rate=20000 kbits\n      Session Attributes: Local Prot: Not Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Disabled\n      Fspec: avg rate=20000 kbits, burst=1000 bytes, peak rate=20000 kbits\n\nLSP Tunnel 10.99.0.2 3 [2] is signalled, Signaling State: up\n  Tunnel Name: XRTE-2_t3 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/1, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 3, Tun Inst 2, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 0 kbps (CT0) Priority:  7  7 DSTE-class: 0\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.2.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.2.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=0 kbits, burst=1000 bytes, peak rate=0 kbits\n      Session Attributes: Local Prot: Not Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Disabled\n      Fspec: avg rate=0 kbits, burst=1000 bytes, peak rate=0 kbits\nDisplayed 4 (of 4) heads, 0 (of 0) midpoints, 3 (of 3) tails\nDisplayed 3 up, 1 down, 0 recovering, 0 recovered heads\n",
+      "expected": {
+        "heads": {
+          "tunnel-te1": {
+            "destination": "10.99.0.2",
+            "signalled_name": "PRIMARY1",
+            "admin": "up",
+            "oper": "up",
+            "path": "valid",
+            "signalling": "connected",
+            "options": {
+              "10": "dynamic",
+              "20": "explicit SECOND"
+            },
+            "bandwidth_kbps": 10000,
+            "class_type": "CT0",
+            "setup_priority": 3,
+            "hold_priority": 2,
+            "affinity": "0x0/0x0",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "IPv4",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Enabled",
+            "protection_desired": "Any",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          },
+          "tunnel-te2": {
+            "destination": "10.99.0.2",
+            "signalled_name": "XRTE-1_t2",
+            "admin": "up",
+            "oper": "up",
+            "path": "valid",
+            "signalling": "connected",
+            "options": {
+              "10": "explicit SECOND"
+            },
+            "bandwidth_kbps": 20000,
+            "class_type": "CT0",
+            "setup_priority": 7,
+            "hold_priority": 7,
+            "affinity": "0x2/0x2",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "disabled",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Disabled",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          },
+          "tunnel-te3": {
+            "destination": "10.99.0.2",
+            "signalled_name": "XRTE-1_t3",
+            "admin": "up",
+            "oper": "up",
+            "path": "valid",
+            "signalling": "connected",
+            "options": {
+              "10": "explicit SECOND"
+            },
+            "bandwidth_kbps": 0,
+            "class_type": "CT0",
+            "setup_priority": 7,
+            "hold_priority": 7,
+            "affinity": "0x2/0x2",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "disabled",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Disabled",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          },
+          "tunnel-te4": {
+            "destination": "192.0.2.2",
+            "signalled_name": "XRTE-1_t4",
+            "admin": "up",
+            "oper": "down",
+            "path": "not valid",
+            "signalling": "Down",
+            "options": {
+              "10": "dynamic"
+            },
+            "bandwidth_kbps": 0,
+            "class_type": "CT0",
+            "setup_priority": 7,
+            "hold_priority": 7,
+            "affinity": "0x0/0xffff",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "disabled",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Disabled",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          }
+        },
+        "remote": {
+          "10.99.0.2": {
+            "10.99.0.1": {
+              "1": {
+                "signalling": [
+                  "up"
+                ]
+              },
+              "2": {
+                "signalling": [
+                  "up"
+                ]
+              },
+              "3": {
+                "signalling": [
+                  "up"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Same dynamic option during make-before-break reoptimization",
+      "input": "Mon Dec 14 23:57:41.725 UTC\n\n\nName: tunnel-te1  Destination: 10.99.0.2  Ifhandle:0x1c\n  Signalled-Name: PRIMARY1\n  Status:\n    Admin:    up Oper:   up   Path:  valid   Signalling: connected\n\n    path option 10,  type dynamic  (Basis for Setup)\n        reoptimization in progress\n    path option 10,  type dynamic\n        reoptimization in progress\n    path option 20,  type explicit SECOND\n    Last PCALC Error: Mon Dec 14 23:42:50 2026\n      Info: No path to destination, 10.99.0.2 (node unreachable)\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 10000 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:14:51 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:    10000 kbps (CT0) Priority:  3  2 Affinity: 0x0/0x0\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute:     IPv4  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Enabled, Protection Desired: Any\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n  History:\n    Tunnel has been up for: 00:14:19 (since Mon Dec 14 23:43:22 UTC 2026)\n    Current LSP:\n      Uptime: 00:14:19 (since Mon Dec 14 23:43:22 UTC 2026)\n    Reopt. LSP:\n      Uptime: 00:00:09 (since Mon Dec 14 23:57:32 UTC 2026)\n\n  Path info (OSPF 10 area 0):\n  Hop0: 10.99.1.2\n  Hop1: 10.99.0.2\n\n\nName: tunnel-te2  Destination: 10.99.0.2  Ifhandle:0x24\n  Signalled-Name: XRTE-1_t2\n  Status:\n    Admin:    up Oper:   up   Path:  valid   Signalling: connected\n\n    path option 10,  type explicit SECOND (Basis for Setup, path weight 20)\n      Accumulative metrics: TE 20 IGP 20 Delay 300000\n      Accumulative biased metrics: TE 20 IGP 20 Delay 300000\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 20000 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:14:51 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:    20000 kbps (CT0) Priority:  7  7 Affinity: 0x2/0x2\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute: disabled  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Disabled, Protection Desired: None\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n  History:\n    Tunnel has been up for: 00:00:31 (since Mon Dec 14 23:57:10 UTC 2026)\n    Current LSP:\n      Uptime: 00:00:31 (since Mon Dec 14 23:57:10 UTC 2026)\n    Prior LSP:\n      ID: 2 Path Option: 10\n      Removal Trigger: tunnel shutdown\n\n  Path info (OSPF 10 area 0):\n  Hop0: 10.99.2.2\n  Hop1: 10.99.0.2\n\n\nName: tunnel-te3  Destination: 10.99.0.2  Ifhandle:0x2c\n  Signalled-Name: XRTE-1_t3\n  Status:\n    Admin:    up Oper:   up   Path:  valid   Signalling: connected\n\n    path option 10,  type explicit SECOND (Basis for Setup, path weight 20)\n      Accumulative metrics: TE 20 IGP 20 Delay 300000\n      Accumulative biased metrics: TE 20 IGP 20 Delay 300000\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 0 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:14:51 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:        0 kbps (CT0) Priority:  7  7 Affinity: 0x2/0x2\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute: disabled  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Disabled, Protection Desired: None\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n  History:\n    Tunnel has been up for: 00:14:19 (since Mon Dec 14 23:43:22 UTC 2026)\n    Current LSP:\n      Uptime: 00:14:19 (since Mon Dec 14 23:43:22 UTC 2026)\n\n  Path info (OSPF 10 area 0):\n  Hop0: 10.99.2.2\n  Hop1: 10.99.0.2\n\n\nName: tunnel-te4  Destination: 192.0.2.2  Ifhandle:0x34\n  Signalled-Name: XRTE-1_t4\n  Status:\n    Admin:    up Oper: down   Path: not valid   Signalling: Down\n\n    path option 10,  type dynamic\n    Last PCALC Error: Mon Dec 14 23:42:50 2026\n      Info: Destination IP address, 192.0.2.2, not found in topology\n    G-PID: 0x0800 (derived from egress interface properties)\n    Bandwidth Requested: 0 kbps  CT0\n    Creation Time: Mon Dec 14 23:42:50 2026 (00:14:51 ago)\n  Config Parameters:\n    Source: router ID (default)\n    Bandwidth:        0 kbps (CT0) Priority:  7  7 Affinity: 0x0/0xffff\n    Metric Type: TE (global)\n    Path Selection:\n      Tiebreaker: Min-fill (default)\n    Hop-limit: disabled\n    Cost-limit: disabled\n    Delay-limit: disabled\n    Delay-measurement: disabled\n    Path-invalidation timeout: 10000 msec (default), Action: Tear (default)\n    AutoRoute: disabled  LockDown: disabled   Policy class: not set\n    Forward class: 0 (not enabled)\n    Forwarding-Adjacency: disabled\n    Autoroute Destinations: 0\n    Loadshare:          0 equal loadshares\n    Load-interval: 300 seconds\n    Auto-bw: disabled\n    Auto-Capacity: Disabled:\n    Self-ping: Disabled\n    Fast Reroute: Disabled, Protection Desired: None\n    Path Protection: Not Enabled\n    BFD Fast Detection: Disabled\n    Reoptimization after affinity failure: Enabled\n    Soft Preemption: Disabled\n\n\nLSP Tunnel 10.99.0.2 1 [2] is signalled, Signaling State: up\n  Tunnel Name: PRIMARY2 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/0, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 1, Tun Inst 2, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 10000 kbps (CT0) Priority:  3  2 DSTE-class: no match\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.1.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.1.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=10000 kbits, burst=1000 bytes, peak rate=10000 kbits\n      Session Attributes: Local Prot: Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Empty\n      Fspec: avg rate=10000 kbits, burst=1000 bytes, peak rate=10000 kbits\n\nLSP Tunnel 10.99.0.2 1 [3] is signalled, Signaling State: up\n  Tunnel Name: PRIMARY2 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/1, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 1, Tun Inst 3, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 10000 kbps (CT0) Priority:  3  2 DSTE-class: no match\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.2.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.2.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=10000 kbits, burst=1000 bytes, peak rate=10000 kbits\n      Session Attributes: Local Prot: Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Empty\n      Fspec: avg rate=10000 kbits, burst=1000 bytes, peak rate=10000 kbits\n\nLSP Tunnel 10.99.0.2 2 [2] is signalled, Signaling State: up\n  Tunnel Name: XRTE-2_t2 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/1, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 2, Tun Inst 2, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 20000 kbps (CT0) Priority:  7  7 DSTE-class: 0\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.2.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.2.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=20000 kbits, burst=1000 bytes, peak rate=20000 kbits\n      Session Attributes: Local Prot: Not Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Disabled\n      Fspec: avg rate=20000 kbits, burst=1000 bytes, peak rate=20000 kbits\n\nLSP Tunnel 10.99.0.2 3 [2] is signalled, Signaling State: up\n  Tunnel Name: XRTE-2_t3 Tunnel Role: Tail\n  InLabel: GigabitEthernet0/0/0/1, implicit-null\n  Signalling Info:\n    Src 10.99.0.2 Dst 10.99.0.1, Tun ID 3, Tun Inst 2, Ext ID 10.99.0.2\n    Router-IDs: upstream   10.99.0.2\n                local      10.99.0.1\n    Bandwidth: 0 kbps (CT0) Priority:  7  7 DSTE-class: 0\n    Soft Preemption: None\n    SRLGs: not collected\n    Path Info:\n      Incoming Address: 10.99.2.1\n      Incoming:\n        Explicit Route:\n          Strict, 10.99.2.1\n          Strict, 10.99.0.1\n\n      Record Route: Disabled\n      Tspec: avg rate=0 kbits, burst=1000 bytes, peak rate=0 kbits\n      Session Attributes: Local Prot: Not Set, Node Prot: Not Set, BW Prot: Not Set\n                          Soft Preemption Desired: Not Set\n    Resv Info: None\n      Record Route: Disabled\n      Fspec: avg rate=0 kbits, burst=1000 bytes, peak rate=0 kbits\nDisplayed 4 (of 4) heads, 0 (of 0) midpoints, 4 (of 4) tails\nDisplayed 3 up, 1 down, 0 recovering, 0 recovered heads\n",
+      "expected": {
+        "heads": {
+          "tunnel-te1": {
+            "destination": "10.99.0.2",
+            "signalled_name": "PRIMARY1",
+            "admin": "up",
+            "oper": "up",
+            "path": "valid",
+            "signalling": "connected",
+            "options": {
+              "10": "dynamic",
+              "20": "explicit SECOND"
+            },
+            "bandwidth_kbps": 10000,
+            "class_type": "CT0",
+            "setup_priority": 3,
+            "hold_priority": 2,
+            "affinity": "0x0/0x0",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "IPv4",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Enabled",
+            "protection_desired": "Any",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          },
+          "tunnel-te2": {
+            "destination": "10.99.0.2",
+            "signalled_name": "XRTE-1_t2",
+            "admin": "up",
+            "oper": "up",
+            "path": "valid",
+            "signalling": "connected",
+            "options": {
+              "10": "explicit SECOND"
+            },
+            "bandwidth_kbps": 20000,
+            "class_type": "CT0",
+            "setup_priority": 7,
+            "hold_priority": 7,
+            "affinity": "0x2/0x2",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "disabled",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Disabled",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          },
+          "tunnel-te3": {
+            "destination": "10.99.0.2",
+            "signalled_name": "XRTE-1_t3",
+            "admin": "up",
+            "oper": "up",
+            "path": "valid",
+            "signalling": "connected",
+            "options": {
+              "10": "explicit SECOND"
+            },
+            "bandwidth_kbps": 0,
+            "class_type": "CT0",
+            "setup_priority": 7,
+            "hold_priority": 7,
+            "affinity": "0x2/0x2",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "disabled",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Disabled",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          },
+          "tunnel-te4": {
+            "destination": "192.0.2.2",
+            "signalled_name": "XRTE-1_t4",
+            "admin": "up",
+            "oper": "down",
+            "path": "not valid",
+            "signalling": "Down",
+            "options": {
+              "10": "dynamic"
+            },
+            "bandwidth_kbps": 0,
+            "class_type": "CT0",
+            "setup_priority": 7,
+            "hold_priority": 7,
+            "affinity": "0x0/0xffff",
+            "metric_type": "TE (global)",
+            "hop_limit": "disabled",
+            "cost_limit": "disabled",
+            "autoroute": "disabled",
+            "lockdown": "disabled",
+            "forwarding_adjacency": "disabled",
+            "auto_bw": "disabled",
+            "fast_reroute": "Disabled",
+            "path_protection": "Not Enabled",
+            "bfd": "Disabled",
+            "soft_preemption": "Disabled"
+          }
+        },
+        "remote": {
+          "10.99.0.2": {
+            "10.99.0.1": {
+              "1": {
+                "signalling": [
+                  "up",
+                  "up"
+                ]
+              },
+              "2": {
+                "signalling": [
+                  "up"
+                ]
+              },
+              "3": {
+                "signalling": [
+                  "up"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show isis topology summary",
+  "schema": {
+    "name": "ShowIsisTopologySummaryResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "NodeCounts",
+                  "fields": {
+                    "reachable": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "unreachable": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "total": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "all_nodes": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two levels in each of two IS-IS topologies",
+      "input": "Mon Dec 14 23:44:10.547 UTC\n\nIS-IS CORE IS Topology Summary IPv4 Unicast\n                          L1                              L2\n               Reach  UnReach   Total/All      Reach  UnReach  Total/All\n                      In Top                          In Top\n              ------- ------- -------------   ------- ------- -------------\nRouter nodes:       2       0      2/2              2       0      2/2\nPseudo nodes:       0       0      0/0              0       0      0/0\n\n Total nodes:       2       0      2/2              2       0      2/2\n\nIS-IS EDGE IS Topology Summary IPv4 Unicast\n                          L1                              L2\n               Reach  UnReach   Total/All      Reach  UnReach  Total/All\n                      In Top                          In Top\n              ------- ------- -------------   ------- ------- -------------\nRouter nodes:       2       0      2/2              2       0      2/2\nPseudo nodes:       0       0      0/0              0       0      0/0\n\n Total nodes:       2       0      2/2              2       0      2/2\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "IPv4 Unicast": {
+              "1": {
+                "Router": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                },
+                "Pseudo": {
+                  "reachable": 0,
+                  "unreachable": 0,
+                  "total": 0,
+                  "all_nodes": 0
+                },
+                "Total": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                }
+              },
+              "2": {
+                "Router": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                },
+                "Pseudo": {
+                  "reachable": 0,
+                  "unreachable": 0,
+                  "total": 0,
+                  "all_nodes": 0
+                },
+                "Total": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                }
+              }
+            }
+          },
+          "EDGE": {
+            "IPv4 Unicast": {
+              "1": {
+                "Router": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                },
+                "Pseudo": {
+                  "reachable": 0,
+                  "unreachable": 0,
+                  "total": 0,
+                  "all_nodes": 0
+                },
+                "Total": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                }
+              },
+              "2": {
+                "Router": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                },
+                "Pseudo": {
+                  "reachable": 0,
+                  "unreachable": 0,
+                  "total": 0,
+                  "all_nodes": 0
+                },
+                "Total": {
+                  "reachable": 2,
+                  "unreachable": 0,
+                  "total": 2,
+                  "all_nodes": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

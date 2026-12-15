@@ -18,6 +18,41 @@
           }
         }
       }
+    },
+    {
+      "name": "show rsvp neighbors with parallel RSVP links on XRd",
+      "input": "Mon Dec 14 23:43:34.913 UTC\nGlobal Neighbor: 10.99.0.2\n  Interface Neighbor   Interface\n  -------------------- ------------\n  10.99.2.2            GigabitEthernet0/0/0/1\n  10.99.1.2            GigabitEthernet0/0/0/0\n",
+      "expected": {
+        "10.99.0.2": {
+          "interfaces": {
+            "GigabitEthernet0/0/0/1": {
+              "interface_neighbor": "10.99.2.2"
+            },
+            "GigabitEthernet0/0/0/0": {
+              "interface_neighbor": "10.99.1.2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Overlapping LSPs after the primary link flapped",
+      "input": "Mon Dec 14 23:58:01.287 UTC\nGlobal Neighbor: 10.99.0.2\n  Interface Neighbor   Interface\n  -------------------- ------------\n  10.99.2.2            GigabitEthernet0/0/0/1\n  10.99.1.2            GigabitEthernet0/0/0/0\n  10.99.0.2              tunnel-te3\n",
+      "expected": {
+        "10.99.0.2": {
+          "interfaces": {
+            "GigabitEthernet0/0/0/1": {
+              "interface_neighbor": "10.99.2.2"
+            },
+            "GigabitEthernet0/0/0/0": {
+              "interface_neighbor": "10.99.1.2"
+            },
+            "tunnel-te3": {
+              "interface_neighbor": "10.99.0.2"
+            }
+          }
+        }
+      }
     }
   ]
 }

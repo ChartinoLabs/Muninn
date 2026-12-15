@@ -1,0 +1,267 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show cef vrf all ipv6 brief",
+  "schema": {
+    "name": "CefVrfs",
+    "fields": {
+      "default": {
+        "type": {
+          "name": "CefTable",
+          "fields": {
+            "routes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "CefPath",
+                    "fields": {
+                      "interfaces": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                }
+              },
+              "required": true
+            },
+            "adjacencies": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "type": "list",
+                  "items": "str"
+                }
+              },
+              "required": true
+            }
+          }
+        },
+        "required": true
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "CefTable"
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd show cef vrf all ipv6 brief with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:26.814 UTC\n\nVRF: **iid\n_____________\n\n::/0\n  drop       default handler\nfe80::/10\n  receive\nff02::/16\n  receive\nff02::2/128\n  receive\nff02::1:ff00:0/104\n  receive\nff05::/16\n  receive\nff12::/16\n  receive\n\nVRF: BLUE\n_____________\n\n::/0\n  drop       default handler\n2001:db8:10:1::/64\n  connected  Loopback1\n2001:db8:10:1::1/128\n  receive    Loopback1\nfe80::/10\n  receive\nff02::/16\n  receive\nff02::2/128\n  receive\nff02::1:ff00:0/104\n  receive\nff05::/16\n  receive\nff12::/16\n  receive\n\nVRF: RED\n_____________\n\n::/0\n  drop       default handler\n2001:db8:20:1::/64\n  connected  Loopback2\n2001:db8:20:1::1/128\n  receive    Loopback2\nfe80::/10\n  receive\nff02::/16\n  receive\nff02::2/128\n  receive\nff02::1:ff00:0/104\n  receive\nff05::/16\n  receive\nff12::/16\n  receive\n\nVRF: default\n_____________\n\n::/0\n  drop       default handler\n2001:db8:1::/64\n  connected  GigabitEthernet0/0/0/0\n2001:db8:1::1/128\n  receive    GigabitEthernet0/0/0/0\n2001:db8:1::2/128\n  2001:db8:1::2/128  GigabitEthernet0/0/0/0\n2001:db8:2::/64\n  connected  GigabitEthernet0/0/0/1\n2001:db8:2::1/128\n  receive    GigabitEthernet0/0/0/1\n2001:db8:2::2/128\n  2001:db8:2::2/128  GigabitEthernet0/0/0/1\n2001:db8:ff::2/128\n  recursive    2001:db8:1::2/128\n\n  recursive    2001:db8:2::2/128\nfe80::/10\n  receive\nff02::/16\n  receive\nff02::2/128\n  receive\nff02::1:ff00:0/104\n  receive\nff05::/16\n  receive\nff12::/16\n  receive\n",
+      "expected": {
+        "default": {
+          "routes": {
+            "::/0": {
+              "drop": {
+                "interfaces": []
+              }
+            },
+            "2001:db8:1::/64": {
+              "connected": {
+                "interfaces": [
+                  "GigabitEthernet0/0/0/0"
+                ]
+              }
+            },
+            "2001:db8:1::1/128": {
+              "receive": {
+                "interfaces": [
+                  "GigabitEthernet0/0/0/0"
+                ]
+              }
+            },
+            "2001:db8:2::/64": {
+              "connected": {
+                "interfaces": [
+                  "GigabitEthernet0/0/0/1"
+                ]
+              }
+            },
+            "2001:db8:2::1/128": {
+              "receive": {
+                "interfaces": [
+                  "GigabitEthernet0/0/0/1"
+                ]
+              }
+            },
+            "2001:db8:ff::2/128": {
+              "2001:db8:1::2/128": {
+                "interfaces": [
+                  "<recursive>"
+                ]
+              },
+              "2001:db8:2::2/128": {
+                "interfaces": [
+                  "<recursive>"
+                ]
+              }
+            },
+            "fe80::/10": {
+              "receive": {
+                "interfaces": []
+              }
+            },
+            "ff02::/16": {
+              "receive": {
+                "interfaces": []
+              }
+            },
+            "ff02::2/128": {
+              "receive": {
+                "interfaces": []
+              }
+            },
+            "ff02::1:ff00:0/104": {
+              "receive": {
+                "interfaces": []
+              }
+            },
+            "ff05::/16": {
+              "receive": {
+                "interfaces": []
+              }
+            },
+            "ff12::/16": {
+              "receive": {
+                "interfaces": []
+              }
+            }
+          },
+          "adjacencies": {
+            "2001:db8:1::2/128": [
+              "GigabitEthernet0/0/0/0"
+            ],
+            "2001:db8:2::2/128": [
+              "GigabitEthernet0/0/0/1"
+            ]
+          }
+        },
+        "vrfs": {
+          "BLUE": {
+            "routes": {
+              "::/0": {
+                "drop": {
+                  "interfaces": []
+                }
+              },
+              "2001:db8:10:1::/64": {
+                "connected": {
+                  "interfaces": [
+                    "Loopback1"
+                  ]
+                }
+              },
+              "2001:db8:10:1::1/128": {
+                "receive": {
+                  "interfaces": [
+                    "Loopback1"
+                  ]
+                }
+              },
+              "fe80::/10": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff02::/16": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff02::2/128": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff02::1:ff00:0/104": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff05::/16": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff12::/16": {
+                "receive": {
+                  "interfaces": []
+                }
+              }
+            },
+            "adjacencies": {}
+          },
+          "RED": {
+            "routes": {
+              "::/0": {
+                "drop": {
+                  "interfaces": []
+                }
+              },
+              "2001:db8:20:1::/64": {
+                "connected": {
+                  "interfaces": [
+                    "Loopback2"
+                  ]
+                }
+              },
+              "2001:db8:20:1::1/128": {
+                "receive": {
+                  "interfaces": [
+                    "Loopback2"
+                  ]
+                }
+              },
+              "fe80::/10": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff02::/16": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff02::2/128": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff02::1:ff00:0/104": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff05::/16": {
+                "receive": {
+                  "interfaces": []
+                }
+              },
+              "ff12::/16": {
+                "receive": {
+                  "interfaces": []
+                }
+              }
+            },
+            "adjacencies": {}
+          }
+        }
+      }
+    }
+  ]
+}

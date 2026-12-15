@@ -1,0 +1,219 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls traffic-eng tunnels tabular",
+  "schema": {
+    "name": "ShowMplsTrafficEngTunnelsTabularResult",
+    "fields": {
+      "heads": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Head",
+            "fields": {
+              "destination": {
+                "type": "str",
+                "required": true
+              },
+              "source": {
+                "type": "str",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "frr": {
+                "type": "str",
+                "required": true
+              },
+              "path_protection": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "remote": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "Remote",
+                  "fields": {
+                    "state": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true
+                    },
+                    "frr": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show mpls traffic-eng tunnels tabular with parallel RSVP links on XRd",
+      "input": "Mon Dec 14 23:43:34.162 UTC\n\n           Tunnel   LSP     Destination          Source    Tun    FRR  LSP  Path\n             Name    ID         Address         Address  State  State Role  Prot\n----------------- ----- --------------- --------------- ------ ------ ---- -----\n       tunnel-te1     2       10.99.0.2       10.99.0.1     up  Inact Head Inact\n       tunnel-te2     2       10.99.0.2       10.99.0.1     up  Inact Head Inact\n       tunnel-te3     2       10.99.0.2       10.99.0.1     up  Inact Head Inact\n       tunnel-te4     0       192.0.2.2         0.0.0.0   down  Inact Head Inact\n         PRIMARY2     2       10.99.0.1       10.99.0.2     up  Inact Tail\n        XRTE-2_t2     2       10.99.0.1       10.99.0.2     up  Inact Tail\n        XRTE-2_t3     2       10.99.0.1       10.99.0.2     up  Inact Tail\n",
+      "expected": {
+        "heads": {
+          "1": {
+            "destination": "10.99.0.2",
+            "source": "10.99.0.1",
+            "state": "up",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          },
+          "2": {
+            "destination": "10.99.0.2",
+            "source": "10.99.0.1",
+            "state": "up",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          },
+          "3": {
+            "destination": "10.99.0.2",
+            "source": "10.99.0.1",
+            "state": "up",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          },
+          "4": {
+            "destination": "192.0.2.2",
+            "source": "0.0.0.0",
+            "state": "down",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          }
+        },
+        "remote": {
+          "Tail": {
+            "10.99.0.2": {
+              "10.99.0.1": {
+                "PRIMARY2": {
+                  "state": [
+                    "up"
+                  ],
+                  "frr": [
+                    "Inact"
+                  ]
+                },
+                "XRTE-2_t2": {
+                  "state": [
+                    "up"
+                  ],
+                  "frr": [
+                    "Inact"
+                  ]
+                },
+                "XRTE-2_t3": {
+                  "state": [
+                    "up"
+                  ],
+                  "frr": [
+                    "Inact"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Overlapping LSPs after the primary link flapped",
+      "input": "Mon Dec 14 23:58:00.723 UTC\n\n           Tunnel   LSP     Destination          Source    Tun    FRR  LSP  Path\n             Name    ID         Address         Address  State  State Role  Prot\n----------------- ----- --------------- --------------- ------ ------ ---- -----\n       tunnel-te1     3       10.99.0.2       10.99.0.1     up  Inact Head Inact\n       tunnel-te2     3       10.99.0.2       10.99.0.1     up  Inact Head Inact\n       tunnel-te3     2       10.99.0.2       10.99.0.1     up  Inact Head Inact\n       tunnel-te4     0       192.0.2.2         0.0.0.0   down  Inact Head Inact\n         PRIMARY2     2       10.99.0.1       10.99.0.2     up  Inact Tail\n         PRIMARY2     3       10.99.0.1       10.99.0.2     up  Inact Tail\n        XRTE-2_t2     2       10.99.0.1       10.99.0.2     up  Inact Tail\n        XRTE-2_t3     2       10.99.0.1       10.99.0.2     up  Inact Tail\n",
+      "expected": {
+        "heads": {
+          "1": {
+            "destination": "10.99.0.2",
+            "source": "10.99.0.1",
+            "state": "up",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          },
+          "2": {
+            "destination": "10.99.0.2",
+            "source": "10.99.0.1",
+            "state": "up",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          },
+          "3": {
+            "destination": "10.99.0.2",
+            "source": "10.99.0.1",
+            "state": "up",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          },
+          "4": {
+            "destination": "192.0.2.2",
+            "source": "0.0.0.0",
+            "state": "down",
+            "frr": "Inact",
+            "path_protection": "Inact"
+          }
+        },
+        "remote": {
+          "Tail": {
+            "10.99.0.2": {
+              "10.99.0.1": {
+                "PRIMARY2": {
+                  "state": [
+                    "up",
+                    "up"
+                  ],
+                  "frr": [
+                    "Inact",
+                    "Inact"
+                  ]
+                },
+                "XRTE-2_t2": {
+                  "state": [
+                    "up"
+                  ],
+                  "frr": [
+                    "Inact"
+                  ]
+                },
+                "XRTE-2_t3": {
+                  "state": [
+                    "up"
+                  ],
+                  "frr": [
+                    "Inact"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

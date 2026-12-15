@@ -1,0 +1,69 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show cdp neighbors",
+  "schema": {
+    "name": "ShowCdpNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "CdpNeighbor",
+                "fields": {
+                  "hold_time": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "capabilities": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "platform": {
+                    "type": "str",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two links to a peer with a multiword platform",
+      "input": "Mon Dec 14 23:44:12.088 UTC\nCapability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge\n                  S - Switch, H - Host, I - IGMP, r - Repeater\n\nDevice ID       Local Intrfce    Holdtme Capability Platform  Port ID\nXRMISC-2        Gi0/0/0/0        179     R          XRd Contr Gi0/0/0/0\nXRMISC-2        Gi0/0/0/1        123     R          XRd Contr Gi0/0/0/1\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet0/0/0/0": {
+            "XRMISC-2": {
+              "GigabitEthernet0/0/0/0": {
+                "hold_time": 179,
+                "capabilities": "R",
+                "platform": "XRd Contr"
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/1": {
+            "XRMISC-2": {
+              "GigabitEthernet0/0/0/1": {
+                "hold_time": 123,
+                "capabilities": "R",
+                "platform": "XRd Contr"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

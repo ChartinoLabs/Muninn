@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp vrf all ipv4 labeled-unicast summary",
+  "schema": null,
+  "examples": [
+    {
+      "name": "XRd show bgp vrf all ipv4 labeled-unicast summary with iBGP over loopback and connected links",
+      "input": "Mon Dec 14 23:46:15.161 UTC\n\nVRF: RED\n--------\nBGP VRF RED, state: Active\nBGP Route Distinguisher: 65000:2\nVRF ID: 0x60000001\nBGP router identifier 192.0.2.1, local AS number 65000\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000001   RD version: 18\nBGP main routing table version 20\nBGP NSR Initial initsync version 14 (Not Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\n\nBGP is operating in STANDALONE mode.\n\n\nProcess    RcvTblVer     bRIB/RIB     LabelVer    ImportVer    SendTblVer   StandbyVer\nSpeaker           20            20            20            20            20             0\n\nNeighbor        Spk    AS MsgRcvd MsgSent       TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.2.2.1          0 65000       0       0            0    0    0 00:00:00  Idle\n\n\nVRF: BLUE\n---------\nBGP VRF BLUE, state: Active\nBGP Route Distinguisher: 65000:1\nVRF ID: 0x60000002\nBGP router identifier 192.0.2.1, local AS number 65000\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000002   RD version: 20\nBGP main routing table version 20\nBGP NSR Initial initsync version 14 (Not Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\n\nBGP is operating in STANDALONE mode.\n\n\nProcess    RcvTblVer     bRIB/RIB     LabelVer    ImportVer    SendTblVer   StandbyVer\nSpeaker           20            20            20            20            20             0\n\nNeighbor        Spk    AS MsgRcvd MsgSent       TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.1.0.2          0 65000       6       6           20    0    0 00:00:33          2\n",
+      "expected": {
+        "RED": {
+          "router_id": "192.0.2.1",
+          "local_as": "65000",
+          "neighbors": {
+            "10.2.2.1": {
+              "spk": 0,
+              "remote_as": "65000",
+              "msg_rcvd": 0,
+              "msg_sent": 0,
+              "tbl_ver": 0,
+              "in_queue": 0,
+              "out_queue": 0,
+              "up_down": "00:00:00",
+              "state_pfxrcd": "Idle"
+            }
+          },
+          "state": "Active",
+          "route_distinguisher": "65000:2",
+          "vrf_id": "0x60000001",
+          "nsr_enabled": true,
+          "table_state": "Active",
+          "table_id": "0xe0000001",
+          "rd_version": 18,
+          "main_routing_table_version": 20,
+          "nsr_initial_initsync_version": "14 (Not Reached)",
+          "nsr_issu_sync_group_versions": "0/0",
+          "operation_mode": "STANDALONE",
+          "process": {
+            "rcv_tbl_ver": 20,
+            "brib_rib": 20,
+            "label_ver": 20,
+            "import_ver": 20,
+            "send_tbl_ver": 20,
+            "standby_ver": 0
+          }
+        },
+        "BLUE": {
+          "router_id": "192.0.2.1",
+          "local_as": "65000",
+          "neighbors": {
+            "10.1.0.2": {
+              "spk": 0,
+              "remote_as": "65000",
+              "msg_rcvd": 6,
+              "msg_sent": 6,
+              "tbl_ver": 20,
+              "in_queue": 0,
+              "out_queue": 0,
+              "up_down": "00:00:33",
+              "state_pfxrcd": "2"
+            }
+          },
+          "state": "Active",
+          "route_distinguisher": "65000:1",
+          "vrf_id": "0x60000002",
+          "nsr_enabled": true,
+          "table_state": "Active",
+          "table_id": "0xe0000002",
+          "rd_version": 20,
+          "main_routing_table_version": 20,
+          "nsr_initial_initsync_version": "14 (Not Reached)",
+          "nsr_issu_sync_group_versions": "0/0",
+          "operation_mode": "STANDALONE",
+          "process": {
+            "rcv_tbl_ver": 20,
+            "brib_rib": 20,
+            "label_ver": 20,
+            "import_ver": 20,
+            "send_tbl_ver": 20,
+            "standby_ver": 0
+          }
+        }
+      }
+    }
+  ]
+}

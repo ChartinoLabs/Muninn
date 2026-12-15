@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show cdp interface",
+  "schema": {
+    "name": "ShowCdpInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "CdpInterface",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "encapsulation": {
+                "type": "str",
+                "required": true
+              },
+              "interval": {
+                "type": "int",
+                "required": true
+              },
+              "hold_time": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CDP on three Ethernet interfaces",
+      "input": "Mon Dec 14 23:44:11.882 UTC\nGigabitEthernet0/0/0/0 is Up\n  Encapsulation ether\n  Sending CDP packets every 60 seconds\n  Holdtime is 180 seconds\nGigabitEthernet0/0/0/1 is Up\n  Encapsulation ether\n  Sending CDP packets every 60 seconds\n  Holdtime is 180 seconds\nGigabitEthernet0/0/0/2 is Up\n  Encapsulation ether\n  Sending CDP packets every 60 seconds\n  Holdtime is 180 seconds\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0/0": {
+            "state": "Up",
+            "encapsulation": "ether",
+            "interval": 60,
+            "hold_time": 180
+          },
+          "GigabitEthernet0/0/0/1": {
+            "state": "Up",
+            "encapsulation": "ether",
+            "interval": 60,
+            "hold_time": 180
+          },
+          "GigabitEthernet0/0/0/2": {
+            "state": "Up",
+            "encapsulation": "ether",
+            "interval": 60,
+            "hold_time": 180
+          }
+        }
+      }
+    }
+  ]
+}

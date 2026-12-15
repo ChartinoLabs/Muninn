@@ -1,0 +1,32 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp summary",
+  "schema": {
+    "name": "LdpSummary",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true
+      },
+      "configured_interfaces": {
+        "type": "int",
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd show mpls ldp summary with two core links and two VPNs",
+      "input": "Mon Dec 14 23:44:27.483 UTC\n\n  AFIs      : IPv4\n  Routes    : 6 prefixes\n  Bindings  : 6 prefixes\n      Local     : 6\n      Remote    : 6\n  Neighbors : 1\n  Adj Groups: 1\n  Hello Adj : 2\n  Addresses : 4\n  Interfaces: 2 LDP configured\n",
+      "expected": {
+        "address_families": [
+          "IPv4"
+        ],
+        "configured_interfaces": 2
+      }
+    }
+  ]
+}

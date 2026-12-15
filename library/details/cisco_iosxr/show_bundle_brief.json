@@ -1,0 +1,72 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bundle brief",
+  "schema": {
+    "name": "ShowBundleBriefResult",
+    "fields": {
+      "bundles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "BriefBundle",
+            "fields": {
+              "iccp_group": {
+                "type": "int",
+                "required": false
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "lacp": {
+                "type": "str",
+                "required": true
+              },
+              "bfd": {
+                "type": "str",
+                "required": true
+              },
+              "local_links_active": {
+                "type": "int",
+                "required": true
+              },
+              "local_links_standby": {
+                "type": "int",
+                "required": true
+              },
+              "local_links_configured": {
+                "type": "int",
+                "required": true
+              },
+              "local_bandwidth_kbps": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LACP bundle with a single active member",
+      "input": "Mon Dec 14 23:44:12.573 UTC\n\nName   | IG       | State         | LACP | BFD |     Links     | Local b/w, |\n       |          |               |      |     | act/stby/cfgd |    kbps    |\n-------|----------|---------------|------|-----|---------------|------------|\nBE10             - Up              On     Off         1 / 0 / 1      1000000\n",
+      "expected": {
+        "bundles": {
+          "Bundle-Ether10": {
+            "status": "Up",
+            "lacp": "On",
+            "bfd": "Off",
+            "local_links_active": 1,
+            "local_links_standby": 0,
+            "local_links_configured": 1,
+            "local_bandwidth_kbps": 1000000
+          }
+        }
+      }
+    }
+  ]
+}

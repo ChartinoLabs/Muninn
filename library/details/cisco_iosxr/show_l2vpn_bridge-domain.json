@@ -1,0 +1,234 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show l2vpn bridge-domain",
+  "schema": {
+    "name": "ShowL2vpnBridgeDomainResult",
+    "fields": {
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Domain",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "mac_aging_time_seconds": {
+                "type": "int",
+                "required": false
+              },
+              "mac_limit": {
+                "type": "int",
+                "required": false
+              },
+              "mac_limit_action": {
+                "type": "str",
+                "required": false
+              },
+              "mac_limit_notification": {
+                "type": "str",
+                "required": false
+              },
+              "evpn_states": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              },
+              "acs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "str"
+                },
+                "required": true
+              },
+              "access_pws": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "Wire",
+                      "fields": {
+                        "state": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "backup": {
+                          "type": "bool",
+                          "required": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "vfis": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Vfi",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "pseudowires": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "type": "ref",
+                              "name": "Wire"
+                            }
+                          }
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "bridge_domain_names": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd services with show l2vpn bridge-domain",
+      "input": "Mon Dec 14 23:54:43.261 UTC\nLegend: pp = Partially Programmed.\nBridge group: EAST, bridge-domain: BLUE, id: 1, state: up, ShgId: 0, MSTi: 0\n  Aging: 300 s, MAC limit: 4000, Action: none, Notification: syslog\n  Filter MAC addresses: 0\n  ACs: 1 (1 up), VFIs: 0, PWs: 0 (0 up), PBBs: 0 (0 up), VNIs: 0 (0 up)\n  List of EVPNs:\n    EVPN, state: up\n  List of ACs:\n    Gi0/0/0/1.200, state: up, Static MAC addresses: 0, MSTi: 9\n  List of Access PWs:\n  List of VFIs:\n  List of Access VFIs:\nBridge group: EAST, bridge-domain: RED, id: 0, state: up, ShgId: 0, MSTi: 0\n  Aging: 420 s, MAC limit: 256, Action: limit, no-flood, Notification: syslog\n  Filter MAC addresses: 0\n  ACs: 3 (2 up), VFIs: 0, PWs: 0 (0 up), PBBs: 0 (0 up), VNIs: 0 (0 up)\n  List of EVPNs:\n    EVPN, state: up\n  List of ACs:\n    BV100, state: up, BVI MAC addresses: 1\n    Gi0/0/0/1.100, state: up, Static MAC addresses: 0, MSTi: 5\n    Gi0/0/0/1.101, state: down, Static MAC addresses: 0, MSTi: 5\n  List of Access PWs:\n  List of VFIs:\n  List of Access VFIs:\nBridge group: WEST, bridge-domain: GOLD, id: 2, state: up, ShgId: 0, MSTi: 0\n  Aging: 300 s, MAC limit: 4000, Action: none, Notification: syslog\n  Filter MAC addresses: 1\n  ACs: 1 (1 up), VFIs: 0, PWs: 2 (1 up), PBBs: 0 (0 up), VNIs: 0 (0 up)\n  List of ACs:\n    Gi0/0/0/1.400, state: up, Static MAC addresses: 1\n  List of Access PWs:\n      Neighbor 192.0.2.2 pw-id 400, state: up, Static MAC addresses: 1\n      Neighbor 192.0.2.98 pw-id 401, state: down, Static MAC addresses: 0, backup\n  List of VFIs:\n  List of Access VFIs:\nBridge group: WEST, bridge-domain: GRAY, id: 4, state: up, ShgId: 0, MSTi: 0\n  Aging: 300 s, MAC limit: 4000, Action: none, Notification: syslog\n  Filter MAC addresses: 0\n  ACs: 2 (0 up), VFIs: 0, PWs: 0 (0 up), PBBs: 0 (0 up), VNIs: 0 (0 up)\n  List of ACs:\n    BV600, state: down, BVI MAC addresses: 1\n    Gi0/0/0/1.600, state: down, Static MAC addresses: 0\n  List of Access PWs:\n  List of VFIs:\n  List of Access VFIs:\nBridge group: WEST, bridge-domain: GREEN, id: 3, state: up, ShgId: 0, MSTi: 0\n  Aging: 300 s, MAC limit: 4000, Action: none, Notification: syslog\n  Filter MAC addresses: 0\n  ACs: 1 (1 up), VFIs: 1, PWs: 2 (1 up), PBBs: 0 (0 up), VNIs: 0 (0 up)\n  List of ACs:\n    Gi0/0/0/1.300, state: up, Static MAC addresses: 0\n  List of Access PWs:\n  List of VFIs:\n    VFI MESH (up)\n      Neighbor 192.0.2.2 pw-id 300, state: up, Static MAC addresses: 1\n      Neighbor 192.0.2.99 pw-id 301, state: down, Static MAC addresses: 0\n  List of Access VFIs:\n",
+      "expected": {
+        "bridge_domains": {
+          "EAST:BLUE": {
+            "state": "up",
+            "acs": {
+              "GigabitEthernet0/0/0/1.200": "up"
+            },
+            "access_pws": {},
+            "vfis": {},
+            "evpn_states": [
+              "up"
+            ],
+            "mac_aging_time_seconds": 300,
+            "mac_limit": 4000,
+            "mac_limit_notification": "syslog"
+          },
+          "EAST:RED": {
+            "state": "up",
+            "acs": {
+              "BVI100": "up",
+              "GigabitEthernet0/0/0/1.100": "up",
+              "GigabitEthernet0/0/0/1.101": "down"
+            },
+            "access_pws": {},
+            "vfis": {},
+            "evpn_states": [
+              "up"
+            ],
+            "mac_aging_time_seconds": 420,
+            "mac_limit": 256,
+            "mac_limit_action": "limit, no-flood",
+            "mac_limit_notification": "syslog"
+          },
+          "WEST:GOLD": {
+            "state": "up",
+            "acs": {
+              "GigabitEthernet0/0/0/1.400": "up"
+            },
+            "access_pws": {
+              "192.0.2.2": {
+                "400": {
+                  "state": "up",
+                  "backup": false
+                }
+              },
+              "192.0.2.98": {
+                "401": {
+                  "state": "down",
+                  "backup": true
+                }
+              }
+            },
+            "vfis": {},
+            "evpn_states": [],
+            "mac_aging_time_seconds": 300,
+            "mac_limit": 4000,
+            "mac_limit_notification": "syslog"
+          },
+          "WEST:GRAY": {
+            "state": "up",
+            "acs": {
+              "BVI600": "down",
+              "GigabitEthernet0/0/0/1.600": "down"
+            },
+            "access_pws": {},
+            "vfis": {},
+            "evpn_states": [],
+            "mac_aging_time_seconds": 300,
+            "mac_limit": 4000,
+            "mac_limit_notification": "syslog"
+          },
+          "WEST:GREEN": {
+            "state": "up",
+            "acs": {
+              "GigabitEthernet0/0/0/1.300": "up"
+            },
+            "access_pws": {},
+            "vfis": {
+              "MESH": {
+                "state": "up",
+                "pseudowires": {
+                  "192.0.2.2": {
+                    "300": {
+                      "state": "up",
+                      "backup": false
+                    }
+                  },
+                  "192.0.2.99": {
+                    "301": {
+                      "state": "down",
+                      "backup": false
+                    }
+                  }
+                }
+              }
+            },
+            "evpn_states": [],
+            "mac_aging_time_seconds": 300,
+            "mac_limit": 4000,
+            "mac_limit_notification": "syslog"
+          }
+        },
+        "bridge_domain_names": [
+          "BLUE",
+          "RED",
+          "GOLD",
+          "GRAY",
+          "GREEN"
+        ]
+      }
+    }
+  ]
+}

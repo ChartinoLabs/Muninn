@@ -1,0 +1,31 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp neighbor brief",
+  "schema": null,
+  "examples": [
+    {
+      "name": "XRd neighbor brief with internal and external BGP sessions",
+      "input": "Mon Dec 14 23:50:48.768 UTC\n\nNeighbor         Spk    AS  Description                         Up/Down  NBRState\n10.0.0.2          0 65000 internal core                        00:06:14 Established\n10.0.1.2          0 65002 peer edge                            00:04:24 Established\n192.0.2.254       0 65000 unreachable                          00:00:00 Idle\n",
+      "expected": {
+        "10.0.0.2": {
+          "remote_as": "65000",
+          "up_down": "00:06:14",
+          "state": "Established",
+          "description": "internal core"
+        },
+        "10.0.1.2": {
+          "remote_as": "65002",
+          "up_down": "00:04:24",
+          "state": "Established",
+          "description": "peer edge"
+        },
+        "192.0.2.254": {
+          "remote_as": "65000",
+          "up_down": "00:00:00",
+          "state": "Idle",
+          "description": "unreachable"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp l2vpn vpls summary",
+  "schema": {
+    "name": "ShowBgpSummaryResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AddressFamilyEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "local_as": {
+                "type": "str",
+                "required": true
+              },
+              "generic_scan_interval": {
+                "type": "int",
+                "required": false
+              },
+              "nsr_enabled": {
+                "type": "bool",
+                "required": false
+              },
+              "table_state": {
+                "type": "str",
+                "required": false
+              },
+              "table_id": {
+                "type": "str",
+                "required": false
+              },
+              "rd_version": {
+                "type": "int",
+                "required": false
+              },
+              "main_routing_table_version": {
+                "type": "int",
+                "required": true
+              },
+              "nsr_initial_initsync_version": {
+                "type": "str",
+                "required": false
+              },
+              "nsr_issu_sync_group_versions": {
+                "type": "str",
+                "required": false
+              },
+              "scan_interval": {
+                "type": "int",
+                "required": false
+              },
+              "operation_mode": {
+                "type": "str",
+                "required": false
+              },
+              "process": {
+                "type": {
+                  "name": "ProcessEntry",
+                  "fields": {
+                    "rcv_tbl_ver": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "brib_rib": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "label_ver": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "import_ver": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "send_tbl_ver": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "standby_ver": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "NeighborEntry",
+                    "fields": {
+                      "spk": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "remote_as": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "msg_rcvd": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "msg_sent": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "tbl_ver": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "in_queue": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "out_queue": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "up_down": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "state_pfxrcd": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd show bgp l2vpn vpls summary with iBGP over loopback and connected links",
+      "input": "Mon Dec 14 23:45:19.252 UTC\nBGP router identifier 192.0.2.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0x0\nBGP main routing table version 4\nBGP NSR Initial initsync version 2 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess    RcvTblVer     bRIB/RIB     LabelVer    ImportVer    SendTblVer   StandbyVer\nSpeaker            4             4             4             4             4             0\n\nNeighbor        Spk    AS MsgRcvd MsgSent       TblVer  InQ OutQ  Up/Down  St/PfxRcd\n192.0.2.2         0 65000       9      13            4    0    0 00:01:51          1\n",
+      "expected": {
+        "address_families": {
+          "default": {
+            "router_id": "192.0.2.1",
+            "local_as": "65000",
+            "main_routing_table_version": 4,
+            "neighbors": {
+              "192.0.2.2": {
+                "spk": 0,
+                "remote_as": "65000",
+                "msg_rcvd": 9,
+                "msg_sent": 13,
+                "tbl_ver": 4,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:01:51",
+                "state_pfxrcd": "1"
+              }
+            },
+            "generic_scan_interval": 60,
+            "nsr_enabled": true,
+            "table_state": "Active",
+            "table_id": "0x0",
+            "nsr_initial_initsync_version": "2 (Reached)",
+            "nsr_issu_sync_group_versions": "0/0",
+            "scan_interval": 60,
+            "operation_mode": "STANDALONE",
+            "process": {
+              "rcv_tbl_ver": 4,
+              "brib_rib": 4,
+              "label_ver": 4,
+              "import_ver": 4,
+              "send_tbl_ver": 4,
+              "standby_ver": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

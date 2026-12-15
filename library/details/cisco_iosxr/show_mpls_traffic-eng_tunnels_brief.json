@@ -1,0 +1,161 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls traffic-eng tunnels brief",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show mpls traffic-eng tunnels brief with parallel RSVP links on XRd",
+      "input": "Mon Dec 14 23:43:34.386 UTC\n\n                     TUNNEL NAME         DESTINATION      STATUS  STATE\n                      tunnel-te1           10.99.0.2          up  up\n                      tunnel-te2           10.99.0.2          up  up\n                      tunnel-te3           10.99.0.2          up  up\n                      tunnel-te4           192.0.2.2        down  down\n                        PRIMARY2           10.99.0.1          up  up\n                       XRTE-2_t2           10.99.0.1          up  up\n                       XRTE-2_t3           10.99.0.1          up  up\nDisplayed 4 (of 4) heads, 0 (of 0) midpoints, 3 (of 3) tails\nDisplayed 3 up, 1 down, 0 recovering, 0 recovered heads\n",
+      "expected": {
+        "tunnel-te1": {
+          "10.99.0.2": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "tunnel-te2": {
+          "10.99.0.2": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "tunnel-te3": {
+          "10.99.0.2": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "tunnel-te4": {
+          "192.0.2.2": {
+            "status": [
+              "down"
+            ],
+            "state": [
+              "down"
+            ]
+          }
+        },
+        "PRIMARY2": {
+          "10.99.0.1": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "XRTE-2_t2": {
+          "10.99.0.1": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "XRTE-2_t3": {
+          "10.99.0.1": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Overlapping LSPs after the primary link flapped",
+      "input": "Mon Dec 14 23:58:00.908 UTC\n\n                     TUNNEL NAME         DESTINATION      STATUS  STATE\n                      tunnel-te1           10.99.0.2          up  up\n                      tunnel-te2           10.99.0.2          up  up\n                      tunnel-te3           10.99.0.2          up  up\n                      tunnel-te4           192.0.2.2        down  down\n                        PRIMARY2           10.99.0.1          up  up\n                        PRIMARY2           10.99.0.1          up  up\n                       XRTE-2_t2           10.99.0.1          up  up\n                       XRTE-2_t3           10.99.0.1          up  up\nDisplayed 4 (of 4) heads, 0 (of 0) midpoints, 4 (of 4) tails\nDisplayed 3 up, 1 down, 0 recovering, 0 recovered heads\n",
+      "expected": {
+        "tunnel-te1": {
+          "10.99.0.2": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "tunnel-te2": {
+          "10.99.0.2": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "tunnel-te3": {
+          "10.99.0.2": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "tunnel-te4": {
+          "192.0.2.2": {
+            "status": [
+              "down"
+            ],
+            "state": [
+              "down"
+            ]
+          }
+        },
+        "PRIMARY2": {
+          "10.99.0.1": {
+            "status": [
+              "up",
+              "up"
+            ],
+            "state": [
+              "up",
+              "up"
+            ]
+          }
+        },
+        "XRTE-2_t2": {
+          "10.99.0.1": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        },
+        "XRTE-2_t3": {
+          "10.99.0.1": {
+            "status": [
+              "up"
+            ],
+            "state": [
+              "up"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

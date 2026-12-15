@@ -1,0 +1,151 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rsvp session",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show rsvp session with parallel RSVP links on XRd",
+      "input": "Mon Dec 14 23:43:35.134 UTC\nType Destination Add DPort  Proto/ExtTunID  PSBs  RSBs  Reqs\n---- --------------- ----- --------------- ----- ----- -----\nLSP4       10.99.0.1     1       10.99.0.2     1     1     1\nLSP4       10.99.0.1     2       10.99.0.2     1     1     1\nLSP4       10.99.0.1     3       10.99.0.2     1     1     1\nLSP4       10.99.0.2     1       10.99.0.1     1     1     0\nLSP4       10.99.0.2     2       10.99.0.1     1     1     0\nLSP4       10.99.0.2     3       10.99.0.1     1     1     0\n",
+      "expected": {
+        "LSP4": {
+          "10.99.0.1": {
+            "1": {
+              "10.99.0.2": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": true
+              }
+            },
+            "2": {
+              "10.99.0.2": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": true
+              }
+            },
+            "3": {
+              "10.99.0.2": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": true
+              }
+            }
+          },
+          "10.99.0.2": {
+            "1": {
+              "10.99.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 0,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": false
+              }
+            },
+            "2": {
+              "10.99.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 0,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": false
+              }
+            },
+            "3": {
+              "10.99.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 0,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Overlapping LSPs after the primary link flapped",
+      "input": "Mon Dec 14 23:58:01.607 UTC\nType Destination Add DPort  Proto/ExtTunID  PSBs  RSBs  Reqs\n---- --------------- ----- --------------- ----- ----- -----\nLSP4       10.99.0.1     1       10.99.0.2     2     2     2\nLSP4       10.99.0.1     2       10.99.0.2     1     1     1\nLSP4       10.99.0.1     3       10.99.0.2     1     1     1\nLSP4       10.99.0.2     1       10.99.0.1     2     2     0\nLSP4       10.99.0.2     2       10.99.0.1     1     1     0\nLSP4       10.99.0.2     3       10.99.0.1     1     1     0\n",
+      "expected": {
+        "LSP4": {
+          "10.99.0.1": {
+            "1": {
+              "10.99.0.2": {
+                "psbs": 2,
+                "rsbs": 2,
+                "requests": 2,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": true
+              }
+            },
+            "2": {
+              "10.99.0.2": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": true
+              }
+            },
+            "3": {
+              "10.99.0.2": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": true
+              }
+            }
+          },
+          "10.99.0.2": {
+            "1": {
+              "10.99.0.1": {
+                "psbs": 2,
+                "rsbs": 2,
+                "requests": 0,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": false
+              }
+            },
+            "2": {
+              "10.99.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 0,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": false
+              }
+            },
+            "3": {
+              "10.99.0.1": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 0,
+                "has_path": true,
+                "has_reservation": true,
+                "has_requests": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rsvp interface",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show rsvp interface with parallel RSVP links on XRd",
+      "input": "Mon Dec 14 23:43:35.568 UTC\n\n*: RDM: Default I/F B/W % : 75% [default] (max resv/bc0), 0% [default] (bc1)\n\nInterface                 MaxBW (bps)  MaxFlow (bps) Allocated (bps)      MaxSub (bps)\n------------------------- ------------ ------------- -------------------- -------------\nGigabitEthernet0/0/0/0           500M           500M           10M (  2%)            0\nGigabitEthernet0/0/0/1           400M           400M           20M (  5%)            0\n",
+      "expected": {
+        "GigabitEthernet0/0/0/0": {
+          "max_bw_bps": 500000000,
+          "max_flow_bps": 500000000,
+          "allocated_bps": 10000000,
+          "allocated_percent": 2,
+          "max_sub_bps": 0
+        },
+        "GigabitEthernet0/0/0/1": {
+          "max_bw_bps": 400000000,
+          "max_flow_bps": 400000000,
+          "allocated_bps": 20000000,
+          "allocated_percent": 5,
+          "max_sub_bps": 0
+        }
+      }
+    }
+  ]
+}

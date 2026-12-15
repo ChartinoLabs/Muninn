@@ -21,12 +21,50 @@
                 "interface": {
                   "type": "str",
                   "required": false
+                },
+                "algorithm": {
+                  "type": "str",
+                  "required": false
                 }
               }
             }
           }
         },
         "required": true
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": false
+      },
+      "local_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "list",
+                "items": "str"
+              }
+            }
+          }
+        },
+        "required": false
       }
     }
   },
@@ -128,6 +166,66 @@
             },
             "16997": {
               "prefix": "203.0.113.53/32"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local and remote prefix SIDs with algorithm column",
+      "input": "Mon Dec 14 23:44:11.251 UTC\n\nIS-IS CORE  IPv4 Unicast  IS Label Table\n\nLabel         Prefix                   Algorithm    Interface\n----------    ----------------         ---------    ---------\n16001         10.0.0.1/32              SPF          Loopback0\n16002         10.0.0.2/32              SPF\n\nIS-IS EDGE  IPv4 Unicast  IS Label Table\n\nLabel         Prefix                   Algorithm    Interface\n----------    ----------------         ---------    ---------\n16011         10.1.0.1/32              SPF          Loopback1\n16012         10.1.0.2/32              SPF\n",
+      "expected": {
+        "instances": {
+          "CORE": {
+            "16001": {
+              "prefix": "10.0.0.1/32",
+              "interface": "Loopback0",
+              "algorithm": "SPF"
+            },
+            "16002": {
+              "prefix": "10.0.0.2/32",
+              "algorithm": "SPF"
+            }
+          },
+          "EDGE": {
+            "16011": {
+              "prefix": "10.1.0.1/32",
+              "interface": "Loopback1",
+              "algorithm": "SPF"
+            },
+            "16012": {
+              "prefix": "10.1.0.2/32",
+              "algorithm": "SPF"
+            }
+          }
+        },
+        "prefixes": {
+          "CORE": {
+            "SPF": [
+              "10.0.0.1/32",
+              "10.0.0.2/32"
+            ]
+          },
+          "EDGE": {
+            "SPF": [
+              "10.1.0.1/32",
+              "10.1.0.2/32"
+            ]
+          }
+        },
+        "local_interfaces": {
+          "CORE": {
+            "SPF": {
+              "10.0.0.1/32": [
+                "Loopback0"
+              ]
+            }
+          },
+          "EDGE": {
+            "SPF": {
+              "10.1.0.1/32": [
+                "Loopback1"
+              ]
             }
           }
         }

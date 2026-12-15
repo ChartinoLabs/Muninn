@@ -1,0 +1,103 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp l2vpn vpls",
+  "schema": {
+    "name": "VplsResult",
+    "fields": {
+      "route_distinguishers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VplsSection",
+            "fields": {
+              "default_vrf": {
+                "type": "str",
+                "required": false
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "name": "VplsPath",
+                        "fields": {
+                          "status_codes": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "received_label": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "local_label": {
+                            "type": "str",
+                            "required": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRd show bgp l2vpn vpls with iBGP over loopback and connected links",
+      "input": "Mon Dec 14 23:45:19.530 UTC\nBGP router identifier 192.0.2.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0x0\nBGP main routing table version 4\nBGP NSR Initial initsync version 2 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nStatus codes: s suppressed, d damped, h history, * valid, > best\n              i - internal, r RIB-failure, S stale, N Nexthop-discard\nOrigin codes: i - IGP, e - EGP, ? - incomplete\n   Network            Next Hop        Rcvd Label      Local Label\nRoute Distinguisher: 65000:101 (default for vrf LAB:LAN)\nRoute Distinguisher Version: 4\n*> 1:1/32             0.0.0.0         nolabel         24000\n*>i2:1/32             192.0.2.2       24000           nolabel\nRoute Distinguisher: 65000:102\nRoute Distinguisher Version: 3\n*>i2:1/32             192.0.2.2       24000           nolabel\n\nProcessed 3 prefixes, 3 paths\n",
+      "expected": {
+        "route_distinguishers": {
+          "65000:101": {
+            "routes": {
+              "1:1/32": {
+                "0.0.0.0": {
+                  "1": {
+                    "status_codes": "*>",
+                    "received_label": "nolabel",
+                    "local_label": "24000"
+                  }
+                }
+              },
+              "2:1/32": {
+                "192.0.2.2": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "received_label": "24000",
+                    "local_label": "nolabel"
+                  }
+                }
+              }
+            },
+            "default_vrf": "LAB:LAN"
+          },
+          "65000:102": {
+            "routes": {
+              "2:1/32": {
+                "192.0.2.2": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "received_label": "24000",
+                    "local_label": "nolabel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
