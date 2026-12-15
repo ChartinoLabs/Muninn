@@ -61,6 +61,10 @@
                       "state": {
                         "type": "str",
                         "required": true
+                      },
+                      "airflow": {
+                        "type": "str",
+                        "required": false
                       }
                     }
                   }
@@ -405,6 +409,135 @@
                 "unit": "Celsius",
                 "minimum": 0,
                 "maximum": 125
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Hand-written sensor table with repeated probes across router locations",
+      "input": "Sensor List:  Environmental Monitoring\n Sensor                 Location       State           Reading\n Temp: Lab Probe        P7             NORMAL          63 Celsius\n V: Test Rail           P7             NORMAL          13847 mV\n I: Test Lead           P7             LOW WARNING     1743 mA\n P: Trial Feed          P7             NORMAL          187 Watts\n Temp: Lab Probe        P8             HIGH            79 Celsius\n RPM: Bench Fan         P9             NORMAL          7531 rpm\n P: Demo: Board         6/4            NORMAL          147 Watts\n",
+      "expected": {
+        "switches": {
+          "P7": {
+            "sensors": {
+              "Temp: Lab Probe": {
+                "state": "normal",
+                "reading": 63,
+                "unit": "Celsius"
+              },
+              "V: Test Rail": {
+                "state": "normal",
+                "reading": 13847,
+                "unit": "mV"
+              },
+              "I: Test Lead": {
+                "state": "low warning",
+                "reading": 1743,
+                "unit": "mA"
+              },
+              "P: Trial Feed": {
+                "state": "normal",
+                "reading": 187,
+                "unit": "Watts"
+              }
+            }
+          },
+          "P8": {
+            "sensors": {
+              "Temp: Lab Probe": {
+                "state": "high",
+                "reading": 79,
+                "unit": "Celsius"
+              }
+            }
+          },
+          "P9": {
+            "sensors": {
+              "RPM: Bench Fan": {
+                "state": "normal",
+                "reading": 7531,
+                "unit": "rpm"
+              }
+            }
+          },
+          "6/4": {
+            "sensors": {
+              "P: Demo: Board": {
+                "state": "normal",
+                "reading": 147,
+                "unit": "Watts"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Hand-written switch tables with fan airflow and an unpowered supply",
+      "input": "Sensor List: Environmental Monitoring\n Sensor          Location        State               Reading       Range(min-max)\n PS1 FAN         7               OK                   8653 rpm       na\n PS2 FAN         7               FAULTY                 91 rpm       na\n SYSTEM INLET    7               GREEN                  38 Celsius   4 - 68\n SYSTEM OUTLET   7               GREEN                  49 Celsius   5 - 98\n SYSTEM HOTSPOT  7               YELLOW                 83 Celsius   8 - 101\n\nSwitch   FAN     Speed   State   Airflow direction\n---------------------------------------------------\n  7       4     12473     OK     Rear to Front\n  7       5\t11831\t  OK\t Side to Side\n\nSW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n7A  LAB-PS-830          DEMO7A831   OK               Good     Good     830\n7B  --                  --          No Input Power   Bad      Bad      --\n",
+      "expected": {
+        "switches": {
+          "7": {
+            "sensors": {
+              "PS1 FAN": {
+                "state": "ok",
+                "reading": 8653,
+                "unit": "rpm"
+              },
+              "PS2 FAN": {
+                "state": "faulty",
+                "reading": 91,
+                "unit": "rpm"
+              },
+              "SYSTEM INLET": {
+                "state": "green",
+                "reading": 38,
+                "unit": "Celsius",
+                "minimum": 4,
+                "maximum": 68
+              },
+              "SYSTEM OUTLET": {
+                "state": "green",
+                "reading": 49,
+                "unit": "Celsius",
+                "minimum": 5,
+                "maximum": 98
+              },
+              "SYSTEM HOTSPOT": {
+                "state": "yellow",
+                "reading": 83,
+                "unit": "Celsius",
+                "minimum": 8,
+                "maximum": 101
+              }
+            },
+            "fans": {
+              "4": {
+                "speed": 12473,
+                "state": "ok",
+                "airflow": "rear to front"
+              },
+              "5": {
+                "speed": 11831,
+                "state": "ok",
+                "airflow": "side to side"
+              }
+            },
+            "power_supplies": {
+              "A": {
+                "status": "ok",
+                "pid": "LAB-PS-830",
+                "serial_number": "DEMO7A831",
+                "system_power": "good",
+                "poe_power": "good",
+                "watts": 830
+              },
+              "B": {
+                "status": "no input power",
+                "system_power": "bad",
+                "poe_power": "bad"
               }
             }
           }
