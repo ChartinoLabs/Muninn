@@ -101,6 +101,10 @@ def test_empty_table(command: str, reply: str) -> None:
         ),
         ("show platform software audit summary", "AUDIT LOG ON ACTIVE\n----"),
         ("show environment all", "show environment all\nSwitch FAN Speed State\n---"),
+        (
+            "show environment all",
+            "Sensor List:  Environmental Monitoring\nSensor  Location  State  Reading",
+        ),
     ],
 )
 def test_empty_catalyst_table(command: str, reply: str) -> None:
@@ -125,3 +129,14 @@ def test_long_lines_parse_quickly(command: str, reply: str) -> None:
     with pytest.raises(Exception):  # noqa: B017, PT011 - only the time matters
         Muninn().parse("ios-xe", command, reply)
     assert time.perf_counter() - start < 1
+
+
+def test_environment_long_spaces() -> None:
+    """Skip a blank line and a malformed supply with an oversized column gap."""
+    spaces = " " * 20_000
+    reply = f"{spaces}\n7A  LAB  DEMO  OK{spaces}x\n7B  Not Present"
+    runtime = Muninn()
+    start = time.perf_counter()
+    result = runtime.parse("ios-xe", "show environment all", reply)
+    assert time.perf_counter() - start < 1
+    assert result["switches"]["7"]["power_supplies"] == {"B": {"status": "not present"}}

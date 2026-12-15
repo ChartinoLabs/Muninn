@@ -33,8 +33,8 @@ _CATALYST_HEADERS = {
     r"(?:Mod\s+Ports\s+Card Type\s+Model\s+Serial No\."
     r"|Switch\s+Ports\s+Model\s+Serial No\.\s+MAC address\s+Hw Ver\.\s+Sw Ver\.)",
     "show environment all": r"(?:show environment all"
-    r"|Sensor List: Environmental Monitoring"
-    r"|Sensor\s+Location\s+State\s+Reading\s+Range\(min-max\)"
+    r"|Sensor List:\s+Environmental Monitoring"
+    r"|Sensor\s+Location\s+State\s+Reading(?:\s+Range\(min-max\))?"
     r"|Switch\s+FAN\s+Speed\s+State(?:\s+Airflow direction)?"
     r"|SW\s+PID\s+Serial#\s+Status\s+Sys Pwr\s+PoE Pwr\s+Watts)",
     "show stackwise-virtual": r"(?:Stackwise Virtual Configuration:"
