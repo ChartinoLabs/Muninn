@@ -182,9 +182,27 @@ _ACI_HEADERS = {
 }
 
 
-def _empty_aci_table(command: str, text: str) -> bool:
-    """Accept only known headings, even for multi-section ACI output."""
-    header = _ACI_HEADERS.get(command.lower())
+_ISE_APPLICATION = r"Cisco Identity Services Engine(?: Patch)?|Version ?:"
+_ISE_HEADERS = {
+    "show application status ise": r"ISE PROCESS NAME STATE PROCESS ID",
+    "show application version ise": _ISE_APPLICATION,
+    "show version": _ISE_APPLICATION + r"|Version information of installed applications"
+    r"|Cisco Application Deployment Engine OS Release:|ADE-OS Build Version:",
+    "show ip route": r"Destination Gateway Iface",
+    "show inventory": r"inventory|" + _ACI_HEADERS["show inventory"],
+    "show udi": r"(?:SPID|VPID|Serial) ?:",
+    "show ports": r"ports|process ?:(?: \d+/.+)?|(?:tcp|udp):",
+    "show ntp": r"Configured NTP Servers:|MS Name/IP address Stratum Poll Reach"
+    r" LastRx Last sample|210 Number of sources = 0",
+    "show interface": r"GigabitEthernet ?[\d.]+|[\w.-]+:",
+    "show cdp neighbors": r"CDP Neighbor:(?: \S+)?",
+    "show backup history": r"Backup history:?",
+}
+
+
+def _empty_table(headers: dict[str, str], command: str, text: str) -> bool:
+    """Accept only known headings, even for multi-section output."""
+    header = headers.get(command.lower())
     if not header:
         return False
     lines = [
@@ -762,7 +780,12 @@ class MuninnRuntime:
             or (
                 short
                 and resolved_os is OS.CISCO_ACI
-                and _empty_aci_table(command, text)
+                and _empty_table(_ACI_HEADERS, command, text)
+            )
+            or (
+                short
+                and resolved_os is OS.CISCO_ISE
+                and _empty_table(_ISE_HEADERS, command, text)
             )
             or (
                 short

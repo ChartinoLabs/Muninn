@@ -145,8 +145,9 @@ class ShowInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
     """Parse IOS, IOS XE and NX-OS inventory."""
 
 
+@register(OS.CISCO_ISE, "show inventory")
 @register(OS.CISCO_ACI, "show inventory")
 class ShowAciInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
-    """ACI pads location labels and descriptions inside their quotes."""
+    """ACI and ISE pad location labels and descriptions inside their quotes."""
 
     _TRIM_PADDING = True
