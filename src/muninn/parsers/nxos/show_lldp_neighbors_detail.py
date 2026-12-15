@@ -179,11 +179,14 @@ class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
         peer_id = (peer["chassis_id"], peer["port_id"])
         if peer_id < first_id:
             first, peer = peer, first
-        ports = others.setdefault(peer["chassis_id"], {})
-        if first_id == peer_id or peer["port_id"] in ports:
-            raise ValueError(f"Duplicate LLDP advertisement on {local_port}")
-        ports[peer["port_id"]] = peer
-        first["other_peers"] = others
+        # Neighbors control these rows, so a repeated advertisement is ignored
+        # rather than failing the whole parse.
+        ports = others.get(peer["chassis_id"], {})
+        if first_id != peer_id and peer["port_id"] not in ports:
+            ports[peer["port_id"]] = peer
+            others[peer["chassis_id"]] = ports
+        if others:
+            first["other_peers"] = others
         neighbors[local_port] = first
 
     @classmethod
