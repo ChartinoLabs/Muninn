@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 _CATALYST_HEADERS = {
     "show controllers ethernet-controller": r"Transmit\s+\S+\s+Receive"
     r"(?:\s+LAST UPDATE \d+ msecs AGO)?",
-    "show switch": r"(?:Switch/Stack Mac Address : [^\n]+\s+)?"
-    r"(?:Mac persistency wait time: [^\n]+\s+)?(?:H/W\s+Current\s+)?"
+    "show switch": r"(?:Switch/Stack Mac Address : [^\n]*\n\s*)?"
+    r"(?:Mac persistency wait time: [^\n]*\n\s*)?(?:H/W\s+Current\s+)?"
     r"Switch#\s+Role\s+Mac Address\s+Priority\s+Version\s+State",
     "show module": r"(?:Chassis Type: \S+\s+)?"
     r"(?:Mod\s+Ports\s+Card Type\s+Model\s+Serial No\."
@@ -52,7 +52,8 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
     if command.startswith("show controllers ethernet-controller "):
         command = "show controllers ethernet-controller"
     header = _CATALYST_HEADERS.get(command)
-    if not header:
+    # Header-only replies are short; a long reply has data and isn't matched.
+    if not header or len(text) > 4000:
         return False
     if re.fullmatch(
         r"(?i)(?:%\s*)?(?:stackwise[ -]virtual|power inline) "

@@ -74,8 +74,10 @@ class ShowEnvironmentAllResult(TypedDict):
 
 # The sign is separated from the digits on a virtual switch ("-    999").
 _SENSOR_ROW = re.compile(
-    r"^(?P<name>.+?)\s{2,}(?P<location>\d+)\s+(?P<state>.+?)\s{2,}"
-    r"(?P<sign>-?)\s*(?P<reading>\d+)\s+(?P<unit>\S+)\s+"
+    # Names and states are words joined by single spaces, so no two quantifiers
+    # compete for the same spaces.
+    r"^(?P<name>\S+(?: \S+)*)\s{2,}(?P<location>\d+)\s+(?P<state>\S+(?: \S+)*)\s{2,}"
+    r"(?:(?P<sign>-) *)?(?P<reading>\d+)\s+(?P<unit>\S+)\s+"
     r"(?:na|(?P<minimum>-?\d+)\s*-\s*(?P<maximum>-?\d+))$",
     re.IGNORECASE,
 )
@@ -186,7 +188,7 @@ def _apply_sensor(match: re.Match[str], switches: dict[str, SwitchEntry]) -> Non
         raise ValueError(msg)
     entry = SensorEntry(
         state=match["state"].lower(),
-        reading=int(match["sign"] + match["reading"]),
+        reading=int((match["sign"] or "") + match["reading"]),
         unit=match["unit"],
     )
     if match["minimum"] is not None:
