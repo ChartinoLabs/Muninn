@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip source binding",
+  "schema": {
+    "name": "ShowIpDhcpSnoopingBindingResult",
+    "fields": {
+      "total_bindings": {
+        "type": "int",
+        "required": true
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "DhcpSnoopingInterface",
+            "fields": {
+              "vlan": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "DhcpSnoopingBindingEntry",
+                    "fields": {
+                      "mac": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "ip": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "lease": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "additional": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "DhcpSnoopingBindingEntry"
+                    }
+                  }
+                },
+                "required": false
+              },
+              "static": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": "str"
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip source binding on XEL2-1 (pvst capture)",
+      "input": "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n02:00:00:00:00:12   192.0.2.12       86366       dhcp-snooping   10    Ethernet0/3\n02:00:00:00:00:10   192.0.2.10       infinite    static          10    Ethernet0/3\n02:00:00:00:00:11   192.0.2.11       86345       dhcp-snooping   10    Ethernet0/3\nTotal number of bindings: 3\n",
+      "expected": {
+        "total_bindings": 3,
+        "interfaces": {
+          "Ethernet0/3": {
+            "vlan": {
+              "10": {
+                "mac": "02:00:00:00:00:12",
+                "ip": "192.0.2.12",
+                "lease": 86366,
+                "type": "dhcp-snooping"
+              }
+            },
+            "static": {
+              "10": {
+                "02:00:00:00:00:10": "192.0.2.10"
+              }
+            },
+            "additional": {
+              "10": {
+                "02:00:00:00:00:11/192.0.2.11": {
+                  "mac": "02:00:00:00:00:11",
+                  "ip": "192.0.2.11",
+                  "lease": 86345,
+                  "type": "dhcp-snooping"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

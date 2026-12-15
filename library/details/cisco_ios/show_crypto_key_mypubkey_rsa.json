@@ -31,6 +31,10 @@
                 "type": "bool",
                 "required": true
               },
+              "size_bits": {
+                "type": "int",
+                "required": false
+              },
               "key_data": {
                 "type": "str",
                 "required": false
@@ -98,6 +102,31 @@
             "usage": "Encryption Key",
             "exportable": false,
             "key_data": "<KEY DATA REDACTED>"
+          }
+        }
+      }
+    },
+    {
+      "name": "IOSv router with RSA key data removed after the ASN.1 header",
+      "input": "% Key pair was generated at: 01:59:50 UTC Dec 15 2026\nKey name: SSH\nKey type: RSA KEYS\n Storage Device: private-config\n Usage: General Purpose Key\n Key is not exportable.\n Key Data:\n  308201A2 300D0609 2A864886 F70D0101 01050003 82018F00 3082018A 02820181\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n% Key pair was generated at: 01:59:56 UTC Dec 15 2026\nKey name: SSH.server\nKey type: RSA KEYS\nTemporary key\n Usage: Encryption Key\n Key is not exportable.\n Key Data:\n<redacted>\n<redacted>\n<redacted>\n<redacted>\n",
+      "expected": {
+        "keys": {
+          "SSH": {
+            "generated_at": "01:59:50 UTC Dec 15 2026",
+            "key_name": "SSH",
+            "key_type": "RSA KEYS",
+            "storage_device": "private-config",
+            "usage": "General Purpose Key",
+            "exportable": false,
+            "size_bits": 3072
+          },
+          "SSH.server": {
+            "generated_at": "01:59:56 UTC Dec 15 2026",
+            "key_name": "SSH.server",
+            "key_type": "RSA KEYS",
+            "temporary": true,
+            "usage": "Encryption Key",
+            "exportable": false
           }
         }
       }

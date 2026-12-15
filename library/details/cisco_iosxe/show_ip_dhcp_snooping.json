@@ -1,0 +1,136 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp snooping",
+  "schema": {
+    "name": "ShowIpDhcpSnoopingResult",
+    "fields": {
+      "enabled": {
+        "type": "bool",
+        "required": true
+      },
+      "gleaning": {
+        "type": "bool",
+        "required": false
+      },
+      "configured_vlans": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "operational_vlans": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "proxy_configured_vlans": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "proxy_operational_vlans": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "option_82": {
+        "type": "bool",
+        "required": false
+      },
+      "circuit_id_format": {
+        "type": "str",
+        "required": false
+      },
+      "allow_untrusted": {
+        "type": "bool",
+        "required": false
+      },
+      "verify_hwaddr": {
+        "type": "bool",
+        "required": false
+      },
+      "verify_giaddr": {
+        "type": "bool",
+        "required": false
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SnoopingPort",
+            "fields": {
+              "trusted": {
+                "type": "bool",
+                "required": true
+              },
+              "allow_option": {
+                "type": "bool",
+                "required": true
+              },
+              "rate_limit": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip dhcp snooping on XEL2-1 (final capture)",
+      "input": "Switch DHCP snooping is enabled\nSwitch DHCP gleaning is disabled\nDHCP snooping is configured on following VLANs:\n10,20\nDHCP snooping is operational on following VLANs:\n10,20\n Proxy bridge is configured on following VLANs:\nnone\n Proxy bridge is operational on following VLANs:\nnone\nDHCP snooping is configured on the following L3 Interfaces:\n\nInsertion of option 82 is enabled\n   circuit-id default format: vlan-mod-port\n   remote-id: aabb.cc00.4800 (MAC)\nOption 82 on untrusted port is not allowed\nVerification of hwaddr field is enabled\nVerification of giaddr field is enabled\nDHCP snooping trust/rate is configured on the following Interfaces:\n\nInterface                  Trusted    Allow option    Rate limit (pps)\n-----------------------    -------    ------------    ----------------\nEthernet0/1                      yes        yes             unlimited\n  Custom circuit-ids:\nEthernet0/2                      yes        yes             unlimited\n  Custom circuit-ids:\nEthernet0/3                      no         no              25\n  Custom circuit-ids:\nPort-channel1                    yes        yes             unlimited\n  Custom circuit-ids:\n",
+      "expected": {
+        "enabled": true,
+        "interfaces": {
+          "Ethernet0/1": {
+            "trusted": true,
+            "allow_option": true,
+            "rate_limit": "unlimited"
+          },
+          "Ethernet0/2": {
+            "trusted": true,
+            "allow_option": true,
+            "rate_limit": "unlimited"
+          },
+          "Ethernet0/3": {
+            "trusted": false,
+            "allow_option": false,
+            "rate_limit": "25"
+          },
+          "Port-channel1": {
+            "trusted": true,
+            "allow_option": true,
+            "rate_limit": "unlimited"
+          }
+        },
+        "configured_vlans": [
+          "10",
+          "20"
+        ],
+        "operational_vlans": [
+          "10",
+          "20"
+        ],
+        "proxy_configured_vlans": [],
+        "proxy_operational_vlans": [],
+        "gleaning": false,
+        "option_82": true,
+        "circuit_id_format": "vlan-mod-port",
+        "allow_untrusted": false,
+        "verify_hwaddr": true,
+        "verify_giaddr": true
+      }
+    }
+  ]
+}

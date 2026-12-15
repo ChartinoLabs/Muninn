@@ -2,7 +2,7 @@
   "os": "cisco_ios",
   "command": "show users",
   "schema": {
-    "name": "ShowUsersResult",
+    "name": "IosUsersResult",
     "fields": {
       "lines": {
         "type": {
@@ -39,6 +39,10 @@
           }
         },
         "required": true
+      },
+      "current_user": {
+        "type": "str",
+        "required": false
       }
     }
   },
@@ -71,6 +75,32 @@
             }
           }
         }
+      }
+    },
+    {
+      "name": "IOSv router with show users output",
+      "input": "    Line       User       Host(s)              Idle       Location\n   0 con 0     huginn     idle                 00:02:57\n*578 vty 0     huginn     idle                 00:00:00 192.0.2.90\n\n  Interface    User               Mode         Idle     Peer Address\n",
+      "expected": {
+        "lines": {
+          "con": {
+            "0": {
+              "active": false,
+              "user": "huginn",
+              "host": "idle",
+              "idle": "00:02:57"
+            }
+          },
+          "vty": {
+            "0": {
+              "active": true,
+              "user": "huginn",
+              "host": "idle",
+              "idle": "00:00:00",
+              "location": "192.0.2.90"
+            }
+          }
+        },
+        "current_user": "huginn"
       }
     }
   ]

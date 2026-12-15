@@ -4,33 +4,7 @@
   "schema": {
     "name": "ShowHostsResult",
     "fields": {
-      "name_lookup_view": {
-        "type": "str",
-        "required": false
-      },
-      "default_domain": {
-        "type": "str",
-        "required": false
-      },
-      "domain_list": {
-        "type": {
-          "type": "list",
-          "items": "str"
-        },
-        "required": false
-      },
-      "domain_lookup_enabled": {
-        "type": "bool",
-        "required": true
-      },
-      "name_servers": {
-        "type": {
-          "type": "list",
-          "items": "str"
-        },
-        "required": true
-      },
-      "hosts": {
+      "permanent_hosts": {
         "type": {
           "type": "dict",
           "key": "str",
@@ -66,6 +40,43 @@
             }
           }
         },
+        "required": false
+      },
+      "name_lookup_view": {
+        "type": "str",
+        "required": false
+      },
+      "default_domain": {
+        "type": "str",
+        "required": false
+      },
+      "domain_list": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "domain_lookup_enabled": {
+        "type": "bool",
+        "required": true
+      },
+      "name_servers": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true
+      },
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "HostEntry"
+          }
+        },
         "required": true
       }
     }
@@ -80,6 +91,41 @@
         "hosts": {},
         "name_lookup_view": "Global",
         "default_domain": "example.com"
+      }
+    },
+    {
+      "name": "IOSv router with show hosts output",
+      "input": "Default domain is huginn.lab\nName/address lookup uses static mappings\n\nCodes: UN - unknown, EX - expired, OK - OK, ?? - revalidate\n       temp - temporary, perm - permanent\n       NA - Not Applicable None - Not defined\n\nHost                      Port  Flags      Age Type   Address(es)\nexample                   None  (perm, OK)  0   IP    192.0.2.99\n",
+      "expected": {
+        "domain_lookup_enabled": false,
+        "name_servers": [],
+        "hosts": {
+          "example": {
+            "flags": [
+              "perm",
+              "OK"
+            ],
+            "type": "IP",
+            "addresses": [
+              "192.0.2.99"
+            ],
+            "age": 0
+          }
+        },
+        "default_domain": "huginn.lab",
+        "permanent_hosts": {
+          "example": {
+            "flags": [
+              "perm",
+              "OK"
+            ],
+            "type": "IP",
+            "addresses": [
+              "192.0.2.99"
+            ],
+            "age": 0
+          }
+        }
       }
     }
   ]

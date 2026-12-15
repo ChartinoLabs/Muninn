@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces trunk",
+  "schema": {
+    "name": "ShowInterfacesTrunkResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Trunk",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": true
+              },
+              "encapsulation": {
+                "type": "str",
+                "required": true
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "native_vlan": {
+                "type": "int",
+                "required": true
+              },
+              "allowed_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              },
+              "active_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              },
+              "forwarding_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show interfaces trunk on XEL2-1 (final capture)",
+      "input": "Port           Mode             Encapsulation  Status        Native vlan\nPo1            on               802.1q         trunking      99\n\nPort           Vlans allowed on trunk\nPo1            1,10,20,99\n\nPort           Vlans allowed and active in management domain\nPo1            1,10,20,99\n\nPort           Vlans in spanning tree forwarding state and not pruned\nPo1            1,10,20,99\n",
+      "expected": {
+        "interfaces": {
+          "Port-channel1": {
+            "mode": "on",
+            "encapsulation": "802.1q",
+            "status": "trunking",
+            "native_vlan": 99,
+            "allowed_vlans": [
+              "1",
+              "10",
+              "20",
+              "99"
+            ],
+            "active_vlans": [
+              "1",
+              "10",
+              "20",
+              "99"
+            ],
+            "forwarding_vlans": [
+              "1",
+              "10",
+              "20",
+              "99"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

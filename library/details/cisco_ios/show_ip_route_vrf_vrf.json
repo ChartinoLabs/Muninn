@@ -1,0 +1,57 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip route vrf <vrf>",
+  "schema": {
+    "name": "ShowIpRouteVrfResult",
+    "fields": {
+      "vrf": {
+        "type": "str",
+        "required": true
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VrfRoute",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": true
+              },
+              "type": {
+                "type": "str",
+                "required": false
+              },
+              "forwarding_paths": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "gateway_of_last_resort": {
+        "type": {
+          "name": "GatewayOfLastResortEntry",
+          "fields": {
+            "next_hop": {
+              "type": "str",
+              "required": true
+            },
+            "destination": {
+              "type": "str",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}

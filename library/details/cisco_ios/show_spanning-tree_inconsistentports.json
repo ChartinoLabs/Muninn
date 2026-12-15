@@ -30,6 +30,24 @@
         "vlans": {},
         "inconsistent_count": 0
       }
+    },
+    {
+      "name": "Root guard blocking three VLANs on the same port",
+      "input": "Name                 Interface                Inconsistency\n-------------------- ------------------------ ------------------\nVLAN0001             Port-channel1            Root Inconsistent\nVLAN0010             Port-channel1            Root Inconsistent\nVLAN0020             Port-channel1            Root Inconsistent\n\nNumber of inconsistent ports (segments) in the system : 3\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "Port-channel1": "Root Inconsistent"
+          },
+          "10": {
+            "Port-channel1": "Root Inconsistent"
+          },
+          "20": {
+            "Port-channel1": "Root Inconsistent"
+          }
+        },
+        "inconsistent_count": 3
+      }
     }
   ]
 }

@@ -1,0 +1,112 @@
+{
+  "os": "cisco_ios",
+  "command": "show aaa servers",
+  "schema": {
+    "name": "ShowAaaServersResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "RadiusServer",
+              "fields": {
+                "services": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "ServiceErrors",
+                      "fields": {
+                        "timeouts": {
+                          "type": "int",
+                          "required": true
+                        },
+                        "failovers": {
+                          "type": "int",
+                          "required": true
+                        },
+                        "server_errors": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "transaction_failures": {
+                          "type": "int",
+                          "required": false
+                        }
+                      }
+                    }
+                  },
+                  "required": false
+                },
+                "auth_port": {
+                  "type": "int",
+                  "required": true
+                },
+                "acct_port": {
+                  "type": "int",
+                  "required": true
+                },
+                "state": {
+                  "type": "str",
+                  "required": false
+                },
+                "dead_count": {
+                  "type": "int",
+                  "required": false
+                },
+                "quarantined": {
+                  "type": "bool",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOSv router with show aaa servers output",
+      "input": "RADIUS: id 2, priority 1, host 192.0.2.81, auth-port 1812, acct-port 1813\n     State: current UP, duration 26s, previous duration 0s\n     Dead: total time 0s, count 0\n     Quarantined: No\n     Authen: request 0, timeouts 0, failover 0, retransmission 0\n             Response: accept 0, reject 0, challenge 0\n             Response: unexpected 0, server error 0, incorrect 0, time 0ms\n             Transaction: success 0, failure 0\n             Throttled: transaction 0, timeout 0, failure 0\n     Author: request 0, timeouts 0, failover 0, retransmission 0\n             Response: accept 0, reject 0, challenge 0\n             Response: unexpected 0, server error 0, incorrect 0, time 0ms\n             Transaction: success 0, failure 0\n             Throttled: transaction 0, timeout 0, failure 0\n     Account: request 0, timeouts 0, failover 0, retransmission 0\n             Request: start 0, interim 0, stop 0\n             Response: start 0, interim 0, stop 0\n             Response: unexpected 0, server error 0, incorrect 0, time 0ms\n             Transaction: success 0, failure 0\n             Throttled: transaction 0, timeout 0, failure 0\n     Elapsed time since counters last cleared: 0m\n     Estimated Outstanding Access Transactions: 0\n     Estimated Outstanding Accounting Transactions: 0\n     Estimated Throttled Access Transactions: 0\n     Estimated Throttled Accounting Transactions: 0\n     Maximum Throttled Transactions: access 0, accounting 0\n",
+      "expected": {
+        "servers": {
+          "192.0.2.81": {
+            "1812/1813": {
+              "auth_port": 1812,
+              "acct_port": 1813,
+              "state": "UP",
+              "dead_count": 0,
+              "quarantined": false,
+              "services": {
+                "Authen": {
+                  "timeouts": 0,
+                  "failovers": 0,
+                  "server_errors": 0,
+                  "transaction_failures": 0
+                },
+                "Author": {
+                  "timeouts": 0,
+                  "failovers": 0,
+                  "server_errors": 0,
+                  "transaction_failures": 0
+                },
+                "Account": {
+                  "timeouts": 0,
+                  "failovers": 0,
+                  "server_errors": 0,
+                  "transaction_failures": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

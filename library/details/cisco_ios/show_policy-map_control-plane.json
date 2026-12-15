@@ -1,0 +1,227 @@
+{
+  "os": "cisco_ios",
+  "command": "show policy-map control-plane",
+  "schema": {
+    "name": "ShowPolicyMapControlPlaneResult",
+    "fields": {
+      "policy_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "PolicyMapEntry",
+            "fields": {
+              "class_map": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "ClassMapEntry",
+                    "fields": {
+                      "match_evaluation": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "rate": {
+                        "type": {
+                          "name": "RateEntry",
+                          "fields": {
+                            "interval": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "offered_rate_bps": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "drop_rate_bps": {
+                              "type": "int",
+                              "required": true
+                            }
+                          }
+                        },
+                        "required": true
+                      },
+                      "match": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": true
+                      },
+                      "police": {
+                        "type": {
+                          "name": "PoliceEntry",
+                          "fields": {
+                            "cir_bps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "cir_bc_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "cir_be_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "police_bps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "police_limit": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "extended_limit": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "conformed": {
+                              "type": {
+                                "name": "PoliceCounters",
+                                "fields": {
+                                  "packets": {
+                                    "type": "int",
+                                    "required": true
+                                  },
+                                  "bytes": {
+                                    "type": "int",
+                                    "required": true
+                                  },
+                                  "actions": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "value": "bool"
+                                    },
+                                    "required": true
+                                  },
+                                  "bps": {
+                                    "type": "int",
+                                    "required": true
+                                  }
+                                }
+                              },
+                              "required": false
+                            },
+                            "exceeded": {
+                              "type": {
+                                "type": "ref",
+                                "name": "PoliceCounters"
+                              },
+                              "required": false
+                            },
+                            "violated": {
+                              "type": {
+                                "type": "ref",
+                                "name": "PoliceCounters"
+                              },
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "qos_set": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "QosSetValue",
+                              "fields": {
+                                "marker_statistics": {
+                                  "type": "str",
+                                  "required": true
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOSv router with show policy-map control-plane output",
+      "input": " Control Plane\n\n  Service-policy input: EDGE\n\n    Class-map: LABCLASS (match-any)\n      0 packets, 0 bytes\n      5 minute offered rate 0000 bps, drop rate 0000 bps\n      Match:  dscp af11 (10)\n        0 packets, 0 bytes\n        5 minute rate 0 bps\n      Match:  dscp ef (46)\n        0 packets, 0 bytes\n        5 minute rate 0 bps\n      police:\n          cir 1000000 bps, bc 31250 bytes\n        conformed 0 packets, 0 bytes; actions:\n          transmit\n        exceeded 0 packets, 0 bytes; actions:\n          drop\n        conformed 0000 bps, exceeded 0000 bps\n\n    Class-map: class-default (match-any)\n      614 packets, 45438 bytes\n      5 minute offered rate 3000 bps, drop rate 0000 bps\n      Match: any\n",
+      "expected": {
+        "policy_maps": {
+          "EDGE": {
+            "class_map": {
+              "LABCLASS": {
+                "match_evaluation": "match-any",
+                "packets": 0,
+                "bytes": 0,
+                "rate": {
+                  "interval": 300,
+                  "offered_rate_bps": 0,
+                  "drop_rate_bps": 0
+                },
+                "match": [
+                  "dscp af11 (10)",
+                  "dscp ef (46)"
+                ],
+                "police": {
+                  "cir_bps": 1000000,
+                  "cir_bc_bytes": 31250,
+                  "conformed": {
+                    "packets": 0,
+                    "bytes": 0,
+                    "actions": {
+                      "transmit": true
+                    },
+                    "bps": 0
+                  },
+                  "exceeded": {
+                    "packets": 0,
+                    "bytes": 0,
+                    "actions": {
+                      "drop": true
+                    },
+                    "bps": 0
+                  }
+                }
+              },
+              "class-default": {
+                "match_evaluation": "match-any",
+                "packets": 614,
+                "bytes": 45438,
+                "rate": {
+                  "interval": 300,
+                  "offered_rate_bps": 3000,
+                  "drop_rate_bps": 0
+                },
+                "match": [
+                  "any"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

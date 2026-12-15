@@ -75,6 +75,14 @@
                 "type": "int",
                 "required": false
               },
+              "grub_version": {
+                "type": "str",
+                "required": false
+              },
+              "iomem_percent": {
+                "type": "int",
+                "required": false
+              },
               "configuration_register": {
                 "type": "str",
                 "required": false
@@ -121,6 +129,19 @@
             "manual_boot": false,
             "allow_dev_key": true,
             "auto_upgrade": false
+          }
+        }
+      }
+    },
+    {
+      "name": "IOSv router with show boot output",
+      "input": "BOOT variable does not exist\nCONFIG_FILE variable does not exist\nBOOTLDR variable does not exist\nWARM_REBOOT variable does not exist\nConfiguration register is 0x0\n\nIOSv GRUB info:\n\nGRUB multiboot info:\n  IOMEM percent       '25'\n  Boot loader         'GRUB 2.00'\n  Command line        '/vios-adventerprisek9-m'\n  Memory size         510Mb, low 639K, high 523116K\n",
+      "expected": {
+        "switches": {
+          "active": {
+            "configuration_register": "0x0",
+            "iomem_percent": 25,
+            "grub_version": "GRUB 2.00"
           }
         }
       }

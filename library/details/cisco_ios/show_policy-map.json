@@ -160,6 +160,14 @@
                       "service_policy": {
                         "type": "str",
                         "required": false
+                      },
+                      "priority_kbps": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "fair_queue": {
+                        "type": "bool",
+                        "required": false
                       }
                     }
                   }
@@ -233,6 +241,36 @@
                 "shape": {
                   "cir_bps": 1000000,
                   "type": "average"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IOSv router with show policy-map output",
+      "input": "  Policy Map VOICE\n    Class LABCLASS\n      priority 128 (kbps)\n    Class class-default\n      fair-queue\n\n  Policy Map EDGE\n    Class LABCLASS\n     police cir 1000000 bc 31250\n       conform-action transmit\n       exceed-action drop\n",
+      "expected": {
+        "policy_maps": {
+          "VOICE": {
+            "classes": {
+              "LABCLASS": {
+                "priority_kbps": 128
+              },
+              "class-default": {
+                "fair_queue": true
+              }
+            }
+          },
+          "EDGE": {
+            "classes": {
+              "LABCLASS": {
+                "police": {
+                  "cir_bps": 1000000,
+                  "bc_bytes": 31250,
+                  "conform_action": "transmit",
+                  "exceed_action": "drop"
                 }
               }
             }

@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show udld",
+  "schema": {
+    "name": "ShowUdldResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "UdldPort",
+            "fields": {
+              "admin_mode": {
+                "type": "str",
+                "required": false
+              },
+              "operational_mode": {
+                "type": "str",
+                "required": false
+              },
+              "bidirectional_state": {
+                "type": "str",
+                "required": false
+              },
+              "operational_state": {
+                "type": "str",
+                "required": false
+              },
+              "message_interval_ms": {
+                "type": "int",
+                "required": false
+              },
+              "timeout_ms": {
+                "type": "int",
+                "required": false
+              },
+              "fast_hello_config": {
+                "type": "str",
+                "required": false
+              },
+              "fast_hello_interval_ms": {
+                "type": "int",
+                "required": false
+              },
+              "fast_hello_state": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show udld on XEL2-1 (final capture)",
+      "input": "Interface Et0/0\n---\nPort enable administrative configuration setting: Disabled\nPort enable operational state: Disabled\nCurrent bidirectional state: Unknown\n\nInterface Et0/1\n---\nPort enable administrative configuration setting: Enabled / in aggressive mode\nPort enable operational state: Enabled / in aggressive mode\nCurrent bidirectional state: Bidirectional\nCurrent operational state: Advertisement - Single neighbor detected\nMessage interval: 15000 ms\nTime out interval: 5000 ms\n\nPort fast-hello configuration setting: Disabled\nPort fast-hello interval: 0 ms\nPort fast-hello operational state: Disabled\nNeighbor fast-hello configuration setting: Disabled\nNeighbor fast-hello interval: Unknown\n\n\n    Entry 1\n    ---\n    Expiration time: 31300 ms\n    Cache Device index: 1\n    Current neighbor state: Bidirectional\n    Device ID: 2039881\n    Port ID: Et0/1\n    Neighbor echo 1 device: 2039880\n    Neighbor echo 1 port: Et0/1\n\n    TLV Message interval: 15 sec\n    No TLV fast-hello interval\n    TLV Time out interval: 5\n    TLV CDP Device name: XEL2-2.huginn.lab\n\nInterface Et0/2\n---\nPort enable administrative configuration setting: Enabled / in aggressive mode\nPort enable operational state: Enabled / in aggressive mode\nCurrent bidirectional state: Bidirectional\nCurrent operational state: Advertisement - Single neighbor detected\nMessage interval: 15000 ms\nTime out interval: 5000 ms\n\nPort fast-hello configuration setting: Disabled\nPort fast-hello interval: 0 ms\nPort fast-hello operational state: Disabled\nNeighbor fast-hello configuration setting: Disabled\nNeighbor fast-hello interval: Unknown\n\n\n    Entry 1\n    ---\n    Expiration time: 31300 ms\n    Cache Device index: 1\n    Current neighbor state: Bidirectional\n    Device ID: 2039881\n    Port ID: Et0/2\n    Neighbor echo 1 device: 2039880\n    Neighbor echo 1 port: Et0/2\n\n    TLV Message interval: 15 sec\n    No TLV fast-hello interval\n    TLV Time out interval: 5\n    TLV CDP Device name: XEL2-2.huginn.lab\n\nInterface Et0/3\n---\nPort enable administrative configuration setting: Disabled\nPort enable operational state: Disabled\nCurrent bidirectional state: Unknown\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/0": {
+            "admin_mode": "Disabled",
+            "operational_mode": "Disabled",
+            "bidirectional_state": "Unknown"
+          },
+          "Ethernet0/1": {
+            "admin_mode": "Enabled / in aggressive mode",
+            "operational_mode": "Enabled / in aggressive mode",
+            "bidirectional_state": "Bidirectional",
+            "operational_state": "Advertisement - Single neighbor detected",
+            "message_interval_ms": 15000,
+            "timeout_ms": 5000,
+            "fast_hello_config": "Disabled",
+            "fast_hello_interval_ms": 0,
+            "fast_hello_state": "Disabled"
+          },
+          "Ethernet0/2": {
+            "admin_mode": "Enabled / in aggressive mode",
+            "operational_mode": "Enabled / in aggressive mode",
+            "bidirectional_state": "Bidirectional",
+            "operational_state": "Advertisement - Single neighbor detected",
+            "message_interval_ms": 15000,
+            "timeout_ms": 5000,
+            "fast_hello_config": "Disabled",
+            "fast_hello_interval_ms": 0,
+            "fast_hello_state": "Disabled"
+          },
+          "Ethernet0/3": {
+            "admin_mode": "Disabled",
+            "operational_mode": "Disabled",
+            "bidirectional_state": "Unknown"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -24,7 +24,7 @@
                       },
                       "id": {
                         "type": "int",
-                        "required": true
+                        "required": false
                       },
                       "state": {
                         "type": "str",
@@ -36,6 +36,10 @@
                           "items": "str"
                         },
                         "required": true
+                      },
+                      "method_chain": {
+                        "type": "str",
+                        "required": false
                       },
                       "server_group": {
                         "type": "str",
@@ -160,6 +164,71 @@
             ]
           }
         }
+      }
+    },
+    {
+      "name": "IOSv router with show aaa method-lists authentication output",
+      "input": "authen queue=AAA_ML_AUTHEN_LOGIN\n  name=default valid=TRUE id=0 :state=ALIVE : LOCALCASE\n  name=LAB valid=TRUE id=2C000003 :state=ALIVE : SERVER_GROUP tacacs+ LOCAL\nauthen queue=AAA_ML_AUTHEN_ENABLE\nauthen queue=AAA_ML_AUTHEN_PPP\nauthen queue=AAA_ML_AUTHEN_SGBP\nauthen queue=AAA_ML_AUTHEN_ARAP\nauthen queue=AAA_ML_AUTHEN_DOT1X\n  name= pvt_authen_0 valid=TRUE id=AB000002 :state=DEAD : SERVER_GROUP  private_sg-0\nauthen queue=AAA_ML_AUTHEN_8021X\nauthen queue=AAA_ML_AUTHEN_EAPOUDP\nauthen queue=AAA_ML_AUTHEN_CONNECTEDAPPS\n",
+      "expected": {
+        "queues": {
+          "AAA_ML_AUTHEN_LOGIN": {
+            "lists": {
+              "default": {
+                "valid": true,
+                "state": "ALIVE",
+                "methods": [
+                  "LOCALCASE"
+                ],
+                "id": 0
+              },
+              "LAB": {
+                "valid": true,
+                "state": "ALIVE",
+                "methods": [
+                  "SERVER_GROUP",
+                  "tacacs+",
+                  "LOCAL"
+                ],
+                "method_chain": "SERVER_GROUP tacacs+ LOCAL"
+              }
+            }
+          },
+          "AAA_ML_AUTHEN_ENABLE": {
+            "lists": {}
+          },
+          "AAA_ML_AUTHEN_PPP": {
+            "lists": {}
+          },
+          "AAA_ML_AUTHEN_SGBP": {
+            "lists": {}
+          },
+          "AAA_ML_AUTHEN_ARAP": {
+            "lists": {}
+          },
+          "AAA_ML_AUTHEN_DOT1X": {
+            "lists": {
+              "pvt_authen_0": {
+                "valid": true,
+                "state": "DEAD",
+                "methods": [
+                  "SERVER_GROUP",
+                  "private_sg-0"
+                ],
+                "method_chain": "SERVER_GROUP private_sg-0"
+              }
+            }
+          },
+          "AAA_ML_AUTHEN_8021X": {
+            "lists": {}
+          },
+          "AAA_ML_AUTHEN_EAPOUDP": {
+            "lists": {}
+          },
+          "AAA_ML_AUTHEN_CONNECTEDAPPS": {
+            "lists": {}
+          }
+        },
+        "permanent_lists": {}
       }
     }
   ]

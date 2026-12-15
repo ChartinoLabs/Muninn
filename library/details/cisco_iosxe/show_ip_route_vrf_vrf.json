@@ -1,0 +1,94 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip route vrf <vrf>",
+  "schema": {
+    "name": "ScopedRoutes",
+    "fields": {
+      "vrf": {
+        "type": "str",
+        "required": true
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Route",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": true
+              },
+              "type": {
+                "type": "str",
+                "required": false
+              },
+              "next_hops": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "name": "NextHopEntry",
+                        "fields": {
+                          "outgoing_interface": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "next_hop": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "admin_distance": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "metric": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "age": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "vrf_leak": {
+                            "type": "str",
+                            "required": false
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "gateway_of_last_resort": {
+        "type": {
+          "name": "GatewayOfLastResortEntry",
+          "fields": {
+            "next_hop": {
+              "type": "str",
+              "required": true
+            },
+            "destination": {
+              "type": "str",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}

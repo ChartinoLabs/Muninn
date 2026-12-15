@@ -1,0 +1,50 @@
+{
+  "os": "cisco_ios",
+  "command": "show bootvar",
+  "schema": {
+    "name": "ShowBootvarResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "BootvarEntry",
+            "fields": {
+              "boot_variable": {
+                "type": "str",
+                "required": false
+              },
+              "config_file": {
+                "type": "str",
+                "required": false
+              },
+              "bootldr": {
+                "type": "str",
+                "required": false
+              },
+              "configuration_register": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOSv router with show bootvar output",
+      "input": "BOOT variable does not exist\nCONFIG_FILE variable does not exist\nBOOTLDR variable does not exist\nWARM_REBOOT variable does not exist\nConfiguration register is 0x0\n\nIOSv GRUB info:\n\nGRUB multiboot info:\n  IOMEM percent       '25'\n  Boot loader         'GRUB 2.00'\n  Command line        '/vios-adventerprisek9-m'\n  Memory size         510Mb, low 639K, high 523116K\n",
+      "expected": {
+        "switches": {
+          "active": {
+            "configuration_register": "0x0"
+          }
+        }
+      }
+    }
+  ]
+}

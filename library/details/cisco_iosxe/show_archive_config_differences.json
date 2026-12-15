@@ -1,0 +1,27 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show archive config differences",
+  "schema": {
+    "name": "ShowArchiveConfigDifferencesResult",
+    "fields": {
+      "added_lines": {
+        "type": "int",
+        "required": true
+      },
+      "removed_lines": {
+        "type": "int",
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Context and signed lines from a sanitized configuration comparison",
+      "input": "!Contextual Config Diffs:\ninterface GigabitEthernet2\n -description xeplat-archive-sample\n +certificate ca 01 nvram:CiscoLicensi#1CA.cer\n",
+      "expected": {
+        "added_lines": 1,
+        "removed_lines": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show udld neighbors",
+  "schema": {
+    "name": "ShowUdldNeighborResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "UdldNeighborEntry",
+            "fields": {
+              "device_name": {
+                "type": "str",
+                "required": true
+              },
+              "device_id": {
+                "type": "int",
+                "required": true
+              },
+              "port_id": {
+                "type": "str",
+                "required": true
+              },
+              "neighbor_state": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "total_bidirectional_entries": {
+        "type": "int",
+        "required": true
+      },
+      "additional_neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "ref",
+              "name": "UdldNeighborEntry"
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show udld neighbors on XEL2-1 (final capture)",
+      "input": "Port           Device Name     Device ID    Port ID         Neighbor State\n----           -----------     ---------    -------         --------------\nEt0/1          2039881         1            Et0/1           Bidirectional\nEt0/2          2039881         1            Et0/2           Bidirectional\n\nTotal number of bidirectional entries displayed: 2\n",
+      "expected": {
+        "neighbors": {
+          "Ethernet0/1": {
+            "device_name": "2039881",
+            "device_id": 1,
+            "port_id": "Ethernet0/1",
+            "neighbor_state": "Bidirectional"
+          },
+          "Ethernet0/2": {
+            "device_name": "2039881",
+            "device_id": 1,
+            "port_id": "Ethernet0/2",
+            "neighbor_state": "Bidirectional"
+          }
+        },
+        "total_bidirectional_entries": 2
+      }
+    }
+  ]
+}

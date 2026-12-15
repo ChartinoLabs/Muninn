@@ -11,6 +11,38 @@
         },
         "required": true
       },
+      "configured": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "ConfiguredList",
+              "fields": {
+                "valid": {
+                  "type": "bool",
+                  "required": true
+                },
+                "state": {
+                  "type": "str",
+                  "required": true
+                },
+                "method_chain": {
+                  "type": "str",
+                  "required": true
+                },
+                "action": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
       "permanent_lists": {
         "type": {
           "type": "dict",
@@ -75,6 +107,58 @@
           "AAA_ML_ACCT_COMMAND",
           "AAA_ML_ACCT_COMMAND"
         ],
+        "permanent_lists": {
+          "Permanent None": {
+            "valid": true,
+            "id": 0,
+            "state": "ALIVE",
+            "action": "NOT_SET"
+          }
+        }
+      }
+    },
+    {
+      "name": "IOSv router with show aaa method-lists accounting output",
+      "input": "acct queue=AAA_ML_ACCT_SHELL\n  name=LAB valid=TRUE id=D2000005 Action=START STOP :state=ALIVE : SERVER_GROUP tacacs+\nacct queue=AAA_ML_ACCT_AUTH_PROXY\nacct queue=AAA_ML_ACCT_NET\nacct queue=AAA_ML_ACCT_CONN\nacct queue=AAA_ML_ACCT_SYSTEM\nacct queue=AAA_ML_ACCT_RESOURCE\nacct queue=AAA_ML_ACCT_RM\nacct queue=AAA_ML_ACCT_DOT1X\nacct queue=AAA_ML_ACCT_IDENTITY\nacct queue=AAA_ML_ACCT_CONNECTEDAPPS\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\npermanent lists\n  name= Permanent None valid=TRUE id=0 Action=NOT_SET :state=ALIVE :\n",
+      "expected": {
+        "acct_queues": [
+          "AAA_ML_ACCT_SHELL",
+          "AAA_ML_ACCT_AUTH_PROXY",
+          "AAA_ML_ACCT_NET",
+          "AAA_ML_ACCT_CONN",
+          "AAA_ML_ACCT_SYSTEM",
+          "AAA_ML_ACCT_RESOURCE",
+          "AAA_ML_ACCT_RM",
+          "AAA_ML_ACCT_DOT1X",
+          "AAA_ML_ACCT_IDENTITY",
+          "AAA_ML_ACCT_CONNECTEDAPPS",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND",
+          "AAA_ML_ACCT_COMMAND"
+        ],
+        "configured": {
+          "AAA_ML_ACCT_SHELL": {
+            "LAB": {
+              "valid": true,
+              "state": "ALIVE",
+              "method_chain": "SERVER_GROUP tacacs+",
+              "action": "START STOP"
+            }
+          }
+        },
         "permanent_lists": {
           "Permanent None": {
             "valid": true,

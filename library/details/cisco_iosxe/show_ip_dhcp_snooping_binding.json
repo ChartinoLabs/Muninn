@@ -42,6 +42,33 @@
                   }
                 },
                 "required": true
+              },
+              "additional": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "DhcpSnoopingBindingEntry"
+                    }
+                  }
+                },
+                "required": false
+              },
+              "static": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": "str"
+                  }
+                },
+                "required": false
               }
             }
           }
@@ -120,6 +147,35 @@
       "input": "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n\nTotal number of bindings: 0\n",
       "expected": {
         "total_bindings": 0
+      }
+    },
+    {
+      "name": "show ip dhcp snooping binding on XEL2-1 (final capture)",
+      "input": "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n02:00:00:00:00:12   192.0.2.12       86396       dhcp-snooping   10    Ethernet0/3\n02:00:00:00:00:11   192.0.2.11       86375       dhcp-snooping   10    Ethernet0/3\nTotal number of bindings: 2\n",
+      "expected": {
+        "total_bindings": 2,
+        "interfaces": {
+          "Ethernet0/3": {
+            "vlan": {
+              "10": {
+                "mac": "02:00:00:00:00:12",
+                "ip": "192.0.2.12",
+                "lease": 86396,
+                "type": "dhcp-snooping"
+              }
+            },
+            "additional": {
+              "10": {
+                "02:00:00:00:00:11/192.0.2.11": {
+                  "mac": "02:00:00:00:00:11",
+                  "ip": "192.0.2.11",
+                  "lease": 86375,
+                  "type": "dhcp-snooping"
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]

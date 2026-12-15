@@ -1,0 +1,322 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show spanning-tree mst",
+  "schema": {
+    "name": "ShowSpanningTreeMstResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "MstInstance",
+            "fields": {
+              "mapped_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              },
+              "bridge_address": {
+                "type": "str",
+                "required": true
+              },
+              "bridge_priority": {
+                "type": "int",
+                "required": true
+              },
+              "root_address": {
+                "type": "str",
+                "required": true
+              },
+              "root_priority": {
+                "type": "int",
+                "required": true
+              },
+              "root_port": {
+                "type": "str",
+                "required": false
+              },
+              "root_cost": {
+                "type": "int",
+                "required": false
+              },
+              "regional_root_address": {
+                "type": "str",
+                "required": false
+              },
+              "regional_root_priority": {
+                "type": "int",
+                "required": false
+              },
+              "internal_cost": {
+                "type": "int",
+                "required": false
+              },
+              "remaining_hops": {
+                "type": "int",
+                "required": false
+              },
+              "max_hops": {
+                "type": "int",
+                "required": false
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "InterfaceEntry",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "role": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "cost": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "port_number": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show spanning-tree mst on XEL2-1 (final capture)",
+      "input": "##### MST0    vlans mapped:   1-9,11-19,21-4094\nBridge        address aabb.cc00.4800  priority      32768 (32768 sysid 0)\nRoot          this switch for the CIST\nOperational   hello time 2 , forward delay 15, max age 20, txholdcount 6\nConfigured    hello time 2 , forward delay 15, max age 20, max hops    20\n\nInterface                        Role Sts Cost      Prio.Nbr Type\n----------------                 ---- --- --------- -------- --------------------------------\nEt0/3                            Desg FWD 2000000   128.4    P2p Edge\nPo1                              Desg FWD 1000000   128.65   P2p\n\n##### MST1    vlans mapped:   10\nBridge        address aabb.cc00.4800  priority      32769 (32768 sysid 1)\nRoot          this switch for MST1\n\nInterface                        Role Sts Cost      Prio.Nbr Type\n----------------                 ---- --- --------- -------- --------------------------------\nEt0/3                            Desg FWD 2000000   128.4    P2p Edge\nPo1                              Desg FWD 1000000   128.65   P2p\n\n##### MST2    vlans mapped:   20\nBridge        address aabb.cc00.4800  priority      32770 (32768 sysid 2)\nRoot          this switch for MST2\n\nInterface                        Role Sts Cost      Prio.Nbr Type\n----------------                 ---- --- --------- -------- --------------------------------\nEt0/3                            Desg FWD 2000000   128.4    P2p Edge\nPo1                              Desg FWD 1000000   128.65   P2p\n",
+      "expected": {
+        "instances": {
+          "0": {
+            "mapped_vlans": [
+              "1-9",
+              "11-19",
+              "21-4094"
+            ],
+            "bridge_address": "aabb.cc00.4800",
+            "bridge_priority": 32768,
+            "root_address": "aabb.cc00.4800",
+            "root_priority": 32768,
+            "interfaces": {
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 2000000,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              },
+              "Port-channel1": {
+                "name": "Port-channel1",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 1000000,
+                "priority": 128,
+                "port_number": 65,
+                "type": "P2p"
+              }
+            },
+            "max_hops": 20
+          },
+          "1": {
+            "mapped_vlans": [
+              "10"
+            ],
+            "bridge_address": "aabb.cc00.4800",
+            "bridge_priority": 32769,
+            "root_address": "aabb.cc00.4800",
+            "root_priority": 32769,
+            "interfaces": {
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 2000000,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              },
+              "Port-channel1": {
+                "name": "Port-channel1",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 1000000,
+                "priority": 128,
+                "port_number": 65,
+                "type": "P2p"
+              }
+            }
+          },
+          "2": {
+            "mapped_vlans": [
+              "20"
+            ],
+            "bridge_address": "aabb.cc00.4800",
+            "bridge_priority": 32770,
+            "root_address": "aabb.cc00.4800",
+            "root_priority": 32770,
+            "interfaces": {
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 2000000,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              },
+              "Port-channel1": {
+                "name": "Port-channel1",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 1000000,
+                "priority": 128,
+                "port_number": 65,
+                "type": "P2p"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show spanning-tree mst on XEL2-2 (final capture)",
+      "input": "##### MST0    vlans mapped:   1-9,11-19,21-4094\nBridge        address aabb.cc00.4900  priority      32768 (32768 sysid 0)\nRoot          address aabb.cc00.4800  priority      32768 (32768 sysid 0)\n              port    Po1             path cost     0\nRegional Root address aabb.cc00.4800  priority      32768 (32768 sysid 0)\n                                      internal cost 1000000   rem hops 19\nOperational   hello time 2 , forward delay 15, max age 20, txholdcount 6\nConfigured    hello time 2 , forward delay 15, max age 20, max hops    20\n\nInterface                        Role Sts Cost      Prio.Nbr Type\n----------------                 ---- --- --------- -------- --------------------------------\nEt0/3                            Desg FWD 2000000   128.4    P2p Edge\nPo1                              Root FWD 1000000   128.65   P2p\n\n##### MST1    vlans mapped:   10\nBridge        address aabb.cc00.4900  priority      32769 (32768 sysid 1)\nRoot          address aabb.cc00.4800  priority      32769 (32768 sysid 1)\n              port    Po1             cost          1000000   rem hops 19\n\nInterface                        Role Sts Cost      Prio.Nbr Type\n----------------                 ---- --- --------- -------- --------------------------------\nEt0/3                            Desg FWD 2000000   128.4    P2p Edge\nPo1                              Root FWD 1000000   128.65   P2p\n\n##### MST2    vlans mapped:   20\nBridge        address aabb.cc00.4900  priority      32770 (32768 sysid 2)\nRoot          address aabb.cc00.4800  priority      32770 (32768 sysid 2)\n              port    Po1             cost          1000000   rem hops 19\n\nInterface                        Role Sts Cost      Prio.Nbr Type\n----------------                 ---- --- --------- -------- --------------------------------\nEt0/3                            Desg FWD 2000000   128.4    P2p Edge\nPo1                              Root FWD 1000000   128.65   P2p\n",
+      "expected": {
+        "instances": {
+          "0": {
+            "mapped_vlans": [
+              "1-9",
+              "11-19",
+              "21-4094"
+            ],
+            "bridge_address": "aabb.cc00.4900",
+            "bridge_priority": 32768,
+            "root_address": "aabb.cc00.4800",
+            "root_priority": 32768,
+            "interfaces": {
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 2000000,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              },
+              "Port-channel1": {
+                "name": "Port-channel1",
+                "role": "root",
+                "status": "forwarding",
+                "cost": 1000000,
+                "priority": 128,
+                "port_number": 65,
+                "type": "P2p"
+              }
+            },
+            "regional_root_address": "aabb.cc00.4800",
+            "regional_root_priority": 32768,
+            "root_port": "Port-channel1",
+            "root_cost": 0,
+            "internal_cost": 1000000,
+            "remaining_hops": 19,
+            "max_hops": 20
+          },
+          "1": {
+            "mapped_vlans": [
+              "10"
+            ],
+            "bridge_address": "aabb.cc00.4900",
+            "bridge_priority": 32769,
+            "root_address": "aabb.cc00.4800",
+            "root_priority": 32769,
+            "interfaces": {
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 2000000,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              },
+              "Port-channel1": {
+                "name": "Port-channel1",
+                "role": "root",
+                "status": "forwarding",
+                "cost": 1000000,
+                "priority": 128,
+                "port_number": 65,
+                "type": "P2p"
+              }
+            },
+            "root_port": "Port-channel1",
+            "root_cost": 1000000,
+            "remaining_hops": 19
+          },
+          "2": {
+            "mapped_vlans": [
+              "20"
+            ],
+            "bridge_address": "aabb.cc00.4900",
+            "bridge_priority": 32770,
+            "root_address": "aabb.cc00.4800",
+            "root_priority": 32770,
+            "interfaces": {
+              "Ethernet0/3": {
+                "name": "Ethernet0/3",
+                "role": "designated",
+                "status": "forwarding",
+                "cost": 2000000,
+                "priority": 128,
+                "port_number": 4,
+                "type": "P2p Edge"
+              },
+              "Port-channel1": {
+                "name": "Port-channel1",
+                "role": "root",
+                "status": "forwarding",
+                "cost": 1000000,
+                "priority": 128,
+                "port_number": 65,
+                "type": "P2p"
+              }
+            },
+            "root_port": "Port-channel1",
+            "root_cost": 1000000,
+            "remaining_hops": 19
+          }
+        }
+      }
+    }
+  ]
+}

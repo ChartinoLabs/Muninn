@@ -4,6 +4,33 @@
   "schema": {
     "name": "ShowProcessesMemoryResult",
     "fields": {
+      "processor_pool": {
+        "type": {
+          "name": "PoolSummary",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": true
+            },
+            "used": {
+              "type": "int",
+              "required": true
+            },
+            "free": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "io_pool": {
+        "type": {
+          "type": "ref",
+          "name": "PoolSummary"
+        },
+        "required": false
+      },
       "processes": {
         "type": {
           "type": "dict",
@@ -272,6 +299,22 @@
               "name": "Load Meter"
             }
           ]
+        }
+      }
+    },
+    {
+      "name": "IOSv router with show processes memory sorted output",
+      "input": "Processor Pool Total:  316543340 Used:   74242136 Free:  242301204\n      I/O Pool Total:   63963136 Used:   52715808 Free:   11247328\n",
+      "expected": {
+        "processor_pool": {
+          "total": 316543340,
+          "used": 74242136,
+          "free": 242301204
+        },
+        "io_pool": {
+          "total": 63963136,
+          "used": 52715808,
+          "free": 11247328
         }
       }
     }
