@@ -22,6 +22,10 @@
                   "type": "str",
                   "required": true
                 },
+                "mask": {
+                  "type": "str",
+                  "required": false
+                },
                 "preshared_key": {
                   "type": "str",
                   "required": true
@@ -36,10 +40,26 @@
   },
   "examples": [
     {
-      "name": "Header-only output indicating no ISAKMP preshared keys are configured, captured from a physical IOS-XE testbed device",
-      "input": "Keyring      Hostname/Address                            Preshared Key\n",
+      "name": "Sanitized excerpt from Cisco IOS IKEv1/IKEv2 Selection Rules for Keyrings and Profiles",
+      "input": "Keyring      Hostname/Address                            Preshared Key\ndefault      0.0.0.0        [0.0.0.0]                    <redacted>\nkeyring2     192.0.2.2                                   <redacted>\n",
       "expected": {
-        "keys": {}
+        "keys": {
+          "default": {
+            "0.0.0.0/0.0.0.0": {
+              "keyring": "default",
+              "hostname_or_address": "0.0.0.0",
+              "mask": "0.0.0.0",
+              "preshared_key": "<redacted>"
+            }
+          },
+          "keyring2": {
+            "192.0.2.2": {
+              "keyring": "keyring2",
+              "hostname_or_address": "192.0.2.2",
+              "preshared_key": "<redacted>"
+            }
+          }
+        }
       }
     }
   ]

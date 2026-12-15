@@ -1,0 +1,43 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm pubkey",
+  "schema": {
+    "name": "GroupKeysResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "KeyOrigins",
+            "fields": {
+              "key_servers": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized excerpt from Cisco Genie 26.11 IOS-XE CLI samples",
+      "input": "GDOI Group: bw6000\nKS IP Address: 192.0.2.1\nKey Data:\n",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "key_servers": [
+              "192.0.2.1"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

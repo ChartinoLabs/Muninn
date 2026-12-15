@@ -1,0 +1,197 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip access-lists",
+  "schema": {
+    "name": "ShowAccessListsResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AccessList",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true
+              },
+              "entries": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "AccessListEntry",
+                    "fields": {
+                      "sequence": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "line": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "parsed": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "<class 'object'>"
+                        },
+                        "required": true
+                      },
+                      "matches": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Standard and extended IPv4 lists including an empty list",
+      "input": "Standard IP access list LAB-SOURCES\n    10 permit 192.0.2.0, wildcard bits 0.0.0.3\n    20 deny   any log\nExtended IP access list LAB-PROBE\n    10 permit icmp 192.0.2.0 0.0.0.3 any echo\n    20 permit udp host 192.0.2.2 any eq ntp\nExtended IP access list meraki-fqdn-dns\n",
+      "expected": {
+        "access_lists": {
+          "LAB-SOURCES": {
+            "type": "Standard IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit 192.0.2.0, wildcard bits 0.0.0.3",
+                "parsed": {
+                  "source": {
+                    "kind": "network",
+                    "value": "192.0.2.0",
+                    "wildcard": "0.0.0.3"
+                  }
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "deny",
+                "line": "deny any log",
+                "parsed": {
+                  "source": {
+                    "kind": "any"
+                  },
+                  "log": true
+                }
+              }
+            }
+          },
+          "LAB-PROBE": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit icmp 192.0.2.0 0.0.0.3 any echo",
+                "parsed": {
+                  "protocol": "icmp",
+                  "source": {
+                    "kind": "network",
+                    "value": "192.0.2.0",
+                    "wildcard": "0.0.0.3"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  },
+                  "icmp_message": "echo"
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "permit",
+                "line": "permit udp host 192.0.2.2 any eq ntp",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "host",
+                    "value": "192.0.2.2"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "ntp"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "meraki-fqdn-dns": {
+            "type": "Extended IP access list",
+            "entries": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "A time range outside its active period",
+      "input": "Extended IP access list LAB-TIMED\n    10 permit tcp any any eq 443 time-range LAB-HOURS (inactive)\n    20 deny ip any any\n",
+      "expected": {
+        "access_lists": {
+          "LAB-TIMED": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit tcp any any eq 443 time-range LAB-HOURS",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "443"
+                    ]
+                  },
+                  "time_range": {
+                    "name": "LAB-HOURS",
+                    "status": "inactive"
+                  }
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "deny",
+                "line": "deny ip any any",
+                "parsed": {
+                  "protocol": "ip",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

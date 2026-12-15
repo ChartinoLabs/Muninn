@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ipsec sa",
+  "schema": {
+    "name": "GroupIpsecResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Group",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Attachment",
+                    "fields": {
+                      "selectors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "name": "ReplayPolicy",
+                            "fields": {
+                              "replay_method": {
+                                "type": "str",
+                                "required": true
+                              },
+                              "replay_window": {
+                                "type": "int",
+                                "required": true
+                              }
+                            }
+                          }
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized excerpt from Cisco Genie 26.11 IOS-XE CLI samples",
+      "input": "SA created for group getvpn1:\n   GigabitEthernet0/0/1:\nprotocol = ip\nlocal ident  = 192.0.2.1, port = 0\nremote ident = 192.0.2.2, port = 0\ndirection: Both, replay(method/window): Counter/64\n",
+      "expected": {
+        "groups": {
+          "getvpn1": {
+            "interfaces": {
+              "GigabitEthernet0/0/1": {
+                "selectors": {
+                  "ip 192.0.2.1:0 192.0.2.2:0 Both": {
+                    "replay_method": "Counter",
+                    "replay_window": 64
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

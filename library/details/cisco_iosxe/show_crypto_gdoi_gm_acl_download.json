@@ -1,0 +1,62 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm acl download",
+  "schema": {
+    "name": "GroupAclResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "GroupAcl",
+            "fields": {
+              "downloaded": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Download",
+                    "fields": {
+                      "policy": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "local_policy": {
+                "type": "str",
+                "required": false
+              },
+              "default_bypass": {
+                "type": "bool",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized excerpt from Cisco IOS Security Command Reference, show crypto gdoi gm acl",
+      "input": "Group Name: GETV4\n ACL Downloaded From KS 192.0.2.1:\n   access-list   permit icmp host 192.0.2.2 host 192.0.2.3\n",
+      "expected": {
+        "groups": {
+          "GETV4": {
+            "downloaded": {
+              "192.0.2.1": {
+                "policy": "permit icmp host 192.0.2.2 host 192.0.2.3"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

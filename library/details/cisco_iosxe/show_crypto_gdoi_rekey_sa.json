@@ -1,0 +1,49 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi rekey sa",
+  "schema": {
+    "name": "RekeyResult",
+    "fields": {
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "RekeyPeer",
+              "fields": {
+                "statuses": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized excerpt from Cisco Genie 26.11 IOS-XE CLI samples",
+      "input": "dst             src             conn-id         status\n192.0.2.2       192.0.2.1       1712            ACTIVE\n",
+      "expected": {
+        "peers": {
+          "192.0.2.1": {
+            "192.0.2.2": {
+              "statuses": [
+                "ACTIVE"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

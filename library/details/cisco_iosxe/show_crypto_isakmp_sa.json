@@ -4,6 +4,29 @@
   "schema": {
     "name": "ShowCryptoIsakmpSaResult",
     "fields": {
+      "established_peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "EstablishedPeer",
+              "fields": {
+                "statuses": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
       "ipv4_sa": {
         "type": {
           "type": "dict",
@@ -30,6 +53,10 @@
               "status": {
                 "type": "str",
                 "required": true
+              },
+              "deleted": {
+                "type": "bool",
+                "required": false
               }
             }
           }
@@ -51,11 +78,36 @@
   },
   "examples": [
     {
-      "name": "show crypto isakmp sa output with no active SAs in either address family",
-      "input": "IPv4 Crypto ISAKMP SA\ndst             src             state          conn-id status\n\nIPv6 Crypto ISAKMP SA\n",
+      "name": "Sanitized excerpt from Cisco Genie 26.11 IOS-XE CLI samples",
+      "input": "IPv4 Crypto ISAKMP SA\ndst             src             state          conn-id status\n192.0.2.1       192.0.2.2       QM_IDLE           1064 ACTIVE\n192.0.2.2       192.0.2.1       MM_NO_STATE       1063 ACTIVE (deleted)\nIPv6 Crypto ISAKMP SA\n",
       "expected": {
-        "ipv4_sa": {},
-        "ipv6_sa": {}
+        "ipv4_sa": {
+          "1064": {
+            "dst": "192.0.2.1",
+            "src": "192.0.2.2",
+            "state": "QM_IDLE",
+            "conn_id": 1064,
+            "status": "ACTIVE"
+          },
+          "1063": {
+            "dst": "192.0.2.2",
+            "src": "192.0.2.1",
+            "state": "MM_NO_STATE",
+            "conn_id": 1063,
+            "status": "ACTIVE",
+            "deleted": true
+          }
+        },
+        "ipv6_sa": {},
+        "established_peers": {
+          "192.0.2.1": {
+            "192.0.2.2": {
+              "statuses": [
+                "ACTIVE"
+              ]
+            }
+          }
+        }
       }
     }
   ]

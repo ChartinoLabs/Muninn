@@ -1,0 +1,60 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip route 0.0.0.0",
+  "schema": {
+    "name": "ShowIpRouteDefaultResult",
+    "fields": {
+      "protocol": {
+        "type": "str",
+        "required": true
+      },
+      "distance": {
+        "type": "int",
+        "required": true
+      },
+      "metric": {
+        "type": "int",
+        "required": true
+      },
+      "tag": {
+        "type": "int",
+        "required": false
+      },
+      "paths": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Recursive static default",
+      "input": "Routing entry for 0.0.0.0/0, supernet\n  Known via \"static\", distance 5, metric 0, candidate default path\n  Tag 42\n  Routing Descriptor Blocks:\n  * 192.0.2.2\n      Route metric is 0, traffic share count is 1\n      Route tag 42\n",
+      "expected": {
+        "protocol": "static",
+        "distance": 5,
+        "metric": 0,
+        "tag": 42,
+        "paths": [
+          "192.0.2.2"
+        ]
+      }
+    },
+    {
+      "name": "Directly connected discard default",
+      "input": "Routing entry for 0.0.0.0/0, supernet\n  Known via \"static\", distance 5, metric 0 (connected), candidate default path\n  Tag 42\n  Routing Descriptor Blocks:\n  * directly connected, via Null0\n      Route metric is 0, traffic share count is 1\n      Route tag 42\n",
+      "expected": {
+        "protocol": "static",
+        "distance": 5,
+        "metric": 0,
+        "tag": 42,
+        "paths": [
+          "directly connected, via Null0"
+        ]
+      }
+    }
+  ]
+}

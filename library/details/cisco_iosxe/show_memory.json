@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show memory",
+  "schema": {
+    "name": "ShowMemoryResult",
+    "fields": {
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "MemoryPool",
+            "fields": {
+              "total_bytes": {
+                "type": "int",
+                "required": true
+              },
+              "used_bytes": {
+                "type": "int",
+                "required": true
+              },
+              "free_bytes": {
+                "type": "int",
+                "required": true
+              },
+              "lowest_bytes": {
+                "type": "int",
+                "required": true
+              },
+              "largest_bytes": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "dynamic_heap_limit_mb": {
+        "type": "int",
+        "required": false
+      },
+      "dynamic_heap_used_mb": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Memory pool summary before the allocator dump",
+      "input": "                Head    Total(b)     Used(b)     Free(b)   Lowest(b)  Largest(b)\nProcessor  7D0E9FFB3048   2085350840   207368716   1877982124   1690829600   1294249692\nreserve P  7D0E9FFB30A0      102404          92      102312      102312      102312\n lsmpi_io  7D0E9E22E1A8     3149400     3148576         824         824         412\nDynamic heap limit(MB) 376 \t Use(MB) 0\n",
+      "expected": {
+        "pools": {
+          "Processor": {
+            "total_bytes": 2085350840,
+            "used_bytes": 207368716,
+            "free_bytes": 1877982124,
+            "lowest_bytes": 1690829600,
+            "largest_bytes": 1294249692
+          },
+          "reserve P": {
+            "total_bytes": 102404,
+            "used_bytes": 92,
+            "free_bytes": 102312,
+            "lowest_bytes": 102312,
+            "largest_bytes": 102312
+          },
+          "lsmpi_io": {
+            "total_bytes": 3149400,
+            "used_bytes": 3148576,
+            "free_bytes": 824,
+            "lowest_bytes": 824,
+            "largest_bytes": 412
+          }
+        },
+        "dynamic_heap_limit_mb": 376,
+        "dynamic_heap_used_mb": 0
+      }
+    }
+  ]
+}

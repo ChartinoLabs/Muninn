@@ -4,6 +4,10 @@
   "schema": {
     "name": "ShowIpSlaAuthenticationResult",
     "fields": {
+      "authentication_method": {
+        "type": "str",
+        "required": false
+      },
       "authentication_enabled": {
         "type": "bool",
         "required": true
@@ -20,6 +24,15 @@
       "input": "IP SLAs control message authentication is disabled.\n",
       "expected": {
         "authentication_enabled": false
+      }
+    },
+    {
+      "name": "Authentication method and key chain on one line",
+      "input": "IP SLAs control message uses MD5 authentication, key chain name is: SLA-CONTROL\n",
+      "expected": {
+        "authentication_enabled": true,
+        "authentication_method": "MD5",
+        "key_chain": "SLA-CONTROL"
       }
     }
   ]

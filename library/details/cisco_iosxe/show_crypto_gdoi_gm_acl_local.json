@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm acl local",
+  "schema": {
+    "name": "GroupAclResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "GroupAcl",
+            "fields": {
+              "downloaded": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Download",
+                    "fields": {
+                      "policy": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "local_policy": {
+                "type": "str",
+                "required": false
+              },
+              "default_bypass": {
+                "type": "bool",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sanitized excerpt from Cisco GETVPN GDOI Bypass guide, local section",
+      "input": "Group Name: GETVPN\n ACL Configured Locally:\n ACL of default GDOI bypass policy: Disabled\n",
+      "expected": {
+        "groups": {
+          "GETVPN": {
+            "default_bypass": false
+          }
+        }
+      }
+    }
+  ]
+}
