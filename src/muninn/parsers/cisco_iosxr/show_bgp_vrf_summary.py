@@ -1,13 +1,13 @@
 """Parser for 'show bgp vrf <vrf> summary' commands on Cisco IOS-XR.
 
 IOS-XR ``show bgp vrf <vrf> summary`` (and the address-family-specific
-variants ``show bgp vrf <vrf> ipv4 unicast summary`` and
+variants for IPv4 unicast, IPv4 labeled-unicast and
 ``show bgp vrf <vrf> ipv6 unicast summary``) display BGP summary
 information for a single named VRF.  The output includes VRF state,
 route distinguisher, router identifier, local AS number, table metadata,
 the speaker process row, and an optional neighbor table.
 
-The output format is identical across all three command variants.
+The output format is identical across all command variants.
 
 The per-VRF output structure mirrors the sibling parser
 ``show_bgp_vrf_all_ipv4_unicast_summary``; parsing logic follows
@@ -20,23 +20,13 @@ from typing import Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr.show_bgp_summary import (
+    NeighborEntry,
+    parse_summary_neighbors,
+)
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
-
-
-class NeighborEntry(TypedDict):
-    """Schema for a single BGP neighbor in the VRF summary table."""
-
-    spk: int
-    remote_as: str
-    msg_rcvd: int
-    msg_sent: int
-    tbl_ver: int
-    in_queue: int
-    out_queue: int
-    up_down: str
-    state_pfxrcd: str
 
 
 class ProcessEntry(TypedDict):
@@ -139,29 +129,6 @@ def _is_noise_line(stripped: str) -> bool:
     return stripped.endswith("#") or "#show " in stripped.lower()
 
 
-def _parse_neighbor_line(
-    line: str,
-    neighbors: dict[str, NeighborEntry],
-) -> None:
-    """Parse a single neighbor data line and add to the neighbors dict."""
-    tokens = line.split()
-    min_tokens = 10
-    if len(tokens) < min_tokens:
-        return
-    address = tokens[0]
-    neighbors[address] = {
-        "spk": int(tokens[1]),
-        "remote_as": tokens[2],
-        "msg_rcvd": int(tokens[3]),
-        "msg_sent": int(tokens[4]),
-        "tbl_ver": int(tokens[5]),
-        "in_queue": int(tokens[6]),
-        "out_queue": int(tokens[7]),
-        "up_down": tokens[8],
-        "state_pfxrcd": " ".join(tokens[9:]),
-    }
-
-
 def _parse_process_line(line: str) -> ProcessEntry | None:
     """Parse a Speaker process data line."""
     m = _SPEAKER_RE.match(line)
@@ -255,10 +222,9 @@ def _parse_vrf_output(
             error message.
     """
     fields: dict[str, Any] = {}
-    neighbors: dict[str, NeighborEntry] = {}
-    in_neighbor_table = False
+    lines = output.splitlines()
 
-    for raw_line in output.splitlines():
+    for raw_line in lines:
         stripped = raw_line.strip()
 
         if _AF_NOT_CONFIGURED_RE.match(stripped):
@@ -269,19 +235,14 @@ def _parse_vrf_output(
             continue
 
         if _NEIGHBOR_HEADER_RE.match(stripped):
-            in_neighbor_table = True
-            continue
-
-        if in_neighbor_table:
-            _parse_neighbor_line(stripped, neighbors)
-            continue
+            break
 
         if _PROCESS_HEADER_RE.match(stripped):
             continue
 
         _match_header_line(stripped, fields)
 
-    return fields, neighbors
+    return fields, parse_summary_neighbors(lines)
 
 
 def _build_result(
@@ -332,6 +293,7 @@ def _build_result(
     return result
 
 
+@register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv4 labeled-unicast summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv4 unicast summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv6 unicast summary")
@@ -342,9 +304,10 @@ class ShowBgpVrfSummaryParser(BaseParser["ShowBgpVrfSummaryResult"]):
     distinguisher, router ID, local AS, table metadata, the speaker
     process row, and neighbor table entries.
 
-    Handles all three command variants:
+    Handles all command variants:
     - show bgp vrf <vrf> summary
     - show bgp vrf <vrf> ipv4 unicast summary
+    - show bgp vrf <vrf> ipv4 labeled-unicast summary
     - show bgp vrf <vrf> ipv6 unicast summary
     """
 

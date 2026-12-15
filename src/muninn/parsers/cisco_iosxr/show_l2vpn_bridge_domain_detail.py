@@ -8,7 +8,7 @@ L2 settings (MAC learning, flooding, snooping, ...).
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
@@ -100,6 +100,7 @@ class L2Settings(TypedDict):
     mac_limit_threshold_pct: NotRequired[int]
     mac_port_down_flush: NotRequired[str]
     mac_secure: NotRequired[str]
+    mac_secure_action: NotRequired[str]
     mac_secure_logging: NotRequired[str]
     split_horizon_group: NotRequired[str]
     e_tree: NotRequired[str]
@@ -153,6 +154,9 @@ class PseudowireEntry(L2Settings):
     nexthop: NotRequired[str]
     is_evpn: bool
     state: str
+    backup_state: NotRequired[str]
+    primary_neighbor: NotRequired[str]
+    primary_pw_id: NotRequired[int]
     state_detail: str
     state_reason: NotRequired[str]
     evi: NotRequired[int]
@@ -389,7 +393,8 @@ _MAC_LIMIT_REACHED_RE = re.compile(
 )
 _LOGGING_RE = re.compile(
     r"^(?P<label>MAC Secure|Dynamic ARP Inspection|IP Source Guard): "
-    r"(?P<state>\S+), Logging: (?P<logging>\S+)$"
+    r"(?P<state>\S+), Logging: (?P<logging>[^,\s]+)"
+    r"(?:, Action: (?P<action>[^,]+)(?:, Threshold: .+)?)?$"
 )
 _MAC_LIST_RE = re.compile(
     r"^(?P<label>BVI MAC address|Virtual MAC addresses|Static MAC addresses"
@@ -436,6 +441,7 @@ _PW_TYPE_RE = re.compile(
     r"interworking (?P<iw>\S+)$"
 )
 _ENCAP_TYPE_RE = re.compile(r"^Encap type (?P<type>\S+), control word (?P<cw>\S+)$")
+_BACKUP_RE = re.compile(r"^Backup for neighbor (\S+) PW ID (\d+) \( (.+?) \)$")
 _BACKUP_DELAY_RE = re.compile(r"^PW backup disable delay (?P<secs>\d+) sec$")
 _SEQUENCING_RE = re.compile(r"^Sequencing (?P<seq>.+)$")
 _FLOW_LABEL_RE = re.compile(
@@ -482,6 +488,22 @@ def _put(obj: dict[str, Any], key: str, value: str, conv: Callable = str) -> Non
     """Store value under key unless it is a placeholder."""
     if value.strip().lower() not in _PLACEHOLDERS:
         obj[key] = conv(value.strip())
+
+
+def domain_blocks(output: str) -> Iterator[tuple[re.Match[str], list[str]]]:
+    """Yield summary or private blocks, ignoring global trace preambles."""
+    header = None
+    lines: list[str] = []
+    for raw in output.splitlines():
+        line = raw.strip()
+        if match := _BD_RE.fullmatch(line.partition(", I-MSTi:")[0]):
+            if header:
+                yield header, lines
+            header, lines = match, []
+        elif header and line:
+            lines.append(line)
+    if header:
+        yield header, lines
 
 
 def _on_bd(m: re.Match[str], st: _State) -> None:
@@ -594,6 +616,8 @@ def _on_logging(m: re.Match[str], st: _State) -> None:
     key = _LOGGING_FIELDS[m.group("label")]
     st.obj[key] = m.group("state")
     st.obj[f"{key}_logging"] = m.group("logging")
+    if m["action"] and key == "mac_secure":
+        st.obj["mac_secure_action"] = m["action"]
 
 
 def _on_mac_list(m: re.Match[str], st: _State) -> None:
@@ -719,6 +743,10 @@ def _on_encap_type(m: re.Match[str], st: _State) -> None:
     st.obj["control_word"] = m.group("cw")
 
 
+def _on_backup(m: re.Match[str], st: _State) -> None:
+    st.obj.update(primary_neighbor=m[1], primary_pw_id=int(m[2]), backup_state=m[3])
+
+
 def _on_backup_delay(m: re.Match[str], st: _State) -> None:
     st.obj["pw_backup_disable_delay_seconds"] = int(m.group("secs"))
 
@@ -786,6 +814,7 @@ _DISPATCH: tuple[tuple[re.Pattern[str], _Handler], ...] = (
     (_SOURCE_RE, _on_source),
     (_PW_TYPE_RE, _on_pw_type),
     (_ENCAP_TYPE_RE, _on_encap_type),
+    (_BACKUP_RE, _on_backup),
     (_BACKUP_DELAY_RE, _on_backup_delay),
     (_SEQUENCING_RE, _on_sequencing),
     (_FLOW_LABEL_RE, _on_flow_label),

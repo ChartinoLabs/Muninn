@@ -443,7 +443,7 @@ def _parse_header(lines: list[str]) -> dict[str, object]:
     return fields
 
 
-def _split_rd_sections(
+def split_rd_sections(
     lines: list[str],
 ) -> tuple[list[str], list[tuple[str, str | None, int | None, list[str]]]]:
     """Split output into header and Route Distinguisher sections.
@@ -585,7 +585,7 @@ class ShowBgpL2vpnEvpnParser(BaseParser["ShowBgpL2vpnEvpnResult"]):
         total_prefixes, total_paths = _extract_totals(raw_lines)
 
         # Split into header and RD sections
-        header_lines, rd_sections = _split_rd_sections(raw_lines)
+        header_lines, rd_sections = split_rd_sections(raw_lines)
 
         # Parse header and validate required fields
         header = _parse_header(header_lines)

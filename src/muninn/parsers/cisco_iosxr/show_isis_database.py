@@ -1,0 +1,42 @@
+"""Parse Cisco IOS-XR `show isis database`."""
+
+from typing import ClassVar, TypedDict, cast
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr import show_isis_database_detail as detail
+from muninn.parsers.cisco_iosxr.show_isis_database_detail import (
+    IsisLspHeader,
+    ShowIsisDatabaseDetailResult,
+)
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class ShowIsisDatabaseResult(TypedDict):
+    """Full LSP headers by instance, level, origin and fragment."""
+
+    instances: dict[str, dict[str, dict[str, dict[str, IsisLspHeader]]]]
+
+
+@register(OS.CISCO_IOSXR, "show isis database")
+class ShowIsisDatabaseParser(BaseParser[ShowIsisDatabaseResult]):
+    """Read show isis database on IOS-XR."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ISIS})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowIsisDatabaseResult:
+        """Extract IS-IS database data from the command output."""
+        database = cast(
+            ShowIsisDatabaseDetailResult,
+            detail.ShowIsisDatabaseDetailParser.parse(output),
+        )
+        instances: dict[str, dict[str, dict[str, dict[str, IsisLspHeader]]]] = {}
+        for instance, levels in database["instances"].items():
+            for level, lsps in levels.items():
+                origins = instances.setdefault(instance, {}).setdefault(level, {})
+                for lsp_id, entry in lsps.items():
+                    origin, fragment = lsp_id.rsplit("-", 1)
+                    origins.setdefault(origin, {})[fragment] = entry
+        return {"instances": instances}

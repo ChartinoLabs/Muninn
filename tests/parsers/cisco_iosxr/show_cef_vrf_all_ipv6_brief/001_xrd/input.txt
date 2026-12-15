@@ -1,0 +1,97 @@
+Mon Dec 14 23:44:26.814 UTC
+
+VRF: **iid
+_____________
+
+::/0
+  drop       default handler
+fe80::/10
+  receive
+ff02::/16
+  receive
+ff02::2/128
+  receive
+ff02::1:ff00:0/104
+  receive
+ff05::/16
+  receive
+ff12::/16
+  receive
+
+VRF: BLUE
+_____________
+
+::/0
+  drop       default handler
+2001:db8:10:1::/64
+  connected  Loopback1
+2001:db8:10:1::1/128
+  receive    Loopback1
+fe80::/10
+  receive
+ff02::/16
+  receive
+ff02::2/128
+  receive
+ff02::1:ff00:0/104
+  receive
+ff05::/16
+  receive
+ff12::/16
+  receive
+
+VRF: RED
+_____________
+
+::/0
+  drop       default handler
+2001:db8:20:1::/64
+  connected  Loopback2
+2001:db8:20:1::1/128
+  receive    Loopback2
+fe80::/10
+  receive
+ff02::/16
+  receive
+ff02::2/128
+  receive
+ff02::1:ff00:0/104
+  receive
+ff05::/16
+  receive
+ff12::/16
+  receive
+
+VRF: default
+_____________
+
+::/0
+  drop       default handler
+2001:db8:1::/64
+  connected  GigabitEthernet0/0/0/0
+2001:db8:1::1/128
+  receive    GigabitEthernet0/0/0/0
+2001:db8:1::2/128
+  2001:db8:1::2/128  GigabitEthernet0/0/0/0
+2001:db8:2::/64
+  connected  GigabitEthernet0/0/0/1
+2001:db8:2::1/128
+  receive    GigabitEthernet0/0/0/1
+2001:db8:2::2/128
+  2001:db8:2::2/128  GigabitEthernet0/0/0/1
+2001:db8:ff::2/128
+  recursive    2001:db8:1::2/128
+
+  recursive    2001:db8:2::2/128
+fe80::/10
+  receive
+ff02::/16
+  receive
+ff02::2/128
+  receive
+ff02::1:ff00:0/104
+  receive
+ff05::/16
+  receive
+ff12::/16
+  receive
