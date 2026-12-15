@@ -341,6 +341,7 @@ def _process_line(state: _ParserState, line: str) -> None:
     _handle_police_counters(state, line)
 
 
+@register(OS.CISCO_IOS, "show policy-map control-plane")
 @register(OS.CISCO_IOSXE, "show policy-map control-plane")
 class ShowPolicyMapControlPlaneParser(
     BaseParser[ShowPolicyMapControlPlaneResult],

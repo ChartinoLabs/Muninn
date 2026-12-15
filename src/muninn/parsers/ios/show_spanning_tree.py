@@ -199,7 +199,9 @@ def _parse_bridge_id(lines: list[str], is_root: bool) -> BridgeIdEntry:
     return cast(BridgeIdEntry, bridge)
 
 
-def _parse_interfaces(lines: list[str]) -> dict[str, InterfaceEntry]:
+def parse_interfaces(
+    lines: list[str], *, by_instance: bool = False
+) -> dict[str, InterfaceEntry]:
     """Parse the interface table section."""
     interfaces: dict[str, InterfaceEntry] = {}
 
@@ -209,7 +211,12 @@ def _parse_interfaces(lines: list[str]) -> dict[str, InterfaceEntry]:
             continue
 
         raw_name = m.group(1)
-        name = canonical_interface_name(raw_name, os=OS.CISCO_IOS)
+        if by_instance:
+            if not _INSTANCE_RE.fullmatch(raw_name):
+                continue
+            name = raw_name
+        else:
+            name = canonical_interface_name(raw_name, os=OS.CISCO_IOS)
         role_abbr = m.group(2).lower()
         status_abbr = m.group(3).rstrip("*").lower()
 
@@ -286,7 +293,7 @@ def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
         elif _SEPARATOR_RE.match(line.strip()):
             past_header = True
 
-    interfaces = _parse_interfaces(intf_lines)
+    interfaces = parse_interfaces(intf_lines)
 
     return {
         "name": name,
@@ -299,6 +306,7 @@ def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
 
 @register(OS.CISCO_IOS, "show spanning-tree")
 @register(OS.CISCO_IOSXE, "show spanning-tree")
+@register(OS.CISCO_IOSXE, r"show spanning-tree vlan (?P<vlan>\d+)")
 class ShowSpanningTreeParser(BaseParser[ShowSpanningTreeResult]):
     """Parser for 'show spanning-tree' on IOS/IOS-XE."""
 
@@ -318,4 +326,26 @@ class ShowSpanningTreeParser(BaseParser[ShowSpanningTreeResult]):
         for name, block_lines in blocks:
             instances[name] = _parse_instance(name, block_lines)
 
+        return {"instances": instances}
+
+
+class ShowSpanningTreeInterfaceResult(TypedDict):
+    """One row per VLAN or MST instance on the requested port."""
+
+    instances: dict[str, InterfaceEntry]
+
+
+@register(OS.CISCO_IOS, r"show spanning-tree interface (?P<interface>\S+)")
+class ShowSpanningTreeInterfaceParser(BaseParser[ShowSpanningTreeInterfaceResult]):
+    """Parse the instance table of a single IOS spanning tree port."""
+
+    tags: ClassVar[frozenset[ParserTag]] = ShowSpanningTreeParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> ShowSpanningTreeInterfaceResult:
+        """Keep the printed instance name, including its VLAN or MST prefix."""
+        instances = parse_interfaces(output.splitlines(), by_instance=True)
+        if not instances:
+            msg = "No spanning tree instances found"
+            raise ValueError(msg)
         return {"instances": instances}

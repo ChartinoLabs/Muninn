@@ -37,6 +37,8 @@ class ShowProcessesMemoryResult(TypedDict):
     and a processes dict keyed by PID string.
     """
 
+    processor_pool: NotRequired[PoolSummary]
+    io_pool: NotRequired[PoolSummary]
     processes: NotRequired[dict[str, list[ProcessEntry]]]
 
 

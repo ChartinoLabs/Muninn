@@ -12,7 +12,7 @@ from muninn.tags import ParserTag
 _QUEUE_HEADER_RE = re.compile(r"^authen\s+queue=(?P<queue>\S+)\s*$")
 _PERMANENT_HEADER_RE = re.compile(r"^permanent\s+lists\s*$", re.IGNORECASE)
 _ENTRY_RE = re.compile(
-    r"^\s+name=\s*(?P<name>.+?)\s+valid=(?P<valid>\S+)\s+id=(?P<id>\d+)\s+"
+    r"^\s+name=\s*(?P<name>.+?)\s+valid=(?P<valid>\S+)\s+id=(?P<id>[\da-fA-F]+)\s+"
     r":state=(?P<state>\S+)\s+:\s*(?P<methods>.*?)\s*$"
 )
 
@@ -21,9 +21,10 @@ class MethodListEntry(TypedDict):
     """Schema for a single AAA authentication method-list entry."""
 
     valid: bool
-    id: int
+    id: NotRequired[int]
     state: str
     methods: list[str]
+    method_chain: NotRequired[str]
     server_group: NotRequired[str]
 
 
@@ -59,12 +60,16 @@ def _make_entry(match: re.Match[str]) -> MethodListEntry:
     """Build a MethodListEntry from a matched entry line."""
     methods_field = match.group("methods").strip()
     methods = methods_field.split() if methods_field else []
-    return {
+    entry: MethodListEntry = {
         "valid": match.group("valid").upper() == "TRUE",
-        "id": int(match.group("id")),
         "state": match.group("state"),
         "methods": methods,
     }
+    if match.group("id").isdigit():
+        entry["id"] = int(match.group("id"))
+    if "SERVER_GROUP" in methods and methods[-1] != "SERVER_GROUP":
+        entry["method_chain"] = " ".join(methods)
+    return entry
 
 
 def _try_header(raw_line: str, state: _ParseState) -> bool:

@@ -23,6 +23,8 @@ class DhcpSnoopingInterface(TypedDict):
     """Schema for DHCP snooping bindings on an interface."""
 
     vlan: dict[str, DhcpSnoopingBindingEntry]
+    additional: NotRequired[dict[str, dict[str, DhcpSnoopingBindingEntry]]]
+    static: NotRequired[dict[str, dict[str, str]]]
 
 
 class ShowIpDhcpSnoopingBindingResult(TypedDict):
@@ -32,6 +34,7 @@ class ShowIpDhcpSnoopingBindingResult(TypedDict):
     interfaces: NotRequired[dict[str, DhcpSnoopingInterface]]
 
 
+@register(OS.CISCO_IOSXE, "show ip source binding")
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping binding")
 @register(OS.CISCO_IOS, "show ip dhcp snooping binding")
 class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult]):
@@ -45,7 +48,7 @@ class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult
     )
 
     _ENTRY_PATTERN = re.compile(
-        r"^(?P<mac>\S+)\s+(?P<ip>\S+)\s+(?P<lease>\d+)\s+(?P<type>\S+)\s+"
+        r"^(?P<mac>\S+)\s+(?P<ip>\S+)\s+(?P<lease>\d+|infinite)\s+(?P<type>\S+)\s+"
         r"(?P<vlan>\d+)\s+(?P<interface>\S+)$"
     )
     _TOTAL_PATTERN = re.compile(
@@ -70,23 +73,13 @@ class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult
             ValueError: If the output cannot be parsed.
         """
         result: ShowIpDhcpSnoopingBindingResult = {"total_bindings": 0}
+        saw_total = False
 
         for line in output.splitlines():
             line = line.strip()
-            if not line:
-                continue
-
-            if line.lower().startswith("show ip dhcp snooping binding"):
-                continue
-
-            if line.lower().startswith("macaddress"):
-                continue
-
-            if set(line) == {"-"}:
-                continue
-
             total_match = cls._TOTAL_PATTERN.match(line)
             if total_match:
+                saw_total = True
                 result["total_bindings"] = int(total_match.group("count"))
                 continue
 
@@ -96,14 +89,30 @@ class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult
                 interface = cls._normalize_interface(entry_match.group("interface"))
                 vlan = entry_match.group("vlan")
                 interface_entry = interfaces.setdefault(interface, {"vlan": {}})
-                interface_entry["vlan"][vlan] = {
+                mac = entry_match["mac"]
+                ip = entry_match["ip"]
+                if entry_match["type"] == "static":
+                    interface_entry.setdefault("static", {}).setdefault(vlan, {})[
+                        mac
+                    ] = ip
+                    continue
+                entry: DhcpSnoopingBindingEntry = {
                     "mac": entry_match.group("mac"),
                     "ip": entry_match.group("ip"),
                     "lease": int(entry_match.group("lease")),
                     "type": entry_match.group("type"),
                 }
 
-        if "total_bindings" not in result:
+                # Preserve the legacy first row and retain other clients on the VLAN.
+                if vlan in interface_entry["vlan"]:
+                    extra = interface_entry.setdefault("additional", {}).setdefault(
+                        vlan, {}
+                    )
+                    extra[f"{mac}/{ip}"] = entry
+                else:
+                    interface_entry["vlan"][vlan] = entry
+
+        if not saw_total:
             msg = "No total bindings line found"
             raise ValueError(msg)
 

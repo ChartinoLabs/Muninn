@@ -121,6 +121,7 @@ def _process_line(
             return
 
 
+@register(OS.CISCO_IOS, "show bootvar")
 @register(OS.CISCO_IOSXE, "show bootvar")
 class ShowBootvarParser(BaseParser[ShowBootvarResult]):
     """Parser for 'show bootvar' command.

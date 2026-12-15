@@ -56,6 +56,7 @@ class ProcessEntry(TypedDict):
 class ShowProcessesCpuSortedResult(TypedDict):
     """Schema for 'show processes cpu sorted' parsed output."""
 
+    ospf_tasks: NotRequired[list[str]]
     cpu_util_five_sec: int
     cpu_util_five_sec_interrupt: int
     cpu_util_one_min: int
@@ -163,7 +164,15 @@ class ShowProcessesCpuSortedParser(BaseParser[ShowProcessesCpuSortedResult]):
         result: dict = {}
 
         _parse_summary(lines, result)
-        result["processes"] = _parse_processes(lines)
+        processes = _parse_processes(lines)
+        result["processes"] = processes
+        tasks = {
+            row["process"]
+            for row in processes.values()
+            if re.fullmatch(r"OSPF-\d+ (?:Router|Hello)", row["process"])
+        }
+        if tasks:
+            result["ospf_tasks"] = sorted(tasks)
 
         # Validate required summary fields.
         for required in (

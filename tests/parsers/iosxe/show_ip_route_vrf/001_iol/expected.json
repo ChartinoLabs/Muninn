@@ -1,0 +1,70 @@
+{
+    "vrf": "BLUE",
+    "routes": {
+        "10.10.0.0/24": {
+            "protocol": "connected",
+            "next_hops": {
+                "BLUE": {
+                    "direct": {
+                        "Ethernet0/2.10": {
+                            "outgoing_interface": "Ethernet0/2.10"
+                        }
+                    }
+                }
+            }
+        },
+        "10.10.0.1/32": {
+            "protocol": "local",
+            "next_hops": {
+                "BLUE": {
+                    "direct": {
+                        "Ethernet0/2.10": {
+                            "outgoing_interface": "Ethernet0/2.10"
+                        }
+                    }
+                }
+            }
+        },
+        "172.10.1.0/24": {
+            "protocol": "static",
+            "next_hops": {
+                "BLUE": {
+                    "direct": {
+                        "Null0": {
+                            "outgoing_interface": "Null0"
+                        }
+                    }
+                }
+            }
+        },
+        "172.10.2.0/24": {
+            "protocol": "bgp",
+            "next_hops": {
+                "BLUE": {
+                    "10.255.0.2": {
+                        "recursive": {
+                            "admin_distance": 200,
+                            "metric": 22,
+                            "next_hop": "10.255.0.2",
+                            "age": "00:00:13"
+                        }
+                    }
+                }
+            }
+        },
+        "198.18.1.0/24": {
+            "protocol": "static",
+            "next_hops": {
+                "BLUE": {
+                    "10.10.0.2": {
+                        "recursive": {
+                            "admin_distance": 9,
+                            "metric": 0,
+                            "next_hop": "10.10.0.2"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

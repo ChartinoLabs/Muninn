@@ -24,6 +24,7 @@ class ShowVrfResult(TypedDict):
     vrfs: dict[str, VrfEntry]
 
 
+@register(OS.CISCO_IOS, "show vrf")
 @register(OS.CISCO_IOSXE, "show vrf")
 class ShowVrfParser(BaseParser[ShowVrfResult]):
     """Parser for 'show vrf' command.

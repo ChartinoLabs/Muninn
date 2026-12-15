@@ -363,35 +363,51 @@ class ShowInterfacesSwitchportParser(BaseParser["ShowInterfacesSwitchportResult"
         Raises:
             ValueError: If no interfaces are found in the output.
         """
-        interfaces: dict[str, SwitchportEntry] = {}
-        current_name: str | None = None
-        current_fields: dict[str, str] = {}
-        last_key: str | None = None
+        return _parse_switchports(output)
 
-        for line in output.splitlines():
-            # Interface name header — flush previous block first
-            m_name = _NAME_RE.match(line)
-            if m_name:
-                if current_name is not None:
-                    interfaces[current_name] = _build_entry(current_fields)
-                current_name = canonical_interface_name(
-                    m_name.group(1), os=OS.CISCO_IOS
-                )
-                current_fields = {}
-                last_key = None
-                continue
 
-            if current_name is None:
-                continue
+def _parse_switchports(output: str) -> ShowInterfacesSwitchportResult:
+    interfaces: dict[str, SwitchportEntry] = {}
+    current_name: str | None = None
+    current_fields: dict[str, str] = {}
+    last_key: str | None = None
 
-            last_key = _process_line(line, current_fields, last_key)
+    for line in output.splitlines():
+        # Interface name header — flush previous block first
+        m_name = _NAME_RE.match(line)
+        if m_name:
+            if current_name is not None:
+                interfaces[current_name] = _build_entry(current_fields)
+            current_name = canonical_interface_name(m_name.group(1), os=OS.CISCO_IOS)
+            current_fields = {}
+            last_key = None
+            continue
 
-        # Flush trailing interface block
-        if current_name is not None:
-            interfaces[current_name] = _build_entry(current_fields)
+        if current_name is None:
+            continue
 
-        if not interfaces:
-            msg = "No interfaces found in output"
-            raise ValueError(msg)
+        last_key = _process_line(line, current_fields, last_key)
 
-        return ShowInterfacesSwitchportResult(interfaces=interfaces)
+    # Flush trailing interface block
+    if current_name is not None:
+        interfaces[current_name] = _build_entry(current_fields)
+
+    if not interfaces:
+        msg = "No interfaces found in output"
+        raise ValueError(msg)
+
+    return ShowInterfacesSwitchportResult(interfaces=interfaces)
+
+
+@register(OS.CISCO_IOS, r"show interface (?P<interface>\S+) switchport")
+class ShowInterfaceSwitchportParser(BaseParser[SwitchportEntry]):
+    """Return the requested port's settings, including routed port state."""
+
+    tags: ClassVar[frozenset[ParserTag]] = ShowInterfacesSwitchportParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> SwitchportEntry:
+        """Use the same field and continuation rules as the full table."""
+        ports = _parse_switchports(output)["interfaces"]
+        (entry,) = ports.values()
+        return entry

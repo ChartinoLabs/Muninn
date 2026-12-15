@@ -1,0 +1,38 @@
+"""Parse the IOS-XE interface view of MST and PVST."""
+
+import re
+from typing import ClassVar, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_interfaces
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class ShowSpanningTreeInterfaceResult(TypedDict):
+    """Each row describes the requested port in one tree."""
+
+    instances: dict[str, InterfaceEntry]
+
+
+@register(OS.CISCO_IOSXE, r"show spanning-tree interface (?P<interface>\S+)")
+class ShowSpanningTreeInterfaceParser(BaseParser[ShowSpanningTreeInterfaceResult]):
+    """The instance column replaces the port column in the regular table."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.STP})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowSpanningTreeInterfaceResult:
+        """Use the same role and state normalization as show spanning-tree."""
+        instances = parse_interfaces(
+            [
+                line
+                for line in output.splitlines()
+                if re.match(r"^(MST|VLAN)\d+\s", line)
+            ]
+        )
+        if not instances:
+            msg = "No spanning-tree interface rows"
+            raise ValueError(msg)
+        return {"instances": instances}

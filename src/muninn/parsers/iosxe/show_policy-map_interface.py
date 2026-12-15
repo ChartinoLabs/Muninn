@@ -39,6 +39,7 @@ class QueueingEntry(TypedDict):
     queue_limit_packets: NotRequired[int]
     queue_limit_bytes: NotRequired[int]
     queue_depth: int
+    flow_drops: NotRequired[int]
     total_drops: int
     no_buffer_drops: int
     pkts_output: NotRequired[int]
@@ -159,7 +160,8 @@ _QUEUE_LIMIT_PACKETS_RE = re.compile(r"^\s*queue\s+limit\s+(\d+)\s+packets")
 _QUEUE_LIMIT_BYTES_RE = re.compile(r"^\s*queue\s+limit\s+(\d+)\s+bytes")
 
 _QUEUE_DEPTH_RE = re.compile(
-    r"^\s*\(?queue\s+depth/total\s+drops/no-buffer\s+drops\)?\s+(\d+)/(\d+)/(\d+)"
+    r"^\s*\(?queue\s+depth/total\s+drops/no-buffer\s+drops(?:/flowdrops)?\)?"
+    r"\s+(\d+)/(\d+)/(\d+)(?:/(\d+))?"
 )
 
 _PKTS_OUTPUT_RE = re.compile(r"^\s*\(?pkts\s+output/bytes\s+output\)?\s+(\d+)/(\d+)")
@@ -352,6 +354,8 @@ def _try_match_queue_stats(
         queueing["queue_depth"] = int(qd_m.group(1))
         queueing["total_drops"] = int(qd_m.group(2))
         queueing["no_buffer_drops"] = int(qd_m.group(3))
+        if qd_m.group(4):
+            queueing["flow_drops"] = int(qd_m.group(4))
         return True
 
     po_m = _PKTS_OUTPUT_RE.match(stripped)
@@ -866,6 +870,7 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
     return result
 
 
+@register(OS.CISCO_IOS, r"show policy-map interface (?P<interface>\S+) output")
 @register(OS.CISCO_IOSXE, "show policy-map interface")
 class ShowPolicyMapInterfaceParser(
     BaseParser[ShowPolicyMapInterfaceResult],

@@ -138,6 +138,7 @@ _ORIGIN_LINE_RE = re.compile(
 
 _NEXT_HOP_RE = re.compile(
     r"^\s+(?P<nexthop>\S+)"
+    r"(?:\s+\([0-9A-Fa-f]*:[0-9A-Fa-f:]+\))?"  # IPv6 link-local address
     r"(?:\s+\(metric\s+(?P<nh_metric>\d+)\s*\))?"  # optional (metric N)
     r"(?:\s+\((?:(?P<inaccessible>inaccessible)|via\s+(?P<via>vrf\s+\S+|default))\)){0,2}"
     r"\s+from\s+(?P<from>\S+)"
@@ -186,6 +187,7 @@ def _apply_path_source(line: str, path: PathEntry) -> None:
     if aggregate:
         path["aggregator_as"] = int(aggregate[1])
         path["aggregator_id"] = aggregate[2]
+    line = re.sub(r"imported path from \[([\d.:]+)\]", r"imported path from \1:", line)
     imported = re.search(
         r"imported path from (?:(\d+(?:\.\d+)*:\d+):)?(\S+)(?: \(([^)]+)\))?", line
     )

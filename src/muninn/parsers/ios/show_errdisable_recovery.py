@@ -59,7 +59,8 @@ def _try_reason_row(line: str, reasons: dict[str, bool]) -> bool:
     if match is None:
         return False
     reason = match.group("reason").strip()
-    if not reason:
+    # IOSvL2 truncates a recovery instruction to the reason column width.
+    if not reason or reason.lower().startswith("recovery command:"):
         return False
     reasons[reason] = match.group("status").lower() == "enabled"
     return True

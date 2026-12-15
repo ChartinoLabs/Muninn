@@ -20,16 +20,149 @@ from muninn.registry import ParserCandidate, ParserSource, RuntimeRegistry
 
 logger = logging.getLogger(__name__)
 
+
+def _empty_iosxe_table(command: str, text: str) -> bool:
+    """Check replies whose meaning depends on the IOS-XE command."""
+    command = " ".join(command.lower().split())
+    # Other CDP commands can return a structured disabled state.
+    if command == "show cdp interface":
+        return text == "% CDP is not enabled"
+    if re.fullmatch(r"show ip route(?: isis| vrf [^\s*]+)?", command):
+        return bool(
+            re.fullmatch(
+                r"(?:Routing Table: [^\n]+\s+)?(?:Codes:[^\n]*(?:\n[ \t][^\n]*)*\s+)?"
+                r"Gateway of last resort is [^\n]+"
+                r"(?:\s+[\d./]+ is (?:variably )?subnetted[^\n]*)*",
+                text,
+            )
+        )
+    if command in {"show isis neighbors", "show isis database"}:
+        return bool(
+            re.fullmatch(
+                r"(?i)(?:%\s*)?(?:IS-?IS (?:is )?)?not (?:active|running)\.?", text
+            )
+        )
+    if re.fullmatch(r"show bgp vpnv6 unicast vrf [^\s*]+ summary", command):
+        return text == "% Unknown VRF" or bool(
+            re.fullmatch(
+                r"(?:% )?BGP (?:is )?not (?:active|running)\.?"
+                r"|(?:BGP router identifier [\s\S]*\n)?Neighbor\s+V\s+AS\s+MsgRcvd\s+"
+                r"MsgSent\s+TblVer\s+InQ\s+OutQ\s+Up/Down\s+State/PfxRcd",
+                text,
+            )
+        )
+    if command == "show ip bgp" and re.fullmatch(
+        r"(?:BGP table version [\s\S]*\n\s*)?Network\s+Next Hop\s+"
+        r"Metric\s+LocPrf\s+Weight\s+Path",
+        text,
+    ):
+        return True
+    return command in {
+        "show ip bgp",
+        "show bgp all",
+        "show ip bgp all",
+        "show bgp all detail",
+        "show ip bgp all detail",
+    } and bool(re.fullmatch(r"(?:% )?BGP (?:is )?not (?:active|running)\.?", text))
+
+
 # Whole replies that mean there is nothing to report, usually because a feature is
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
 _NOTHING_TO_REPORT = {
+    OS.CISCO_IOS: re.compile(
+        r"no spanning tree info available for \S+"
+        r"|no spanning tree instance exists\.?"
+        r"|(?:%\s*)?not (?:active|running)\.?"
+        r"|port-security feature is not supported on this interface \S+"
+        r"|(?:%\s*)?(?:VTP|spanning[ -]tree|port-security|EtherChannel) "
+        r"(?:is )?not (?:active|running|enabled|configured)\.?"
+        r"|(?:Interface\s+VTP Status"
+        r"|Port\s+Name\s+Status\s+Vlan\s+Duplex\s+Speed\s+Type"
+        r"|ErrDisable Reason\s+(?:Detection\s+Mode|Timer Status|Flaps\s+Time \(sec\))"
+        r"|(?:Vlan|Instance|Interface)\s+Role\s+Sts\s+Cost\s+Prio\.Nbr\s+Type"
+        r"|Name\s+Interface\s+Inconsistency|VLAN\s+Name\s+Status\s+Ports"
+        r"|Name\s+Blocking\s+Listening\s+Learning\s+Forwarding\s+STP Active"
+        r"|(?:Flags:[^\n]*\n(?:[ \t][^\n]*\n|\n)*)?"
+        r"(?:Number of channel-groups in use:\s+0\s+Number of aggregators:\s+0\s+)?"
+        r"Group\s+Port-channel\s+Protocol\s+Ports)(?:\s+[-+ ]+)?"
+        r"|Name:\s+\S+|(?:VLAN|MST)\d+"
+        r"|VTP statistics:|Mac Entries for Vlan \d+:(?:\s+-+)?"
+        r"|% No conditions found"
+        r"|(?:Routing Table: +\S+\s+)?(?:Codes: [^\n]*(?:\n[ \t][^\n]*)*\s+)?"
+        r"Gateway of last resort is not set"
+        r"|(?:IP routing table name is [^\n]+\s+)?"
+        r"(?:IP routing table maximum-paths is \d+\s+)?"
+        r"Route Source\s+Networks\s+Subnets\s+Replicates\s+Overhead\s+Memory \(bytes\)"
+        r"|Host\s+Port\s+Flags\s+Age\s+Type\s+Address\(es\)"
+        r"|Tty\s+Typ\s+Tx/Rx\s+A\s+Modem\s+Roty\s+AccO\s+AccI\s+Uses\s+Noise\s+Overruns\s+Int"
+        r"|PID\s+TTY\s+Allocated\s+Freed\s+Holding\s+Getbufs\s+Retbufs\s+Process"
+        r"|PID\s+Runtime\(ms\)\s+Invoked\s+uSecs\s+5Sec\s+1Min\s+5Min\s+TTY\s+Process"
+        r"|(?:% *)?No (?:RADIUS servers|AAA servers|SNMP users|TACACS\+ servers)"
+        r"(?: (?:found|configured))?\.?"
+        r"|(?:% *)?(?:CDP|LLDP|NTP|SNMP|AAA|SSH) (?:is )?not (?:active|running)\.?"
+        r"|Name\s+Default RD\s+Protocols\s+Interfaces"
+        r"|Interface\s+IP-Address\s+OK\?\s+Method\s+Status\s+Protocol"
+        r"|Line\s+User\s+Host\(s\)\s+Idle\s+Location"
+        r"(?:\s+Interface\s+User\s+Mode\s+Idle\s+Peer Address)?"
+        r"|(?:Capability [Cc]odes:[^\n]*(?:\n[ \t][^\n]*)*\s+)?"
+        r"Device ID\s+Local Int(?:rfce|f)\s+Hold(?:tme|-time)\s+Capability"
+        r"(?:\s+Platform)?\s+Port ID(?:\s+Total (?:cdp )?entries displayed *: *0)?"
+        r"|address\s+ref clock\s+st\s+when\s+poll\s+reach\s+delay\s+offset\s+disp"
+        r"(?:\s+\* sys.peer,[^\n]+)?"
+        r"|(?:(?:authen|author|acct) queue=\S+\s*)+(?:permanent lists)?",
+        re.IGNORECASE,
+    ),
     OS.CISCO_IOSXE: re.compile(
-        r"Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
+        r"There are no active sessions"
+        r"|Slot\s+Type\s+State\s+Insert time \(ago\)\s+-+\s+-+\s+-+\s+-+"
+        r"|(?:\*\*State Acronym:[^\n]+\s+)?Resource\s+Usage\s+Max\s+Warning\s+"
+        r"Critical\s+State\s+-+"
+        r"|=+\s+AUDIT LOG ON (?:ACTIVE|STANDBY|chassis \d+ route-processor \d+)"
+        r"\s+-+"
+        r"|PID\s+Runtime\(ms\)\s+Invoked\s+uSecs\s+5Sec\s+1Min\s+5Min\s+TTY\s+Process"
+        r"|Pid\s+Text\s+Data\s+Stack\s+Dynamic\s+RSS\s+Name\s+-+"
+        r"|Current Boot Variables:(?:\s+Boot Variables on next reload:)?"
+        r"|!Contextual Config Diffs:"
+        r"|(?:File Systems:\s+)?Size\(b\)\s+Free\(b\)\s+Type\s+Flags\s+Prefixes"
+        r"|Tty\s+(?:Line\s+)?Typ\s+Tx/Rx\s+A\s+Modem\s+Roty\s+AccO\s+AccI\s+"
+        r"Uses\s+Noise\s+Overruns\s+Int"
+        r"|Line\s+User(?:\s+Interface\s+User\s+Mode\s+Idle\s+Peer Address)?"
+        r"|CPP \d+:\s+5 secs\s+1 min\s+5 min\s+60 min"
+        r"|(?:Account Information:\s+Smart Account: <none>\s+"
+        r"Virtual Account: <none>\s+)?"
+        r"License Usage:\s+License\s+Entitlement Tag\s+Count Status\s+-+"
+        r"(?:\s+No licenses in use)?"
+        r"|The process for the command is not responding or is otherwise unavailable"
+        r"|(?i:(?:%\s*)?NETCONF(?:-YANG)? (?:is )?not (?:active|running)\.?)"
+        r"|(?:[RCS]: Global-lock on \w+ datastore\s+)*"
+        r"(?:Number of sessions\s*:\s*0\s+)?session-id\s+transport\s+username\s+"
+        r"source-host\s+global-lock\s+-+"
+        r"|Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
+        r"(?:\s+<redacted>)*"
         r"|(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
         r"State\s+Holdtime\s+Circuit Id\s*)+"
         r"|(?:(?:Tag \S+:\s+)?IS-IS Level-[12] Link State Database:\s+"
         r"LSPID\s+LSP Seq Num\s+LSP Checksum\s+LSP Holdtime/Rcvd\s+ATT/P/OL\s*)+"
         r"|(?:For address family: [\w-]+(?: [\w-]+)*\s*)+"
+        r"|(?i:(?:%\s*)?(?:(?:LLDP|CDP|UDLD|MST|DHCP snooping|Spanning tree)"
+        r"\s+(?:is\s+)?)?not (?:active|running)\.?)"
+        r"|no spanning tree info available for \S+"
+        r"|% Switch is not in mst mode|No Virtual LANs configured\."
+        r"|Spanning tree instance\(s\) for vlan \d+ does not exist\."
+        r"|Global LLDP Information:"
+        r"|Port\s+Device Name\s+Device ID\s+Port ID\s+Neighbor State"
+        r"(?:\s+-+(?:\s+-+){4})?"
+        r"(?:\s+Total number of bidirectional entries displayed: 0)?"
+        r"|MacAddress\s+IpAddress\s+Lease\(sec\)\s+Type\s+VLAN\s+Interface"
+        r"(?:\s+-+(?:\s+-+){5})?"
+        r"|ErrDisable Reason\s+Detection\s+Mode(?:\s+-+\s+-+\s+-+)?"
+        r"|(?:Mst Instance|Vlan|Interface)\s+Role\s+Sts\s+Cost\s+Prio\.Nbr\s+Type"
+        r"(?:\s+-+(?:\s+-+){5})?"
+        r"|Port\s+Name\s+Status\s+Vlan\s+Duplex\s+Speed\s+Type"
+        r"|Port\s+Mode\s+Encapsulation\s+Status\s+Native vlan"
+        r"(?:\s+Port\s+Vlans [^\n]+)*"
+        r"|(?:Port\s+(?:In|Out)Octets\s+(?:In|Out)UcastPkts\s+"
+        r"(?:In|Out)McastPkts\s+(?:In|Out)BcastPkts\s*)+"
         r"|STATIC routemaps\s+DYNAMIC routemaps"
         r"(?:\s+Current active dynamic routemaps\s*=\s*0)?"
     ),
@@ -367,20 +500,11 @@ class MuninnRuntime:
         resolved_os = resolve_os(os)
         nothing = _NOTHING_TO_REPORT.get(resolved_os)
         text = output.strip()
-        # Other BGP commands can have an explicit inactive result schema.
-        inactive_bgp = (
-            resolved_os is OS.CISCO_IOSXE
-            and text == "% BGP not active"
-            and " ".join(command.lower().split())
-            in {
-                "show ip bgp",
-                "show bgp all",
-                "show ip bgp all",
-                "show bgp all detail",
-                "show ip bgp all detail",
-            }
-        )
-        if not text or inactive_bgp or (nothing and nothing.fullmatch(text)):
+        if (
+            not text
+            or (resolved_os is OS.CISCO_IOSXE and _empty_iosxe_table(command, text))
+            or (nothing and nothing.fullmatch(text))
+        ):
             raise EmptyOutputError(resolved_os.value.name, command)
 
         execution_mode, candidate_order, candidates, fallback_on_invalid_result = (

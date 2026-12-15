@@ -606,3 +606,55 @@ class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
         """Parse 'show ip route' output into structured data."""
         lines = output.splitlines()
         return _parse_routes(lines)
+
+
+class VrfRoute(TypedDict):
+    """Route origin and unordered forwarding alternatives within a VRF."""
+
+    protocol: str
+    type: NotRequired[str]
+    forwarding_paths: list[str]
+
+
+class ShowIpRouteVrfResult(TypedDict):
+    """A single routing table indexed by canonical destination prefix."""
+
+    vrf: str
+    routes: dict[str, VrfRoute]
+    gateway_of_last_resort: NotRequired[GatewayOfLastResortEntry]
+
+
+def _forwarding_path(hop: NextHopEntry) -> str:
+    """Keep next hop, source VRF and interface together for equal-cost routes."""
+    parts = []
+    if "next_hop" in hop:
+        parts.append("via " + hop["next_hop"])
+    if "vrf_leak" in hop:
+        parts.append("vrf " + hop["vrf_leak"])
+    if "outgoing_interface" in hop:
+        parts.append(hop["outgoing_interface"])
+    return " ".join(parts)
+
+
+@register(OS.CISCO_IOS, r"show ip route vrf (?P<vrf>[^\s*]+)")
+class ShowIpRouteVrfParser(BaseParser[ShowIpRouteVrfResult]):
+    """Parse a single named IOS routing table."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.VRF})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowIpRouteVrfResult:
+        """Keep forwarding alternatives without route ages."""
+        table = _parse_routes(output.splitlines())
+        result = ShowIpRouteVrfResult(vrf=table["vrf"], routes={})
+        if "gateway_of_last_resort" in table:
+            result["gateway_of_last_resort"] = table["gateway_of_last_resort"]
+        for prefix, route in table["routes"].items():
+            paths = [_forwarding_path(hop) for hop in route["next_hops"]]
+            entry = VrfRoute(
+                protocol=route["protocol"], forwarding_paths=list(filter(None, paths))
+            )
+            if "type" in route:
+                entry["type"] = route["type"]
+            result["routes"][prefix] = entry
+        return result

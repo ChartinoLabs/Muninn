@@ -55,6 +55,7 @@ class HostEntry(TypedDict):
 class ShowHostsResult(TypedDict):
     """Schema for 'show hosts' parsed output."""
 
+    permanent_hosts: NotRequired[dict[str, HostEntry]]
     name_lookup_view: NotRequired[str]
     default_domain: NotRequired[str]
     domain_list: NotRequired[list[str]]
@@ -192,7 +193,7 @@ def _try_resolver_state(line: str, result: dict) -> bool:
         return True
 
     if _LOOKUP_ENABLED_RE.match(line):
-        result["domain_lookup_enabled"] = True
+        result["domain_lookup_enabled"] = not line.endswith("uses static mappings")
         return True
 
     if _LOOKUP_DISABLED_RE.match(line):
@@ -283,6 +284,11 @@ class ShowHostsParser(BaseParser[ShowHostsResult]):
             raise ValueError(msg)
 
         state.result["hosts"] = state.hosts
+        permanent = {
+            name: row for name, row in state.hosts.items() if "perm" in row["flags"]
+        }
+        if permanent:
+            state.result["permanent_hosts"] = permanent
         return cast(ShowHostsResult, state.result)
 
     @staticmethod

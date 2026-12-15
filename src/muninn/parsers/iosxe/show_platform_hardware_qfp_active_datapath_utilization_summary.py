@@ -40,7 +40,7 @@ class ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResult(TypedDict):
 
 # Header line example:
 #   "CPP 0:                     5 secs        1 min        5 min       60 min"
-_CPP_HEADER_RE = re.compile(r"^CPP\s+(?P<cpp_id>\d+):\s+(?P<intervals>.+)$")
+_CPP_HEADER_RE = re.compile(r"^\s*CPP\s+(?P<cpp_id>\d+):\s+(?P<intervals>.+)$")
 
 # Interval column header tokens like "5 secs", "1 min", "5 min", "60 min".
 _INTERVAL_TOKEN_RE = re.compile(

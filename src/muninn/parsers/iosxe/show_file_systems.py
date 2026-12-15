@@ -17,6 +17,7 @@ class FileSystemEntry(TypedDict):
     is_default: bool
     size: NotRequired[int]
     free: NotRequired[int]
+    aliases: NotRequired[list[str]]
 
 
 class ShowFileSystemsResult(TypedDict):
@@ -33,8 +34,8 @@ _ROW_PATTERN = re.compile(
     r"(?P<size>\d+|-)\s+"
     r"(?P<free>\d+|-)\s+"
     r"(?P<type>\S+)\s+"
-    r"(?P<flags>r[wo])\s+"
-    r"(?P<prefix>\S+)\s*$"
+    r"(?P<flags>r[wo]|wo)\s+"
+    r"(?P<prefix>\S+:(?:\s+\S+:)*)\s*$"
 )
 
 
@@ -73,7 +74,10 @@ class ShowFileSystemsParser(BaseParser[ShowFileSystemsResult]):
             if not match:
                 continue
 
-            prefix = match.group("prefix")
+            prefix, *aliases = match.group("prefix").split()
+            if prefix in file_systems:
+                msg = f"Duplicate file system prefix {prefix}"
+                raise ValueError(msg)
             entry = FileSystemEntry(
                 type=match.group("type"),
                 flags=match.group("flags"),
@@ -87,6 +91,8 @@ class ShowFileSystemsParser(BaseParser[ShowFileSystemsResult]):
             if free_str != "-":
                 entry["free"] = int(free_str)
 
+            if aliases:
+                entry["aliases"] = aliases
             file_systems[prefix] = entry
 
         if not file_systems:

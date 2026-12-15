@@ -17,6 +17,7 @@ class RsaKeyEntry(TypedDict):
     generated_at: str
     usage: str
     exportable: bool
+    size_bits: NotRequired[int]
     key_data: NotRequired[str]
     storage_device: NotRequired[str]
     temporary: NotRequired[bool]
@@ -75,7 +76,17 @@ def _finalize_entry(entry: dict, key_data_lines: list[str]) -> RsaKeyEntry:
     when a ``Key Data:`` section is absent or empty.
     """
     key_data = "\n".join(key_data_lines).strip()
-    if key_data:
+    # IOS emits full-width RSA moduli with a leading DER sign byte.
+    # The SubjectPublicKeyInfo header ends before any modulus bytes.
+    header = re.match(
+        r"3082[0-9a-f]{4}300d06092a864886f70d01010105000382[0-9a-f]{4}00"
+        r"3082[0-9a-f]{4}0282([0-9a-f]{4})",
+        "".join(key_data.split()),
+        re.IGNORECASE,
+    )
+    if header and int(header[1], 16) > 1:
+        entry["size_bits"] = (int(header[1], 16) - 1) * 8
+    if key_data and "<redacted>" not in key_data:
         entry["key_data"] = key_data
     return cast(RsaKeyEntry, entry)
 
