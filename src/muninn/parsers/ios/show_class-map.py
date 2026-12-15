@@ -25,7 +25,7 @@ class ShowClassMapResult(TypedDict):
 
 
 _CLASS_MAP_HEADER_RE = re.compile(
-    r"^Class\s+Map\s+(?P<match_type>match-any|match-all)\s+"
+    r"^\s*Class\s+Map\s+(?P<match_type>match-any|match-all)\s+"
     r"(?P<name>\S+)\s+\(id\s+(?P<id>\d+)\)\s*$"
 )
 _MATCH_LINE_RE = re.compile(r"^\s+Match\s+(?P<criteria>.+?)\s*$")

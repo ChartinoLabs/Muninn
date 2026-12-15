@@ -1,0 +1,55 @@
+{
+    "policy_maps": {
+        "EDGE": {
+            "class_map": {
+                "LABCLASS": {
+                    "match_evaluation": "match-any",
+                    "packets": 0,
+                    "bytes": 0,
+                    "rate": {
+                        "interval": 300,
+                        "offered_rate_bps": 0,
+                        "drop_rate_bps": 0
+                    },
+                    "match": [
+                        "dscp af11 (10)",
+                        "dscp ef (46)"
+                    ],
+                    "police": {
+                        "cir_bps": 1000000,
+                        "cir_bc_bytes": 31250,
+                        "conformed": {
+                            "packets": 0,
+                            "bytes": 0,
+                            "actions": {
+                                "transmit": true
+                            },
+                            "bps": 0
+                        },
+                        "exceeded": {
+                            "packets": 0,
+                            "bytes": 0,
+                            "actions": {
+                                "drop": true
+                            },
+                            "bps": 0
+                        }
+                    }
+                },
+                "class-default": {
+                    "match_evaluation": "match-any",
+                    "packets": 614,
+                    "bytes": 45438,
+                    "rate": {
+                        "interval": 300,
+                        "offered_rate_bps": 3000,
+                        "drop_rate_bps": 0
+                    },
+                    "match": [
+                        "any"
+                    ]
+                }
+            }
+        }
+    }
+}

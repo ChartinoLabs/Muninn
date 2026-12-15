@@ -1,0 +1,25 @@
+ GigabitEthernet0/1
+
+  Service-policy output: EDGE
+
+    Class-map: LABCLASS (match-any)
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp af11 (10)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      Match:  dscp ef (46)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      police:
+          cir 1000000 bps, bc 31250 bytes
+        conformed 0 packets, 0 bytes; actions:
+          transmit
+        exceeded 0 packets, 0 bytes; actions:
+          drop
+        conformed 0000 bps, exceeded 0000 bps
+
+    Class-map: class-default (match-any)
+      15 packets, 1844 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any

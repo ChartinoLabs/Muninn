@@ -108,6 +108,7 @@ def _parse_vrf_block(block_lines: list[str]) -> ShowIpRouteSummaryResult:
     return result
 
 
+@register(OS.CISCO_IOS, r"show ip route vrf (?P<vrf>\S+) summary")
 @register(OS.CISCO_IOSXE, r"show ip route vrf (?P<vrf>\S+) summary")
 class ShowIpRouteVrfSummaryParser(
     BaseParser["ShowIpRouteVrfSummaryResult"],

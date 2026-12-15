@@ -28,6 +28,7 @@ class ShowIpArpResult(TypedDict):
 
 @register(OS.CISCO_IOS, "show ip arp")
 @register(OS.CISCO_IOSXE, "show ip arp")
+@register(OS.CISCO_IOSXE, r"show ip arp vrf (?P<vrf>[^\s*]+)")
 class ShowIpArpParser(BaseParser[ShowIpArpResult]):
     """Parser for 'show ip arp' command.
 

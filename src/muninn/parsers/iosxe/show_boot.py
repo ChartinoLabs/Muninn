@@ -28,6 +28,8 @@ class BootEntry(TypedDict):
     boot_mode: NotRequired[str]
     ipxe_timeout: NotRequired[int]
     baud: NotRequired[int]
+    grub_version: NotRequired[str]
+    iomem_percent: NotRequired[int]
     configuration_register: NotRequired[str]
 
 
@@ -77,6 +79,8 @@ _NEXT_RELOAD_HEADER = re.compile(
 # Patterns with a "standby" group detect standby lines.
 
 _VAR_PATTERNS: tuple[tuple[re.Pattern[str], str, Any], ...] = (
+    (re.compile(r"^Boot loader +'(?P<value>[^']+)'$"), "grub_version", str),
+    (re.compile(r"^IOMEM percent +'(?P<value>[0-9]+)'$"), "iomem_percent", int),
     (
         re.compile(
             r"^(?P<standby>Standby\s+)?BOOT\s+variable\s*="

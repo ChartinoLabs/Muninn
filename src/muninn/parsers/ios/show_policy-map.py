@@ -64,6 +64,8 @@ class ClassEntry(TypedDict):
     bandwidth: NotRequired[BandwidthEntry]
     queue_limit: NotRequired[QueueLimitEntry]
     service_policy: NotRequired[str]
+    priority_kbps: NotRequired[int]
+    fair_queue: NotRequired[bool]
 
 
 class PolicyMapEntry(TypedDict):
@@ -302,6 +304,13 @@ def _parse_class_line(line: str, state: _ParseState) -> None:
     if match_m:
         state.current_class.match_clauses.append(match_m.group("criteria"))
         state.current_class.in_police = False
+        return
+
+    if priority := re.fullmatch(r"priority (\d+) \(kbps\)", line.strip()):
+        state.current_class.entry["priority_kbps"] = int(priority[1])
+        return
+    if line.strip() == "fair-queue":
+        state.current_class.entry["fair_queue"] = True
         return
 
     if _parse_police_line(line, state):

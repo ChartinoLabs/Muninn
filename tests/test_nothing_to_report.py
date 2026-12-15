@@ -235,6 +235,128 @@ def test_iosxr_unconfigured_feature_is_empty_output(
 @pytest.mark.parametrize(
     ("command", "reply"),
     [
+        (
+            "show ip route isis",
+            "Codes: L - local, C - connected\n       i - IS-IS\n\n"
+            "Gateway of last resort is not set",
+        ),
+        (
+            "show ip route vrf BLUE",
+            "Routing Table: BLUE\nGateway of last resort is not set",
+        ),
+        (
+            "show ip bgp",
+            "Network          Next Hop            Metric LocPrf Weight Path",
+        ),
+        ("show bgp vpnv6 unicast vrf BLUE summary", "% Unknown VRF"),
+        ("show bgp vpnv6 unicast vrf BLUE summary", "% BGP not active"),
+        (
+            "show bgp vpnv6 unicast vrf BLUE summary",
+            "Neighbor V AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down State/PfxRcd",
+        ),
+        (
+            "show ip arp vrf BLUE",
+            "Protocol Address Age (min) Hardware Addr Type Interface\n"
+            "<redacted>\n<redacted>",
+        ),
+        ("show bgp all detail", "% BGP not running"),
+        ("show isis database", "% IS-IS not running"),
+        ("show spanning-tree mst", "% Switch is not in mst mode"),
+        (
+            "show spanning-tree vlan 1002",
+            "Spanning tree instance(s) for vlan 1002 does not exist.",
+        ),
+        (
+            "show spanning-tree interface Port-channel2",
+            "no spanning tree info available for Port-channel2",
+        ),
+        ("show vlans", "No Virtual LANs configured."),
+        (
+            "show udld neighbors",
+            "Port  Device Name  Device ID  Port ID  Neighbor State\n"
+            "---- --- --- --- ---\n"
+            "Total number of bidirectional entries displayed: 0",
+        ),
+        ("show interfaces trunk", "Port   Mode  Encapsulation Status Native vlan"),
+        (
+            "show interfaces counters",
+            "Port InOctets InUcastPkts InMcastPkts InBcastPkts",
+        ),
+        ("show interfaces status", "Port Name Status Vlan Duplex Speed Type"),
+        ("show errdisable detect", "ErrDisable Reason Detection Mode\n--- --- ---"),
+        (
+            "show ip dhcp snooping binding",
+            "MacAddress IpAddress Lease(sec) Type VLAN Interface",
+        ),
+        ("show lldp", "Global LLDP Information:"),
+        ("show cdp interface", "% CDP is not running"),
+        ("show cdp interface", "% CDP is not enabled"),
+        ("show udld", "Not active"),
+        ("show netconf-yang sessions", "There are no active sessions"),
+        ("show platform", "Slot   Type   State   Insert time (ago)\n--- --- --- ---"),
+        (
+            "show platform resources",
+            "**State Acronym: H - Healthy, W - Warning, C - Critical\n"
+            "Resource   Usage   Max   Warning   Critical   State\n------------",
+        ),
+        (
+            "show platform software audit summary",
+            "===========\nAUDIT LOG ON ACTIVE\n-------------",
+        ),
+        (
+            "show processes cpu",
+            "PID Runtime(ms) Invoked uSecs 5Sec 1Min 5Min TTY Process",
+        ),
+        (
+            "show processes memory platform sorted",
+            "Pid Text Data Stack Dynamic RSS Name\n---------",
+        ),
+        ("show boot system", "Current Boot Variables:\nBoot Variables on next reload:"),
+        ("show archive config differences", "!Contextual Config Diffs:"),
+        ("show file systems", "File Systems:\n\nSize(b) Free(b) Type Flags Prefixes"),
+        (
+            "show netconf-yang sessions",
+            "The process for the command is not responding or is otherwise unavailable",
+        ),
+        ("show netconf-yang sessions", "% NETCONF-YANG is not active"),
+        ("show netconf-yang datastores", "NETCONF-YANG not running"),
+        (
+            "show license summary",
+            "Account Information:\n"
+            "  Smart Account: <none>\n"
+            "  Virtual Account: <none>\n"
+            "\n"
+            "License Usage:\n"
+            "  License                 Entitlement Tag               Count Status\n"
+            "  ----------------------\n"
+            "  No licenses in use",
+        ),
+        (
+            "show line",
+            "   Tty Line Typ     Tx/Rx    A Modem  Roty AccO AccI  Uses  Noise"
+            " Overruns  Int",
+        ),
+        (
+            "show users wide",
+            "Line   User\nInterface    User   Mode   Idle  Peer Address",
+        ),
+        (
+            "show platform hardware qfp active datapath utilization summary",
+            "  CPP 0:                     5 secs        1 min        5 min    "
+            "   60 min",
+        ),
+        (
+            "show netconf-yang sessions",
+            "R: Global-lock on running datastore\n"
+            "C: Global-lock on candidate datastore\n"
+            "S: Global-lock on startup datastore\n"
+            "\n"
+            "Number of sessions : 0\n"
+            "\n"
+            "session-id  transport    username             source-host        "
+            "    global-lock\n"
+            "-----------------------",
+        ),
         ("show ip bgp", "% BGP not active\n"),
         ("show bgp all", "% BGP not active\n"),
         ("show bgp all detail", "% BGP not active\n"),
@@ -263,7 +385,7 @@ def test_iosxr_unconfigured_feature_is_empty_output(
     ],
 )
 def test_iosxe_empty_output(runtime: Muninn, command: str, reply: str) -> None:
-    """Recognize inactive BGP and tables without rows."""
+    """Recognize inactive features and tables without rows."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios-xe", command, reply)
 
@@ -292,3 +414,98 @@ def test_long_whitespace_is_matched_quickly(runtime: Muninn) -> None:
     with pytest.raises(ParseError):
         runtime.parse("ios-xr", "show isis neighbors", " \n" * 5000 + "garbage\n")
     assert time.perf_counter() - start < 1
+
+
+@pytest.mark.parametrize(
+    ("command", "reply"),
+    [
+        (
+            "show spanning-tree interface Gi0/3",
+            "no spanning tree info available for GigabitEthernet0/3 ",
+        ),
+        (
+            "show spanning-tree interface Po1",
+            "Vlan  Role Sts Cost  Prio.Nbr Type\n---- ---- --- ---- -------- ----",
+        ),
+        (
+            "show port-security interface Gi0/0",
+            "port-security feature is not supported on this interface Gi0/0",
+        ),
+        ("show vtp interface", "Interface   VTP Status\n---------------------"),
+        ("show vtp counters", "% VTP is not running"),
+        ("show spanning-tree", "Spanning tree not active"),
+        ("show spanning-tree", "No spanning tree instance exists."),
+        ("show interface Gi0/3 switchport", "Name: Gi0/3"),
+        ("show vtp status", "Not running"),
+        ("show vtp interface", "Not active"),
+        (
+            "show etherchannel summary",
+            "Number of channel-groups in use: 0\nNumber of aggregators: 0\n"
+            "Group  Port-channel  Protocol    Ports\n------+-------------+-----",
+        ),
+        ("show debug condition", "% No conditions found"),
+        ("show cdp", "% CDP is not running"),
+        ("show lldp", "LLDP not active"),
+        ("show aaa servers", "% No RADIUS servers configured"),
+        (
+            "show ip route vrf BLUE",
+            "Routing Table: BLUE\nGateway of last resort is not set",
+        ),
+        ("show line", "Tty Typ Tx/Rx A Modem Roty AccO AccI Uses Noise Overruns Int"),
+        ("show hosts", "Host Port Flags Age Type Address(es)"),
+        (
+            "show cdp neighbors",
+            "Device ID Local Intrfce Holdtme Capability Platform Port ID\n"
+            "Total cdp entries displayed : 0",
+        ),
+        (
+            "show lldp neighbors",
+            "Device ID Local Intf Hold-time Capability Port ID\n"
+            "Total entries displayed: 0",
+        ),
+        (
+            "show ntp associations",
+            "address ref clock st when poll reach delay offset disp",
+        ),
+        ("show vrf", "Name     Default RD    Protocols   Interfaces"),
+        (
+            "show ip interface brief",
+            "Interface    IP-Address    OK? Method Status Protocol",
+        ),
+        ("show aaa method-lists accounting", "acct queue=AAA_ML_ACCT_SHELL"),
+    ],
+)
+def test_ios_empty(runtime: Muninn, command: str, reply: str) -> None:
+    """Treat inactive features and header-only replies as empty."""
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("ios", command, reply)
+
+
+def test_iosxe_inactive_results(runtime: Muninn) -> None:
+    """Keep disabled states for commands that explicitly report them."""
+    assert runtime.parse("ios-xe", "show cdp", "% CDP is not enabled") == {
+        "cdp_enabled": False,
+        "send_interval": 0,
+        "holdtime": 0,
+    }
+    assert runtime.parse("ios-xe", "show bgp ipv6 unicast", "% BGP not active") == {
+        "address_families": {}
+    }
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "% Unknown VRF",
+        "% BGP not active",
+        "% CDP is not enabled",
+        "% IS-IS not running",
+        "Gateway of last resort is not set",
+        "Network Next Hop Metric LocPrf Weight Path",
+        "Neighbor V AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down State/PfxRcd",
+    ],
+)
+def test_iosxe_command_specific_replies(runtime: Muninn, reply: str) -> None:
+    """Unrelated commands must still reject these replies as malformed."""
+    with pytest.raises(ParseError):
+        runtime.parse("ios-xe", "show version", reply)

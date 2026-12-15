@@ -22,6 +22,7 @@ class ConditionEntry(TypedDict):
 class ShowDebugConditionResult(TypedDict):
     """Schema for 'show debug condition' parsed output."""
 
+    usernames: NotRequired[list[str]]
     conditions: dict[str, ConditionEntry]
 
 
@@ -82,6 +83,11 @@ class ShowDebugConditionParser(BaseParser[ShowDebugConditionResult]):
 
             cls._try_flags_line(line, current_id, conditions)
 
+        usernames = {
+            row["value"] for row in conditions.values() if row["type"] == "username"
+        }
+        if usernames:
+            return {"conditions": conditions, "usernames": sorted(usernames)}
         return {"conditions": conditions}
 
     @staticmethod

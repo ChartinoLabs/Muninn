@@ -1,7 +1,7 @@
 """Parser for 'show udld neighbor' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -24,8 +24,10 @@ class ShowUdldNeighborResult(TypedDict):
 
     neighbors: dict[str, UdldNeighborEntry]
     total_bidirectional_entries: int
+    additional_neighbors: NotRequired[dict[str, dict[str, UdldNeighborEntry]]]
 
 
+@register(OS.CISCO_IOSXE, "show udld neighbors")
 @register(OS.CISCO_IOSXE, "show udld neighbor")
 class ShowUdldNeighborParser(BaseParser[ShowUdldNeighborResult]):
     """Parser for 'show udld neighbor' command on IOS-XE.
@@ -64,18 +66,11 @@ class ShowUdldNeighborParser(BaseParser[ShowUdldNeighborResult]):
         Raises:
             ValueError: If no UDLD neighbors found in output.
         """
-        neighbors: dict[str, UdldNeighborEntry] = {}
+        ports: dict[str, list[UdldNeighborEntry]] = {}
         total_bidirectional: int | None = None
 
         for line in output.splitlines():
             line = line.strip()
-            if not line:
-                continue
-
-            # Skip header lines
-            if line.startswith(("Port", "----")):
-                continue
-
             # Check for total line
             total_match = cls._TOTAL_PATTERN.match(line)
             if total_match:
@@ -92,14 +87,16 @@ class ShowUdldNeighborParser(BaseParser[ShowUdldNeighborResult]):
                     match.group("port_id"), os=OS.CISCO_IOSXE
                 )
 
-                neighbors[interface] = {
+                entry: UdldNeighborEntry = {
                     "device_name": match.group("device_name"),
                     "device_id": int(match.group("device_id")),
                     "port_id": port_id,
                     "neighbor_state": match.group("neighbor_state"),
                 }
 
-        if not neighbors:
+                ports.setdefault(interface, []).append(entry)
+
+        if not ports:
             msg = "No UDLD neighbors found in output"
             raise ValueError(msg)
 
@@ -107,7 +104,23 @@ class ShowUdldNeighborParser(BaseParser[ShowUdldNeighborResult]):
             msg = "No total bidirectional entries line found in output"
             raise ValueError(msg)
 
-        return ShowUdldNeighborResult(
+        neighbors: dict[str, UdldNeighborEntry] = {}
+        additional: dict[str, dict[str, UdldNeighborEntry]] = {}
+        for interface, peers in ports.items():
+            # Preserve the single-peer API. Changing cache order must not
+            # change which remote port is exposed on a shared segment.
+            peers.sort(key=lambda peer: (peer["port_id"], peer["device_name"]))
+            neighbors[interface] = peers[0]
+            if len(peers) > 1:
+                additional[interface] = {
+                    f"{peer['device_name']}:{peer['port_id']}": peer
+                    for peer in peers[1:]
+                }
+
+        result = ShowUdldNeighborResult(
             neighbors=neighbors,
             total_bidirectional_entries=total_bidirectional,
         )
+        if additional:
+            result["additional_neighbors"] = additional
+        return result

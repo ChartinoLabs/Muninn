@@ -1,7 +1,7 @@
 """Parser for 'show users' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -95,7 +95,6 @@ def _build_entry(match: re.Match[str]) -> tuple[str, str, UserEntry]:
     return line_type, line_id, entry
 
 
-@register(OS.CISCO_IOS, "show users")
 @register(OS.CISCO_IOSXE, "show users")
 class ShowUsersParser(BaseParser[ShowUsersResult]):
     """Parser for 'show users' on IOS and IOS-XE.
@@ -152,3 +151,28 @@ class ShowUsersParser(BaseParser[ShowUsersResult]):
             raise ValueError(msg)
 
         return {"lines": lines}
+
+
+class IosUsersResult(ShowUsersResult):
+    """Current CLI identity independent of the allocated VTY."""
+
+    current_user: NotRequired[str]
+
+
+@register(OS.CISCO_IOS, "show users")
+class IosUsersParser(BaseParser[IosUsersResult]):
+    """Expose the authenticated IOS operator when the starred row has a user."""
+
+    tags: ClassVar[frozenset[ParserTag]] = ShowUsersParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> IosUsersResult:
+        """Parse IOS sessions and identify the calling session."""
+        lines = cast(ShowUsersResult, ShowUsersParser.parse(output))["lines"]
+        result: IosUsersResult = {"lines": lines}
+        for family in lines.values():
+            for row in family.values():
+                if row["active"] and "user" in row:
+                    result["current_user"] = row["user"]
+                    return result
+        return result

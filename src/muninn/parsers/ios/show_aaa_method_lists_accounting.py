@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._aaa_lists import ConfiguredList, configured_lists
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -22,6 +23,7 @@ class ShowAaaMethodListsAccountingResult(TypedDict):
     """Schema for 'show aaa method-lists accounting' parsed output."""
 
     acct_queues: list[str]
+    configured: NotRequired[dict[str, dict[str, ConfiguredList]]]
     permanent_lists: NotRequired[dict[str, PermanentListEntry]]
 
 
@@ -127,6 +129,9 @@ class ShowAaaMethodListsAccountingParser(
             raise ValueError(msg)
 
         result: dict = {"acct_queues": acct_queues}
+        configured = configured_lists(output, "acct")
+        if configured:
+            result["configured"] = configured
         if permanent_lists:
             result["permanent_lists"] = permanent_lists
         return cast(ShowAaaMethodListsAccountingResult, result)
