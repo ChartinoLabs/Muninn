@@ -1,0 +1,292 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map interface <interface> input",
+  "schema": {
+    "name": "InterfaceEntry",
+    "fields": {
+      "service_policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ServicePolicyEntry",
+            "fields": {
+              "direction": {
+                "type": "str",
+                "required": true
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "ClassMapEntry",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "offered_rate_bps": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "drop_rate_bps": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "match": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false
+                      },
+                      "police": {
+                        "type": {
+                          "name": "PoliceEntry",
+                          "fields": {
+                            "rate_bps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "burst_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "cir_bps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bc_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "pir_bps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "be_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "conformed_packets": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "conformed_bytes": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "conformed_action": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "conformed_bps": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "exceeded_packets": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "exceeded_bytes": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "exceeded_action": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "exceeded_bps": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "violated_packets": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "violated_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "violated_action": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "violated_bps": {
+                              "type": "int",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "queueing": {
+                        "type": {
+                          "name": "QueueingEntry",
+                          "fields": {
+                            "queue_limit_packets": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "queue_limit_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "queue_depth": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "flow_drops": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "total_drops": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "no_buffer_drops": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "pkts_output": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bytes_output": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bandwidth_kbps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bandwidth_percent": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bandwidth_remaining_percent": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "bandwidth_remaining_ratio": {
+                              "type": "int",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "shape": {
+                        "type": {
+                          "name": "ShapeEntry",
+                          "fields": {
+                            "type": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "cir": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "bc": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "be": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "target_rate": {
+                              "type": "int",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "qos_set": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "QosSetLeaf",
+                              "fields": {
+                                "table": {
+                                  "type": "str",
+                                  "required": false
+                                },
+                                "packets_marked": {
+                                  "type": "int",
+                                  "required": false
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "priority": {
+                        "type": {
+                          "name": "PriorityEntry",
+                          "fields": {
+                            "kbps": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "burst_bytes": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "exceed_drops": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "level": {
+                              "type": "int",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "child_policy": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "child_classes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "ref",
+                            "name": "ClassMapEntry"
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}
