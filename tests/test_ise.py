@@ -107,3 +107,21 @@ def test_latest_backup() -> None:
     assert history["CFG"]["latest_status"] == "failed"
     assert len(history["CFG"]["files"]) == 2
     assert history["OPS"]["latest_status"] == "success"
+
+
+def test_internal_logging() -> None:
+    """Preserve IPv6 destinations and reject partial or malformed settings."""
+    raw = (ISE / "show_logging_internal/001_basic/input.txt").read_text()
+    runtime = Muninn()
+    command = "show logging internal"
+    changed = raw.replace("localhost", "2001:db8::1").replace("Enabled", "Disabled")
+    assert runtime.parse("ise", command, changed) == {
+        "log_server": "2001:db8::1",
+        "global_log_level": 6,
+        "status": "Disabled",
+    }
+    for invalid in (raw.replace("6", "unknown"), raw.replace("Enabled", "")):
+        with pytest.raises(ParseError):
+            runtime.parse("ise", command, invalid)
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("ise", command, "")
