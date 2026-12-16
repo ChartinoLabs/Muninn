@@ -52,6 +52,13 @@ _ACTIVE_RE = re.compile(
     r")"
     r"\s+\((?P<status_block>[^)]+)\)"
 )
+# Newer releases (seen on ASR 9000 with 7.11.x) print no role letters: the
+# column headings name the roles, and the status text names the pair type.
+_NO_ROLE_RE = re.compile(
+    r"^\s*(?P<active_node>\d+/[^\s(]+)\s+"
+    r"(?:(?P<standby_node>\d+/[^\s(]+)|(?P<standby_na>N/A))"
+    r"\s+\((?P<status_block>[^)]+)\)\s*$"
+)
 
 
 @register(OS.CISCO_IOSXR, "show redundancy summary")
@@ -100,6 +107,9 @@ class ShowRedundancySummaryParser(BaseParser[ShowRedundancySummaryResult]):
         for line in output.splitlines():
             match = _ACTIVE_RE.search(line)
             if not match:
+                if bare := _NO_ROLE_RE.match(line):
+                    pair_type, entry = _pair_without_roles(bare)
+                    pairs[pair_type] = entry
                 continue
 
             active_role_letter = match.group("active_role")
@@ -133,6 +143,25 @@ class ShowRedundancySummaryParser(BaseParser[ShowRedundancySummaryResult]):
             raise ValueError(msg)
 
         return ShowRedundancySummaryResult(pairs=pairs)
+
+
+def _pair_without_roles(match: re.Match[str]) -> tuple[str, RedundancyPairEntry]:
+    """Build a pair from a row without role letters, typed by its status text."""
+    status = match.group("status_block")
+    proc_group = status.strip().lower().startswith("proc group")
+    active, standby = ("Primary", "Backup") if proc_group else ("Active", "Standby")
+    entry: RedundancyPairEntry = {
+        "active_node": match.group("active_node"),
+        "active_role": active,
+        "ready_status": _parse_ready_status(status),
+    }
+    if match.group("standby_node") is not None:
+        entry["standby_node"] = match.group("standby_node")
+        entry["standby_role"] = standby
+    nsr = _parse_nsr_status(status)
+    if nsr is not None:
+        entry["nsr_status"] = nsr
+    return ("proc_group" if proc_group else "node"), entry
 
 
 def _parse_ready_status(status_block: str) -> str:
