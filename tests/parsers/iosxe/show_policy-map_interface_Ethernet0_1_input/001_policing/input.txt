@@ -1,0 +1,35 @@
+ Ethernet0/1
+
+  Service-policy input: INBOUND
+
+    Class-map: DATA (match-any)
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp af21 (18)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      QoS Set
+        dscp af22
+          Packets marked 0
+
+    Class-map: BULK (match-any)
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match:  dscp af11 (10)
+        0 packets, 0 bytes
+        5 minute rate 0 bps
+      police:
+          cir 1000000 bps, bc 32000 bytes
+          pir 2000000 bps, be 64000 bytes
+        conformed 0 packets, 0 bytes; actions:
+          transmit
+        exceeded 0 packets, 0 bytes; actions:
+          set-dscp-transmit af12
+        violated 0 packets, 0 bytes; actions:
+          drop
+        conformed 0000 bps, exceeded 0000 bps, violated 0000 bps
+
+    Class-map: class-default (match-any)
+      0 packets, 0 bytes
+      5 minute offered rate 0000 bps, drop rate 0000 bps
+      Match: any

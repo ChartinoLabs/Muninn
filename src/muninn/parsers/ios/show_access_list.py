@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._acl_common import (
     AclParsedFields,
+    configured_rule,
     parse_extended_ace_body,
     parse_standard_ace_body,
 )
@@ -47,8 +48,8 @@ _ACE_PATTERN = re.compile(
     r"^(?P<sequence>\d+)\s+(?P<action>permit|deny)\s+(?P<rest>.+)$"
 )
 
-# Match count at end of line: (NNN matches)
-_MATCH_COUNT_PATTERN = re.compile(r"\((\d+)\s+matches?\)$")
+# IOS uses both (1 match) and (NNN matches).
+_MATCH_COUNT_PATTERN = re.compile(r"\((\d+)\s+match(?:es)?\)")
 
 
 def _parse_ace_line(line: str, acl_type: str) -> AccessListEntry | None:
@@ -71,26 +72,19 @@ def _parse_ace_line(line: str, acl_type: str) -> AccessListEntry | None:
 
     full_line = f"{action} {rest}"
 
-    # Check for match count and strip it from line
-    match_count_match = _MATCH_COUNT_PATTERN.search(full_line)
-    if match_count_match:
-        matches = int(match_count_match.group(1))
-        full_line = full_line[: match_count_match.start()].rstrip()
-        entry: AccessListEntry = {
-            "sequence": sequence,
-            "action": action,
-            "line": full_line,
-            "parsed": _parse_ace_body(full_line, acl_type),
-            "matches": matches,
-        }
-        return entry
+    count = _MATCH_COUNT_PATTERN.search(full_line)
+    if count:
+        full_line = " ".join(_MATCH_COUNT_PATTERN.sub("", full_line).split())
 
-    return {
+    entry: AccessListEntry = {
         "sequence": sequence,
         "action": action,
-        "line": full_line,
+        "line": configured_rule(full_line),
         "parsed": _parse_ace_body(full_line, acl_type),
     }
+    if count:
+        entry["matches"] = int(count.group(1))
+    return entry
 
 
 def _parse_ace_body(full_line: str, acl_type: str) -> AclParsedFields:
@@ -101,6 +95,8 @@ def _parse_ace_body(full_line: str, acl_type: str) -> AclParsedFields:
     return parse_extended_ace_body(body, ip_version=4)
 
 
+@register(OS.CISCO_IOS, r"show access-lists (?P<acl>\S+)")
+@register(OS.CISCO_IOS, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, "show access-list")
 class ShowAccessListParser(BaseParser[ShowAccessListResult]):
     """Parser for 'show access-list' command.

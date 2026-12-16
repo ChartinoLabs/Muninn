@@ -153,7 +153,7 @@ _CONFORMED_BPS_RE = re.compile(
     r"(?:,\s+violated\s+(\d+)\s+bps)?"
 )
 
-_ACTION_RE = re.compile(r"^\s*(transmit|drop|set-\S+)")
+_ACTION_RE = re.compile(r"^\s*(transmit|drop|set-\S+.*)")
 
 _QUEUE_LIMIT_PACKETS_RE = re.compile(r"^\s*queue\s+limit\s+(\d+)\s+packets")
 
@@ -870,6 +870,7 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
     return result
 
 
+@register(OS.CISCO_IOS, r"show policy-map interface (?P<interface>\S+) input")
 @register(OS.CISCO_IOS, r"show policy-map interface (?P<interface>\S+) output")
 @register(OS.CISCO_IOSXE, "show policy-map interface")
 class ShowPolicyMapInterfaceParser(
@@ -910,6 +911,7 @@ class ShowPolicyMapInterfaceParser(
         return result
 
 
+@register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) input")
 @register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) output")
 class ShowOutputPolicyParser(BaseParser[InterfaceEntry]):
     """Return the policy block for a single, explicitly selected interface."""
@@ -921,5 +923,5 @@ class ShowOutputPolicyParser(BaseParser[InterfaceEntry]):
         """Reuse the interface grammar without repeating the interface argument."""
         interfaces = _build_result(output)
         if len(interfaces) != 1:
-            raise ValueError("Expected one interface with an output policy")
+            raise ValueError("Expected one interface with a service policy")
         return next(iter(interfaces.values()))
