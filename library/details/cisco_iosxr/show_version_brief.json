@@ -12,7 +12,67 @@
         "type": "str",
         "required": false
       },
+      "build_info": {
+        "type": {
+          "name": "BuildInfo",
+          "fields": {
+            "built_by": {
+              "type": "str",
+              "required": false
+            },
+            "built_on": {
+              "type": "str",
+              "required": false
+            },
+            "built_host": {
+              "type": "str",
+              "required": false
+            },
+            "workspace": {
+              "type": "str",
+              "required": false
+            },
+            "version": {
+              "type": "str",
+              "required": false
+            },
+            "location": {
+              "type": "str",
+              "required": false
+            },
+            "label": {
+              "type": "str",
+              "required": false
+            }
+          }
+        },
+        "required": false
+      },
       "device_name": {
+        "type": "str",
+        "required": false
+      },
+      "chassis": {
+        "type": "str",
+        "required": false
+      },
+      "chassis_detail": {
+        "type": "str",
+        "required": false
+      },
+      "processor": {
+        "type": "str",
+        "required": false
+      },
+      "processor_speed": {
+        "type": "str",
+        "required": false
+      },
+      "memory": {
+        "type": "str",
+        "required": false
+      },
+      "image_file": {
         "type": "str",
         "required": false
       },
@@ -42,30 +102,6 @@
             }
           }
         },
-        "required": false
-      },
-      "image_file": {
-        "type": "str",
-        "required": false
-      },
-      "chassis": {
-        "type": "str",
-        "required": true
-      },
-      "chassis_detail": {
-        "type": "str",
-        "required": false
-      },
-      "processor": {
-        "type": "str",
-        "required": false
-      },
-      "processor_speed": {
-        "type": "str",
-        "required": false
-      },
-      "memory": {
-        "type": "str",
         "required": false
       },
       "nvram": {
@@ -144,6 +180,29 @@
             "sector_size": 512
           }
         }
+      }
+    },
+    {
+      "name": "XRd with separate platform and processor lines and sanitized host and build paths",
+      "input": "Wed Dec 16 16:10:49.275 UTC\nCisco IOS XR Software, Version 26.1.1 LNT\nCopyright (c) 2013-2026 by Cisco Systems, Inc.\n\nBuild Information:\n Built By     : cisco\n Built On     : Thu Feb 26 03:41:18 UTC 2026\n Build Host   : buildhost\n Workspace    : /build/26.1.1/xrd-control-plane/ws/\n Version      : 26.1.1\n Label        : 26.1.1\n\ncisco XRd Control Plane\ncisco XRd-CP-C-01 processor with 128GB of memory\nXR-LAB uptime is 9 minutes\nXRd Control Plane Container\n",
+      "expected": {
+        "software_version": "26.1.1 LNT",
+        "build_info": {
+          "built_by": "cisco",
+          "built_on": "Thu Feb 26 03:41:18 UTC 2026",
+          "built_host": "buildhost",
+          "workspace": "/build/26.1.1/xrd-control-plane/ws/",
+          "version": "26.1.1",
+          "label": "26.1.1"
+        },
+        "device_name": "XR-LAB",
+        "chassis": "cisco XRd Control Plane",
+        "processor": "XRd-CP-C-01",
+        "memory": "128GB",
+        "uptime": {
+          "minutes": 9
+        },
+        "chassis_detail": "XRd Control Plane Container"
       }
     }
   ]

@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show redundancy",
+  "schema": {
+    "name": "ShowRedundancyResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RedundancyNode",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": true
+              },
+              "has_partner": {
+                "type": "bool",
+                "required": false
+              },
+              "partner_node": {
+                "type": "str",
+                "required": false
+              },
+              "partner_role": {
+                "type": "str",
+                "required": false
+              },
+              "standby_ready": {
+                "type": "bool",
+                "required": false
+              },
+              "nsr_ready": {
+                "type": "bool",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cisco NCS system management command reference, current readiness and excerpt of history with sample values",
+      "input": "RP/0/RP0/CPU0:XR# show redundancy\nMon May  6 15:11:38.718 UTC\nRedundancy information for node 0/RP0/CPU0:\n==========================================\nNode 0/RP0/CPU0 is in ACTIVE role\nPartner node (0/RP1/CPU0) is in STANDBY role\nStandby node in 0/RP1/CPU0 is ready\nStandby node in 0/RP1/CPU0 is NSR-ready\n\nReload and boot info\n----------------------\nStandby node last went not NSR-ready Sat May  4 15:29:44 2024: 1 day, 23 hours, 41 minutes ago\nThere have been 0 switch-overs since reload\n",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RP1/CPU0",
+            "partner_role": "STANDBY",
+            "standby_ready": true,
+            "nsr_ready": true
+          }
+        }
+      }
+    },
+    {
+      "name": "Single node excerpt from Cisco ASR 9000 show redundancy location example with sample values",
+      "input": "Thu Jul 23 05:47:12.155 UTC\nNode 0/RSP1/CPU0 is in ACTIVE role\nNode 0/RSP1/CPU0 has no valid partner\n\nReload and boot info\n----------------------\n",
+      "expected": {
+        "nodes": {
+          "0/RSP1/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Cisco CRS failed switchover example with unknown peer role and sample locations",
+      "input": "RP/0/RP1/CPU0:XR# show redundancy\nThis node (0/RP1/CPU0) is in ACTIVE role\nPartner node (0/RP0/CPU0) is in UNKNOWN role\n",
+      "expected": {
+        "nodes": {
+          "0/RP1/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RP0/CPU0",
+            "partner_role": "UNKNOWN"
+          }
+        }
+      }
+    }
+  ]
+}
