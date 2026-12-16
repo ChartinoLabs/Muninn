@@ -31,14 +31,11 @@ class BuildInfo(TypedDict):
     label: NotRequired[str]
 
 
-class ShowVersionResult(TypedDict):
-    """Schema for 'show version' parsed output on IOS-XR."""
+class VersionInfo(TypedDict):
+    """Fields shared by the full and brief IOS-XR version commands."""
 
     # Software info (always present)
     software_version: str
-
-    # Copyright year(s) (e.g. "2017" or "2013-2017")
-    copyright_years: NotRequired[str]
 
     # ROM/bootstrap info
     rom: NotRequired[str]
@@ -48,7 +45,7 @@ class ShowVersionResult(TypedDict):
 
     # Device identification
     device_name: NotRequired[str]
-    chassis: str
+    chassis: NotRequired[str]
     chassis_detail: NotRequired[str]
     processor: NotRequired[str]
     processor_speed: NotRequired[str]
@@ -60,24 +57,16 @@ class ShowVersionResult(TypedDict):
     # Uptime
     uptime: NotRequired[UptimeInfo]
 
-    # Configuration register
+
+class ShowVersionResult(VersionInfo):
+    """Additional fields returned by the full version parser."""
+
+    copyright_years: NotRequired[str]
     config_register: NotRequired[str]
 
 
-@register(OS.CISCO_IOSXR, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
-    """Parser for 'show version' command on Cisco IOS-XR.
-
-    Parses system version, hardware, and uptime information.
-    Supports both classic (ASR9K/CRS) and modern (NCS/XRv9000) output formats.
-    """
-
-    tags: ClassVar[frozenset[ParserTag]] = frozenset(
-        {
-            ParserTag.INVENTORY,
-            ParserTag.SYSTEM,
-        }
-    )
+class VersionFields:
+    """Read IOS-XR release, build, uptime and hardware lines in either format."""
 
     # Software version line — strip optional [Default] suffix
     _SOFTWARE_VERSION = re.compile(
@@ -140,6 +129,15 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         r"^cisco\s+(?P<chassis>.+?)\s+\((?P<processor>[^)]*)\)\s+processor",
         re.I,
     )
+
+    # XRd prints its platform and processor on separate lines.
+    _XRD_PLATFORM = re.compile(r"^cisco\s+(?P<chassis>XRd(?:\s+.+)?)$", re.I)
+    _XRD_PROCESSOR = re.compile(
+        r"^cisco\s+(?P<processor>XRd-\S+)\s+processor"
+        r"(?:\s+with\s+(?P<memory>\S+)\s+of\s+memory\.?)?$",
+        re.I,
+    )
+    _XRD_CONTAINER = re.compile(r"^XRd\s+.+\s+Container$", re.I)
 
     # Processor speed line: "<processor> at <speed>, Revision ..."
     _PROCESSOR_SPEED = re.compile(
@@ -294,6 +292,22 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         return False
 
     @classmethod
+    def _parse_xrd(cls, line: str, result: dict[str, object]) -> bool:
+        """Read the independent XRd platform, processor and container lines."""
+        if match := cls._XRD_PLATFORM.match(line):
+            result["chassis"] = f"cisco {match['chassis']}"
+            return True
+        if match := cls._XRD_PROCESSOR.match(line):
+            result["processor"] = match["processor"]
+            if match["memory"]:
+                result["memory"] = match["memory"]
+            return True
+        if cls._XRD_CONTAINER.match(line):
+            result["chassis_detail"] = line
+            return True
+        return False
+
+    @classmethod
     def _parse_line(
         cls,
         line: str,
@@ -306,21 +320,12 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
             or cls._parse_build_info(line, build_info)
             or cls._parse_uptime(line, result)
             or cls._parse_hardware(line, result)
+            or cls._parse_xrd(line, result)
         )
 
     @classmethod
-    def parse(cls, output: str) -> ShowVersionResult:
-        """Parse 'show version' output on Cisco IOS-XR.
-
-        Args:
-            output: Raw CLI output from command.
-
-        Returns:
-            Parsed version information.
-
-        Raises:
-            ValueError: If required fields cannot be parsed.
-        """
+    def parse(cls, output: str) -> dict[str, object]:
+        """Require the software banner even if no hardware details are present."""
         result: dict[str, object] = {}
         build_info: BuildInfo = {}
 
@@ -333,11 +338,28 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         if build_info:
             result["build_info"] = build_info
 
-        # Validate required fields
-        required = ["software_version", "chassis"]
-        missing = [f for f in required if f not in result]
-        if missing:
-            msg = f"Missing required fields: {', '.join(missing)}"
-            raise ValueError(msg)
+        if "software_version" not in result:
+            raise ValueError("Missing required fields: software_version")
 
-        return cast(ShowVersionResult, result)
+        return result
+
+
+@register(OS.CISCO_IOSXR, "show version")
+class ShowVersionParser(BaseParser[ShowVersionResult]):
+    """Parser for 'show version' command on Cisco IOS-XR.
+
+    Parses system version, hardware, and uptime information.
+    Supports ASR9K, CRS, NCS, XRv9000 and XRd output formats.
+    """
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {
+            ParserTag.INVENTORY,
+            ParserTag.SYSTEM,
+        }
+    )
+
+    @classmethod
+    def parse(cls, output: str) -> ShowVersionResult:
+        """Parse the full IOS-XR software and platform report."""
+        return cast(ShowVersionResult, VersionFields.parse(output))

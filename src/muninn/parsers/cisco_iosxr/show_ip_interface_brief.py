@@ -1,4 +1,4 @@
-"""Parser for 'show ip interface brief' command on Cisco IOS-XR."""
+"""Parse Cisco IOS-XR show ipv4 interface brief and its show ip alias."""
 
 import re
 from typing import ClassVar, TypedDict
@@ -29,6 +29,7 @@ class ShowIpInterfaceBriefResult(TypedDict):
     interfaces: dict[str, IpInterfaceBriefEntry]
 
 
+@register(OS.CISCO_IOSXR, "show ipv4 interface brief")
 @register(OS.CISCO_IOSXR, "show ip interface brief")
 class ShowIpInterfaceBriefParser(BaseParser[ShowIpInterfaceBriefResult]):
     """Parser for 'show ip interface brief' command on Cisco IOS-XR.
