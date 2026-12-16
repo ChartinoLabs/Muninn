@@ -67,19 +67,24 @@ class ShowRedundancyParser(BaseParser[ShowRedundancyResult]):
     @classmethod
     def parse(cls, output: str) -> ShowRedundancyResult:
         """Parse each node independently, including systems without a partner."""
-        nodes: dict[str, RedundancyNode] = {}
-        current: RedundancyNode | None = None
-        for raw in output.splitlines():
-            line = raw.strip()
-            if match := _NODE.fullmatch(line):
-                node = match["node"]
-                if node in nodes:
-                    raise ValueError(f"Duplicate redundancy node {node}")
-                current = RedundancyNode(role=match["role"])
-                nodes[node] = current
-            elif current is not None:
-                _parse_status(line, node, current)
+        return ShowRedundancyResult(nodes=parse_redundancy_nodes(output))
 
-        if not nodes:
-            raise ValueError("No redundancy node roles found in output")
-        return ShowRedundancyResult(nodes=nodes)
+
+def parse_redundancy_nodes(output: str) -> dict[str, RedundancyNode]:
+    """Return each reporting node's role, partner and readiness."""
+    nodes: dict[str, RedundancyNode] = {}
+    current: RedundancyNode | None = None
+    for raw in output.splitlines():
+        line = raw.strip()
+        if match := _NODE.fullmatch(line):
+            node = match["node"]
+            if node in nodes:
+                raise ValueError(f"Duplicate redundancy node {node}")
+            current = RedundancyNode(role=match["role"])
+            nodes[node] = current
+        elif current is not None:
+            _parse_status(line, node, current)
+
+    if not nodes:
+        raise ValueError("No redundancy node roles found in output")
+    return nodes
