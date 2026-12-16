@@ -789,6 +789,15 @@ class MuninnRuntime:
             )
             or (
                 short
+                and resolved_os is OS.CISCO_IOS
+                and re.fullmatch(
+                    r"show policy-map interface \S+ (?:input|output)",
+                    " ".join(command.lower().split()),
+                )
+                and re.fullmatch(r"[A-Za-z][\w-]*\d[\d/.:]*", text)
+            )
+            or (
+                short
                 and resolved_os is OS.CISCO_IOSXE
                 and _empty_iosxe_table(command, text)
             )

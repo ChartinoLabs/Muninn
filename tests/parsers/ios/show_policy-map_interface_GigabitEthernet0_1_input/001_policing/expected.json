@@ -1,0 +1,66 @@
+{
+    "GigabitEthernet0/1": {
+        "service_policies": {
+            "INBOUND": {
+                "direction": "input",
+                "classes": {
+                    "DATA": {
+                        "match_type": "match-any",
+                        "packets": 0,
+                        "bytes": 0,
+                        "offered_rate_bps": 0,
+                        "drop_rate_bps": 0,
+                        "match": [
+                            "dscp af21 (18)"
+                        ],
+                        "qos_set": {
+                            "dscp": {
+                                "af22": {
+                                    "packets_marked": 0
+                                }
+                            }
+                        }
+                    },
+                    "BULK": {
+                        "match_type": "match-any",
+                        "packets": 0,
+                        "bytes": 0,
+                        "offered_rate_bps": 0,
+                        "drop_rate_bps": 0,
+                        "match": [
+                            "dscp af11 (10)"
+                        ],
+                        "police": {
+                            "cir_bps": 1000000,
+                            "bc_bytes": 32000,
+                            "pir_bps": 2000000,
+                            "be_bytes": 64000,
+                            "conformed_packets": 0,
+                            "conformed_bytes": 0,
+                            "conformed_bps": 0,
+                            "conformed_action": "transmit",
+                            "exceeded_packets": 0,
+                            "exceeded_bytes": 0,
+                            "exceeded_bps": 0,
+                            "exceeded_action": "set-dscp-transmit af12",
+                            "violated_packets": 0,
+                            "violated_bytes": 0,
+                            "violated_bps": 0,
+                            "violated_action": "drop"
+                        }
+                    },
+                    "class-default": {
+                        "match_type": "match-any",
+                        "packets": 0,
+                        "bytes": 0,
+                        "offered_rate_bps": 0,
+                        "drop_rate_bps": 0,
+                        "match": [
+                            "any"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

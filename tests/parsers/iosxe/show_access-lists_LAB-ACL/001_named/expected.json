@@ -1,0 +1,92 @@
+{
+    "access_lists": {
+        "LAB-ACL": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit udp host 192.0.2.1 any eq domain",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "host",
+                            "value": "192.0.2.1"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "domain"
+                            ]
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "deny",
+                    "line": "deny tcp any 198.51.100.0 0.0.0.255 eq 443 log",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "network",
+                            "value": "198.51.100.0",
+                            "wildcard": "0.0.0.255"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "443"
+                            ]
+                        },
+                        "log": true
+                    }
+                },
+                "25": {
+                    "sequence": 25,
+                    "action": "permit",
+                    "line": "permit tcp any host 203.0.113.9 eq www time-range LAB-WINDOW",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "host",
+                            "value": "203.0.113.9"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "www"
+                            ]
+                        },
+                        "time_range": {
+                            "name": "LAB-WINDOW",
+                            "status": "inactive"
+                        }
+                    }
+                },
+                "30": {
+                    "sequence": 30,
+                    "action": "permit",
+                    "line": "permit ip any any",
+                    "parsed": {
+                        "protocol": "ip",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

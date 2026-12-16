@@ -1,5 +1,6 @@
 """Shared helpers for IOS ACL parser line parsing."""
 
+import re
 from typing import Literal
 
 AddressSpec = dict[str, object]
@@ -19,6 +20,11 @@ _ICMP_MESSAGES = frozenset(
         "unreachable",
     }
 )
+
+
+def configured_rule(line: str) -> str:
+    """Keep the time range name but leave live status in the parsed fields."""
+    return re.sub(r"(\btime-range\s+\S+)\s+\((?:in)?active\)", r"\1", line)
 
 
 def parse_standard_ace_body(body: str) -> AclParsedFields:

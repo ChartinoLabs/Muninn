@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._acl_common import (
     AclParsedFields,
+    configured_rule,
     parse_extended_ace_body,
     parse_standard_ace_body,
 )
@@ -88,13 +89,10 @@ def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
     else:
         parsed = parse_extended_ace_body(body, ip_version=4)
 
-    # Keep the schedule name in the rule. Its current status belongs only
-    # to the parsed time range and flips without any configuration change.
-    full_line = re.sub(r"(\btime-range\s+\S+)\s+\((?:in)?active\)", r"\1", full_line)
     entry: dict[str, object] = {
         "sequence": sequence,
         "action": action,
-        "line": full_line,
+        "line": configured_rule(full_line),
         "parsed": parsed,
     }
     if matches is not None:
@@ -154,6 +152,8 @@ def _try_header(
     return None
 
 
+@register(OS.CISCO_IOSXE, r"show access-lists (?P<acl>\S+)")
+@register(OS.CISCO_IOSXE, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOSXE, "show ip access-lists")
 @register(OS.CISCO_IOSXE, "show access-lists")
 class ShowAccessListsParser(BaseParser[ShowAccessListsResult]):
