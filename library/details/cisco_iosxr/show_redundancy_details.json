@@ -1,0 +1,118 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show redundancy details",
+  "schema": {
+    "name": "ShowRedundancyDetailsResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RedundancyNode",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": true
+              },
+              "has_partner": {
+                "type": "bool",
+                "required": false
+              },
+              "partner_node": {
+                "type": "str",
+                "required": false
+              },
+              "partner_role": {
+                "type": "str",
+                "required": false
+              },
+              "standby_ready": {
+                "type": "bool",
+                "required": false
+              },
+              "nsr_ready": {
+                "type": "bool",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": false
+      },
+      "switchover_count": {
+        "type": "int",
+        "required": false
+      },
+      "reload_reasons": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ASR 9000 with a ready standby and reload history (made-up values in the IOS XR 7.11 layout)",
+      "input": "Wed Dec 16 14:02:11.512 EST\nRedundancy information for node 0/RSP0/CPU0:\n==========================================\nNode 0/RSP0/CPU0 is in ACTIVE role\nPartner node (0/RSP1/CPU0) is in STANDBY role\nStandby node in 0/RSP1/CPU0 is ready\nStandby node in 0/RSP1/CPU0 is NSR-ready\n\nReload and boot info\n----------------------\nA9K-RSP880-SE reloaded Mon Oct 12 09:15:40 2026: 9 weeks, 3 hours, 46 minutes ago\nActive node booted Mon Oct 12 09:15:40 2026: 9 weeks, 3 hours, 46 minutes ago\nLast switch-over Tue Oct 20 11:03:27 2026: 8 weeks, 1 day, 2 hours, 58 minutes ago\nStandby node boot Tue Oct 20 11:09:02 2026: 8 weeks, 1 day, 2 hours, 53 minutes ago\nStandby node last went not ready Tue Oct 20 11:12:45 2026: 8 weeks, 1 day, 2 hours, 49 minutes ago\nStandby node last went ready Tue Oct 20 11:16:30 2026: 8 weeks, 1 day, 2 hours, 45 minutes ago\nStandby node last went not NSR-ready Tue Oct 20 11:12:45 2026: 8 weeks, 1 day, 2 hours, 49 minutes ago\nStandby node last went NSR-ready Tue Oct 20 11:18:05 2026: 8 weeks, 1 day, 2 hours, 44 minutes ago\nThere has been 1 switch-over since reload\n\nActive node reload \"CARD_SHUTDOWN\"\nStandby node reload \"User initiated graceful reload \"\n",
+      "expected": {
+        "nodes": {
+          "0/RSP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RSP1/CPU0",
+            "partner_role": "STANDBY",
+            "standby_ready": true,
+            "nsr_ready": true
+          }
+        },
+        "events": {
+          "A9K-RSP880-SE reloaded": "Mon Oct 12 09:15:40 2026",
+          "Active node booted": "Mon Oct 12 09:15:40 2026",
+          "Last switch-over": "Tue Oct 20 11:03:27 2026",
+          "Standby node boot": "Tue Oct 20 11:09:02 2026",
+          "Standby node last went not ready": "Tue Oct 20 11:12:45 2026",
+          "Standby node last went ready": "Tue Oct 20 11:16:30 2026",
+          "Standby node last went not NSR-ready": "Tue Oct 20 11:12:45 2026",
+          "Standby node last went NSR-ready": "Tue Oct 20 11:18:05 2026"
+        },
+        "switchover_count": 1,
+        "reload_reasons": {
+          "Active": "CARD_SHUTDOWN",
+          "Standby": "User initiated graceful reload"
+        }
+      }
+    },
+    {
+      "name": "NCS 5500 with no switch-overs (Cisco command reference sample)",
+      "input": "RP/0/RP0/CPU0:XR# show redundancy details\nMon May  6 15:11:38.718 UTC\nRedundancy information for node 0/RP0/CPU0:\n==========================================\nNode 0/RP0/CPU0 is in ACTIVE role\nPartner node (0/RP1/CPU0) is in STANDBY role\nStandby node in 0/RP1/CPU0 is ready\nStandby node in 0/RP1/CPU0 is NSR-ready\n\nReload and boot info\n----------------------\nStandby node last went not NSR-ready Sat May  4 15:29:44 2024: 1 day, 23 hours, 41 minutes ago\nThere have been 0 switch-overs since reload\n",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "role": "ACTIVE",
+            "has_partner": true,
+            "partner_node": "0/RP1/CPU0",
+            "partner_role": "STANDBY",
+            "standby_ready": true,
+            "nsr_ready": true
+          }
+        },
+        "switchover_count": 0,
+        "events": {
+          "Standby node last went not NSR-ready": "Sat May  4 15:29:44 2024"
+        }
+      }
+    }
+  ]
+}
