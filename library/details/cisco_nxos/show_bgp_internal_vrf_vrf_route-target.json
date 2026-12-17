@@ -1,0 +1,85 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bgp internal vrf <vrf> route-target",
+  "schema": {
+    "name": "ShowBgpInternalVrfRouteTargetResult",
+    "fields": {
+      "import_walks": {
+        "type": "int",
+        "required": true
+      },
+      "prefixes_processed": {
+        "type": "int",
+        "required": true
+      },
+      "route_targets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "RouteTarget",
+              "fields": {
+                "import_refcount": {
+                  "type": "int",
+                  "required": true
+                },
+                "export_refcount": {
+                  "type": "int",
+                  "required": true
+                },
+                "imports": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "AddressFamily",
+                      "fields": {
+                        "refcount": {
+                          "type": "int",
+                          "required": true
+                        },
+                        "members": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "Member",
+                              "fields": {
+                                "flags": {
+                                  "type": "str",
+                                  "required": true
+                                }
+                              }
+                            }
+                          },
+                          "required": true
+                        }
+                      }
+                    }
+                  },
+                  "required": true
+                },
+                "exports": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "AddressFamily"
+                    }
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}
