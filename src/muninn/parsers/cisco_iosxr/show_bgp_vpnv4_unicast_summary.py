@@ -1,9 +1,10 @@
-"""Parser for 'show bgp vpnv4 unicast summary' command on Cisco IOS-XR.
+"""Parser for 'show bgp vpnv4|vpnv6 unicast summary' commands on Cisco IOS-XR.
 
-IOS-XR ``show bgp vpnv4 unicast summary`` displays BGP process information
-and the neighbor table for the VPNv4 unicast address family.  The output
-format is identical to ``show bgp summary`` (single-AF variant); parsing
-logic is reused from that parser.
+IOS-XR ``show bgp vpnv4 unicast summary`` and ``show bgp vpnv6 unicast summary``
+display BGP process information and the neighbor table for the VPNv4 or
+VPNv6 unicast address family.  The output format is identical to
+``show bgp summary`` (single-AF variant); parsing logic is reused from that
+parser.
 
 The parser produces the same ``ShowBgpSummaryResult`` structure: a dict
 with an ``address_families`` key containing a ``"default"`` entry (since
@@ -25,11 +26,12 @@ __all__ = ["ShowBgpVpnv4UnicastSummaryParser"]
 
 
 @register(OS.CISCO_IOSXR, "show bgp vpnv4 unicast summary")
+@register(OS.CISCO_IOSXR, "show bgp vpnv6 unicast summary")
 class ShowBgpVpnv4UnicastSummaryParser(BaseParser["ShowBgpSummaryResult"]):
-    """Parser for 'show bgp vpnv4 unicast summary' on Cisco IOS-XR.
+    """Parser for 'show bgp vpnv4|vpnv6 unicast summary' on Cisco IOS-XR.
 
     Parses BGP process information, speaker table, and neighbor summary
-    table for the VPNv4 unicast address family.  Supports IPv6 neighbor
+    table for the VPNv4 or VPNv6 unicast address family.  Supports IPv6 neighbor
     address wrapping.
 
     The output format is identical to 'show bgp summary'; parsing logic
@@ -40,7 +42,7 @@ class ShowBgpVpnv4UnicastSummaryParser(BaseParser["ShowBgpSummaryResult"]):
 
     @classmethod
     def parse(cls, output: str) -> ShowBgpSummaryResult:
-        """Parse 'show bgp vpnv4 unicast summary' output on Cisco IOS-XR.
+        """Parse 'show bgp vpnv4|vpnv6 unicast summary' output on Cisco IOS-XR.
 
         Args:
             output: Raw CLI output from the command.
