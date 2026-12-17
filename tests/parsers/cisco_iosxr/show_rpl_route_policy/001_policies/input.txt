@@ -1,0 +1,57 @@
+Thu Dec 17 14:24:34.542 EST
+Listing for all Route Policy objects
+
+route-policy pass
+  pass
+end-policy
+!
+route-policy FILTER-AS-PATH
+  if as-path in AS-PATH-LIST-1 then
+    pass
+  else
+    drop
+  endif
+end-policy
+!
+route-policy SET-PREFERENCE
+  if destination in PREFIX-LIST-1 then
+    set local-preference 90
+    set weight 0
+    set community (1:1, 2:2, 3:3) additive
+  else
+    set community (1:1, 2:2, 3:3) additive
+  endif
+end-policy
+!
+route-policy SET-CORE-TREE
+  set core-tree ingress-replication-default
+end-policy
+!
+route-policy EVPN-COLOR-EXPORT
+  # APPLY TO EVPN EVI BGP USING "route-policy export"
+  if evpn-route-type is 1 or evpn-route-type is 3 then
+    set extcommunity color COLOR-1
+  endif
+  pass
+end-policy
+!
+route-policy MATCH-COMMUNITY
+  if community matches-any COMMUNITY-LIST-1 then
+    drop
+  else
+    pass
+  endif
+end-policy
+!
+route-policy MATCH-RT-AND-PREFIX
+  if extcommunity rt matches-any (65123:100) then
+    if destination in (0.0.0.0/0) then
+      pass
+    else
+      drop
+    endif
+  else
+    pass
+  endif
+end-policy
+!

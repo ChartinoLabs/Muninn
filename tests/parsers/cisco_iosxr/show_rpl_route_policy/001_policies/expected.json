@@ -1,0 +1,138 @@
+{
+    "policies": {
+        "pass": {
+            "statements": [
+                "pass"
+            ],
+            "terminal_actions": [
+                "pass"
+            ]
+        },
+        "FILTER-AS-PATH": {
+            "statements": [
+                "if as-path in AS-PATH-LIST-1 then",
+                "pass",
+                "else",
+                "drop",
+                "endif"
+            ],
+            "conditions": [
+                "as-path in AS-PATH-LIST-1"
+            ],
+            "references": {
+                "as_path": [
+                    "AS-PATH-LIST-1"
+                ]
+            },
+            "terminal_actions": [
+                "pass",
+                "drop"
+            ]
+        },
+        "SET-PREFERENCE": {
+            "statements": [
+                "if destination in PREFIX-LIST-1 then",
+                "set local-preference 90",
+                "set weight 0",
+                "set community (1:1, 2:2, 3:3) additive",
+                "else",
+                "set community (1:1, 2:2, 3:3) additive",
+                "endif"
+            ],
+            "conditions": [
+                "destination in PREFIX-LIST-1"
+            ],
+            "references": {
+                "destination": [
+                    "PREFIX-LIST-1"
+                ]
+            },
+            "set_actions": {
+                "local_preference": [
+                    "90"
+                ],
+                "weight": [
+                    "0"
+                ],
+                "community": [
+                    "(1:1, 2:2, 3:3) additive",
+                    "(1:1, 2:2, 3:3) additive"
+                ]
+            }
+        },
+        "SET-CORE-TREE": {
+            "statements": [
+                "set core-tree ingress-replication-default"
+            ],
+            "set_actions": {
+                "core_tree": [
+                    "ingress-replication-default"
+                ]
+            }
+        },
+        "EVPN-COLOR-EXPORT": {
+            "statements": [
+                "if evpn-route-type is 1 or evpn-route-type is 3 then",
+                "set extcommunity color COLOR-1",
+                "endif",
+                "pass"
+            ],
+            "comments": [
+                "APPLY TO EVPN EVI BGP USING \"route-policy export\""
+            ],
+            "conditions": [
+                "evpn-route-type is 1 or evpn-route-type is 3"
+            ],
+            "set_actions": {
+                "extcommunity_color": [
+                    "COLOR-1"
+                ]
+            },
+            "terminal_actions": [
+                "pass"
+            ]
+        },
+        "MATCH-COMMUNITY": {
+            "statements": [
+                "if community matches-any COMMUNITY-LIST-1 then",
+                "drop",
+                "else",
+                "pass",
+                "endif"
+            ],
+            "conditions": [
+                "community matches-any COMMUNITY-LIST-1"
+            ],
+            "references": {
+                "community": [
+                    "COMMUNITY-LIST-1"
+                ]
+            },
+            "terminal_actions": [
+                "drop",
+                "pass"
+            ]
+        },
+        "MATCH-RT-AND-PREFIX": {
+            "statements": [
+                "if extcommunity rt matches-any (65123:100) then",
+                "if destination in (0.0.0.0/0) then",
+                "pass",
+                "else",
+                "drop",
+                "endif",
+                "else",
+                "pass",
+                "endif"
+            ],
+            "conditions": [
+                "extcommunity rt matches-any (65123:100)",
+                "destination in (0.0.0.0/0)"
+            ],
+            "terminal_actions": [
+                "pass",
+                "drop"
+            ]
+        }
+    }
+}
