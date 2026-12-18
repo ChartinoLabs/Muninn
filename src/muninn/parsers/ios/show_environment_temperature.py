@@ -1,7 +1,7 @@
-"""Parser for 'show environment temperature' command on IOS."""
+"""Parser for 'show environment temperature' command on IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -23,62 +23,83 @@ class SwitchTemperatureEntry(TypedDict):
 
     system_temperature: str
     inlet: NotRequired[TemperatureSensorEntry]
+    outlet: NotRequired[TemperatureSensorEntry]
+    external: NotRequired[dict[str, TemperatureSensorEntry]]
     hotspot: NotRequired[TemperatureSensorEntry]
+
+
+class SupervisorTemperatureEntry(TemperatureSensorEntry):
+    """Supervisor thresholds include a critical limit."""
+
+    critical_threshold: int
 
 
 class ShowEnvironmentTemperatureResult(TypedDict):
     """Schema for 'show environment temperature' parsed output."""
 
-    switches: dict[str, SwitchTemperatureEntry]
+    switches: NotRequired[dict[str, SwitchTemperatureEntry]]
+    supervisor: NotRequired[SupervisorTemperatureEntry]
 
 
-_SWITCH_HEADER = re.compile(
-    r"^Switch\s+(?P<switch_id>\d+):\s+SYSTEM TEMPERATURE is\s+(?P<status>\S+)"
+_SWITCH_HEADER = re.compile(r"^Switch\s+(\d+):\s+SYSTEM TEMPERATURE is\s+(\S+)")
+_SENSOR_VALUE = re.compile(r"^(Inlet|Hotspot)\s+Temperature\s+Value:\s+(\d+)")
+_SWITCH_SENSOR = re.compile(
+    r"Switch (\d+) - (Inlet|Outlet|HotSpot|External-\d+) Temp Sensor (\d+) C"
 )
-_SENSOR_VALUE = re.compile(
-    r"^(?P<sensor>Inlet|Hotspot)\s+Temperature\s+Value:\s+(?P<value>\d+)"
-)
-_TEMP_STATE = re.compile(r"^Temperature\s+State:\s+(?P<state>\S+)")
-_YELLOW_THRESHOLD = re.compile(r"^Yellow\s+Threshold\s*:\s+(?P<value>\d+)")
-_RED_THRESHOLD = re.compile(r"^Red\s+Threshold\s*:\s+(?P<value>\d+)")
+_SUPERVISOR = re.compile(r"Supervisor Temperature Value: (\d+) C")
+_MINOR = re.compile(r"Minor Threshold\s*:\s*(\d+) C \(Yellow\)")
+_MAJOR = re.compile(r"Major Threshold\s*:\s*(\d+) C \(Red\)")
+_CRITICAL = re.compile(r"Critical Threshold\s*:\s*(\d+) C")
+_TEMP_STATE = re.compile(r"^Temperature\s+State:\s+(\S+)")
+_YELLOW_THRESHOLD = re.compile(r"^Yellow\s+Threshold\s*:\s+(\d+)")
+_RED_THRESHOLD = re.compile(r"^Red\s+Threshold\s*:\s+(\d+)")
 
 
-def _parse_sensor(lines: list[str], idx: int) -> tuple[TemperatureSensorEntry, int]:
-    """Parse a sensor block (value, state, yellow threshold, red threshold).
+def _parse_supervisor(lines: list[str]) -> SupervisorTemperatureEntry:
+    return SupervisorTemperatureEntry(
+        temperature_value=int(_extract_field(_SUPERVISOR, lines, 0, "Supervisor")),
+        temperature_state=_extract_field(_TEMP_STATE, lines, 1, "Temperature State"),
+        yellow_threshold=int(_extract_field(_MINOR, lines, 2, "Minor Threshold")),
+        red_threshold=int(_extract_field(_MAJOR, lines, 3, "Major Threshold")),
+        critical_threshold=int(
+            _extract_field(_CRITICAL, lines, 4, "Critical Threshold")
+        ),
+    )
 
-    Args:
-        lines: List of stripped lines from output.
-        idx: Index of the sensor value line (already matched).
 
-    Returns:
-        Tuple of (sensor entry, next line index).
+def _parse_sensor(
+    lines: list[str], idx: int, switch_id: str, entry: SwitchTemperatureEntry
+) -> int:
+    if match := _SWITCH_SENSOR.fullmatch(lines[idx]):
+        parent, sensor, value = match.groups()
+        if parent != switch_id:
+            msg = f"Sensor outside switch {parent}"
+            raise ValueError(msg)
+    elif match := _SENSOR_VALUE.match(lines[idx]):
+        sensor, value = match.groups()
+    else:
+        return idx + 1
 
-    Raises:
-        ValueError: If expected follow-on lines are missing.
-    """
-    value_match = _SENSOR_VALUE.match(lines[idx])
-    if not value_match:
-        msg = f"Expected sensor value line at index {idx}"
-        raise ValueError(msg)
-    temp_value = int(value_match.group("value"))
-    idx += 1
-
-    state = _extract_field(_TEMP_STATE, lines, idx, "Temperature State")
-    idx += 1
-
-    yellow = int(_extract_field(_YELLOW_THRESHOLD, lines, idx, "Yellow Threshold"))
-    idx += 1
-
-    red = int(_extract_field(_RED_THRESHOLD, lines, idx, "Red Threshold"))
-    idx += 1
-
-    entry: TemperatureSensorEntry = {
-        "temperature_value": temp_value,
-        "temperature_state": state,
-        "yellow_threshold": yellow,
-        "red_threshold": red,
-    }
-    return entry, idx
+    reading = TemperatureSensorEntry(
+        temperature_value=int(value),
+        temperature_state=_extract_field(
+            _TEMP_STATE, lines, idx + 1, "Temperature State"
+        ),
+        yellow_threshold=int(
+            _extract_field(_YELLOW_THRESHOLD, lines, idx + 2, "Yellow Threshold")
+        ),
+        red_threshold=int(
+            _extract_field(_RED_THRESHOLD, lines, idx + 3, "Red Threshold")
+        ),
+    )
+    if sensor.startswith("External-"):
+        sensors = entry.setdefault("external", {})
+        key = sensor.removeprefix("External-")
+    else:
+        sensors = cast(dict[str, TemperatureSensorEntry], entry)
+        key = sensor.lower()
+    sensors[key] = reading
+    return idx + 4
 
 
 def _extract_field(
@@ -108,6 +129,8 @@ def _extract_field(
     return match.group(1)
 
 
+@register(OS.CISCO_IOSXE, "show environment temperature")
+@register(OS.CISCO_IOSXE, "show env temperature")
 @register(OS.CISCO_IOS, "show environment temperature")
 class ShowEnvironmentTemperatureParser(
     BaseParser[ShowEnvironmentTemperatureResult],
@@ -142,36 +165,38 @@ class ShowEnvironmentTemperatureParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        raw_lines = output.splitlines()
-        lines = [line.strip() for line in raw_lines]
+        patterns = (
+            _SWITCH_HEADER,
+            _SENSOR_VALUE,
+            _SWITCH_SENSOR,
+            _SUPERVISOR,
+            _TEMP_STATE,
+            _YELLOW_THRESHOLD,
+            _RED_THRESHOLD,
+            _MINOR,
+            _MAJOR,
+            _CRITICAL,
+        )
+        lines = [
+            line
+            for line in map(str.strip, output.splitlines())
+            if any(pattern.match(line) for pattern in patterns)
+        ]
+        if lines and _SUPERVISOR.fullmatch(lines[0]):
+            return {"supervisor": _parse_supervisor(lines)}
 
         switches: dict[str, SwitchTemperatureEntry] = {}
+        switch_id = ""
         idx = 0
-
         while idx < len(lines):
-            line = lines[idx]
-            if not line:
+            if header := _SWITCH_HEADER.match(lines[idx]):
+                switch_id, status = header.groups()
+                switches[switch_id] = {"system_temperature": status}
                 idx += 1
-                continue
-
-            header_match = _SWITCH_HEADER.match(line)
-            if header_match:
-                switch_id = header_match.group("switch_id")
-                status = header_match.group("status")
-                entry: SwitchTemperatureEntry = {"system_temperature": status}
-                switches[switch_id] = entry
+            elif switch_id:
+                idx = _parse_sensor(lines, idx, switch_id, switches[switch_id])
+            else:
                 idx += 1
-                continue
-
-            sensor_match = _SENSOR_VALUE.match(line)
-            if sensor_match and switches:
-                sensor_type = sensor_match.group("sensor").lower()
-                current_switch = cast(dict[str, Any], list(switches.values())[-1])
-                sensor_entry, idx = _parse_sensor(lines, idx)
-                current_switch[sensor_type] = sensor_entry
-                continue
-
-            idx += 1
 
         if not switches:
             msg = "No switch temperature data found in output"
