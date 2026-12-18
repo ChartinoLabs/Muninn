@@ -1,0 +1,162 @@
+"""Parse IOS-XE IKEv2 sessions and child SAs."""
+
+import re
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.parsers.iosxe.show_crypto_ikev2_sa import (
+    Tunnel,
+    family_sections,
+    parse_tunnels,
+)
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class ChildSa(TypedDict):
+    """Selectors and transforms sharing an ESP SPI pair."""
+
+    selectors: NotRequired[dict[str, list[str]]]
+    local_selectors: NotRequired[list[str]]
+    remote_selectors: NotRequired[list[str]]
+    ah_spi_in: NotRequired[str]
+    ah_spi_out: NotRequired[str]
+    cpi_in: NotRequired[str]
+    cpi_out: NotRequired[str]
+    encryption: NotRequired[str]
+    key_size: NotRequired[int]
+    ah_hmac: NotRequired[str]
+    esp_hmac: NotRequired[str]
+    compression: NotRequired[str]
+    mode: NotRequired[str]
+
+
+class Session(TypedDict):
+    """Session counters and associations."""
+
+    status: str
+    ike_count: int
+    child_count: int
+    tunnels: dict[str, Tunnel]
+    child_sas: dict[str, dict[str, ChildSa]]
+
+
+class ShowCryptoIkev2SessionResult(TypedDict):
+    """Sessions by inside VRF, family and session ID."""
+
+    vrfs: dict[str, dict[str, dict[str, Session]]]
+
+
+_SESSION = re.compile(
+    r"Session-id:(\d+), Status: *([^,]+), IKE count:(\d+), CHILD count:(\d+)"
+)
+_RANGE = r"\S+/\d+ - \S+/\d+"
+_PAIR = re.compile(rf"({_RANGE}) -> ({_RANGE})")
+_SINGLE = re.compile(rf"(local|remote) selector ({_RANGE})")
+_SPI = re.compile(r"ESP spi in/out: (0x[\da-fA-F]+)/(0x[\da-fA-F]+)")
+
+
+def _child_field(child: ChildSa, line: str) -> None:
+    if pair := _PAIR.fullmatch(line):
+        child.setdefault("selectors", {}).setdefault(pair[1], []).append(pair[2])
+    elif single := _SINGLE.fullmatch(line):
+        if single[1] == "local":
+            child.setdefault("local_selectors", []).append(single[2])
+        else:
+            child.setdefault("remote_selectors", []).append(single[2])
+    else:
+        _child_transform(child, line)
+
+
+def _child_transform(child: ChildSa, line: str) -> None:
+    if ah := re.fullmatch(r"AH spi in/out: (\S+)/(\S+)", line):
+        child["ah_spi_in"], child["ah_spi_out"] = ah[1], ah[2]
+    elif cpi := re.fullmatch(r"CPI in/out: (\S+)/(\S+)", line):
+        child["cpi_in"], child["cpi_out"] = cpi[1], cpi[2]
+    elif encr := re.fullmatch(r"Encr: (\S+), keysize: (\d+), esp_hmac: (\S+)", line):
+        child["encryption"] = encr[1]
+        child["key_size"] = int(encr[2])
+        if encr[3].lower() not in {"none", "-", "n/a"}:
+            child["esp_hmac"] = encr[3]
+    elif mode := re.fullmatch(r"ah_hmac: (\S+), comp: (\S+), mode (\S+)", line):
+        if mode[1].lower() not in {"none", "-", "n/a"}:
+            child["ah_hmac"] = mode[1]
+        if mode[2].lower() not in {"none", "-", "n/a"}:
+            child["compression"] = mode[2]
+        child["mode"] = mode[3]
+    elif line.startswith(("AH spi in/out:", "CPI in/out:", "Encr:", "ah_hmac:")):
+        raise ValueError("Invalid child SA transform")
+
+
+def _children(lines: list[str], starts: list[int]) -> dict[str, dict[str, ChildSa]]:
+    children: dict[str, dict[str, ChildSa]] = {}
+    for start, end in zip(starts, [*starts[1:], len(lines)], strict=False):
+        block = lines[start:end]
+        block[0] = block[0].removeprefix("Child sa:").strip()
+        spis = [line for line in block if line.startswith("ESP spi in/out:")]
+        if len(spis) != 1 or not (spi := _SPI.fullmatch(spis[0])):
+            raise ValueError("Missing or ambiguous child SA ESP SPI pair")
+        child = children.setdefault(spi[1], {}).setdefault(spi[2], ChildSa())
+        for line in block:
+            if line in {
+                "local selector -> remote selector",
+                "local selector -> remote_selector",
+            }:
+                continue
+            if line.startswith(
+                ("local selector", "remote selector")
+            ) and not _SINGLE.fullmatch(line):
+                raise ValueError("Invalid child SA selector")
+            if re.match(
+                r"[0-9a-fA-F]*[.:][0-9a-fA-F:.]*/", line
+            ) and not _PAIR.fullmatch(line):
+                raise ValueError("Invalid child SA selector pair")
+            _child_field(child, line)
+    return children
+
+
+def _session(lines: list[str]) -> tuple[str, str, Session]:
+    header = _SESSION.fullmatch(lines[0])
+    if not header:
+        raise ValueError("Malformed IKEv2 session header")
+    starts = [i for i, line in enumerate(lines) if line.startswith("Child sa:")]
+    vrfs = parse_tunnels(lines[: starts[0]] if starts else lines)
+    if len(vrfs) != 1:
+        raise ValueError("Missing or ambiguous IKEv2 session tunnels")
+    vrf, tunnels = next(iter(vrfs.items()))
+    session = Session(
+        status=header[2],
+        ike_count=int(header[3]),
+        child_count=int(header[4]),
+        tunnels=tunnels,
+        child_sas=_children(lines, starts),
+    )
+    return vrf, header[1], session
+
+
+@register(OS.CISCO_IOSXE, "show crypto ikev2 session")
+class ShowCryptoIkev2SessionParser(BaseParser[ShowCryptoIkev2SessionResult]):
+    """Read IKEv2 sessions."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {ParserTag.VPN, ParserTag.SECURITY}
+    )
+
+    @classmethod
+    def parse(cls, output: str) -> ShowCryptoIkev2SessionResult:
+        """Keep session counters separate from tunnel identifiers."""
+        result = ShowCryptoIkev2SessionResult(vrfs={})
+        for family, lines in family_sections(output).items():
+            starts = [
+                i for i, line in enumerate(lines) if line.startswith("Session-id:")
+            ]
+            for start, end in zip(starts, [*starts[1:], len(lines)], strict=False):
+                vrf, key, session = _session(lines[start:end])
+                sessions = result["vrfs"].setdefault(vrf, {}).setdefault(family, {})
+                if key in sessions:
+                    raise ValueError("Duplicate IKEv2 session")
+                sessions[key] = session
+        if not result["vrfs"]:
+            raise ValueError("No IKEv2 sessions found")
+        return result

@@ -1,4 +1,4 @@
-"""Parser for 'show crypto session detail' command on IOS."""
+"""Parse crypto sessions and session details on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict, cast
@@ -18,6 +18,7 @@ class IkeSaEntry(TypedDict):
     remote_address: str
     remote_port: int
     sa_status: str
+    preceding_sa_statuses: NotRequired[list[str]]
     version: NotRequired[str]
     capabilities: NotRequired[str]
     connid: NotRequired[int]
@@ -89,6 +90,10 @@ class CryptoSessionEntry(TypedDict):
     phase1_id: NotRequired[str]
     desc: NotRequired[str]
     username: NotRequired[str]
+    group: NotRequired[str]
+    assigned_address: NotRequired[str]
+    system_ip: NotRequired[str]
+    system_interface: NotRequired[str]
     profile: NotRequired[str]
     ivrf: NotRequired[str]
     ike_sa: NotRequired[IkeSaTree]
@@ -135,8 +140,8 @@ _PROFILE_RE = re.compile(r"^\s*Profile:\s+(.+?)\s*$")
 
 # IKE SA: local 10.0.0.1/500 remote 10.1.1.1/500 Active
 _IKE_SA_RE = re.compile(
-    r"^\s*IKE(v[12])?\s+SA:\s+local\s+(\S+)/(\d+)"
-    r"\s+remote\s+(\S+)/(\d+)\s+(\S+)\s*$",
+    r"^\s*IKE(v\d+)?\s+SA:\s+local\s+(\S+)/(\d+)"
+    r"\s+remote\s+(\S+)/(\d+)\s+(.+?)\s*$",
     re.IGNORECASE,
 )
 
@@ -429,7 +434,13 @@ def _parse_context_lines(lines: list[str], peer_idx: int, entry: dict) -> None:
             entry["interface"] = canonical_interface_name(m.group(1), os=OS.CISCO_IOS)
             continue
 
-        if profile := _PROFILE_RE.match(line):
+        if user := _USERNAME_RE.match(line):
+            entry["username"] = user[1]
+        elif group := re.fullmatch(r"Group: (.+)", line.strip()):
+            entry["group"] = group[1]
+        elif address := re.fullmatch(r"Assigned address: (\S+)", line.strip()):
+            entry["assigned_address"] = address[1]
+        elif profile := _PROFILE_RE.match(line):
             entry["profile"] = profile[1]
             continue
         m = _UPTIME_RE.match(line)
@@ -448,6 +459,10 @@ def _try_parse_peer_field(line: str, entry: dict, *, inline_vrfs: bool) -> bool:
 
     Returns True if the line was consumed.
     """
+    if system := re.fullmatch(r"System IP: (\S+) +Interface: (\S+)", line.strip()):
+        entry["system_ip"] = system[1]
+        entry["system_interface"] = canonical_interface_name(system[2], os=OS.CISCO_IOS)
+        return True
     if session_id := re.fullmatch(r"Session ID: (\d+)", line.strip()):
         entry["session_id"] = int(session_id[1])
         return True
@@ -480,6 +495,9 @@ def _store_ike_sa(
         ike_sas[local_addr][local_port_key][remote_addr] = {}
 
     ports = ike_sas[local_addr][local_port_key][remote_addr]
+    if previous := ports.get(remote_port_key):
+        statuses = previous.get("preceding_sa_statuses", [])
+        ike_entry["preceding_sa_statuses"] = [*statuses, previous["sa_status"]]
     ports[remote_port_key] = ike_entry
 
 
@@ -573,6 +591,22 @@ def _parse_peer_body(
         entry["ipsec_flow"] = ipsec_flows
 
 
+def _join_wrapped_endpoints(lines: list[str]) -> None:
+    """Join IPv6 endpoints even when a log interrupts the pair."""
+    pending = None
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("IKE"):
+            pending = i if not _IKE_SA_RE.match(line) else None
+        elif pending is not None and line.lstrip().startswith("remote "):
+            joined = lines[pending] + " " + line.strip()
+            if _IKE_SA_RE.match(joined):
+                lines[pending] = joined
+                lines[i] = ""
+            pending = None
+        elif _IPSEC_FLOW_RE.match(line):
+            pending = None
+
+
 def _parse_session_block(
     lines: list[str],
 ) -> CryptoSessionEntry | None:
@@ -601,12 +635,14 @@ def _parse_session_block(
             entry[key] = value
 
     _parse_context_lines(lines, peer_idx, entry)
+    _join_wrapped_endpoints(lines)
     # The original peer format retained literal placeholders in peer and IKE fields.
     _parse_peer_body(lines, peer_idx + 1, entry, inline_vrfs=header[3] is not None)
 
     return cast(CryptoSessionEntry, entry)
 
 
+@register(OS.CISCO_IOSXE, "show crypto session")
 @register(OS.CISCO_IOSXE, "show crypto session detail")
 @register(OS.CISCO_IOS, "show crypto session detail")
 class ShowCryptoSessionDetailParser(
