@@ -1,0 +1,237 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show snmp",
+  "schema": {
+    "name": "Snmp",
+    "fields": {
+      "chassis": {
+        "type": "str",
+        "required": false
+      },
+      "packets_input": {
+        "type": "int",
+        "required": false
+      },
+      "bad_version_errors": {
+        "type": "int",
+        "required": false
+      },
+      "unknown_community_name": {
+        "type": "int",
+        "required": false
+      },
+      "illegal_community_operation": {
+        "type": "int",
+        "required": false
+      },
+      "encoding_errors": {
+        "type": "int",
+        "required": false
+      },
+      "requested_variables": {
+        "type": "int",
+        "required": false
+      },
+      "altered_variables": {
+        "type": "int",
+        "required": false
+      },
+      "get_request_pdus": {
+        "type": "int",
+        "required": false
+      },
+      "get_next_pdus": {
+        "type": "int",
+        "required": false
+      },
+      "set_request_pdus": {
+        "type": "int",
+        "required": false
+      },
+      "packets_output": {
+        "type": "int",
+        "required": false
+      },
+      "too_big_errors": {
+        "type": "int",
+        "required": false
+      },
+      "maximum_packet_size": {
+        "type": "int",
+        "required": false
+      },
+      "no_such_name_errors": {
+        "type": "int",
+        "required": false
+      },
+      "bad_values_errors": {
+        "type": "int",
+        "required": false
+      },
+      "general_errors": {
+        "type": "int",
+        "required": false
+      },
+      "response_pdus": {
+        "type": "int",
+        "required": false
+      },
+      "trap_pdus": {
+        "type": "int",
+        "required": false
+      },
+      "logging": {
+        "type": "str",
+        "required": false
+      },
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Destination",
+                "fields": {
+                  "queue_packets": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "queue_max_length": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "packets_sent": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "packets_dropped": {
+                    "type": "int",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "type": "ref",
+                  "name": "Destination"
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "informs_sent": {
+        "type": "int",
+        "required": false
+      },
+      "informs_retries": {
+        "type": "int",
+        "required": false
+      },
+      "informs_pending": {
+        "type": "int",
+        "required": false
+      },
+      "informs_dropped": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show snmp with notifications",
+      "input": "Chassis:\n34854563 SNMP packets input\n    0 Bad SNMP version errors\n    234 Unknown community name\n    2 Illegal operation for community name supplied\n    1 Encoding errors\n    6536 Number of requested variables\n    154 Number of altered variables\n    22102104 Get-request PDUs\n    972411 Get-next PDUs\n    856948 Set-request PDUs\n42531179 SNMP packets output\n    0 Too big errors (Maximum packet size 1500)\n    160671 No such name errors\n    5 Bad values errors\n    2 General errors\n    34854547 Response PDUs\n    7676632 Trap PDUs\n\nSNMP logging: Enabled\n    Logging to Notification host: 10.0.0.1, udp-port: 162\n    Trap Host Statistics\n    ----------------------\n    Number of pkts in Trap Queue: 0\n    Maximum length of Trap Queue: 100\n             Number of pkts sent: 0\n          Number of pkts dropped: 0\n\n    Logging to Notification host: 10.0.0.2, udp-port: 162\n    Inform Host Statistics\n    ----------------------\n    Number of pkts in Trap Queue: 0\n    Maximum length of Trap Queue: 100\n             Number of pkts sent: 0\n          Number of pkts dropped: 0\n\n    Logging to Notification host: 2001:ab8::1, udp-port: 162\n    Trap Host Statistics\n    ----------------------\n    Number of pkts in Trap Queue: 0\n    Maximum length of Trap Queue: 100\n             Number of pkts sent: 0\n          Number of pkts dropped: 0\n\n    Logging to Notification host: 2001:0:ab00:1234:0:2552:7777:1313, udp-port: 162\n    Inform Host Statistics\n    ----------------------\n    Number of pkts in Trap Queue: 0\n    Maximum length of Trap Queue: 100\n             Number of pkts sent: 0\n          Number of pkts dropped: 0\n\n    Inform Statistics\n    -----------------\n       Number of Informs sent: 0\n    Number of Informs retries: 0\n    Number of Informs pending: 0\n    Number of Informs dropped: 0\n",
+      "expected": {
+        "packets_input": 34854563,
+        "bad_version_errors": 0,
+        "unknown_community_name": 234,
+        "illegal_community_operation": 2,
+        "encoding_errors": 1,
+        "requested_variables": 6536,
+        "altered_variables": 154,
+        "get_request_pdus": 22102104,
+        "get_next_pdus": 972411,
+        "set_request_pdus": 856948,
+        "packets_output": 42531179,
+        "too_big_errors": 0,
+        "maximum_packet_size": 1500,
+        "no_such_name_errors": 160671,
+        "bad_values_errors": 5,
+        "general_errors": 2,
+        "response_pdus": 34854547,
+        "trap_pdus": 7676632,
+        "logging": "Enabled",
+        "hosts": {
+          "10.0.0.1": {
+            "162": {
+              "Trap": {
+                "queue_packets": 0,
+                "queue_max_length": 100,
+                "packets_sent": 0,
+                "packets_dropped": 0
+              }
+            }
+          },
+          "10.0.0.2": {
+            "162": {
+              "Inform": {
+                "queue_packets": 0,
+                "queue_max_length": 100,
+                "packets_sent": 0,
+                "packets_dropped": 0
+              }
+            }
+          },
+          "2001:ab8::1": {
+            "162": {
+              "Trap": {
+                "queue_packets": 0,
+                "queue_max_length": 100,
+                "packets_sent": 0,
+                "packets_dropped": 0
+              }
+            }
+          },
+          "2001:0:ab00:1234:0:2552:7777:1313": {
+            "162": {
+              "Inform": {
+                "queue_packets": 0,
+                "queue_max_length": 100,
+                "packets_sent": 0,
+                "packets_dropped": 0
+              }
+            }
+          }
+        },
+        "informs_sent": 0,
+        "informs_retries": 0,
+        "informs_pending": 0,
+        "informs_dropped": 0
+      }
+    }
+  ]
+}

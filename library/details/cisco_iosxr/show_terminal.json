@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show terminal",
+  "schema": {
+    "name": "Terminal",
+    "fields": {
+      "line": {
+        "type": "str",
+        "required": false
+      },
+      "location": {
+        "type": "str",
+        "required": false
+      },
+      "type": {
+        "type": "str",
+        "required": false
+      },
+      "length_lines": {
+        "type": "int",
+        "required": false
+      },
+      "width_columns": {
+        "type": "int",
+        "required": false
+      },
+      "baud_rate": {
+        "type": "int",
+        "required": false
+      },
+      "parity": {
+        "type": "str",
+        "required": false
+      },
+      "stop_bits": {
+        "type": "int | float",
+        "required": false
+      },
+      "data_bits": {
+        "type": "int",
+        "required": false
+      },
+      "template": {
+        "type": "str",
+        "required": false
+      },
+      "capabilities": {
+        "type": "str",
+        "required": false
+      },
+      "allowed_transports": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show terminal with console",
+      "input": "Wed Feb  7 20:18:57.149 UTC\nLine \"con0_RP0_CPU0\", Location \"0/RP0/CPU0\", Type \"Console\"\nLength: 0 lines, Width: 0 columns\nBaud rate (TX/RX) is 9600, \"No\" Parity, 2 stopbits, 8 databits\nTemplate: console\nCapabilities: Timestamp Enabled\nAllowed transports are none.\nRP/0/RP0/CPU0:pp-5508-r1-pod2#\n",
+      "expected": {
+        "line": "con0_RP0_CPU0",
+        "location": "0/RP0/CPU0",
+        "type": "Console",
+        "length_lines": 0,
+        "width_columns": 0,
+        "baud_rate": 9600,
+        "parity": "No",
+        "stop_bits": 2,
+        "data_bits": 8,
+        "template": "console",
+        "capabilities": "Timestamp Enabled"
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show tacacs",
+  "schema": {
+    "name": "Tacacs",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Server",
+              "fields": {
+                "scope": {
+                  "type": "str",
+                  "required": false
+                },
+                "opens": {
+                  "type": "int",
+                  "required": false
+                },
+                "closes": {
+                  "type": "int",
+                  "required": false
+                },
+                "aborts": {
+                  "type": "int",
+                  "required": false
+                },
+                "errors": {
+                  "type": "int",
+                  "required": false
+                },
+                "packets_in": {
+                  "type": "int",
+                  "required": false
+                },
+                "packets_out": {
+                  "type": "int",
+                  "required": false
+                },
+                "status": {
+                  "type": "str",
+                  "required": false
+                },
+                "single_connect": {
+                  "type": "bool | str",
+                  "required": false
+                },
+                "family": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "Server"
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show tacacs with private",
+      "input": "Wed Feb  2 09:06:41.714 CET\n\nServer: 127.0.0.1/24 vrf=default [private]\n        opens=123543 closes=123543 aborts=592 errors=0\n        packets in=134396 packets out=134421\n        status=up single-connect=false family=IPv4\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "127.0.0.1/24": {
+              "scope": "private",
+              "opens": 123543,
+              "closes": 123543,
+              "aborts": 592,
+              "errors": 0,
+              "packets_in": 134396,
+              "packets_out": 134421,
+              "status": "up",
+              "single_connect": false,
+              "family": "IPv4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XR show tacacs with inline",
+      "input": "Mon Jun 28 09:38:20.706 MEST\n\nServer: 127.0.0.100/24 opens=60 closes=60 aborts=0 errors=0\n        packets in=63 packets out=63\n        status=up single-connect=false family=IPv4\n",
+      "expected": {
+        "servers": {
+          "127.0.0.100/24": {
+            "opens": 60,
+            "closes": 60,
+            "aborts": 0,
+            "errors": 0,
+            "packets_in": 63,
+            "packets_out": 63,
+            "status": "up",
+            "single_connect": false,
+            "family": "IPv4"
+          }
+        }
+      }
+    }
+  ]
+}

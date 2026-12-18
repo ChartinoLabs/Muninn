@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ssh session details",
+  "schema": {
+    "name": "Sessions",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": false
+      },
+      "incoming": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Algorithms",
+            "fields": {
+              "key_exchange": {
+                "type": "str",
+                "required": true
+              },
+              "public_key": {
+                "type": "str",
+                "required": true
+              },
+              "in_cipher": {
+                "type": "str",
+                "required": true
+              },
+              "out_cipher": {
+                "type": "str",
+                "required": true
+              },
+              "in_mac": {
+                "type": "str",
+                "required": true
+              },
+              "out_mac": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "outgoing": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "Algorithms"
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show ssh session details with directions",
+      "input": "Tue Jan 14 17:58:50.079 UTC\nSSH version : Cisco-2.0\n\nid      key-exchange           pubkey               incipher    outcipher   inmac         outmac\n----------------------------------------------------------------------------------------------------\nIncoming Session\n1       ecdh-sha2-nistp256     ssh-rsa              aes128-ctr  aes128-ctr  hmac-sha2-256 hmac-sha2-256\n\nOutgoing connection\n1       ecdh-sha2-nistp521     ecdsa-sha2-nistp256  aes128-ctr  aes128-ctr  hmac-sha2-512 hmac-sha2-512\n",
+      "expected": {
+        "incoming": {
+          "1": {
+            "key_exchange": "ecdh-sha2-nistp256",
+            "public_key": "ssh-rsa",
+            "in_cipher": "aes128-ctr",
+            "out_cipher": "aes128-ctr",
+            "in_mac": "hmac-sha2-256",
+            "out_mac": "hmac-sha2-256"
+          }
+        },
+        "outgoing": {
+          "1": {
+            "key_exchange": "ecdh-sha2-nistp521",
+            "public_key": "ecdsa-sha2-nistp256",
+            "in_cipher": "aes128-ctr",
+            "out_cipher": "aes128-ctr",
+            "in_mac": "hmac-sha2-512",
+            "out_mac": "hmac-sha2-512"
+          }
+        },
+        "version": "Cisco-2.0"
+      }
+    }
+  ]
+}

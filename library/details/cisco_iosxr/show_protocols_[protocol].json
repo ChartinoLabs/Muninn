@@ -1,0 +1,202 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show protocols [<protocol>]",
+  "schema": {
+    "name": "Protocols",
+    "fields": {
+      "bgp": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Bgp",
+            "fields": {
+              "non_stop_routing": {
+                "type": "str",
+                "required": false
+              },
+              "graceful_restart": {
+                "type": "str",
+                "required": false
+              },
+              "nsr_state": {
+                "type": "str",
+                "required": false
+              },
+              "nsr_not_ready_reason": {
+                "type": "str",
+                "required": false
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Family",
+                    "fields": {
+                      "external_distance": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "internal_distance": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "local_distance": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "sourced_networks": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false
+                      },
+                      "routing_information_sources": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "str"
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "ospf": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Ospf",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": false
+              },
+              "distance": {
+                "type": "int",
+                "required": false
+              },
+              "intra_area_distance": {
+                "type": "int",
+                "required": false
+              },
+              "inter_area_distance": {
+                "type": "int",
+                "required": false
+              },
+              "external_nssa_distance": {
+                "type": "int",
+                "required": false
+              },
+              "non_stop_forwarding": {
+                "type": "str",
+                "required": false
+              },
+              "redistribution": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Redistribution",
+                    "fields": {
+                      "metric": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "processes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "name": "Metric",
+                            "fields": {
+                              "metric": {
+                                "type": "int",
+                                "required": false
+                              }
+                            }
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Area",
+                    "fields": {
+                      "mpls_te": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "interfaces": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RoutingTable",
+            "fields": {
+              "bgp": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "Bgp"
+                  }
+                },
+                "required": false
+              },
+              "ospf": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "Ospf"
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}

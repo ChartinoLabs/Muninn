@@ -1,0 +1,54 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show install inactive summary",
+  "schema": {
+    "name": "ShowInstallInactiveResult",
+    "fields": {
+      "sdrs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SdrInfo",
+            "fields": {
+              "inactive_packages": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "package_count": {
+        "type": "int",
+        "required": false
+      },
+      "inactive_packages": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show install inactive summary with owner",
+      "input": "\nDefault Profile:\n    SDRs:\n    Owner\n    Inactive Packages:\n\tdisk0:asr9k-diags-3.7.2\n",
+      "expected": {
+        "sdrs": {
+          "Owner": {
+            "inactive_packages": [
+              "disk0:asr9k-diags-3.7.2"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

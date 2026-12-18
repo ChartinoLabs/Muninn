@@ -1,0 +1,128 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show processes memory detail",
+  "schema": {
+    "name": "Memory",
+    "fields": {
+      "locations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "Memory"
+          }
+        },
+        "required": false
+      },
+      "jobs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ProcessMemory",
+            "fields": {
+              "pid": {
+                "type": "int",
+                "required": false
+              },
+              "text": {
+                "type": "str",
+                "required": true
+              },
+              "data": {
+                "type": "str",
+                "required": true
+              },
+              "stack": {
+                "type": "str",
+                "required": true
+              },
+              "dynamic": {
+                "type": "str",
+                "required": true
+              },
+              "dynamic_limit": {
+                "type": "str",
+                "required": true
+              },
+              "shared_total": {
+                "type": "str",
+                "required": true
+              },
+              "physical_total": {
+                "type": "str",
+                "required": true
+              },
+              "process": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show processes memory detail with job ids",
+      "input": "JID        Text       Data       Stack      Dynamic    Dyn-Limit  Shm-Tot    Phy-Tot      Process\n1078         2M      1021M        136K        39M       14894M      23M        62M bgp\n1257        60K       261M        136K         1M    unlimited       6M         9M bgp_epe\n",
+      "expected": {
+        "jobs": {
+          "1078": {
+            "text": "2M",
+            "data": "1021M",
+            "stack": "136K",
+            "dynamic": "39M",
+            "dynamic_limit": "14894M",
+            "shared_total": "23M",
+            "physical_total": "62M",
+            "process": "bgp"
+          },
+          "1257": {
+            "text": "60K",
+            "data": "261M",
+            "stack": "136K",
+            "dynamic": "1M",
+            "dynamic_limit": "unlimited",
+            "shared_total": "6M",
+            "physical_total": "9M",
+            "process": "bgp_epe"
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XR show processes memory detail with process ids",
+      "input": "JID        PID       Text       Data       Stack      Dynamic    Dyn-Limit  Shm-Tot    Phy-Tot      Process\n358        6817       888K      1394M       132K       906M     22528M       373M      1351M npu_drvr\n145805    14733        12K         2M       132K         0K       300M         9M        10M sh_proc_memory\n",
+      "expected": {
+        "jobs": {
+          "358": {
+            "text": "888K",
+            "data": "1394M",
+            "stack": "132K",
+            "dynamic": "906M",
+            "dynamic_limit": "22528M",
+            "shared_total": "373M",
+            "physical_total": "1351M",
+            "process": "npu_drvr",
+            "pid": 6817
+          },
+          "145805": {
+            "text": "12K",
+            "data": "2M",
+            "stack": "132K",
+            "dynamic": "0K",
+            "dynamic_limit": "300M",
+            "shared_total": "9M",
+            "physical_total": "10M",
+            "process": "sh_proc_memory",
+            "pid": 14733
+          }
+        }
+      }
+    }
+  ]
+}

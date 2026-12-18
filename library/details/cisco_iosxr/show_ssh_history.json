@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ssh history",
+  "schema": {
+    "name": "History",
+    "fields": {
+      "incoming": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Channel",
+              "fields": {
+                "pty": {
+                  "type": "str",
+                  "required": true
+                },
+                "location": {
+                  "type": "str",
+                  "required": true
+                },
+                "user_id": {
+                  "type": "str",
+                  "required": true
+                },
+                "host": {
+                  "type": "str",
+                  "required": true
+                },
+                "version": {
+                  "type": "str",
+                  "required": true
+                },
+                "authentication": {
+                  "type": "str",
+                  "required": true
+                },
+                "connection_type": {
+                  "type": "str",
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "outgoing": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "ref",
+              "name": "Channel"
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show ssh history with incoming",
+      "input": "id       chan pty     location        userid    host                  ver authentication connection type\n---------------------------------------------------------------------------------------------------------------\nIncoming sessions\n1        1    vty0    0/RP0/CPU0      admin     172.16.1.254          v2  key-intr       Command-Line-Interface\n2        1    vty0    0/RP0/CPU0      admin     172.16.1.254          v2  key-intr       Command-Line-Interface\n",
+      "expected": {
+        "incoming": {
+          "1": {
+            "1": {
+              "pty": "vty0",
+              "location": "0/RP0/CPU0",
+              "user_id": "admin",
+              "host": "172.16.1.254",
+              "version": "v2",
+              "authentication": "key-intr",
+              "connection_type": "Command-Line-Interface"
+            }
+          },
+          "2": {
+            "1": {
+              "pty": "vty0",
+              "location": "0/RP0/CPU0",
+              "user_id": "admin",
+              "host": "172.16.1.254",
+              "version": "v2",
+              "authentication": "key-intr",
+              "connection_type": "Command-Line-Interface"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

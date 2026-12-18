@@ -1,0 +1,152 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show snmp host",
+  "schema": {
+    "name": "Hosts",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "Host",
+                  "fields": {
+                    "security_model": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "users": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "Security",
+                          "fields": {
+                            "security_model": {
+                              "type": "str",
+                              "required": false
+                            }
+                          }
+                        }
+                      },
+                      "required": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "ref",
+                "name": "Host"
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show snmp host with ipv4 ipv6",
+      "input": "Notification host: 10.0.0.1 udp-port: 162  type: trap\nuser: priv_comm      security model: v3 auth\n\nNotification host: 10.0.0.2 udp-port: 162-VRFA  type: trap\nuser: priv_comm      security model: v3 noauth\n\nNotification host: 10.0.0.3 udp-port: 162  type: trap\nuser: public      security model: v2c\n\nNotification host: 10.0.0.4 udp-port: 162  type: inform\nuser: public2      security model: v2c\n\nNotification host: 2001:ab8::1 udp-port: 162  type: trap\nuser: public3      security model: v3 priv\n\nNotification host: 2001:0:ab00:1234:0:2552:7777:1313 udp-port: 162  type: trap\nuser: public4      security model: v3 priv\n",
+      "expected": {
+        "hosts": {
+          "10.0.0.1": {
+            "162": {
+              "trap": {
+                "users": {
+                  "priv_comm": {
+                    "security_model": "v3 auth"
+                  }
+                }
+              }
+            }
+          },
+          "10.0.0.3": {
+            "162": {
+              "trap": {
+                "users": {
+                  "public": {
+                    "security_model": "v2c"
+                  }
+                }
+              }
+            }
+          },
+          "10.0.0.4": {
+            "162": {
+              "inform": {
+                "users": {
+                  "public2": {
+                    "security_model": "v2c"
+                  }
+                }
+              }
+            }
+          },
+          "2001:ab8::1": {
+            "162": {
+              "trap": {
+                "users": {
+                  "public3": {
+                    "security_model": "v3 priv"
+                  }
+                }
+              }
+            }
+          },
+          "2001:0:ab00:1234:0:2552:7777:1313": {
+            "162": {
+              "trap": {
+                "users": {
+                  "public4": {
+                    "security_model": "v3 priv"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vrfs": {
+          "VRFA": {
+            "10.0.0.2": {
+              "162": {
+                "trap": {
+                  "users": {
+                    "priv_comm": {
+                      "security_model": "v3 noauth"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

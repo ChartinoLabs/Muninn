@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ptp foreign-masters brief",
+  "schema": {
+    "name": "Masters",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Master",
+              "fields": {
+                "transport": {
+                  "type": "str",
+                  "required": true
+                },
+                "configured_priority": {
+                  "type": "int",
+                  "required": false
+                },
+                "priority1": {
+                  "type": "int",
+                  "required": true
+                },
+                "state": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show ptp foreign-masters brief with ethernet",
+      "input": "show ptp foreign-masters brief\nWed Feb  8 13:47:51.833 UTC\nM=Multicast,X=Mixed-mode,Q=Qualified,D=QL-DNU,\nGM=Grandmaster,LA=PTSF_lossAnnounce,LS=PTSF_lossSync\nInterface         Transport Address                   Cfg-Pri  Pri1   State\n----------------------------------------------------------------------------\nGi0/0/0/16        Ethernet  8478.ac6c.0aa2            None     128    M,Q\nTe0/0/2/1         Ethernet  8478.ac6c.0a91            None     128    M,Q,GM\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0/16": {
+            "8478.ac6c.0aa2": {
+              "transport": "Ethernet",
+              "priority1": 128,
+              "state": [
+                "M",
+                "Q"
+              ]
+            }
+          },
+          "TenGigabitEthernet0/0/2/1": {
+            "8478.ac6c.0a91": {
+              "transport": "Ethernet",
+              "priority1": 128,
+              "state": [
+                "M",
+                "Q",
+                "GM"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
