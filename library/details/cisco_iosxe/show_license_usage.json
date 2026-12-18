@@ -1,0 +1,200 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license usage",
+  "schema": {
+    "name": "ShowLicenseUsageResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "time_source": {
+        "type": "str",
+        "required": false
+      },
+      "authorization_status": {
+        "type": "str",
+        "required": false
+      },
+      "license_usage": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "License",
+            "fields": {
+              "license": {
+                "type": "str",
+                "required": true
+              },
+              "description": {
+                "type": "str",
+                "required": false
+              },
+              "count": {
+                "type": "int",
+                "required": false
+              },
+              "version": {
+                "type": "str",
+                "required": false
+              },
+              "status": {
+                "type": "str",
+                "required": false
+              },
+              "export_status": {
+                "type": "str",
+                "required": false
+              },
+              "feature_name": {
+                "type": "str",
+                "required": false
+              },
+              "feature_description": {
+                "type": "str",
+                "required": false
+              },
+              "enforcement_type": {
+                "type": "str",
+                "required": false
+              },
+              "license_type": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE license usage with stack",
+      "input": "Load for five secs: 1%/0%; one minute: 0%; five minutes: 0%\nTime source is NTP, 12:19:01.163 UTC Tue Nov 16 2021\n\nLicense Authorization:\n  Status: Not Applicable\n\nnetwork-advantage (C9300-24 Network Advantage):\n  Description: C9300-24 Network Advantage\n  Count: 2\n  Version: 1.0\n  Status: IN USE\n  Export status: NOT RESTRICTED\n  Feature Name: network-advantage\n  Feature Description: C9300-24 Network Advantage\n  Enforcement type: NOT ENFORCED\n  License type: Perpetual\n\ndna-advantage (C9300-24 DNA Advantage):\n  Description: C9300-24 DNA Advantage\n  Count: 2\n  Version: 1.0\n  Status: IN USE\n  Export status: NOT RESTRICTED\n  Feature Name: dna-advantage\n  Feature Description: C9300-24 DNA Advantage\n  Enforcement type: NOT ENFORCED\n  License type: Subscription\n\nnetwork-advantage (C9300-48 Network Advantage):\n  Description: C9300-48 Network Advantage\n  Count: 1\n  Version: 1.0\n  Status: IN USE\n  Export status: NOT RESTRICTED\n  Feature Name: network-advantage\n  Feature Description: C9300-48 Network Advantage\n  Enforcement type: NOT ENFORCED\n  License type: Perpetual\n\ndna-advantage (C9300-48 DNA Advantage):\n  Description: C9300-48 DNA Advantage\n  Count: 1\n  Version: 1.0\n  Status: IN USE\n  Export status: NOT RESTRICTED\n  Feature Name: dna-advantage\n  Feature Description: C9300-48 DNA Advantage\n  Enforcement type: NOT ENFORCED\n  License type: Subscription\n",
+      "expected": {
+        "license_usage": {
+          "C9300-24 Network Advantage": {
+            "description": "C9300-24 Network Advantage",
+            "count": 2,
+            "version": "1.0",
+            "status": "IN USE",
+            "export_status": "NOT RESTRICTED",
+            "feature_name": "network-advantage",
+            "feature_description": "C9300-24 Network Advantage",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Perpetual",
+            "license": "network-advantage"
+          },
+          "C9300-24 DNA Advantage": {
+            "description": "C9300-24 DNA Advantage",
+            "count": 2,
+            "version": "1.0",
+            "status": "IN USE",
+            "export_status": "NOT RESTRICTED",
+            "feature_name": "dna-advantage",
+            "feature_description": "C9300-24 DNA Advantage",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Subscription",
+            "license": "dna-advantage"
+          },
+          "C9300-48 Network Advantage": {
+            "description": "C9300-48 Network Advantage",
+            "count": 1,
+            "version": "1.0",
+            "status": "IN USE",
+            "export_status": "NOT RESTRICTED",
+            "feature_name": "network-advantage",
+            "feature_description": "C9300-48 Network Advantage",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Perpetual",
+            "license": "network-advantage"
+          },
+          "C9300-48 DNA Advantage": {
+            "description": "C9300-48 DNA Advantage",
+            "count": 1,
+            "version": "1.0",
+            "status": "IN USE",
+            "export_status": "NOT RESTRICTED",
+            "feature_name": "dna-advantage",
+            "feature_description": "C9300-48 DNA Advantage",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Subscription",
+            "license": "dna-advantage"
+          }
+        },
+        "load": {
+          "five_seconds_percent": 1,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 0,
+          "five_minutes_percent": 0
+        },
+        "time_source": "NTP, 12:19:01.163 UTC Tue Nov 16 2021",
+        "authorization_status": "Not Applicable"
+      }
+    },
+    {
+      "name": "IOS-XE license usage with restricted",
+      "input": "network-advantage (C9500X_NW_A):\n  Description: Network Advantage License for Catalyst 9500X Switches\n  Count: 2\n  Version: 1.0\n  Status: IN USE\n  Export status: NOT RESTRICTED\n  Feature Name: network-advantage\n  Feature Description: Network Advantage License for Catalyst 9500X Switches\n  Enforcement type: NOT ENFORCED\n  License type: Perpetual\n\ndna-advantage (C9500X_DNA_A):\n  Description: DNA Advantage License for Catalyst 9500X Switches\n  Count: 2\n  Version: 1.0\n  Status: IN USE\n  Export status: NOT RESTRICTED\n  Feature Name: dna-advantage\n  Feature Description: DNA Advantage License for Catalyst 9500X Switches\n  Enforcement type: NOT ENFORCED\n  License type: Subscription\n\nC9K HSEC (Cat9K HSEC):\n  Description: HSEC Key for Export Compliance on Cat9K Series Switches\n  Count: 0\n  Status: NOT IN USE\n  Export status: RESTRICTED - ALLOWED\n  Enforcement type: EXPORT RESTRICTED\n  License type: Perpetual\n",
+      "expected": {
+        "license_usage": {
+          "C9500X_NW_A": {
+            "description": "Network Advantage License for Catalyst 9500X Switches",
+            "count": 2,
+            "version": "1.0",
+            "status": "IN USE",
+            "export_status": "NOT RESTRICTED",
+            "feature_name": "network-advantage",
+            "feature_description": "Network Advantage License for Catalyst 9500X Switches",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Perpetual",
+            "license": "network-advantage"
+          },
+          "C9500X_DNA_A": {
+            "description": "DNA Advantage License for Catalyst 9500X Switches",
+            "count": 2,
+            "version": "1.0",
+            "status": "IN USE",
+            "export_status": "NOT RESTRICTED",
+            "feature_name": "dna-advantage",
+            "feature_description": "DNA Advantage License for Catalyst 9500X Switches",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Subscription",
+            "license": "dna-advantage"
+          },
+          "Cat9K HSEC": {
+            "description": "HSEC Key for Export Compliance on Cat9K Series Switches",
+            "count": 0,
+            "status": "NOT IN USE",
+            "export_status": "RESTRICTED - ALLOWED",
+            "enforcement_type": "EXPORT RESTRICTED",
+            "license_type": "Perpetual",
+            "license": "C9K HSEC"
+          }
+        }
+      }
+    }
+  ]
+}

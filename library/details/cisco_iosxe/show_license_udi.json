@@ -1,0 +1,95 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license udi",
+  "schema": {
+    "name": "ShowLicenseUdiResult",
+    "fields": {
+      "device": {
+        "type": {
+          "name": "Device",
+          "fields": {
+            "pid": {
+              "type": "str",
+              "required": true
+            },
+            "serial": {
+              "type": "str",
+              "required": true
+            },
+            "slot_id": {
+              "type": "str",
+              "required": false
+            },
+            "udi": {
+              "type": "str",
+              "required": false
+            }
+          }
+        },
+        "required": true
+      },
+      "ha_udi": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Member",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": true
+              },
+              "pid": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE license udi with slot",
+      "input": "SlotID   PID    \t\tSN      \t\tUDI\n--------------------------------------------------------------------------------\n*\t ASR1006               NWG1512050G     ASR1006:NWG1512050G\n",
+      "expected": {
+        "device": {
+          "slot_id": "*",
+          "pid": "ASR1006",
+          "serial": "NWG1512050G",
+          "udi": "ASR1006:NWG1512050G"
+        }
+      }
+    },
+    {
+      "name": "IOS-XE license udi with members",
+      "input": "UDI: PID:C9350-24U,SN:FOC2705Y8X0\n\nHA UDI List:\n    Active:PID:C9350-24U,SN:FOC2705Y8X0\n    Standby:PID:C9350-24U,SN:FOC2705Y8XF\n    Member:PID:C9350-24U,SN:FOC2718Y66X\n    Member:PID:C9350-24U,SN:FOC2719YOHR\n",
+      "expected": {
+        "device": {
+          "pid": "C9350-24U",
+          "serial": "FOC2705Y8X0"
+        },
+        "ha_udi": {
+          "FOC2705Y8X0": {
+            "role": "Active",
+            "pid": "C9350-24U"
+          },
+          "FOC2705Y8XF": {
+            "role": "Standby",
+            "pid": "C9350-24U"
+          },
+          "FOC2718Y66X": {
+            "role": "Member",
+            "pid": "C9350-24U"
+          },
+          "FOC2719YOHR": {
+            "role": "Member",
+            "pid": "C9350-24U"
+          }
+        }
+      }
+    }
+  ]
+}

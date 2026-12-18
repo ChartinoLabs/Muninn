@@ -1,0 +1,175 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show monitor capture",
+  "schema": {
+    "name": "ShowMonitorCaptureResult",
+    "fields": {
+      "captures": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Capture",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": false
+              },
+              "direction": {
+                "type": "str",
+                "required": false
+              },
+              "status": {
+                "type": "str",
+                "required": false
+              },
+              "filter": {
+                "type": "str",
+                "required": false
+              },
+              "source_ip": {
+                "type": "str",
+                "required": false
+              },
+              "destination_ip": {
+                "type": "str",
+                "required": false
+              },
+              "protocol": {
+                "type": "str",
+                "required": false
+              },
+              "buffer_type": {
+                "type": "str",
+                "required": false
+              },
+              "buffer_size_mb": {
+                "type": "int",
+                "required": false
+              },
+              "file_name": {
+                "type": "str",
+                "required": false
+              },
+              "total_file_size_mb": {
+                "type": "int",
+                "required": false
+              },
+              "files_in_ring": {
+                "type": "int",
+                "required": false
+              },
+              "packet_limit": {
+                "type": "int",
+                "required": false
+              },
+              "duration_seconds": {
+                "type": "int",
+                "required": false
+              },
+              "packet_size_bytes": {
+                "type": "int",
+                "required": false
+              },
+              "packets_per_second": {
+                "type": "int",
+                "required": false
+              },
+              "sampling_rate": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "time_source": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE monitor capture with control",
+      "input": "\nRouter#show monitor capture\nLoad for five secs: 2%/0%; one minute: 7%; five minutes: 8%\nTime source is NTP, 18:31:17.685 EST Thu Sep 8\nStatus Information for Capture CAPTURE\n  Target Type:\n   Interface: Control Plane, Direction : both\n   Status : Inactive\n  Filter Details:\n    Capture all packets\n  Buffer Details:\n   Buffer Type: LINEAR (default)\n   Buffer Size (in MB): 10\n  Limit Details:\n   Number of Packets to capture: 0 (no limit)\n   Packet Capture duration: 0 (no limit)\n   Packet Size to capture: 0 (no limit)\n   Maximum number of packets to capture per second: 1000\n   Packet sampling rate: 0 (no sampling)\nRouter#\n",
+      "expected": {
+        "captures": {
+          "CAPTURE": {
+            "status": "Inactive",
+            "buffer_type": "LINEAR (default)",
+            "buffer_size_mb": 10,
+            "packet_limit": 0,
+            "duration_seconds": 0,
+            "packet_size_bytes": 0,
+            "packets_per_second": 1000,
+            "sampling_rate": 0,
+            "interface": "Control Plane",
+            "direction": "both",
+            "filter": "Capture all packets"
+          }
+        },
+        "load": {
+          "five_seconds_percent": 2,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 7,
+          "five_minutes_percent": 8
+        },
+        "time_source": "NTP, 18:31:17.685 EST Thu Sep 8"
+      }
+    },
+    {
+      "name": "IOS-XE monitor capture with active",
+      "input": "\nRouter#show monitor capture\nLoad for five secs: 1%/0%; one minute: 17%; five minutes: 8%\nTime source is NTP, 16:22:09.994 EST Fri Oct 14 2016\n\n\nStatus Information for Capture NTP\n  Target Type:\n   Interface: GigabitEthernet0/0/0, Direction: both\n   Status : Active\n  Filter Details:\n    Capture all packets\n  Buffer Details:\n   Buffer Type: LINEAR (default)\n   Buffer Size (in MB): 10\n  Limit Details:\n   Number of Packets to capture: 0 (no limit)\n   Packet Capture duration: 0 (no limit)\n   Packet Size to capture: 0 (no limit)\n   Maximum number of packets to capture per second: 1000\n   Packet sampling rate: 0 (no sampling)\nRouter#\n",
+      "expected": {
+        "captures": {
+          "NTP": {
+            "status": "Active",
+            "buffer_type": "LINEAR (default)",
+            "buffer_size_mb": 10,
+            "packet_limit": 0,
+            "duration_seconds": 0,
+            "packet_size_bytes": 0,
+            "packets_per_second": 1000,
+            "sampling_rate": 0,
+            "interface": "GigabitEthernet0/0/0",
+            "direction": "both",
+            "filter": "Capture all packets"
+          }
+        },
+        "load": {
+          "five_seconds_percent": 1,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 17,
+          "five_minutes_percent": 8
+        },
+        "time_source": "NTP, 16:22:09.994 EST Fri Oct 14 2016"
+      }
+    }
+  ]
+}

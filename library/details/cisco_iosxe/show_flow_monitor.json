@@ -1,0 +1,236 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow monitor",
+  "schema": {
+    "name": "ShowFlowMonitorResult",
+    "fields": {
+      "monitors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Monitor",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false
+              },
+              "flow_record": {
+                "type": "str",
+                "required": false
+              },
+              "flow_exporter": {
+                "type": "str",
+                "required": false
+              },
+              "cache": {
+                "type": {
+                  "name": "Cache",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "size_entries": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "inactive_timeout_seconds": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "active_timeout_seconds": {
+                      "type": "int",
+                      "required": false
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE flow monitor with monitors",
+      "input": "Flow Monitor FLow-1:\n  Description:       User defined\n  Flow Record:       not configured\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     50 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor FLow-4:\n  Description:       User defined\n  Flow Record:       not configured\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     50 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor FLow-5:\n  Description:       User defined\n  Flow Record:       not configured\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     50 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor LIVEACTION-FLOWMONITOR-INGRESS:\n  Description:       DO NOT MODIFY. USED BY LIVEACTION.\n  Flow Record:       LIVEACTION-FLOWRECORD-INGRESS\n  Flow Exporter:     LIVEACTION-FLOWEXPORTER\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     10 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor LIVEACTION-FLOWMONITOR-EGRESS:\n  Description:       DO NOT MODIFY. USED BY LIVEACTION.\n  Flow Record:       LIVEACTION-FLOWRECORD-EGRESS\n  Flow Exporter:     LIVEACTION-FLOWEXPORTER\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     10 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor STEALTHWATCH_IN_FLOW_MONITOR:\n  Description:       User defined\n  Flow Record:       STEALTHWATCH_IN\n  Flow Exporter:     STEALTHWATCH_FLOW_EXPORTER\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor STEALTHWATCH_OUT_FLOW_MONITOR:\n  Description:       User defined\n  Flow Record:       STEALTHWATCH_OUT\n  Flow Exporter:     STEALTHWATCH_FLOW_EXPORTER\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor fnf-mon:\n  Description:       ETTA\n  Flow Record:       fnf-rec\n  Flow Exporter:     FLOW-COLLECTOR1\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     10 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor monitor_ipv4_in:\n  Description:       User defined\n  Flow Record:       record_ipv4_in\n  Flow Exporter:     export_prime_nf10\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor monitor_ipv4_out:\n  Description:       User defined\n  Flow Record:       record_ipv4_out\n  Flow Exporter:     export_prime_nf10\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor dnacmonitor:\n  Description:       User defined\n  Flow Record:       dnacrecord\n  Flow Exporter:     dnacexporter\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     10 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor dnacmonitor_v6:\n  Description:       User defined\n  Flow Record:       dnacrecord_v6\n  Flow Exporter:     dnacexporter\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     10 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor monitor_ipv6_in:\n  Description:       User defined\n  Flow Record:       record_ipv6_in\n  Flow Exporter:     export_prime_nf10\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       30 secs\n\n\nFlow Monitor monitor_ipv6_out:\n  Description:       User defined\n  Flow Record:       record_ipv6_out\n  Flow Exporter:     export_prime_nf10\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       30 secs\n",
+      "expected": {
+        "monitors": {
+          "FLow-1": {
+            "description": "User defined",
+            "flow_record": "not configured",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 50,
+              "active_timeout_seconds": 30
+            }
+          },
+          "FLow-4": {
+            "description": "User defined",
+            "flow_record": "not configured",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 50,
+              "active_timeout_seconds": 30
+            }
+          },
+          "FLow-5": {
+            "description": "User defined",
+            "flow_record": "not configured",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 50,
+              "active_timeout_seconds": 30
+            }
+          },
+          "LIVEACTION-FLOWMONITOR-INGRESS": {
+            "description": "DO NOT MODIFY. USED BY LIVEACTION.",
+            "flow_record": "LIVEACTION-FLOWRECORD-INGRESS",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 10,
+              "active_timeout_seconds": 30
+            },
+            "flow_exporter": "LIVEACTION-FLOWEXPORTER"
+          },
+          "LIVEACTION-FLOWMONITOR-EGRESS": {
+            "description": "DO NOT MODIFY. USED BY LIVEACTION.",
+            "flow_record": "LIVEACTION-FLOWRECORD-EGRESS",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 10,
+              "active_timeout_seconds": 60
+            },
+            "flow_exporter": "LIVEACTION-FLOWEXPORTER"
+          },
+          "STEALTHWATCH_IN_FLOW_MONITOR": {
+            "description": "User defined",
+            "flow_record": "STEALTHWATCH_IN",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 60
+            },
+            "flow_exporter": "STEALTHWATCH_FLOW_EXPORTER"
+          },
+          "STEALTHWATCH_OUT_FLOW_MONITOR": {
+            "description": "User defined",
+            "flow_record": "STEALTHWATCH_OUT",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 60
+            },
+            "flow_exporter": "STEALTHWATCH_FLOW_EXPORTER"
+          },
+          "fnf-mon": {
+            "description": "ETTA",
+            "flow_record": "fnf-rec",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 10,
+              "active_timeout_seconds": 30
+            },
+            "flow_exporter": "FLOW-COLLECTOR1"
+          },
+          "monitor_ipv4_in": {
+            "description": "User defined",
+            "flow_record": "record_ipv4_in",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 30
+            },
+            "flow_exporter": "export_prime_nf10"
+          },
+          "monitor_ipv4_out": {
+            "description": "User defined",
+            "flow_record": "record_ipv4_out",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 30
+            },
+            "flow_exporter": "export_prime_nf10"
+          },
+          "dnacmonitor": {
+            "description": "User defined",
+            "flow_record": "dnacrecord",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 10,
+              "active_timeout_seconds": 60
+            },
+            "flow_exporter": "dnacexporter"
+          },
+          "dnacmonitor_v6": {
+            "description": "User defined",
+            "flow_record": "dnacrecord_v6",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 10,
+              "active_timeout_seconds": 60
+            },
+            "flow_exporter": "dnacexporter"
+          },
+          "monitor_ipv6_in": {
+            "description": "User defined",
+            "flow_record": "record_ipv6_in",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 30
+            },
+            "flow_exporter": "export_prime_nf10"
+          },
+          "monitor_ipv6_out": {
+            "description": "User defined",
+            "flow_record": "record_ipv6_out",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 30
+            },
+            "flow_exporter": "export_prime_nf10"
+          }
+        }
+      }
+    }
+  ]
+}

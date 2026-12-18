@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show install summary",
+  "schema": {
+    "name": "ShowInstallSummaryResult",
+    "fields": {
+      "packages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "list",
+                "items": "str"
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "auto_abort_timer": {
+        "type": "str",
+        "required": false
+      },
+      "time_before_rollback": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE install summary with rollback",
+      "input": "Router#show install summary\n[ R0 ] Installed Package(s) Information:\nState (St): I - Inactive, U - Activated & Uncommitted,\n            C - Activated & Committed, D - Deactivated & Uncommitted\n--------------------------------------------------------------------------------\nType  St   Filename/Version\n--------------------------------------------------------------------------------\nSMU   U    bootflash:utah.bm.smu.may15.bin\nIMG   C    10.69.1.0.66982\n\n--------------------------------------------------------------------------------\nAuto abort timer: active on install_activate, time before rollback - 01:49:42\n--------------------------------------------------------------------------------\n",
+      "expected": {
+        "packages": {
+          "R0": {
+            "SMU": {
+              "bootflash:utah.bm.smu.may15.bin": [
+                "U"
+              ]
+            },
+            "IMG": {
+              "10.69.1.0.66982": [
+                "C"
+              ]
+            }
+          }
+        },
+        "auto_abort_timer": "active on install_activate",
+        "time_before_rollback": "01:49:42"
+      }
+    },
+    {
+      "name": "IOS-XE install summary with duplicate version",
+      "input": "Router#show install summary\n[ R0 R1 ] Installed Package(s) Information:\nState (St): I - Inactive, U - Activated & Uncommitted,\n            C - Activated & Committed, D - Deactivated & Uncommitted\n--------------------------------------------------------------------------------\nType  St   Filename/Version\n--------------------------------------------------------------------------------\nIMG   I    10.106.1.0.277\nIMG   C    10.106.1.0.277\n\n--------------------------------------------------------------------------------\nAuto abort timer: inactive\n--------------------------------------------------------------------------------\n",
+      "expected": {
+        "packages": {
+          "R0 R1": {
+            "IMG": {
+              "10.106.1.0.277": [
+                "I",
+                "C"
+              ]
+            }
+          }
+        },
+        "auto_abort_timer": "inactive"
+      }
+    },
+    {
+      "name": "IOS-XE install summary with switches",
+      "input": "[ Switch 1 2 ] Installed Package(s) Information:\nState (St): I - Inactive, U - Activated & Uncommitted,\n            C - Activated & Committed, D - Deactivated & Uncommitted\n--------------------------------------------------------------------------------\nType  St   Filename/Version\n--------------------------------------------------------------------------------\nIMG   C    17.15.03.0.5371\n\n\n[ Switch 3 ] Installed Package(s) Information:\nState (St): I - Inactive, U - Activated & Uncommitted,\n            C - Activated & Committed, D - Deactivated & Uncommitted\n--------------------------------------------------------------------------------\nType  St   Filename/Version\n--------------------------------------------------------------------------------\nIMG   U    17.15.03.0.5371\n\n--------------------------------------------------------------------------------\nAuto abort timer: inactive\n--------------------------------------------------------------------------------\n",
+      "expected": {
+        "packages": {
+          "Switch 1 2": {
+            "IMG": {
+              "17.15.03.0.5371": [
+                "C"
+              ]
+            }
+          },
+          "Switch 3": {
+            "IMG": {
+              "17.15.03.0.5371": [
+                "U"
+              ]
+            }
+          }
+        },
+        "auto_abort_timer": "inactive"
+      }
+    }
+  ]
+}

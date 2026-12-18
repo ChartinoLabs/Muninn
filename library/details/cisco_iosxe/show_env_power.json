@@ -1,0 +1,141 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show env power",
+  "schema": {
+    "name": "ShowEnvironmentPowerAllResult",
+    "fields": {
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "PowerSupplyEntry",
+            "fields": {
+              "pid": {
+                "type": "str",
+                "required": false
+              },
+              "serial": {
+                "type": "str",
+                "required": false
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "sys_pwr": {
+                "type": "str",
+                "required": false
+              },
+              "poe_pwr": {
+                "type": "str",
+                "required": false
+              },
+              "sensors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "SensorReading",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "reading": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "watts": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "switch": {
+        "type": "str",
+        "required": false
+      },
+      "available_poe_watts": {
+        "type": "int",
+        "required": false
+      },
+      "power_sources": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "PowerSource",
+            "fields": {
+              "watts": {
+                "type": "int",
+                "required": true
+              },
+              "type": {
+                "type": "str",
+                "required": false
+              },
+              "mode": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE env power with slots",
+      "input": "SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n1A  Not Present\n1B  PWR-C1-715WAC       LIT150119Z1  OK              Good     Good     715\n",
+      "expected": {
+        "power_supplies": {
+          "1A": {
+            "status": "Not Present"
+          },
+          "1B": {
+            "pid": "PWR-C1-715WAC",
+            "serial": "LIT150119Z1",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 715,
+            "poe_pwr": "Good"
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XE env power with sources",
+      "input": "PoE Power - Available:184(w)\n\nPower Source   Type           Power(w)  Mode\n-------------- -------------- --------- ---------\nA.C. Input     Auxilliary     150(w)    Available\n\nGi1/1/1        Type1          60(w)     Available\n\nBuilt-In                      310(w)\n---------------------------------------------------\n",
+      "expected": {
+        "power_supplies": {},
+        "available_poe_watts": 184,
+        "power_sources": {
+          "A.C. Input": {
+            "watts": 150,
+            "type": "Auxilliary",
+            "mode": "Available"
+          },
+          "GigabitEthernet1/1/1": {
+            "watts": 60,
+            "type": "Type1",
+            "mode": "Available"
+          },
+          "Built-In": {
+            "watts": 310
+          }
+        }
+      }
+    }
+  ]
+}

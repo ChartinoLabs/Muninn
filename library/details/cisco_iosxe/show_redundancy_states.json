@@ -1,0 +1,230 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show redundancy states",
+  "schema": {
+    "name": "ShowRedundancyStateResult",
+    "fields": {
+      "my_state": {
+        "type": "str",
+        "required": true
+      },
+      "peer_state": {
+        "type": "str",
+        "required": true
+      },
+      "mode": {
+        "type": "str",
+        "required": true
+      },
+      "unit": {
+        "type": "str",
+        "required": true
+      },
+      "unit_id": {
+        "type": "int",
+        "required": true
+      },
+      "redundancy_mode_operational": {
+        "type": "str",
+        "required": true
+      },
+      "redundancy_mode_configured": {
+        "type": "str",
+        "required": true
+      },
+      "redundancy_state": {
+        "type": "str",
+        "required": true
+      },
+      "maintenance_mode": {
+        "type": "str",
+        "required": false
+      },
+      "manual_swact": {
+        "type": "str",
+        "required": true
+      },
+      "communications": {
+        "type": "str",
+        "required": true
+      },
+      "communications_reason": {
+        "type": "str",
+        "required": false
+      },
+      "client_count": {
+        "type": "int",
+        "required": true
+      },
+      "client_notification_tmr_milliseconds": {
+        "type": "int",
+        "required": true
+      },
+      "rf_debug_mask": {
+        "type": "str",
+        "required": false
+      },
+      "my_state_code": {
+        "type": "int",
+        "required": false
+      },
+      "peer_state_code": {
+        "type": "int",
+        "required": false
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "time_source": {
+        "type": "str",
+        "required": false
+      },
+      "keep_alive_tmr_milliseconds": {
+        "type": "int",
+        "required": false
+      },
+      "keep_alive_count": {
+        "type": "int",
+        "required": false
+      },
+      "keep_alive_threshold": {
+        "type": "int",
+        "required": false
+      },
+      "current_client": {
+        "type": "str",
+        "required": false
+      },
+      "progression_elapsed_ms": {
+        "type": "int",
+        "required": false
+      },
+      "progression_history": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE redundancy states with simplex",
+      "input": "\nPE1#show redundancy states\nLoad for five secs: 2%/0%; one minute: 1%; five minutes: 1%\nTime source is NTP, 05:47:45.686 EST Thu Jun 6 2019\n       my state = 13 -ACTIVE\n     peer state = 1  -DISABLED\n           Mode = Simplex\n           Unit = Primary\n        Unit ID = 48\n\nRedundancy Mode (Operational) = Non-redundant\nRedundancy Mode (Configured)  = Non-redundant\nRedundancy State              = Non Redundant\n     Maintenance Mode = Disabled\n    Manual Swact = disabled (system is simplex (no peer unit))\n Communications = Down      Reason: Simplex mode\n\n   client count = 111\n client_notification_TMR = 30000 milliseconds\n           RF debug mask = 0x0\n\nPE1#\n",
+      "expected": {
+        "load": {
+          "five_seconds_percent": 2,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 1,
+          "five_minutes_percent": 1
+        },
+        "time_source": "NTP, 05:47:45.686 EST Thu Jun 6 2019",
+        "my_state": "ACTIVE",
+        "my_state_code": 13,
+        "peer_state": "DISABLED",
+        "peer_state_code": 1,
+        "mode": "Simplex",
+        "unit": "Primary",
+        "unit_id": 48,
+        "redundancy_mode_operational": "Non-redundant",
+        "redundancy_mode_configured": "Non-redundant",
+        "redundancy_state": "Non Redundant",
+        "maintenance_mode": "Disabled",
+        "manual_swact": "disabled (system is simplex (no peer unit))",
+        "communications": "Down",
+        "communications_reason": "Simplex mode",
+        "client_count": 111,
+        "client_notification_tmr_milliseconds": 30000,
+        "rf_debug_mask": "0x0"
+      }
+    },
+    {
+      "name": "IOS-XE redundancy states with duplex",
+      "input": "show redundancy states\n       my state = 13 -ACTIVE\n     peer state = 8  -STANDBY HOT\n           Mode = Duplex\n           Unit = Secondary\n        Unit ID = 6\n\nRedundancy Mode (Operational) = sso\nRedundancy Mode (Configured)  = sso\nRedundancy State              = sso\n     Maintenance Mode = Disabled\n    Manual Swact = enabled\n Communications = Up\n\n   client count = 120\n client_notification_TMR = 30000 milliseconds\n",
+      "expected": {
+        "my_state": "ACTIVE",
+        "my_state_code": 13,
+        "peer_state": "STANDBY HOT",
+        "peer_state_code": 8,
+        "mode": "Duplex",
+        "unit": "Secondary",
+        "unit_id": 6,
+        "redundancy_mode_operational": "sso",
+        "redundancy_mode_configured": "sso",
+        "redundancy_state": "sso",
+        "maintenance_mode": "Disabled",
+        "manual_swact": "enabled",
+        "communications": "Up",
+        "client_count": 120,
+        "client_notification_tmr_milliseconds": 30000
+      }
+    },
+    {
+      "name": "IOS-XE redundancy states with progression",
+      "input": "show redundancy states\n       my state = 13 -ACTIVE\n     peer state = in progress to standby cold-bulk\n           Mode = Duplex\n           Unit = Primary\n        Unit ID = 1\n\nRedundancy Mode (Operational) = sso\nRedundancy Mode (Configured)  = sso\nRedundancy State              = sso\n     Maintenance Mode = Disabled\n    Manual Swact = disabled (peer unit not yet in terminal standby state)\n Communications = Up\n\n   client count = 120\n client_notification_TMR = 30000 milliseconds\n           RF debug mask = 0x0\n\nCurrent client in progression               = Igmp Snooping (506)\nTime since client was sent progression (ms) = 91\nHistory for this client progression         = RF_PROG_STANDBY_BULK, rc 0\n",
+      "expected": {
+        "my_state": "ACTIVE",
+        "my_state_code": 13,
+        "peer_state": "in progress to standby cold-bulk",
+        "mode": "Duplex",
+        "unit": "Primary",
+        "unit_id": 1,
+        "redundancy_mode_operational": "sso",
+        "redundancy_mode_configured": "sso",
+        "redundancy_state": "sso",
+        "maintenance_mode": "Disabled",
+        "manual_swact": "disabled (peer unit not yet in terminal standby state)",
+        "communications": "Up",
+        "client_count": 120,
+        "client_notification_tmr_milliseconds": 30000,
+        "rf_debug_mask": "0x0",
+        "current_client": "Igmp Snooping (506)",
+        "progression_elapsed_ms": 91,
+        "progression_history": "RF_PROG_STANDBY_BULK, rc 0"
+      }
+    },
+    {
+      "name": "IOS-XE redundancy states with keepalive",
+      "input": "my state = 13 -ACTIVE\n       peer state =  8 -STANDBY HOT\n             Mode = Duplex\n             Unit = Primary\n          Unit ID = 1\n\n  Redundancy Mode (Operational) = Stateful Switchover\n   Redundancy Mode (Configured) = Stateful Switchover\n               Redundancy State = Stateful Switchover\n                      Manual Swact = enabled\n\n   Communications = Up\n\n     client count = 85\n   client_notification_TMR = 240000 milliseconds\n            keep_alive TMR = 9000 milliseconds\n          keep_alive count = 0\n      keep_alive threshold = 9\n             RF debug mask = 0\n",
+      "expected": {
+        "my_state": "ACTIVE",
+        "my_state_code": 13,
+        "peer_state": "STANDBY HOT",
+        "peer_state_code": 8,
+        "mode": "Duplex",
+        "unit": "Primary",
+        "unit_id": 1,
+        "redundancy_mode_operational": "Stateful Switchover",
+        "redundancy_mode_configured": "Stateful Switchover",
+        "redundancy_state": "Stateful Switchover",
+        "manual_swact": "enabled",
+        "communications": "Up",
+        "client_count": 85,
+        "client_notification_tmr_milliseconds": 240000,
+        "keep_alive_tmr_milliseconds": 9000,
+        "keep_alive_count": 0,
+        "keep_alive_threshold": 9,
+        "rf_debug_mask": "0"
+      }
+    }
+  ]
+}

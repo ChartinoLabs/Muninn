@@ -1,0 +1,181 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show env fan",
+  "schema": {
+    "name": "ShowEnvFanResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Switch",
+            "fields": {
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Fan",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "speed": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "airflow": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "fan_power_supplies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "FanPsEntry",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE env fan with status",
+      "input": "Switch 1 FAN 1 is OK\nSwitch 1 FAN 2 is OK\nSwitch 1 FAN 3 is OK\nFAN PS-1 is NOT PRESENT\nFAN PS-2 is OK\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "fans": {
+              "1": {
+                "state": "OK"
+              },
+              "2": {
+                "state": "OK"
+              },
+              "3": {
+                "state": "OK"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "NOT PRESENT"
+              },
+              "2": {
+                "state": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XE env fan with stack",
+      "input": "Switch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  1  \t  1\t5600 \t  OK\t Front to Back\n  1  \t  2\t5600 \t  OK\t Front to Back\n  1  \t  3\t5600 \t  OK\t Front to Back\nFAN PS-1 is OK\nFAN PS-2 is OK\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  2  \t  1\t5600 \t  OK\t Front to Back\n  2  \t  2\t5600 \t  OK\t Front to Back\n  2  \t  3\t5600 \t  OK\t Front to Back\nFAN PS-1 is OK\nFAN PS-2 is OK\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  3  \t  1\t5440 \t  OK\t Front to Back\n  3  \t  2\t5440 \t  OK\t Front to Back\n  3  \t  3\t5440 \t  OK\t Front to Back\nFAN PS-1 is OK\nFAN PS-2 is OK\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "fans": {
+              "1": {
+                "speed": 5600,
+                "state": "OK",
+                "airflow": "Front to Back"
+              },
+              "2": {
+                "speed": 5600,
+                "state": "OK",
+                "airflow": "Front to Back"
+              },
+              "3": {
+                "speed": 5600,
+                "state": "OK",
+                "airflow": "Front to Back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "OK"
+              },
+              "2": {
+                "state": "OK"
+              }
+            }
+          },
+          "2": {
+            "fans": {
+              "1": {
+                "speed": 5600,
+                "state": "OK",
+                "airflow": "Front to Back"
+              },
+              "2": {
+                "speed": 5600,
+                "state": "OK",
+                "airflow": "Front to Back"
+              },
+              "3": {
+                "speed": 5600,
+                "state": "OK",
+                "airflow": "Front to Back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "OK"
+              },
+              "2": {
+                "state": "OK"
+              }
+            }
+          },
+          "3": {
+            "fans": {
+              "1": {
+                "speed": 5440,
+                "state": "OK",
+                "airflow": "Front to Back"
+              },
+              "2": {
+                "speed": 5440,
+                "state": "OK",
+                "airflow": "Front to Back"
+              },
+              "3": {
+                "speed": 5440,
+                "state": "OK",
+                "airflow": "Front to Back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "OK"
+              },
+              "2": {
+                "state": "OK"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

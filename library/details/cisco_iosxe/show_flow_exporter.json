@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow exporter",
+  "schema": {
+    "name": "ShowFlowExporterResult",
+    "fields": {
+      "exporters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Exporter",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false
+              },
+              "export_protocol": {
+                "type": "str",
+                "required": false
+              },
+              "destination_type": {
+                "type": "str",
+                "required": false
+              },
+              "destination_ip_address": {
+                "type": "str",
+                "required": false
+              },
+              "source_ip_address": {
+                "type": "str",
+                "required": false
+              },
+              "transport_protocol": {
+                "type": "str",
+                "required": false
+              },
+              "destination_port": {
+                "type": "int",
+                "required": false
+              },
+              "source_port": {
+                "type": "int",
+                "required": false
+              },
+              "dscp": {
+                "type": "str",
+                "required": false
+              },
+              "ttl": {
+                "type": "int",
+                "required": false
+              },
+              "output_features": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE flow exporter with udp",
+      "input": "Flow Exporter StealthWatch_Exporter:\n  Description:              Export NetFlow to StealthWatch\n  Export protocol:          NetFlow Version 9\n  Transport Configuration:\n    Destination type:       IP\n    Destination IP address: 19.1.1.19\n    Source IP address:      4.4.1.1\n    Transport Protocol:     UDP\n    Destination Port:       2055\n    Source Port:            50714\n    DSCP:                   0x0\n    TTL:                    255\n    Output Features:        Used\n",
+      "expected": {
+        "exporters": {
+          "StealthWatch_Exporter": {
+            "description": "Export NetFlow to StealthWatch",
+            "export_protocol": "NetFlow Version 9",
+            "destination_type": "IP",
+            "destination_ip_address": "19.1.1.19",
+            "source_ip_address": "4.4.1.1",
+            "transport_protocol": "UDP",
+            "destination_port": 2055,
+            "source_port": 50714,
+            "dscp": "0x0",
+            "ttl": 255,
+            "output_features": "Used"
+          }
+        }
+      }
+    }
+  ]
+}

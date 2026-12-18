@@ -38,7 +38,7 @@
       },
       "maintenance_mode": {
         "type": "str",
-        "required": true
+        "required": false
       },
       "manual_swact": {
         "type": "str",
@@ -62,7 +62,67 @@
       },
       "rf_debug_mask": {
         "type": "str",
-        "required": true
+        "required": false
+      },
+      "my_state_code": {
+        "type": "int",
+        "required": false
+      },
+      "peer_state_code": {
+        "type": "int",
+        "required": false
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "time_source": {
+        "type": "str",
+        "required": false
+      },
+      "keep_alive_tmr_milliseconds": {
+        "type": "int",
+        "required": false
+      },
+      "keep_alive_count": {
+        "type": "int",
+        "required": false
+      },
+      "keep_alive_threshold": {
+        "type": "int",
+        "required": false
+      },
+      "current_client": {
+        "type": "str",
+        "required": false
+      },
+      "progression_elapsed_ms": {
+        "type": "int",
+        "required": false
+      },
+      "progression_history": {
+        "type": "str",
+        "required": false
       }
     }
   },
@@ -72,7 +132,9 @@
       "input": "my state = 13 -ACTIVE\n     peer state = 1  -DISABLED\n           Mode = Simplex\n           Unit = Primary\n        Unit ID = 1\n\nRedundancy Mode (Operational) = Non-redundant\nRedundancy Mode (Configured)  = sso\nRedundancy State              = Non Redundant\n     Maintenance Mode = Disabled\n    Manual Swact = disabled (system is simplex (no peer unit))\n Communications = Down      Reason: Simplex mode\n\n   client count = 126\n client_notification_TMR = 30000 milliseconds\n           RF debug mask = 0x0\n",
       "expected": {
         "my_state": "ACTIVE",
+        "my_state_code": 13,
         "peer_state": "DISABLED",
+        "peer_state_code": 1,
         "mode": "Simplex",
         "unit": "Primary",
         "unit_id": 1,
