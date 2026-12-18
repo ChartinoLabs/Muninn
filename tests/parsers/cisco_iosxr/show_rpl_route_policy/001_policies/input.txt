@@ -17,9 +17,9 @@ route-policy SET-PREFERENCE
   if destination in PREFIX-LIST-1 then
     set local-preference 90
     set weight 0
-    set community (1:1, 2:2, 3:3) additive
+    set community (2:2, 3:3, 4:4) additive
   else
-    set community (1:1, 2:2, 3:3) additive
+    set community (2:2, 3:3, 4:4) additive
   endif
 end-policy
 !
@@ -44,7 +44,7 @@ route-policy MATCH-COMMUNITY
 end-policy
 !
 route-policy MATCH-RT-AND-PREFIX
-  if extcommunity rt matches-any (65123:100) then
+  if extcommunity rt matches-any (64513:102) then
     if destination in (0.0.0.0/0) then
       pass
     else
