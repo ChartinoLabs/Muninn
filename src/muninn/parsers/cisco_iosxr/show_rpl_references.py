@@ -43,6 +43,10 @@ _HEADER_RE = re.compile(
     r"^\s*(?:Usage/Status\s+count|Usage\s+Status\s+Route-policy)\s*$"
 )
 _RULE_RE = re.compile(r"^\s*-+\s*$")
+# IOS-XR prints the time before the reply, e.g. "Fri Dec 18 13:41:12.003 UTC".
+_TIMESTAMP_RE = re.compile(
+    r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+\w+\s+\d+\s+\d+:\d+:\d+"
+)
 
 
 @register(
@@ -71,6 +75,7 @@ class ShowRplReferencesParser(BaseParser["ShowRplReferencesResult"]):
                 or _LEGEND_RE.match(line)
                 or _HEADER_RE.match(line)
                 or _RULE_RE.match(line)
+                or _TIMESTAMP_RE.match(line)
             ):
                 continue
             if row := _ROW_RE.match(line):
