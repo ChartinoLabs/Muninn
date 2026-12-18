@@ -19,19 +19,23 @@ from muninn.tags import ParserTag
 class Ospfv3NeighborDetailEntry(TypedDict):
     """Schema for a neighbor on a specific interface."""
 
-    area: str
-    interface: str
+    area: NotRequired[str]
+    interface: NotRequired[str]
     interface_id: NotRequired[int]
     address: NotRequired[str]
-    priority: int
-    state: str
-    state_changes: int
+    priority: NotRequired[int]
+    state: NotRequired[str]
+    state_changes: NotRequired[int]
     dr: NotRequired[str]
     bdr: NotRequired[str]
     hello_options: NotRequired[str]
     dbd_options: NotRequired[str]
     dead_timer: NotRequired[str]
     uptime: NotRequired[str]
+    link_state_retransmission_due_msec: NotRequired[int]
+    index: NotRequired[str]
+    retransmission_first: NotRequired[str]
+    retransmission_next: NotRequired[str]
     retransmission_queue_length: NotRequired[int]
     retransmission_count: NotRequired[int]
     retransmission_stats: NotRequired[RetransmissionStats]
@@ -40,10 +44,17 @@ class Ospfv3NeighborDetailEntry(TypedDict):
 class ShowIpv6OspfNeighborDetailResult(TypedDict):
     """Schema for 'show ipv6 ospf neighbor detail' parsed output."""
 
+    router_id: NotRequired[str]
+    process_id: NotRequired[int]
     neighbors: dict[str, dict[str, Ospfv3NeighborDetailEntry]]
 
 
 _PROCESS_RE = re.compile(r"^\s*OSPFv3 Router with ID \(")
+_PROCESS_HEADER = re.compile(
+    rf"^\s*OSPFv3 Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\d+)\)\s*$",
+    re.MULTILINE,
+)
+_RETRANSMISSION_DUE = re.compile(r"^\s*Link State retransmission due in (\d+) msec\s*$")
 _NEIGHBOR_RE = re.compile(rf"^\s*Neighbor ({IPV4_ADDRESS})\s*$")
 _ADDRESS_RE = re.compile(
     r"^\s*Neighbor: interface-id (\d+|unknown), "
@@ -109,6 +120,9 @@ class ShowIpv6OspfNeighborDetailParser(BaseParser[ShowIpv6OspfNeighborDetailResu
             _parse_address(lines, entry)
             _parse_options(lines, entry)
             _parse_timers_and_retransmission(lines, entry)
+            for line in lines:
+                if due := _RETRANSMISSION_DUE.match(line):
+                    entry["link_state_retransmission_due_msec"] = int(due[1])
             neighbors.setdefault(neighbor_id, {})[interface] = cast(
                 Ospfv3NeighborDetailEntry, entry
             )
@@ -117,4 +131,8 @@ class ShowIpv6OspfNeighborDetailParser(BaseParser[ShowIpv6OspfNeighborDetailResu
             msg = "No OSPFv3 neighbor details found in output"
             raise ValueError(msg)
 
-        return {"neighbors": neighbors}
+        result: ShowIpv6OspfNeighborDetailResult = {"neighbors": neighbors}
+        if header := _PROCESS_HEADER.search(output):
+            result["router_id"] = header[1]
+            result["process_id"] = int(header[2])
+        return result

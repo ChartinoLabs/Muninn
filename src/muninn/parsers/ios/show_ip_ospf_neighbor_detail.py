@@ -1,4 +1,4 @@
-"""Parser for 'show ip ospf neighbor detail' command on IOS."""
+"""Parser for 'show ip ospf neighbor detail' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict, cast
@@ -13,28 +13,31 @@ from muninn.utils import canonical_interface_name
 class RetransmissionStats(TypedDict):
     """Retransmission scan statistics."""
 
-    last_scan_length: int
-    max_scan_length: int
-    last_scan_time_msec: int
-    max_scan_time_msec: int
+    last_scan_length: NotRequired[int]
+    max_scan_length: NotRequired[int]
+    last_scan_time_msec: NotRequired[int]
+    max_scan_time_msec: NotRequired[int]
 
 
 class InterfaceNeighborEntry(TypedDict):
     """Schema for a neighbor on a specific interface."""
 
     interface_address: str
-    area: str
-    interface: str
-    priority: int
-    state: str
-    state_changes: int
-    dr: str
-    bdr: str
-    dead_timer: str
-    uptime: str
-    retransmission_queue_length: int
-    retransmission_count: int
-    retransmission_stats: RetransmissionStats
+    area: NotRequired[str]
+    interface: NotRequired[str]
+    priority: NotRequired[int]
+    state: NotRequired[str]
+    state_changes: NotRequired[int]
+    dr: NotRequired[str]
+    bdr: NotRequired[str]
+    dead_timer: NotRequired[str]
+    uptime: NotRequired[str]
+    retransmission_queue_length: NotRequired[int]
+    retransmission_count: NotRequired[int]
+    retransmission_stats: NotRequired[RetransmissionStats]
+    index: NotRequired[str]
+    retransmission_first: NotRequired[str]
+    retransmission_next: NotRequired[str]
     interface_id: NotRequired[int]
     sr_adj_label: NotRequired[int]
     hello_options: NotRequired[str]
@@ -88,9 +91,11 @@ _UPTIME_RE = re.compile(r"^\s*Neighbor is up for\s+(\S+)\s*$")
 
 # --- Index / retransmission queue ---
 _INDEX_RE = re.compile(
-    r"^\s*Index\s+\S+,\s+retransmission queue length\s+(\d+),"
+    r"^\s*Index\s+(\S+),\s+retransmission queue length\s+(\d+),"
     r"\s+number of retransmission\s+(\d+)\s*$"
 )
+
+_POINTERS_RE = re.compile(r"^\s*First\s+(\S+)\s+Next\s+(\S+)\s*$")
 
 # --- Retransmission scan length ---
 _RETX_SCAN_LEN_RE = re.compile(
@@ -205,8 +210,15 @@ def _parse_timers_and_retransmission(lines: list[str], entry: dict) -> None:
 
         m = _INDEX_RE.match(line)
         if m:
-            entry["retransmission_queue_length"] = int(m.group(1))
-            entry["retransmission_count"] = int(m.group(2))
+            entry["index"] = m.group(1)
+            entry["retransmission_queue_length"] = int(m.group(2))
+            entry["retransmission_count"] = int(m.group(3))
+            continue
+
+        m = _POINTERS_RE.match(line)
+        if m:
+            entry["retransmission_first"] = m.group(1)
+            entry["retransmission_next"] = m.group(2)
             continue
 
         m = _RETX_SCAN_LEN_RE.match(line)
@@ -253,11 +265,12 @@ def _parse_block(lines: list[str]) -> tuple[str, str, InterfaceNeighborEntry] | 
     return neighbor_id, interface_name, cast(InterfaceNeighborEntry, entry)
 
 
+@register(OS.CISCO_IOSXE, "show ip ospf neighbor detail")
 @register(OS.CISCO_IOS, "show ip ospf neighbor detail")
 class ShowIpOspfNeighborDetailParser(
     BaseParser[ShowIpOspfNeighborDetailResult],
 ):
-    """Parser for 'show ip ospf neighbor detail' on IOS."""
+    """Parser for 'show ip ospf neighbor detail' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {

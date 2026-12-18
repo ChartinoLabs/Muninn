@@ -1,0 +1,92 @@
+"""Parse IOS-XE 'show ip traffic' output."""
+
+import re
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class TrafficStats(TypedDict):
+    """Protocol counters grouped by section."""
+
+    groups: dict[str, dict[str, int]]
+    last_clearing: NotRequired[str]
+
+
+class TrafficResult(TypedDict):
+    """Traffic statistics by protocol."""
+
+    protocols: dict[str, TrafficStats]
+
+
+_HEADER = re.compile(r"(\S+) statistics:( Sent/Received)?")
+_GROUP = re.compile(r"(Rcvd|Sent|Opts|Frags|Bcast|Mcast|Drop):\s*(.*)")
+_PAIR = re.compile(r"([\w /-]+):\s*(\d+)/(\d+)(.*)")
+_SINGLE = re.compile(r"(Queue drops|Drop due to input queue full):\s*(.*)")
+
+
+def _counter_key(label: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", label.lower().replace("'", "")).strip("_")
+
+
+def _counters(text: str, group: dict[str, int]) -> None:
+    # Parentheses enclose subcounts. UDP prints "no port" and "finput"
+    # without a comma between them.
+    text = text.replace(" (", ", ").replace(")", "")
+    for part in re.split(r",\s*|\s+(?=\d+ finput)", text):
+        count, label = part.split(maxsplit=1)
+        group[_counter_key(label)] = int(count)
+
+
+def _multicast(line: str, stats: TrafficStats) -> None:
+    for part in re.split(r",\s*(?=[A-Za-z])", line):
+        m = _PAIR.fullmatch(part)
+        if not m:
+            raise ValueError(f"Malformed sent/received counters: {part}")
+        group = {"sent": int(m[2]), "received": int(m[3])}
+        stats["groups"][_counter_key(m[1])] = group
+        if m[4]:
+            _counters(m[4].strip(" ,()"), group)
+
+
+@register(OS.CISCO_IOSXE, "show ip traffic")
+class ShowIpTrafficParser(BaseParser[TrafficResult]):
+    """Parse IP traffic statistics."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> TrafficResult:
+        """Track protocol and group across wrapped counter lines."""
+        protocols: dict[str, TrafficStats] = {}
+        stats: TrafficStats | None = None
+        group = None
+        paired = False
+        for raw in output.splitlines():
+            line = raw.strip()
+            if m := _HEADER.fullmatch(line):
+                stats = {"groups": {}}
+                protocols[m[1]] = stats
+                paired = bool(m[2])
+                group = None
+            elif stats is None:
+                continue
+            elif m := _SINGLE.fullmatch(line):
+                stats["groups"][_counter_key(m[1])] = {"total": int(m[2])}
+            elif paired and re.match(r"[\w /-]+:\s*\d+/", line):
+                _multicast(line, stats)
+            elif m := _GROUP.fullmatch(line):
+                group = stats["groups"].setdefault(_counter_key(m[1]), {})
+                _counters(m[2], group)
+            elif group is not None and raw[:1].isspace() and re.match(r"\d+\s", line):
+                _counters(line, group)
+            elif line.startswith("Last clearing of OSPF traffic counters "):
+                stats["last_clearing"] = line.removeprefix(
+                    "Last clearing of OSPF traffic counters "
+                )
+        if not any(section["groups"] for section in protocols.values()):
+            raise ValueError("No IP traffic counters")
+        return {"protocols": protocols}
