@@ -1,0 +1,114 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlans <vlan>",
+  "schema": {
+    "name": "ShowVlansResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VlanEntry",
+            "fields": {
+              "vlan_id": {
+                "type": "int",
+                "required": true
+              },
+              "encapsulation": {
+                "type": "str",
+                "required": true
+              },
+              "isl_subinterface_configured": {
+                "type": "bool",
+                "required": false
+              },
+              "native_vlan_tx_types": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "str"
+                },
+                "required": false
+              },
+              "is_native": {
+                "type": "bool",
+                "required": false
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "ProtocolCounterEntry",
+                    "fields": {
+                      "received": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "transmitted": {
+                        "type": "int",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "InterfaceEntry",
+                    "fields": {
+                      "interface": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "vlan_tag": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "str"
+                        },
+                        "required": false
+                      },
+                      "packets_input": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "bytes_input": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "packets_output": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "bytes_output": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "oversubscription_drops": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

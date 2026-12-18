@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show spanning-tree inconsistentports",
+  "schema": {
+    "name": "ShowSpanningTreeInconsistentPortsResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "str"
+          }
+        },
+        "required": true
+      },
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": "str"
+            }
+          }
+        },
+        "required": false
+      },
+      "inconsistent_count": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Root inconsistencies without a footer",
+      "input": "\nName                 Interface                      Inconsistency\n-------------------- ------------------------------ ------------------\nVLAN0010             GigabitEthernet1/0/5           Root Inconsistent\nVLAN0012             GigabitEthernet1/1/5           Root Inconsistent\n",
+      "expected": {
+        "vlans": {
+          "10": {
+            "GigabitEthernet1/0/5": "Root Inconsistent"
+          },
+          "12": {
+            "GigabitEthernet1/1/5": "Root Inconsistent"
+          }
+        }
+      }
+    },
+    {
+      "name": "No inconsistent ports",
+      "input": "\nName                 Interface                      Inconsistency\n-------------------- ------------------------------ ------------------\n\nNumber of inconsistent ports (segments) in the system : 0\n",
+      "expected": {
+        "vlans": {},
+        "inconsistent_count": 0
+      }
+    },
+    {
+      "name": "Group-qualified VLAN with a port type inconsistency",
+      "input": "Name                 Interface                      Inconsistency\n-------------------- ------------------------------ ------------------\nG0:VLAN0100          GigabitEthernet0/1/0           Port Type Inconsistent\n",
+      "expected": {
+        "vlans": {},
+        "groups": {
+          "G0": {
+            "100": {
+              "GigabitEthernet0/1/0": "Port Type Inconsistent"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

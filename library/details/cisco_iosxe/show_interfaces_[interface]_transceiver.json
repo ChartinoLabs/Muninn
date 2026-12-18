@@ -1,0 +1,129 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces [<interface>] transceiver",
+  "schema": {
+    "name": "ShowInterfaceTransceiverResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "TransceiverEntry",
+            "fields": {
+              "temperature": {
+                "type": "float",
+                "required": false
+              },
+              "voltage": {
+                "type": "float",
+                "required": false
+              },
+              "current": {
+                "type": "float",
+                "required": false
+              },
+              "tx_power": {
+                "type": "float",
+                "required": false
+              },
+              "rx_power": {
+                "type": "float",
+                "required": false
+              },
+              "max_power_watts": {
+                "type": "float",
+                "required": false
+              },
+              "calibration": {
+                "type": "str",
+                "required": false
+              },
+              "diagnostics": {
+                "type": {
+                  "name": "Diagnostics",
+                  "fields": {
+                    "slot": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "subslot": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "port": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "module": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "Reading",
+                          "fields": {
+                            "value": {
+                              "type": "float",
+                              "required": true
+                            },
+                            "unit": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "minimum": {
+                              "type": "float",
+                              "required": false
+                            },
+                            "maximum": {
+                              "type": "float",
+                              "required": false
+                            },
+                            "power_mw": {
+                              "type": "float",
+                              "required": false
+                            }
+                          }
+                        }
+                      },
+                      "required": true
+                    },
+                    "lanes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "ref",
+                            "name": "Reading"
+                          }
+                        }
+                      },
+                      "required": true
+                    },
+                    "idprom": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": "str"
+                      },
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}
