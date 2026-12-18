@@ -1,4 +1,4 @@
-"""Parser for 'show authentication sessions method details' command on IOS."""
+"""Authentication and access session details on IOS and IOS-XE."""
 
 import re
 from collections.abc import Callable
@@ -6,7 +6,7 @@ from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.patterns import INTERFACE_NAME, SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -23,20 +23,38 @@ class SessionEntry(TypedDict):
     """Schema for a single authentication session."""
 
     interface: str
-    iif_id: str
-    mac_address: str
-    ipv4_address: str
-    user_name: str
-    status: str
-    domain: str
-    oper_host_mode: str
-    oper_control_dir: str
-    current_policy: str
+    iif_id: NotRequired[str]
+    mac_address: NotRequired[str]
+    ipv4_address: NotRequired[str]
+    user_name: NotRequired[str]
+    status: NotRequired[str]
+    domain: NotRequired[str]
+    oper_host_mode: NotRequired[str]
+    oper_control_dir: NotRequired[str]
+    current_policy: NotRequired[str]
     common_session_id: str
-    acct_session_id: str
-    handle: str
+    acct_session_id: NotRequired[str]
+    handle: NotRequired[str]
     methods: dict[str, MethodEntry]
     ipv6_address: NotRequired[str]
+    additional_ipv6_addresses: NotRequired[list[str]]
+    blocked_on: NotRequired[list[str]]
+    session_timeout_source: NotRequired[str]
+    acct_update_source: NotRequired[str]
+    restart_timeout_seconds: NotRequired[int]
+    restart_remaining_seconds: NotRequired[int]
+    unauth_timeout_seconds: NotRequired[int]
+    unauth_remaining_seconds: NotRequired[int]
+    local_policy_template: NotRequired[str]
+    local_policy_priority: NotRequired[int]
+    local_policy_security: NotRequired[str]
+    local_policy_security_status: NotRequired[str]
+    server_policy_security_status: NotRequired[str]
+    session_uptime_seconds: NotRequired[int]
+    local_policy_vlan: NotRequired[int]
+    server_policy_service_template: NotRequired[str]
+    server_policy_priority: NotRequired[int]
+    server_policy_acs_acl: NotRequired[str]
     device_type: NotRequired[str]
     device_name: NotRequired[str]
     session_timeout: NotRequired[int]
@@ -69,17 +87,17 @@ _IPV4_RE = re.compile(r"^\s*IPv4 Address:\s+(\S+)\s*$")
 _USER_RE = re.compile(r"^\s*User-Name:\s+(.+?)\s*$")
 _DEVICE_TYPE_RE = re.compile(r"^\s*Device-type:\s+(.+?)\s*$")
 _DEVICE_NAME_RE = re.compile(r"^\s*Device-name:\s+(.+?)\s*$")
-_STATUS_RE = re.compile(r"^\s*Status:\s+(\S+)\s*$")
+_STATUS_RE = re.compile(r"^\s*Status:\s+(.+?)\s*$")
 _DOMAIN_RE = re.compile(r"^\s*Domain:\s+(\S+)\s*$")
 _HOST_MODE_RE = re.compile(r"^\s*Oper host mode:\s+(\S+)\s*$")
 _CONTROL_DIR_RE = re.compile(r"^\s*Oper control dir:\s+(\S+)\s*$")
 _SESSION_TIMEOUT_RE = re.compile(
     r"^\s*Session timeout:\s+"
-    r"(?:(\d+)s\s+\(\w+\),\s+Remaining:\s+(\d+)s|(\S+))\s*$"
+    r"(?:(\d+)s\s+\((\w+)\),\s+Remaining:\s+(\d+)s|(\S+))\s*$"
 )
 _TIMEOUT_ACTION_RE = re.compile(r"^\s*Timeout action:\s+(.+?)\s*$")
 _ACCT_UPDATE_RE = re.compile(
-    r"^\s*Acct update timeout:\s+(\d+)s\s+\(\w+\),\s+Remaining:\s+(\d+)s\s*$"
+    r"^\s*Acct update timeout:\s+(\d+)s\s+\((\w+)\),\s+Remaining:\s+(\d+)s\s*$"
 )
 _COMMON_SESSION_RE = re.compile(r"^\s*Common Session ID:\s+(\S+)\s*$")
 _ACCT_SESSION_RE = re.compile(r"^\s*Acct Session ID:\s+(\S+)\s*$")
@@ -94,13 +112,13 @@ _SERVER_SESSION_TIMEOUT_RE = re.compile(r"^\s*Session-Timeout:\s+(\d+)\s+sec\s*$
 _INTERFACE_TEMPLATE_RE = re.compile(r"^\s*Interface Template:\s+(\S+)\s*$")
 
 # --- Method status ---
-_METHOD_RE = re.compile(r"^\s+(\S+)\s+((?:Authc|Authz)\s+\S+|Stopped|Running)\s*$")
+_METHOD_RE = re.compile(r"^\s*(\S+)\s+((?:Authc|Authz)\s+\S+|[\w-]+)\s*$")
 
 # --- Section headers ---
 _SERVER_POLICIES_RE = re.compile(r"^Server Policies:\s*$")
 _RESULTANT_POLICIES_RE = re.compile(r"^Resultant Policies:\s*$")
 _METHOD_STATUS_RE = re.compile(r"^Method status list:\s*$")
-_METHOD_HEADER_RE = re.compile(r"^\s+Method\s+State\s*$")
+_METHOD_HEADER_RE = re.compile(r"^\s*Method\s+State\s*$")
 
 _UNKNOWN_IPV6 = "Unknown"
 _UNKNOWN_DEVICE_NAME = "Unknown Device"
@@ -123,12 +141,14 @@ def _store_device_name(m: re.Match[str], entry: dict) -> None:
 def _store_session_timeout(m: re.Match[str], entry: dict) -> None:
     if m.group(1) is not None:
         entry["session_timeout"] = int(m.group(1))
-        entry["session_timeout_remaining"] = int(m.group(2))
+        entry["session_timeout_source"] = m.group(2)
+        entry["session_timeout_remaining"] = int(m.group(3))
 
 
 def _store_acct_update(m: re.Match[str], entry: dict) -> None:
     entry["acct_update_timeout"] = int(m.group(1))
-    entry["acct_update_remaining"] = int(m.group(2))
+    entry["acct_update_source"] = m.group(2)
+    entry["acct_update_remaining"] = int(m.group(3))
 
 
 def _store_str(key: str) -> Callable[[re.Match[str], dict], None]:
@@ -186,6 +206,38 @@ def _split_session_blocks(output: str) -> list[list[str]]:
     return blocks
 
 
+_SHORT_TIMER = re.compile(r"(Restart|Unauth) timeout:\s+(\d+)s, Remaining: (\d+)s")
+_TEMPLATE = re.compile(r"(?:Service )?Template:\s+(\S+) \(priority (\d+)\)")
+
+
+def _parse_extra_fields(lines: list[str], entry: dict) -> None:
+    """Collect continuation lines and short timers."""
+    reading_ipv6 = False
+    blocked_column = None
+    for raw in lines:
+        line = raw.strip()
+        if reading_ipv6 and re.fullmatch(r"[\da-fA-F]*:[\da-fA-F:]+", line):
+            entry.setdefault("additional_ipv6_addresses", []).append(line)
+            continue
+        if line.startswith(("IPv6 Address:", "IPv4 Address:")):
+            reading_ipv6 = line.startswith("IPv6")
+        if timer := _SHORT_TIMER.fullmatch(line):
+            key = timer[1].lower()
+            entry[f"{key}_timeout_seconds"] = int(timer[2])
+            entry[f"{key}_remaining_seconds"] = int(timer[3])
+        elif uptime := re.fullmatch(r"Session Uptime:\s+(\d+)s", line):
+            entry["session_uptime_seconds"] = int(uptime[1])
+        elif line.startswith("Blocked On: "):
+            reason = line.partition(":")[2].strip()
+            entry["blocked_on"] = [reason]
+            blocked_column = raw.index(reason, raw.index(":") + 1)
+        elif blocked_column is not None:
+            if len(raw) - len(raw.lstrip()) == blocked_column and line:
+                entry["blocked_on"].append(line)
+            elif not line or line.endswith(":"):
+                blocked_column = None
+
+
 def _parse_session_fields(lines: list[str], entry: dict) -> None:
     """Parse core session key-value fields via dispatch table."""
     for line in lines:
@@ -199,14 +251,40 @@ def _parse_session_fields(lines: list[str], entry: dict) -> None:
 def _is_section_boundary(stripped: str) -> bool:
     """Check if a stripped line marks a policy/method section boundary."""
     return bool(
-        _SERVER_POLICIES_RE.match(stripped)
+        stripped == "Local Policies:"
+        or _SERVER_POLICIES_RE.match(stripped)
         or _RESULTANT_POLICIES_RE.match(stripped)
         or _METHOD_STATUS_RE.match(stripped)
     )
 
 
+def _parse_policy_details(line: str, prefix: str, entry: dict) -> None:
+    stripped = line.strip()
+    if prefix == "resultant_policy":
+        return
+    if template := _TEMPLATE.fullmatch(stripped):
+        field = "service_template" if prefix == "server_policy" else "template"
+        entry[f"{prefix}_{field}"] = template[1]
+        entry[f"{prefix}_priority"] = int(template[2])
+    elif prefix == "server_policy" and stripped.startswith("ACS ACL: "):
+        entry["server_policy_acs_acl"] = stripped.partition(":")[2].strip()
+    elif prefix == "local_policy" and stripped.startswith("Security Policy:"):
+        security = stripped.partition(":")[2].strip()
+        if security and security != "None":
+            entry["local_policy_security"] = security
+    elif stripped.startswith("Security Status: "):
+        entry[f"{prefix}_security_status"] = stripped.partition(":")[2].strip()
+
+
 def _parse_policy_line(line: str, prefix: str, entry: dict) -> None:
     """Parse a single line within a policy section."""
+    _parse_policy_details(line, prefix, entry)
+    if prefix == "local_policy":
+        if vlan := _VLAN_GROUP_RE.match(line):
+            entry["local_policy_vlan"] = int(vlan[1])
+        elif template := _INTERFACE_TEMPLATE_RE.match(line):
+            entry["local_policy_template"] = template[1]
+        return
     m = _VN_VALUE_RE.match(line)
     if m:
         entry[f"{prefix}_vn"] = m.group(1)
@@ -246,7 +324,7 @@ def _parse_policy_section(
     """
     idx = start_idx
     while idx < len(lines):
-        if _is_section_boundary(lines[idx].strip()) and idx > start_idx:
+        if _is_section_boundary(lines[idx].strip()):
             break
         _parse_policy_line(lines[idx], prefix, entry)
         idx += 1
@@ -274,6 +352,10 @@ def _parse_sections(lines: list[str], entry: dict) -> None:
     while idx < len(lines):
         stripped = lines[idx].strip()
 
+        if stripped == "Local Policies:":
+            idx = _parse_policy_section(lines, idx + 1, "local_policy", entry)
+            continue
+
         if _SERVER_POLICIES_RE.match(stripped):
             idx = _parse_policy_section(lines, idx + 1, "server_policy", entry)
             continue
@@ -282,9 +364,8 @@ def _parse_sections(lines: list[str], entry: dict) -> None:
             idx = _parse_policy_section(lines, idx + 1, "resultant_policy", entry)
             continue
 
-        if _METHOD_STATUS_RE.match(stripped):
+        if _METHOD_STATUS_RE.match(stripped) and "methods" not in entry:
             _parse_methods(lines, idx + 1, entry)
-            break
 
         idx += 1
 
@@ -307,6 +388,7 @@ def _parse_block(lines: list[str]) -> tuple[str, str, SessionEntry] | None:
     if "interface" not in entry or "common_session_id" not in entry:
         return None
 
+    _parse_extra_fields(lines, entry)
     _parse_sections(lines, entry)
 
     interface = entry["interface"]
@@ -314,6 +396,19 @@ def _parse_block(lines: list[str]) -> tuple[str, str, SessionEntry] | None:
     return interface, session_id, cast(SessionEntry, entry)
 
 
+_INTF_PATTERN = rf"{INTERFACE_NAME}|GigabitEthernet \d+(?:/\d+)+"
+
+
+@register(
+    OS.CISCO_IOSXE,
+    rf"sh(?:ow)? access-session interface (?P<interface>{_INTF_PATTERN}) details",
+    doc_template="show access-session interface <interface> details",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show authentication sessions interface (?P<interface>{_INTF_PATTERN}) details",
+    doc_template="show authentication sessions interface <interface> details",
+)
 @register(OS.CISCO_IOS, "show authentication sessions method details")
 class ShowAuthenticationSessionsMethodDetailsParser(
     BaseParser[ShowAuthenticationSessionsMethodDetailsResult],

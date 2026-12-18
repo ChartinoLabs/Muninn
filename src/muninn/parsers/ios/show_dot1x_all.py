@@ -23,7 +23,7 @@ class Dot1xInterfaceEntry(TypedDict):
     """Schema for dot1x information on a single interface."""
 
     interface: str
-    pae: str
+    pae: NotRequired[str]
     port_control: NotRequired[str]
     control_direction: NotRequired[str]
     host_mode: NotRequired[str]
@@ -312,6 +312,7 @@ def _parse_interface_block(raw_name: str, block: str) -> Dot1xInterfaceEntry:
     return cast(Dot1xInterfaceEntry, entry)
 
 
+@register(OS.CISCO_IOSXE, "show dot1x all details")
 @register(OS.CISCO_IOS, "show dot1x all")
 class ShowDot1xAllParser(BaseParser[ShowDot1xAllResult]):
     """Parser for 'show dot1x all' on IOS.
