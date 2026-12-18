@@ -62,7 +62,6 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "ios/show_aaa_method-lists_authentication/001_basic/expected.json",
         "arista_eos/show_version/005_ceos_clab/expected.json",
         "ios/show_crypto_session_detail/001_basic/expected.json",
-        "ios/show_license/001_basic/expected.json",
         "ios/show_snmp_user/001_basic/expected.json",
         "iosxe/show_netconf-yang_sessions/001_basic/expected.json",
         "iosxe/show_redundancy/001_basic/expected.json",
