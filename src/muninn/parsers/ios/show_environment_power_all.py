@@ -5,8 +5,10 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 
 class SensorReading(TypedDict):
@@ -28,11 +30,21 @@ class PowerSupplyEntry(TypedDict):
     watts: NotRequired[int]
 
 
+class PowerSource(TypedDict):
+    """Power available from a source."""
+
+    watts: int
+    type: NotRequired[str]
+    mode: NotRequired[str]
+
+
 class ShowEnvironmentPowerAllResult(TypedDict):
     """Schema for 'show environment power all' parsed output."""
 
     power_supplies: dict[str, PowerSupplyEntry]
     switch: NotRequired[str]
+    available_poe_watts: NotRequired[int]
+    power_sources: NotRequired[dict[str, PowerSource]]
 
 
 _ROW_PATTERN = re.compile(
@@ -46,14 +58,14 @@ _ROW_PATTERN = re.compile(
 )
 
 
-_ABSENT = re.compile(r"(\d+[A-Z])\s+Not Present")
+_STATUS_ONLY = re.compile(r"(\d+[A-Z])\s+(Not Present|[A-Za-z][\w-]*)")
 _SUPPLY = re.compile(r"POWER SUPPLY-(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)")
 _SENSOR = re.compile(r"PS-(\d+)\s+(\S+)\s+(\S+)\s+(.+)")
 
 
 def _parse_supply(line: str) -> tuple[str, PowerSupplyEntry] | None:
-    if match := _ABSENT.fullmatch(line):
-        return match.group(1), {"status": "Not Present"}
+    if match := _STATUS_ONLY.fullmatch(line):
+        return match.group(1), {"status": match[2]}
     if match := _SUPPLY.fullmatch(line):
         number, pid, serial, status, sys_pwr, watts = match.groups()
         return number, PowerSupplyEntry(
@@ -90,6 +102,38 @@ def _add_sensor(match: re.Match[str], supplies: dict[str, PowerSupplyEntry]) -> 
     sensors[name] = SensorReading(status=status, reading=reading)
 
 
+_SOURCE = re.compile(
+    r"(\S+(?: \S+)*)\s{2,}(?:(\S+(?: \S+)*)\s{2,})?(\d+)\(w\)(?:\s+(\S+(?: \S+)*))?"
+)
+
+
+def _power_sources(output: str, result: ShowEnvironmentPowerAllResult) -> None:
+    sources: dict[str, PowerSource] = {}
+    for raw in output.splitlines():
+        line = raw.strip()
+        if match := re.fullmatch(r"PoE Power - Available:(\d+)\(w\)", line):
+            result["available_poe_watts"] = int(match[1])
+        elif match := _SOURCE.fullmatch(line):
+            name, kind, watts, mode = match.groups()
+            if INTERFACE_NAME_RE.fullmatch(name):
+                name = canonical_interface_name(name, os=OS.CISCO_IOSXE)
+            if name in sources:
+                raise ValueError(f"Duplicate source {name}")
+            entry = PowerSource(watts=int(watts))
+            if kind and kind.lower() not in {"none", "n/a", "-"}:
+                entry["type"] = kind
+            if mode and mode.lower() not in {"none", "n/a", "-"}:
+                entry["mode"] = mode
+            sources[name] = entry
+        elif line.startswith("PoE Power - Available") or re.match(
+            r"(?!Power Source\s)\S+(?: \S+)*\s{2,}(?:\S+\s{2,}|.*\(w\))", line
+        ):
+            raise ValueError(f"Invalid power source: {line}")
+    if sources:
+        result["power_sources"] = sources
+
+
+@register(OS.CISCO_IOSXE, "show env power")
 @register(OS.CISCO_IOSXE, "show environment power all")
 @register(OS.CISCO_IOSXE, "show env power all")
 @register(OS.CISCO_IOS, "show environment power all")
@@ -135,9 +179,17 @@ class ShowEnvironmentPowerAllParser(BaseParser[ShowEnvironmentPowerAllResult]):
                 _add_sensor(match, supplies)
             elif parsed := _parse_supply(line):
                 key, entry = parsed
-                supplies[key] = entry
+                # A status-only extension must not overwrite a previously parsed slot.
+                if (
+                    key not in supplies
+                    or len(entry) > 1
+                    or entry["status"] == "Not Present"
+                ):
+                    supplies[key] = entry
 
         if not supplies:
+            _power_sources(output, result)
+        if not supplies and not result.get("power_sources"):
             msg = "No power supply entries found in output"
             raise ValueError(msg)
         return result
