@@ -1,5 +1,6 @@
 """IOS XR VPLS and VRF IPv4 BGP tables, grouped by RD, prefix and next hop."""
 
+import re
 from collections.abc import Callable, Mapping
 from typing import ClassVar, NotRequired, TypedDict, TypeVar
 
@@ -150,11 +151,20 @@ class ShowBgpL2vpnVplsParser(BaseParser["VplsResult"]):
 
 @register(
     OS.CISCO_IOSXR,
+    r"show bgp vpnv4 unicast vrf (?P<vrf>\S+)",
+    doc_template="show bgp vpnv4 unicast vrf <vrf>",
+)
+@register(
+    OS.CISCO_IOSXR,
     r"show bgp vrf (?P<vrf>(?!all )\S+) ipv4 unicast",
     doc_template="show bgp vrf <vrf> ipv4 unicast",
 )
 class ShowBgpVrfIpv4UnicastParser(BaseParser["UnicastResult"]):
-    """Parse IPv4 unicast routes in one named VRF."""
+    """Parse IPv4 unicast routes in one named VRF.
+
+    Also registered for 'show bgp vpnv4 unicast vrf <vrf>', which prints the
+    VRF's routes in the same single Route Distinguisher block.
+    """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.BGP, ParserTag.ROUTING, ParserTag.VRF}
@@ -166,3 +176,28 @@ class ShowBgpVrfIpv4UnicastParser(BaseParser["UnicastResult"]):
         _, sections = split_rd_sections(output.splitlines())
         ((_, _, _, lines),) = sections
         return {"routes": _routes(lines, _unicast)}
+
+
+_COLUMNS = re.compile(r"^\s*Network\s+Next Hop\s+Metric\s+LocPrf\s+Weight\s+Path\s*$")
+
+
+@register(OS.CISCO_IOSXR, "show bgp instance all vrf default ipv4 unicast")
+class ShowBgpInstanceAllVrfDefaultIpv4UnicastParser(BaseParser["UnicastResult"]):
+    """Parse IPv4 unicast routes of the default VRF in every BGP instance.
+
+    The default VRF's table has no Route Distinguisher block: its routes
+    follow the column header directly. They are returned in the same shape
+    as for 'show bgp vrf <vrf> ipv4 unicast'.
+    """
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> UnicastResult:
+        """Parse the routes after the column header."""
+        lines = output.splitlines()
+        start = next((i for i, line in enumerate(lines) if _COLUMNS.match(line)), None)
+        if start is None:
+            msg = "No BGP route table found in output"
+            raise ValueError(msg)
+        return {"routes": _routes(lines[start + 1 :], _unicast)}
