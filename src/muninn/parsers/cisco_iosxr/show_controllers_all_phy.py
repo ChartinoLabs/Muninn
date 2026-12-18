@@ -106,12 +106,16 @@ def _strip_trailing_comma(value: str) -> str:
     return value[:-1].rstrip() if value.endswith(",") else value
 
 
+@register(OS.CISCO_IOSXR, r"show controllers (?P<interface>\S+) phy")
 @register(OS.CISCO_IOSXR, "show controllers all phy")
 class ShowControllersAllPhyParser(BaseParser[ShowControllersAllPhyResult]):
     """Parser for 'show controllers all phy' on Cisco IOS-XR.
 
     Extracts transceiver EEPROM data, alarm/warning thresholds, and
-    optical diagnostics per interface. Hex dump sections are skipped.
+    optical diagnostics per interface. Hex dump sections are skipped. Also
+    registered for 'show controllers <interface> phy', which prints the
+    same block for one interface (platforms such as the ASR 9000 accept
+    only that form).
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})
