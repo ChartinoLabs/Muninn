@@ -18,6 +18,7 @@ class IkeSaEntry(TypedDict):
     remote_address: str
     remote_port: int
     sa_status: str
+    version: NotRequired[str]
     capabilities: NotRequired[str]
     connid: NotRequired[int]
     lifetime: NotRequired[str]
@@ -34,13 +35,31 @@ class IpsecSaEntry(TypedDict):
     in_use_settings: NotRequired[str]
     conn_id: NotRequired[int]
     flow_id: NotRequired[str]
+    spi_decimal: NotRequired[int]
+    sibling_flags: NotRequired[str]
+    remaining_key_lifetime: NotRequired[str]
+    replay_detection_support: NotRequired[str]
+
+
+class FlowTraffic(TypedDict):
+    """Directional packet counts and remaining lifetime."""
+
+    packets: int
+    drops: int
+    lifetime_seconds: int
+    lifetime_kb: NotRequired[int]
+    volume_rekey_disabled: NotRequired[bool]
 
 
 class IpsecFlowEntry(TypedDict):
     """Schema for an IPsec flow within a crypto session."""
 
-    active_sas: int
-    origin: str
+    active_sas: NotRequired[int]
+    origin: NotRequired[str]
+    inbound: NotRequired[FlowTraffic]
+    outbound: NotRequired[FlowTraffic]
+    counters: NotRequired[dict[str, int]]
+    ip_mtu_idb: NotRequired[str]
     pkts_encaps: NotRequired[int]
     pkts_encrypt: NotRequired[int]
     pkts_digest: NotRequired[int]
@@ -61,6 +80,7 @@ class CryptoSessionEntry(TypedDict):
 
     peer_address: str
     peer_port: int
+    session_id: NotRequired[int]
     status: str
     interface: NotRequired[str]
     uptime: NotRequired[str]
@@ -89,7 +109,13 @@ _INTERFACE_RE = re.compile(r"^\s*Interface:\s+(\S+)\s*$")
 
 _UPTIME_RE = re.compile(r"^\s*Uptime:\s+(.+?)\s*$")
 
-_PEER_RE = re.compile(r"^\s*Peer:\s+(\S+)\s+port\s+(\d+)\s*$")
+_PEER_RE = re.compile(
+    r"^\s*Peer:\s+(\S+)\s+port\s+(\d+)(?:\s+fvrf: (\S+) ivrf: (\S+))?\s*$"
+)
+_TRAFFIC_RE = re.compile(
+    r"^\s*(Inbound|Outbound):\s+#pkts (?:dec|enc)'ed (\d+) drop (\d+) "
+    r"life \(KB/Sec\) (\d+|KB Vol Rekey Disabled)/(\d+)\s*$"
+)
 
 _STATUS_RE = re.compile(r"^\s*Status:\s+(.+?)\s*$")
 
@@ -109,7 +135,7 @@ _PROFILE_RE = re.compile(r"^\s*Profile:\s+(.+?)\s*$")
 
 # IKE SA: local 10.0.0.1/500 remote 10.1.1.1/500 Active
 _IKE_SA_RE = re.compile(
-    r"^\s*IKE\s+SA:\s+local\s+(\S+)/(\d+)"
+    r"^\s*IKE(v[12])?\s+SA:\s+local\s+(\S+)/(\d+)"
     r"\s+remote\s+(\S+)/(\d+)\s+(\S+)\s*$",
     re.IGNORECASE,
 )
@@ -124,24 +150,23 @@ _IPSEC_FLOW_RE = re.compile(r"^\s*IPSEC FLOW:\s+(.+?)\s*$", re.IGNORECASE)
 
 _ACTIVE_SAS_RE = re.compile(r"^\s*Active SAs:\s+(\d+),\s+origin:\s+(.+?)\s*$")
 
-_PKTS_ENCAPS_LINE_RE = re.compile(
-    r"#pkts encaps:\s+(\d+).*?"
-    r"#pkts encrypt:\s+(\d+).*?"
-    r"#pkts digest:\s+(\d+)"
-)
-
-_PKTS_DECAPS_LINE_RE = re.compile(
-    r"#pkts decaps:\s+(\d+).*?"
-    r"#pkts decrypt:\s+(\d+).*?"
-    r"#pkts verify:\s+(\d+)"
-)
+_PACKET_FIELDS = {
+    "#pkts encaps": "pkts_encaps",
+    "#pkts encrypt": "pkts_encrypt",
+    "#pkts digest": "pkts_digest",
+    "#pkts decaps": "pkts_decaps",
+    "#pkts decrypt": "pkts_decrypt",
+    "#pkts verify": "pkts_verify",
+}
 
 _LOCAL_REMOTE_ENDPT_RE = re.compile(
     r"^\s*local crypto endpt\.?:\s+(\S+),"
     r"\s+remote crypto endpt\.?:\s+(\S+)\s*$"
 )
 
-_PATH_MTU_RE = re.compile(r"^\s*path mtu\s+(\d+),\s+ip mtu\s+(\d+)")
+_PATH_MTU_RE = re.compile(
+    r"^\s*path mtu\s+(\d+),\s+ip mtu\s+(\d+)(?:,\s+ip mtu idb (\S+))?"
+)
 
 _OUTBOUND_SPI_RE = re.compile(r"^\s*current outbound spi:\s+(0x[0-9A-Fa-f]+)")
 
@@ -162,13 +187,15 @@ _SA_SECTION_HEADERS = (
     _OUTBOUND_PCP_HEADER_RE,
 )
 
-_SPI_RE = re.compile(r"^\s*spi:\s+(0x[0-9A-Fa-f]+)")
+_SPI_RE = re.compile(r"^\s*spi:\s+(0x[0-9A-Fa-f]+)(?:\((\d+)\))?")
 
 _SA_TRANSFORM_RE = re.compile(r"^\s*transform:\s+(.+?)\s*$")
 
 _SA_IN_USE_RE = re.compile(r"^\s*in use settings\s*=\s*\{(.+?)\}\s*$")
 
-_SA_CONN_ID_RE = re.compile(r"^\s*conn\s+id:\s*(\d+),\s*flow_id:\s*(\S+?)(?:,|$)")
+_SA_CONN_ID_RE = re.compile(
+    r"^\s*conn\s+id:\s*(\d+),\s*flow_id:\s*([^,\s]+)(?:,\s+sibling_flags (\S+))?"
+)
 
 # Mapping of simple peer-level fields to their regex and dict key
 _PEER_FIELD_PATTERNS: list[tuple[re.Pattern[str], str]] = [
@@ -227,68 +254,59 @@ def _split_session_blocks(output: str) -> list[list[str]]:
     return blocks
 
 
-def _try_parse_sa_fields(line: str, sa: IpsecSaEntry) -> bool:
-    """Attempt to parse SA detail fields into the given dict.
-
-    Returns True if the line was consumed.
-    """
+def _parse_sa_field(line: str, sa: IpsecSaEntry) -> None:
+    """Attach details to the current ESP association."""
     m = _SA_TRANSFORM_RE.match(line)
     if m:
         sa["transform"] = m.group(1)
-        return True
+        return
 
     m = _SA_IN_USE_RE.match(line)
     if m:
         sa["in_use_settings"] = m.group(1).strip().rstrip(",")
-        return True
+        return
 
     m = _SA_CONN_ID_RE.match(line)
     if m:
         sa["conn_id"] = int(m.group(1))
         sa["flow_id"] = m.group(2)
-        return True
-
-    return False
+        if m[3]:
+            sa["sibling_flags"] = m[3]
+        return
+    if timing := re.fullmatch(
+        r"sa timing: remaining key lifetime \(k/sec\): (\(\d+/\d+\))", line.strip()
+    ):
+        sa["remaining_key_lifetime"] = timing[1]
+        return
+    if replay := re.fullmatch(r"replay detection support: (\S+)", line.strip()):
+        sa["replay_detection_support"] = replay[1]
+        return
 
 
 def _parse_ipsec_sa_block(
-    lines: list[str], start: int
-) -> tuple[list[IpsecSaEntry], int]:
-    """Parse inbound/outbound esp sas sub-block.
-
-    Returns:
-        Tuple of (list of SA entries, next line index).
-    """
+    lines: list[str], idx: int, flow: dict, direction: str
+) -> int:
+    """Parse an ESP section up to the next flow or association header."""
     sas: list[IpsecSaEntry] = []
-    idx = start
-    current_sa: IpsecSaEntry | None = None
-
     while idx < len(lines):
         line = lines[idx]
-
-        if _is_sa_section_header(line):
+        if (
+            _is_sa_section_header(line)
+            or _IKE_SA_RE.match(line)
+            or _IPSEC_FLOW_RE.match(line)
+        ):
             break
-        if _IKE_SA_RE.match(line) or _IPSEC_FLOW_RE.match(line):
-            break
-
-        m = _SPI_RE.match(line)
-        if m:
-            if current_sa is not None:
-                sas.append(current_sa)
-            current_sa = IpsecSaEntry(spi=_normalize_spi(m.group(1)))
-            idx += 1
-            continue
-
-        if current_sa is not None and _try_parse_sa_fields(line, current_sa):
-            idx += 1
-            continue
-
+        if match := _SPI_RE.match(line):
+            spi = _normalize_spi(match[1])
+            sas.append(IpsecSaEntry(spi=spi))
+            if match[2]:
+                sas[-1]["spi_decimal"] = int(match[2])
+        elif sas:
+            _parse_sa_field(line, sas[-1])
         idx += 1
-
-    if current_sa is not None:
-        sas.append(current_sa)
-
-    return sas, idx
+    if sas:
+        flow[f"{direction}_esp_sas"] = sas
+    return idx
 
 
 def _try_parse_flow_counters(line: str, flow: dict) -> bool:
@@ -296,21 +314,26 @@ def _try_parse_flow_counters(line: str, flow: dict) -> bool:
 
     Returns True if the line was consumed.
     """
-    m = _PKTS_ENCAPS_LINE_RE.search(line)
-    if m:
-        flow["pkts_encaps"] = int(m.group(1))
-        flow["pkts_encrypt"] = int(m.group(2))
-        flow["pkts_digest"] = int(m.group(3))
+    if traffic := _TRAFFIC_RE.match(line):
+        values = FlowTraffic(
+            packets=int(traffic[2]),
+            drops=int(traffic[3]),
+            lifetime_seconds=int(traffic[5]),
+        )
+        if traffic[4].isdigit():
+            values["lifetime_kb"] = int(traffic[4])
+        else:
+            values["volume_rekey_disabled"] = True
+        direction = traffic[1].lower()
+        flow[direction] = values
         return True
-
-    m = _PKTS_DECAPS_LINE_RE.search(line)
-    if m:
-        flow["pkts_decaps"] = int(m.group(1))
-        flow["pkts_decrypt"] = int(m.group(2))
-        flow["pkts_verify"] = int(m.group(3))
-        return True
-
-    return False
+    counters = re.findall(r"(#(?:pkts |send |recv )[^#:,]+):\s*(\d+)", line)
+    for name, value in counters:
+        field = _PACKET_FIELDS.get(name)
+        target = flow if field else flow.setdefault("counters", {})
+        key = field or name
+        target[key] = int(value)
+    return bool(counters)
 
 
 def _try_parse_flow_metadata(line: str, flow: dict) -> bool:
@@ -328,6 +351,8 @@ def _try_parse_flow_metadata(line: str, flow: dict) -> bool:
     if m:
         flow["path_mtu"] = int(m.group(1))
         flow["ip_mtu"] = int(m.group(2))
+        if m[3]:
+            flow["ip_mtu_idb"] = canonical_interface_name(m[3], os=OS.CISCO_IOS)
         return True
 
     m = _OUTBOUND_SPI_RE.match(line)
@@ -347,16 +372,9 @@ def _try_parse_esp_sas(
         Tuple of (consumed, next line index).
     """
     if _INBOUND_ESP_HEADER_RE.match(line):
-        sas, idx = _parse_ipsec_sa_block(lines, idx + 1)
-        if sas:
-            flow["inbound_esp_sas"] = sas
-        return True, idx
-
+        return True, _parse_ipsec_sa_block(lines, idx + 1, flow, "inbound")
     if _OUTBOUND_ESP_HEADER_RE.match(line):
-        sas, idx = _parse_ipsec_sa_block(lines, idx + 1)
-        if sas:
-            flow["outbound_esp_sas"] = sas
-        return True, idx
+        return True, _parse_ipsec_sa_block(lines, idx + 1, flow, "outbound")
 
     if _is_sa_section_header(line):
         return True, idx + 1
@@ -364,9 +382,7 @@ def _try_parse_esp_sas(
     return False, idx
 
 
-def _parse_ipsec_flow(
-    lines: list[str], start: int
-) -> tuple[IpsecFlowEntry | None, int]:
+def _parse_ipsec_flow(lines: list[str], start: int) -> tuple[IpsecFlowEntry, int]:
     """Parse an IPSEC FLOW block including sub-SA details.
 
     Returns:
@@ -402,9 +418,6 @@ def _parse_ipsec_flow(
 
         idx += 1
 
-    if not flow:
-        return None, idx
-
     return cast(IpsecFlowEntry, flow), idx
 
 
@@ -416,6 +429,9 @@ def _parse_context_lines(lines: list[str], peer_idx: int, entry: dict) -> None:
             entry["interface"] = canonical_interface_name(m.group(1), os=OS.CISCO_IOS)
             continue
 
+        if profile := _PROFILE_RE.match(line):
+            entry["profile"] = profile[1]
+            continue
         m = _UPTIME_RE.match(line)
         if m:
             entry["uptime"] = m.group(1)
@@ -424,17 +440,22 @@ def _parse_context_lines(lines: list[str], peer_idx: int, entry: dict) -> None:
         m = _SESSION_STATUS_RE.match(line)
         if m:
             entry["status"] = m.group(1)
+            continue
 
 
-def _try_parse_peer_field(line: str, entry: dict) -> bool:
+def _try_parse_peer_field(line: str, entry: dict, *, inline_vrfs: bool) -> bool:
     """Attempt to parse a simple peer-level field.
 
     Returns True if the line was consumed.
     """
+    if session_id := re.fullmatch(r"Session ID: (\d+)", line.strip()):
+        entry["session_id"] = int(session_id[1])
+        return True
     for pattern, key in _PEER_FIELD_PATTERNS:
         m = pattern.match(line)
         if m:
-            entry[key] = m.group(1)
+            if not inline_vrfs or m[1] != "(none)":
+                entry[key] = m.group(1)
             return True
     return False
 
@@ -458,10 +479,13 @@ def _store_ike_sa(
     if remote_addr not in ike_sas[local_addr][local_port_key]:
         ike_sas[local_addr][local_port_key][remote_addr] = {}
 
-    ike_sas[local_addr][local_port_key][remote_addr][remote_port_key] = ike_entry
+    ports = ike_sas[local_addr][local_port_key][remote_addr]
+    ports[remote_port_key] = ike_entry
 
 
-def _parse_ike_sa(lines: list[str], idx: int, ike_sas: IkeSaTree) -> int:
+def _parse_ike_sa(
+    lines: list[str], idx: int, ike_sas: IkeSaTree, *, inline_vrfs: bool
+) -> int:
     """Parse an IKE SA line and optional detail line.
 
     Returns the next line index.
@@ -470,11 +494,11 @@ def _parse_ike_sa(lines: list[str], idx: int, ike_sas: IkeSaTree) -> int:
     if not m:
         return idx + 1
 
-    local_addr = m.group(1)
-    local_port = int(m.group(2))
-    remote_addr = m.group(3)
-    remote_port = int(m.group(4))
-    sa_status = m.group(5)
+    local_addr = m.group(2)
+    local_port = int(m.group(3))
+    remote_addr = m.group(4)
+    remote_port = int(m.group(5))
+    sa_status = m.group(6)
 
     ike_entry: IkeSaEntry = {
         "local_address": local_addr,
@@ -485,13 +509,24 @@ def _parse_ike_sa(lines: list[str], idx: int, ike_sas: IkeSaTree) -> int:
     }
 
     # Check next line for capabilities/connid/lifetime
-    if idx + 1 < len(lines):
-        dm = _IKE_DETAIL_RE.match(lines[idx + 1])
-        if dm:
-            ike_entry["capabilities"] = dm.group(1)
+    if m[1]:
+        ike_entry["version"] = m[1]
+    while idx + 1 < len(lines):
+        following = lines[idx + 1]
+        if _IKE_SA_RE.match(following) or _IPSEC_FLOW_RE.match(following):
+            break
+        if dm := _IKE_DETAIL_RE.match(following):
+            if not inline_vrfs or dm[1] not in {"", "(none)"}:
+                ike_entry["capabilities"] = dm[1]
             ike_entry["connid"] = int(dm.group(2))
             ike_entry["lifetime"] = dm.group(3)
             idx += 1
+            break
+        if any(
+            pattern.match(following) for pattern, _ in _PEER_FIELD_PATTERNS
+        ) or following.strip().startswith("Session ID:"):
+            break
+        idx += 1
 
     _store_ike_sa(
         ike_sas,
@@ -504,7 +539,9 @@ def _parse_ike_sa(lines: list[str], idx: int, ike_sas: IkeSaTree) -> int:
     return idx + 1
 
 
-def _parse_peer_body(lines: list[str], start: int, entry: dict) -> None:
+def _parse_peer_body(
+    lines: list[str], start: int, entry: dict, *, inline_vrfs: bool
+) -> None:
     """Parse lines after the Peer: header, populating entry in-place."""
     idx = start
     ike_sas: IkeSaTree = {}
@@ -513,19 +550,19 @@ def _parse_peer_body(lines: list[str], start: int, entry: dict) -> None:
     while idx < len(lines):
         line = lines[idx]
 
-        if _try_parse_peer_field(line, entry):
+        if _try_parse_peer_field(line, entry, inline_vrfs=inline_vrfs):
             idx += 1
             continue
 
         if _IKE_SA_RE.match(line):
-            idx = _parse_ike_sa(lines, idx, ike_sas)
+            idx = _parse_ike_sa(lines, idx, ike_sas, inline_vrfs=inline_vrfs)
             continue
 
         m = _IPSEC_FLOW_RE.match(line)
         if m:
             flow_entry, idx = _parse_ipsec_flow(lines, idx + 1)
-            if flow_entry is not None:
-                ipsec_flows[m.group(1)] = flow_entry
+            if flow_entry:
+                ipsec_flows[m[1]] = flow_entry
             continue
 
         idx += 1
@@ -559,13 +596,18 @@ def _parse_session_block(
         "peer_port": int(header.group(2)),
         "status": "UP-ACTIVE",
     }
+    for key, value in zip(("fvrf", "ivrf"), header.groups()[2:], strict=True):
+        if value and value != "(none)":
+            entry[key] = value
 
     _parse_context_lines(lines, peer_idx, entry)
-    _parse_peer_body(lines, peer_idx + 1, entry)
+    # The original peer format retained literal placeholders in peer and IKE fields.
+    _parse_peer_body(lines, peer_idx + 1, entry, inline_vrfs=header[3] is not None)
 
     return cast(CryptoSessionEntry, entry)
 
 
+@register(OS.CISCO_IOSXE, "show crypto session detail")
 @register(OS.CISCO_IOS, "show crypto session detail")
 class ShowCryptoSessionDetailParser(
     BaseParser[ShowCryptoSessionDetailResult],
