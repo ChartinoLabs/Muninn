@@ -23,6 +23,7 @@ class ShowIpPimVrfRpResult(TypedDict):
     groups: dict[str, GroupMapping]
 
 
+@register(OS.CISCO_IOSXE, "show ip pim rp")
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) rp")
 class ShowIpPimVrfRpParser(BaseParser[ShowIpPimVrfRpResult]):
     """Parse show ip pim vrf rp."""
