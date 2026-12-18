@@ -1,11 +1,12 @@
-"""Parser for 'show bfd neighbors details' command on IOS."""
+"""Parser for 'show bfd neighbors details' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from collections.abc import Iterator
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -19,10 +20,32 @@ class BfdTimers(TypedDict):
     multiplier: int
 
 
-class BfdRegisteredProtocol(TypedDict):
-    """A protocol registered for BFD on this session."""
+class IntervalStats(TypedDict):
+    """Packet intervals in milliseconds."""
 
-    name: str
+    min_ms: int
+    max_ms: int
+    avg_ms: int
+    last_ms: NotRequired[int]
+
+
+class LastPacket(TypedDict):
+    """Values in the last received BFD packet."""
+
+    version: int
+    diagnostic: int
+    state_bit: str
+    demand_bit: int
+    poll_bit: int
+    final_bit: int
+    c_bit: int
+    multiplier: int
+    length: int
+    my_discriminator: int
+    your_discriminator: int
+    min_tx_interval: int
+    min_rx_interval: int
+    min_echo_interval: int
 
 
 class BfdSessionEntry(TypedDict):
@@ -32,6 +55,30 @@ class BfdSessionEntry(TypedDict):
     neighbor_address: str
     interface: str
     state: str
+    address_family: NotRequired[str]
+    summary_state: NotRequired[str]
+    holdown: NotRequired[int]
+    holdown_multiplier: NotRequired[int]
+    echo_enabled: NotRequired[bool]
+    session_host: NotRequired[str]
+    handle: NotRequired[int]
+    local_diag: NotRequired[int]
+    demand_mode: NotRequired[int]
+    poll_bit: NotRequired[int]
+    received_min_rx_interval: NotRequired[int]
+    received_multiplier: NotRequired[int]
+    holddown_hits: NotRequired[int]
+    hello: NotRequired[int]
+    hello_hits: NotRequired[int]
+    rx_interval: NotRequired[IntervalStats]
+    tx_interval: NotRequired[IntervalStats]
+    echo_rx_count: NotRequired[int]
+    echo_tx_count: NotRequired[int]
+    echo_rx_interval: NotRequired[IntervalStats]
+    echo_tx_interval: NotRequired[IntervalStats]
+    elapsed_time_watermarks: NotRequired[list[int]]
+    elapsed_time_last: NotRequired[int]
+    last_packet: NotRequired[LastPacket]
     session_type: NotRequired[str]
     ld_rd: NotRequired[str]
     rh_rs: NotRequired[str]
@@ -55,209 +102,227 @@ class ShowBfdNeighborsDetailsResult(TypedDict):
     neighbors: dict[str, dict[str, BfdSessionEntry]]
 
 
-# --- Block splitting ---
-_NEIGHBOR_HEADER_RE = re.compile(r"^NeighAddr\b", re.IGNORECASE)
-_SEPARATOR_RE = SEPARATOR_DASH_RE
-
-# --- Neighbor summary line (first data line in a block) ---
-# Header: NeighAddr  LD/RD  RH/RS  State  Int
-# Example: 10.1.1.2  4097/4097  Up  Up  Gi0/0/1
-_SUMMARY_LINE_RE = re.compile(
-    r"^(?P<neighbor>\d+\.\d+\.\d+\.\d+)"
-    r"\s+(?P<ld_rd>\d+/\d+)"
-    r"\s+(?P<rh_rs>\S+)"
-    r"\s+(?P<state>\S+)"
-    r"\s+(?P<interface>\S+)"
+_SUMMARY = re.compile(
+    rf"(?:(?P<local>{IPV4_ADDRESS})\s+)?"
+    rf"(?P<neighbor>{IPV4_ADDRESS}|[A-Fa-f0-9]+:[A-Fa-f0-9:]+)\s+"
+    r"(?P<ld_rd>\d+/\d+)\s+(?P<rh_rs>\S+)\s+"
+    r"(?:(?P<hold>\d+)\s+\((?P<mult>\d+)\s*\)\s+)?"
+    r"(?P<state>\S+)\s+(?P<interface>\S+)"
+)
+_STATE = re.compile(
+    r"Session state is (\S+) and (not )?using echo function"
+    r"(?: with (\d+) ms interval)?\.?"
+)
+_INTERVAL = re.compile(
+    r"((?:Echo )?(?:Rx|Tx)) Count: (\d+), \1 Interval \(ms\) min/max/avg: "
+    r"(\d+)/(\d+)/(\d+)(?: last: (\d+) ms ago)?"
+)
+_TIMERS = (
+    (re.compile(r"\bMinTxInt:\s*(\d+)"), "tx_interval_ms"),
+    (re.compile(r"\bMinRxInt:\s*(\d+)"), "rx_interval_ms"),
+    (re.compile(r"\bMultiplier:\s*(\d+)"), "multiplier"),
+)
+_WATERMARKS = re.compile(r"Elapsed time watermarks: (\d+) (\d+) \(last: (\d+)\)")
+_NUMERIC_FIELDS = (
+    (re.compile(r"Handle: (\d+)"), ("handle",)),
+    (
+        re.compile(r"Local Diag: (\d+), Demand mode: (\d+), Poll bit: (\d+)"),
+        ("local_diag", "demand_mode", "poll_bit"),
+    ),
+    (
+        re.compile(r"Received MinRxInt: (\d+), Received Multiplier: (\d+)"),
+        ("received_min_rx_interval", "received_multiplier"),
+    ),
+    (
+        re.compile(
+            r"Holddown \(hits\): (\d+)\((\d+)\), Hello \(hits\): (\d+)\((\d+)\)"
+        ),
+        ("holddown_ms", "holddown_hits", "hello", "hello_hits"),
+    ),
+    (re.compile(r"Round trip timer:\s*(\d+)"), ("round_trip_timer_ms",)),
+    (
+        re.compile(r"Last packet received:\s*(\d+)\s*ms ago"),
+        ("last_packet_received_ms",),
+    ),
+)
+_PACKET = re.compile(
+    r"Last packet: Version: (\d+) - Diagnostic: (\d+) "
+    r"State bit: (\S+) - Demand bit: (\d+) "
+    r"Poll bit: (\d+) - Final bit: (\d+) C bit: (\d+) "
+    r"Multiplier: (\d+) - Length: (\d+) "
+    r"My Discr\.: (\d+) - Your Discr\.: (\d+) "
+    r"Min tx interval: (\d+) - Min rx interval: (\d+) Min Echo interval: (\d+)"
 )
 
-# --- Detail fields ---
-_SESSION_STATE_RE = re.compile(
-    r"Session state is\s+(\S+)\s+and using echo function with\s+(\d+)\s+ms interval",
-)
-_SESSION_STATE_SIMPLE_RE = re.compile(r"Session state is\s+(\S+)")
-_OUR_ADDR_RE = re.compile(r"OurAddr:\s*(\S+)")
-_MIN_TX_RE = re.compile(r"MinTxInt:\s*(\d+)")
-_MIN_RX_RE = re.compile(r"MinRxInt:\s*(\d+)")
-_MULTIPLIER_RE = re.compile(r"Multiplier:\s*(\d+)")
-_HOLDDOWN_RE = re.compile(r"Holddown\s*\(hits\):\s*(\d+)")
-_RX_COUNT_RE = re.compile(r"Rx Count:\s*(\d+)")
-_TX_COUNT_RE = re.compile(r"Tx Count:\s*(\d+)")
-_ECHO_TX_RE = re.compile(r"Echo Tx Int:\s*(\d+)")
-_UPTIME_RE = re.compile(r"Uptime:\s*(\S+)")
-_LAST_PKT_RE = re.compile(r"Last packet received:\s*(\d+)\s*ms\s+ago")
-_REGISTERED_PROTOCOLS_RE = re.compile(r"Registered protocols:\s*(.+)")
-_ROUND_TRIP_RE = re.compile(r"Round trip timer:\s*(\d+)")
-_SESSION_TYPE_RE = re.compile(r"Type:\s*(\S+)")
+
+def _parse_packet(lines: list[str]) -> LastPacket:
+    packet_lines = (
+        line
+        for line in lines
+        if line.startswith(
+            (
+                "Last packet:",
+                "State bit:",
+                "Poll bit:",
+                "C bit:",
+                "Multiplier:",
+                "My Discr.:",
+                "Min tx interval:",
+                "Min Echo interval:",
+            )
+        )
+    )
+    match = _PACKET.fullmatch(" ".join(" ".join(packet_lines).split()))
+    if not match:
+        msg = "Invalid BFD last packet"
+        raise ValueError(msg)
+    return LastPacket(
+        version=int(match[1]),
+        diagnostic=int(match[2]),
+        state_bit=match[3],
+        demand_bit=int(match[4]),
+        poll_bit=int(match[5]),
+        final_bit=int(match[6]),
+        c_bit=int(match[7]),
+        multiplier=int(match[8]),
+        length=int(match[9]),
+        my_discriminator=int(match[10]),
+        your_discriminator=int(match[11]),
+        min_tx_interval=int(match[12]),
+        min_rx_interval=int(match[13]),
+        min_echo_interval=int(match[14]),
+    )
 
 
-def _split_into_blocks(output: str) -> list[list[str]]:
-    """Split output into per-neighbor blocks.
-
-    Each block starts with a neighbor summary line (IP address at column 0)
-    and ends before the next header/separator or neighbor summary.
-    """
-    blocks: list[list[str]] = []
-    current: list[str] = []
-
-    for line in output.splitlines():
-        stripped = line.strip()
-
-        # Skip empty lines, headers, and separators
-        if not stripped:
-            continue
-        if _NEIGHBOR_HEADER_RE.match(stripped):
-            continue
-        if _SEPARATOR_RE.match(stripped):
-            continue
-
-        # New neighbor block starts with an IP address at the beginning
-        if _SUMMARY_LINE_RE.match(stripped):
-            if current:
-                blocks.append(current)
-            current = [stripped]
-        elif current:
-            current.append(stripped)
-
-    if current:
-        blocks.append(current)
-
-    return blocks
-
-
-def _parse_session_state(line: str, entry: BfdSessionEntry) -> None:
-    """Parse session state and echo interval from a detail line."""
-    m = _SESSION_STATE_RE.search(line)
-    if m:
-        entry["state"] = m.group(1)
-        entry["echo_tx_interval_ms"] = int(m.group(2))
+def _parse_timers(line: str, entry: dict) -> None:
+    if "last_packet" in entry and line.startswith("Multiplier:"):
         return
-
-    m = _SESSION_STATE_SIMPLE_RE.search(line)
-    if m:
-        entry["state"] = m.group(1)
-
-
-def _parse_counters_and_timers(line: str, entry: BfdSessionEntry) -> None:
-    """Parse packet counters, holddown, uptime, and round-trip fields."""
-    m = _HOLDDOWN_RE.search(line)
-    if m:
-        entry["holddown_ms"] = int(m.group(1))
-
-    m = _UPTIME_RE.search(line)
-    if m:
-        entry["uptime"] = m.group(1)
-
-    m = _LAST_PKT_RE.search(line)
-    if m:
-        entry["last_packet_received_ms"] = int(m.group(1))
-
-    m = _RX_COUNT_RE.search(line)
-    if m:
-        entry["rx_count"] = int(m.group(1))
-
-    m = _TX_COUNT_RE.search(line)
-    if m:
-        entry["tx_count"] = int(m.group(1))
-
-    m = _ROUND_TRIP_RE.search(line)
-    if m:
-        entry["round_trip_timer_ms"] = int(m.group(1))
+    if line.startswith(("MinTxInt:", "MinRxInt:", "Multiplier:")):
+        # Keep the raw MinTxInt and MinRxInt values under the legacy IOS keys.
+        for pattern, name in _TIMERS:
+            if m := pattern.search(line):
+                timers = entry.setdefault(
+                    "timers",
+                    BfdTimers(tx_interval_ms=0, rx_interval_ms=0, multiplier=0),
+                )
+                timers[name] = int(m[1])
 
 
-def _ensure_timers(entry: BfdSessionEntry) -> BfdTimers:
-    if "timers" not in entry:
-        entry["timers"] = BfdTimers(tx_interval_ms=0, rx_interval_ms=0, multiplier=0)
-    return entry["timers"]
+def _parse_counter(line: str, entry: dict) -> None:
+    if m := _INTERVAL.fullmatch(line):
+        direction = m[1].lower().replace(" ", "_")
+        entry[direction + "_count"] = int(m[2])
+        interval = IntervalStats(min_ms=int(m[3]), max_ms=int(m[4]), avg_ms=int(m[5]))
+        if m[6]:
+            interval["last_ms"] = int(m[6])
+        entry[direction + "_interval"] = interval
+        return
+    if m := re.match(r"(Rx|Tx) Count:\s*(\d+)", line):
+        entry[m[1].lower() + "_count"] = int(m[2])
+        return
+    if m := _WATERMARKS.fullmatch(line):
+        entry["elapsed_time_watermarks"] = [int(m[1]), int(m[2])]
+        entry["elapsed_time_last"] = int(m[3])
+        return
+    if m := re.match(r"Session state is\s+(\S+)", line):
+        entry["state"] = m[1]
+        return
+    if m := re.match(r"Echo Tx Int:\s*(\d+)", line):
+        entry.setdefault("echo_tx_interval_ms", int(m[1]))
+        return
+    if m := re.match(r"Holddown\s*\(hits\):\s*(\d+)", line):
+        entry["holddown_ms"] = int(m[1])
+    for pattern, keys in _NUMERIC_FIELDS:
+        if m := pattern.fullmatch(line):
+            entry.update(zip(keys, map(int, m.groups()), strict=True))
+            return
 
 
-def _parse_bfd_intervals(line: str, entry: BfdSessionEntry) -> None:
-    """Parse MinTxInt, MinRxInt, Multiplier, and standalone Echo Tx Int."""
-    tx_match = _MIN_TX_RE.search(line)
-    rx_match = _MIN_RX_RE.search(line)
-    mult_match = _MULTIPLIER_RE.search(line)
-
-    if tx_match:
-        _ensure_timers(entry)["tx_interval_ms"] = int(tx_match.group(1))
-    if rx_match:
-        _ensure_timers(entry)["rx_interval_ms"] = int(rx_match.group(1))
-    if mult_match:
-        _ensure_timers(entry)["multiplier"] = int(mult_match.group(1))
-
-    # Echo Tx Int on its own line (not part of "Session state is ... with N ms")
-    if not _SESSION_STATE_RE.search(line):
-        m = _ECHO_TX_RE.search(line)
-        if m and "echo_tx_interval_ms" not in entry:
-            entry["echo_tx_interval_ms"] = int(m.group(1))
-
-
-def _parse_detail_fields(lines: list[str], entry: BfdSessionEntry) -> None:
-    """Parse the detail lines following the summary line."""
-    for line in lines:
-        m = _OUR_ADDR_RE.search(line)
-        if m:
-            entry["local_address"] = m.group(1)
-
-        _parse_session_state(line, entry)
-
-        m = _SESSION_TYPE_RE.search(line)
-        if m:
-            entry["session_type"] = m.group(1)
-
-        m = _REGISTERED_PROTOCOLS_RE.search(line)
-        if m:
-            protocols_raw = m.group(1).strip()
-            protocols = [p.strip() for p in protocols_raw.split(",") if p.strip()]
-            if protocols:
-                entry["registered_protocols"] = protocols
-
-        _parse_counters_and_timers(line, entry)
-        _parse_bfd_intervals(line, entry)
+def _parse_details(lines: list[str], entry: dict) -> None:
+    for index, raw in enumerate(lines):
+        line = " ".join(raw.split())
+        if line.startswith("Last packet:"):
+            entry["last_packet"] = _parse_packet(lines[index:])
+            continue
+        if m := _STATE.fullmatch(line):
+            entry["state"] = m[1]
+            entry["echo_enabled"] = not m[2]
+            if m[3]:
+                entry["echo_tx_interval_ms"] = int(m[3])
+        elif m := re.match(r"Type:\s*(\S+)", line):
+            entry["session_type"] = m[1]
+        elif m := re.match(r"OurAddr:\s*(\S+)", line):
+            entry["local_address"] = m[1]
+        elif line.startswith("Session Host: "):
+            entry["session_host"] = line.removeprefix("Session Host: ")
+        elif line.startswith("Registered protocols: "):
+            entry["registered_protocols"] = (
+                line.partition(":")[2].replace(",", " ").split()
+            )
+        elif m := re.match(r"Uptime:\s*(\S+)", line):
+            entry["uptime"] = m[1]
+        else:
+            _parse_timers(line, entry)
+            _parse_counter(line, entry)
 
 
-def _parse_block(lines: list[str]) -> tuple[str, str, BfdSessionEntry] | None:
-    """Parse a single neighbor block.
-
-    Returns:
-        Tuple of (neighbor_address, interface_name, entry) or None.
-    """
-    if not lines:
-        return None
-
-    summary_match = _SUMMARY_LINE_RE.match(lines[0])
-    if not summary_match:
-        return None
-
-    neighbor_addr = summary_match.group("neighbor")
-    ld_rd = summary_match.group("ld_rd")
-    rh_rs = summary_match.group("rh_rs")
-    state = summary_match.group("state")
-    interface_raw = summary_match.group("interface")
-    interface_name = canonical_interface_name(interface_raw, os=OS.CISCO_IOS)
-
-    entry: BfdSessionEntry = {
-        "local_address": "",
-        "neighbor_address": neighbor_addr,
-        "interface": interface_name,
-        "state": state,
-        "ld_rd": ld_rd,
-        "rh_rs": rh_rs,
+def _parse_session(
+    summary: re.Match[str], lines: list[str], family: str | None
+) -> BfdSessionEntry:
+    entry: dict = {
+        "neighbor_address": summary["neighbor"],
+        "interface": canonical_interface_name(summary["interface"], os=OS.CISCO_IOS),
+        "summary_state": summary["state"],
+        "state": summary["state"],
+        "ld_rd": summary["ld_rd"],
+        "rh_rs": summary["rh_rs"],
     }
+    if family:
+        entry["address_family"] = family
+    if summary["local"]:
+        entry["local_address"] = summary["local"]
+    if summary["hold"]:
+        entry["holdown"] = int(summary["hold"])
+        entry["holdown_multiplier"] = int(summary["mult"])
+    _parse_details(lines, entry)
+    entry.setdefault("local_address", summary["neighbor"])
+    return cast(BfdSessionEntry, entry)
 
-    if len(lines) > 1:
-        _parse_detail_fields(lines[1:], entry)
 
-    # If local_address was not found in detail lines, fall back to neighbor address
-    if entry.get("local_address") == "":
-        entry["local_address"] = neighbor_addr
+def _sessions(output: str) -> Iterator[BfdSessionEntry]:
+    family = None
+    summary = None
+    lines: list[str] = []
+    for raw in output.splitlines():
+        line = raw.strip()
+        if (
+            not line
+            or line.startswith(
+                ("NeighAddr ", "OurAddr ", "show bfd ", "Load for ", "Time source ")
+            )
+            or "#show " in line
+        ):
+            continue
+        match = _SUMMARY.match(line)
+        if match or line in {"IPv4 Sessions", "IPv6 Sessions"}:
+            if summary:
+                yield _parse_session(summary, lines, family)
+            summary = match
+            lines = []
+            if not match:
+                family = line.split()[0]
+        elif summary:
+            lines.append(line)
+    if summary:
+        yield _parse_session(summary, lines, family)
 
-    return neighbor_addr, interface_name, entry
 
-
+@register(OS.CISCO_IOSXE, "show bfd neighbors details")
 @register(OS.CISCO_IOS, "show bfd neighbors details")
 class ShowBfdNeighborsDetailsParser(
     BaseParser[ShowBfdNeighborsDetailsResult],
 ):
-    """Parser for 'show bfd neighbors details' on IOS.
+    """Parser for 'show bfd neighbors details' on IOS and IOS-XE.
 
     Parses BFD neighbor session details including state, timers,
     registered protocols, and session statistics.
@@ -279,15 +344,10 @@ class ShowBfdNeighborsDetailsParser(
         Raises:
             ValueError: If no BFD neighbor entries found in output.
         """
-        blocks = _split_into_blocks(output)
         neighbors: dict[str, dict[str, BfdSessionEntry]] = {}
-
-        for block_lines in blocks:
-            result = _parse_block(block_lines)
-            if result is None:
-                continue
-            neighbor_addr, intf_name, entry = result
-            neighbors.setdefault(neighbor_addr, {})[intf_name] = entry
+        for session in _sessions(output):
+            interfaces = neighbors.setdefault(session["neighbor_address"], {})
+            interfaces[session["interface"]] = session
 
         if not neighbors:
             msg = "No BFD neighbor detail entries found in output"

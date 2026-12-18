@@ -1,11 +1,11 @@
-"""Parser for 'show mpls l2transport vc' command on IOS."""
+"""Parser for 'show mpls l2transport vc' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_SPACE_RE
+from muninn.patterns import IPV4_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -34,9 +34,9 @@ class ShowMplsL2transportVcResult(TypedDict):
 #   Gi0/0/0.100  Ethernet VLAN 100   10.1.1.1   100   UP
 #   Fa2/0        HDLC                172.16.0.1  200   DOWN
 _ROW_PATTERN = re.compile(
-    r"^(?P<local_intf>\S+)\s+"
-    r"(?P<local_circuit>.+?)\s{2,}"
-    r"(?P<dest>\d+\.\d+\.\d+\.\d+)\s+"
+    r"^(?P<local_intf>(?:VFI\s+)?\S+)\s+"
+    r"(?P<local_circuit>\S(?:.*\S)?)\s{2,}"
+    rf"(?P<dest>{IPV4_ADDRESS})\s+"
     r"(?P<vc_id>\d+)\s+"
     r"(?P<status>\S+)\s*$"
 )
@@ -47,19 +47,8 @@ _HEADER_PATTERN = re.compile(r"^Local\s+intf", re.IGNORECASE)
 # Separator line (dashes).
 _SEPARATOR_PATTERN = SEPARATOR_DASH_SPACE_RE
 
-# Detail line patterns for extended output (show mpls l2transport vc detail).
-_LABEL_PATTERN = re.compile(
-    r"Local\s+label:\s*(?P<local_label>\d+)\s*,?\s*"
-    r"remote\s+label:\s*(?P<remote_label>\d+)",
-    re.IGNORECASE,
-)
 
-_OUTPUT_INTERFACE_PATTERN = re.compile(
-    r"Output\s+interface:\s*(?P<output_interface>\S+)",
-    re.IGNORECASE,
-)
-
-
+@register(OS.CISCO_IOSXE, "show mpls l2transport vc")
 @register(OS.CISCO_IOS, "show mpls l2transport vc")
 class ShowMplsL2transportVcParser(BaseParser[ShowMplsL2transportVcResult]):
     """Parser for 'show mpls l2transport vc' command.
@@ -90,7 +79,7 @@ class ShowMplsL2transportVcParser(BaseParser[ShowMplsL2transportVcResult]):
 
         for line in output.splitlines():
             line = line.strip()
-            if not line:
+            if not line or line.startswith(("Load for ", "Time source ")):
                 continue
 
             if _HEADER_PATTERN.match(line):
