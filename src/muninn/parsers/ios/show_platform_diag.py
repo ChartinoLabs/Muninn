@@ -1,4 +1,4 @@
-"""Parser for 'show platform diag' command on IOS.
+"""Parser for 'show platform diag' command on IOS and IOS-XE.
 
 Parses per-slot diagnostic output including chassis type, slot/sub-slot
 details with running state, CPLD/firmware versions, and timing information.
@@ -18,6 +18,7 @@ from muninn.tags import ParserTag
 class SubslotEntry(TypedDict):
     """Schema for a sub-slot within a slot."""
 
+    type: NotRequired[str]
     operational_status: str
     internal_state: str
     physical_insert_detect_time: NotRequired[str]
@@ -88,11 +89,13 @@ def _init_subslot(
     slots: dict[str, SlotEntry],
     slot_id: str,
     subslot_num: str,
+    model: str,
 ) -> None:
     """Initialize an empty sub-slot entry under the given slot."""
     if "subslots" not in slots[slot_id]:
         slots[slot_id]["subslots"] = {}
     slots[slot_id]["subslots"][subslot_num] = {
+        "type": model,
         "operational_status": "",
         "internal_state": "",
     }
@@ -123,7 +126,7 @@ def _assign_kv_to_slot(
 ) -> None:
     """Assign a key-value pair to a slot entry."""
     key = _SLOT_KEY_MAP.get(label)
-    if key:
+    if key and value != "NA":
         _d = cast(dict[str, Any], slots[slot_id])
         _d[key] = value
 
@@ -140,7 +143,7 @@ def _handle_subslot_header(
     if parent in slots:
         slot_id = parent
     if slot_id and slot_id in slots:
-        _init_subslot(slots, slot_id, subslot_num)
+        _init_subslot(slots, slot_id, subslot_num, match.group(2))
     return slot_id, subslot_num
 
 
@@ -203,9 +206,10 @@ def _clean_subslots(slots: dict[str, SlotEntry]) -> None:
             del slot["subslots"]
 
 
+@register(OS.CISCO_IOSXE, "show platform diag")
 @register(OS.CISCO_IOS, "show platform diag")
 class ShowPlatformDiagParser(BaseParser[ShowPlatformDiagResult]):
-    """Parser for 'show platform diag' on IOS.
+    """Parser for 'show platform diag' on IOS and IOS-XE.
 
     Example output::
 

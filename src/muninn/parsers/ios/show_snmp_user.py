@@ -1,4 +1,4 @@
-"""Parser for 'show snmp user' command on IOS."""
+"""Parser for 'show snmp user' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
@@ -14,6 +14,7 @@ class SnmpUserEntry(TypedDict):
 
     engine_id: str
     storage_type: str
+    status: NotRequired[str]
     authentication_protocol: str
     privacy_protocol: NotRequired[str]
     group_name: str
@@ -29,11 +30,11 @@ class ShowSnmpUserResult(TypedDict):
 _USER_NAME_PATTERN = re.compile(r"^User\s+name:\s+(?P<user_name>\S+)")
 _ENGINE_ID_PATTERN = re.compile(r"^Engine\s+ID:\s+(?P<engine_id>\S+)")
 _STORAGE_TYPE_PATTERN = re.compile(
-    r"^storage-type:\s+(?P<storage_type>\S+)\s+active"
+    r"^storage-type:\s+(?P<storage_type>\S+)\s+(?P<status>active)"
     r"(?:\s+access-list:\s+(?P<access_list>\S+))?"
 )
 _AUTH_PROTOCOL_PATTERN = re.compile(
-    r"^Authentication\s+Protocol:\s+(?P<auth_protocol>\S+)"
+    r"^Authentication\s+Protocol:\s+(?P<authentication_protocol>\S+)"
 )
 _PRIVACY_PROTOCOL_PATTERN = re.compile(
     r"^Privacy\s+Protocol:\s+(?P<privacy_protocol>\S+)"
@@ -44,6 +45,7 @@ _GROUP_NAME_PATTERN = re.compile(r"^Group-name:\s+(?P<group_name>\S+)")
 _PLACEHOLDER_HYPHENS = frozenset({"-", "---"})
 
 
+@register(OS.CISCO_IOSXE, "show snmp user")
 @register(OS.CISCO_IOS, "show snmp user")
 class ShowSnmpUserParser(BaseParser[ShowSnmpUserResult]):
     """Parser for 'show snmp user' command.
@@ -121,11 +123,12 @@ def _match_field_patterns(
             continue
         if field_name == "storage_type":
             entry["storage_type"] = match.group("storage_type")
+            entry["status"] = match.group("status")
             access_list = match.group("access_list")
             if access_list:
                 entry["access_list"] = access_list
         else:
-            entry[field_name] = match.group(1)
+            entry[field_name] = match.group(field_name)
         break
 
 
@@ -137,6 +140,8 @@ def _build_entry(raw: dict[str, str]) -> SnmpUserEntry:
         "authentication_protocol": raw.get("authentication_protocol", ""),
         "group_name": raw.get("group_name", ""),
     }
+    if "status" in raw:
+        entry["status"] = raw["status"]
     privacy = raw.get("privacy_protocol", "")
     if privacy not in _PLACEHOLDER_HYPHENS:
         entry["privacy_protocol"] = privacy

@@ -1,4 +1,4 @@
-"""Parser for 'show archive' command on IOS."""
+"""Parser for 'show archive' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
@@ -23,6 +23,7 @@ class ArchiveEntry(TypedDict):
 class ShowArchiveResult(TypedDict):
     """Schema for 'show archive' parsed output."""
 
+    enabled: NotRequired[bool]
     max_archive_count: NotRequired[int]
     current_count: NotRequired[int]
     next_filename: NotRequired[str]
@@ -85,6 +86,7 @@ def _try_parse_entry(stripped: str, result: ShowArchiveResult) -> bool:
     return True
 
 
+@register(OS.CISCO_IOSXE, "show archive")
 @register(OS.CISCO_IOS, "show archive")
 class ShowArchiveParser(BaseParser[ShowArchiveResult]):
     """Parser for 'show archive' command."""
@@ -113,7 +115,7 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult]):
                 continue
 
             if _NOT_ENABLED_RE.match(stripped):
-                return {"entries": {}}
+                return {"entries": {}, "enabled": False}
 
             if stripped.startswith("Archive #"):
                 found_content = True
