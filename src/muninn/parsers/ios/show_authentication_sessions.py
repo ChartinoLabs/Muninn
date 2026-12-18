@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -13,7 +14,6 @@ _HEADER_RE = re.compile(
     r"^\s*Interface\s+(?:MAC\s+Address|Identifier)\s+Method\s+Domain\s+Status",
     re.IGNORECASE,
 )
-_SEPARATOR_RE = re.compile(r"^[\s\-]+$")
 _DATA_RE = re.compile(
     r"^\s*(?P<interface>\S+)\s+"
     r"(?P<mac_address>\S+)\s+"
@@ -23,7 +23,7 @@ _DATA_RE = re.compile(
     r"(?:(?P<fg>\S+)\s+)?"
     r"(?P<session_id>[0-9A-Fa-f]+)\s*$",
 )
-_SESSION_COUNT_RE = re.compile(r"^\s*Session\s+count\s*=\s*(\d+)", re.IGNORECASE)
+_SESSION_COUNT_RE = re.compile(r"^\s*\*?Session\s+count\s*=\s*(\d+)", re.IGNORECASE)
 
 # Device prints these in the Method column when no method applies; omit the key.
 _NA_LIKE_METHOD_PLACEHOLDERS: frozenset[str] = frozenset({"NA", "N/A", "n/a"})
@@ -70,7 +70,7 @@ def _parse_session_table(
     session_count: int | None = None
 
     for line in lines[start_idx:]:
-        if not line.strip() or _SEPARATOR_RE.match(line):
+        if not line.strip() or SEPARATOR_DASH_SPACE_RE.match(line):
             continue
 
         count_match = _SESSION_COUNT_RE.match(line)
@@ -127,6 +127,8 @@ class ShowAuthenticationSessionsResult(TypedDict):
     session_count: NotRequired[int]
 
 
+@register(OS.CISCO_IOSXE, "show access-session")
+@register(OS.CISCO_IOSXE, "show authentication sessions")
 @register(OS.CISCO_IOS, "show access-session")
 @register(OS.CISCO_IOS, "show authentication sessions")
 class ShowAuthenticationSessionsParser(
@@ -149,6 +151,11 @@ class ShowAuthenticationSessionsParser(
         Raises:
             ValueError: If no sessions found or no header detected.
         """
+        if any(
+            line.strip() == "No sessions currently exist"
+            for line in output.splitlines()
+        ) and not any(_HEADER_RE.match(line) for line in output.splitlines()):
+            return {"sessions": {}}
         parsed = _parse_session_table(
             output,
             missing_header_message=(

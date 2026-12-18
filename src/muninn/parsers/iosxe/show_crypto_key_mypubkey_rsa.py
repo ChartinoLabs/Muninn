@@ -1,4 +1,4 @@
-"""Parser for 'show crypto key mypubkey rsa' command on IOS-XE."""
+"""Parser for 'show crypto key mypubkey rsa' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict, cast
@@ -18,6 +18,7 @@ class RsaKeyEntry(TypedDict):
     usage: str
     exportable: bool
     key_size_bits: NotRequired[int]
+    size_bits: NotRequired[int]
     key_data: NotRequired[str]
     storage_device: NotRequired[str]
     cryptographic_device: NotRequired[str]
@@ -78,7 +79,9 @@ _EXPORTABLE_RE = re.compile(
 _KEY_DATA_HEADER_RE = re.compile(r"^\s+Key Data:\s*$")
 
 
-def _finalize_entry(entry: dict, key_data_lines: list[str]) -> RsaKeyEntry:
+def _finalize_entry(
+    entry: dict, key_data_lines: list[str], *, redacted: bool
+) -> RsaKeyEntry:
     """Attach collected key data to an entry and cast to RsaKeyEntry.
 
     ``key_data`` is only written when the device actually emitted key bytes;
@@ -86,7 +89,18 @@ def _finalize_entry(entry: dict, key_data_lines: list[str]) -> RsaKeyEntry:
     when a ``Key Data:`` section is absent or empty.
     """
     key_data = "\n".join(key_data_lines).strip()
-    if key_data:
+    if "key_size_bits" not in entry:
+        # IOS emits full-width RSA moduli with a leading DER sign byte.
+        # The SubjectPublicKeyInfo header ends before any modulus bytes.
+        header = re.match(
+            r"3082[0-9a-f]{4}300d06092a864886f70d01010105000382[0-9a-f]{4}00"
+            r"3082[0-9a-f]{4}0282([0-9a-f]{4})",
+            "".join(key_data.split()),
+            re.IGNORECASE,
+        )
+        if header and int(header[1], 16) > 1:
+            entry["size_bits"] = (int(header[1], 16) - 1) * 8
+    if key_data and not redacted:
         entry["key_data"] = key_data
     return cast(RsaKeyEntry, entry)
 
@@ -190,13 +204,20 @@ def _parse_key_block(block_lines: list[str]) -> RsaKeyEntry | None:
     """
     entry: dict = {}
     in_key_data = False
+    redacted = False
     key_data_lines: list[str] = []
     for line in block_lines:
         if _KEY_DATA_HEADER_RE.match(line):
             in_key_data = True
             continue
         if in_key_data:
-            key_data_lines.append(line.strip())
+            data = line.strip()
+            if data == "<redacted>":
+                redacted = True
+            elif data == "<KEY DATA REDACTED>":
+                entry["key_data"] = data
+            elif re.fullmatch(r"[0-9A-Fa-f\s]+", data):
+                key_data_lines.append(data)
             continue
         _parse_block_line(line, entry)
     if "key_name" not in entry:
@@ -207,13 +228,15 @@ def _parse_key_block(block_lines: list[str]) -> RsaKeyEntry | None:
             f"Key block for {entry['key_name']!r} is missing required fields: {missing}"
         )
         raise ValueError(msg)
-    return _finalize_entry(entry, key_data_lines)
+    return _finalize_entry(entry, key_data_lines, redacted=redacted)
 
 
+@register(OS.CISCO_IOS, "show crypto key mypubkey rsa")
+@register(OS.CISCO_IOSXE, r"show crypto key mypubkey rsa (?P<key_name>\S+)")
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey all")
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey rsa")
 class ShowCryptoKeyMypubkeyRsaParser(BaseParser[ShowCryptoKeyMypubkeyRsaResult]):
-    """Parser for 'show crypto key mypubkey rsa' on IOS-XE."""
+    """Parser for 'show crypto key mypubkey rsa' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})
 
