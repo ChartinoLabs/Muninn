@@ -1,13 +1,12 @@
 """Parse Cisco IOS-XR `show isis database`."""
 
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr import show_isis_database_detail as detail
 from muninn.parsers.cisco_iosxr.show_isis_database_detail import (
     IsisLspHeader,
-    ShowIsisDatabaseDetailResult,
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
@@ -28,10 +27,7 @@ class ShowIsisDatabaseParser(BaseParser[ShowIsisDatabaseResult]):
     @classmethod
     def parse(cls, output: str) -> ShowIsisDatabaseResult:
         """Extract IS-IS database data from the command output."""
-        database = cast(
-            ShowIsisDatabaseDetailResult,
-            detail.ShowIsisDatabaseDetailParser.parse(output),
-        )
+        database = detail.ShowIsisDatabaseDetailParser.parse(output)
         instances: dict[str, dict[str, dict[str, dict[str, IsisLspHeader]]]] = {}
         for instance, levels in database["instances"].items():
             for level, lsps in levels.items():

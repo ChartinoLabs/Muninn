@@ -4,7 +4,7 @@ The output is one address-family section of 'show bgp all summary' without its
 'For address family' line, so the parsing logic is reused.
 """
 
-from typing import ClassVar, cast
+from typing import ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -39,4 +39,4 @@ class ShowBgpIpv6UnicastSummaryParser(BaseParser[ShowIpBgpSummaryResult]):
             Parsed neighbors under the 'IPv6 Unicast' address family.
         """
         section = f"For address family: IPv6 Unicast\n{output}"
-        return cast(ShowIpBgpSummaryResult, ShowBgpAllSummaryParser.parse(section))
+        return ShowBgpAllSummaryParser.parse(section)

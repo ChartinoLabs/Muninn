@@ -1,10 +1,10 @@
 """VPNv6 unicast summary for a single IOS-XE VRF."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.ios.show_ip_bgp_summary import NeighborEntry, ShowIpBgpSummaryResult
+from muninn.parsers.ios.show_ip_bgp_summary import NeighborEntry
 from muninn.parsers.iosxe.show_bgp_all_summary import ShowBgpAllSummaryParser
 from muninn.registry import register
 from muninn.tags import ParserTag
@@ -33,11 +33,8 @@ class ShowBgpVpnv6UnicastVrfSummaryParser(BaseParser[VpnSummary]):
     @classmethod
     def parse(cls, output: str) -> VpnSummary:
         """Separate sessions carrying routes from established but empty sessions."""
-        section = cast(
-            ShowIpBgpSummaryResult,
-            ShowBgpAllSummaryParser.parse(
-                f"For address family: VPNv6 Unicast\n{output}"
-            ),
+        section = ShowBgpAllSummaryParser.parse(
+            f"For address family: VPNv6 Unicast\n{output}"
         )
         family = section["address_families"]["VPNv6 Unicast"]
         peers: dict[str, Peer] = {}

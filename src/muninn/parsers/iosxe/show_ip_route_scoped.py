@@ -1,6 +1,6 @@
 """IOS-XE VRF and IS-IS views of the IPv4 routing table."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,7 +8,6 @@ from muninn.parsers.ios.show_ip_route import (
     GatewayOfLastResortEntry,
     NextHopEntry,
     ShowIpRouteParser,
-    ShowIpRouteResult,
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
@@ -40,7 +39,7 @@ class ShowIpRouteScopedParser(BaseParser[ScopedRoutes]):
     @classmethod
     def parse(cls, output: str) -> ScopedRoutes:
         """Group recursive and directly connected paths in the same tree."""
-        table = cast(ShowIpRouteResult, ShowIpRouteParser.parse(output))
+        table = ShowIpRouteParser.parse(output)
         result: ScopedRoutes = {"vrf": table["vrf"], "routes": {}}
         if "gateway_of_last_resort" in table:
             result["gateway_of_last_resort"] = table["gateway_of_last_resort"]

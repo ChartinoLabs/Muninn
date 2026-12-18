@@ -4,7 +4,7 @@ The table is one address-family section of 'show bgp all' without its
 'For address family' line, so the parsing logic is reused.
 """
 
-from typing import ClassVar, cast
+from typing import ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -39,4 +39,4 @@ class ShowBgpIpv6UnicastParser(BaseParser[ShowBgpAllResult]):
             ValueError: If the output holds no BGP table.
         """
         section = f"For address family: IPv6 Unicast\n{output}"
-        return cast(ShowBgpAllResult, ShowBgpAllParser.parse(section))
+        return ShowBgpAllParser.parse(section)
