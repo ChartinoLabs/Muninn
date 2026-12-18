@@ -163,8 +163,15 @@ def _community(path: BgpPrefixPath, line: str) -> None:
     OS.CISCO_IOSXR,
     r"show bgp vrf (?P<vrf>\S+) ipv4 unicast (?P<prefix>\d+\.\d+\.\d+\.\d+(?:/\d+)?)",
 )
+@register(
+    OS.CISCO_IOSXR,
+    r"show ip bgp vrf (?P<vrf>\S+) (?P<prefix>\d+\.\d+\.\d+\.\d+(?:/\d+)?)",
+)
 class ShowBgpVrfIpv4UnicastPrefixParser(BaseParser[ShowBgpVrfIpv4UnicastPrefixResult]):
     """Parser for 'show bgp vrf <vrf> ipv4 unicast <prefix>' on Cisco IOS-XR.
+
+    Also registered for 'show ip bgp vrf <vrf> <prefix>', which prints the
+    same entry.
 
     Parses the BGP table entry for one prefix in a VRF: its route
     distinguisher, table versions, local label, available and best path,
