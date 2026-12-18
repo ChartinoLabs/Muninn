@@ -1,0 +1,59 @@
+"""Parse IOS-XR show rip [vrf <vrf>] statistics."""
+
+from typing import ClassVar, TypedDict, cast
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class Result(TypedDict, total=False):
+    """RIP packet and allocation counters."""
+
+    total_messages_sent: int
+    message_send_failures: int
+    regular_updates_sent: int
+    queries_answered: int
+    rib_updates: int
+    total_packets_received: int
+    discarded_packets: int
+    discarded_routes: int
+    packet_received_at_standby: int
+    number_of_routes_allocated: int
+    number_of_paths_allocated: int
+    route_malloc_failures: int
+    path_malloc_failures: int
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"show rip(?: vrf (?P<vrf>\S+))? statistics",
+    doc_template="show rip [vrf <vrf>] statistics",
+)
+class ShowRipStatisticsParser(BaseParser[Result]):
+    """Read show rip [vrf <vrf>] statistics."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> Result:
+        """Parse the command output."""
+        counters: dict[str, int] = {}
+        for line in map(str.strip, output.splitlines()):
+            label, _, value = line.partition(":")
+            key = (
+                label.lower()
+                .replace(" ", "_")
+                .replace("queries_responsed_to", "queries_answered")
+            )
+            if key in Result.__annotations__ and value.strip().lower() not in {
+                "",
+                "none",
+                "n/a",
+                "-",
+            }:
+                counters[key] = int(value)
+        if not counters:
+            raise ValueError("Missing RIP statistics")
+        return cast(Result, counters)

@@ -5,13 +5,40 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+
+class Sid(TypedDict):
+    """SRv6 information for one SID."""
+
+    sid_type: int
+    sid_description: str
+    behavior: int | str
+    sub_sub_tlv_count: int
+    structure_type: NotRequired[int]
+    structure_description: NotRequired[str]
+
+
+class AdditionalHop(TypedDict):
+    """Another next hop and advertising peer on the same path."""
+
+    router_id: str
+    metric: NotRequired[int]
 
 
 class BgpPrefixPath(TypedDict):
     """Schema for one path to the prefix."""
 
+    advertised_groups: NotRequired[dict[str, list[str]]]
+    advertised_peers: NotRequired[dict[str, list[str]]]
+    originator: NotRequired[str]
+    cluster_list: NotRequired[list[str]]
+    psid_type: NotRequired[str]
+    sub_tlv_count: NotRequired[int]
+    sids: NotRequired[dict[str, Sid]]
+    additional_next_hops: NotRequired[dict[str, dict[str, AdditionalHop]]]
     speaker: NotRequired[int]
     as_path: NotRequired[str]
     received_from_rr_client: NotRequired[bool]
@@ -20,7 +47,7 @@ class BgpPrefixPath(TypedDict):
     next_hop_metric: NotRequired[int]
     from_peer: NotRequired[str]
     router_id: NotRequired[str]
-    received_label: NotRequired[int]
+    received_label: NotRequired[int | str]
     origin: NotRequired[str]
     metric: NotRequired[int]
     localpref: NotRequired[int]
@@ -41,12 +68,14 @@ class BgpPrefixPath(TypedDict):
 class ShowBgpVrfIpv4UnicastPrefixResult(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_groups: NotRequired[dict[str, list[str]]]
+    advertised_peers: NotRequired[dict[str, list[str]]]
     not_in_table: NotRequired[bool]
     prefix: NotRequired[str]
     rd: NotRequired[str]
     brib_version: NotRequired[int]
     send_table_version: NotRequired[int]
-    local_label: NotRequired[int]
+    local_label: NotRequired[int | str]
     last_modified: NotRequired[str]
     paths_available: NotRequired[int]
     best_path: NotRequired[int]
@@ -58,12 +87,14 @@ _ENTRY_RE = re.compile(
     r"(?:, Route Distinguisher: (?P<rd>\S+))?$"
 )
 _SPEAKER_RE = re.compile(r"^Speaker\s+(?P<brib>\d+)\s+(?P<send>\d+)$")
-_LOCAL_LABEL_RE = re.compile(r"^Local Label: (?P<label>\d+)$")
+_LOCAL_LABEL_RE = re.compile(r"^Local Label: (?P<label>.+)$")
 _LAST_MODIFIED_RE = re.compile(r"^Last Modified: (?P<when>.+)$")
 _PATHS_RE = re.compile(
     r"^Paths: \((?P<available>\d+) available(?:, best #(?P<best>\d+))?"
 )
-_PATH_RE = re.compile(r"^Path #(?P<number>\d+): Received by speaker (?P<speaker>\d+)$")
+_PATH_RE = re.compile(
+    r"^Path #(?P<number>\d+):(?: Received by speaker (?P<speaker>\d+)\b)?"
+)
 _AS_PATH_RE = re.compile(
     r"^(?P<as_path>Local|\{?\d[\d. {},]*?)(?P<rr>, \(Received from a RR-client\))?$"
 )
@@ -80,8 +111,7 @@ _SOURCE_RE = re.compile(
     r"^Source AFI: (?P<afi>.+?), Source VRF: (?P<vrf>\S+), "
     r"Source Route Distinguisher: (?P<rd>\S+)$"
 )
-# Update groups ("0.2") and peer addresses: every item has a dot or a colon,
-# unlike an AS path.
+# Update group IDs can resemble asdot numbers. Check indentation too.
 _ADVERTISED_ITEM_RE = re.compile(
     r"^[\da-fA-F]*[.:][\da-fA-F.:]*(?:\s+[\da-fA-F]*[.:][\da-fA-F.:]*)*$"
 )
@@ -106,16 +136,28 @@ def _origin_attributes(path: BgpPrefixPath, origin: str, rest: str) -> None:
         path["status"] = status
 
 
+def _next_hop(path: BgpPrefixPath, match: re.Match[str]) -> None:
+    address, peer = match["next_hop"], match["peer"]
+    if "next_hop" not in path:
+        path["next_hop"] = address
+        if match["metric"] is not None:
+            path["next_hop_metric"] = int(match["metric"])
+        path["from_peer"] = peer
+        path["router_id"] = match["router_id"]
+    elif (address, peer) != (path["next_hop"], path.get("from_peer")):
+        extra = path.setdefault("additional_next_hops", {}).setdefault(address, {})
+        hop = AdditionalHop(router_id=match["router_id"])
+        if match["metric"] is not None:
+            hop["metric"] = int(match["metric"])
+        extra[peer] = hop
+
+
 def _path_line(path: BgpPrefixPath, line: str) -> None:
     """Record one line of a path's detail."""
     if line == "Not advertised to any peer":
         path["not_advertised"] = True
-    elif (match := _NEXT_HOP_RE.match(line)) and "next_hop" not in path:
-        path["next_hop"] = match["next_hop"]
-        if match["metric"] is not None:
-            path["next_hop_metric"] = int(match["metric"])
-        path["from_peer"] = match["peer"]
-        path["router_id"] = match["router_id"]
+    elif match := _NEXT_HOP_RE.match(line):
+        _next_hop(path, match)
     elif (match := _ORIGIN_RE.match(line)) is not None:
         _origin_attributes(path, match["origin"], match["rest"])
     elif (match := _PATH_IDS_RE.match(line)) is not None:
@@ -126,12 +168,8 @@ def _path_line(path: BgpPrefixPath, line: str) -> None:
         path["source_afi"] = match["afi"]
         path["source_vrf"] = match["vrf"]
         path["source_rd"] = match["rd"]
-    elif (
-        "as_path" not in path
-        and "next_hop" not in path
-        and (match := _AS_PATH_RE.match(line)) is not None
-    ):
-        path["as_path"] = match["as_path"]
+    elif "next_hop" not in path and (match := _AS_PATH_RE.match(line)) is not None:
+        path["as_path"] = (path.get("as_path", "") + " " + match["as_path"]).strip()
         if match["rr"]:
             path["received_from_rr_client"] = True
     else:
@@ -141,7 +179,9 @@ def _path_line(path: BgpPrefixPath, line: str) -> None:
 def _path_value(path: BgpPrefixPath, line: str) -> None:
     """Record a labelled value line: received label, validity, communities."""
     if line.startswith("Received Label "):
-        path["received_label"] = int(line.removeprefix("Received Label "))
+        label = line.removeprefix("Received Label ")
+        if label.lower() not in {"none", "-", "n/a"}:
+            path["received_label"] = int(label) if label.isdecimal() else label
     elif line.startswith("Origin-AS validity: "):
         path["origin_as_validity"] = line.removeprefix("Origin-AS validity: ")
     elif line.startswith(_COMMUNITY_PREFIXES):
@@ -152,13 +192,95 @@ def _community(path: BgpPrefixPath, line: str) -> None:
     """Record a community, extended community or large community line."""
     kind, _, value = line.partition(": ")
     if kind == "Community":
-        path["community"] = value.strip()
+        path["community"] = (path.get("community", "") + " " + value).strip()
     elif kind == "Extended community":
-        path["extended_community"] = value.strip()
+        path["extended_community"] = (
+            path.get("extended_community", "") + " " + value
+        ).strip()
     else:
-        path["large_community"] = value.strip()
+        path["large_community"] = (
+            path.get("large_community", "") + " " + value
+        ).strip()
 
 
+def _advertisement(
+    target: BgpPrefixPath | ShowBgpVrfIpv4UnicastPrefixResult, line: str
+) -> list[str] | None:
+    if match := re.fullmatch(r"Advertised to (.+) update-groups \(.+\):", line):
+        return target.setdefault("advertised_groups", {}).setdefault(match[1], [])
+    if match := re.fullmatch(
+        r"Advertised (?:to )?(.+?)(?: paths to)? peers \(.+\):", line
+    ):
+        return target.setdefault("advertised_peers", {}).setdefault(match[1], [])
+    return None
+
+
+def _advertised_item(raw: str, indent: int) -> bool:
+    line = raw.strip()
+    if not _ADVERTISED_ITEM_RE.fullmatch(line):
+        return False
+    return len(raw) - len(raw.lstrip()) > indent or all(
+        ":" in item or IPV4_ADDRESS_RE.fullmatch(item) for item in line.split()
+    )
+
+
+def _entry_lines(output: str) -> list[str]:
+    lines: list[str] = []
+    for raw in output.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if lines and _continued(lines[-1].strip(), line):
+            lines[-1] = lines[-1].rstrip() + " " + line
+        else:
+            lines.append(raw)
+    return lines
+
+
+def _continued(previous: str, line: str) -> bool:
+    if previous.startswith("Originator: ") and previous.endswith(","):
+        return bool(re.fullmatch(r"[\da-fA-F.:, ]+", line))
+    if previous.startswith("Origin ") and previous.endswith(","):
+        return bool(re.fullmatch(r"[\w, -]+", line))
+    if previous.startswith(_COMMUNITY_PREFIXES):
+        return all(re.fullmatch(r"[\w.-]+:[\w.:~-]+", item) for item in line.split())
+    return False
+
+
+def _srv6(path: BgpPrefixPath, line: str) -> None:
+    if m := re.fullmatch(r"Originator: (\S+), Cluster list: (.+)", line):
+        path.update(originator=m[1], cluster_list=m[2].split(", "))
+    elif m := re.fullmatch(r"PSID-Type:(\S+), SubTLV Count:(\d+)", line):
+        path.update(psid_type=m[1], sub_tlv_count=int(m[2]))
+    elif m := re.fullmatch(
+        r"T:(\d+)\(([^)]+)\), Sid:(\S+), Behavior:([^,]+), SS-TLV Count:(\d+)", line
+    ):
+        path.setdefault("sids", {})[m[3]] = Sid(
+            sid_type=int(m[1]),
+            sid_description=m[2],
+            behavior=int(m[4]) if m[4].isdecimal() else m[4],
+            sub_sub_tlv_count=int(m[5]),
+        )
+    elif m := re.fullmatch(r"T:(\d+)\(([^)]+)\):", line):
+        if sids := path.get("sids"):
+            sids[next(reversed(sids))].update(
+                structure_type=int(m[1]), structure_description=m[2]
+            )
+
+
+@register(
+    OS.CISCO_IOSXR,
+    (
+        r"show bgp (?P<address_family>(?:ipv[46]|vpnv[46])(?: "
+        r"(?:unicast|multicast|labeled-unicast))?) "
+        r"(?P<prefix>[\da-f.:]+(?:/\d+)?)"
+    ),
+    doc_template="show bgp <address-family> <prefix>",
+)
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp vrf (?P<vrf>\S+) ipv6 unicast (?P<prefix>[\da-f.:]+(?:/\d+)?)",
+)
 @register(
     OS.CISCO_IOSXR,
     r"show bgp vrf (?P<vrf>\S+) ipv4 unicast (?P<prefix>\d+\.\d+\.\d+\.\d+(?:/\d+)?)",
@@ -194,7 +316,9 @@ class ShowBgpVrfIpv4UnicastPrefixParser(BaseParser[ShowBgpVrfIpv4UnicastPrefixRe
             result["brib_version"] = int(match["brib"])
             result["send_table_version"] = int(match["send"])
         elif (match := _LOCAL_LABEL_RE.match(line)) is not None:
-            result["local_label"] = int(match["label"])
+            label = match["label"]
+            if label.lower() not in {"none", "-", "n/a"}:
+                result["local_label"] = int(label) if label.isdecimal() else label
         elif (match := _LAST_MODIFIED_RE.match(line)) is not None:
             result["last_modified"] = match["when"]
         elif (match := _PATHS_RE.match(line)) is not None:
@@ -218,26 +342,32 @@ class ShowBgpVrfIpv4UnicastPrefixParser(BaseParser[ShowBgpVrfIpv4UnicastPrefixRe
         """
         result: ShowBgpVrfIpv4UnicastPrefixResult = {}
         path: BgpPrefixPath | None = None
-        in_advertised_list = False
-        for line in map(str.strip, output.splitlines()):
-            if not line:
-                continue
+        items: list[str] | None = None
+        indent = 0
+        for raw in _entry_lines(output):
+            line = raw.strip()
             if "Network not in table" in line:
                 return {"not_in_table": True}
-            # "Advertised to ..." headers are followed by update-group or peer lines.
-            if line.startswith("Advertised to"):
-                in_advertised_list = True
+            if line.startswith("Advertised "):
+                items = _advertisement(path if path is not None else result, line)
+                indent = len(raw) - len(raw.lstrip())
                 continue
-            if in_advertised_list and _ADVERTISED_ITEM_RE.match(line):
+            if items is not None and _advertised_item(raw, indent):
+                items.extend(line.split())
                 continue
-            in_advertised_list = False
             if (match := _PATH_RE.match(line)) is not None:
-                path = {"speaker": int(match["speaker"])}
+                items = None
+                path = {}
+                if match["speaker"]:
+                    path["speaker"] = int(match["speaker"])
                 result.setdefault("paths", {})[match["number"]] = path
             elif path is None:
                 cls._header_line(result, line)
             else:
+                if _AS_PATH_RE.fullmatch(line) or _NEXT_HOP_RE.match(line):
+                    items = None
                 _path_line(path, line)
+                _srv6(path, line)
 
         if "prefix" not in result:
             msg = "No BGP routing table entry found in output"
