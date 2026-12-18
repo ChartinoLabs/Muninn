@@ -31,6 +31,11 @@ class AdminShowInventoryParser(BaseParser[AdminShowInventoryResult]):
 
     Parses hardware inventory information including chassis, modules,
     power supplies, fans, and transceivers from the admin context.
+
+    Two output layouts are supported: the classic IOS-XR layout with quoted
+    ``NAME: "...", DESCR: "..."`` lines, and the 64-bit IOS-XR System Admin
+    layout with unquoted ``Name: ... Descr: ...`` and ``PID: ... VID: ...
+    SN: ...`` columns.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INVENTORY})
@@ -45,6 +50,16 @@ class AdminShowInventoryParser(BaseParser[AdminShowInventoryResult]):
     _PID_VID_SN_PATTERN = re.compile(
         r"^PID:\s*(?P<pid>[^,]*?)\s*,\s*VID:\s*(?P<vid>[^,]*?)\s*,\s*SN:\s*(?P<sn>.*?)\s*$",
         re.IGNORECASE,
+    )
+
+    # System Admin layout: " Name: Rack 0     Descr: ASR 9902 Chassis"
+    _SYSADMIN_NAME_PATTERN = re.compile(
+        r"^Name:\s*(?P<name>.+?)\s+Descr:\s*(?P<descr>.*?)\s*$",
+    )
+
+    # System Admin layout: " PID: ASR-9902     VID: V01     SN: ABC1234"
+    _SYSADMIN_PID_PATTERN = re.compile(
+        r"^PID:\s*(?P<pid>\S*)\s+VID:\s*(?P<vid>\S*)\s+SN:\s*(?P<sn>\S*)\s*$",
     )
 
     @classmethod
@@ -113,13 +128,17 @@ class AdminShowInventoryParser(BaseParser[AdminShowInventoryResult]):
             if not line:
                 continue
 
-            name_match = cls._NAME_DESCR_PATTERN.match(line)
+            name_match = cls._NAME_DESCR_PATTERN.match(
+                line
+            ) or cls._SYSADMIN_NAME_PATTERN.match(line)
             if name_match:
                 current_name = name_match.group("name")
                 current_descr = name_match.group("descr")
                 continue
 
-            pid_match = cls._PID_VID_SN_PATTERN.match(line)
+            pid_match = cls._PID_VID_SN_PATTERN.match(
+                line
+            ) or cls._SYSADMIN_PID_PATTERN.match(line)
             if pid_match and current_name is not None:
                 inventory[current_name] = cls._build_item(
                     current_name, current_descr or "", pid_match
