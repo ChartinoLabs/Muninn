@@ -1,0 +1,36 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show config failed startup",
+  "schema": {
+    "name": "ShowConfigFailedStartupResult",
+    "fields": {
+      "startup_time": {
+        "type": "str",
+        "required": true
+      },
+      "failed_lines": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "errors": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Startup configuration applied with no failed lines",
+      "input": "Thu Dec 17 21:22:16.745 EST\n!!15:44:13 EDT Tue Jun 02 2026\n",
+      "expected": {
+        "startup_time": "15:44:13 EDT Tue Jun 02 2026"
+      }
+    }
+  ]
+}

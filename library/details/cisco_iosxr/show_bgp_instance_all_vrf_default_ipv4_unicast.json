@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp instance all vrf default ipv4 unicast",
+  "schema": {
+    "name": "UnicastResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "UnicastPath",
+                "fields": {
+                  "status_codes": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "metric": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "local_preference": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "weight": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "as_path": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "origin": {
+                    "type": "str",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 unicast table of the default instance, without Route Distinguisher sections; prefixes and AS numbers replaced",
+      "input": "Thu Dec 17 21:22:33.541 EST\n\nBGP instance 0: 'default'\n=========================\nBGP router identifier 10.0.0.12, local AS number 64801\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000000   RD version: 23\nBGP table nexthop route policy:\nBGP main routing table version 23\nBGP NSR Initial initsync version 2 (Reached)\nBGP NSR/ISSU Sync-Group versions 23/0\nBGP scan interval 60 secs\n\nStatus codes: s suppressed, d damped, h history, * valid, > best\n              i - internal, r RIB-failure, S stale, N Nexthop-discard\nOrigin codes: i - IGP, e - EGP, ? - incomplete\n   Network            Next Hop            Metric LocPrf Weight Path\n*> 10.0.100.101/32    10.0.0.1                65             3 65379 i\n*> 10.0.100.102/32    10.0.0.1                65             3 65379 i\n*> 10.0.0.12/32       0.0.0.0                  3         65380 i\n*> 10.0.0.101/32      10.0.0.1                 3             3 65379 i\n\nProcessed 4 prefixes, 4 paths\n",
+      "expected": {
+        "routes": {
+          "10.0.100.101/32": {
+            "10.0.0.1": {
+              "1": {
+                "status_codes": "*>",
+                "weight": 3,
+                "origin": "i",
+                "metric": 65,
+                "as_path": "65379"
+              }
+            }
+          },
+          "10.0.100.102/32": {
+            "10.0.0.1": {
+              "1": {
+                "status_codes": "*>",
+                "weight": 3,
+                "origin": "i",
+                "metric": 65,
+                "as_path": "65379"
+              }
+            }
+          },
+          "10.0.0.12/32": {
+            "0.0.0.0": {
+              "1": {
+                "status_codes": "*>",
+                "weight": 65380,
+                "origin": "i",
+                "metric": 3
+              }
+            }
+          },
+          "10.0.0.101/32": {
+            "10.0.0.1": {
+              "1": {
+                "status_codes": "*>",
+                "weight": 3,
+                "origin": "i",
+                "metric": 3,
+                "as_path": "65379"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

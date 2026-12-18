@@ -1,0 +1,179 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show filesystem location all",
+  "schema": {
+    "name": "ShowFilesystemResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "NodeFileSystems",
+            "fields": {
+              "filesystems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "FileSystem",
+                    "fields": {
+                      "size_bytes": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "free_bytes": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "flags": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "File systems on two route processors and a line card",
+      "input": "Thu Dec 17 21:22:16.340 EST\n\n node:\tnode0_RP1_CPU0\n------------------------------------------------------------------\nFile Systems:\n\n      Size(b)      Free(b)        Type  Flags  Prefixes\n  20507914240  20245696512  flash-disk     rw  apphost:\n   3796250624   3788713984    harddisk     rw  harddiskb:\n            0            0     network     rw  ftp:\n   3796250624   3788713984    harddisk     rw  harddiska:\n            0            0     network     rw  tftp:\n   1015304192   1009160192       flash     rw  /misc/config\n   4060278784   4041146368  flash-disk     rw  disk0:\n  23653642240  23509479424    harddisk     rw  harddisk:\n\n node:\tnode0_0_CPU0\n------------------------------------------------------------------\nFile Systems:\n\n      Size(b)      Free(b)        Type  Flags  Prefixes\n   4060278784   4021833728  flash-disk     rw  disk0:\n   1015304192   1013551104       flash     rw  /misc/config\n\n node:\tnode0_RP0_CPU0\n------------------------------------------------------------------\nFile Systems:\n\n      Size(b)      Free(b)        Type  Flags  Prefixes\n   4060278784   3820228608  flash-disk     rw  disk0:\n   3796250624   3788713984    harddisk     rw  harddiskb:\n  20507914240  20339339264  flash-disk     rw  apphost:\n   3796250624   3788713984    harddisk     rw  harddiska:\n            0            0     network     rw  ftp:\n            0            0     network     rw  tftp:\n   1015304192   1009102848       flash     rw  /misc/config\n  23653642240  23345287168    harddisk     rw  harddisk:\n",
+      "expected": {
+        "nodes": {
+          "node0_RP1_CPU0": {
+            "filesystems": {
+              "apphost:": {
+                "size_bytes": 20507914240,
+                "free_bytes": 20245696512,
+                "type": "flash-disk",
+                "flags": "rw"
+              },
+              "harddiskb:": {
+                "size_bytes": 3796250624,
+                "free_bytes": 3788713984,
+                "type": "harddisk",
+                "flags": "rw"
+              },
+              "ftp:": {
+                "size_bytes": 0,
+                "free_bytes": 0,
+                "type": "network",
+                "flags": "rw"
+              },
+              "harddiska:": {
+                "size_bytes": 3796250624,
+                "free_bytes": 3788713984,
+                "type": "harddisk",
+                "flags": "rw"
+              },
+              "tftp:": {
+                "size_bytes": 0,
+                "free_bytes": 0,
+                "type": "network",
+                "flags": "rw"
+              },
+              "/misc/config": {
+                "size_bytes": 1015304192,
+                "free_bytes": 1009160192,
+                "type": "flash",
+                "flags": "rw"
+              },
+              "disk0:": {
+                "size_bytes": 4060278784,
+                "free_bytes": 4041146368,
+                "type": "flash-disk",
+                "flags": "rw"
+              },
+              "harddisk:": {
+                "size_bytes": 23653642240,
+                "free_bytes": 23509479424,
+                "type": "harddisk",
+                "flags": "rw"
+              }
+            }
+          },
+          "node0_0_CPU0": {
+            "filesystems": {
+              "disk0:": {
+                "size_bytes": 4060278784,
+                "free_bytes": 4021833728,
+                "type": "flash-disk",
+                "flags": "rw"
+              },
+              "/misc/config": {
+                "size_bytes": 1015304192,
+                "free_bytes": 1013551104,
+                "type": "flash",
+                "flags": "rw"
+              }
+            }
+          },
+          "node0_RP0_CPU0": {
+            "filesystems": {
+              "disk0:": {
+                "size_bytes": 4060278784,
+                "free_bytes": 3820228608,
+                "type": "flash-disk",
+                "flags": "rw"
+              },
+              "harddiskb:": {
+                "size_bytes": 3796250624,
+                "free_bytes": 3788713984,
+                "type": "harddisk",
+                "flags": "rw"
+              },
+              "apphost:": {
+                "size_bytes": 20507914240,
+                "free_bytes": 20339339264,
+                "type": "flash-disk",
+                "flags": "rw"
+              },
+              "harddiska:": {
+                "size_bytes": 3796250624,
+                "free_bytes": 3788713984,
+                "type": "harddisk",
+                "flags": "rw"
+              },
+              "ftp:": {
+                "size_bytes": 0,
+                "free_bytes": 0,
+                "type": "network",
+                "flags": "rw"
+              },
+              "tftp:": {
+                "size_bytes": 0,
+                "free_bytes": 0,
+                "type": "network",
+                "flags": "rw"
+              },
+              "/misc/config": {
+                "size_bytes": 1015304192,
+                "free_bytes": 1009102848,
+                "type": "flash",
+                "flags": "rw"
+              },
+              "harddisk:": {
+                "size_bytes": 23653642240,
+                "free_bytes": 23345287168,
+                "type": "harddisk",
+                "flags": "rw"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
