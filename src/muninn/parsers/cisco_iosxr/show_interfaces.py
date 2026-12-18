@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -53,6 +54,14 @@ class InterfaceDataRate(TypedDict):
     output_rate_pps: int
 
 
+class BundleMember(TypedDict):
+    """Physical member of a bundle."""
+
+    duplex: str
+    speed: str
+    state: str
+
+
 class InterfaceEntry(TypedDict):
     """Schema for a single interface in 'show interfaces' output."""
 
@@ -97,6 +106,7 @@ class InterfaceEntry(TypedDict):
     dampening_max_suppress_time: NotRequired[int]
     dampening_restart_penalty: NotRequired[int]
     bundle_member_count: NotRequired[int]
+    bundle_members: NotRequired[dict[str, BundleMember]]
     data_rate: NotRequired[InterfaceDataRate]
     counters: NotRequired[InterfaceCounters]
 
@@ -582,6 +592,20 @@ class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
 
         if match := cls._BUNDLE_MEMBERS.match(line):
             entry["bundle_member_count"] = int(match.group("count"))
+            entry["bundle_members"] = {}
+            return True
+
+        fields = line.split(maxsplit=3)
+        if (
+            "bundle_members" in entry
+            and len(fields) == 4
+            and INTERFACE_NAME_RE.fullmatch(fields[0])
+        ):
+            name, duplex, speed, state = fields
+            members = cast(dict[str, BundleMember], entry["bundle_members"])
+            members[canonical_interface_name(name, os=OS.CISCO_IOSXR)] = BundleMember(
+                duplex=duplex, speed=speed, state=state
+            )
             return True
 
         return False
