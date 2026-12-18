@@ -1,0 +1,63 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show switch stack-ports",
+  "schema": {
+    "name": "ShowSwitchStackPortsResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "StackPort",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show switch stack-ports with mixed states",
+      "input": "Switch#   Port1     Port2\n----------------------------\n1         OK        OK\n2         DOWN        OK\n3         OK        DOWN\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "1": {
+              "status": "OK"
+            },
+            "2": {
+              "status": "OK"
+            }
+          },
+          "2": {
+            "1": {
+              "status": "DOWN"
+            },
+            "2": {
+              "status": "OK"
+            }
+          },
+          "3": {
+            "1": {
+              "status": "OK"
+            },
+            "2": {
+              "status": "DOWN"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

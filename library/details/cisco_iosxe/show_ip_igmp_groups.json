@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp groups",
+  "schema": {
+    "name": "ShowIpIgmpGroupsResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Membership",
+              "fields": {
+                "uptime": {
+                  "type": "str",
+                  "required": false
+                },
+                "expires": {
+                  "type": "str",
+                  "required": false
+                },
+                "last_reporter": {
+                  "type": "str",
+                  "required": false
+                },
+                "group_accounted": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip igmp groups with loopback",
+      "input": "show ip igmp groups\nIGMP Connected Group Membership\nGroup Address    Interface                Uptime    Expires   Last Reporter   Group Accounted\n224.0.1.40       Loopback100              5d15h     00:02:02  100.1.1.1\n",
+      "expected": {
+        "groups": {
+          "224.0.1.40": {
+            "Loopback100": {
+              "uptime": "5d15h",
+              "expires": "00:02:02",
+              "last_reporter": "100.1.1.1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

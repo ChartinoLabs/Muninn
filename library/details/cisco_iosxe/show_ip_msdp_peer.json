@@ -1,0 +1,172 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip msdp peer",
+  "schema": {
+    "name": "ShowIpMsdpPeerResult",
+    "fields": {
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "as_number": {
+                "type": "str",
+                "required": false
+              },
+              "state": {
+                "type": "str",
+                "required": false
+              },
+              "resets": {
+                "type": "int",
+                "required": false
+              },
+              "connection_source": {
+                "type": "str",
+                "required": false
+              },
+              "source_address": {
+                "type": "str",
+                "required": false
+              },
+              "uptime_downtime": {
+                "type": "str",
+                "required": false
+              },
+              "messages_sent": {
+                "type": "int",
+                "required": false
+              },
+              "messages_received": {
+                "type": "int",
+                "required": false
+              },
+              "output_messages_discarded": {
+                "type": "int",
+                "required": false
+              },
+              "cleared_ago": {
+                "type": "str",
+                "required": false
+              },
+              "time_since_last_message": {
+                "type": "str",
+                "required": false
+              },
+              "local_address": {
+                "type": "str",
+                "required": false
+              },
+              "local_port": {
+                "type": "int",
+                "required": false
+              },
+              "remote_port": {
+                "type": "int",
+                "required": false
+              },
+              "mesh_group": {
+                "type": "str",
+                "required": false
+              },
+              "ttl_threshold": {
+                "type": "int",
+                "required": false
+              },
+              "sas_learned": {
+                "type": "int",
+                "required": false
+              },
+              "established_transitions": {
+                "type": "int",
+                "required": false
+              },
+              "input_queue_size": {
+                "type": "int",
+                "required": false
+              },
+              "output_queue_size": {
+                "type": "int",
+                "required": false
+              },
+              "md5_signature_protection": {
+                "type": "str",
+                "required": false
+              },
+              "rpf_failure_count": {
+                "type": "int",
+                "required": false
+              },
+              "sa_messages_in": {
+                "type": "int",
+                "required": false
+              },
+              "sa_messages_out": {
+                "type": "int",
+                "required": false
+              },
+              "sa_requests_in": {
+                "type": "int",
+                "required": false
+              },
+              "sa_responses_out": {
+                "type": "int",
+                "required": false
+              },
+              "data_packets_in": {
+                "type": "int",
+                "required": false
+              },
+              "data_packets_out": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip msdp peer with mesh group",
+      "input": "\nMSDP Peer 10.4.1.2 (?), AS ?\n  Connection status:\n    State: Up, Resets: 1, Connection source: Loopback0 (10.4.1.1)\n    Uptime(Downtime): 2w2d, Messages sent/received: 23466/23498\n    Output messages discarded: 0\n    Connection and counters cleared 2w5d     ago\n    Elapsed time since last message: 00:00:58\n    Local Address of connection: 10.4.1.1\n    Local Port: 38793, Remote Port: 639\n    Peer is member of mesh-group ANYCAST-RP\n  SA Filtering:\n    Input (S,G) filter: none, route-map: none\n    Input RP filter: none, route-map: none\n    Output (S,G) filter: none, route-map: none\n    Output RP filter: none, route-map: none\n  SA-Requests:\n    Input filter: none\n  Peer ttl threshold: 0\n  SAs learned from this peer: 0\n  Number of connection transitions to Established state: 2\n    Input queue size: 0, Output queue size: 0\n  MD5 signature protection on MSDP TCP connection: not enabled\n  Message counters:\n    RPF Failure count: 0\n    SA Messages in/out: 135/31\n    SA Requests in: 0\n    SA Responses out: 0\n    Data Packets in/out: 32/0\n",
+      "expected": {
+        "peers": {
+          "10.4.1.2": {
+            "state": "Up",
+            "resets": 1,
+            "connection_source": "Loopback0",
+            "source_address": "10.4.1.1",
+            "uptime_downtime": "2w2d",
+            "messages_sent": 23466,
+            "messages_received": 23498,
+            "output_messages_discarded": 0,
+            "cleared_ago": "2w5d",
+            "time_since_last_message": "00:00:58",
+            "local_address": "10.4.1.1",
+            "local_port": 38793,
+            "remote_port": 639,
+            "mesh_group": "ANYCAST-RP",
+            "ttl_threshold": 0,
+            "sas_learned": 0,
+            "established_transitions": 2,
+            "input_queue_size": 0,
+            "output_queue_size": 0,
+            "md5_signature_protection": "not enabled",
+            "rpf_failure_count": 0,
+            "sa_messages_in": 135,
+            "sa_messages_out": 31,
+            "sa_requests_in": 0,
+            "sa_responses_out": 0,
+            "data_packets_in": 32,
+            "data_packets_out": 0
+          }
+        }
+      }
+    }
+  ]
+}

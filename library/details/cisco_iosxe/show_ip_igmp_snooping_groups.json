@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp snooping groups",
+  "schema": {
+    "name": "ShowIpIgmpSnoopingGroupsResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Group",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false
+                },
+                "version": {
+                  "type": "str",
+                  "required": false
+                },
+                "ports": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip igmp snooping groups with multiple ports",
+      "input": "Vlan      Group                    Type        Version     Port List\n-----------------------------------------------------------------------\n10        224.0.1.40               igmp        v2          Tw1/0/25\n10        225.1.1.1                igmp        v2          Tw1/0/4, Tw1/0/25\n10        225.1.1.2                igmp        v2          Tw1/0/4\n",
+      "expected": {
+        "vlans": {
+          "10": {
+            "224.0.1.40": {
+              "type": "igmp",
+              "ports": [
+                "TwoGigabitEthernet1/0/25"
+              ],
+              "version": "v2"
+            },
+            "225.1.1.1": {
+              "type": "igmp",
+              "ports": [
+                "TwoGigabitEthernet1/0/4",
+                "TwoGigabitEthernet1/0/25"
+              ],
+              "version": "v2"
+            },
+            "225.1.1.2": {
+              "type": "igmp",
+              "ports": [
+                "TwoGigabitEthernet1/0/4"
+              ],
+              "version": "v2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show ip igmp snooping groups with static group",
+      "input": "Flags: I -- IGMP snooping, S -- Static, E -- EVPN sync\n\nVlan      Group                    Type        Version     Port List\n-----------------------------------------------------------------------\n12        225.0.0.1                S                       Po92\n12        224.0.1.40               I           v2          Po92\n",
+      "expected": {
+        "vlans": {
+          "12": {
+            "225.0.0.1": {
+              "type": "S",
+              "ports": [
+                "Port-channel92"
+              ]
+            },
+            "224.0.1.40": {
+              "type": "I",
+              "ports": [
+                "Port-channel92"
+              ],
+              "version": "v2"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

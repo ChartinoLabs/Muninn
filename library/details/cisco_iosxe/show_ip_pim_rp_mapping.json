@@ -1,0 +1,131 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim rp mapping",
+  "schema": {
+    "name": "ShowIpPimRpMappingResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Mapping",
+                "fields": {
+                  "mode": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "version": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "info_source": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "elected": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "priority": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "holdtime": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "expires": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "acls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "ref",
+                "name": "Mapping"
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip pim rp mapping with multiple methods",
+      "input": "\nR1_xe#show ip pim rp mapping\nPIM Group-to-RP Mappings\n\nGroup(s) 224.0.0.0/4\n  RP 10.36.3.3 (?), v2\n    Info source: 10.64.4.4 (?), via bootstrap, priority 5, holdtime 150\n     Uptime: 00:00:19, expires: 00:02:19\n  RP 10.16.2.2 (?), v2\n    Info source: 10.64.4.4 (?), via bootstrap, priority 10, holdtime 150\n     Uptime: 00:00:35, expires: 00:02:03\n\nGroup(s): 224.0.0.0/4, Static, Bidir Mode\n    RP: 10.36.3.3 (?)\n\nGroup(s) 224.0.0.0/4\n  RP 10.145.0.3 (?), v2v1\n    Info source: 10.145.0.2 (?), via Auto-RP\n     Uptime: 00:22:08, expires: 00:02:40\n\nGroup(s) 224.0.0.0/4\n  RP 10.145.0.4 (?), v2v1\n    Info source: 10.145.0.2 (?), elected via Auto-RP\n     Uptime: 00:22:08, expires: 00:02:40\n",
+      "expected": {
+        "groups": {
+          "224.0.0.0/4": {
+            "bootstrap": {
+              "10.36.3.3": {
+                "version": "v2",
+                "info_source": "10.64.4.4",
+                "priority": 5,
+                "holdtime": 150,
+                "uptime": "00:00:19",
+                "expires": "00:02:19"
+              },
+              "10.16.2.2": {
+                "version": "v2",
+                "info_source": "10.64.4.4",
+                "priority": 10,
+                "holdtime": 150,
+                "uptime": "00:00:35",
+                "expires": "00:02:03"
+              }
+            },
+            "Static": {
+              "10.36.3.3": {
+                "mode": "Bidir Mode"
+              }
+            },
+            "Auto-RP": {
+              "10.145.0.3": {
+                "version": "v2v1",
+                "info_source": "10.145.0.2",
+                "uptime": "00:22:08",
+                "expires": "00:02:40"
+              },
+              "10.145.0.4": {
+                "version": "v2v1",
+                "info_source": "10.145.0.2",
+                "elected": true,
+                "uptime": "00:22:08",
+                "expires": "00:02:40"
+              }
+            }
+          }
+        },
+        "acls": {}
+      }
+    }
+  ]
+}

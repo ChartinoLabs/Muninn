@@ -1,0 +1,433 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mfib",
+  "schema": {
+    "name": "ShowIpMfibResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Entry",
+                "fields": {
+                  "flags": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false
+                  },
+                  "flag_mask": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "oif_ic_count": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "oif_a_count": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "software": {
+                    "type": {
+                      "name": "ForwardingCounts",
+                      "fields": {
+                        "packets": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "packets_per_second": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "average_packet_size": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "kilobits_per_second": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "total": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "rpf_failed": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "other_drops": {
+                          "type": "int",
+                          "required": false
+                        }
+                      }
+                    },
+                    "required": false
+                  },
+                  "hardware": {
+                    "type": {
+                      "type": "ref",
+                      "name": "ForwardingCounts"
+                    },
+                    "required": false
+                  },
+                  "interfaces": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "name": "Item",
+                        "fields": {
+                          "flags": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false
+                          },
+                          "detail": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "cef_adjacency_mac": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "hw_packets": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "fs_packets": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "ps_packets": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "rate_pps": {
+                            "type": "int | float",
+                            "required": false
+                          }
+                        }
+                      }
+                    },
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip mfib with cef adjacency",
+      "input": "VRF vrf1\n (192.168.1.10,225.1.1.1) Flags: K HW DDE\n   0x2660  OIF-IC count: 0, OIF-A count: 1\n   SW Forwarding: 2/0/178/0, Other: 0/0/0\n   HW Forwarding:   256180/7/200/11, Other: 0/0/0\n   Vlan2001 Flags: RA A MA\n   LISP0.1, (100.11.11.11, 235.1.3.167) Flags: RF F NS\n     CEF: Adjacency with MAC: 450000000000400000111D2F640B0B0BEB0103A7000012B5000000000840000000000100BA25CDF4AD38BA25CDF4AD380000\n     Pkts: 0/0/2    Rate: 0 pps\n",
+      "expected": {
+        "vrfs": {
+          "vrf1": {
+            "225.1.1.1": {
+              "192.168.1.10": {
+                "interfaces": {
+                  "Vlan2001": {
+                    "flags": [
+                      "RA",
+                      "A",
+                      "MA"
+                    ]
+                  },
+                  "LISP0.1": {
+                    "flags": [
+                      "RF",
+                      "F",
+                      "NS"
+                    ],
+                    "detail": "(100.11.11.11, 235.1.3.167)",
+                    "cef_adjacency_mac": "450000000000400000111D2F640B0B0BEB0103A7000012B5000000000840000000000100BA25CDF4AD38BA25CDF4AD380000",
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 2,
+                    "rate_pps": 0
+                  }
+                },
+                "flags": [
+                  "K",
+                  "HW",
+                  "DDE"
+                ],
+                "flag_mask": "0x2660",
+                "oif_ic_count": 0,
+                "oif_a_count": 1,
+                "software": {
+                  "packets": 2,
+                  "packets_per_second": 0,
+                  "average_packet_size": 178,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                },
+                "hardware": {
+                  "packets": 256180,
+                  "packets_per_second": 7,
+                  "average_packet_size": 200,
+                  "kilobits_per_second": 11,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show ip mfib with software forwarding",
+      "input": "VRF red\n (*,224.0.0.0/4) Flags: C\n   SW Forwarding: 0/0/0/0, Other: 41613/41613/0\n (*,224.0.1.40) Flags: C\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   Vlan100 Flags: F IC NS\n     Pkts: 0/0/0    Rate: 0 pps\n (*,232.0.0.0/8) Flags:\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n (30.0.0.2,232.1.1.1) Flags:\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   Vlan100 Flags: A\n   Vlan500, VXLAN v4 Encap (50000, 239.1.1.0) Flags: F\n     Pkts: 0/0/0    Rate: 0 pps\n (20.0.0.2,232.1.1.2) Flags:\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   Vlan500, VXLAN Decap Flags: A\n   Vlan100 Flags: F NS\n     Pkts: 0/0/0    Rate: 0 pps\n (20.0.0.4,232.1.1.2) Flags:\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   Vlan100 Flags: F NS\n     Pkts: 0/0/0    Rate: 0 pps\n (20.0.0.5,232.1.1.2) Flags:\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   Vlan100 Flags: F NS\n     Pkts: 0/0/0    Rate: 0 pps\n",
+      "expected": {
+        "vrfs": {
+          "red": {
+            "224.0.0.0/4": {
+              "*": {
+                "interfaces": {},
+                "flags": [
+                  "C"
+                ],
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 41613,
+                  "rpf_failed": 41613,
+                  "other_drops": 0
+                }
+              }
+            },
+            "224.0.1.40": {
+              "*": {
+                "interfaces": {
+                  "Vlan100": {
+                    "flags": [
+                      "F",
+                      "IC",
+                      "NS"
+                    ],
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 0,
+                    "rate_pps": 0
+                  }
+                },
+                "flags": [
+                  "C"
+                ],
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            },
+            "232.0.0.0/8": {
+              "*": {
+                "interfaces": {},
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            },
+            "232.1.1.1": {
+              "30.0.0.2": {
+                "interfaces": {
+                  "Vlan100": {
+                    "flags": [
+                      "A"
+                    ]
+                  },
+                  "Vlan500": {
+                    "flags": [
+                      "F"
+                    ],
+                    "detail": "VXLAN v4 Encap (50000, 239.1.1.0)",
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 0,
+                    "rate_pps": 0
+                  }
+                },
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            },
+            "232.1.1.2": {
+              "20.0.0.2": {
+                "interfaces": {
+                  "Vlan500": {
+                    "flags": [
+                      "A"
+                    ],
+                    "detail": "VXLAN Decap"
+                  },
+                  "Vlan100": {
+                    "flags": [
+                      "F",
+                      "NS"
+                    ],
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 0,
+                    "rate_pps": 0
+                  }
+                },
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              },
+              "20.0.0.4": {
+                "interfaces": {
+                  "Vlan100": {
+                    "flags": [
+                      "F",
+                      "NS"
+                    ],
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 0,
+                    "rate_pps": 0
+                  }
+                },
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              },
+              "20.0.0.5": {
+                "interfaces": {
+                  "Vlan100": {
+                    "flags": [
+                      "F",
+                      "NS"
+                    ],
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 0,
+                    "rate_pps": 0
+                  }
+                },
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show ip mfib with unavailable counters",
+      "input": "Entry Flags:    C - Directly Connected, S - Signal, IA - Inherit A flag,\n                ET - Data Rate Exceeds Threshold, K - Keepalive\n                DDE - Data Driven Event, HW - Hardware Installed\n                ME - MoFRR ECMP entry, MNE - MoFRR Non-ECMP entry, MP - MFIB\n                MoFRR Primary, RP - MRIB MoFRR Primary, P - MoFRR Primary\n                MS  - MoFRR  Entry in Sync, MC - MoFRR entry in MoFRR Client,\n                e   - Encap helper tunnel flag.\nI/O Item Flags: IC - Internal Copy, NP - Not platform switched,\n                NS - Negate Signalling, SP - Signal Present,\n                A - Accept, F - Forward, RA - MRIB Accept, RF - MRIB Forward,\n                MA - MFIB Accept, A2 - Accept backup,\n                RA2 - MRIB Accept backup, MA2 - MFIB Accept backup\n\nForwarding Counts: Pkt Count/Pkts per second/Avg Pkt Size/Kbits per second\nOther counts:      Total/RPF failed/Other drops\nI/O Item Counts:   HW Pkt Count/FS Pkt Count/PS Pkt Count   Egress Rate in pps\nVRF vrf21\n (*,224.0.0.0/4) Flags: C HW\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   HW Forwarding:   NA/NA/NA/NA, Other: NA/NA/NA\n (*,224.0.1.40) Flags: C HW\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   HW Forwarding:   NA/NA/NA/NA, Other: NA/NA/NA\n   Vlan21 Flags: F IC NS\n     Pkts: 0/0/0    Rate: 0 pps\n",
+      "expected": {
+        "vrfs": {
+          "vrf21": {
+            "224.0.0.0/4": {
+              "*": {
+                "interfaces": {},
+                "flags": [
+                  "C",
+                  "HW"
+                ],
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            },
+            "224.0.1.40": {
+              "*": {
+                "interfaces": {
+                  "Vlan21": {
+                    "flags": [
+                      "F",
+                      "IC",
+                      "NS"
+                    ],
+                    "hw_packets": 0,
+                    "fs_packets": 0,
+                    "ps_packets": 0,
+                    "rate_pps": 0
+                  }
+                },
+                "flags": [
+                  "C",
+                  "HW"
+                ],
+                "software": {
+                  "packets": 0,
+                  "packets_per_second": 0,
+                  "average_packet_size": 0,
+                  "kilobits_per_second": 0,
+                  "total": 0,
+                  "rpf_failed": 0,
+                  "other_drops": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

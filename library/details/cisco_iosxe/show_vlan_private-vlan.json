@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan private-vlan",
+  "schema": {
+    "name": "ShowVlanPrivateVlanResult",
+    "fields": {
+      "primary_vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "SecondaryVlan",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false
+                },
+                "ports": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show vlan private-vlan with multiple ports",
+      "input": "Primary Secondary Type              Ports\n------- --------- ----------------- ------------------------------------------\n500     501       community         Twe1/0/7, Twe1/0/8, Twe1/0/33\n500     502       isolated          Twe1/0/22, Twe1/0/23\n",
+      "expected": {
+        "primary_vlans": {
+          "500": {
+            "501": {
+              "type": "community",
+              "ports": [
+                "TwentyFiveGigE1/0/7",
+                "TwentyFiveGigE1/0/8",
+                "TwentyFiveGigE1/0/33"
+              ]
+            },
+            "502": {
+              "type": "isolated",
+              "ports": [
+                "TwentyFiveGigE1/0/22",
+                "TwentyFiveGigE1/0/23"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show vlan private-vlan with unassigned vlan",
+      "input": "Primary Secondary Type              Ports\n------- --------- ----------------- ------------------------------------------\n500     501       isolated          Gi1/0/3\n500     502       community\n",
+      "expected": {
+        "primary_vlans": {
+          "500": {
+            "501": {
+              "type": "isolated",
+              "ports": [
+                "GigabitEthernet1/0/3"
+              ]
+            },
+            "502": {
+              "type": "community"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim rp",
+  "schema": {
+    "name": "ShowIpPimVrfRpResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "GroupMapping",
+            "fields": {
+              "rp": {
+                "type": "str",
+                "required": true
+              },
+              "uptime": {
+                "type": "str",
+                "required": false
+              },
+              "expires": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip pim rp with timers",
+      "input": "Group: 224.0.1.40, RP: 60.1.1.1, uptime 00:00:29, expires never\n",
+      "expected": {
+        "groups": {
+          "224.0.1.40": {
+            "rp": "60.1.1.1",
+            "uptime": "00:00:29",
+            "expires": "never"
+          }
+        }
+      }
+    }
+  ]
+}

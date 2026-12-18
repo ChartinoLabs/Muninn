@@ -1,0 +1,133 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show storm-control",
+  "schema": {
+    "name": "ShowStormControlResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "StormFilter",
+              "fields": {
+                "filter_state": {
+                  "type": "str",
+                  "required": false
+                },
+                "upper": {
+                  "type": "str",
+                  "required": false
+                },
+                "lower": {
+                  "type": "str",
+                  "required": false
+                },
+                "current": {
+                  "type": "str",
+                  "required": false
+                },
+                "action": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show storm-control with shutdown",
+      "input": "Key: U - Unicast, B - Broadcast, M - Multicast, UU - Unknown Unicast\nInterface       Filter State   Upper        Lower        Current         Action     Type\n---------       -------------  -----------  -----------  -------------   ---------  ----\nTe1/0/3         Forwarding           5.00%        1.00%          0.00%    Shutdown     B\nTe1/0/3         Forwarding           5.00%        1.00%          0.00%    Shutdown     M\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet1/0/3": {
+            "B": {
+              "filter_state": "Forwarding",
+              "upper": "5.00%",
+              "lower": "1.00%",
+              "current": "0.00%",
+              "action": "Shutdown"
+            },
+            "M": {
+              "filter_state": "Forwarding",
+              "upper": "5.00%",
+              "lower": "1.00%",
+              "current": "0.00%",
+              "action": "Shutdown"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show storm-control with packets per second",
+      "input": "Key: U - Unicast, B - Broadcast, M - Multicast, UU - Unknown Unicast\nInterface       Filter State   Upper        Lower        Current         Action     Type\n---------       -------------  -----------  -----------  -------------   ---------  ----\nGi1/0/3         Forwarding           1k pps       1k pps             0 pps        None     U\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/3": {
+            "U": {
+              "filter_state": "Forwarding",
+              "upper": "1k pps",
+              "lower": "1k pps",
+              "current": "0 pps"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show storm-control with multiple filters",
+      "input": "Key: U - Unicast, B - Broadcast, M - Multicast, UU - Unknown Unicast\nInterface       Filter State   Upper        Lower        Current         Action     Type\n---------       -------------  -----------  -----------  -------------   ---------  ----\nGi1/0/12        Link Down           10.00%       10.00%          0.00%        None     B\nGi1/0/12        Link Down           20.00%       20.00%          0.00%        None     U\nTw1/0/18        Forwarding           0.20%        0.10%          0.00%        None     U\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/12": {
+            "B": {
+              "filter_state": "Link Down",
+              "upper": "10.00%",
+              "lower": "10.00%",
+              "current": "0.00%"
+            },
+            "U": {
+              "filter_state": "Link Down",
+              "upper": "20.00%",
+              "lower": "20.00%",
+              "current": "0.00%"
+            }
+          },
+          "TwoGigabitEthernet1/0/18": {
+            "U": {
+              "filter_state": "Forwarding",
+              "upper": "0.20%",
+              "lower": "0.10%",
+              "current": "0.00%"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show storm-control with unknown unicast",
+      "input": "Key: U - Unicast, B - Broadcast, M - Multicast, UU - Unknown Unicast\nInterface       Filter State   Upper        Lower        Current         Action     Type\n---------       -------------  -----------  -----------  -------------   ---------  ----\nGi1/0/3         Forwarding         950 pps      950 pps             0 pps        None    UU\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/3": {
+            "UU": {
+              "filter_state": "Forwarding",
+              "upper": "950 pps",
+              "lower": "950 pps",
+              "current": "0 pps"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

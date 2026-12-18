@@ -1,0 +1,126 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp snooping",
+  "schema": {
+    "name": "ShowIpIgmpSnoopingResult",
+    "fields": {
+      "global_settings": {
+        "type": {
+          "name": "Settings",
+          "fields": {
+            "admin_state": {
+              "type": "str",
+              "required": false
+            },
+            "oper_state": {
+              "type": "str",
+              "required": false
+            },
+            "igmpv3_snooping": {
+              "type": "str",
+              "required": false
+            },
+            "igmpv2_immediate_leave": {
+              "type": "str",
+              "required": false
+            },
+            "explicit_host_tracking": {
+              "type": "str",
+              "required": false
+            },
+            "report_suppression": {
+              "type": "str",
+              "required": false
+            },
+            "eht_db_limit": {
+              "type": "int",
+              "required": false
+            },
+            "eht_db_count": {
+              "type": "int",
+              "required": false
+            },
+            "tcn_solicit_query": {
+              "type": "str",
+              "required": false
+            },
+            "tcn_flood_query_count": {
+              "type": "int",
+              "required": false
+            },
+            "robustness_variable": {
+              "type": "int",
+              "required": false
+            },
+            "last_member_query_count": {
+              "type": "int",
+              "required": false
+            },
+            "last_member_query_interval": {
+              "type": "int",
+              "required": false
+            },
+            "check_ttl_1": {
+              "type": "str",
+              "required": false
+            },
+            "check_router_alert_option": {
+              "type": "str",
+              "required": false
+            }
+          }
+        },
+        "required": true
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "Settings"
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip igmp snooping with global and vlan settings",
+      "input": "DNAC-9#show ip igmp snooping\nGlobal IGMP Snooping configuration:\n-------------------------------------------\nIGMP snooping Oper State     : Enabled\nIGMPv3 snooping              : Enabled\nReport suppression           : Enabled\nEHT DB limit/count           : 100000/0\nTCN solicit query            : Disabled\nTCN flood query count        : 2\nRobustness variable          : 2\nLast member query count      : 2\nLast member query interval   : 1000\nCheck TTL=1                  : No\nCheck Router-Alert-Option    : No\n\n\nVlan 1:\n--------\nIGMP snooping Admin State           : Enabled\nIGMP snooping Oper State            : Enabled\nIGMPv2 immediate leave              : Disabled\nExplicit host tracking              : Enabled\nReport suppression                  : Enabled\nRobustness variable                 : 2\nLast member query count             : 2\nLast member query interval          : 1000\nEHT DB limit/count                  : 100000/0\nCheck TTL=1                         : Yes\nCheck Router-Alert-Option           : Yes\n\nDNAC-9#\n",
+      "expected": {
+        "global_settings": {
+          "oper_state": "Enabled",
+          "igmpv3_snooping": "Enabled",
+          "report_suppression": "Enabled",
+          "eht_db_limit": 100000,
+          "eht_db_count": 0,
+          "tcn_solicit_query": "Disabled",
+          "tcn_flood_query_count": 2,
+          "robustness_variable": 2,
+          "last_member_query_count": 2,
+          "last_member_query_interval": 1000,
+          "check_ttl_1": "No",
+          "check_router_alert_option": "No"
+        },
+        "vlans": {
+          "1": {
+            "admin_state": "Enabled",
+            "oper_state": "Enabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "report_suppression": "Enabled",
+            "robustness_variable": 2,
+            "last_member_query_count": 2,
+            "last_member_query_interval": 1000,
+            "eht_db_limit": 100000,
+            "eht_db_count": 0,
+            "check_ttl_1": "Yes",
+            "check_router_alert_option": "Yes"
+          }
+        }
+      }
+    }
+  ]
+}

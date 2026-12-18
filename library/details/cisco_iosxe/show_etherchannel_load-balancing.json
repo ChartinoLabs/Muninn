@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show etherchannel load-balancing",
+  "schema": {
+    "name": "ShowEtherchannelLoadBalancingResult",
+    "fields": {
+      "method": {
+        "type": "str",
+        "required": false
+      },
+      "algorithm": {
+        "type": "str",
+        "required": false
+      },
+      "port_channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "LoadBalancing",
+            "fields": {
+              "method": {
+                "type": "str",
+                "required": false
+              },
+              "algorithm": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "load_five_sec_percent": {
+        "type": "int",
+        "required": false
+      },
+      "load_five_sec_interrupt_percent": {
+        "type": "int",
+        "required": false
+      },
+      "load_one_min_percent": {
+        "type": "int",
+        "required": false
+      },
+      "load_five_min_percent": {
+        "type": "int",
+        "required": false
+      },
+      "time_source": {
+        "type": "str",
+        "required": false
+      },
+      "time": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show etherchannel load-balancing with flow based",
+      "input": "\nRouter#sh etherchannel load-balancing\nLoad for five secs: 50%/2%; one minute: 38%; five minutes: 56%\nTime source is NTP, *16:28:54.625 EST Sat Nov 12 2016\nEtherChannel Load-Balancing Method:\nGlobal LB Method: flow-based\nLB Algo type: Source Destination IP\n\n  Port-Channel:                       LB Method\n    Port-channel1                   :  flow-based (Source Destination IP)\n",
+      "expected": {
+        "port_channels": {
+          "Port-channel1": {
+            "method": "flow-based",
+            "algorithm": "Source Destination IP"
+          }
+        },
+        "load_five_sec_percent": 50,
+        "load_five_sec_interrupt_percent": 2,
+        "load_one_min_percent": 38,
+        "load_five_min_percent": 56,
+        "time_source": "NTP",
+        "time": "*16:28:54.625 EST Sat Nov 12 2016",
+        "method": "flow-based",
+        "algorithm": "Source Destination IP"
+      }
+    },
+    {
+      "name": "show etherchannel load-balancing with global only",
+      "input": "\nP3#show etherchannel load-balancing\nLoad for five secs: 3%/0%; one minute: 4%; five minutes: 2%\nNo time source, *15:30:14.148 UTC Sat Jan 31 1970\nEtherChannel Load-Balancing Method:\nGlobal LB Method: flow-based\nLB Algo type: Source Destination IP\n\n  Port-Channel:                       LB Method\n",
+      "expected": {
+        "port_channels": {},
+        "load_five_sec_percent": 3,
+        "load_five_sec_interrupt_percent": 0,
+        "load_one_min_percent": 4,
+        "load_five_min_percent": 2,
+        "time": "*15:30:14.148 UTC Sat Jan 31 1970",
+        "method": "flow-based",
+        "algorithm": "Source Destination IP"
+      }
+    }
+  ]
+}

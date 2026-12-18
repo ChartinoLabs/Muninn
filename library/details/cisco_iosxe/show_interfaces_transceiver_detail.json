@@ -1,0 +1,535 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces transceiver detail",
+  "schema": {
+    "name": "ShowInterfacesTransceiverDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Transceiver",
+            "fields": {
+              "module": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": "float"
+                  }
+                },
+                "required": true
+              },
+              "lanes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": "float"
+                    }
+                  }
+                },
+                "required": false
+              },
+              "idprom": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "str | int | float | dict[str, muninn.parsers.iosxe.show_interfaces_transceiver_detail.LinkReach]"
+                },
+                "required": false
+              },
+              "pages": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": "str"
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "calibration": {
+        "type": "str",
+        "required": false
+      },
+      "thresholds_calibrated": {
+        "type": "bool",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show interfaces transceiver detail with multiple ports",
+      "input": "mA: milliamperes, dBm: decibels (milliwatts), NA or N/A: not applicable.\n++ : high alarm, +  : high warning, -  : low warning, -- : low alarm.\nA2D readouts (if they differ), are reported in parentheses.\nThe threshold values are calibrated.\n\n                                High Alarm  High Warn  Low Warn   Low Alarm\n             Temperature        Threshold   Threshold  Threshold  Threshold\nPort         (Celsius)          (Celsius)   (Celsius)  (Celsius)  (Celsius)\n---------    -----------------  ----------  ---------  ---------  ---------\nTe1/1/1      48.5                   75.0       70.0        0.0       -5.0\nTe1/1/2      49.3                   75.0       70.0        0.0       -5.0\nTe1/1/3      49.5                   75.0       70.0        0.0       -5.0\n\n                                High Alarm  High Warn  Low Warn   Low Alarm\n             Voltage            Threshold   Threshold  Threshold  Threshold\nPort         (Volts)            (Volts)     (Volts)    (Volts)    (Volts)\n---------    -----------------  ----------  ---------  ---------  ---------\nTe1/1/1      3.28                   3.63       3.46       3.13       2.97\nTe1/1/2      3.28                   3.63       3.46       3.13       2.97\nTe1/1/3      3.29                   3.63       3.46       3.13       2.97\n\n                                  High Alarm  High Warn  Low Warn   Low Alarm\n                 Current          Threshold   Threshold  Threshold  Threshold\nPort       Lane  (milliamperes)   (mA)        (mA)       (mA)       (mA)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nTe1/1/1    N/A    8.6                 11.8       10.8        5.0        4.0\nTe1/1/2    N/A    8.4                 11.8       10.8        5.0        4.0\nTe1/1/3    N/A    8.2                 11.8       10.8        5.0        4.0\n\n                 Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                 Transmit Power   Threshold   Threshold  Threshold  Threshold\nPort       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nTe1/1/1    N/A   -1.9                  1.7       -1.3       -7.3      -11.3\nTe1/1/2    N/A   -2.6                  1.7       -1.3       -7.3      -11.3\nTe1/1/3    N/A   -2.6                  1.7       -1.3       -7.3      -11.3\n\n                 Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                 Receive Power    Threshold   Threshold  Threshold  Threshold\nPort       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nTe1/1/1    N/A  -13.3                  2.0       -1.0       -9.9      -13.9\nTe1/1/2    N/A  -14.6                  2.0       -1.0       -9.9      -13.9\nTe1/1/3    N/A   -2.2                  2.0       -1.0       -9.9      -13.9\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet1/1/1": {
+            "module": {
+              "temperature": {
+                "value_celsius": 48.5,
+                "high_alarm_celsius": 75.0,
+                "high_warn_celsius": 70.0,
+                "low_warn_celsius": 0.0,
+                "low_alarm_celsius": -5.0
+              },
+              "voltage": {
+                "value_volts": 3.28,
+                "high_alarm_volts": 3.63,
+                "high_warn_volts": 3.46,
+                "low_warn_volts": 3.13,
+                "low_alarm_volts": 2.97
+              },
+              "current": {
+                "value_ma": 8.6,
+                "high_alarm_ma": 11.8,
+                "high_warn_ma": 10.8,
+                "low_warn_ma": 5.0,
+                "low_alarm_ma": 4.0
+              },
+              "tx_power": {
+                "value_dbm": -1.9,
+                "high_alarm_dbm": 1.7,
+                "high_warn_dbm": -1.3,
+                "low_warn_dbm": -7.3,
+                "low_alarm_dbm": -11.3
+              },
+              "rx_power": {
+                "value_dbm": -13.3,
+                "high_alarm_dbm": 2.0,
+                "high_warn_dbm": -1.0,
+                "low_warn_dbm": -9.9,
+                "low_alarm_dbm": -13.9
+              }
+            }
+          },
+          "TenGigabitEthernet1/1/2": {
+            "module": {
+              "temperature": {
+                "value_celsius": 49.3,
+                "high_alarm_celsius": 75.0,
+                "high_warn_celsius": 70.0,
+                "low_warn_celsius": 0.0,
+                "low_alarm_celsius": -5.0
+              },
+              "voltage": {
+                "value_volts": 3.28,
+                "high_alarm_volts": 3.63,
+                "high_warn_volts": 3.46,
+                "low_warn_volts": 3.13,
+                "low_alarm_volts": 2.97
+              },
+              "current": {
+                "value_ma": 8.4,
+                "high_alarm_ma": 11.8,
+                "high_warn_ma": 10.8,
+                "low_warn_ma": 5.0,
+                "low_alarm_ma": 4.0
+              },
+              "tx_power": {
+                "value_dbm": -2.6,
+                "high_alarm_dbm": 1.7,
+                "high_warn_dbm": -1.3,
+                "low_warn_dbm": -7.3,
+                "low_alarm_dbm": -11.3
+              },
+              "rx_power": {
+                "value_dbm": -14.6,
+                "high_alarm_dbm": 2.0,
+                "high_warn_dbm": -1.0,
+                "low_warn_dbm": -9.9,
+                "low_alarm_dbm": -13.9
+              }
+            }
+          },
+          "TenGigabitEthernet1/1/3": {
+            "module": {
+              "temperature": {
+                "value_celsius": 49.5,
+                "high_alarm_celsius": 75.0,
+                "high_warn_celsius": 70.0,
+                "low_warn_celsius": 0.0,
+                "low_alarm_celsius": -5.0
+              },
+              "voltage": {
+                "value_volts": 3.29,
+                "high_alarm_volts": 3.63,
+                "high_warn_volts": 3.46,
+                "low_warn_volts": 3.13,
+                "low_alarm_volts": 2.97
+              },
+              "current": {
+                "value_ma": 8.2,
+                "high_alarm_ma": 11.8,
+                "high_warn_ma": 10.8,
+                "low_warn_ma": 5.0,
+                "low_alarm_ma": 4.0
+              },
+              "tx_power": {
+                "value_dbm": -2.6,
+                "high_alarm_dbm": 1.7,
+                "high_warn_dbm": -1.3,
+                "low_warn_dbm": -7.3,
+                "low_alarm_dbm": -11.3
+              },
+              "rx_power": {
+                "value_dbm": -2.2,
+                "high_alarm_dbm": 2.0,
+                "high_warn_dbm": -1.0,
+                "low_warn_dbm": -9.9,
+                "low_alarm_dbm": -13.9
+              }
+            }
+          }
+        },
+        "thresholds_calibrated": true
+      }
+    },
+    {
+      "name": "show interfaces transceiver detail with unavailable readings",
+      "input": "ITU Channel not available (Wavelength not available),\n    Transceiver is internally calibrated.\n    mA: milliamperes, dBm: decibels (milliwatts), NA or N/A: not applicable.\n    ++ : high alarm, +  : high warning, -  : low warning, -- : low alarm.\n    A2D readouts (if they differ), are reported in parentheses.\n    The threshold values are calibrated.\n\n                                    High Alarm  High Warn  Low Warn   Low Alarm\n                 Temperature        Threshold   Threshold  Threshold  Threshold\n    Port         (Celsius)          (Celsius)   (Celsius)  (Celsius)  (Celsius)\n    ---------    -----------------  ----------  ---------  ---------  ---------\n    Twe2/1/1     N/A                   90.0       85.0       -5.0      -10.0\n\n                                    High Alarm  High Warn  Low Warn   Low Alarm\n                 Voltage            Threshold   Threshold  Threshold  Threshold\n    Port         (Volts)            (Volts)     (Volts)    (Volts)    (Volts)\n    ---------    -----------------  ----------  ---------  ---------  ---------\n    Twe2/1/1     N/A                   3.60       3.50       3.05       3.00\n\n                                      High Alarm  High Warn  Low Warn   Low Alarm\n                     Current          Threshold   Threshold  Threshold  Threshold\n    Port       Lane  (milliamperes)   (mA)        (mA)       (mA)       (mA)\n    ---------  ----  ---------------  ----------  ---------  ---------  ---------\n    Twe2/1/1   N/A    5.7                 50.0       40.0        2.0        1.0\n\n                     Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                     Transmit Power   Threshold   Threshold  Threshold  Threshold\n    Port       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n    ---------  ----  ---------------  ----------  ---------  ---------  ---------\n    Twe2/1/1   N/A   -2.7                  1.0        0.0       -8.3       -9.3\n\n                     Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                     Receive Power    Threshold   Threshold  Threshold  Threshold\n    Port       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n    ---------  ----  ---------------  ----------  ---------  ---------  ---------\n    Twe2/1/1   N/A   -3.5                  1.0        0.0      -12.1      -13.1\n",
+      "expected": {
+        "interfaces": {
+          "TwentyFiveGigE2/1/1": {
+            "module": {
+              "temperature": {
+                "high_alarm_celsius": 90.0,
+                "high_warn_celsius": 85.0,
+                "low_warn_celsius": -5.0,
+                "low_alarm_celsius": -10.0
+              },
+              "voltage": {
+                "high_alarm_volts": 3.6,
+                "high_warn_volts": 3.5,
+                "low_warn_volts": 3.05,
+                "low_alarm_volts": 3.0
+              },
+              "current": {
+                "value_ma": 5.7,
+                "high_alarm_ma": 50.0,
+                "high_warn_ma": 40.0,
+                "low_warn_ma": 2.0,
+                "low_alarm_ma": 1.0
+              },
+              "tx_power": {
+                "value_dbm": -2.7,
+                "high_alarm_dbm": 1.0,
+                "high_warn_dbm": 0.0,
+                "low_warn_dbm": -8.3,
+                "low_alarm_dbm": -9.3
+              },
+              "rx_power": {
+                "value_dbm": -3.5,
+                "high_alarm_dbm": 1.0,
+                "high_warn_dbm": 0.0,
+                "low_warn_dbm": -12.1,
+                "low_alarm_dbm": -13.1
+              }
+            }
+          }
+        },
+        "calibration": "internal",
+        "thresholds_calibrated": true
+      }
+    },
+    {
+      "name": "show interfaces transceiver detail with optical lanes",
+      "input": "Transceiver is internally calibrated.\nmA: milliamperes, dBm: decibels (milliwatts), NA or N/A: not applicable.\n++ : high alarm, +  : high warning, -  : low warning, -- : low alarm.\nA2D readouts (if they differ), are reported in parentheses.\nThe threshold values are calibrated.\n                                High Alarm  High Warn  Low Warn   Low Alarm\n             Temperature        Threshold   Threshold  Threshold  Threshold\nPort         (Celsius)          (Celsius)   (Celsius)  (Celsius)  (Celsius)\n---------    -----------------  ----------  ---------  ---------  ---------\nHu2/6/0/15     40.9                   65.0       60.0       10.0        5.0\n                                High Alarm  High Warn  Low Warn   Low Alarm\n             Voltage            Threshold   Threshold  Threshold  Threshold\nPort         (Volts)            (Volts)     (Volts)    (Volts)    (Volts)\n---------    -----------------  ----------  ---------  ---------  ---------\nHu2/6/0/15     3.26                   3.63       3.46       3.13       2.97\n                                  High Alarm  High Warn  Low Warn   Low Alarm\n                 Current          Threshold   Threshold  Threshold  Threshold\nPort       Lane  (milliamperes)   (mA)        (mA)       (mA)       (mA)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nHu2/6/0/15   1      7.5                 10.0        8.5        3.0        2.0\nHu2/6/0/15   2      7.5                 10.0        8.5        3.0        2.0\nHu2/6/0/15   3      7.5                 10.0        8.5        3.0        2.0\nHu2/6/0/15   4      7.5                 10.0        8.5        3.0        2.0\n                 Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                 Transmit Power   Threshold   Threshold  Threshold  Threshold\nPort       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nHu2/6/0/15   1     0.93                 7.00       4.00      -6.00     -10.01\nHu2/6/0/15   2     0.93                 7.00       4.00      -6.00     -10.01\nHu2/6/0/15   3     0.73                 7.00       4.00      -6.00     -10.01\nHu2/6/0/15   4     0.73                 7.00       4.00      -6.00     -10.01\n                 Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                 Receive Power    Threshold   Threshold  Threshold  Threshold\nPort       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nHu2/6/0/15   1     0.43                 7.00       4.00      -7.90     -11.91\nHu2/6/0/15   2     0.43                 7.00       4.00      -7.90     -11.91\nHu2/6/0/15   3     0.42                 7.00       4.00      -7.90     -11.91\nHu2/6/0/15   4     0.42                 7.00       4.00      -7.90     -11.91\n",
+      "expected": {
+        "interfaces": {
+          "HundredGigabitEthernet2/6/0/15": {
+            "module": {
+              "temperature": {
+                "value_celsius": 40.9,
+                "high_alarm_celsius": 65.0,
+                "high_warn_celsius": 60.0,
+                "low_warn_celsius": 10.0,
+                "low_alarm_celsius": 5.0
+              },
+              "voltage": {
+                "value_volts": 3.26,
+                "high_alarm_volts": 3.63,
+                "high_warn_volts": 3.46,
+                "low_warn_volts": 3.13,
+                "low_alarm_volts": 2.97
+              }
+            },
+            "lanes": {
+              "1": {
+                "current": {
+                  "value_ma": 7.5,
+                  "high_alarm_ma": 10.0,
+                  "high_warn_ma": 8.5,
+                  "low_warn_ma": 3.0,
+                  "low_alarm_ma": 2.0
+                },
+                "tx_power": {
+                  "value_dbm": 0.93,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -6.0,
+                  "low_alarm_dbm": -10.01
+                },
+                "rx_power": {
+                  "value_dbm": 0.43,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -7.9,
+                  "low_alarm_dbm": -11.91
+                }
+              },
+              "2": {
+                "current": {
+                  "value_ma": 7.5,
+                  "high_alarm_ma": 10.0,
+                  "high_warn_ma": 8.5,
+                  "low_warn_ma": 3.0,
+                  "low_alarm_ma": 2.0
+                },
+                "tx_power": {
+                  "value_dbm": 0.93,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -6.0,
+                  "low_alarm_dbm": -10.01
+                },
+                "rx_power": {
+                  "value_dbm": 0.43,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -7.9,
+                  "low_alarm_dbm": -11.91
+                }
+              },
+              "3": {
+                "current": {
+                  "value_ma": 7.5,
+                  "high_alarm_ma": 10.0,
+                  "high_warn_ma": 8.5,
+                  "low_warn_ma": 3.0,
+                  "low_alarm_ma": 2.0
+                },
+                "tx_power": {
+                  "value_dbm": 0.73,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -6.0,
+                  "low_alarm_dbm": -10.01
+                },
+                "rx_power": {
+                  "value_dbm": 0.42,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -7.9,
+                  "low_alarm_dbm": -11.91
+                }
+              },
+              "4": {
+                "current": {
+                  "value_ma": 7.5,
+                  "high_alarm_ma": 10.0,
+                  "high_warn_ma": 8.5,
+                  "low_warn_ma": 3.0,
+                  "low_alarm_ma": 2.0
+                },
+                "tx_power": {
+                  "value_dbm": 0.73,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -6.0,
+                  "low_alarm_dbm": -10.01
+                },
+                "rx_power": {
+                  "value_dbm": 0.42,
+                  "high_alarm_dbm": 7.0,
+                  "high_warn_dbm": 4.0,
+                  "low_warn_dbm": -7.9,
+                  "low_alarm_dbm": -11.91
+                }
+              }
+            }
+          }
+        },
+        "calibration": "internal",
+        "thresholds_calibrated": true
+      }
+    },
+    {
+      "name": "show interfaces transceiver detail with idprom",
+      "input": "IDPROM for transceiver Te0/0/5:\n  Description                               = SFP+ optics (type 130)\n  Transceiver Type:                         = SFP+ 10GBASE-SR (273)\n  Product Identifier (PID)                  = SFP-10G-SR\n  Vendor Revision                           = G4.1\n  Serial Number (SN)                        = AAAAAAAAAAA\n  Vendor Name                               = CISCO-AVAGO\n  Vendor OUI (IEEE company ID)              = 00.17.6A (5994)\n  CLEI code                                 = AAAAAAAAAA\n  Cisco part number                         = 00-0000-00\n  Device State                              = Enabled.\n  Date code (yy/mm/dd)                      = 18/09/26\n  Connector type                            = LC.\n  Encoding                                  = 64B66B\n  Nominal bitrate                           = 10GE (10300 Mbits/s)\n  Minimum bit rate as % of nominal bit rate = not specified\n  Maximum bit rate as % of nominal bit rate = not specified\n\nSocket Verification\n\n\n  SFP-Plus IDPROM Page 0xA0:\n        000:        00 00 00 00 00 00 00 00 00 00\n        010:        00 00 00 00 00 00 00 00 00 00\n        020:        00 00 00 00 00 00 00 00 00 00\n        030:        00 00 00 00 00 00 00 00 00 00\n        040:        00 00 00 00 00 00 00 00 00 00\n        050:        00 00 00 00 00 00 00 00 00 00\n        060:        00 00 00 00 00 00 00 00 00 00\n        070:        00 00 00 00 00 00 00 00 00 00\n        080:        00 00 00 00 00 00 00 00 00 00\n        090:        00 00 00 00 00 00 00 00 00 00\n        100:        00 00 00 00 00 00 00 00 00 00\n        110:        00 00 00 00 00 00 00 00 00 00\n        120:        00 00 00 00 00 00 00 00 00 00\n        130:        00 00 00 00 00 00 00 00 00 00\n        140:        00 00 00 00 00 00 00 00 00 00\n        150:        00 00 00 00 00 00 00 00 00 00\n        160:        00 00 00 00 00 00 00 00 00 00\n        170:        00 00 00 00 00 00 00 00 00 00\n        180:        00 00 00 00 00 00 00 00 00 00\n        190:        00 00 00 00 00 00 00 00 00 00\n        200:        00 00 00 00 00 00 00 00 00 00\n        210:        00 00 00 00 00 00 00 00 00 00\n        220:        00 00 00 00\n\n  SFP-Plus IDPROM Page 0xA2:\n        000:        00 00 00 00 00 00 00 00 00 00\n        010:        00 00 00 00 00 00 00 00 00 00\n        020:        00 00 00 00 00 00 00 00 00 00\n        030:        00 00 00 00 00 00 00 00 00 00\n        040:        00 00 00 00 00 00 00 00 00 00\n        050:        00 00 00 00 00 00 00 00 00 00\n        060:        00 00 00 00 00 00 00 00 00 00\n        070:        00 00 00 00 00 00 00 00 00 00\n        080:        00 00 00 00 00 00 00 00 00 00\n        090:        00 00 00 00 00 00 00 00 00 00\n        100:        00 00 00 00 00 00 00 00 00 00\n        110:        00 00 00 00 00 00 00 00 00 00\n        120:        00 00 00 00 00 00 00 00 00 00\n        130:        00 00 00 00 00 00 00 00 00 00\n        140:        00 00 00 00 00 00 00 00 00 00\n        150:        00 00 00 00 00 00 00 00 00 00\n        160:        00 00 00 00 00 00 00 00 00 00\n        170:        00 00 00 00 00 00 00 00 00 00\n        180:        00 00 00 00 00 00 00 00 00 00\n        190:        00 00 00 00 00 00 00 00 00 00\n        200:        00 00 00 00 00 00 00 00 00 00\n        210:        00 00 00 00 00 00 00 00 00 00\n        220:        00 00 00 00 00 00 00 00 00 00\n        230:        00 00 00 00 00 00 00 00 00 00\n        240:        00 00 00 00 00 00 00 00 00 00\n        250:        00 00 00 00 00 00\n  Link reach for 9u fiber (km)                       = LRM-SM(300m) (0)\n  Link reach for 50u OM2 fiber (m)                   = SR(82m) (8)\n                                                       10GFC-SW(82m) (8)\n  Link reach for 62.5u fiber (m)                     = SR(26m) (2)\n                                                       8GFC-SW(21m) (2)\n  Link reach for 50u OM3 fiber (m)                   = SR(300m) (30)\n                                                       10GFC-SW(300m) (30)\n  Nominal laser wavelength                      = 850 nm.\n  DWDM wavelength fraction                      = 850.0  nm.\n  Supported options                                  = Tx disable\n                                                       Tx fault signal\n                                                       Loss of signal (standard implementation)\n  Supported enhanced options                         = Alarms for monitored parameters\n                                                       Software Tx disable\n                                                       Software Tx fault monitoring\n                                                       Software Rx LOS monitoring\n  Diagnostic monitoring                              = Digital diagnostics supported\n                                                       Diagnostics are internally calibrated\n                                                       Rx power measured is \"Average power\"\n\n mA: milliamperes, dBm: decibels (milliwatts), NA or N/A: not applicable.\n++ : high alarm, +  : high warning, -  : low warning, -- : low alarm.\nA2D readouts (if they differ), are reported in parentheses.\nThe threshold values are calibrated.\n\n                                High Alarm  High Warn  Low Warn   Low Alarm\n             Temperature        Threshold   Threshold  Threshold  Threshold\nPort         (Celsius)          (Celsius)   (Celsius)  (Celsius)  (Celsius)\n---------    -----------------  ----------  ---------  ---------  ---------\nTe0/0/5      26.9                   75.0       70.0        0.0       -5.0\n\n                                High Alarm  High Warn  Low Warn   Low Alarm\n             Voltage            Threshold   Threshold  Threshold  Threshold\nPort         (Volts)            (Volts)     (Volts)    (Volts)    (Volts)\n---------    -----------------  ----------  ---------  ---------  ---------\nTe0/0/5      3.30                   3.63       3.46       3.13       2.97\n\n                                  High Alarm  High Warn  Low Warn   Low Alarm\n                 Current          Threshold   Threshold  Threshold  Threshold\nPort       Lane  (milliamperes)   (mA)        (mA)       (mA)       (mA)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nTe0/0/5    N/A    7.4                 10.5       10.5        2.5        2.5\n\n                 Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                 Transmit Power   Threshold   Threshold  Threshold  Threshold\nPort       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nTe0/0/5    N/A   -2.3                  1.7       -1.3       -7.3      -11.3\n\n                 Optical          High Alarm  High Warn  Low Warn   Low Alarm\n                 Receive Power    Threshold   Threshold  Threshold  Threshold\nPort       Lane  (dBm)            (dBm)       (dBm)      (dBm)      (dBm)\n---------  ----  ---------------  ----------  ---------  ---------  ---------\nTe0/0/5    N/A  -40.0                  2.0       -1.0       -9.9      -13.9\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet0/0/5": {
+            "module": {
+              "temperature": {
+                "value_celsius": 26.9,
+                "high_alarm_celsius": 75.0,
+                "high_warn_celsius": 70.0,
+                "low_warn_celsius": 0.0,
+                "low_alarm_celsius": -5.0
+              },
+              "voltage": {
+                "value_volts": 3.3,
+                "high_alarm_volts": 3.63,
+                "high_warn_volts": 3.46,
+                "low_warn_volts": 3.13,
+                "low_alarm_volts": 2.97
+              },
+              "current": {
+                "value_ma": 7.4,
+                "high_alarm_ma": 10.5,
+                "high_warn_ma": 10.5,
+                "low_warn_ma": 2.5,
+                "low_alarm_ma": 2.5
+              },
+              "tx_power": {
+                "value_dbm": -2.3,
+                "high_alarm_dbm": 1.7,
+                "high_warn_dbm": -1.3,
+                "low_warn_dbm": -7.3,
+                "low_alarm_dbm": -11.3
+              },
+              "rx_power": {
+                "value_dbm": -40.0,
+                "high_alarm_dbm": 2.0,
+                "high_warn_dbm": -1.0,
+                "low_warn_dbm": -9.9,
+                "low_alarm_dbm": -13.9
+              }
+            },
+            "idprom": {
+              "description": "SFP+ optics (type 130)",
+              "transceiver_type": "SFP+ 10GBASE-SR (273)",
+              "product_identifier": "SFP-10G-SR",
+              "vendor_revision": "G4.1",
+              "serial_number": "AAAAAAAAAAA",
+              "vendor_name": "CISCO-AVAGO",
+              "vendor_oui": "00.17.6A (5994)",
+              "clei_code": "AAAAAAAAAA",
+              "cisco_part_number": "00-0000-00",
+              "device_state": "Enabled.",
+              "date_code": "18/09/26",
+              "connector_type": "LC.",
+              "encoding": "64B66B",
+              "nominal_bitrate_class": "10GE",
+              "nominal_bitrate_mbps": 10300,
+              "link_reach_for_9u_fiber": {
+                "LRM-SM": {
+                  "distance_m": 300,
+                  "encoded_value": 0
+                }
+              },
+              "link_reach_for_50u_om2_fiber": {
+                "SR": {
+                  "distance_m": 82,
+                  "encoded_value": 8
+                },
+                "10GFC-SW": {
+                  "distance_m": 82,
+                  "encoded_value": 8
+                }
+              },
+              "link_reach_for_62_5u_fiber": {
+                "SR": {
+                  "distance_m": 26,
+                  "encoded_value": 2
+                },
+                "8GFC-SW": {
+                  "distance_m": 21,
+                  "encoded_value": 2
+                }
+              },
+              "link_reach_for_50u_om3_fiber": {
+                "SR": {
+                  "distance_m": 300,
+                  "encoded_value": 30
+                },
+                "10GFC-SW": {
+                  "distance_m": 300,
+                  "encoded_value": 30
+                }
+              },
+              "nominal_laser_wavelength_nm": 850.0,
+              "dwdm_wavelength_fraction_nm": 850.0,
+              "supported_options": "Tx disable\nTx fault signal\nLoss of signal (standard implementation)",
+              "supported_enhanced_options": "Alarms for monitored parameters\nSoftware Tx disable\nSoftware Tx fault monitoring\nSoftware Rx LOS monitoring",
+              "diagnostic_monitoring": "Digital diagnostics supported\nDiagnostics are internally calibrated\nRx power measured is \"Average power\""
+            },
+            "pages": {
+              "0xA0": {
+                "000": "00 00 00 00 00 00 00 00 00 00",
+                "010": "00 00 00 00 00 00 00 00 00 00",
+                "020": "00 00 00 00 00 00 00 00 00 00",
+                "030": "00 00 00 00 00 00 00 00 00 00",
+                "040": "00 00 00 00 00 00 00 00 00 00",
+                "050": "00 00 00 00 00 00 00 00 00 00",
+                "060": "00 00 00 00 00 00 00 00 00 00",
+                "070": "00 00 00 00 00 00 00 00 00 00",
+                "080": "00 00 00 00 00 00 00 00 00 00",
+                "090": "00 00 00 00 00 00 00 00 00 00",
+                "100": "00 00 00 00 00 00 00 00 00 00",
+                "110": "00 00 00 00 00 00 00 00 00 00",
+                "120": "00 00 00 00 00 00 00 00 00 00",
+                "130": "00 00 00 00 00 00 00 00 00 00",
+                "140": "00 00 00 00 00 00 00 00 00 00",
+                "150": "00 00 00 00 00 00 00 00 00 00",
+                "160": "00 00 00 00 00 00 00 00 00 00",
+                "170": "00 00 00 00 00 00 00 00 00 00",
+                "180": "00 00 00 00 00 00 00 00 00 00",
+                "190": "00 00 00 00 00 00 00 00 00 00",
+                "200": "00 00 00 00 00 00 00 00 00 00",
+                "210": "00 00 00 00 00 00 00 00 00 00",
+                "220": "00 00 00 00"
+              },
+              "0xA2": {
+                "000": "00 00 00 00 00 00 00 00 00 00",
+                "010": "00 00 00 00 00 00 00 00 00 00",
+                "020": "00 00 00 00 00 00 00 00 00 00",
+                "030": "00 00 00 00 00 00 00 00 00 00",
+                "040": "00 00 00 00 00 00 00 00 00 00",
+                "050": "00 00 00 00 00 00 00 00 00 00",
+                "060": "00 00 00 00 00 00 00 00 00 00",
+                "070": "00 00 00 00 00 00 00 00 00 00",
+                "080": "00 00 00 00 00 00 00 00 00 00",
+                "090": "00 00 00 00 00 00 00 00 00 00",
+                "100": "00 00 00 00 00 00 00 00 00 00",
+                "110": "00 00 00 00 00 00 00 00 00 00",
+                "120": "00 00 00 00 00 00 00 00 00 00",
+                "130": "00 00 00 00 00 00 00 00 00 00",
+                "140": "00 00 00 00 00 00 00 00 00 00",
+                "150": "00 00 00 00 00 00 00 00 00 00",
+                "160": "00 00 00 00 00 00 00 00 00 00",
+                "170": "00 00 00 00 00 00 00 00 00 00",
+                "180": "00 00 00 00 00 00 00 00 00 00",
+                "190": "00 00 00 00 00 00 00 00 00 00",
+                "200": "00 00 00 00 00 00 00 00 00 00",
+                "210": "00 00 00 00 00 00 00 00 00 00",
+                "220": "00 00 00 00 00 00 00 00 00 00",
+                "230": "00 00 00 00 00 00 00 00 00 00",
+                "240": "00 00 00 00 00 00 00 00 00 00",
+                "250": "00 00 00 00 00 00"
+              }
+            }
+          }
+        },
+        "thresholds_calibrated": true
+      }
+    }
+  ]
+}

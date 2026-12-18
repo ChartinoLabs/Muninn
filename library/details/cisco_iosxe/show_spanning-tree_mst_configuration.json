@@ -1,0 +1,64 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show spanning-tree mst configuration",
+  "schema": {
+    "name": "ShowSpanningTreeMstConfigurationResult",
+    "fields": {
+      "name": {
+        "type": "str",
+        "required": false
+      },
+      "revision": {
+        "type": "int",
+        "required": true
+      },
+      "instances_configured": {
+        "type": "int",
+        "required": true
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "MstMapping",
+            "fields": {
+              "mapped_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show spanning-tree mst configuration with vlan ranges",
+      "input": "Name      [mst]\nRevision  111   Instances configured 2\n\nInstance  Vlans mapped\n--------  ---------------------------------------------------------------------\n0         1-99,201-4094\n10        100-200\n-------------------------------------------------------------------------------\n",
+      "expected": {
+        "name": "mst",
+        "revision": 111,
+        "instances_configured": 2,
+        "instances": {
+          "0": {
+            "mapped_vlans": [
+              "1-99",
+              "201-4094"
+            ]
+          },
+          "10": {
+            "mapped_vlans": [
+              "100-200"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

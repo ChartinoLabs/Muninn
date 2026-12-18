@@ -1,0 +1,112 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lacp counters",
+  "schema": {
+    "name": "ShowLacpCountersResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "LacpCounters",
+              "fields": {
+                "lacpdus_sent": {
+                  "type": "int",
+                  "required": false
+                },
+                "lacpdus_received": {
+                  "type": "int",
+                  "required": false
+                },
+                "markers_sent": {
+                  "type": "int",
+                  "required": false
+                },
+                "markers_received": {
+                  "type": "int",
+                  "required": false
+                },
+                "marker_responses_sent": {
+                  "type": "int",
+                  "required": false
+                },
+                "marker_responses_received": {
+                  "type": "int",
+                  "required": false
+                },
+                "lacpdu_errors": {
+                  "type": "int",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show lacp counters with two channel groups",
+      "input": "\ncsr1000v-2#show lacp counters\n             LACPDUs         Marker      Marker Response    LACPDUs\nPort       Sent   Recv     Sent   Recv     Sent   Recv      Pkts Err\n---------------------------------------------------------------------\nChannel group: 1\nGi2         27     22       0      0        0      0         0\nGi3         24     21       0      0        0      0         0\n\n             LACPDUs         Marker      Marker Response    LACPDUs\nPort       Sent   Recv     Sent   Recv     Sent   Recv      Pkts Err\n---------------------------------------------------------------------\nChannel group: 2\nGi4         24     31       0      0        0      0         0\nGi5         14     10       0      0        0      0         0\nGi6         13     11       0      0        0      0         0\n",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "GigabitEthernet2": {
+              "lacpdus_sent": 27,
+              "lacpdus_received": 22,
+              "markers_sent": 0,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "marker_responses_received": 0,
+              "lacpdu_errors": 0
+            },
+            "GigabitEthernet3": {
+              "lacpdus_sent": 24,
+              "lacpdus_received": 21,
+              "markers_sent": 0,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "marker_responses_received": 0,
+              "lacpdu_errors": 0
+            }
+          },
+          "2": {
+            "GigabitEthernet4": {
+              "lacpdus_sent": 24,
+              "lacpdus_received": 31,
+              "markers_sent": 0,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "marker_responses_received": 0,
+              "lacpdu_errors": 0
+            },
+            "GigabitEthernet5": {
+              "lacpdus_sent": 14,
+              "lacpdus_received": 10,
+              "markers_sent": 0,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "marker_responses_received": 0,
+              "lacpdu_errors": 0
+            },
+            "GigabitEthernet6": {
+              "lacpdus_sent": 13,
+              "lacpdus_received": 11,
+              "markers_sent": 0,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "marker_responses_received": 0,
+              "lacpdu_errors": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

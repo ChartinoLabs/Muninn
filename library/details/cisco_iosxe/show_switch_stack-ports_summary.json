@@ -1,0 +1,341 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show switch stack-ports summary",
+  "schema": {
+    "name": "ShowSwitchStackPortsSummaryResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "StackPortSummary",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false
+                },
+                "neighbor": {
+                  "type": "int",
+                  "required": false
+                },
+                "neighbor_port": {
+                  "type": "int",
+                  "required": false
+                },
+                "cable_length_cm": {
+                  "type": "int",
+                  "required": false
+                },
+                "no_cable": {
+                  "type": "bool",
+                  "required": false
+                },
+                "link_ok": {
+                  "type": "str",
+                  "required": false
+                },
+                "link_active": {
+                  "type": "str",
+                  "required": false
+                },
+                "sync_ok": {
+                  "type": "str",
+                  "required": false
+                },
+                "link_ok_changes": {
+                  "type": "int",
+                  "required": false
+                },
+                "in_loopback": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show switch stack-ports summary with switch neighbors",
+      "input": "Sw#/Port#  Port Status  Neighbor  Cable Length   Link OK   Link Active   Sync OK   #Changes to LinkOK  In Loopback\n-------------------------------------------------------------------------------------------------------------------\n1/1        OK           5         100cm          Yes       Yes           Yes       1                   No\n1/2        OK           2         50cm           Yes       Yes           Yes       1                   No\n2/1        OK           1         50cm           Yes       Yes           Yes       1                   No\n2/2        OK           3         50cm           Yes       Yes           Yes       1                   No\n3/1        OK           2         50cm           Yes       Yes           Yes       1                   No\n3/2        OK           4         50cm           Yes       Yes           Yes       1                   No\n4/1        OK           3         50cm           Yes       Yes           Yes       1                   No\n4/2        OK           5         50cm           Yes       Yes           Yes       1                   No\n5/1        OK           4         50cm           Yes       Yes           Yes       1                   No\n5/2        OK           1         100cm          Yes       Yes           Yes       1                   No\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 100,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 5
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 2
+            }
+          },
+          "2": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 1
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 3
+            }
+          },
+          "3": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 2
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 4
+            }
+          },
+          "4": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 3
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 5
+            }
+          },
+          "5": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 4
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 100,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show switch stack-ports summary with remote ports",
+      "input": "Sw#/Port#  Port Status  Neighbor/Port  Cable Length   Link OK   Link Active   Sync OK   #Changes to LinkOK  In Loopback\n-------------------------------------------------------------------------------------------------------------------\n1/1        OK           2/2            50cm           Yes       Yes           Yes       3                   No\n1/2        OK           3/1            100cm          Yes       Yes           Yes       1                   No\n2/1        OK           3/2            300cm          Yes       Yes           Yes       1                   No\n2/2        OK           1/1            50cm           Yes       Yes           Yes       1                   No\n3/1        OK           1/2            100cm          Yes       Yes           Yes       1                   No\n3/2        OK           2/1            300cm          Yes       Yes           Yes       3                   No\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 3,
+              "neighbor": 2,
+              "neighbor_port": 2
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 100,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 3,
+              "neighbor_port": 1
+            }
+          },
+          "2": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 300,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 3,
+              "neighbor_port": 2
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 1,
+              "neighbor_port": 1
+            }
+          },
+          "3": {
+            "1": {
+              "status": "OK",
+              "cable_length_cm": 100,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 1,
+              "neighbor": 1,
+              "neighbor_port": 2
+            },
+            "2": {
+              "status": "OK",
+              "cable_length_cm": 300,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "No",
+              "link_ok_changes": 3,
+              "neighbor": 2,
+              "neighbor_port": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show switch stack-ports summary with loopback",
+      "input": "Sw#/Port#  Port Status  Neighbor/Port  Cable Length   Link OK   Link Active   Sync OK   #Changes to LinkOK  In Loopback\n-------------------------------------------------------------------------------------------------------------------\n1/1        DOWN         NONE/NONE         No Cable       Yes       No            No        0                   Yes\n1/2        OK           2/2            No Cable       Yes       Yes           Yes       0                   Yes\n2/1        OK           3/2            No Cable       Yes       Yes           Yes       0                   Yes\n2/2        OK           1/2            No Cable       Yes       Yes           Yes       0                   Yes\n3/1        DOWN         NONE/NONE         No Cable       Yes       No            No        0                   Yes\n3/2        OK           2/1            No Cable       Yes       Yes           Yes       0                   Yes\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "1": {
+              "status": "DOWN",
+              "no_cable": true,
+              "link_ok": "Yes",
+              "link_active": "No",
+              "sync_ok": "No",
+              "in_loopback": "Yes",
+              "link_ok_changes": 0
+            },
+            "2": {
+              "status": "OK",
+              "no_cable": true,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "Yes",
+              "link_ok_changes": 0,
+              "neighbor": 2,
+              "neighbor_port": 2
+            }
+          },
+          "2": {
+            "1": {
+              "status": "OK",
+              "no_cable": true,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "Yes",
+              "link_ok_changes": 0,
+              "neighbor": 3,
+              "neighbor_port": 2
+            },
+            "2": {
+              "status": "OK",
+              "no_cable": true,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "Yes",
+              "link_ok_changes": 0,
+              "neighbor": 1,
+              "neighbor_port": 2
+            }
+          },
+          "3": {
+            "1": {
+              "status": "DOWN",
+              "no_cable": true,
+              "link_ok": "Yes",
+              "link_active": "No",
+              "sync_ok": "No",
+              "in_loopback": "Yes",
+              "link_ok_changes": 0
+            },
+            "2": {
+              "status": "OK",
+              "no_cable": true,
+              "link_ok": "Yes",
+              "link_active": "Yes",
+              "sync_ok": "Yes",
+              "in_loopback": "Yes",
+              "link_ok_changes": 0,
+              "neighbor": 2,
+              "neighbor_port": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

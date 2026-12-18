@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lacp neighbor",
+  "schema": {
+    "name": "ShowLacpNeighborResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "LacpNeighbor",
+              "fields": {
+                "flags": {
+                  "type": "str",
+                  "required": false
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false
+                },
+                "device_id": {
+                  "type": "str",
+                  "required": false
+                },
+                "age_seconds": {
+                  "type": "int",
+                  "required": false
+                },
+                "admin_key": {
+                  "type": "str",
+                  "required": false
+                },
+                "oper_key": {
+                  "type": "str",
+                  "required": false
+                },
+                "port_number": {
+                  "type": "str",
+                  "required": false
+                },
+                "port_state": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show lacp neighbor with partner flags",
+      "input": "\nsr1000v-2#show lacp neighbor\nFlags:  S - Device is requesting Slow LACPDUs\n        F - Device is requesting Fast LACPDUs\n        A - Device is in Active mode       P - Device is in Passive mode\n\nChannel group 1 neighbors\n\n                  LACP port                        Admin  Oper   Port    Port\nPort      Flags   Priority  Dev ID          Age    key    Key    Number  State\nGi2       SA      32768     001e.49ff.a3e6  25s    0x0    0x1    0x1     0x3D\nGi3       SA      32768     001e.49ff.a3e6  19s    0x0    0x1    0x1     0x3D\n\nChannel group 2 neighbors\n\n                  LACP port                        Admin  Oper   Port    Port\nPort      Flags   Priority  Dev ID          Age    key    Key    Number  State\nGi4       SP      32768     001e.49ff.a3e6  15s    0x0    0x2    0x1     0x3C\nGi5       SP      32768     001e.49ff.a3e6   1s    0x0    0x2    0x1     0x3C\nGi6       SP      32768     001e.49ff.a3e6   0s    0x0    0x2    0x1     0x3C\n",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "GigabitEthernet2": {
+              "flags": "SA",
+              "priority": 32768,
+              "device_id": "001e.49ff.a3e6",
+              "age_seconds": 25,
+              "admin_key": "0x0",
+              "oper_key": "0x1",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            },
+            "GigabitEthernet3": {
+              "flags": "SA",
+              "priority": 32768,
+              "device_id": "001e.49ff.a3e6",
+              "age_seconds": 19,
+              "admin_key": "0x0",
+              "oper_key": "0x1",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            }
+          },
+          "2": {
+            "GigabitEthernet4": {
+              "flags": "SP",
+              "priority": 32768,
+              "device_id": "001e.49ff.a3e6",
+              "age_seconds": 15,
+              "admin_key": "0x0",
+              "oper_key": "0x2",
+              "port_number": "0x1",
+              "port_state": "0x3C"
+            },
+            "GigabitEthernet5": {
+              "flags": "SP",
+              "priority": 32768,
+              "device_id": "001e.49ff.a3e6",
+              "age_seconds": 1,
+              "admin_key": "0x0",
+              "oper_key": "0x2",
+              "port_number": "0x1",
+              "port_state": "0x3C"
+            },
+            "GigabitEthernet6": {
+              "flags": "SP",
+              "priority": 32768,
+              "device_id": "001e.49ff.a3e6",
+              "age_seconds": 0,
+              "admin_key": "0x0",
+              "oper_key": "0x2",
+              "port_number": "0x1",
+              "port_state": "0x3C"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
