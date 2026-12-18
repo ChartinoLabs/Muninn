@@ -1,0 +1,179 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show arp traffic detail",
+  "schema": {
+    "name": "ShowArpTrafficDetailResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Statistics",
+            "fields": {
+              "requests_received": {
+                "type": "int",
+                "required": false
+              },
+              "replies_received": {
+                "type": "int",
+                "required": false
+              },
+              "requests_sent": {
+                "type": "int",
+                "required": false
+              },
+              "replies_sent": {
+                "type": "int",
+                "required": false
+              },
+              "proxy": {
+                "type": "int",
+                "required": false
+              },
+              "local_proxy": {
+                "type": "int",
+                "required": false
+              },
+              "gratuitous": {
+                "type": "int",
+                "required": false
+              },
+              "subscriber_requests_received": {
+                "type": "int",
+                "required": false
+              },
+              "subscriber_replies_sent": {
+                "type": "int",
+                "required": false
+              },
+              "subscriber_gratuitous_replies_sent": {
+                "type": "int",
+                "required": false
+              },
+              "resolve_requests_received": {
+                "type": "int",
+                "required": false
+              },
+              "resolve_requests_dropped": {
+                "type": "int",
+                "required": false
+              },
+              "out_of_memory": {
+                "type": "int",
+                "required": false
+              },
+              "no_buffers": {
+                "type": "int",
+                "required": false
+              },
+              "out_of_subnet": {
+                "type": "int",
+                "required": false
+              },
+              "total_entries": {
+                "type": "int",
+                "required": false
+              },
+              "dynamic": {
+                "type": "int",
+                "required": false
+              },
+              "interface": {
+                "type": "int",
+                "required": false
+              },
+              "standby": {
+                "type": "int",
+                "required": false
+              },
+              "alias": {
+                "type": "int",
+                "required": false
+              },
+              "static": {
+                "type": "int",
+                "required": false
+              },
+              "dhcp": {
+                "type": "int",
+                "required": false
+              },
+              "ip_packet_drops": {
+                "type": "int",
+                "required": false
+              },
+              "total_arp_idb": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ARP cache and traffic on two nodes",
+      "input": "RP/0/RP0/CPU0:R2_xrv9000#show arp traffic detail\nWed Mar 21 02:14:05.935 UTC\n\n-------------------------------------------------------------------------------\n0/0/CPU0\n-------------------------------------------------------------------------------\n\nARP statistics:\n  Recv: 108 requests, 8 replies\n  Sent: 8 requests, 108 replies (0 proxy, 0 local proxy, 2 gratuitous)\n  Subscriber Interface:\n\t\t 0 requests recv, 0 replies sent, 0 gratuitous replies sent\n  Resolve requests rcvd: 0\n  Resolve requests dropped: 0\n  Errors: 0 out of memory, 0 no buffers, 0 out of subnet\n\nARP cache:\n  Total ARP entries in cache: 4\n  Dynamic: 2, Interface: 2, Standby: 0\n  Alias: 0,   Static: 0,    DHCP: 0\n\n  IP Packet drop count for node 0/0/CPU0: 0\n\n  Total ARP-IDB:2\n\n\n-------------------------------------------------------------------------------\n0/RP0/CPU0\n-------------------------------------------------------------------------------\n\nARP statistics:\n  Recv: 0 requests, 0 replies\n  Sent: 0 requests, 0 replies (0 proxy, 0 local proxy, 0 gratuitous)\n  Subscriber Interface:\n\t\t 0 requests recv, 0 replies sent, 0 gratuitous replies sent\n  Resolve requests rcvd: 0\n  Resolve requests dropped: 0\n  Errors: 0 out of memory, 0 no buffers, 0 out of subnet\n\nARP cache:\n  Total ARP entries in cache: 0\n  Dynamic: 0, Interface: 0, Standby: 0\n  Alias: 0,   Static: 0,    DHCP: 0\n\n  IP Packet drop count for node 0/RP0/CPU0: 0\n\n  Total ARP-IDB:0\n",
+      "expected": {
+        "nodes": {
+          "0/0/CPU0": {
+            "requests_received": 108,
+            "replies_received": 8,
+            "requests_sent": 8,
+            "replies_sent": 108,
+            "proxy": 0,
+            "local_proxy": 0,
+            "gratuitous": 2,
+            "subscriber_requests_received": 0,
+            "subscriber_replies_sent": 0,
+            "subscriber_gratuitous_replies_sent": 0,
+            "resolve_requests_received": 0,
+            "resolve_requests_dropped": 0,
+            "out_of_memory": 0,
+            "no_buffers": 0,
+            "out_of_subnet": 0,
+            "total_entries": 4,
+            "dynamic": 2,
+            "interface": 2,
+            "standby": 0,
+            "alias": 0,
+            "static": 0,
+            "dhcp": 0,
+            "ip_packet_drops": 0,
+            "total_arp_idb": 2
+          },
+          "0/RP0/CPU0": {
+            "requests_received": 0,
+            "replies_received": 0,
+            "requests_sent": 0,
+            "replies_sent": 0,
+            "proxy": 0,
+            "local_proxy": 0,
+            "gratuitous": 0,
+            "subscriber_requests_received": 0,
+            "subscriber_replies_sent": 0,
+            "subscriber_gratuitous_replies_sent": 0,
+            "resolve_requests_received": 0,
+            "resolve_requests_dropped": 0,
+            "out_of_memory": 0,
+            "no_buffers": 0,
+            "out_of_subnet": 0,
+            "total_entries": 0,
+            "dynamic": 0,
+            "interface": 0,
+            "standby": 0,
+            "alias": 0,
+            "static": 0,
+            "dhcp": 0,
+            "ip_packet_drops": 0,
+            "total_arp_idb": 0
+          }
+        }
+      }
+    }
+  ]
+}

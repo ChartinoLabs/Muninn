@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show access-lists ethernet-services",
+  "schema": {
+    "name": "ShowAccessListsResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Rule",
+                "fields": {
+                  "action": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "protocol": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "match": {
+                    "type": "str",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet addresses and VLAN rules",
+      "input": "RP/0/0/CPU0:ios#show access-lists ethernet-services\nWed Mar 28 04:04:37.482 UTC\nethernet-services access-list eth_acl\n10 permit any any\nethernet-services access-list mac_acl\n10 permit host 0000.0000.0000 host 0000.0000.0000\n20 deny host 0000.0000.0000 host 0000.0000.0000 8041\n30 deny host 0000.0000.0000 host 0000.0000.0000 vlan 10\n40 permit host aaaa.aaff.5555 host bbbb.bbff.7777 80f3\n",
+      "expected": {
+        "access_lists": {
+          "ethernet-services": {
+            "eth_acl": {
+              "10": {
+                "action": "permit",
+                "match": "any any"
+              }
+            },
+            "mac_acl": {
+              "10": {
+                "action": "permit",
+                "match": "host 0000.0000.0000 host 0000.0000.0000"
+              },
+              "20": {
+                "action": "deny",
+                "match": "host 0000.0000.0000 host 0000.0000.0000 8041"
+              },
+              "30": {
+                "action": "deny",
+                "match": "host 0000.0000.0000 host 0000.0000.0000 vlan 10"
+              },
+              "40": {
+                "action": "permit",
+                "match": "host aaaa.aaff.5555 host bbbb.bbff.7777 80f3"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

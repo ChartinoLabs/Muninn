@@ -1,0 +1,303 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show lldp entry *",
+  "schema": {
+    "name": "ShowLldpEntryResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Advertisement",
+                "fields": {
+                  "parent_interface": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "port_description": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "system_name": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "system_description": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "time_remaining_seconds": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "hold_time_seconds": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "age_seconds": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "system_capabilities": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "enabled_capabilities": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "management_addresses": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false
+                  },
+                  "peer_mac_address": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiline descriptions and management addresses",
+      "input": "\nMon Mar 19 18:23:32.251 UTC\nCapability codes:\n\t(R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device\n\t(W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/0\nChassis id: 001e.49ff.24f7\nPort id: Gi2\nPort Description: GigabitEthernet2\nSystem Name: Ge_nie1000v.openstacklocal\n\nSystem Description:\nCisco IOS Software [Everest], Virtual XE Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.6.1, RELEASE SOFTWARE (fc2)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2017 by Cisco Systems, Inc.\nCompiled Sat 22-Jul-17 05:51 by\n\nTime remaining: 117 seconds\nHold Time: 120 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: R\nManagement Addresses:\n IPv4 address: 10.1.2.1\n\n\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/1\nChassis id: 5e00.80ff.020b\nPort id: Ethernet1/2\nPort Description: Ethernet1/2\nSystem Name: G1_n9ie\n\nSystem Description:\nCisco Nexus Operating System (NX-OS) Software 7.0(3)I7(1)\nTAC support: http://www.cisco.com/tac\nCopyright (c) 2002-2017, Cisco Systems, Inc. All rights reserved.\n\nTime remaining: 103 seconds\nHold Time: 120 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses - not advertised\n\n\nTotal entries displayed: 2\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet0/0/0/0": {
+            "001e.49ff.24f7": {
+              "GigabitEthernet2": {
+                "time_remaining_seconds": 117,
+                "hold_time_seconds": 120,
+                "port_description": "GigabitEthernet2",
+                "system_name": "Ge_nie1000v.openstacklocal",
+                "system_description": "Cisco IOS Software [Everest], Virtual XE Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.6.1, RELEASE SOFTWARE (fc2)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2017 by Cisco Systems, Inc.\nCompiled Sat 22-Jul-17 05:51 by",
+                "system_capabilities": "B, R",
+                "enabled_capabilities": "R",
+                "management_addresses": [
+                  "10.1.2.1"
+                ]
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/1": {
+            "5e00.80ff.020b": {
+              "Ethernet1/2": {
+                "time_remaining_seconds": 103,
+                "hold_time_seconds": 120,
+                "port_description": "Ethernet1/2",
+                "system_name": "G1_n9ie",
+                "system_description": "Cisco Nexus Operating System (NX-OS) Software 7.0(3)I7(1)\nTAC support: http://www.cisco.com/tac\nCopyright (c) 2002-2017, Cisco Systems, Inc. All rights reserved.",
+                "system_capabilities": "B, R",
+                "enabled_capabilities": "B, R"
+              }
+            }
+          }
+        },
+        "total_entries": 2
+      }
+    },
+    {
+      "name": "Parent bundle and entries without separators",
+      "input": "\nLocal Interface: TenGigE0/1/0/0\nParent Interface: Bundle-Ether1\nChassis id: ccd8.c1ff.49dc\nPort id: Bundle-Ether2\nPort Description: 10G to ge1-genie port Ge1/1/1/1:GG1\nSystem Name: geni5-genie\n\nSystem Description:\nCisco IOS XR Software, Version 6.5.3[Default]\nCopyright (c) 2019 by Cisco Systems, Inc., ASR9K Series\n\nTime remaining: 99 seconds\nHold Time: 120 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\nIPv4 address: 10.10.10.12\n\nPeer MAC Address: cc:d8:c1:ff:49:df\n\nLocal Interface: TenGigE0/5/0/5\nChassis id: c471.feff.70c3\nPort id: Te0/1/0/3\nPort Description: 10G link to genie1-genie port TEN 0/5/0/5 in BE 43 (with port 0/4/0/3)\nSystem Name: system3\n\nSystem Description:\nCisco IOS XR Software, Version 6.4.2[Default]\nCopyright (c) 2019 by Cisco Systems, Inc., CRS\n\nTime remaining: 108 seconds\nHold Time: 120 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\nIPv4 address: 10.10.10.13\n\nPeer MAC Address: c4:71:fe:ff:73:3d\n\nLocal Interface: TenGigE0/5/0/6\nChassis id: 8426.2bff.e85a\nPort id: 1611153480\nPort Description: 2/1/9, 10-Gig Ethernet, \"10G interface to genie1-genie port 0/5/0/6-DO NOT SHUT or REMOVE..Mitch\"\nSystem Name: GENIE02GEN2\n\nSystem Description:\nTiMOS-C-16.0.R7 cpm/hops64 Nokia 7950 XRS Copyright (c) 2000-2019 Nokia.\nAll rights reserved. All use subject to applicable license agreements.\nBuilt on Wed Apr 10 16:45:38 PDT 2019 by builder in /builds/c/160B/R7/panos/main\n\n\nTime remaining: 105 seconds\nHold Time: 121 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses:\nIPv4 address: 10.10.10.14\n\nPeer MAC Address: a0:f3:e4:ff:19:d4\n\nLocal Interface: TenGigE0/5/0/8\nChassis id: 8426.2bff.e85a\nPort id: 8426.2bff.e85a\nPort Description - not advertised\nSystem Name - not advertised\nSystem Description - not advertised\n\nTime remaining: 74 seconds\nHold Time: 14 seconds\nSystem Capabilities: N/A\nEnabled Capabilities: N/A\nManagement Addresses - not advertised\nPeer MAC Address: c4:71:fe:ff:73:3d\n\nTotal entries displayed: 4\n",
+      "expected": {
+        "neighbors": {
+          "TenGigabitEthernet0/1/0/0": {
+            "ccd8.c1ff.49dc": {
+              "Bundle-Ether2": {
+                "time_remaining_seconds": 99,
+                "hold_time_seconds": 120,
+                "parent_interface": "Bundle-Ether1",
+                "port_description": "10G to ge1-genie port Ge1/1/1/1:GG1",
+                "system_name": "geni5-genie",
+                "system_description": "Cisco IOS XR Software, Version 6.5.3[Default]\nCopyright (c) 2019 by Cisco Systems, Inc., ASR9K Series",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "cc:d8:c1:ff:49:df",
+                "management_addresses": [
+                  "10.10.10.12"
+                ]
+              }
+            }
+          },
+          "TenGigabitEthernet0/5/0/5": {
+            "c471.feff.70c3": {
+              "TenGigabitEthernet0/1/0/3": {
+                "time_remaining_seconds": 108,
+                "hold_time_seconds": 120,
+                "port_description": "10G link to genie1-genie port TEN 0/5/0/5 in BE 43 (with port 0/4/0/3)",
+                "system_name": "system3",
+                "system_description": "Cisco IOS XR Software, Version 6.4.2[Default]\nCopyright (c) 2019 by Cisco Systems, Inc., CRS",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "c4:71:fe:ff:73:3d",
+                "management_addresses": [
+                  "10.10.10.13"
+                ]
+              }
+            }
+          },
+          "TenGigabitEthernet0/5/0/6": {
+            "8426.2bff.e85a": {
+              "1611153480": {
+                "time_remaining_seconds": 105,
+                "hold_time_seconds": 121,
+                "port_description": "2/1/9, 10-Gig Ethernet, \"10G interface to genie1-genie port 0/5/0/6-DO NOT SHUT or REMOVE..Mitch\"",
+                "system_name": "GENIE02GEN2",
+                "system_description": "TiMOS-C-16.0.R7 cpm/hops64 Nokia 7950 XRS Copyright (c) 2000-2019 Nokia.\nAll rights reserved. All use subject to applicable license agreements.\nBuilt on Wed Apr 10 16:45:38 PDT 2019 by builder in /builds/c/160B/R7/panos/main",
+                "system_capabilities": "B, R",
+                "enabled_capabilities": "B, R",
+                "peer_mac_address": "a0:f3:e4:ff:19:d4",
+                "management_addresses": [
+                  "10.10.10.14"
+                ]
+              }
+            }
+          },
+          "TenGigabitEthernet0/5/0/8": {
+            "8426.2bff.e85a": {
+              "8426.2bff.e85a": {
+                "time_remaining_seconds": 74,
+                "hold_time_seconds": 14,
+                "peer_mac_address": "c4:71:fe:ff:73:3d"
+              }
+            }
+          }
+        },
+        "total_entries": 4
+      }
+    },
+    {
+      "name": "Age and dual stack management addresses",
+      "input": "Mon Mar 21 06:00:50.670 UTC\nCapability codes:\n        (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device\n        (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/3\nChassis id: 0026.51bd.8bbe\nPort id: GigabitEthernet0/0/0/7\nPort Description - not advertised\nSystem Name: 2050_asr9k_lab_Cisc0123\n\nSystem Description:\n 7.7.1.12I, ASR9K\n\nTime remaining: 102 seconds\nHold Time: 120 seconds\nAge: 148026 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\n  IPv4 address: 10.104.99.132\n\nPeer MAC Address: 6c:6c:d3:14:67:bb\n\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/4\nChassis id: 0026.51bd.8bbe\nPort id: GigabitEthernet0/0/0/12\nPort Description - not advertised\nSystem Name: 2050_asr9k_lab_Cisc0123\n\nSystem Description:\n 7.7.1.12I, ASR9K\n\nTime remaining: 110 seconds\nHold Time: 120 seconds\nAge: 255360 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\n  IPv4 address: 10.104.99.132\n\nPeer MAC Address: 6c:6c:d3:14:67:c0\n\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/5\nChassis id: 0026.51bd.8bbe\nPort id: GigabitEthernet0/0/0/13\nPort Description - not advertised\nSystem Name: 2050_asr9k_lab_Cisc0123\n\nSystem Description:\n 7.7.1.12I, ASR9K\n\nTime remaining: 96 seconds\nHold Time: 120 seconds\nAge: 255345 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\n  IPv4 address: 10.104.99.132\n\nPeer MAC Address: 6c:6c:d3:14:67:c1\n\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/16\nChassis id: 008a.96f6.00d9\nPort id: GigabitEthernet0/0/0/29\nPort Description - not advertised\nSystem Name: ncs5501_root_Cisc0123\n\nSystem Description:\n 7.5.1.11I, NCS-5500\n\nTime remaining: 97 seconds\nHold Time: 120 seconds\nAge: 255358 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\n  IPv4 address: 193.1.1.1\n  IPv6 address: 40::2\n\nPeer MAC Address: 00:8a:96:f6:00:74\n\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/17\nParent Interface: Bundle-Ether3\nChassis id: 008a.96f6.00d9\nPort id: GigabitEthernet0/0/0/30\nPort Description - not advertised\nSystem Name: ncs5501_root_Cisc0123\n\nSystem Description:\n 7.5.1.11I, NCS-5500\n\nTime remaining: 101 seconds\nHold Time: 120 seconds\nAge: 255360 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\n  IPv4 address: 10.104.99.94\n\nPeer MAC Address: 00:8a:96:f6:00:78\n\n\n------------------------------------------------\nLocal Interface: GigabitEthernet0/0/0/19\nChassis id: 0032.177e.b8d9\nPort id: GigabitEthernet0/0/0/1\nPort Description - not advertised\nSystem Name: ncs540-ce2\n\nSystem Description:\n 7.0.2, NCS-540\n\nTime remaining: 287 seconds\nHold Time: 300 seconds\nAge: 1122392 seconds\nSystem Capabilities: R\nEnabled Capabilities: R\nManagement Addresses:\n  IPv4 address: 10.104.99.80\n\nPeer MAC Address: 00:32:17:7e:b8:04\n\n\nTotal entries displayed: 6\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet0/0/0/3": {
+            "0026.51bd.8bbe": {
+              "GigabitEthernet0/0/0/7": {
+                "time_remaining_seconds": 102,
+                "hold_time_seconds": 120,
+                "system_name": "2050_asr9k_lab_Cisc0123",
+                "system_description": "7.7.1.12I, ASR9K",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "6c:6c:d3:14:67:bb",
+                "age_seconds": 148026,
+                "management_addresses": [
+                  "10.104.99.132"
+                ]
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/4": {
+            "0026.51bd.8bbe": {
+              "GigabitEthernet0/0/0/12": {
+                "time_remaining_seconds": 110,
+                "hold_time_seconds": 120,
+                "system_name": "2050_asr9k_lab_Cisc0123",
+                "system_description": "7.7.1.12I, ASR9K",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "6c:6c:d3:14:67:c0",
+                "age_seconds": 255360,
+                "management_addresses": [
+                  "10.104.99.132"
+                ]
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/5": {
+            "0026.51bd.8bbe": {
+              "GigabitEthernet0/0/0/13": {
+                "time_remaining_seconds": 96,
+                "hold_time_seconds": 120,
+                "system_name": "2050_asr9k_lab_Cisc0123",
+                "system_description": "7.7.1.12I, ASR9K",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "6c:6c:d3:14:67:c1",
+                "age_seconds": 255345,
+                "management_addresses": [
+                  "10.104.99.132"
+                ]
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/16": {
+            "008a.96f6.00d9": {
+              "GigabitEthernet0/0/0/29": {
+                "time_remaining_seconds": 97,
+                "hold_time_seconds": 120,
+                "system_name": "ncs5501_root_Cisc0123",
+                "system_description": "7.5.1.11I, NCS-5500",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "00:8a:96:f6:00:74",
+                "age_seconds": 255358,
+                "management_addresses": [
+                  "193.1.1.1",
+                  "40::2"
+                ]
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/17": {
+            "008a.96f6.00d9": {
+              "GigabitEthernet0/0/0/30": {
+                "time_remaining_seconds": 101,
+                "hold_time_seconds": 120,
+                "parent_interface": "Bundle-Ether3",
+                "system_name": "ncs5501_root_Cisc0123",
+                "system_description": "7.5.1.11I, NCS-5500",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "00:8a:96:f6:00:78",
+                "age_seconds": 255360,
+                "management_addresses": [
+                  "10.104.99.94"
+                ]
+              }
+            }
+          },
+          "GigabitEthernet0/0/0/19": {
+            "0032.177e.b8d9": {
+              "GigabitEthernet0/0/0/1": {
+                "time_remaining_seconds": 287,
+                "hold_time_seconds": 300,
+                "system_name": "ncs540-ce2",
+                "system_description": "7.0.2, NCS-540",
+                "system_capabilities": "R",
+                "enabled_capabilities": "R",
+                "peer_mac_address": "00:32:17:7e:b8:04",
+                "age_seconds": 1122392,
+                "management_addresses": [
+                  "10.104.99.80"
+                ]
+              }
+            }
+          }
+        },
+        "total_entries": 6
+      }
+    }
+  ]
+}

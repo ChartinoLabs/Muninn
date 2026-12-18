@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show lacp [<interface>]",
+  "schema": {
+    "name": "ShowLacpResult",
+    "fields": {
+      "bundles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Bundle",
+            "fields": {
+              "iccp_group": {
+                "type": "int",
+                "required": false
+              },
+              "local": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "actor": {
+                        "type": {
+                          "name": "PortInfo",
+                          "fields": {
+                            "rate_seconds": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "state": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "port_id": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "key": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "system_id": {
+                              "type": "str",
+                              "required": true
+                            }
+                          }
+                        },
+                        "required": true
+                      },
+                      "partner": {
+                        "type": {
+                          "type": "ref",
+                          "name": "PortInfo"
+                        },
+                        "required": false
+                      },
+                      "receive": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "period": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "selection": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "mux": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "actor_churn": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "partner_churn": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Peer",
+                    "fields": {
+                      "iccp_group": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "ports": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "ref",
+                            "name": "Member"
+                          }
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show policy-map interface <interface> [<direction>]",
+  "schema": {
+    "name": "ShowPolicyMapInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Policy",
+              "fields": {
+                "installed": {
+                  "type": "bool",
+                  "required": true
+                },
+                "name": {
+                  "type": "str",
+                  "required": false
+                },
+                "classes": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "ClassStats",
+                      "fields": {
+                        "traffic": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "Traffic",
+                              "fields": {
+                                "packets": {
+                                  "type": "int",
+                                  "required": true
+                                },
+                                "bytes": {
+                                  "type": "int",
+                                  "required": true
+                                },
+                                "rate_kbps": {
+                                  "type": "int",
+                                  "required": false
+                                }
+                              }
+                            }
+                          },
+                          "required": false
+                        },
+                        "wred_curves": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "value": {
+                                "type": "ref",
+                                "name": "Traffic"
+                              }
+                            }
+                          },
+                          "required": false
+                        },
+                        "instantaneous_queue_packets": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "details": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "queue_id": {
+                          "type": "int | str",
+                          "required": false
+                        },
+                        "queue_lengths": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "QueueLength",
+                              "fields": {
+                                "bytes": {
+                                  "type": "int",
+                                  "required": true
+                                },
+                                "milliseconds": {
+                                  "type": "int",
+                                  "required": true
+                                }
+                              }
+                            }
+                          },
+                          "required": false
+                        }
+                      }
+                    }
+                  },
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

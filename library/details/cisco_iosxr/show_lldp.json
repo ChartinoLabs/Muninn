@@ -1,0 +1,41 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show lldp",
+  "schema": {
+    "name": "ShowLldpResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false
+      },
+      "details": {
+        "type": "str",
+        "required": false
+      },
+      "advertisement_interval_seconds": {
+        "type": "int",
+        "required": false
+      },
+      "hold_time_seconds": {
+        "type": "int",
+        "required": false
+      },
+      "reinitialisation_delay_seconds": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global status and timers",
+      "input": "\nMon Mar 19 18:23:08.490 UTC\nGlobal LLDP information:\n    Status: ACTIVE\n    LLDP advertisements are sent every 30 seconds\n    LLDP hold time advertised is 120 seconds\n    LLDP interface reinitialisation delay is 2 seconds\n",
+      "expected": {
+        "status": "ACTIVE",
+        "advertisement_interval_seconds": 30,
+        "hold_time_seconds": 120,
+        "reinitialisation_delay_seconds": 2
+      }
+    }
+  ]
+}
