@@ -24,10 +24,9 @@ class ReportingRequirement(TypedDict):
     source: str
 
 
-class ShowLicenseStatusResult(TypedDict):
+class LicenseStatusSections(TypedDict):
     """Smart Licensing sections and per-device trust codes."""
 
-    load: NotRequired[str]
     time_source: NotRequired[str]
     smart_licensing: NotRequired[str]
     utility: NotRequired[dict[str, str]]
@@ -37,10 +36,16 @@ class ShowLicenseStatusResult(TypedDict):
     transport: NotRequired[dict[str, str]]
     policy: NotRequired[dict[str, str]]
     policy_attributes: NotRequired[dict[str, dict[str, ReportingRequirement]]]
-    usage_reporting: NotRequired[dict[str, str]]
     trust_code_installed: NotRequired[dict[str, TrustCode]]
     registration: NotRequired[dict[str, str]]
     license_authorization: NotRequired[dict[str, str]]
+
+
+class ShowLicenseStatusResult(LicenseStatusSections):
+    """Standalone licensing status report."""
+
+    load: NotRequired[str]
+    usage_reporting: NotRequired[dict[str, str]]
 
 
 _SECTIONS = {
