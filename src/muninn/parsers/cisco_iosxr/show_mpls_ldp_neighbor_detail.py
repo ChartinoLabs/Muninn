@@ -6,10 +6,11 @@ from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+from ._mpls import IP_ADDRESS, IPV6_ADDRESS
 
 
 class LdpTcpConnection(TypedDict):
@@ -24,8 +25,8 @@ class LdpTcpConnection(TypedDict):
 class LdpAddressFamilyCounts(TypedDict):
     """Per address-family counts, as in 'show mpls ldp neighbor brief'."""
 
-    ipv4: int
-    ipv6: int
+    ipv4: NotRequired[int]
+    ipv6: NotRequired[int]
 
 
 class LdpTargetedDiscovery(TypedDict):
@@ -84,10 +85,12 @@ ShowMplsLdpNeighborDetailResult = dict[str, LdpNeighborDetailEntry]
 # Peer LDP Identifier: 192.168.70.6:0
 _PEER_RE = re.compile(r"^Peer LDP Identifier:\s+(?P<peer>\S+:\d+)$")
 
+_TCP_ADDRESS = rf"(?:{IP_ADDRESS}|\[{IPV6_ADDRESS}\])"
+
 # TCP connection: 192.168.70.6:15332 - 192.168.1.1:646
 _TCP_RE = re.compile(
-    rf"^TCP connection:\s+(?P<peer_addr>{IPV4_ADDRESS}):(?P<peer_port>\d+)"
-    rf"\s+-\s+(?P<local_addr>{IPV4_ADDRESS}):(?P<local_port>\d+)$"
+    rf"^TCP connection:\s+(?P<peer_addr>{_TCP_ADDRESS}):(?P<peer_port>\d+)"
+    rf"\s+-\s+(?P<local_addr>{_TCP_ADDRESS}):(?P<local_port>\d+)$"
 )
 
 # Graceful Restart: Yes (Reconnect Timeout: 120 sec, Recovery: 180 sec)
@@ -129,8 +132,8 @@ _AF_RE = re.compile(r"^(?P<af>IPv4|IPv6):\s+\((?P<count>\d+)\)$")
 
 # Targeted Hello (192.168.1.1 -> 192.168.70.6, active/passive)
 _TARGETED_RE = re.compile(
-    rf"^Targeted Hello\s+\((?P<local>{IPV4_ADDRESS})\s+->\s+"
-    rf"(?P<target>{IPV4_ADDRESS}),\s+(?P<flags>[^)]+)\)$"
+    rf"^Targeted Hello\s+\((?P<local>{IP_ADDRESS})\s+->\s+"
+    rf"(?P<target>{IP_ADDRESS}),\s+(?P<flags>[^)]+)\)$"
 )
 
 # Enabled, state: Ready
@@ -143,6 +146,9 @@ _DURATION_RE = re.compile(r"^Duration:\s+(?P<duration>\d+) sec$")
 
 # 0x508  (MP: Point-to-Multipoint (P2MP))
 _CAPABILITY_RE = re.compile(r"^(?P<code>0x[0-9a-fA-F]+)\s+\((?P<desc>.+)\)$")
+
+# Ignore prompts, command echoes and syslog even inside free-form lists.
+_CLI_NOISE = re.compile(r"^\S*[#>](?:\s*show\b.*)?$|^show mpls ldp |%[\w-]+-\d-")
 
 _DISCOVERY = "LDP Discovery Sources:"
 _ADDRESSES = "Addresses bound to this peer:"
@@ -160,9 +166,9 @@ _COUNT_FIELDS = {_DISCOVERY: "discovery", _ADDRESSES: "addresses"}
 
 def _on_tcp(entry: dict, match: re.Match[str]) -> None:
     entry["tcp_connection"] = LdpTcpConnection(
-        peer_address=match.group("peer_addr"),
+        peer_address=match.group("peer_addr").strip("[]"),
         peer_port=int(match.group("peer_port")),
-        local_address=match.group("local_addr"),
+        local_address=match.group("local_addr").strip("[]"),
         local_port=int(match.group("local_port")),
     )
 
@@ -292,14 +298,27 @@ class _Block:
             protection["duration_seconds"] = int(match.group("duration"))
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show mpls ldp(?: vrf (?P<vrf>\S+))? neighbor"
+    rf"(?: (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*|{IP_ADDRESS}))?",
+    doc_template="show mpls ldp [vrf <vrf>] neighbor [<interface>]",
+)
+@register(
+    OS.CISCO_IOSXR,
+    r"show mpls ldp vrf (?P<vrf>\S+) neighbor"
+    rf"(?: (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*|{IP_ADDRESS}))? detail",
+    doc_template="show mpls ldp vrf <vrf> neighbor [<interface>] detail",
+)
 @register(OS.CISCO_IOSXR, "show mpls ldp neighbor detail")
 @register(
     OS.CISCO_IOSXR,
-    r"show mpls ldp neighbor (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*) detail",
+    r"show mpls ldp neighbor "
+    rf"(?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*|{IP_ADDRESS}) detail",
     doc_template="show mpls ldp neighbor <interface> detail",
 )
 class ShowMplsLdpNeighborDetailParser(BaseParser["ShowMplsLdpNeighborDetailResult"]):
-    """Parser for 'show mpls ldp neighbor [<interface>] detail' on IOS-XR.
+    """Parse IOS-XR LDP neighbor sessions with or without detail.
 
     Parses each LDP session block into a dict keyed by peer LDP identifier,
     matching the keying of 'show mpls ldp neighbor brief'.
@@ -328,7 +347,7 @@ class ShowMplsLdpNeighborDetailParser(BaseParser["ShowMplsLdpNeighborDetailResul
             if match := _PEER_RE.match(line):
                 block = _Block()
                 result[match.group("peer")] = block.entry
-            elif block is not None and line:
+            elif block is not None and line and not _CLI_NOISE.search(line):
                 block.feed(line)
 
         if not result:
