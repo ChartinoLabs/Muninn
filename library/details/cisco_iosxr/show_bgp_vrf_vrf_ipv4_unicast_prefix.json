@@ -4,6 +4,28 @@
   "schema": {
     "name": "ShowBgpVrfIpv4UnicastPrefixResult",
     "fields": {
+      "advertised_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false
+      },
+      "advertised_peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false
+      },
       "not_in_table": {
         "type": "bool",
         "required": false
@@ -25,7 +47,7 @@
         "required": false
       },
       "local_label": {
-        "type": "int",
+        "type": "int | str",
         "required": false
       },
       "last_modified": {
@@ -47,6 +69,107 @@
           "value": {
             "name": "BgpPrefixPath",
             "fields": {
+              "advertised_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false
+              },
+              "advertised_peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false
+              },
+              "originator": {
+                "type": "str",
+                "required": false
+              },
+              "cluster_list": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              },
+              "psid_type": {
+                "type": "str",
+                "required": false
+              },
+              "sub_tlv_count": {
+                "type": "int",
+                "required": false
+              },
+              "sids": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Sid",
+                    "fields": {
+                      "sid_type": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "sid_description": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "behavior": {
+                        "type": "int | str",
+                        "required": true
+                      },
+                      "sub_sub_tlv_count": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "structure_type": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "structure_description": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "additional_next_hops": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "AdditionalHop",
+                      "fields": {
+                        "router_id": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
               "speaker": {
                 "type": "int",
                 "required": false
@@ -80,7 +203,7 @@
                 "required": false
               },
               "received_label": {
-                "type": "int",
+                "type": "int | str",
                 "required": false
               },
               "origin": {

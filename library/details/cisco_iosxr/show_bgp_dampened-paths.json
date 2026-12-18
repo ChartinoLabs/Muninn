@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp dampened-paths",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": false
+      },
+      "local_as": {
+        "type": "str",
+        "required": false
+      },
+      "generic_scan_interval_seconds": {
+        "type": "int",
+        "required": false
+      },
+      "non_stop_routing": {
+        "type": "str",
+        "required": false
+      },
+      "table_state": {
+        "type": "str",
+        "required": false
+      },
+      "table_id": {
+        "type": "str",
+        "required": false
+      },
+      "rd_version": {
+        "type": "int",
+        "required": false
+      },
+      "table_version": {
+        "type": "int",
+        "required": false
+      },
+      "initial_sync_version": {
+        "type": "int",
+        "required": false
+      },
+      "initial_sync_status": {
+        "type": "str",
+        "required": false
+      },
+      "sync_group_versions": {
+        "type": "str",
+        "required": false
+      },
+      "dampening": {
+        "type": "str",
+        "required": false
+      },
+      "scan_interval_seconds": {
+        "type": "int",
+        "required": false
+      },
+      "networks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Path",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": true
+                },
+                "reuse": {
+                  "type": "str",
+                  "required": true
+                },
+                "as_path": {
+                  "type": "str",
+                  "required": true
+                },
+                "origin": {
+                  "type": "str",
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show bgp dampened-paths with reuse output",
+      "input": "BGP router identifier 50.1.1.1, local AS number 100\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000000   RD version: 177\nBGP main routing table version 177\nBGP NSR Initial initsync version 38 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nDampening enabled\nBGP scan interval 60 secs\n\nStatus codes: s suppressed, d damped, h history, * valid, > best\n              i - internal, r RIB-failure, S stale, N Nexthop-discard\nOrigin codes: i - IGP, e - EGP, ? - incomplete\n   Network            From            Reuse    Path\n*d 80.21.1.0/30       80.11.10.2      00:07:40 5000 ?\n",
+      "expected": {
+        "networks": {
+          "80.21.1.0/30": {
+            "80.11.10.2": {
+              "status": "*d",
+              "reuse": "00:07:40",
+              "as_path": "5000",
+              "origin": "?"
+            }
+          }
+        },
+        "router_id": "50.1.1.1",
+        "local_as": "100",
+        "generic_scan_interval_seconds": 60,
+        "non_stop_routing": "enabled",
+        "table_state": "Active",
+        "table_id": "0xe0000000",
+        "rd_version": 177,
+        "table_version": 177,
+        "initial_sync_version": 38,
+        "initial_sync_status": "Reached",
+        "sync_group_versions": "0/0",
+        "dampening": "enabled",
+        "scan_interval_seconds": 60
+      }
+    }
+  ]
+}

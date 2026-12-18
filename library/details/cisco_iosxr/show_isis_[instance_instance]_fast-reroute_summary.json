@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show isis [instance <instance>] fast-reroute summary",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Level",
+                "fields": {
+                  "all_paths_protected": {
+                    "type": {
+                      "name": "Priorities",
+                      "fields": {
+                        "critical": {
+                          "type": "int | float",
+                          "required": true
+                        },
+                        "high": {
+                          "type": "int | float",
+                          "required": true
+                        },
+                        "medium": {
+                          "type": "int | float",
+                          "required": true
+                        },
+                        "low": {
+                          "type": "int | float",
+                          "required": true
+                        },
+                        "total": {
+                          "type": "int | float",
+                          "required": true
+                        }
+                      }
+                    },
+                    "required": false
+                  },
+                  "some_paths_protected": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Priorities"
+                    },
+                    "required": false
+                  },
+                  "unprotected": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Priorities"
+                    },
+                    "required": false
+                  },
+                  "protection_coverage_percent": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Priorities"
+                    },
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

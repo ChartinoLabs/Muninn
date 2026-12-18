@@ -1,0 +1,318 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show cef [vrf <vrf>] [<afi>] <prefix> detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "prefix": {
+        "type": "str",
+        "required": true
+      },
+      "version": {
+        "type": "int",
+        "required": true
+      },
+      "action": {
+        "type": "str",
+        "required": false
+      },
+      "internal": {
+        "type": "str",
+        "required": true
+      },
+      "updated": {
+        "type": "str",
+        "required": false
+      },
+      "remote_adjacency": {
+        "type": "str",
+        "required": false
+      },
+      "prefix_length": {
+        "type": "int",
+        "required": false
+      },
+      "traffic_index": {
+        "type": "int",
+        "required": false
+      },
+      "precedence": {
+        "type": "str",
+        "required": false
+      },
+      "priority": {
+        "type": "int",
+        "required": false
+      },
+      "gateway_array": {
+        "type": "str",
+        "required": false
+      },
+      "reference_count": {
+        "type": "int",
+        "required": false
+      },
+      "flags": {
+        "type": "str",
+        "required": false
+      },
+      "source": {
+        "type": "str",
+        "required": false
+      },
+      "source_id": {
+        "type": "int",
+        "required": false
+      },
+      "backups": {
+        "type": "int",
+        "required": false
+      },
+      "gateway_info": {
+        "type": "str",
+        "required": false
+      },
+      "ldi_type": {
+        "type": "int",
+        "required": false
+      },
+      "ldi_reference_count": {
+        "type": "int",
+        "required": false
+      },
+      "ldi_pointer": {
+        "type": "str",
+        "required": false
+      },
+      "shared_ldi": {
+        "type": "str",
+        "required": false
+      },
+      "gateway_update_type": {
+        "type": "int",
+        "required": false
+      },
+      "gateway_update_time": {
+        "type": "str",
+        "required": false
+      },
+      "ldi_update_time": {
+        "type": "str",
+        "required": false
+      },
+      "ldi_timestamp": {
+        "type": "str",
+        "required": false
+      },
+      "levels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Level",
+            "fields": {
+              "load_distribution": {
+                "type": "str",
+                "required": true
+              },
+              "paths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "LevelPath",
+                    "fields": {
+                      "via": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "path_type": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "paths": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Path",
+            "fields": {
+              "via": {
+                "type": "str",
+                "required": true
+              },
+              "dependencies": {
+                "type": "int",
+                "required": true
+              },
+              "flags": {
+                "type": "str",
+                "required": true
+              },
+              "interface": {
+                "type": "str",
+                "required": false
+              },
+              "path_type": {
+                "type": "str",
+                "required": false
+              },
+              "weight": {
+                "type": "int",
+                "required": false
+              },
+              "traffic_class": {
+                "type": "int",
+                "required": false
+              },
+              "nhid": {
+                "type": "str",
+                "required": true
+              },
+              "pointers": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              },
+              "unresolved": {
+                "type": "bool",
+                "required": false
+              },
+              "next_hop_vrf": {
+                "type": "str",
+                "required": false
+              },
+              "next_hop_table": {
+                "type": "str",
+                "required": false
+              },
+              "next_hops": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Resolution",
+                    "fields": {
+                      "resolved_via": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "type": "list",
+                            "items": "str"
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "srv6_behavior": {
+                "type": "str",
+                "required": false
+              },
+              "sid_list": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              },
+              "remote_adjacency": {
+                "type": "bool",
+                "required": false
+              },
+              "local_label": {
+                "type": "int | str",
+                "required": false
+              },
+              "labels_imposed": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "load_distribution": {
+        "type": "str",
+        "required": false
+      },
+      "load_reference_count": {
+        "type": "int",
+        "required": false
+      },
+      "hashes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Hash",
+            "fields": {
+              "ok": {
+                "type": "str",
+                "required": true
+              },
+              "interface": {
+                "type": "str",
+                "required": true
+              },
+              "address": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "weights": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Weight",
+            "fields": {
+              "weight": {
+                "type": "int",
+                "required": true
+              },
+              "normalized_weight": {
+                "type": "int",
+                "required": true
+              },
+              "traffic_class": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}

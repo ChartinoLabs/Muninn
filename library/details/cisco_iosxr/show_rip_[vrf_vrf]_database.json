@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rip [vrf <vrf>] database",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Route",
+            "fields": {
+              "auto_summary": {
+                "type": "bool",
+                "required": false
+              },
+              "connected": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "int"
+                },
+                "required": false
+              },
+              "redistributed_metric": {
+                "type": "int",
+                "required": false
+              },
+              "distance": {
+                "type": "int",
+                "required": false
+              },
+              "via": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "Hop",
+                      "fields": {
+                        "metric": {
+                          "type": "int",
+                          "required": true
+                        },
+                        "next_hop": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "other_paths": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              },
+              "flags": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

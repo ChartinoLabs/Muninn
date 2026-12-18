@@ -1,0 +1,131 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show static [vrf <vrf>] [<afi>] topology detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Table",
+                "fields": {
+                  "table_id": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "last_path_event": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "prefixes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "name": "Route",
+                        "fields": {
+                          "interfaces": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "value": {
+                                "name": "Path",
+                                "fields": {
+                                  "metrics": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "int"
+                                    },
+                                    "required": true
+                                  },
+                                  "object": {
+                                    "type": "str",
+                                    "required": false
+                                  },
+                                  "explicit_path": {
+                                    "type": "str",
+                                    "required": false
+                                  },
+                                  "local_label": {
+                                    "type": "str",
+                                    "required": false
+                                  },
+                                  "installed_at": {
+                                    "type": "str",
+                                    "required": false
+                                  },
+                                  "configured_at": {
+                                    "type": "str",
+                                    "required": false
+                                  },
+                                  "version": {
+                                    "type": "int",
+                                    "required": false
+                                  },
+                                  "status": {
+                                    "type": "str",
+                                    "required": false
+                                  },
+                                  "best_tag": {
+                                    "type": "int",
+                                    "required": false
+                                  },
+                                  "both_next_hop_and_interface": {
+                                    "type": "bool",
+                                    "required": false
+                                  }
+                                }
+                              }
+                            },
+                            "required": false
+                          },
+                          "next_hops": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "value": {
+                                "type": "ref",
+                                "name": "Path"
+                              }
+                            },
+                            "required": false
+                          },
+                          "interface_next_hops": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "value": {
+                                "type": "dict",
+                                "key": "str",
+                                "value": {
+                                  "type": "ref",
+                                  "name": "Path"
+                                }
+                              }
+                            },
+                            "required": false
+                          }
+                        }
+                      }
+                    },
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

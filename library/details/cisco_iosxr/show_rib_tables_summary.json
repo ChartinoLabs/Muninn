@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rib tables summary",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Counts",
+              "fields": {
+                "tables": {
+                  "type": "int",
+                  "required": false
+                },
+                "prefixes": {
+                  "type": "int",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show rib tables summary with ipv4 output",
+      "input": "RP/0/RP0/CPU0:R7#sh rib tables summary\nFri Oct  2 07:33:58.177 UTC\n\nSummary of number of tables and cumulative prefix counts in IPv4 RIB:\n\n              Number of unicast tables:          3\n      Total number of unicast prefixes:         14\n\n            Number of multicast tables:          1\n    Total number of multicast prefixes:          0\n",
+      "expected": {
+        "address_families": {
+          "IPv4": {
+            "unicast": {
+              "tables": 3,
+              "prefixes": 14
+            },
+            "multicast": {
+              "tables": 1,
+              "prefixes": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

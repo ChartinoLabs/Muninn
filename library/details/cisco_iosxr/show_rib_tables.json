@@ -1,0 +1,123 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rib tables",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Table",
+                "fields": {
+                  "table_id": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "prefix_limit": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "prefix_count": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "version": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "prefix_limit_notified": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "forward_referenced": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "deleted": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "converged": {
+                    "type": "str",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XR show rib tables with vrfs output",
+      "input": "RP/0/RP0/CPU0:R7#sh rib table\nFri Oct  2 07:24:47.259 UTC\n\nCodes: N - Prefix Limit Notified, F - Forward Referenced\n       D - Table Deleted, C - Table Reached Convergence\n\nVRF/Table              SAFI  Table ID     PrfxLmt   PrfxCnt TblVersion  N F D C\ndefault/default        uni   0xe0000000  10000000        12         13  N N N Y\nbob:by/default         uni   0xe0000001  10000000         0          0  N N N Y\nDC-LAN/default         uni   0xe0000002  10000000         2          3  N N N Y\ndefault/default        multi 0xe0100000  10000000         0          0  N N N Y\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "default": {
+              "uni": {
+                "table_id": "0xe0000000",
+                "prefix_limit": 10000000,
+                "prefix_count": 12,
+                "version": 13,
+                "prefix_limit_notified": "N",
+                "forward_referenced": "N",
+                "deleted": "N",
+                "converged": "Y"
+              },
+              "multi": {
+                "table_id": "0xe0100000",
+                "prefix_limit": 10000000,
+                "prefix_count": 0,
+                "version": 0,
+                "prefix_limit_notified": "N",
+                "forward_referenced": "N",
+                "deleted": "N",
+                "converged": "Y"
+              }
+            }
+          },
+          "bob:by": {
+            "default": {
+              "uni": {
+                "table_id": "0xe0000001",
+                "prefix_limit": 10000000,
+                "prefix_count": 0,
+                "version": 0,
+                "prefix_limit_notified": "N",
+                "forward_referenced": "N",
+                "deleted": "N",
+                "converged": "Y"
+              }
+            }
+          },
+          "DC-LAN": {
+            "default": {
+              "uni": {
+                "table_id": "0xe0000002",
+                "prefix_limit": 10000000,
+                "prefix_count": 2,
+                "version": 3,
+                "prefix_limit_notified": "N",
+                "forward_referenced": "N",
+                "deleted": "N",
+                "converged": "Y"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
