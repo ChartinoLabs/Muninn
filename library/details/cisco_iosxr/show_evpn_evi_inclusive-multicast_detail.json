@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn evi inclusive-multicast detail",
+  "schema": null,
+  "examples": [
+    {
+      "name": "EVPN EVI INCLUSIVE-MULTICAST DETAIL with local and remote sids",
+      "input": "show evpn evi vpn-id 1 inclusive-multicast detail\nWed Mar  2 01:23:38.989 PST\n\nVPN-ID     Encap  EtherTag   Originating IP\n---------- ------ ---------- ----------------------------------------\n1          SRv6   0          1.1.1.1\n    TEPid  : 0xffffffff\n    PMSI Type: 6\n    Nexthop: ::\n    SR-TE Info: N/A\n    SID    : cafe:0:128:e1aa::\n    Source : Local\n    E-Tree : Root\n1          SRv6   0          2.2.2.2\n    TEPid  : 0x05000001\n    PMSI Type: 6\n    Nexthop: 2.2.2.2\n    SR-TE Info: N/A\n    SID    : cafe:0:200:e001::\n    Source : Remote\n    E-Tree : Root\n1          SRv6   0          3.3.3.3\n    TEPid  : 0x05000003\n    PMSI Type: 6\n    Nexthop: 3.3.3.3\n    SR-TE Info: N/A\n    SID    : cafe:0:300:e001::\n    Source : Remote\n    E-Tree : Root\n1          SRv6   0          4.4.4.4\n    TEPid  : 0x05000002\n    PMSI Type: 6\n    Nexthop: 4.4.4.4\n    SR-TE Info: N/A\n    SID    : cafe:0:400:e001::\n    Source : Remote\n    E-Tree : Root\n",
+      "expected": {
+        "1": {
+          "0": {
+            "1.1.1.1": {
+              "encapsulation": "SRv6",
+              "tep_id": "0xffffffff",
+              "pmsi_type": 6,
+              "nexthop": "::",
+              "sid": "cafe:0:128:e1aa::",
+              "source": "Local",
+              "e_tree": "Root"
+            },
+            "2.2.2.2": {
+              "encapsulation": "SRv6",
+              "tep_id": "0x05000001",
+              "pmsi_type": 6,
+              "nexthop": "2.2.2.2",
+              "sid": "cafe:0:200:e001::",
+              "source": "Remote",
+              "e_tree": "Root"
+            },
+            "3.3.3.3": {
+              "encapsulation": "SRv6",
+              "tep_id": "0x05000003",
+              "pmsi_type": 6,
+              "nexthop": "3.3.3.3",
+              "sid": "cafe:0:300:e001::",
+              "source": "Remote",
+              "e_tree": "Root"
+            },
+            "4.4.4.4": {
+              "encapsulation": "SRv6",
+              "tep_id": "0x05000002",
+              "pmsi_type": 6,
+              "nexthop": "4.4.4.4",
+              "sid": "cafe:0:400:e001::",
+              "source": "Remote",
+              "e_tree": "Root"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

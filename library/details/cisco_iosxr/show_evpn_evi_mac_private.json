@@ -1,0 +1,1705 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn evi mac private",
+  "schema": null,
+  "examples": [
+    {
+      "name": "EVPN EVI MAC PRIVATE with empty history",
+      "input": "\nshow evpn evi mac private\nTue Sep 17 20:08:26.843 UTC\n\nVPN-ID     Encap  MAC address    IP address                               Nexthop                                 Label\n---------- ------ -------------- ---------------------------------------- --------------------------------------- --------\n65535      N/A    0000.0000.0000 ::                                       Local                                   0\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nMulti-paths Internal label              : 0\nLocal Static                            : No\nRemote Static                           : No\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : N/A\nESI Port Key                            : 0\nSource                                  : Local\nFlush Requested                         : 0\nFlush Received                          : 0\nSOO Nexthop                             : ::\nBP XCID                                 : 0xffffffff\nMAC State                               : Init\nMAC Producers                           : 0x0 (Best: 0x0)\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x4000, type=8, reserved=0\nEVPN MAC event history  [Num events: 0]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n----------------------------------------------------------------------------\n",
+      "expected": {
+        "65535": {
+          "0000.0000.0000": {
+            "::": {
+              "nexthop": "Local",
+              "label": 0,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "multipaths_internal_label": 0,
+                "local_static": "No",
+                "remote_static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "esi_port_key": "0",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "soo_nexthop": "::",
+                "bp_xcid": "0xffffffff",
+                "mac_state": "Init",
+                "mac_producers": "0x0",
+                "best_producer": "0x0",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x4000",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 0,
+              "events": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN EVI MAC PRIVATE with legacy history",
+      "input": "\nsh evpn evi mac private\nTue Jun 14 15:14:25.359 UTC\n\nMAC address    Nexthop                                 Label    vpn-id\n-------------- --------------------------------------- -------- --------\n001b.01ff.0001 N/A                                     24014    7\nIP Address   : 10.196.7.8\nEther.Segment: 0000.0000.0000.0000.0000\nESI port key : 0x0000\nSource       : Local\nMulti-paths resolved: FALSE\nMulti-paths local label: 0\nFlush Count  : 0\nBP IFH: 0\nFlush Seq ID : 0\nStatic: No\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x204100, type=2113792, reserved=0\nEVPN MAC event history  [Num events: 12]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Jun 14 14:02:12.864 Create                        00000000, 00000000 -  -\n    Jun 14 14:02:12.864 MAC advertise rejected        00000003, 00000000 -  -\n    Jun 14 14:07:33.376 Redundant path buffer         00000000, 00000000 -  -\n    Jun 14 14:07:33.376 Modify                        00000000, 00000000 -  -\n    Jun 14 14:07:33.376 MAC advertise rejected        00000003, 00000000 -  -\n    Jun 14 14:55:40.544 Redundant path buffer         00000000, 00000000 -  -\n    Jun 14 14:55:40.544 Modify                        00000000, 00000000 -  -\n    Jun 14 14:55:40.544 MAC advertise rejected        00000003, 00000000 -  -\n    Jun 14 15:00:53.888 Redundant path buffer         00000000, 00000000 -  -\n    Jun 14 15:00:53.888 Modify                        00000000, 00000000 -  -\n    Jun 14 15:00:53.888 MAC advertise rejected        00000003, 00000000 -  -\n    Jun 14 15:13:16.800 Advertise to BGP              00004110, 00000000 -  -\n----------------------------------------------------------------------------\n",
+      "expected": {
+        "7": {
+          "001b.01ff.0001": {
+            "10.196.7.8": {
+              "label": 24014,
+              "attributes": {
+                "ethernet_segment": "0000.0000.0000.0000.0000",
+                "esi_port_key": "0x0000",
+                "source": "Local",
+                "multipaths_resolved": "FALSE",
+                "multipaths_local_label": 0,
+                "flush_count": 0,
+                "bp_ifh": 0,
+                "flush_seq_id": 0,
+                "static": "No",
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x204100",
+                "type": 2113792,
+                "reserved": 0
+              },
+              "event_count": 12,
+              "events": [
+                {
+                  "time": "Jun 14 14:02:12.864",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:02:12.864",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000003",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:07:33.376",
+                  "event": "Redundant path buffer",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:07:33.376",
+                  "event": "Modify",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:07:33.376",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000003",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:55:40.544",
+                  "event": "Redundant path buffer",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:55:40.544",
+                  "event": "Modify",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 14:55:40.544",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000003",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 15:00:53.888",
+                  "event": "Redundant path buffer",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 15:00:53.888",
+                  "event": "Modify",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 15:00:53.888",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000003",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 14 15:13:16.800",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "00004110",
+                    "00000000"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN EVI MAC PRIVATE with multiple bindings",
+      "input": "\n+++ genie-Router: executing command 'show evpn evi mac private' +++\nshow evpn evi mac private\n\nMon Oct 14 17:57:12.677 EDT\n\nEVI        MAC address    IP address                               Nexthop                                 Label\n---------- -------------- ---------------------------------------- --------------------------------------- --------\n19         0000.00ff.0019 ::                                       BVI19                                   114012\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : Yes\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : N/A\nESI Port Key                            : 0\nSource                                  : Local\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : ::\nBP XCID                                 : 0x800001a1\nMAC State                               : Static\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x40024100, type=8, reserved=0\nEVPN MAC event history  [Num events: 16]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    May  1 09:10:13.248 Got L2RIB update              40024000, 00000000 -  -\n    May  1 09:10:13.248 Modify Redundant              00000000, 00000000 -  -\n    May  1 09:10:13.248 MAC advertise rejected        00000011, 00000000 -  -\n    May  1 09:10:13.248 FSM Event (event, state)      00000001, 00020002 -  -\n    May  8 14:32:40.192 Got L2RIB update              40024100, 00000000 -  -\n    May  8 14:32:40.192 Modify Redundant              00000000, 00000000 -  -\n    May  8 14:32:40.192 MAC advertise rejected        00000011, 00000000 -  -\n    May  8 14:32:40.192 FSM Event (event, state)      00000001, 00020002 -  -\n    May 22 09:53:49.568 Got L2RIB update              40024100, 00000000 -  -\n    May 22 09:53:49.568 Modify Redundant              00000000, 00000000 -  -\n    May 22 09:53:49.568 MAC advertise rejected        00000011, 00000000 -  -\n    May 22 09:53:49.568 FSM Event (event, state)      00000001, 00020002 -  -\n    May 25 18:08:39.936 Got L2RIB update              40024100, 00000000 -  -\n    May 25 18:08:39.936 Modify Redundant              00000000, 00000000 -  -\n    May 25 18:08:39.936 MAC advertise rejected        00000011, 00000000 -  -\n    May 25 18:08:39.936 FSM Event (event, state)      00000001, 00020002 -  -\n----------------------------------------------------------------------------\n19         0009.0fff.0916 ::                                       Bundle-Ether1.19                        114012\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.01ff.acce.7700.cccc\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 7\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : N/A\nESI Port Key                            : bef5\nSource                                  : Local\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : ::\nBP XCID                                 : 0xc0000002\nMAC State                               : Local\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x8004100, type=8, reserved=0\nEVPN MAC event history  [Num events: 16]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Jul  2 16:06:33.728 Advertise to BGP              09206110, 00000000 -  -\n    Jul  2 16:06:33.728 FSM Event (event, state)      00000006, 00010006 -  -\n    Jul  2 16:06:33.728 Encode NLRI                   09206110, 00000000 M  -\n    Jul  2 16:06:33.728 L2RIB Download                00000000, 00000000 -  -\n    Jul  2 16:06:33.728 Got BGP update                01010001, 00000001 -  -\n    Jul  2 16:06:33.728 Modify                        00000019, 00000000 -  -\n    Jul  2 16:06:33.728 Advertise to BGP              083c6110, 00000000 -  -\n    Jul  2 16:06:33.728 FSM Event (event, state)      00000003, 00060001 -  -\n    Jul  2 16:06:33.728 Encode NLRI                   08bc6110, 00000000 M  -\n    Jul  2 16:06:33.728 L2RIB Download                00000000, 01000100 -  -\n    Jul 23 11:30:27.968 Delete                        00000001, 00000000 -  -\n    Jul 23 11:30:27.968 Advertise to BGP              09206110, 00000000 -  -\n    Jul 23 11:30:27.968 FSM Event (event, state)      00000006, 00010006 -  -\n    Jul 23 11:30:27.968 Encode NLRI                   09206110, 00000000 M  -\n    Jul 23 11:30:27.968 L2RIB Download                00000000, 00000000 -  -\n    Aug 21 09:09:20.512 Ignore BGP update             00000000, 00000000 M  -\n----------------------------------------------------------------------------\n19         0009.0fff.0916 10.169.19.4                               Bundle-Ether1.19                        114012\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.01ff.acce.7700.cccc\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : N/A\nESI Port Key                            : bef5\nSource                                  : Local\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : ::\nBP XCID                                 : 0xc0000002\nMAC State                               : Local\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x8004100, type=8, reserved=0\nEVPN MAC event history  [Num events: 16]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Oct  5 19:36:44.800 Got L2RIB update              083c4110, 00000000 -  -\n    Oct  5 19:36:44.800 Modify Redundant              00000000, 00000000 -  -\n    Oct  5 19:36:44.800 Advertise to BGP              083c4110, 00000000 -  -\n    Oct  5 19:36:44.800 FSM Event (event, state)      00000000, 00060006 -  -\n    Oct  5 19:36:44.800 Encode NLRI                   083c4110, 00000061 M  -\n    Oct  5 23:25:46.880 Delete                        00000001, 00000000 -  -\n    Oct  5 23:25:46.880 Advertise to BGP              09204110, 00000000 -  -\n    Oct  5 23:25:46.880 FSM Event (event, state)      00000007, 00010006 -  -\n    Oct  5 23:25:46.880 Got BGP update                00000001, 00000000 -  -\n    Oct  5 23:25:46.880 Encode NLRI                   09204110, 00000061 M  -\n    Oct  5 23:25:46.880 L2RIB Download                00000000, 00000000 -  -\n    Oct  5 23:25:47.904 Got L2RIB update              08004100, 00000000 -  -\n    Oct  5 23:25:47.904 Modify Redundant              00000000, 00000000 -  -\n    Oct  5 23:25:47.904 Advertise to BGP              08204110, 00000000 -  -\n    Oct  5 23:25:47.904 FSM Event (event, state)      00000000, 00010001 -  -\n    Oct  5 23:25:47.904 Encode NLRI                   08204110, 00000061 M  -\n----------------------------------------------------------------------------\n1994       78ba.f9ff.106d ::                                       BVI900                                  114416\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : Yes\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : N/A\nESI Port Key                            : 0\nSource                                  : Local\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : ::\nBP XCID                                 : 0x800001a5\nMAC State                               : Static\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x40024100, type=8, reserved=0\nEVPN MAC event history  [Num events: 16]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    May  1 09:10:13.248 MAC advertise rejected        0000000b, 00000000 -  -\n    May  1 09:10:13.248 FSM Event (event, state)      00000001, 00020002 -  -\n    May  8 14:32:40.192 Got L2RIB update              40024100, 00000000 -  -\n    May  8 14:32:40.192 Modify Redundant              00000000, 00000000 -  -\n    May  8 14:32:40.192 MAC advertise rejected        0000000b, 00000000 -  -\n    May  8 14:32:40.192 FSM Event (event, state)      00000001, 00020002 -  -\n    May 22 09:53:49.568 Got L2RIB update              40024100, 00000000 -  -\n    May 22 09:53:49.568 Modify Redundant              00000000, 00000000 -  -\n    May 22 09:53:49.568 MAC advertise rejected        0000000b, 00000000 -  -\n    May 22 09:53:49.568 FSM Event (event, state)      00000001, 00020002 -  -\n    May 25 18:08:39.936 Got L2RIB update              40024100, 00000000 -  -\n    May 25 18:08:39.936 Modify Redundant              00000000, 00000000 -  -\n    May 25 18:08:39.936 MAC advertise rejected        0000000b, 00000000 -  -\n    May 25 18:08:39.936 FSM Event (event, state)      00000001, 00020002 -  -\n    May 25 18:09:23.456 MAC advertise rejected        00000011, 00000000 -  -\n    Jun 12 12:01:15.776 MAC advertise rejected        0000000b, 00000000 -  -\n----------------------------------------------------------------------------\n2112       0000.25ff.e485 ::                                       10.154.219.101                           100965\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : MPLS\nESI Port Key                            : 0\nSource                                  : Remote\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : 10.154.219.101\nBP XCID                                 : 0x0\nMAC State                               : Remote (w/ SOO)\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0xc0100, type=8, reserved=0\nEVPN MAC event history  [Num events: 9]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Oct  5 19:36:45.824 Create                        00000000, 00000000 -  -\n    Oct  5 19:36:45.824 MAC advertise rejected        00000007, 00000000 -  -\n    Oct  5 19:36:45.824 FSM Event (event, state)      00000003, 00040000 -  -\n    Oct  5 19:36:45.824 L2RIB Download                00018a65, 01000000 -  -\n    Oct  5 19:36:45.824 Got BGP update                00010000, 00000001 -  -\n    Oct  5 19:36:45.824 Modify                        00000040, 00000000 -  -\n    Oct  5 19:36:45.824 MAC advertise rejected        00000007, 00000000 -  -\n    Oct  5 19:36:45.824 FSM Event (event, state)      00000003, 00040004 -  -\n    Oct  5 19:36:45.824 L2RIB Download                00018a65, 01000000 -  -\n----------------------------------------------------------------------------\n2112       0000.25ff.c4da ::                                       10.154.219.150                           114483\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : MPLS\nESI Port Key                            : 0\nSource                                  : Remote\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : 10.154.219.150\nBP XCID                                 : 0x0\nMAC State                               : Remote (w/ SOO)\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0xc0000, type=8, reserved=0\nEVPN MAC event history  [Num events: 4]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Oct  5 19:36:45.824 Create                        00000000, 00000000 -  -\n    Oct  5 19:36:45.824 MAC advertise rejected        00000007, 00000000 -  -\n    Oct  5 19:36:45.824 FSM Event (event, state)      00000003, 00040000 -  -\n    Oct  5 19:36:45.824 L2RIB Download                0001bf33, 01000000 -  -\n----------------------------------------------------------------------------\n2112       4c96.14ff.df15 ::                                       10.154.219.101                           100965\nEthernet Tag                            : 0\nMulti-paths Resolved                    : True\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0100.23ff.a315.5080.1600\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : MPLS\nESI Port Key                            : 0\nSource                                  : Remote\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 100490\nSOO Nexthop                             : 10.154.219.101\nBP XCID                                 : 0x0\nMAC State                               : Remote (w/ SOO)\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0xc0000, type=8, reserved=0\nEVPN MAC event history  [Num events: 4]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Sep 24 07:09:11.040 Create                        00000000, 00000000 -  -\n    Sep 24 07:09:11.040 MAC advertise rejected        00000007, 00000000 -  -\n    Sep 24 07:09:11.040 FSM Event (event, state)      00000003, 00040000 -  -\n    Sep 24 07:09:27.424 L2RIB Download                0001888a, 01010000 -  -\n----------------------------------------------------------------------------\n2112       4c96.14ff.df15 10.246.100.1                             10.154.219.101                           100965\nEthernet Tag                            : 0\nMulti-paths Resolved                    : True\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0100.23ff.a315.5080.1600\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : MPLS\nESI Port Key                            : 0\nSource                                  : Remote\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 100490\nSOO Nexthop                             : 10.154.219.101\nBP XCID                                 : 0x0\nMAC State                               : Remote (w/ SOO)\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0xc0000, type=8, reserved=0\nEVPN MAC event history  [Num events: 4]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    Sep 24 07:09:11.040 Create                        00000000, 00000000 -  -\n    Sep 24 07:09:11.040 MAC advertise rejected        00000007, 00000000 -  -\n    Sep 24 07:09:11.040 FSM Event (event, state)      00000003, 00040000 -  -\n    Sep 24 07:09:27.424 L2RIB Download                0001888a, 01010000 -  -\n----------------------------------------------------------------------------\n65535      78ba.f9ff.106c ::                                       Local                                   0\nEthernet Tag                            : 0\nMulti-paths Resolved                    : False\nStatic                                  : No\nLocal Ethernet Segment                  : 0000.0000.0000.0000.0000\nRemote Ethernet Segment                 : 0000.0000.0000.0000.0000\nLocal Sequence Number                   : 0\nRemote Sequence Number                  : 0\nLocal Encapsulation                     : N/A\nRemote Encapsulation                    : N/A\nESI Port Key                            : 0\nSource                                  : Local\nFlush Requested                         : 0\nFlush Received                          : 0\nMulti-paths Local Label                 : 0\nSOO Nexthop                             : ::\nBP XCID                                 : 0x0\nMAC State                               : Local\nLocal Router MAC                        : 0000.0000.0000\nL3 Label                                : 0\n\nObject: EVPN MAC\nBase info: version=0xdbdb0008, flags=0x4100, type=8, reserved=0\nEVPN MAC event history  [Num events: 8]\n----------------------------------------------------------------------------\n    Time                Event                         Flags      Flags\n    ====                =====                         =====      =====\n    May  1 09:00:02.944 Create                        00000000, 00000000 -  -\n    May  1 09:00:02.944 MAC advertise rejected        00000000, 00000000 -  -\n    May  1 09:00:02.944 FSM Event (event, state)      00000000, 00010000 -  -\n    May  1 09:00:02.944 Modify Redundant              00000000, 00000000 -  -\n    May  1 09:02:05.312 Replay EVI to BGP             00000000, 00000000 -  -\n    May  1 09:02:05.312 MAC advertise rejected        00000000, 00000000 -  -\n    May  1 09:05:20.896 Replay EVI to BGP             00000000, 00000000 -  -\n    May  1 09:05:20.896 MAC advertise rejected        00000000, 00000000 -  -\n----------------------------------------------------------------------------\nRP/0/RSP0/CPU0:genie-Router#\n",
+      "expected": {
+        "19": {
+          "0000.00ff.0019": {
+            "::": {
+              "nexthop": "BVI19",
+              "label": 114012,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "Yes",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "esi_port_key": "0",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "::",
+                "bp_xcid": "0x800001a1",
+                "mac_state": "Static",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x40024100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 16,
+              "events": [
+                {
+                  "time": "May  1 09:10:13.248",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:10:13.248",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:10:13.248",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000011",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:10:13.248",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000011",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000011",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000011",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                }
+              ]
+            }
+          },
+          "0009.0fff.0916": {
+            "::": {
+              "nexthop": "Bundle-Ether1.19",
+              "label": 114012,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "No",
+                "local_ethernet_segment": "0000.01ff.acce.7700.cccc",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 7,
+                "remote_sequence_number": 0,
+                "esi_port_key": "bef5",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "::",
+                "bp_xcid": "0xc0000002",
+                "mac_state": "Local",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x8004100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 16,
+              "events": [
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "09206110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000006",
+                    "00010006"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "09206110",
+                    "00000000"
+                  ],
+                  "marker": "M"
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "Got BGP update",
+                  "flags": [
+                    "01010001",
+                    "00000001"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "Modify",
+                  "flags": [
+                    "00000019",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "083c6110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000003",
+                    "00060001"
+                  ]
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "08bc6110",
+                    "00000000"
+                  ],
+                  "marker": "M"
+                },
+                {
+                  "time": "Jul  2 16:06:33.728",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00000000",
+                    "01000100"
+                  ]
+                },
+                {
+                  "time": "Jul 23 11:30:27.968",
+                  "event": "Delete",
+                  "flags": [
+                    "00000001",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jul 23 11:30:27.968",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "09206110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jul 23 11:30:27.968",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000006",
+                    "00010006"
+                  ]
+                },
+                {
+                  "time": "Jul 23 11:30:27.968",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "09206110",
+                    "00000000"
+                  ],
+                  "marker": "M"
+                },
+                {
+                  "time": "Jul 23 11:30:27.968",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Aug 21 09:09:20.512",
+                  "event": "Ignore BGP update",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ],
+                  "marker": "M"
+                }
+              ]
+            },
+            "10.169.19.4": {
+              "nexthop": "Bundle-Ether1.19",
+              "label": 114012,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "No",
+                "local_ethernet_segment": "0000.01ff.acce.7700.cccc",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "esi_port_key": "bef5",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "::",
+                "bp_xcid": "0xc0000002",
+                "mac_state": "Local",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x8004100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 16,
+              "events": [
+                {
+                  "time": "Oct  5 19:36:44.800",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "083c4110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:44.800",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:44.800",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "083c4110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:44.800",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000000",
+                    "00060006"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:44.800",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "083c4110",
+                    "00000061"
+                  ],
+                  "marker": "M"
+                },
+                {
+                  "time": "Oct  5 23:25:46.880",
+                  "event": "Delete",
+                  "flags": [
+                    "00000001",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:46.880",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "09204110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:46.880",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000007",
+                    "00010006"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:46.880",
+                  "event": "Got BGP update",
+                  "flags": [
+                    "00000001",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:46.880",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "09204110",
+                    "00000061"
+                  ],
+                  "marker": "M"
+                },
+                {
+                  "time": "Oct  5 23:25:46.880",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:47.904",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "08004100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:47.904",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:47.904",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "08204110",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:47.904",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000000",
+                    "00010001"
+                  ]
+                },
+                {
+                  "time": "Oct  5 23:25:47.904",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "08204110",
+                    "00000061"
+                  ],
+                  "marker": "M"
+                }
+              ]
+            }
+          }
+        },
+        "1994": {
+          "78ba.f9ff.106d": {
+            "::": {
+              "nexthop": "BVI900",
+              "label": 114416,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "Yes",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "esi_port_key": "0",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "::",
+                "bp_xcid": "0x800001a5",
+                "mac_state": "Static",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x40024100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 16,
+              "events": [
+                {
+                  "time": "May  1 09:10:13.248",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "0000000b",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:10:13.248",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "0000000b",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  8 14:32:40.192",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "0000000b",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 22 09:53:49.568",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "40024100",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "0000000b",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May 25 18:08:39.936",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020002"
+                  ]
+                },
+                {
+                  "time": "May 25 18:09:23.456",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000011",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Jun 12 12:01:15.776",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "0000000b",
+                    "00000000"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "2112": {
+          "0000.25ff.e485": {
+            "::": {
+              "nexthop": "10.154.219.101",
+              "label": 100965,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "MPLS",
+                "esi_port_key": "0",
+                "source": "Remote",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "10.154.219.101",
+                "bp_xcid": "0x0",
+                "mac_state": "Remote (w/ SOO)",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0xc0100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 9,
+              "events": [
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000007",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000003",
+                    "00040000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00018a65",
+                    "01000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "Got BGP update",
+                  "flags": [
+                    "00010000",
+                    "00000001"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "Modify",
+                  "flags": [
+                    "00000040",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000007",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000003",
+                    "00040004"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00018a65",
+                    "01000000"
+                  ]
+                }
+              ]
+            }
+          },
+          "0000.25ff.c4da": {
+            "::": {
+              "nexthop": "10.154.219.150",
+              "label": 114483,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "MPLS",
+                "esi_port_key": "0",
+                "source": "Remote",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "10.154.219.150",
+                "bp_xcid": "0x0",
+                "mac_state": "Remote (w/ SOO)",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0xc0000",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 4,
+              "events": [
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000007",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000003",
+                    "00040000"
+                  ]
+                },
+                {
+                  "time": "Oct  5 19:36:45.824",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "0001bf33",
+                    "01000000"
+                  ]
+                }
+              ]
+            }
+          },
+          "4c96.14ff.df15": {
+            "::": {
+              "nexthop": "10.154.219.101",
+              "label": 100965,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "True",
+                "static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0100.23ff.a315.5080.1600",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "MPLS",
+                "esi_port_key": "0",
+                "source": "Remote",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 100490,
+                "soo_nexthop": "10.154.219.101",
+                "bp_xcid": "0x0",
+                "mac_state": "Remote (w/ SOO)",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0xc0000",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 4,
+              "events": [
+                {
+                  "time": "Sep 24 07:09:11.040",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Sep 24 07:09:11.040",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000007",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Sep 24 07:09:11.040",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000003",
+                    "00040000"
+                  ]
+                },
+                {
+                  "time": "Sep 24 07:09:27.424",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "0001888a",
+                    "01010000"
+                  ]
+                }
+              ]
+            },
+            "10.246.100.1": {
+              "nexthop": "10.154.219.101",
+              "label": 100965,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "True",
+                "static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0100.23ff.a315.5080.1600",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "MPLS",
+                "esi_port_key": "0",
+                "source": "Remote",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 100490,
+                "soo_nexthop": "10.154.219.101",
+                "bp_xcid": "0x0",
+                "mac_state": "Remote (w/ SOO)",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0xc0000",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 4,
+              "events": [
+                {
+                  "time": "Sep 24 07:09:11.040",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Sep 24 07:09:11.040",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000007",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Sep 24 07:09:11.040",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000003",
+                    "00040000"
+                  ]
+                },
+                {
+                  "time": "Sep 24 07:09:27.424",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "0001888a",
+                    "01010000"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "65535": {
+          "78ba.f9ff.106c": {
+            "::": {
+              "nexthop": "Local",
+              "label": 0,
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "esi_port_key": "0",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "multipaths_local_label": 0,
+                "soo_nexthop": "::",
+                "bp_xcid": "0x0",
+                "mac_state": "Local",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x4100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 8,
+              "events": [
+                {
+                  "time": "May  1 09:00:02.944",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:00:02.944",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:00:02.944",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000000",
+                    "00010000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:00:02.944",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:02:05.312",
+                  "event": "Replay EVI to BGP",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:02:05.312",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:05:20.896",
+                  "event": "Replay EVI to BGP",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "May  1 09:05:20.896",
+                  "event": "MAC advertise rejected",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN EVI MAC PRIVATE with srv6 history",
+      "input": "show evpn evi mac private\nTue Mar  1 04:29:54.625 PST\n\nVPN-ID     Encap      MAC address    IP address                               Nexthop                                 Label    SID\n---------- ---------- -------------- ---------------------------------------- --------------------------------------- -------- ---------------------------------------\n2          SRv6       0012.0001.0002 ::                                       Bundle-Ether1.2                         0        cafe:0:128:e1ab::\n                                                                                                         SID flags: 0, Endpt behavior: 67\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : False\n   Multi-paths Internal label              : 0\n   Local Static                            : Yes\n   Remote Static                           : No\n   Local Ethernet Segment                  : 0012.1212.1212.1212.1212\n   Remote Ethernet Segment                 : 0000.0000.0000.0000.0000\n   Local Sequence Number                   : 0\n   Remote Sequence Number                  : 0\n   Local Encapsulation                     : SRv6\n   Remote Encapsulation                    : N/A\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x2\n   Remote AC-ID                            : 0x0\n   ESI Port Key                            : 5dc0\n   Source                                  : Local\n   Flush Requested                         : 0\n   Flush Received                          : 0\n   SOO Nexthop                             : ::\n   Ext Flags                               : 0x00000000\n   BP XCID                                 : 0xa0000002\n   BP IFH                                  : 0x2000806e\n   MAC State                               : Local\n   MAC Producers                           : 0x2 (Best: 0x2)\n   Local Router MAC                        : 0000.0000.0000\n   L3 Label                                : 0\n\n   Object: EVPN MAC\n   Base info: version=0xdbdb0008, flags=0x8024100, type=8, reserved=0\n   EVPN MAC event history  [Num events: 5]\n   ----------------------------------------------------------------------------\n     Time                Event                         Flags      Flags\n     ====                =====                         =====      =====\n     Feb 28 01:08:42.112 Create                        00000000 00000000 -  -\n     Feb 28 01:08:42.112 Got L2RIB update              00024000 00000000 -  -\n     Feb 28 01:08:42.112 Advertise to BGP              08226190 00000000 -  -\n     Feb 28 01:08:42.112 FSM Event (event, state)      00000000 00010000 -  -\n     Feb 28 01:08:42.112 Encode NLRI                   08226190 08000000 M  -\n   ----------------------------------------------------------------------------\n2          SRv6       0012.0002.0002 ::                                       Bundle-Ether1.2                         0        cafe:0:128:e1ab::\n                                                                                                         SID flags: 0, Endpt behavior: 67\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : False\n   Multi-paths Internal label              : 0\n   Local Static                            : No\n   Remote Static                           : No\n   Local Ethernet Segment                  : 0012.1212.1212.1212.1212\n   Remote Ethernet Segment                 : 0000.0000.0000.0000.0000\n   Local Sequence Number                   : 1\n   Remote Sequence Number                  : 0\n   Local Encapsulation                     : SRv6\n   Remote Encapsulation                    : N/A\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x2\n   Remote AC-ID                            : 0x2\n   ESI Port Key                            : 5dc0\n   Source                                  : Local\n   Flush Requested                         : 0\n   Flush Received                          : 0\n   SOO Nexthop                             : ::\n   Ext Flags                               : 0x00000000\n   BP XCID                                 : 0xa0000002\n   BP IFH                                  : 0x2000806e\n   MAC State                               : Local\n   MAC Producers                           : 0x1 (Best: 0x1)\n   Local Router MAC                        : 0000.0000.0000\n   L3 Label                                : 0\n\n   Object: EVPN MAC\n   Base info: version=0xdbdb0008, flags=0x8004500, type=8, reserved=0\n   EVPN MAC event history  [Num events: 16]\n   ----------------------------------------------------------------------------\n     Time                Event                         Flags      Flags\n     ====                =====                         =====      =====\n     Feb 28 01:08:59.136 Got BGP upd/del               00ff0102 00000001 -  -\n     Feb 28 01:08:59.136 Modify Redundant              00000000 00000000 -  -\n     Feb 28 01:08:59.136 FSM Event (event, state)      00000002 00030003 -  -\n     Feb 28 01:08:59.136 L2RIB Download                0a000005 01000000 -  -\n     Feb 28 01:08:59.264 Remote MAC become local       00000000 00000000 -  -\n     Feb 28 01:08:59.264 Modify                        00102899 00000000 -  -\n     Feb 28 01:08:59.264 Advertise to BGP              083c6590 40000000 -  -\n     Feb 28 01:08:59.264 Got L2RIB update              083c6590 00000000 -  -\n     Feb 28 01:08:59.264 Advertise to BGP              083c6590 40000000 -  -\n     Feb 28 01:08:59.264 FSM Event (event, state)      00000000 00050003 -  -\n     Feb 28 01:08:59.264 Encode NLRI                   083c6590 08010000 M  -\n     Feb 28 01:08:59.264 Delete                        00000001 00000000 -  -\n     Feb 28 01:08:59.264 Advertise to BGP              09206590 40000000 -  -\n     Feb 28 01:08:59.264 FSM Event (event, state)      00000004 00010005 -  -\n     Feb 28 01:08:59.264 L2RIB Download                00000000 00000000 -  -\n     Feb 28 01:08:59.264 Encode NLRI                   08206590 08010000 M  -\n   ----------------------------------------------------------------------------\n2          SRv6       0034.0001.0002 ::                                       3.3.3.3                                 IMP-NULL cafe:0:300:e002::\n                                                                                                         SID flags: 0, Endpt behavior: 67\n                                                                                                         SID struct: Block  Node  Func  Arg\n                                                                                                                     32     16    16    0\n                                                                                                         Transposition (len, offset): 16, 48\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : True\n   Multi-paths Internal label              : None\n   Local Static                            : No\n   Remote Static                           : Yes\n   Local Ethernet Segment                  : 0000.0000.0000.0000.0000\n   Remote Ethernet Segment                 : 0034.3434.3434.3434.3434\n   Local Sequence Number                   : 0\n   Remote Sequence Number                  : 0\n   Local Encapsulation                     : N/A\n   Remote Encapsulation                    : SRv6\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x0\n   Remote AC-ID                            : 0x2\n   ESI Port Key                            : 0\n   Source                                  : Remote\n   Flush Requested                         : 0\n   Flush Received                          : 0\n   SOO Nexthop                             : 3.3.3.3\n   Ext Flags                               : 0x00000000\n   BP XCID                                 : 0xffffffff\n   Stamped XCID                            : 0xffffffff\n   BP IFH                                  : 0x0\n   MAC State                               : Remote\n   MAC Producers                           : 0x0 (Best: 0x0)\n   Local Router MAC                        : 0000.0000.0000\n   L3 Label                                : 0\n\n   Object: EVPN MAC\n   Base info: version=0xdbdb0008, flags=0x200c0000, type=8, reserved=0\n   EVPN MAC event history  [Num events: 3]\n   ----------------------------------------------------------------------------\n     Time                Event                         Flags      Flags\n     ====                =====                         =====      =====\n     Feb 28 01:42:30.784 Create                        00000000 00000000 -  -\n     Feb 28 01:42:30.784 FSM Event (event, state)      00000001 00020000 -  -\n     Feb 28 01:42:31.040 L2RIB Download                0a000048 11000000 -  -\n   ----------------------------------------------------------------------------\n2          SRv6       0034.0002.0002 ::                                       3.3.3.3                                 IMP-NULL cafe:0:300:e002::\n                                                                                                         SID flags: 0, Endpt behavior: 67\n                                                                                                         SID struct: Block  Node  Func  Arg\n                                                                                                                     32     16    16    0\n                                                                                                         Transposition (len, offset): 16, 48\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : True\n   Multi-paths Internal label              : None\n   Local Static                            : No\n   Remote Static                           : No\n   Local Ethernet Segment                  : 0000.0000.0000.0000.0000\n   Remote Ethernet Segment                 : 0034.3434.3434.3434.3434\n   Local Sequence Number                   : 0\n   Remote Sequence Number                  : 0\n   Local Encapsulation                     : N/A\n   Remote Encapsulation                    : SRv6\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x0\n   Remote AC-ID                            : 0x2\n   ESI Port Key                            : 0\n   Source                                  : Remote\n   Flush Requested                         : 0\n   Flush Received                          : 0\n   SOO Nexthop                             : 3.3.3.3\n   Ext Flags                               : 0x00000000\n   BP XCID                                 : 0xffffffff\n   Stamped XCID                            : 0xffffffff\n   BP IFH                                  : 0x0\n   MAC State                               : Remote\n   MAC Producers                           : 0x0 (Best: 0x0)\n   Local Router MAC                        : 0000.0000.0000\n   L3 Label                                : 0\n\n   Object: EVPN MAC\n   Base info: version=0xdbdb0008, flags=0xc0000, type=8, reserved=0\n   EVPN MAC event history  [Num events: 3]\n   ----------------------------------------------------------------------------\n     Time                Event                         Flags      Flags\n     ====                =====                         =====      =====\n     Feb 28 01:42:30.144 Create                        00000000 00000000 -  -\n     Feb 28 01:42:30.144 FSM Event (event, state)      00000001 00020000 -  -\n     Feb 28 01:42:31.040 L2RIB Download                0a000048 01000000 -  -\n   ----------------------------------------------------------------------------\n",
+      "expected": {
+        "2": {
+          "0012.0001.0002": {
+            "::": {
+              "nexthop": "Bundle-Ether1.2",
+              "encapsulation": "SRv6",
+              "label": 0,
+              "sid": "cafe:0:128:e1ab::",
+              "attributes": {
+                "sid_flags": 0,
+                "endpoint_behavior": 67,
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "multipaths_internal_label": 0,
+                "local_static": "Yes",
+                "remote_static": "No",
+                "local_ethernet_segment": "0012.1212.1212.1212.1212",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "local_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x2",
+                "remote_ac_id": "0x0",
+                "esi_port_key": "5dc0",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "soo_nexthop": "::",
+                "ext_flags": "0x00000000",
+                "bp_xcid": "0xa0000002",
+                "bp_ifh": "0x2000806e",
+                "mac_state": "Local",
+                "mac_producers": "0x2",
+                "best_producer": "0x2",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x8024100",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 5,
+              "events": [
+                {
+                  "time": "Feb 28 01:08:42.112",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:42.112",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "00024000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:42.112",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "08226190",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:42.112",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000000",
+                    "00010000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:42.112",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "08226190",
+                    "08000000"
+                  ],
+                  "marker": "M"
+                }
+              ]
+            }
+          },
+          "0012.0002.0002": {
+            "::": {
+              "nexthop": "Bundle-Ether1.2",
+              "encapsulation": "SRv6",
+              "label": 0,
+              "sid": "cafe:0:128:e1ab::",
+              "attributes": {
+                "sid_flags": 0,
+                "endpoint_behavior": 67,
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "multipaths_internal_label": 0,
+                "local_static": "No",
+                "remote_static": "No",
+                "local_ethernet_segment": "0012.1212.1212.1212.1212",
+                "remote_ethernet_segment": "0000.0000.0000.0000.0000",
+                "local_sequence_number": 1,
+                "remote_sequence_number": 0,
+                "local_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x2",
+                "remote_ac_id": "0x2",
+                "esi_port_key": "5dc0",
+                "source": "Local",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "soo_nexthop": "::",
+                "ext_flags": "0x00000000",
+                "bp_xcid": "0xa0000002",
+                "bp_ifh": "0x2000806e",
+                "mac_state": "Local",
+                "mac_producers": "0x1",
+                "best_producer": "0x1",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x8004500",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 16,
+              "events": [
+                {
+                  "time": "Feb 28 01:08:59.136",
+                  "event": "Got BGP upd/del",
+                  "flags": [
+                    "00ff0102",
+                    "00000001"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.136",
+                  "event": "Modify Redundant",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.136",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000002",
+                    "00030003"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.136",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "0a000005",
+                    "01000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Remote MAC become local",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Modify",
+                  "flags": [
+                    "00102899",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "083c6590",
+                    "40000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Got L2RIB update",
+                  "flags": [
+                    "083c6590",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "083c6590",
+                    "40000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000000",
+                    "00050003"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "083c6590",
+                    "08010000"
+                  ],
+                  "marker": "M"
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Delete",
+                  "flags": [
+                    "00000001",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Advertise to BGP",
+                  "flags": [
+                    "09206590",
+                    "40000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000004",
+                    "00010005"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:08:59.264",
+                  "event": "Encode NLRI",
+                  "flags": [
+                    "08206590",
+                    "08010000"
+                  ],
+                  "marker": "M"
+                }
+              ]
+            }
+          },
+          "0034.0001.0002": {
+            "::": {
+              "nexthop": "3.3.3.3",
+              "encapsulation": "SRv6",
+              "label": "IMP-NULL",
+              "sid": "cafe:0:300:e002::",
+              "attributes": {
+                "sid_flags": 0,
+                "endpoint_behavior": 67,
+                "transposition_length": 16,
+                "transposition_offset": 48,
+                "ethernet_tag": 0,
+                "multipaths_resolved": "True",
+                "local_static": "No",
+                "remote_static": "Yes",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0034.3434.3434.3434.3434",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x0",
+                "remote_ac_id": "0x2",
+                "esi_port_key": "0",
+                "source": "Remote",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "soo_nexthop": "3.3.3.3",
+                "ext_flags": "0x00000000",
+                "bp_xcid": "0xffffffff",
+                "stamped_xcid": "0xffffffff",
+                "bp_ifh": "0x0",
+                "mac_state": "Remote",
+                "mac_producers": "0x0",
+                "best_producer": "0x0",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "sid_structure": {
+                "block": 32,
+                "node": 16,
+                "func": 16,
+                "arg": 0
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0x200c0000",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 3,
+              "events": [
+                {
+                  "time": "Feb 28 01:42:30.784",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:42:30.784",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:42:31.040",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "0a000048",
+                    "11000000"
+                  ]
+                }
+              ]
+            }
+          },
+          "0034.0002.0002": {
+            "::": {
+              "nexthop": "3.3.3.3",
+              "encapsulation": "SRv6",
+              "label": "IMP-NULL",
+              "sid": "cafe:0:300:e002::",
+              "attributes": {
+                "sid_flags": 0,
+                "endpoint_behavior": 67,
+                "transposition_length": 16,
+                "transposition_offset": 48,
+                "ethernet_tag": 0,
+                "multipaths_resolved": "True",
+                "local_static": "No",
+                "remote_static": "No",
+                "local_ethernet_segment": "0000.0000.0000.0000.0000",
+                "remote_ethernet_segment": "0034.3434.3434.3434.3434",
+                "local_sequence_number": 0,
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x0",
+                "remote_ac_id": "0x2",
+                "esi_port_key": "0",
+                "source": "Remote",
+                "flush_requested": 0,
+                "flush_received": 0,
+                "soo_nexthop": "3.3.3.3",
+                "ext_flags": "0x00000000",
+                "bp_xcid": "0xffffffff",
+                "stamped_xcid": "0xffffffff",
+                "bp_ifh": "0x0",
+                "mac_state": "Remote",
+                "mac_producers": "0x0",
+                "best_producer": "0x0",
+                "local_router_mac": "0000.0000.0000",
+                "l3_label": 0,
+                "object": "EVPN MAC"
+              },
+              "sid_structure": {
+                "block": 32,
+                "node": 16,
+                "func": 16,
+                "arg": 0
+              },
+              "base_info": {
+                "version": "0xdbdb0008",
+                "flags": "0xc0000",
+                "type": 8,
+                "reserved": 0
+              },
+              "event_count": 3,
+              "events": [
+                {
+                  "time": "Feb 28 01:42:30.144",
+                  "event": "Create",
+                  "flags": [
+                    "00000000",
+                    "00000000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:42:30.144",
+                  "event": "FSM Event (event, state)",
+                  "flags": [
+                    "00000001",
+                    "00020000"
+                  ]
+                },
+                {
+                  "time": "Feb 28 01:42:31.040",
+                  "event": "L2RIB Download",
+                  "flags": [
+                    "0a000048",
+                    "01000000"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

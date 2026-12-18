@@ -1,0 +1,123 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn internal-label",
+  "schema": null,
+  "examples": [
+    {
+      "name": "EVPN INTERNAL-LABEL with legacy labels",
+      "input": "\nEVI     Ethernet    Segment Id                 EtherTag Label\n----- --------------------------------------- -------- --------\n1000    0000.01ff.0506.0506.07aa                0       None\n1000    0000.01ff.0506.0506.07aa                200     24011\n",
+      "expected": {
+        "1000": {
+          "0000.01ff.0506.0506.07aa": {
+            "0": {},
+            "200": {
+              "label": 24011
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN INTERNAL-LABEL with primary and backup paths",
+      "input": "\nDevice#show evpn internal-label\nFri Jun 28 13:42:20.616 EST\n\nVPN-ID     Encap  Ethernet Segment Id         EtherTag     Label\n---------- ------ --------------------------- ----------   --------\n1          MPLS   0055.55ff.aaaa.5555.5555    0            None\n\n1          MPLS   0055.55ff.aaaa.5555.5555    1            29348\nSummary pathlist:\n0xffffffff (P) 192.168.0.3                              29213\n\n1          MPLS   0055.55ff.aaaa.5555.5555    3            29352\nSummary pathlist:\n0xffffffff (P) 192.168.0.3                              29224\n\n1          MPLS   0088.88ff.1111.8888.8888    0            None\n\n1          MPLS   0088.88ff.1111.8888.8888    1            29350\nSummary pathlist:\n0xffffffff (P) 192.168.0.4                              29340\n\n1          MPLS   0088.88ff.1111.8888.8888    2            29349\nSummary pathlist:\n0xffffffff (P) 192.168.0.3                              29216\n0x00000000 (B) 192.168.0.4                              29341\n\n1          MPLS   0088.88ff.1111.8888.8888    3            29355\nSummary pathlist:\n0xffffffff (P) 192.168.0.4                              29352\n\n1          MPLS   0088.88ff.1111.8888.8888    4            29354\nSummary pathlist:\n0xffffffff (P) 192.168.0.3                              29226\n0x00000000 (B) 192.168.0.4                              29353\n",
+      "expected": {
+        "1": {
+          "0055.55ff.aaaa.5555.5555": {
+            "0": {
+              "encapsulation": "MPLS"
+            },
+            "1": {
+              "encapsulation": "MPLS",
+              "label": 29348,
+              "paths": {
+                "192.168.0.3": {
+                  "0xffffffff": {
+                    "role": "P",
+                    "label": 29213
+                  }
+                }
+              }
+            },
+            "3": {
+              "encapsulation": "MPLS",
+              "label": 29352,
+              "paths": {
+                "192.168.0.3": {
+                  "0xffffffff": {
+                    "role": "P",
+                    "label": 29224
+                  }
+                }
+              }
+            }
+          },
+          "0088.88ff.1111.8888.8888": {
+            "0": {
+              "encapsulation": "MPLS"
+            },
+            "1": {
+              "encapsulation": "MPLS",
+              "label": 29350,
+              "paths": {
+                "192.168.0.4": {
+                  "0xffffffff": {
+                    "role": "P",
+                    "label": 29340
+                  }
+                }
+              }
+            },
+            "2": {
+              "encapsulation": "MPLS",
+              "label": 29349,
+              "paths": {
+                "192.168.0.3": {
+                  "0xffffffff": {
+                    "role": "P",
+                    "label": 29216
+                  }
+                },
+                "192.168.0.4": {
+                  "0x00000000": {
+                    "role": "B",
+                    "label": 29341
+                  }
+                }
+              }
+            },
+            "3": {
+              "encapsulation": "MPLS",
+              "label": 29355,
+              "paths": {
+                "192.168.0.4": {
+                  "0xffffffff": {
+                    "role": "P",
+                    "label": 29352
+                  }
+                }
+              }
+            },
+            "4": {
+              "encapsulation": "MPLS",
+              "label": 29354,
+              "paths": {
+                "192.168.0.3": {
+                  "0xffffffff": {
+                    "role": "P",
+                    "label": 29226
+                  }
+                },
+                "192.168.0.4": {
+                  "0x00000000": {
+                    "role": "B",
+                    "label": 29353
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

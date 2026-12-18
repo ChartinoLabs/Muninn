@@ -1,0 +1,472 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn ethernet-segment detail",
+  "schema": null,
+  "examples": [
+    {
+      "name": "EVPN ETHERNET-SEGMENT DETAIL with pbb services",
+      "input": "\nRouter#show evpn ethernet-segment detail\nTue Jun 25 14:17:09.610 EDT\nLegend:\nA- PBB-EVPN load-balancing mode and Access Protection incompatible,\nB- no Bridge Ports PBB-EVPN enabled,\nC- Backbone Source MAC missing,\nE- ESI missing,\nH- Interface handle missing,\nI- Interface name missing,\nM- Interface in Down state,\nO- BGP End of Download missing,\nP- Interface already Access Protected,\nPf-Interface forced single-homed,\nR- BGP RID not received,\nS- Interface in redundancy standby state,\nX- ESI-extracted MAC Conflict\n\nEthernet Segment Id      Interface      Nexthops\n------------------------ -------------- ----------------------------------------\n0210.03ff.9e00.0210.0000 Gi0/3/0/0      10.1.100.100\n\t\t\t\t\t10.204.100.100\nES to BGP Gates   : Ready\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : GigabitEthernet0/3/0/0\n    IfHandle       : 0x1800300\n    State          : Up\n    Redundancy     : Not Defined\nSource MAC        : 0001.edff.9e9f (PBB BSA)\nTopology          :\n    Operational    : MHN\n    Configured     : A/A per service (default)\nPrimary Services  : Auto-selection\nSecondary Services: Auto-selection\nService Carving Results:\n    Bridge ports   : 3\n    Elected        : 0\n    Not Elected    : 3\n\tI-Sid NE  :  1450101, 1650205, 1850309\nMAC Flushing mode : STP-TCN\nPeering timer     : 45 sec [not running]\nRecovery timer    : 20 sec [not running]\nFlushagain timer  : 60 sec\n\nbe01.03ff.be01.ce00.0001 BE1            10.1.100.100\n\t\t\t\t\t10.204.100.100\nES to BGP Gates   : Ready\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : Bundle-Ether1\n    IfHandle       : 0x000480\n    State          : Up\n    Redundancy     : Active\nSource MAC        : 0024.beff.cf01 (Local)\nTopology          :\n    Operational    : MHN\n    Configured     : A/A per flow (default)\nPrimary Services  : Auto-selection\nSecondary Services: Auto-selection\nService Carving Results:\n    Bridge ports   : 3\n    Elected        : 3\n\tI-Sid E   :  1450102, 1650206, 1850310\n    Not Elected    : 0\nMAC Flushing mode : STP-TCN\nPeering timer     : 45 sec [not running]\nRecovery timer    : 20 sec [not running]\nFlushagain timer  : 60 sec\n",
+      "expected": {
+        "GigabitEthernet0/3/0/0": {
+          "nexthops": [
+            "10.1.100.100",
+            "10.204.100.100"
+          ],
+          "esi": "0210.03ff.9e00.0210.0000",
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "GigabitEthernet0/3/0/0",
+            "if_handle": "0x1800300",
+            "state": "Up",
+            "redundancy": "Not Defined",
+            "source_mac": "0001.edff.9e9f (PBB BSA)",
+            "operational_topology": "MHN",
+            "configured_topology": "A/A per service (default)",
+            "primary_services": "Auto-selection",
+            "secondary_services": "Auto-selection",
+            "mac_flushing_mode": "STP-TCN"
+          },
+          "carving": {
+            "bridge_ports": 3,
+            "elected": 0,
+            "not_elected": 3,
+            "not_elected_isids": [
+              1450101,
+              1650205,
+              1850309
+            ]
+          },
+          "timers": {
+            "peering": {
+              "seconds": 45,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 20,
+              "status": "not running"
+            },
+            "flushagain": {
+              "seconds": 60
+            }
+          }
+        },
+        "Bundle-Ether1": {
+          "nexthops": [
+            "10.1.100.100",
+            "10.204.100.100"
+          ],
+          "esi": "be01.03ff.be01.ce00.0001",
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "Bundle-Ether1",
+            "if_handle": "0x000480",
+            "state": "Up",
+            "redundancy": "Active",
+            "source_mac": "0024.beff.cf01 (Local)",
+            "operational_topology": "MHN",
+            "configured_topology": "A/A per flow (default)",
+            "primary_services": "Auto-selection",
+            "secondary_services": "Auto-selection",
+            "mac_flushing_mode": "STP-TCN"
+          },
+          "carving": {
+            "bridge_ports": 3,
+            "elected": 3,
+            "elected_isids": [
+              1450102,
+              1650206,
+              1850310
+            ],
+            "not_elected": 0
+          },
+          "timers": {
+            "peering": {
+              "seconds": 45,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 20,
+              "status": "not running"
+            },
+            "flushagain": {
+              "seconds": 60
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN ETHERNET-SEGMENT DETAIL with single homed ports",
+      "input": "\nshow evpn ethernet-segment detail\n\nMon Oct  7 16:18:26.810 EDT\nLegend:\nB   - No Forwarders EVPN-enabled,\nC   - Backbone Source MAC missing (PBB-EVPN),\nRT  - ES-Import Route Target missing,\nE   - ESI missing,\nH   - Interface handle missing,\nI   - Name (Interface or Virtual Access) missing,\nM   - Interface in Down state,\nO   - BGP End of Download missing,\nP   - Interface already Access Protected,\nPf  - Interface forced single-homed,\nR   - BGP RID not received,\nS   - Interface in redundancy standby state,\nX   - ESI-extracted MAC Conflict\nSHG - No local split-horizon-group label allocated\n\nEthernet Segment Id      Interface                          Nexthops\n------------------------ ---------------------------------- --------------------\n0001.00ff.aaab.00ff.0003 BE3                                10.154.219.84\nES to BGP Gates   : M\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : Bundle-Ether3\nInterface MAC  : 00c1.64ff.a415\n    IfHandle       : 0x080002a0\n    State          : Down\n    Redundancy     : Not Defined\nESI type          : 0\n    Value          : 01.0000.aaff.abab.0003\nES Import RT      : aaab.00ff.0003 (Local)\nSource MAC        : 0000.0000.0000 (N/A)\nTopology          :\n    Operational    : SH\n    Configured     : All-active (AApF) (default)\nService Carving   : Auto-selection\nPeering Details   : 10.154.219.84[MOD:P:00]\nService Carving Results:\n    Forwarders     : 1\n    Permanent      : 0\n    Elected        : 0\n    Not Elected    : 1\nMAC Flushing mode : STP-TCN\nPeering timer     : 3 sec [not running]\nRecovery timer    : 30 sec [not running]\nCarving timer     : 0 sec [not running]\nLocal SHG label   : 100564\nRemote SHG labels : 0\n\n0001.00ff.aaab.00ff.0004 BE4                                10.154.219.84\nES to BGP Gates   : Ready\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : Bundle-Ether4\n    Interface MAC  : 00c1.64ff.a414\n    IfHandle       : 0x080002e0\n    State          : Up\n    Redundancy     : Not Defined\nESI type          : 0\n    Value          : 01.0000.aaff.abab.0004\nES Import RT      : aaab.00ff.0004 (Local)\nSource MAC        : 0000.0000.0000 (N/A)\nTopology          :\n    Operational    : SH\n    Configured     : All-active (AApF) (default)\nService Carving   : Auto-selection\nPeering Details   : 10.154.219.84[MOD:P:00]\nService Carving Results:\n    Forwarders     : 1\n    Permanent      : 0\nElected        : 1\n    Not Elected    : 0\nMAC Flushing mode : STP-TCN\nPeering timer     : 3 sec [not running]\nRecovery timer    : 30 sec [not running]\nCarving timer     : 0 sec [not running]\nLocal SHG label   : 100565\nRemote SHG labels : 0\n\nN/A                      Gi0/0/0/12                         10.154.219.84\nES to BGP Gates   : Ready\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : GigabitEthernet0/0/0/12\n    Interface MAC  : 00c1.64ff.7f67\n    IfHandle       : 0x000005c0\n    State          : Up\n    Redundancy     : Not Defined\nESI type          : Invalid\nES Import RT      : 0000.0000.0000 (Incomplete Configuration)\nSource MAC        : 00c1.64ff.a411 (PBB BSA, no ESI)\nTopology          :\n    Operational    : SH\nConfigured     : Single-active (AApS) (default)\nService Carving   : Auto-selection\nPeering Details   : 10.154.219.84[MOD:P:00]\nService Carving Results:\n    Forwarders     : 1\n    Permanent      : 1\n    Elected        : 0\n    Not Elected    : 0\nMAC Flushing mode : STP-TCN\nPeering timer     : 3 sec [not running]\nRecovery timer    : 30 sec [not running]\nCarving timer     : 0 sec [not running]\nLocal SHG label   : None\nRemote SHG labels : 0\n",
+      "expected": {
+        "Bundle-Ether3": {
+          "nexthops": [
+            "10.154.219.84"
+          ],
+          "esi": "0001.00ff.aaab.00ff.0003",
+          "attributes": {
+            "bgp_gates": "M",
+            "l2fib_gates": "Ready",
+            "interface_name": "Bundle-Ether3",
+            "interface_mac": "00c1.64ff.a415",
+            "if_handle": "0x080002a0",
+            "state": "Down",
+            "redundancy": "Not Defined",
+            "esi_type": 0,
+            "esi_value": "01.0000.aaff.abab.0003",
+            "es_import_rt": "aaab.00ff.0003 (Local)",
+            "source_mac": "0000.0000.0000 (N/A)",
+            "operational_topology": "SH",
+            "configured_topology": "All-active (AApF) (default)",
+            "service_carving": "Auto-selection",
+            "mac_flushing_mode": "STP-TCN",
+            "local_shg_label": 100564,
+            "remote_shg_label_count": 0
+          },
+          "peers": {
+            "10.154.219.84": "MOD:P:00"
+          },
+          "carving": {
+            "forwarders": 1,
+            "permanent": 0,
+            "elected": 0,
+            "not_elected": 1
+          },
+          "timers": {
+            "peering": {
+              "seconds": 3,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 30,
+              "status": "not running"
+            },
+            "carving": {
+              "seconds": 0,
+              "status": "not running"
+            }
+          }
+        },
+        "Bundle-Ether4": {
+          "nexthops": [
+            "10.154.219.84"
+          ],
+          "esi": "0001.00ff.aaab.00ff.0004",
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "Bundle-Ether4",
+            "interface_mac": "00c1.64ff.a414",
+            "if_handle": "0x080002e0",
+            "state": "Up",
+            "redundancy": "Not Defined",
+            "esi_type": 0,
+            "esi_value": "01.0000.aaff.abab.0004",
+            "es_import_rt": "aaab.00ff.0004 (Local)",
+            "source_mac": "0000.0000.0000 (N/A)",
+            "operational_topology": "SH",
+            "configured_topology": "All-active (AApF) (default)",
+            "service_carving": "Auto-selection",
+            "mac_flushing_mode": "STP-TCN",
+            "local_shg_label": 100565,
+            "remote_shg_label_count": 0
+          },
+          "peers": {
+            "10.154.219.84": "MOD:P:00"
+          },
+          "carving": {
+            "forwarders": 1,
+            "permanent": 0,
+            "elected": 1,
+            "not_elected": 0
+          },
+          "timers": {
+            "peering": {
+              "seconds": 3,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 30,
+              "status": "not running"
+            },
+            "carving": {
+              "seconds": 0,
+              "status": "not running"
+            }
+          }
+        },
+        "GigabitEthernet0/0/0/12": {
+          "nexthops": [
+            "10.154.219.84"
+          ],
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "GigabitEthernet0/0/0/12",
+            "interface_mac": "00c1.64ff.7f67",
+            "if_handle": "0x000005c0",
+            "state": "Up",
+            "redundancy": "Not Defined",
+            "esi_type": "Invalid",
+            "es_import_rt": "0000.0000.0000 (Incomplete Configuration)",
+            "source_mac": "00c1.64ff.a411 (PBB BSA, no ESI)",
+            "operational_topology": "SH",
+            "configured_topology": "Single-active (AApS) (default)",
+            "service_carving": "Auto-selection",
+            "mac_flushing_mode": "STP-TCN",
+            "remote_shg_label_count": 0
+          },
+          "peers": {
+            "10.154.219.84": "MOD:P:00"
+          },
+          "carving": {
+            "forwarders": 1,
+            "permanent": 1,
+            "elected": 0,
+            "not_elected": 0
+          },
+          "timers": {
+            "peering": {
+              "seconds": 3,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 30,
+              "status": "not running"
+            },
+            "carving": {
+              "seconds": 0,
+              "status": "not running"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN ETHERNET-SEGMENT DETAIL with multihoming",
+      "input": "\nMon Jan  4 10:56:40.197 EST\nLegend:\nB   - No Forwarders EVPN-enabled,\nC   - Backbone Source MAC missing (PBB-EVPN),\nRT  - ES-Import Route Target missing,\nE   - ESI missing,\nH   - Interface handle missing,\nI   - Name (Interface or Virtual Access) missing,\nM   - Interface in Down state,\nO   - BGP End of Download missing,\nP   - Interface already Access Protected,\nPf  - Interface forced single-homed,\nR   - BGP RID not received,\nS   - Interface in redundancy standby state,\nX   - ESI-extracted MAC Conflict\nSHG - No local split-horizon-group label allocated\n\nEthernet Segment Id      Interface                          Nexthops\n------------------------ ---------------------------------- --------------------\n0021.22ff.2020.1010.1010 BE10                               192.168.99.21\n\t\t\t\t\t\t\t    192.168.99.22\nES to BGP Gates   : Ready\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : Bundle-Ether10\n    Interface MAC  : 00bc.60ff.7122\n    IfHandle       : 0x08004054\n    State          : Up\n    Redundancy     : Not Defined\nESI type          : 0\n    Value          : 21.2210.10ff.2020.1010\nES Import RT      : 2122.10ff.2020 (from ESI)\nSource MAC        : 0000.0000.0000 (N/A)\nTopology          :\n    Operational    : MH, All-active\n    Configured     : All-active (AApF) (default)\nService Carving   : Auto-selection\n    Multicast      : Disabled\nConvergence       : NH-Tracking\n    Tracked Nexthop: 192.168.99.22\nPeering Details   : 2 Nexthops\n    192.168.99.21 [MOD:P:7fff:T]\n    192.168.99.22 [MOD:P:00:T]\nService Carving Synchronization:\n    Mode           : NONE\n    Peer Updates   :\nService Carving Results:\n    Forwarders     : 11\n    Elected        : 7\n    Not Elected    : 4\nEVPN-VPWS Service Carving Results:\n    Primary        : 0\n    Backup         : 0\n    Non-DF         : 0\nMAC Flushing mode : STP-TCN\nPeering timer     : 10 sec [not running]\nRecovery timer    : 30 sec [not running]\nCarving timer     : 0 sec [not running]\nHRW Reset timer   : 5 sec [not running]\nLocal SHG label   : 28105\nRemote SHG labels : 1\n\t    28105 : nexthop 192.168.99.22\nAccess signal mode: Bundle OOS (Default)\n\n0021.22ff.2222.1111.1111 BE11                               192.168.99.21\n\t\t\t\t\t\t\t    192.168.99.22\nES to BGP Gates   : Ready\nES to L2FIB Gates : Ready\nMain port         :\n    Interface name : Bundle-Ether11\n    Interface MAC  : 00bc.60ff.7121\n    IfHandle       : 0x080040b4\n    State          : Standby\n    Redundancy     : Not Defined\nESI type          : 0\n    Value          : 21.2211.11ff.2222.1111\nES Import RT      : 2122.11ff.2222 (from ESI)\nSource MAC        : 0000.0000.0000 (N/A)\nTopology          :\n    Operational    : MH\n    Configured     : Port-Active\nService Carving   : Auto-selection\n    Multicast      : Disabled\nConvergence       :\nPeering Details   : 2 Nexthops\n    192.168.99.21 [MOD:P:00:T]\n    192.168.99.22 [MOD:P:00:T]\nService Carving Synchronization:\n    Mode           : NTP_SCT\n    Peer Updates   :\n\t192.168.99.21 [SCT: 2020-12-21 17:21:05:210251]\n\t192.168.99.22 [SCT: 2020-12-21 17:20:50:188446]\nService Carving Results:\n    Forwarders     : 1\n    Elected        : 0\n    Not Elected    : 1\nEVPN-VPWS Service Carving Results:\n    Primary        : 0\n    Backup         : 0\n    Non-DF         : 0\nMAC Flushing mode : STP-TCN\nPeering timer     : 10 sec [not running]\nRecovery timer    : 30 sec [not running]\nCarving timer     : 0 sec [not running]\nHRW Reset timer   : 5 sec [not running]\nLocal SHG label   : 28139\nRemote SHG labels : 1\n\t    28139 : nexthop 192.168.99.22\nAccess signal mode: Bundle Down\n",
+      "expected": {
+        "Bundle-Ether10": {
+          "nexthops": [
+            "192.168.99.21",
+            "192.168.99.22"
+          ],
+          "esi": "0021.22ff.2020.1010.1010",
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "Bundle-Ether10",
+            "interface_mac": "00bc.60ff.7122",
+            "if_handle": "0x08004054",
+            "state": "Up",
+            "redundancy": "Not Defined",
+            "esi_type": 0,
+            "esi_value": "21.2210.10ff.2020.1010",
+            "es_import_rt": "2122.10ff.2020 (from ESI)",
+            "source_mac": "0000.0000.0000 (N/A)",
+            "operational_topology": "MH, All-active",
+            "configured_topology": "All-active (AApF) (default)",
+            "service_carving": "Auto-selection",
+            "multicast": "Disabled",
+            "convergence": "NH-Tracking",
+            "tracked_nexthop": "192.168.99.22",
+            "nexthop_count": 2,
+            "mac_flushing_mode": "STP-TCN",
+            "local_shg_label": 28105,
+            "remote_shg_label_count": 1,
+            "access_signal_mode": "Bundle OOS (Default)"
+          },
+          "peers": {
+            "192.168.99.21": "MOD:P:7fff:T",
+            "192.168.99.22": "MOD:P:00:T"
+          },
+          "carving": {
+            "forwarders": 11,
+            "elected": 7,
+            "not_elected": 4
+          },
+          "vpws": {
+            "primary": 0,
+            "backup": 0,
+            "non_df": 0
+          },
+          "timers": {
+            "peering": {
+              "seconds": 10,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 30,
+              "status": "not running"
+            },
+            "carving": {
+              "seconds": 0,
+              "status": "not running"
+            },
+            "hrw_reset": {
+              "seconds": 5,
+              "status": "not running"
+            }
+          },
+          "remote_labels": {
+            "192.168.99.22": 28105
+          }
+        },
+        "Bundle-Ether11": {
+          "nexthops": [
+            "192.168.99.21",
+            "192.168.99.22"
+          ],
+          "esi": "0021.22ff.2222.1111.1111",
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "Bundle-Ether11",
+            "interface_mac": "00bc.60ff.7121",
+            "if_handle": "0x080040b4",
+            "state": "Standby",
+            "redundancy": "Not Defined",
+            "esi_type": 0,
+            "esi_value": "21.2211.11ff.2222.1111",
+            "es_import_rt": "2122.11ff.2222 (from ESI)",
+            "source_mac": "0000.0000.0000 (N/A)",
+            "operational_topology": "MH",
+            "configured_topology": "Port-Active",
+            "service_carving": "Auto-selection",
+            "multicast": "Disabled",
+            "nexthop_count": 2,
+            "synchronization_mode": "NTP_SCT",
+            "mac_flushing_mode": "STP-TCN",
+            "local_shg_label": 28139,
+            "remote_shg_label_count": 1,
+            "access_signal_mode": "Bundle Down"
+          },
+          "peers": {
+            "192.168.99.21": "MOD:P:00:T",
+            "192.168.99.22": "MOD:P:00:T"
+          },
+          "peer_updates": {
+            "192.168.99.21": "2020-12-21 17:21:05:210251",
+            "192.168.99.22": "2020-12-21 17:20:50:188446"
+          },
+          "carving": {
+            "forwarders": 1,
+            "elected": 0,
+            "not_elected": 1
+          },
+          "vpws": {
+            "primary": 0,
+            "backup": 0,
+            "non_df": 0
+          },
+          "timers": {
+            "peering": {
+              "seconds": 10,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 30,
+              "status": "not running"
+            },
+            "carving": {
+              "seconds": 0,
+              "status": "not running"
+            },
+            "hrw_reset": {
+              "seconds": 5,
+              "status": "not running"
+            }
+          },
+          "remote_labels": {
+            "192.168.99.22": 28139
+          }
+        }
+      }
+    },
+    {
+      "name": "EVPN ETHERNET-SEGMENT DETAIL with shg filters",
+      "input": "+++ R3-8011 with via 'cli': executing command 'show evpn ethernet-segment detail' +++\nshow evpn ethernet-segment detail\n\nTue Nov 10 03:41:58.304 UTC\nLegend:\n  B   - No Forwarders EVPN-enabled,\n  C   - MAC missing (Grouping ES-MAC vES),\n  RT  - ES-Import Route Target missing,\n  E   - ESI missing,\n  H   - Interface handle missing,\n  I   - Name (Interface or Virtual Access) missing,\n  M   - Interface in Down state,\n  O   - BGP End of Download missing,\n  P   - Interface already Access Protected,\n  Pf  - Interface forced single-homed,\n  R   - BGP RID not received,\n  S   - Interface in redundancy standby state,\n  X   - ESI-extracted MAC Conflict\n  SHG - No local split-horizon-group label allocated\n  Hp  - Interface blocked on peering complete during HA event\n  Rc  - Recovery timer running during peering sequence\n\nEthernet Segment Id      Interface                          Originating IP\n------------------------ ---------------------------------- --------------------\n0000.3400.0000.0000.0001 BE601                              10.99.99.3\n                                                            10.99.99.4\n  ES to BGP Gates   : Ready\n  ES to L2FIB Gates : Ready\n  Main port         :\n     Interface name : Bundle-Ether601\n     Interface MAC  : 10e6.7689.0881\n     IfHandle       : 0x78000034\n     State          : Up\n  ESI ID            : 1\n  ESI type          : 0\n     Value          : 0000.3400.0000.0000.0001\n  ES Import RT      : 0034.0000.0000 (from ESI)\n  Topology          :\n     Operational    : MH, All-active\n     Configured     : All-active (AApF) (default)\n  Service Carving   : Auto-selection\n     Multicast      : Disabled\n  Convergence       :\n  Peering Details   : 2 Nexthops\n     10.99.99.3 [MOD:P:00:T]\n     10.99.99.4 [MOD:P:00:T]\n  Service Carving Synchronization:\n     Mode           : NTP_SCT\n     Peer Updates   :\n              10.99.99.3 [SCT: 2026-10-27 07:09:26.1793084]\n              10.99.99.4 [SCT: 2026-10-27 07:09:35.1793084]\n  Service Carving Results:\n     Forwarders     : 1\n     Elected        : 1\n     Not Elected    : 0\n  EVPN-VPWS Service Carving Results:\n     Primary        : 0\n     Backup         : 0\n     Non-DF         : 0\n  MAC Flush msg     : STP-TCN\n  Peering timer     : 3 sec [not running]\n  Recovery timer    : 30 sec [not running]\n  Carving timer     : 0 sec [not running]\n  Revert timer      : 0 sec [not running]\n  HRW Reset timer   : 5 sec [not running]\n  Local SHG filters :\n      (mpls)               24006\n      (srv6)                1:16\n  Remote SHG filters: 1\n      (mpls)               24012 : nexthop 10.99.99.4\n  Access signal mode: Bundle OOS\n\nRP/0/RP0/CPU0:R3-8011#\n",
+      "expected": {
+        "Bundle-Ether601": {
+          "nexthops": [
+            "10.99.99.3",
+            "10.99.99.4"
+          ],
+          "esi": "0000.3400.0000.0000.0001",
+          "attributes": {
+            "bgp_gates": "Ready",
+            "l2fib_gates": "Ready",
+            "interface_name": "Bundle-Ether601",
+            "interface_mac": "10e6.7689.0881",
+            "if_handle": "0x78000034",
+            "state": "Up",
+            "esi_id": 1,
+            "esi_type": 0,
+            "esi_value": "0000.3400.0000.0000.0001",
+            "es_import_rt": "0034.0000.0000 (from ESI)",
+            "operational_topology": "MH, All-active",
+            "configured_topology": "All-active (AApF) (default)",
+            "service_carving": "Auto-selection",
+            "multicast": "Disabled",
+            "nexthop_count": 2,
+            "synchronization_mode": "NTP_SCT",
+            "mac_flush_message": "STP-TCN",
+            "remote_shg_filter_count": 1,
+            "access_signal_mode": "Bundle OOS"
+          },
+          "peers": {
+            "10.99.99.3": "MOD:P:00:T",
+            "10.99.99.4": "MOD:P:00:T"
+          },
+          "peer_updates": {
+            "10.99.99.3": "2026-10-27 07:09:26.1793084",
+            "10.99.99.4": "2026-10-27 07:09:35.1793084"
+          },
+          "carving": {
+            "forwarders": 1,
+            "elected": 1,
+            "not_elected": 0
+          },
+          "vpws": {
+            "primary": 0,
+            "backup": 0,
+            "non_df": 0
+          },
+          "timers": {
+            "peering": {
+              "seconds": 3,
+              "status": "not running"
+            },
+            "recovery": {
+              "seconds": 30,
+              "status": "not running"
+            },
+            "carving": {
+              "seconds": 0,
+              "status": "not running"
+            },
+            "revert": {
+              "seconds": 0,
+              "status": "not running"
+            },
+            "hrw_reset": {
+              "seconds": 5,
+              "status": "not running"
+            }
+          },
+          "local_filters": {
+            "mpls": 24006,
+            "srv6": "1:16"
+          },
+          "remote_filters": {
+            "10.99.99.4": {
+              "mpls": 24012
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn evi inclusive-multicast",
+  "schema": null,
+  "examples": [
+    {
+      "name": "EVPN EVI INCLUSIVE-MULTICAST with srv6 origins",
+      "input": "show evpn evi vpn-id 1 inclusive-multicast\nWed Mar  2 01:18:51.262 PST\n\nVPN-ID     Encap  EtherTag   Originating IP\n---------- ------ ---------- ----------------------------------------\n1          SRv6   0          1.1.1.1\n1          SRv6   0          2.2.2.2\n1          SRv6   0          3.3.3.3\n1          SRv6   0          4.4.4.4\nRP/0/RP0/CPU0:tb1-r1#\n",
+      "expected": {
+        "1": {
+          "0": {
+            "1.1.1.1": {
+              "encapsulation": "SRv6"
+            },
+            "2.2.2.2": {
+              "encapsulation": "SRv6"
+            },
+            "3.3.3.3": {
+              "encapsulation": "SRv6"
+            },
+            "4.4.4.4": {
+              "encapsulation": "SRv6"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

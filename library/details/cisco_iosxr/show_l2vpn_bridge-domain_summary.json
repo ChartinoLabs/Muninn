@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show l2vpn bridge-domain summary",
+  "schema": {
+    "name": "Summary",
+    "fields": {
+      "groups": {
+        "type": "int",
+        "required": false
+      },
+      "bridge_domains": {
+        "type": "int",
+        "required": false
+      },
+      "up": {
+        "type": "int",
+        "required": false
+      },
+      "shutdown": {
+        "type": "int",
+        "required": false
+      },
+      "acs": {
+        "type": {
+          "name": "Counts",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": true
+            },
+            "up": {
+              "type": "int",
+              "required": true
+            },
+            "down": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "pws": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "L2VPN BRIDGE-DOMAIN SUMMARY with circuit and pseudowire counts",
+      "input": "\nDevice1# show l2vpn bridge-domain summary\n\nNumber of groups: 1, bridge-domains: 1, Up: 1, Shutdown: 0\nNumber of ACs: 1 Up: 1, Down: 0\nNumber of PWs: 1 Up: 1, Down: 0\n",
+      "expected": {
+        "groups": 1,
+        "bridge_domains": 1,
+        "up": 1,
+        "shutdown": 0,
+        "acs": {
+          "total": 1,
+          "up": 1,
+          "down": 0
+        },
+        "pws": {
+          "total": 1,
+          "up": 1,
+          "down": 0
+        }
+      }
+    }
+  ]
+}

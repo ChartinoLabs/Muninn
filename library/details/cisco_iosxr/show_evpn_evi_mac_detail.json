@@ -1,0 +1,105 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn evi mac detail",
+  "schema": null,
+  "examples": [
+    {
+      "name": "EVPN EVI MAC DETAIL with srv6 mac routes",
+      "input": "show evpn evi vpn-id 2 mac detail\nTue Mar  1 05:03:30.449 PST\n\nVPN-ID     Encap      MAC address    IP address                               Nexthop                                 Label    SID\n---------- ---------- -------------- ---------------------------------------- --------------------------------------- -------- ---------------------------------------\n2          SRv6       0012.0001.0002 ::                                       Bundle-Ether1.2                         0        cafe:0:128:e1ab::\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : False\n   Multi-paths Internal label              : 0\n   Local Static                            : Yes\n   Remote Static                           : No\n   Local Ethernet Segment                  : 0012.1212.1212.1212.1212\n   Remote Ethernet Segment                 : N/A\n   Local Sequence Number                   : 0\n   Remote Sequence Number                  : N/A\n   Local Encapsulation                     : SRv6\n   Remote Encapsulation                    : N/A\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x2\n   Remote AC-ID                            : 0x0\n2          SRv6       0012.0002.0002 ::                                       Bundle-Ether1.2                         0        cafe:0:128:e1ab::\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : False\n   Multi-paths Internal label              : 0\n   Local Static                            : No\n   Remote Static                           : No\n   Local Ethernet Segment                  : 0012.1212.1212.1212.1212\n   Remote Ethernet Segment                 : N/A\n   Local Sequence Number                   : 1\n   Remote Sequence Number                  : N/A\n   Local Encapsulation                     : SRv6\n   Remote Encapsulation                    : N/A\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x2\n   Remote AC-ID                            : 0x2\n2          SRv6       0034.0001.0002 ::                                       3.3.3.3                                 IMP-NULL cafe:0:300:e002::\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : True\n   Multi-paths Internal label              : None\n   Local Static                            : No\n   Remote Static                           : Yes\n   Local Ethernet Segment                  : N/A\n   Remote Ethernet Segment                 : 0034.3434.3434.3434.3434\n   Local Sequence Number                   : N/A\n   Remote Sequence Number                  : 0\n   Local Encapsulation                     : N/A\n   Remote Encapsulation                    : SRv6\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x0\n   Remote AC-ID                            : 0x2\n2          SRv6       0034.0002.0002 ::                                       3.3.3.3                                 IMP-NULL cafe:0:300:e002::\n   Ethernet Tag                            : 0\n   Multi-paths Resolved                    : True\n   Multi-paths Internal label              : None\n   Local Static                            : No\n   Remote Static                           : No\n   Local Ethernet Segment                  : N/A\n   Remote Ethernet Segment                 : 0034.3434.3434.3434.3434\n   Local Sequence Number                   : N/A\n   Remote Sequence Number                  : 0\n   Local Encapsulation                     : N/A\n   Remote Encapsulation                    : SRv6\n   Local E-Tree                            : Root\n   Remote E-Tree                           : Root\n   Remote matching E-Tree RT               : No\n   Local AC-ID                             : 0x0\n   Remote AC-ID                            : 0x2\n",
+      "expected": {
+        "2": {
+          "0012.0001.0002": {
+            "::": {
+              "nexthop": "Bundle-Ether1.2",
+              "encapsulation": "SRv6",
+              "label": 0,
+              "sid": "cafe:0:128:e1ab::",
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "multipaths_internal_label": 0,
+                "local_static": "Yes",
+                "remote_static": "No",
+                "local_ethernet_segment": "0012.1212.1212.1212.1212",
+                "local_sequence_number": 0,
+                "local_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x2",
+                "remote_ac_id": "0x0"
+              }
+            }
+          },
+          "0012.0002.0002": {
+            "::": {
+              "nexthop": "Bundle-Ether1.2",
+              "encapsulation": "SRv6",
+              "label": 0,
+              "sid": "cafe:0:128:e1ab::",
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "False",
+                "multipaths_internal_label": 0,
+                "local_static": "No",
+                "remote_static": "No",
+                "local_ethernet_segment": "0012.1212.1212.1212.1212",
+                "local_sequence_number": 1,
+                "local_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x2",
+                "remote_ac_id": "0x2"
+              }
+            }
+          },
+          "0034.0001.0002": {
+            "::": {
+              "nexthop": "3.3.3.3",
+              "encapsulation": "SRv6",
+              "label": "IMP-NULL",
+              "sid": "cafe:0:300:e002::",
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "True",
+                "local_static": "No",
+                "remote_static": "Yes",
+                "remote_ethernet_segment": "0034.3434.3434.3434.3434",
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x0",
+                "remote_ac_id": "0x2"
+              }
+            }
+          },
+          "0034.0002.0002": {
+            "::": {
+              "nexthop": "3.3.3.3",
+              "encapsulation": "SRv6",
+              "label": "IMP-NULL",
+              "sid": "cafe:0:300:e002::",
+              "attributes": {
+                "ethernet_tag": 0,
+                "multipaths_resolved": "True",
+                "local_static": "No",
+                "remote_static": "No",
+                "remote_ethernet_segment": "0034.3434.3434.3434.3434",
+                "remote_sequence_number": 0,
+                "remote_encapsulation": "SRv6",
+                "local_e_tree": "Root",
+                "remote_e_tree": "Root",
+                "remote_matching_e_tree_rt": "No",
+                "local_ac_id": "0x0",
+                "remote_ac_id": "0x2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
