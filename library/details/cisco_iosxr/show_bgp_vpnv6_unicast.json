@@ -1,0 +1,283 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp vpnv6 unicast",
+  "schema": {
+    "name": "VpnResult",
+    "fields": {
+      "route_distinguishers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VpnSection",
+            "fields": {
+              "default_vrf": {
+                "type": "str",
+                "required": false
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "name": "UnicastPath",
+                        "fields": {
+                          "status_codes": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "metric": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "local_preference": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "weight": {
+                            "type": "int",
+                            "required": true
+                          },
+                          "as_path": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "origin": {
+                            "type": "str",
+                            "required": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XRv 9000 show bgp vpnv6 unicast for a 6VPE PE with two dual-stack VRFs and a /128 that wraps the Network column",
+      "input": "BGP router identifier 10.255.0.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0x0\nBGP table nexthop route policy:\nBGP main routing table version 21\nBGP NSR Initial initsync version 10 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nStatus codes: s suppressed, d damped, h history, * valid, > best\n              i - internal, r RIB-failure, S stale, N Nexthop-discard\nOrigin codes: i - IGP, e - EGP, ? - incomplete\n   Network            Next Hop            Metric LocPrf Weight Path\nRoute Distinguisher: 10.255.0.1:1 (default for vrf BLUE)\nRoute Distinguisher Version: 21\n*> 2001:db8:1:1::/64  ::                       0         32768 ?\n*>i2001:db8:1:2::/64  10.255.0.2               0    100      0 ?\n*> 2001:db8:1:101:aaaa:bbbb:cccc:1/128\n                      ::                       0         32768 ?\nRoute Distinguisher: 10.255.0.1:2 (default for vrf GREEN)\nRoute Distinguisher Version: 18\n*> 2001:db8:2:1::/64  ::                       0         32768 ?\n*>i2001:db8:2:2::/64  10.255.0.2               0    100      0 ?\nRoute Distinguisher: 10.255.0.2:1\nRoute Distinguisher Version: 15\n*>i2001:db8:1:2::/64  10.255.0.2               0    100      0 ?\nRoute Distinguisher: 10.255.0.2:2\nRoute Distinguisher Version: 16\n*>i2001:db8:2:2::/64  10.255.0.2               0    100      0 ?\n\nProcessed 7 prefixes, 7 paths\n",
+      "expected": {
+        "route_distinguishers": {
+          "10.255.0.1:1": {
+            "routes": {
+              "2001:db8:1:1::/64": {
+                "::": {
+                  "1": {
+                    "status_codes": "*>",
+                    "weight": 32768,
+                    "origin": "?",
+                    "metric": 0
+                  }
+                }
+              },
+              "2001:db8:1:2::/64": {
+                "10.255.0.2": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              },
+              "2001:db8:1:101:aaaa:bbbb:cccc:1/128": {
+                "::": {
+                  "1": {
+                    "status_codes": "*>",
+                    "weight": 32768,
+                    "origin": "?",
+                    "metric": 0
+                  }
+                }
+              }
+            },
+            "default_vrf": "BLUE"
+          },
+          "10.255.0.1:2": {
+            "routes": {
+              "2001:db8:2:1::/64": {
+                "::": {
+                  "1": {
+                    "status_codes": "*>",
+                    "weight": 32768,
+                    "origin": "?",
+                    "metric": 0
+                  }
+                }
+              },
+              "2001:db8:2:2::/64": {
+                "10.255.0.2": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              }
+            },
+            "default_vrf": "GREEN"
+          },
+          "10.255.0.2:1": {
+            "routes": {
+              "2001:db8:1:2::/64": {
+                "10.255.0.2": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              }
+            }
+          },
+          "10.255.0.2:2": {
+            "routes": {
+              "2001:db8:2:2::/64": {
+                "10.255.0.2": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "XRv 9000 show bgp vpnv6 unicast on the remote PE, with the wrapped /128 imported into its own RD",
+      "input": "BGP router identifier 10.255.0.2, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0x0\nBGP table nexthop route policy:\nBGP main routing table version 20\nBGP NSR Initial initsync version 10 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nStatus codes: s suppressed, d damped, h history, * valid, > best\n              i - internal, r RIB-failure, S stale, N Nexthop-discard\nOrigin codes: i - IGP, e - EGP, ? - incomplete\n   Network            Next Hop            Metric LocPrf Weight Path\nRoute Distinguisher: 10.255.0.1:1\nRoute Distinguisher Version: 19\n*>i2001:db8:1:1::/64  10.255.0.1               0    100      0 ?\n*>i2001:db8:1:101:aaaa:bbbb:cccc:1/128\n                      10.255.0.1               0    100      0 ?\nRoute Distinguisher: 10.255.0.1:2\nRoute Distinguisher Version: 16\n*>i2001:db8:2:1::/64  10.255.0.1               0    100      0 ?\nRoute Distinguisher: 10.255.0.2:1 (default for vrf BLUE)\nRoute Distinguisher Version: 20\n*>i2001:db8:1:1::/64  10.255.0.1               0    100      0 ?\n*> 2001:db8:1:2::/64  ::                       0         32768 ?\n*>i2001:db8:1:101:aaaa:bbbb:cccc:1/128\n                      10.255.0.1               0    100      0 ?\nRoute Distinguisher: 10.255.0.2:2 (default for vrf GREEN)\nRoute Distinguisher Version: 18\n*>i2001:db8:2:1::/64  10.255.0.1               0    100      0 ?\n*> 2001:db8:2:2::/64  ::                       0         32768 ?\n\nProcessed 8 prefixes, 8 paths\n",
+      "expected": {
+        "route_distinguishers": {
+          "10.255.0.1:1": {
+            "routes": {
+              "2001:db8:1:1::/64": {
+                "10.255.0.1": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              },
+              "2001:db8:1:101:aaaa:bbbb:cccc:1/128": {
+                "10.255.0.1": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              }
+            }
+          },
+          "10.255.0.1:2": {
+            "routes": {
+              "2001:db8:2:1::/64": {
+                "10.255.0.1": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              }
+            }
+          },
+          "10.255.0.2:1": {
+            "routes": {
+              "2001:db8:1:1::/64": {
+                "10.255.0.1": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              },
+              "2001:db8:1:2::/64": {
+                "::": {
+                  "1": {
+                    "status_codes": "*>",
+                    "weight": 32768,
+                    "origin": "?",
+                    "metric": 0
+                  }
+                }
+              },
+              "2001:db8:1:101:aaaa:bbbb:cccc:1/128": {
+                "10.255.0.1": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              }
+            },
+            "default_vrf": "BLUE"
+          },
+          "10.255.0.2:2": {
+            "routes": {
+              "2001:db8:2:1::/64": {
+                "10.255.0.1": {
+                  "1": {
+                    "status_codes": "*>i",
+                    "weight": 0,
+                    "origin": "?",
+                    "metric": 0,
+                    "local_preference": 100
+                  }
+                }
+              },
+              "2001:db8:2:2::/64": {
+                "::": {
+                  "1": {
+                    "status_codes": "*>",
+                    "weight": 32768,
+                    "origin": "?",
+                    "metric": 0
+                  }
+                }
+              }
+            },
+            "default_vrf": "GREEN"
+          }
+        }
+      }
+    }
+  ]
+}
