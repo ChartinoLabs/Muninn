@@ -1,0 +1,238 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 route summary",
+  "schema": {
+    "name": "RouteSummary",
+    "fields": {
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "RouteTable",
+            "fields": {
+              "table_id": {
+                "type": "int",
+                "required": true
+              },
+              "scope": {
+                "type": "str",
+                "required": true
+              },
+              "entries": {
+                "type": "int",
+                "required": true
+              },
+              "maximum_paths": {
+                "type": "int",
+                "required": false
+              },
+              "sources": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "RouteCounts",
+                    "fields": {
+                      "networks": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "overhead": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "memory_bytes": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "breakdown": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "int"
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "processes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "RouteCounts"
+                    }
+                  }
+                },
+                "required": true
+              },
+              "total": {
+                "type": {
+                  "type": "ref",
+                  "name": "RouteCounts"
+                },
+                "required": false
+              },
+              "prefix_lengths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "int"
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE show ipv6 route summary (multiple processes)",
+      "input": "IPv6 routing table name is default(0) global scope - 526 entries\nIPv6 routing table default maximum-paths is 16\nRoute Source    Networks    Overhead    Memory (bytes)\nconnected       7           1344        1512\nlocal           8           1536        1728\nND              0           0           0\n  Default: 0  Prefix: 0  Destination: 0  Redirect: 0\nospf 200        500         96000       108000\n  Intra-area: 500  Inter-area: 0  External-1: 0  External-2: 0\n  NSSA External 1: 0  NSSA External 2: 0\nospf 100        0           0           0\n  Intra-area: 0  Inter-area: 0  External-1: 0  External-2: 0\n  NSSA External 1: 0  NSSA External 2: 0\nospf 702        11          2112        2376\n  Intra-area: 11  Inter-area: 0  External-1: 0  External-2: 0\n  NSSA External 1: 0  NSSA External 2: 0\nbgp 65001       0           0           0\n  Internal: 0  External: 0  Local: 0\nstatic          0           0           0\n  Static: 0  Per-user static: 0\nospf 99         0           0           0\n  Intra-area: 0  Inter-area: 0  External-1: 0  External-2: 0\n  NSSA External 1: 0  NSSA External 2: 0\nospf 202        0           0           0\n  Intra-area: 0  Inter-area: 0  External-1: 0  External-2: 0\n  NSSA External 1: 0  NSSA External 2: 0\nTotal           526         100992      113616\n\n  Number of prefixes:\n    /8: 1, /64: 8, /128: 517\n",
+      "expected": {
+        "tables": {
+          "default": {
+            "table_id": 0,
+            "scope": "global",
+            "entries": 526,
+            "sources": {
+              "connected": {
+                "networks": 7,
+                "overhead": 1344,
+                "memory_bytes": 1512
+              },
+              "local": {
+                "networks": 8,
+                "overhead": 1536,
+                "memory_bytes": 1728
+              },
+              "ND": {
+                "networks": 0,
+                "overhead": 0,
+                "memory_bytes": 0,
+                "breakdown": {
+                  "default": 0,
+                  "prefix": 0,
+                  "destination": 0,
+                  "redirect": 0
+                }
+              },
+              "static": {
+                "networks": 0,
+                "overhead": 0,
+                "memory_bytes": 0,
+                "breakdown": {
+                  "static": 0,
+                  "per_user_static": 0
+                }
+              }
+            },
+            "processes": {
+              "ospf": {
+                "200": {
+                  "networks": 500,
+                  "overhead": 96000,
+                  "memory_bytes": 108000,
+                  "breakdown": {
+                    "intra_area": 500,
+                    "inter_area": 0,
+                    "external_1": 0,
+                    "external_2": 0,
+                    "nssa_external_1": 0,
+                    "nssa_external_2": 0
+                  }
+                },
+                "100": {
+                  "networks": 0,
+                  "overhead": 0,
+                  "memory_bytes": 0,
+                  "breakdown": {
+                    "intra_area": 0,
+                    "inter_area": 0,
+                    "external_1": 0,
+                    "external_2": 0,
+                    "nssa_external_1": 0,
+                    "nssa_external_2": 0
+                  }
+                },
+                "702": {
+                  "networks": 11,
+                  "overhead": 2112,
+                  "memory_bytes": 2376,
+                  "breakdown": {
+                    "intra_area": 11,
+                    "inter_area": 0,
+                    "external_1": 0,
+                    "external_2": 0,
+                    "nssa_external_1": 0,
+                    "nssa_external_2": 0
+                  }
+                },
+                "99": {
+                  "networks": 0,
+                  "overhead": 0,
+                  "memory_bytes": 0,
+                  "breakdown": {
+                    "intra_area": 0,
+                    "inter_area": 0,
+                    "external_1": 0,
+                    "external_2": 0,
+                    "nssa_external_1": 0,
+                    "nssa_external_2": 0
+                  }
+                },
+                "202": {
+                  "networks": 0,
+                  "overhead": 0,
+                  "memory_bytes": 0,
+                  "breakdown": {
+                    "intra_area": 0,
+                    "inter_area": 0,
+                    "external_1": 0,
+                    "external_2": 0,
+                    "nssa_external_1": 0,
+                    "nssa_external_2": 0
+                  }
+                }
+              },
+              "bgp": {
+                "65001": {
+                  "networks": 0,
+                  "overhead": 0,
+                  "memory_bytes": 0,
+                  "breakdown": {
+                    "internal": 0,
+                    "external": 0,
+                    "local": 0
+                  }
+                }
+              }
+            },
+            "prefix_lengths": {
+              "/8": 1,
+              "/64": 8,
+              "/128": 517
+            },
+            "maximum_paths": 16,
+            "total": {
+              "networks": 526,
+              "overhead": 100992,
+              "memory_bytes": 113616
+            }
+          }
+        }
+      }
+    }
+  ]
+}

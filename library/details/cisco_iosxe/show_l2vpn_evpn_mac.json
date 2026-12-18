@@ -1,0 +1,150 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn mac",
+  "schema": {
+    "name": "EvpnTable",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "vlan": {
+                  "type": "int",
+                  "required": false
+                },
+                "bridge_domain": {
+                  "type": "int",
+                  "required": false
+                },
+                "esi": {
+                  "type": "str",
+                  "required": false
+                },
+                "ether_tag": {
+                  "type": "int",
+                  "required": false
+                },
+                "mac_address": {
+                  "type": "str",
+                  "required": false
+                },
+                "next_hops": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE show l2vpn evpn mac (vlan)",
+      "input": "MAC Address    EVI   VLAN  ESI                      Ether Tag  Next Hop(s)\n-------------- ----- ----- ------------------------ ---------- ---------------\n0050.56a9.f5af 1     11    0000.0000.0000.0000.0000 0          11.11.11.2\nb4a8.b902.32d6 1     11    0000.0000.0000.0000.0000 0          Gi1/0/3:11\n",
+      "expected": {
+        "evis": {
+          "1": {
+            "0050.56a9.f5af": {
+              "next_hops": [
+                "11.11.11.2"
+              ],
+              "vlan": 11,
+              "esi": "0000.0000.0000.0000.0000",
+              "ether_tag": 0
+            },
+            "b4a8.b902.32d6": {
+              "next_hops": [
+                "GigabitEthernet1/0/3:11"
+              ],
+              "vlan": 11,
+              "esi": "0000.0000.0000.0000.0000",
+              "ether_tag": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XE show l2vpn evpn mac (multipath)",
+      "input": "MAC Address    EVI   BD    ESI                      Ether Tag  Next Hop(s)\n-------------- ----- ----- ------------------------ ---------- ---------------\naabb.0012.0002 2     12    0000.0000.0000.0000.0000 0          2.2.2.1\naabb.cc02.2800 2     12    03AA.BB00.0000.0200.0001 0          3.3.3.1\naabb.cc82.2800 2     12    03AA.BB00.0000.0200.0001 0          Et1/0:12\n                                                               3.3.3.1\n                                                               5.5.5.1\n",
+      "expected": {
+        "evis": {
+          "2": {
+            "aabb.0012.0002": {
+              "next_hops": [
+                "2.2.2.1"
+              ],
+              "bridge_domain": 12,
+              "esi": "0000.0000.0000.0000.0000",
+              "ether_tag": 0
+            },
+            "aabb.cc02.2800": {
+              "next_hops": [
+                "3.3.3.1"
+              ],
+              "bridge_domain": 12,
+              "esi": "03AA.BB00.0000.0200.0001",
+              "ether_tag": 0
+            },
+            "aabb.cc82.2800": {
+              "next_hops": [
+                "Ethernet1/0:12",
+                "3.3.3.1",
+                "5.5.5.1"
+              ],
+              "bridge_domain": 12,
+              "esi": "03AA.BB00.0000.0200.0001",
+              "ether_tag": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XE show l2vpn evpn mac (duplicate)",
+      "input": "MAC Address    EVI   BD    ESI                      Ether Tag  Next Hop(s)\n-------------- ----- ----- ------------------------ ---------- ---------------\naabb.0011.0001 1     11    0000.0000.0000.0000.0000 0          Et1/0:11\naabb.0011.0020 1     11    0000.0000.0000.0000.0000 0          Et1/0:11\naabb.0011.0021 1     11    0000.0000.0000.0000.0000 0          Duplicate\n",
+      "expected": {
+        "evis": {
+          "1": {
+            "aabb.0011.0001": {
+              "next_hops": [
+                "Ethernet1/0:11"
+              ],
+              "bridge_domain": 11,
+              "esi": "0000.0000.0000.0000.0000",
+              "ether_tag": 0
+            },
+            "aabb.0011.0020": {
+              "next_hops": [
+                "Ethernet1/0:11"
+              ],
+              "bridge_domain": 11,
+              "esi": "0000.0000.0000.0000.0000",
+              "ether_tag": 0
+            },
+            "aabb.0011.0021": {
+              "next_hops": [
+                "Duplicate"
+              ],
+              "bridge_domain": 11,
+              "esi": "0000.0000.0000.0000.0000",
+              "ether_tag": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

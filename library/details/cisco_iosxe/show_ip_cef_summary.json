@@ -1,0 +1,68 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip cef summary",
+  "schema": {
+    "name": "CefSummary",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": true
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "CefTable",
+            "fields": {
+              "prefixes": {
+                "type": "int",
+                "required": false
+              },
+              "forwarding": {
+                "type": "int",
+                "required": false
+              },
+              "non_forwarding": {
+                "type": "int",
+                "required": false
+              },
+              "table_id": {
+                "type": "str",
+                "required": false
+              },
+              "epoch": {
+                "type": "int",
+                "required": false
+              },
+              "epoch_entries": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE show ip cef summary (distributed)",
+      "input": "show ip cef summary\nIPv4 CEF is enabled for distributed and running\nVRF Default\n 98288 prefixes (98288/0 fwd/non-fwd)\n Table id 0x0\n Database epoch:        3 (98288 entries at this epoch)\n",
+      "expected": {
+        "status": "enabled for distributed and running",
+        "vrfs": {
+          "Default": {
+            "prefixes": 98288,
+            "forwarding": 98288,
+            "non_forwarding": 0,
+            "table_id": "0x0",
+            "epoch": 3,
+            "epoch_entries": 98288
+          }
+        }
+      }
+    }
+  ]
+}

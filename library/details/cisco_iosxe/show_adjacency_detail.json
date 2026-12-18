@@ -1,0 +1,140 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show adjacency detail",
+  "schema": {
+    "name": "AdjacencyResult",
+    "fields": {
+      "adjacencies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "AdjacencyDetail",
+              "fields": {
+                "protocol": {
+                  "type": "str",
+                  "required": true
+                },
+                "reference_count": {
+                  "type": "int",
+                  "required": true
+                },
+                "connection_id": {
+                  "type": "int",
+                  "required": false
+                },
+                "packets": {
+                  "type": "int",
+                  "required": false
+                },
+                "bytes": {
+                  "type": "int",
+                  "required": false
+                },
+                "epoch": {
+                  "type": "int",
+                  "required": false
+                },
+                "sev_epoch": {
+                  "type": "int",
+                  "required": false
+                },
+                "encap_length_bytes": {
+                  "type": "int",
+                  "required": false
+                },
+                "encapsulation": {
+                  "type": "str",
+                  "required": false
+                },
+                "destination_offset_bytes": {
+                  "type": "int",
+                  "required": false
+                },
+                "destination_length_bytes": {
+                  "type": "int",
+                  "required": false
+                },
+                "link_type": {
+                  "type": "str",
+                  "required": false
+                },
+                "source": {
+                  "type": "str",
+                  "required": false
+                },
+                "next_protocol": {
+                  "type": "str",
+                  "required": false
+                },
+                "next_interface": {
+                  "type": "str",
+                  "required": false
+                },
+                "next_address": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE show adjacency detail (ethernet)",
+      "input": "# golden_output2_output.txt\n#\n# Copyright (c) 2022 by Cisco Systems, Inc.\n# All rights reserved.\n\nProtocol Interface Address\nIPV6 Ethernet1/0 FE80::A8BB:CCFF:FE02:5710(16)\n7856 packets, 1156536 bytes\nepoch 0\nsourced in sev-epoch 1\nEncap length 14\nAABBCC025710AABBCC01F50186DD\nL2 destination address byte offset 0\nL2 destination address byte length 6\nLink-type after encap: ipv6\nIPv6 ND\n",
+      "expected": {
+        "adjacencies": {
+          "FE80::A8BB:CCFF:FE02:5710": {
+            "Ethernet1/0": {
+              "protocol": "IPV6",
+              "reference_count": 16,
+              "packets": 7856,
+              "bytes": 1156536,
+              "epoch": 0,
+              "sev_epoch": 1,
+              "encap_length_bytes": 14,
+              "encapsulation": "AABBCC025710AABBCC01F50186DD",
+              "destination_offset_bytes": 0,
+              "destination_length_bytes": 6,
+              "link_type": "ipv6",
+              "source": "IPv6 ND"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XE show adjacency detail (tunnel)",
+      "input": "# golden_output_output.txt\n#\n# Copyright (c) 2022 by Cisco Systems, Inc.\n# All rights reserved.\n\nProtocol Interface Address\nIPV6 Tunnel0 ABCD:2::2(4)\nconnectionid 1\n56 packets, 7494 bytes\nepoch 0\nsourced in sev-epoch 1\nEncap length 48\n60000000000011FFABCD000100000000\n0000000000000002ABCD000200000000\n000000000000000212B512B500000000\nTun endpt\nNext chain element:\nIPV6 adj out of Ethernet1/0, addr FE80::A8BB:CCFF:FE02:5710\n",
+      "expected": {
+        "adjacencies": {
+          "ABCD:2::2": {
+            "Tunnel0": {
+              "protocol": "IPV6",
+              "reference_count": 4,
+              "connection_id": 1,
+              "packets": 56,
+              "bytes": 7494,
+              "epoch": 0,
+              "sev_epoch": 1,
+              "encap_length_bytes": 48,
+              "encapsulation": "60000000000011FFABCD0001000000000000000000000002ABCD000200000000000000000000000212B512B500000000",
+              "source": "Tun endpt",
+              "next_protocol": "IPV6",
+              "next_interface": "Ethernet1/0",
+              "next_address": "FE80::A8BB:CCFF:FE02:5710"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

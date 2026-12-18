@@ -1,0 +1,214 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show key chain",
+  "schema": {
+    "name": "KeyChainResult",
+    "fields": {
+      "key_chains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "KeyChain",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false
+              },
+              "preferred_mkt_id": {
+                "type": "int",
+                "required": false
+              },
+              "keys": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "Key",
+                    "fields": {
+                      "text": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "cryptographic_algorithm": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "lifetime": {
+                        "type": {
+                          "name": "Lifetime",
+                          "fields": {
+                            "start": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "end": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "valid_now": {
+                              "type": "bool",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "accept_lifetime": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Lifetime"
+                        },
+                        "required": false
+                      },
+                      "send_lifetime": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Lifetime"
+                        },
+                        "required": false
+                      },
+                      "send_id": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "recv_id": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "include_tcp_options": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "accept_ao_mismatch": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "mkt": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "int | bool"
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IOS-XE show key chain (macsec)",
+      "input": "Key-chain KCP128:\n    key 0 -- text \"cisco \"\n        cryptographic-algorithm: hmac-sha-1\n        accept lifetime (always valid) - (always valid) [valid now]\n        send lifetime (always valid) - (always valid) [valid now]\nKey-chain KCP256:\n    MacSEC key chain\n    key AAAA -- text \"1111111122222222333333334444444455555555666666667777777799999999\"\n        cryptographic-algorithm: aes-256-cmac\n        lifetime (12:40:00 UTC Jun 1 2023) - (13:21:00 UTC Jun 1 2023)\n    key BBBB -- text \"1111111122222222333333334444444455555555666666667777777700000000\"\n        cryptographic-algorithm: aes-256-cmac\n        lifetime (20:20:00 IST Jun 15 2023) - (20:34:00 IST Jun 15 2023)\nKey-chain et0297-cpe-macsec-keychain:\n    MacSEC key chain\n    key 0297 -- text \"40e9caa8e2b89e799501fc404963f10541123d89d2162ea0ea09593b249937e4\"\n        cryptographic-algorithm: aes-256-cmac\n        lifetime (always valid) - (always valid) [valid now]\n",
+      "expected": {
+        "key_chains": {
+          "KCP128": {
+            "keys": {
+              "0": {
+                "text": "cisco ",
+                "cryptographic_algorithm": "hmac-sha-1",
+                "accept_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                },
+                "send_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                }
+              }
+            }
+          },
+          "KCP256": {
+            "keys": {
+              "AAAA": {
+                "text": "1111111122222222333333334444444455555555666666667777777799999999",
+                "cryptographic_algorithm": "aes-256-cmac",
+                "lifetime": {
+                  "start": "12:40:00 UTC Jun 1 2023",
+                  "end": "13:21:00 UTC Jun 1 2023"
+                }
+              },
+              "BBBB": {
+                "text": "1111111122222222333333334444444455555555666666667777777700000000",
+                "cryptographic_algorithm": "aes-256-cmac",
+                "lifetime": {
+                  "start": "20:20:00 IST Jun 15 2023",
+                  "end": "20:34:00 IST Jun 15 2023"
+                }
+              }
+            },
+            "type": "MacSEC"
+          },
+          "et0297-cpe-macsec-keychain": {
+            "keys": {
+              "0297": {
+                "text": "40e9caa8e2b89e799501fc404963f10541123d89d2162ea0ea09593b249937e4",
+                "cryptographic_algorithm": "aes-256-cmac",
+                "lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                }
+              }
+            },
+            "type": "MacSEC"
+          }
+        }
+      }
+    },
+    {
+      "name": "IOS-XE show key chain (tcp)",
+      "input": "Key-chain test1:\nTCP key chain\nPreferred MKT id - 1\nkey 1 -- text \"C!$c0123-1\"\ncryptographic-algorithm: hmac-sha-1\naccept lifetime (10:30:00 UTC Oct 3 2025) - (infinite) [valid now]\nsend lifetime (10:30:00 UTC Oct 3 2025) - (infinite) [valid now]\nsend-id - 1\nrecv-id - 1\ninclude-tcp-options\naccept-ao-mismatch\nMKT ready - true\nMKT preferred - true\nMKT in-use - false\nMKT id - 1\nMKT send-id - 1\nMKT recv-id - 1\nMKT alive (send) - true\nMKT alive (recv) - true\nMKT include TCP options - true\nMKT accept AO mismatch - true\n",
+      "expected": {
+        "key_chains": {
+          "test1": {
+            "keys": {
+              "1": {
+                "text": "C!$c0123-1",
+                "cryptographic_algorithm": "hmac-sha-1",
+                "accept_lifetime": {
+                  "start": "10:30:00 UTC Oct 3 2025",
+                  "end": "infinite",
+                  "valid_now": true
+                },
+                "send_lifetime": {
+                  "start": "10:30:00 UTC Oct 3 2025",
+                  "end": "infinite",
+                  "valid_now": true
+                },
+                "send_id": 1,
+                "recv_id": 1,
+                "include_tcp_options": true,
+                "accept_ao_mismatch": true,
+                "mkt": {
+                  "ready": true,
+                  "preferred": true,
+                  "in_use": false,
+                  "id": 1,
+                  "send_id": 1,
+                  "recv_id": 1,
+                  "alive_send": true,
+                  "alive_recv": true,
+                  "include_tcp_options": true,
+                  "accept_ao_mismatch": true
+                }
+              }
+            },
+            "type": "TCP",
+            "preferred_mkt_id": 1
+          }
+        }
+      }
+    }
+  ]
+}
