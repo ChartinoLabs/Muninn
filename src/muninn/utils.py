@@ -20,6 +20,9 @@ _IOS_FIVE_GIGE_PATTERN = re.compile(
 _IOS_CELLULAR_PATTERN = re.compile(
     r"^Ce(?P<suffix>\d.*)$",
 )
+_IOS_VIRTUAL_PPP_PATTERN = re.compile(
+    r"^Vp(?P<suffix>\d.*)$",
+)
 
 # IOS-XR abbreviated prefixes that netutils does not expand.
 _IOSXR_PREFIX_MAP: dict[str, str] = {
@@ -86,6 +89,9 @@ def _rewrite_ios_prefix(name: str) -> str:
     match = _IOS_CELLULAR_PATTERN.match(name)
     if match:
         return f"Cellular{match.group('suffix')}"
+    match = _IOS_VIRTUAL_PPP_PATTERN.match(name)
+    if match:
+        return f"Virtual-PPP{match.group('suffix')}"
     return name
 
 

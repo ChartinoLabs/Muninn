@@ -73,10 +73,12 @@ class TestCanonicalInterfaceNameCiscoIOS:
             ("Ce0", "Cellular0"),
             ("Cellular0/2/0", "Cellular0/2/0"),
             ("CE1", "CE1"),
+            ("Vp1", "Virtual-PPP1"),
+            ("Virtual-PPP1", "Virtual-PPP1"),
         ],
     )
-    def test_cellular(self, raw: str, expected: str, os: OS) -> None:
-        """``Ce`` expands to ``Cellular``; ``CE1`` is left alone."""
+    def test_abbreviations(self, raw: str, expected: str, os: OS) -> None:
+        """``Ce`` and ``Vp`` expand; ``CE1`` is left alone."""
         assert canonical_interface_name(raw, os=os) == expected
 
 
