@@ -1,10 +1,12 @@
-"""Parser for 'show ip ospf database router' command on IOS."""
+"""Parser for 'show ip ospf database router' command on IOS and IOS-XE."""
 
 import re
+from itertools import pairwise
 from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -15,7 +17,9 @@ class LinkEntry(TypedDict):
     type: str
     link_id: str
     link_data: str
-    tos_metrics: int
+    tos_metrics: NotRequired[int]
+    mtid_count: NotRequired[int]
+    mtid_metrics: NotRequired[dict[str, int]]
     metric: int
 
 
@@ -23,14 +27,14 @@ class RouterLsaEntry(TypedDict):
     """A single router LSA entry."""
 
     ls_age: int
-    options: str
-    ls_type: str
-    link_state_id: str
+    options: NotRequired[str]
+    ls_type: NotRequired[str]
+    link_state_id: NotRequired[str]
     advertising_router: str
-    ls_seq_number: str
-    checksum: str
-    length: int
-    num_links: int
+    ls_seq_number: NotRequired[str]
+    checksum: NotRequired[str]
+    length: NotRequired[int]
+    num_links: NotRequired[int]
     area_border_router: NotRequired[bool]
     as_boundary_router: NotRequired[bool]
     links: dict[str, LinkEntry]
@@ -42,7 +46,7 @@ class AreaEntry(TypedDict):
     routers: dict[str, RouterLsaEntry]
 
 
-class ShowIpOspfDatabaseRouterResult(TypedDict):
+class ProcessEntry(TypedDict):
     """Schema for 'show ip ospf database router' parsed output."""
 
     router_id: str
@@ -50,10 +54,12 @@ class ShowIpOspfDatabaseRouterResult(TypedDict):
     areas: dict[str, AreaEntry]
 
 
-# --- Header patterns ---
-_ROUTER_HEADER_RE = re.compile(
-    r"^\s*OSPF Router with ID\s*\((\S+)\)\s*\(Process ID (\d+)\)\s*$"
-)
+class ShowIpOspfDatabaseRouterResult(ProcessEntry):
+    """First process and any further processes keyed by ID."""
+
+    additional_processes: NotRequired[dict[str, ProcessEntry]]
+
+
 _AREA_HEADER_RE = re.compile(
     r"^\s*(?:Displaying\s+)?Router Link States\s*\(Area (\S+)\)\s*$"
 )
@@ -67,7 +73,7 @@ _ADV_ROUTER_RE = re.compile(r"^\s*Advertising Router:\s*(\S+)\s*$")
 _LS_SEQ_RE = re.compile(r"^\s*LS Seq Number:\s*(\S+)\s*$")
 _CHECKSUM_RE = re.compile(r"^\s*Checksum:\s*(\S+)\s*$")
 _LENGTH_RE = re.compile(r"^\s*Length:\s*(\d+)\s*$")
-_NUM_LINKS_RE = re.compile(r"^\s*(?:.*?)Number of Links:\s*(\d+)\s*$")
+_NUM_LINKS_RE = re.compile(r"^(?:.*?)Number of Links:\s*(\d+)\s*$")
 _ABR_RE = re.compile(r"^\s*Area Border Router\s*$")
 _ASBR_RE = re.compile(r"^\s*AS Boundary Router\s*$")
 
@@ -76,6 +82,8 @@ _LINK_TYPE_RE = re.compile(r"^\s*Link connected to:\s*(.+?)\s*$")
 _LINK_ID_RE = re.compile(r"^\s*\((?:link|Link) ID\)\s*(.+?):\s*(\S+)\s*$")
 _LINK_DATA_RE = re.compile(r"^\s*\(Link Data\)\s*(.+?):\s*(\S+)\s*$")
 _TOS_COUNT_RE = re.compile(r"^\s*Number of TOS metrics:\s*(\d+)\s*$")
+_MTID_COUNT_RE = re.compile(r"Number of MTID metrics: (\d+)")
+_MTID_METRIC_RE = re.compile(r"MTID (\d+) Metrics: (\d+)")
 _TOS_METRIC_RE = re.compile(r"^\s*TOS \d+ Metrics:\s*(\d+)\s*$")
 
 # Map raw link type text to normalized type names
@@ -150,81 +158,43 @@ def _parse_lsa_header(lines: list[str], entry: dict) -> None:
                 entry["as_boundary_router"] = True
 
 
-def _parse_lsa_links(lines: list[str]) -> dict[str, LinkEntry]:
-    """Extract link entries from an LSA block's lines."""
-    links: dict[str, LinkEntry] = {}
-    current_type: str | None = None
-    current_id: str | None = None
-    current_data: str | None = None
-    current_tos: int = 0
-    current_metric: int = 0
-
-    def _flush() -> None:
-        nonlocal current_type, current_id, current_data
-        nonlocal current_tos, current_metric
-        if current_id is not None and current_type is not None:
-            links[current_id] = {
-                "type": current_type,
-                "link_id": current_id,
-                "link_data": current_data or "",
-                "tos_metrics": current_tos,
-                "metric": current_metric,
-            }
-        current_type = None
-        current_id = None
-        current_data = None
-        current_tos = 0
-        current_metric = 0
-
-    for line in lines:
-        m = _LINK_TYPE_RE.match(line)
-        if m:
-            _flush()
-            current_type = _normalize_link_type(m.group(1))
-            continue
-
-        m = _LINK_ID_RE.match(line)
-        if m:
-            current_id = m.group(2)
-            continue
-
-        m = _LINK_DATA_RE.match(line)
-        if m:
-            current_data = m.group(2)
-            continue
-
-        m = _TOS_COUNT_RE.match(line)
-        if m:
-            current_tos = int(m.group(1))
-            continue
-
-        m = _TOS_METRIC_RE.match(line)
-        if m:
-            current_metric = int(m.group(1))
-            continue
-
-    _flush()
-    return links
+def _parse_link(lines: list[str]) -> LinkEntry | None:
+    """Parse one router link with its TOS or MTID metrics."""
+    fields: dict = {"type": _normalize_link_type(lines[0].split(":", 1)[1].strip())}
+    for line in lines[1:]:
+        if m := _LINK_ID_RE.match(line):
+            fields["link_id"] = m[2]
+        elif m := _LINK_DATA_RE.match(line):
+            fields["link_data"] = m[2]
+        elif m := _TOS_COUNT_RE.match(line):
+            fields["tos_metrics"] = int(m[1])
+        elif m := _MTID_COUNT_RE.fullmatch(line):
+            fields["mtid_count"] = int(m[1])
+        elif m := _TOS_METRIC_RE.match(line):
+            fields["metric"] = int(m[1])
+        elif m := _MTID_METRIC_RE.fullmatch(line):
+            fields.setdefault("mtid_metrics", {})[m[1]] = int(m[2])
+    if "link_id" not in fields:
+        return None
+    fields.setdefault("link_data", "")
+    fields.setdefault("metric", 0)
+    if "mtid_count" not in fields:
+        fields.setdefault("tos_metrics", 0)
+    return cast(LinkEntry, fields)
 
 
 def _parse_single_lsa(lines: list[str]) -> RouterLsaEntry:
-    """Parse a single router LSA block into a RouterLsaEntry."""
+    starts = [i for i, line in enumerate(lines) if _LINK_TYPE_RE.match(line)]
+    starts.append(len(lines))
     entry: dict = {}
-    _parse_lsa_header(lines, entry)
-    entry["links"] = _parse_lsa_links(lines)
+    _parse_lsa_header(lines[: starts[0]], entry)
+    links: dict[str, LinkEntry] = {}
+    for start, end in pairwise(starts):
+        link = _parse_link(lines[start:end])
+        if link:
+            links[link["link_id"]] = link
+    entry["links"] = links
     return cast(RouterLsaEntry, entry)
-
-
-def _parse_header(
-    lines: list[str],
-) -> tuple[str, int]:
-    """Extract router ID and process ID from the output header."""
-    for line in lines:
-        m = _ROUTER_HEADER_RE.match(line)
-        if m:
-            return m.group(1), int(m.group(2))
-    msg = "Could not find OSPF router header in output"
-    raise ValueError(msg)
 
 
 def _split_area_sections(
@@ -251,11 +221,23 @@ def _split_area_sections(
     return sections
 
 
+def _parse_areas(lines: list[str]) -> dict[str, AreaEntry]:
+    areas: dict[str, AreaEntry] = {}
+    for area, area_lines in _split_area_sections(lines):
+        routers = areas.setdefault(area, {"routers": {}})["routers"]
+        for block in _split_lsa_blocks(area_lines):
+            lsa = _parse_single_lsa(block)
+            if router := lsa.get("advertising_router"):
+                routers[router] = lsa
+    return areas
+
+
+@register(OS.CISCO_IOSXE, "show ip ospf database router")
 @register(OS.CISCO_IOS, "show ip ospf database router")
 class ShowIpOspfDatabaseRouterParser(
     BaseParser["ShowIpOspfDatabaseRouterResult"],
 ):
-    """Parser for 'show ip ospf database router' on IOS."""
+    """Parser for 'show ip ospf database router' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {
@@ -267,21 +249,13 @@ class ShowIpOspfDatabaseRouterParser(
     @classmethod
     def parse(cls, output: str) -> ShowIpOspfDatabaseRouterResult:
         """Parse 'show ip ospf database router' output."""
-        lines = output.splitlines()
-        router_id, process_id = _parse_header(lines)
-        areas: dict[str, AreaEntry] = {}
-
-        for area, area_lines in _split_area_sections(lines):
-            routers: dict[str, RouterLsaEntry] = {}
-            for block in _split_lsa_blocks(area_lines):
-                lsa = _parse_single_lsa(block)
-                adv_router = lsa.get("advertising_router", "")
-                if adv_router:
-                    routers[adv_router] = lsa
-            areas[area] = {"routers": routers}
-
-        return {
-            "router_id": router_id,
-            "process_id": process_id,
-            "areas": areas,
-        }
+        processes: dict[str, ProcessEntry] = {}
+        for router_id, pid, lines in split_processes(output):
+            areas = _parse_areas(lines)
+            processes[str(pid)] = ProcessEntry(
+                router_id=router_id, process_id=pid, areas=areas
+            )
+        result = ShowIpOspfDatabaseRouterResult(**processes.pop(next(iter(processes))))
+        if processes:
+            result["additional_processes"] = processes
+        return result

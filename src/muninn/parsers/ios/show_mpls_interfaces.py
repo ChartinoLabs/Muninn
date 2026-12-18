@@ -1,10 +1,11 @@
-"""Parser for 'show mpls interfaces' command on IOS."""
+"""Parser for 'show mpls interfaces' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -30,7 +31,7 @@ class ShowMplsInterfacesResult(TypedDict):
 # Data row: interface, Yes/No (optional protocol), four Yes/No fields
 _ROW_RE = re.compile(
     r"^(\S+)\s+"
-    r"(Yes|No)\s*(?:\((\S+)\))?\s+"
+    r"(Yes|No)(?:\s*\((\S+)\))?\s+"
     r"(Yes|No)\s+"
     r"(Yes|No)\s+"
     r"(Yes|No)\s+"
@@ -44,9 +45,11 @@ def _to_bool(value: str) -> bool:
     return value.strip().lower() == "yes"
 
 
+@register(OS.CISCO_IOSXE, "show mpls interfaces")
+@register(OS.CISCO_IOSXE, rf"show mpls interfaces (?P<interface>{INTERFACE_NAME})")
 @register(OS.CISCO_IOS, "show mpls interfaces")
 class ShowMplsInterfacesParser(BaseParser[ShowMplsInterfacesResult]):
-    """Parser for 'show mpls interfaces' on IOS.
+    """Parser for 'show mpls interfaces' on IOS and IOS-XE.
 
     Parses the tabular output into a dict keyed by canonical interface name.
 
@@ -65,7 +68,7 @@ class ShowMplsInterfacesParser(BaseParser[ShowMplsInterfacesResult]):
         interfaces: dict[str, MplsInterfaceEntry] = {}
 
         for line in output.splitlines():
-            m = _ROW_RE.match(line)
+            m = _ROW_RE.match(line.strip())
             if not m:
                 continue
 

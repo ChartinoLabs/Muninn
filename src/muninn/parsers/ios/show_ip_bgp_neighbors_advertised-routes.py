@@ -1,15 +1,16 @@
-"""Parser for 'show ip bgp neighbors advertised-routes' command on IOS."""
+"""Parser for 'show ip bgp neighbors advertised-routes' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
 
-class RouteEntry(TypedDict):
+class RoutePath(TypedDict):
     """Schema for a single advertised BGP route."""
 
     status_codes: str
@@ -21,6 +22,12 @@ class RouteEntry(TypedDict):
     origin: str
 
 
+class RouteEntry(RoutePath):
+    """First advertisement and further paths keyed by next hop."""
+
+    additional_paths: NotRequired[dict[str, RoutePath]]
+
+
 class ShowIpBgpNeighborsAdvertisedRoutesResult(TypedDict):
     """Schema for 'show ip bgp neighbors advertised-routes' parsed output."""
 
@@ -28,6 +35,9 @@ class ShowIpBgpNeighborsAdvertisedRoutesResult(TypedDict):
     table_version: int
     routes: dict[str, RouteEntry]
     total_prefixes: NotRequired[int]
+    route_distinguisher: NotRequired[str]
+    vrf: NotRequired[str]
+    vrf_router_id: NotRequired[str]
 
 
 # --- Header patterns ---
@@ -37,221 +47,132 @@ _TABLE_VERSION_RE = re.compile(
 
 # --- Column header detection ---
 _COLUMN_HEADER_RE = re.compile(
-    r"^(?P<pre>\s*)Network\s+Next\s*Hop\s+Metric\s+LocPrf\s+Weight\s+Path"
+    r"^\s*Network\s+Next\s*Hop\s+Metric\s+LocPrf\s+Weight\s+Path"
 )
 
 # --- Total prefixes ---
 _TOTAL_PREFIXES_RE = re.compile(r"^Total number of prefixes (\d+)\s*$")
 
-# Lines to skip
-_SKIP_PREFIXES = (
-    "Status codes:",
-    "Origin codes:",
-    "Route Distinguisher:",
+_RD_RE = re.compile(
+    r"Route Distinguisher: (\S+) \(default for vrf (\S+)\)"
+    rf" VRF Router ID ({IPV4_ADDRESS})"
 )
+_PREFIX_RE = re.compile(rf"({IPV4_ADDRESS}(?:/\d+)?)")
 
 
-def _is_noise_line(stripped: str) -> bool:
-    """Return True if a stripped line is a leading prompt/noise line."""
-    if not stripped:
-        return True
-    if stripped.endswith("#") or "#show " in stripped.lower():
-        return True
-    return stripped.startswith("Load for ") or stripped.startswith("Time source ")
+def _parse_path(status: str, line: str, header: str) -> RoutePath:
+    # The numeric columns are right-aligned, even on continuation lines.
+    metric = header.index("Metric")
+    pref = header.index("LocPrf")
+    weight = header.index("Weight")
+    path = header.index("Path")
+    hop = line[header.index("Next") : metric].strip()
+    tail = line[path:].strip()
+    if not re.fullmatch(IPV4_ADDRESS, hop):
+        msg = f"Invalid advertised route: {line}"
+        raise ValueError(msg)
+    origin = tail[-1:] if tail.endswith(("i", "e", "?")) else ""
+    entry = RoutePath(
+        status_codes=status,
+        next_hop=hop,
+        weight=int(line[weight:path]),
+        origin=origin,
+    )
+    if value := line[metric:pref].strip():
+        entry["metric"] = int(value)
+    if value := line[pref:weight].strip():
+        entry["local_pref"] = int(value)
+    if value := tail.removesuffix(origin).strip():
+        entry["path"] = value
+    return entry
 
 
-def _should_skip(stripped: str) -> bool:
-    """Return True if a line should be skipped (legend, header, etc.)."""
-    if not stripped:
-        return True
-    for prefix in _SKIP_PREFIXES:
-        if stripped.startswith(prefix):
-            return True
-    # Skip continuation lines of the status/origin code legend
-    if "RIB-failure" in stripped and stripped.lstrip().startswith("r "):
-        return True
-    if "Stale" in stripped and stripped.lstrip().startswith("S "):
-        return True
-    return False
+def _store_path(routes: dict[str, RouteEntry], network: str, path: RoutePath) -> None:
+    if network not in routes:
+        routes[network] = RouteEntry(**path)
+        return
+    route = routes[network]
+    hop = path["next_hop"]
+    if hop == route["next_hop"]:
+        # Repeated advertisements for the same hop replace the previous value.
+        routes[network] = RouteEntry(**path)
+        if "additional_paths" in route:
+            routes[network]["additional_paths"] = route["additional_paths"]
+        return
+    route.setdefault("additional_paths", {})[hop] = path
 
 
-def _find_column_positions(line: str) -> dict[str, int]:
-    """Extract column start positions from the header line.
-
-    Returns a dict mapping column name to its start position in the line.
-    """
-    columns = {}
-    for col_name in ("Network", "Next", "Metric", "LocPrf", "Weight", "Path"):
-        idx = line.find(col_name)
-        if idx >= 0:
-            columns[col_name] = idx
-    return columns
-
-
-def _parse_origin_and_path(path_and_origin: str) -> tuple[str, str]:
-    """Split a combined path+origin field into (as_path, origin)."""
-    if not path_and_origin:
-        return ("", "")
-    if path_and_origin[-1] in ("i", "e", "?"):
-        return (path_and_origin[:-1].strip(), path_and_origin[-1])
-    return (path_and_origin, "")
-
-
-def _parse_route_by_columns(
-    line: str,
-    columns: dict[str, int],
-) -> tuple[str, str, RouteEntry] | None:
-    """Parse a single route line using column positions.
-
-    Returns (status_codes, network, entry) or None if the line is not a route.
-    """
-    network_col = columns.get("Network", 0)
-    nexthop_col = columns.get("Next", 0)
-    metric_col = columns.get("Metric", 0)
-    locprf_col = columns.get("LocPrf", 0)
-    weight_col = columns.get("Weight", 0)
-    path_col = columns.get("Path", 0)
-
-    # Status codes occupy the space before the Network column
-    if len(line) < path_col:
-        return None
-
-    status_part = line[:network_col].rstrip()
-
-    # Network field: from network_col to nexthop_col
-    network_field = line[network_col:nexthop_col].strip()
-    if not network_field:
-        return None
-
-    # Validate it looks like an IP prefix
-    if not re.match(r"\d+\.\d+\.\d+\.\d+", network_field):
-        return None
-
-    # Next hop field: from nexthop_col to metric_col
-    nexthop_field = line[nexthop_col:metric_col].strip()
-    if not nexthop_field:
-        return None
-
-    # Weight field: from weight_col to path_col
-    weight_field = line[weight_col:path_col].strip()
-    if not weight_field:
-        return None
-
-    as_path, origin = _parse_origin_and_path(line[path_col:].strip())
-
-    entry: RouteEntry = {
-        "status_codes": status_part,
-        "next_hop": nexthop_field,
-        "weight": int(weight_field),
-        "origin": origin,
-    }
-
-    if as_path:
-        entry["path"] = as_path
-    metric_field = line[metric_col:locprf_col].strip()
-    if metric_field:
-        entry["metric"] = int(metric_field)
-    locprf_field = line[locprf_col:weight_col].strip()
-    if locprf_field:
-        entry["local_pref"] = int(locprf_field)
-
-    return status_part, network_field, entry
-
-
-def _parse_header_line(
-    stripped: str,
-) -> tuple[int, str] | None:
-    """Extract table version and router ID from the header line.
-
-    Returns:
-        Tuple of (table_version, local_router_id) or None.
-    """
-    m = _TABLE_VERSION_RE.match(stripped)
-    if m:
-        return int(m.group(1)), m.group(2)
-    return None
-
-
-def _parse_total_prefixes(stripped: str) -> int | None:
-    """Extract total prefix count from the summary line."""
-    m = _TOTAL_PREFIXES_RE.match(stripped)
-    if m:
-        return int(m.group(1))
-    return None
-
-
-def _process_lines(
-    lines: list[str],
-) -> tuple[str | None, int | None, dict[str, RouteEntry], int | None]:
-    """Process all output lines and return parsed components.
-
-    Returns:
-        Tuple of (local_router_id, table_version, routes, total_prefixes).
-    """
-    local_router_id: str | None = None
-    table_version: int | None = None
-    routes: dict[str, RouteEntry] = {}
-    total_prefixes: int | None = None
-    columns: dict[str, int] | None = None
-
-    for line in lines:
-        stripped = line.strip()
-
-        if _is_noise_line(stripped):
+def _parse_table(
+    header: str, lines: list[str], result: ShowIpBgpNeighborsAdvertisedRoutesResult
+) -> None:
+    network_col = header.index("Network")
+    hop_col = header.index("Next")
+    pending: tuple[str, str] | None = None
+    for raw in lines:
+        line = raw.strip()
+        if match := _TOTAL_PREFIXES_RE.fullmatch(line):
+            result["total_prefixes"] = int(match[1])
+            break
+        if rd := _RD_RE.fullmatch(line):
+            if result["routes"] or pending or "vrf" in result:
+                msg = "Multiple route distinguishers in advertised routes"
+                raise ValueError(msg)
+            result.update(route_distinguisher=rd[1], vrf=rd[2], vrf_router_id=rd[3])
             continue
-
-        header = _parse_header_line(stripped)
-        if header is not None:
-            table_version, local_router_id = header
+        prefix = _PREFIX_RE.fullmatch(
+            raw[network_col:].strip()
+        ) or _PREFIX_RE.fullmatch(raw[network_col:hop_col].strip())
+        if prefix:
+            if pending:
+                msg = "Missing next hop for wrapped prefix"
+                raise ValueError(msg)
+            status, network = raw[:network_col].strip(), prefix[1]
+            if raw[network_col:].strip() == network:
+                pending = status, network
+                continue
+        elif pending and not raw[:hop_col].strip() and re.match(IPV4_ADDRESS, line):
+            status, network = pending
+            pending = None
+        else:
             continue
-
-        prefix_count = _parse_total_prefixes(stripped)
-        if prefix_count is not None:
-            total_prefixes = prefix_count
-            columns = None
-            continue
-
-        if _COLUMN_HEADER_RE.match(line):
-            columns = _find_column_positions(line)
-            continue
-
-        if _should_skip(stripped) or columns is None:
-            continue
-
-        result = _parse_route_by_columns(line, columns)
-        if result is not None:
-            _status, network, entry = result
-            routes[network] = entry
-
-    return local_router_id, table_version, routes, total_prefixes
+        _store_path(result["routes"], network, _parse_path(status, raw, header))
+    if pending:
+        msg = "Incomplete advertised routes table"
+        raise ValueError(msg)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip bgp(?: (?P<address_family>ipv4(?: unicast)?|vpnv4(?: vrf \S+)?))?"
+    rf" neighbors (?P<neighbor>{IPV4_ADDRESS}) advertised-routes",
+    doc_template=(
+        "show ip bgp [<address-family>] neighbors <neighbor> advertised-routes"
+    ),
+)
 @register(OS.CISCO_IOS, "show ip bgp neighbors advertised-routes")
 class ShowIpBgpNeighborsAdvertisedRoutesParser(
     BaseParser["ShowIpBgpNeighborsAdvertisedRoutesResult"],
 ):
-    """Parser for 'show ip bgp neighbors advertised-routes' on IOS."""
+    """Parser for 'show ip bgp neighbors advertised-routes' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
 
     @classmethod
     def parse(cls, output: str) -> ShowIpBgpNeighborsAdvertisedRoutesResult:
         """Parse 'show ip bgp neighbors advertised-routes' output."""
-        local_router_id, table_version, routes, total_prefixes = _process_lines(
-            output.splitlines()
-        )
-
-        if local_router_id is None or table_version is None:
-            msg = "Could not parse BGP table version or local router ID from output"
+        lines = output.splitlines()
+        result = None
+        for index, line in enumerate(lines):
+            if match := _TABLE_VERSION_RE.match(line.strip()):
+                result = ShowIpBgpNeighborsAdvertisedRoutesResult(
+                    table_version=int(match[1]), local_router_id=match[2], routes={}
+                )
+            elif result and _COLUMN_HEADER_RE.match(line):
+                _parse_table(line, lines[index + 1 :], result)
+                break
+            elif result and (total := _TOTAL_PREFIXES_RE.fullmatch(line.strip())):
+                result["total_prefixes"] = int(total[1])
+        if result is None:
+            msg = "Missing advertised routes header"
             raise ValueError(msg)
-
-        parsed: ShowIpBgpNeighborsAdvertisedRoutesResult = {
-            "local_router_id": local_router_id,
-            "table_version": table_version,
-            "routes": routes,
-        }
-
-        if total_prefixes is not None:
-            parsed["total_prefixes"] = total_prefixes
-
-        return parsed
+        return result

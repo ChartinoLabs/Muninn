@@ -1,10 +1,11 @@
-"""Parser for 'show ip ospf interface brief' command on IOS."""
+"""Parser for 'show ip ospf interface brief' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -19,7 +20,7 @@ _DATA_RE = re.compile(
     r"^(?P<interface>\S+)\s+"
     r"(?P<pid>\d+)\s+"
     r"(?P<area>\S+)\s+"
-    r"(?P<ip>\d+\.\d+\.\d+\.\d+)/(?P<mask>\d+)\s+"
+    rf"(?P<ip>{IPV4_ADDRESS})/(?P<mask>\d+)\s+"
     r"(?P<cost>\d+)\s+"
     r"(?P<state>\S+)\s+"
     r"(?P<nbrs_full>\d+)/(?P<nbrs_count>\d+)\s*$"
@@ -57,11 +58,12 @@ class ShowIpOspfInterfaceBriefResult(TypedDict):
     interfaces: dict[str, OspfInterfaceBriefEntry]
 
 
+@register(OS.CISCO_IOSXE, "show ip ospf interface brief")
 @register(OS.CISCO_IOS, "show ip ospf interface brief")
 class ShowIpOspfInterfaceBriefParser(
     BaseParser[ShowIpOspfInterfaceBriefResult],
 ):
-    """Parser for 'show ip ospf interface brief' on IOS.
+    """Parser for 'show ip ospf interface brief' on IOS and IOS-XE.
 
     Parses the OSPF interface summary table showing interface name,
     process ID, area, IP address/mask, cost, state, and neighbor counts.
@@ -87,7 +89,7 @@ class ShowIpOspfInterfaceBriefParser(
         interfaces: dict[str, OspfInterfaceBriefEntry] = {}
 
         for line in output.splitlines():
-            match = _DATA_RE.match(line)
+            match = _DATA_RE.match(line.strip())
             if not match:
                 continue
 

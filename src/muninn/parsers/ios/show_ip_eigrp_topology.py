@@ -1,12 +1,14 @@
-"""Parser for 'show ip eigrp topology' command on IOS."""
+"""Parser for 'show ip eigrp topology' command on IOS and IOS-XE."""
 
 import re
+from collections.abc import Iterator
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 
 class PathEntry(TypedDict):
@@ -14,17 +16,29 @@ class PathEntry(TypedDict):
 
     next_hop: str
     interface: NotRequired[str]
+    composite_distance: NotRequired[int]
     reported_distance: NotRequired[int]
 
 
-class TopologyEntry(TypedDict):
+class RouteFields(TypedDict):
     """Schema for a single EIGRP topology table entry."""
 
     code: str
     successor_count: int
     feasible_distance: NotRequired[int]
     tag: NotRequired[int]
+
+
+class TopologyEntry(RouteFields):
+    """Unscoped routes retain the original IOS path list."""
+
     paths: list[PathEntry]
+
+
+class VrfRoute(RouteFields):
+    """Paths for a VRF route keyed by next hop."""
+
+    paths: dict[str, PathEntry]
 
 
 class AutonomousSystemEntry(TypedDict):
@@ -33,6 +47,28 @@ class AutonomousSystemEntry(TypedDict):
     as_number: int
     router_id: str
     routes: dict[str, TopologyEntry]
+
+
+class VrfSystem(TypedDict):
+    """One autonomous system in a VRF."""
+
+    router_id: str
+    routes: dict[str, VrfRoute]
+    virtual_router: NotRequired[str]
+    topology: NotRequired[str]
+    topology_id: NotRequired[int]
+
+
+class VrfTopology(TypedDict):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[str, VrfSystem]
+
+
+class VrfTopologyResult(TypedDict):
+    """Topology tables grouped by VRF name."""
+
+    vrfs: dict[str, VrfTopology]
 
 
 class ShowIpEigrpTopologyResult(TypedDict):
@@ -44,8 +80,12 @@ class ShowIpEigrpTopologyResult(TypedDict):
 # Header line identifying AS and router ID
 # Matches both "IP-EIGRP Topology Table" and "EIGRP-IPv4 Topology Table"
 _AS_HEADER_RE = re.compile(
-    r"^(?:IP-EIGRP|EIGRP-IPv[46])\s+Topology Table for AS\((\d+)\)/ID\((\S+)\)\s*$"
+    r"^(?:IP-EIGRP|EIGRP-IPv[46])(?: VR\((\S+)\))?"
+    r"\s+Topology Table for AS\((\d+)\)/ID\(([^)]+)\)"
+    r"(?: VRF\((\S+)\))?$"
 )
+_TOPOLOGY_RE = re.compile(r"Topology\((\S+)\) TID\((\d+)\) VRF\((\S+)\)")
+
 
 # Route prefix line: P 10.1.1.0/24, 2 successors, FD is 264448[, tag is 53471]
 _ROUTE_RE = re.compile(
@@ -64,27 +104,36 @@ _VIA_RE = re.compile(
 )
 
 
-def _is_noise_line(line: str) -> bool:
-    """Return True if the line is a codes legend or blank."""
-    if not line:
-        return True
-    return line.startswith("Codes:") or line.startswith("       ") and "reply" in line
+def _parse_path(match: re.Match[str], *, scoped: bool) -> PathEntry:
+    path: PathEntry = {"next_hop": match["next_hop"]}
+    if match["composite"]:
+        # The original unscoped path list must retain its exact values.
+        if scoped:
+            path["composite_distance"] = int(match["composite"])
+        path["reported_distance"] = int(match["reported"])
+    if match["interface"]:
+        path["interface"] = canonical_interface_name(
+            match["interface"], os=OS.CISCO_IOS
+        )
+    return path
 
 
-def parse_routes(lines: list[str]) -> dict[str, TopologyEntry]:
+def parse_routes(lines: list[str], *, scoped: bool = False) -> dict[str, TopologyEntry]:
     """Parse route entries from a set of lines within one AS section."""
     routes: dict[str, TopologyEntry] = {}
     current_entry: TopologyEntry | None = None
-    current_prefix: str | None = None
 
     for line in lines:
         stripped = line.strip()
-        if not stripped:
+        if not stripped or stripped.startswith(("Codes:", "r - reply")):
             continue
 
         route_match = _ROUTE_RE.match(stripped)
         if route_match:
             current_prefix = route_match.group("prefix")
+            if scoped and current_prefix in routes:
+                msg = f"Repeated EIGRP prefix {current_prefix}"
+                raise ValueError(msg)
             fd_str = route_match.group("fd")
             current_entry = TopologyEntry(
                 code=route_match.group("code"),
@@ -102,45 +151,100 @@ def parse_routes(lines: list[str]) -> dict[str, TopologyEntry]:
 
         via_match = _VIA_RE.match(stripped)
         if via_match and current_entry is not None:
-            path: PathEntry = {"next_hop": via_match.group("next_hop")}
-            reported = via_match.group("reported")
-            if reported is not None:
-                path["reported_distance"] = int(reported)
-            interface = via_match.group("interface")
-            if interface is not None:
-                path["interface"] = interface
-            current_entry["paths"].append(path)
-
+            current_entry["paths"].append(_parse_path(via_match, scoped=scoped))
+        elif scoped and re.match(
+            r"(?:[PpAaUuQqRrSs]\s+\S+/\d+,|via\s+\S+\s+\()", stripped
+        ):
+            msg = f"Invalid EIGRP topology row: {stripped}"
+            raise ValueError(msg)
     return routes
 
 
+def _sections(lines: list[str]) -> Iterator[tuple[re.Match[str], list[str]]]:
+    header = None
+    body: list[str] = []
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if match := _AS_HEADER_RE.match(line):
+            if header:
+                yield header, body
+            header = match
+            body = []
+        elif header:
+            body.append(line)
+    if header:
+        yield header, body
+
+
 def split_as_sections(lines: list[str]) -> list[tuple[int, str, list[str]]]:
-    """Split output lines into per-AS sections."""
-    sections: list[tuple[int, str, list[str]]] = []
-    current_as: int | None = None
-    current_rid: str | None = None
-    current_lines: list[str] = []
-
-    for line in lines:
-        stripped = line.strip()
-        header_match = _AS_HEADER_RE.match(stripped)
-        if header_match:
-            if current_as is not None and current_rid is not None:
-                sections.append((current_as, current_rid, current_lines))
-            current_as = int(header_match.group(1))
-            current_rid = header_match.group(2)
-            current_lines = []
-        elif current_as is not None:
-            current_lines.append(line)
-
-    if current_as is not None and current_rid is not None:
-        sections.append((current_as, current_rid, current_lines))
-
-    return sections
+    """Return AS numbers, router IDs and route lines for the IPv6 parser."""
+    return [(int(header[2]), header[3], body) for header, body in _sections(lines)]
 
 
+def _key_paths(route: TopologyEntry) -> VrfRoute:
+    paths = {path["next_hop"]: path for path in route["paths"]}
+    if len(paths) != len(route["paths"]):
+        msg = "Duplicate next hop for EIGRP prefix"
+        raise ValueError(msg)
+    result = VrfRoute(
+        code=route["code"], successor_count=route["successor_count"], paths=paths
+    )
+    if "feasible_distance" in route:
+        result["feasible_distance"] = route["feasible_distance"]
+    if "tag" in route:
+        result["tag"] = route["tag"]
+    return result
+
+
+def _parse_section(
+    header: re.Match[str],
+    lines: list[str],
+    systems: dict[str, AutonomousSystemEntry],
+    vrfs: dict[str, VrfTopology],
+) -> None:
+    virtual_router, number, router_id, vrf = header.groups()
+    topology = None
+    if virtual_router:
+        topology = next(
+            (m for line in lines if (m := _TOPOLOGY_RE.fullmatch(line))), None
+        )
+        if not topology:
+            msg = "Missing named EIGRP topology"
+            raise ValueError(msg)
+        vrf = topology[3]
+
+    routes = parse_routes(lines, scoped=bool(vrf))
+    if not vrf:
+        systems[str(int(number))] = AutonomousSystemEntry(
+            as_number=int(number), router_id=router_id, routes=routes
+        )
+        return
+
+    scoped = vrfs.setdefault(vrf, {"autonomous_systems": {}})["autonomous_systems"]
+    if number in scoped:
+        msg = f"Duplicate EIGRP AS {number} in VRF {vrf}"
+        raise ValueError(msg)
+    entry = VrfSystem(
+        router_id=router_id,
+        routes={prefix: _key_paths(route) for prefix, route in routes.items()},
+    )
+    if topology:
+        entry.update(
+            virtual_router=virtual_router,
+            topology=topology[1],
+            topology_id=int(topology[2]),
+        )
+    scoped[number] = entry
+
+
+@register(OS.CISCO_IOSXE, r"show ip eigrp vrf (?P<vrf>\S+) topology")
+@register(OS.CISCO_IOSXE, "show ip eigrp topology")
 @register(OS.CISCO_IOS, "show ip eigrp topology")
-class ShowIpEigrpTopologyParser(BaseParser["ShowIpEigrpTopologyResult"]):
+class ShowIpEigrpTopologyParser(
+    BaseParser[ShowIpEigrpTopologyResult | VrfTopologyResult]
+):
     """Parser for 'show ip eigrp topology' command.
 
     Example output:
@@ -157,7 +261,7 @@ class ShowIpEigrpTopologyParser(BaseParser["ShowIpEigrpTopologyResult"]):
     )
 
     @classmethod
-    def parse(cls, output: str) -> ShowIpEigrpTopologyResult:
+    def parse(cls, output: str) -> ShowIpEigrpTopologyResult | VrfTopologyResult:
         """Parse 'show ip eigrp topology' output.
 
         Args:
@@ -170,16 +274,14 @@ class ShowIpEigrpTopologyParser(BaseParser["ShowIpEigrpTopologyResult"]):
             ValueError: If the output cannot be parsed.
         """
         autonomous_systems: dict[str, AutonomousSystemEntry] = {}
-        sections = split_as_sections(output.splitlines())
-
-        for as_number, router_id, section_lines in sections:
-            routes = parse_routes(section_lines)
-            as_key = str(as_number)
-            autonomous_systems[as_key] = {
-                "as_number": as_number,
-                "router_id": router_id,
-                "routes": routes,
-            }
+        vrfs: dict[str, VrfTopology] = {}
+        for header, lines in _sections(output.splitlines()):
+            _parse_section(header, lines, autonomous_systems, vrfs)
+        if vrfs:
+            if autonomous_systems:
+                msg = "Mixed scoped and unscoped EIGRP sections"
+                raise ValueError(msg)
+            return VrfTopologyResult(vrfs=vrfs)
 
         if not autonomous_systems:
             msg = "No EIGRP topology data found in output"

@@ -1,10 +1,11 @@
-"""Parser for 'show ip ospf database network' command on IOS."""
+"""Parser for 'show ip ospf database network' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -12,15 +13,15 @@ from muninn.tags import ParserTag
 class NetworkLsaEntry(TypedDict):
     """Schema for a single Network LSA entry."""
 
-    ls_age: int
-    options: str
-    ls_type: str
+    ls_age: NotRequired[int]
+    options: NotRequired[str]
+    ls_type: NotRequired[str]
     link_state_id: str
     advertising_router: str
-    ls_seq_number: str
-    checksum: str
-    length: int
-    network_mask: str
+    ls_seq_number: NotRequired[str]
+    checksum: NotRequired[str]
+    length: NotRequired[int]
+    network_mask: NotRequired[str]
     attached_routers: dict[str, dict[str, object]]
 
 
@@ -30,7 +31,7 @@ class AreaEntry(TypedDict):
     lsas: dict[str, dict[str, NetworkLsaEntry]]
 
 
-class ShowIpOspfDatabaseNetworkResult(TypedDict):
+class ProcessEntry(TypedDict):
     """Schema for 'show ip ospf database network' parsed output."""
 
     router_id: str
@@ -38,12 +39,13 @@ class ShowIpOspfDatabaseNetworkResult(TypedDict):
     areas: dict[str, AreaEntry]
 
 
-# --- Header patterns ---
-_ROUTER_PROCESS_RE = re.compile(
-    r"^\s*OSPF Router with (?:ID|id)\s*\((\S+)\)"
-    r"\s*\(Process ID (\d+)\)\s*$"
-)
-_AREA_RE = re.compile(r"^\s*Displaying Net Link States\s*\(Area (\S+)\)\s*$")
+class ShowIpOspfDatabaseNetworkResult(ProcessEntry):
+    """First process and any further processes keyed by ID."""
+
+    additional_processes: NotRequired[dict[str, ProcessEntry]]
+
+
+_AREA_RE = re.compile(r"^\s*(?:Displaying )?Net Link States\s*\(Area (\S+)\)\s*$")
 
 # --- LSA field patterns ---
 _LS_AGE_RE = re.compile(r"^\s*LS age:\s*(\d+)\s*$")
@@ -134,20 +136,8 @@ def _store_lsa(
     lsid_entry[adv_router] = lsa
 
 
-def _extract_header(
-    output: str,
-) -> tuple[str, int]:
-    """Extract router ID and process ID from the output header."""
-    for line in output.splitlines():
-        m = _ROUTER_PROCESS_RE.match(line)
-        if m:
-            return m.group(1), int(m.group(2))
-    msg = "Could not parse router ID or process ID from output"
-    raise ValueError(msg)
-
-
 def _parse_lsa_blocks(
-    output: str,
+    lines: list[str],
 ) -> dict[str, AreaEntry]:
     """Parse all LSA blocks grouped by area."""
     areas: dict[str, AreaEntry] = {}
@@ -170,7 +160,7 @@ def _parse_lsa_blocks(
         link_state_id = None
         adv_router = None
 
-    for line in output.splitlines():
+    for line in lines:
         m = _AREA_RE.match(line)
         if m:
             flush()
@@ -197,11 +187,12 @@ def _parse_lsa_blocks(
     return areas
 
 
+@register(OS.CISCO_IOSXE, "show ip ospf database network")
 @register(OS.CISCO_IOS, "show ip ospf database network")
 class ShowIpOspfDatabaseNetworkParser(
     BaseParser["ShowIpOspfDatabaseNetworkResult"],
 ):
-    """Parser for 'show ip ospf database network' on IOS."""
+    """Parser for 'show ip ospf database network' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {
@@ -213,11 +204,13 @@ class ShowIpOspfDatabaseNetworkParser(
     @classmethod
     def parse(cls, output: str) -> ShowIpOspfDatabaseNetworkResult:
         """Parse 'show ip ospf database network' output."""
-        router_id, process_id = _extract_header(output)
-        areas = _parse_lsa_blocks(output)
-
-        return {
-            "router_id": router_id,
-            "process_id": process_id,
-            "areas": areas,
-        }
+        processes: dict[str, ProcessEntry] = {}
+        for router_id, pid, lines in split_processes(output):
+            areas = _parse_lsa_blocks(lines)
+            processes[str(pid)] = ProcessEntry(
+                router_id=router_id, process_id=pid, areas=areas
+            )
+        result = ShowIpOspfDatabaseNetworkResult(**processes.pop(next(iter(processes))))
+        if processes:
+            result["additional_processes"] = processes
+        return result
