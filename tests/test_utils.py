@@ -62,6 +62,24 @@ class TestCanonicalInterfaceNameCiscoIOSXR:
         assert canonical_interface_name(raw, os=OS.CISCO_IOSXR) == raw
 
 
+class TestCanonicalInterfaceNameCiscoIOS:
+    """Tests for IOS and IOS-XE-specific canonicalization quirks."""
+
+    @pytest.mark.parametrize("os", [OS.CISCO_IOS, OS.CISCO_IOSXE])
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("Ce0/2/0", "Cellular0/2/0"),
+            ("Ce0", "Cellular0"),
+            ("Cellular0/2/0", "Cellular0/2/0"),
+            ("CE1", "CE1"),
+        ],
+    )
+    def test_cellular(self, raw: str, expected: str, os: OS) -> None:
+        """``Ce`` expands to ``Cellular``; ``CE1`` is left alone."""
+        assert canonical_interface_name(raw, os=os) == expected
+
+
 class TestCanonicalInterfaceNameCiscoACI:
     """ACI switches use NX-OS interface naming."""
 
