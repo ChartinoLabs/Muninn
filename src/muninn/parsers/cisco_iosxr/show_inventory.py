@@ -30,6 +30,7 @@ _NA_SENTINELS = frozenset({"N/A", "n/a", "NA", ""})
 
 
 @register(OS.CISCO_IOSXR, "show inventory")
+@register(OS.CISCO_IOSXR, "show inventory raw")
 class ShowInventoryParser(BaseParser[dict[str, InventoryItem]]):
     """Parser for 'show inventory' command on Cisco IOS-XR.
 
@@ -79,31 +80,18 @@ class ShowInventoryParser(BaseParser[dict[str, InventoryItem]]):
             ValueError: If no inventory entries are found.
         """
         result: dict[str, InventoryItem] = {}
-        lines = output.splitlines()
-        idx = 0
-
-        while idx < len(lines):
-            line = lines[idx].rstrip()
-            name_match = cls._NAME_DESCR_PATTERN.match(line)
-            if name_match:
-                name = name_match.group("name")
-                descr = name_match.group("descr").strip()
-                item: InventoryItem = {}
-
-                if descr and descr not in _NA_SENTINELS:
-                    item["description"] = descr
-
-                # Next non-blank line should be PID/VID/SN
-                idx += 1
-                while idx < len(lines) and not lines[idx].strip():
-                    idx += 1
-
-                if idx < len(lines):
-                    cls._parse_pid_vid_sn(lines[idx].rstrip(), item)
-
-                result[name] = item
-
-            idx += 1
+        item: InventoryItem | None = None
+        for line in output.splitlines():
+            if line.startswith("NAME:"):
+                item = None
+                if match := cls._NAME_DESCR_PATTERN.match(line):
+                    item = result[match["name"]] = {}
+                    descr = match["descr"].strip()
+                    if descr and descr not in _NA_SENTINELS:
+                        item["description"] = descr
+            elif item is not None and line.startswith("PID:"):
+                cls._parse_pid_vid_sn(line.rstrip(), item)
+                item = None
 
         if not result:
             msg = "No inventory entries found in output"

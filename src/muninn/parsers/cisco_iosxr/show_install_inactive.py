@@ -37,6 +37,7 @@ class ShowInstallInactiveResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show install inactive")
+@register(OS.CISCO_IOSXR, "show install inactive summary")
 class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
     """Parser for 'show install inactive' command on Cisco IOS-XR.
 
@@ -87,6 +88,7 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
                 continue
 
             if cls._SDRS_HEADER.match(line):
+                current_sdr = None
                 in_sdrs = True
                 in_packages = False
                 continue
@@ -138,7 +140,7 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
         """Handle a line in the SDRs section, returning updated current_sdr."""
         if match := cls._SDR_NAME.match(line):
             sdr_name = match.group("sdr_name")
-            sdrs[sdr_name] = SdrInfo(inactive_packages=[])
+            sdrs.setdefault(sdr_name, SdrInfo(inactive_packages=[]))
             return sdr_name
         return current_sdr
 
