@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mrib [vrf <vrf-name>] [<af>] route",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Route",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false
+                },
+                "rpf_neighbor": {
+                  "type": "str",
+                  "required": false
+                },
+                "mvpn_tid": {
+                  "type": "str",
+                  "required": false
+                },
+                "mvpn_remote_tid": {
+                  "type": "str",
+                  "required": false
+                },
+                "mvpn_payload": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false
+                },
+                "mdt_ifh": {
+                  "type": "str",
+                  "required": false
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": false
+                },
+                "incoming_interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "Path",
+                      "fields": {
+                        "flags": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "locations": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "PathState",
+                              "fields": {
+                                "flags": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": true
+                                }
+                              }
+                            }
+                          },
+                          "required": false
+                        }
+                      }
+                    }
+                  },
+                  "required": false
+                },
+                "outgoing_interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "Path"
+                    }
+                  },
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

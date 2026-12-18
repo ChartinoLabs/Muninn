@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show msdp [vrf <vrf-name>] statistics peer [<peer>]",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Peer",
+              "fields": {
+                "as_number": {
+                  "type": "str",
+                  "required": true
+                },
+                "state": {
+                  "type": "str",
+                  "required": true
+                },
+                "active_sas": {
+                  "type": "int",
+                  "required": true
+                },
+                "tlv_received": {
+                  "type": {
+                    "name": "Totals",
+                    "fields": {
+                      "total": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "keepalives": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "notifications": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "sas": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "sa_requests": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "sa_responses": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "unknowns": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  },
+                  "required": false
+                },
+                "tlv_sent": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Totals"
+                  },
+                  "required": false
+                },
+                "sa_messages_received": {
+                  "type": "int",
+                  "required": false
+                },
+                "sa_messages_sent": {
+                  "type": "int",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

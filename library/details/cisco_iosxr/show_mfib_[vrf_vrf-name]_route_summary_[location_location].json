@@ -1,0 +1,41 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mfib [vrf <vrf-name>] route summary [location <location>]",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Counts",
+            "fields": {
+              "wildcard_routes": {
+                "type": "int",
+                "required": false
+              },
+              "source_routes": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "vrf_count": {
+        "type": "int",
+        "required": false
+      },
+      "all_vrfs": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}
