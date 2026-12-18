@@ -194,6 +194,10 @@ def runtime() -> Muninn:
         ("show route ipv4 isis", "% No matching routes found\n"),
         ("show mpls interfaces", "\n"),
         (
+            "show rpl route-policy UNUSED references",
+            "\n No references to this set or policy were found\n",
+        ),
+        (
             "show evpn evi mac",
             "VPN-ID  Encap  MAC address  IP address  Nexthop  Label  SID\n"
             "------  -----  -----------  ----------  -------  -----  ---\n",
