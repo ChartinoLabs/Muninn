@@ -1,0 +1,777 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 session",
+  "schema": {
+    "name": "ShowCryptoIkev2SessionResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Session",
+                "fields": {
+                  "status": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "ike_count": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "child_count": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "tunnels": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "name": "Tunnel",
+                        "fields": {
+                          "local": {
+                            "type": {
+                              "name": "Endpoint",
+                              "fields": {
+                                "address": {
+                                  "type": "str",
+                                  "required": true
+                                },
+                                "port": {
+                                  "type": "int",
+                                  "required": true
+                                },
+                                "spi": {
+                                  "type": "str",
+                                  "required": false
+                                },
+                                "id": {
+                                  "type": "str",
+                                  "required": false
+                                },
+                                "system_id": {
+                                  "type": "str",
+                                  "required": false
+                                },
+                                "request_message_id": {
+                                  "type": "int",
+                                  "required": false
+                                },
+                                "next_message_id": {
+                                  "type": "int",
+                                  "required": false
+                                },
+                                "requests_queued": {
+                                  "type": "int",
+                                  "required": false
+                                },
+                                "window": {
+                                  "type": "int",
+                                  "required": false
+                                }
+                              }
+                            },
+                            "required": true
+                          },
+                          "remote": {
+                            "type": {
+                              "type": "ref",
+                              "name": "Endpoint"
+                            },
+                            "required": true
+                          },
+                          "fvrf": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "status": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "encryption": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "key_size": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "prf": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "hash": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "dh_group": {
+                            "type": "int",
+                            "required": true
+                          },
+                          "auth_sign": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "auth_verify": {
+                            "type": "str",
+                            "required": true
+                          },
+                          "qr": {
+                            "type": "bool",
+                            "required": false
+                          },
+                          "flags": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false
+                          },
+                          "lifetime_seconds": {
+                            "type": "int",
+                            "required": true
+                          },
+                          "active_seconds": {
+                            "type": "int",
+                            "required": true
+                          },
+                          "ce_id": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "session_id": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "pqc_key_exchange": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "status_description": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "dpd_seconds": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "dpd_retry": {
+                            "type": "int",
+                            "required": false
+                          },
+                          "fragmentation_configured": {
+                            "type": "bool",
+                            "required": false
+                          },
+                          "dynamic_route_update": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "extended_authentication_configured": {
+                            "type": "bool",
+                            "required": false
+                          },
+                          "nat_t": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "cisco_trust_security_sgt": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "initiator": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "pushed_ip_address": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "remote_subnets": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "value": "str"
+                            },
+                            "required": false
+                          },
+                          "peer_type": {
+                            "type": "str",
+                            "required": false
+                          },
+                          "quantum_encryption": {
+                            "type": "str",
+                            "required": false
+                          }
+                        }
+                      }
+                    },
+                    "required": true
+                  },
+                  "child_sas": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "ChildSa",
+                          "fields": {
+                            "selectors": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "value": {
+                                  "type": "list",
+                                  "items": "str"
+                                }
+                              },
+                              "required": false
+                            },
+                            "local_selectors": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false
+                            },
+                            "remote_selectors": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false
+                            },
+                            "ah_spi_in": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "ah_spi_out": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "cpi_in": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "cpi_out": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "encryption": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "key_size": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "ah_hmac": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "esp_hmac": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "compression": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "mode": {
+                              "type": "str",
+                              "required": false
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show crypto ikev2 session with paired selectors",
+      "input": "IPv4 Crypto IKEv2 Session\n\nSession-id:3, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         1.1.1.1/500           1.1.1.2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/38157 sec\n\nChild sa:\n          local selector       ->      remote selector\n          30.10.10.0/0 - 50.10.10.255/65535    ->    172.17.2.0/0 - 172.17.2.255/65535\n          20.10.10.0/0 - 40.10.10.255/65535    ->    172.17.2.0/0 - 172.17.3.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n\n\nChild sa:\n          local selector       ->      remote selector\n          20.10.10.0/0 - 40.10.10.255/65535    ->    50.20.20.0/0 - 60.20.20.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n\n\nIPv6 Crypto IKEv2 Session\nSession-id:5, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         1.1.1::1/500           1.1.1::2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/38157 sec\n\nChild sa:\n          local selector       ->      remote selector\n          30.10.10::0/0 - 50.10.10::255/65535    ->    172.17.2::0/0 - 172.17.2::255/65535\n          20.10.10::0/0 - 40.10.10::255/65535    ->    172.17.2::0/0 - 172.17.3::255/65535\n          30.10.10::0/0 - 50.10.10::255/65535    ->    172.17.2::0/0 - 172.17.2::255/65535\n          20.10.10::0/0 - 40.10.10::255/65535    ->    172.17.2::0/0 - 172.17.3::255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n\nChild sa:\n          local selector       ->      remote selector\n          20.10.10::0/0 - 40.10.10::255/65535    ->    50.20.20::0/0 - 60.20.20::255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "3": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "1.1.1.1",
+                      "port": 500
+                    },
+                    "remote": {
+                      "address": "1.1.1.2",
+                      "port": 500
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA256",
+                    "dh_group": 14,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 38157,
+                    "hash": "SHA256"
+                  }
+                },
+                "child_sas": {
+                  "0x232CB82D": {
+                    "0x30767B6E": {
+                      "selectors": {
+                        "30.10.10.0/0 - 50.10.10.255/65535": [
+                          "172.17.2.0/0 - 172.17.2.255/65535"
+                        ],
+                        "20.10.10.0/0 - 40.10.10.255/65535": [
+                          "172.17.2.0/0 - 172.17.3.255/65535",
+                          "50.20.20.0/0 - 60.20.20.255/65535"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "IPv6": {
+              "5": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "1.1.1::1",
+                      "port": 500
+                    },
+                    "remote": {
+                      "address": "1.1.1::2",
+                      "port": 500
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA256",
+                    "dh_group": 14,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 38157,
+                    "hash": "SHA256"
+                  }
+                },
+                "child_sas": {
+                  "0x232CB82D": {
+                    "0x30767B6E": {
+                      "selectors": {
+                        "30.10.10::0/0 - 50.10.10::255/65535": [
+                          "172.17.2::0/0 - 172.17.2::255/65535",
+                          "172.17.2::0/0 - 172.17.2::255/65535"
+                        ],
+                        "20.10.10::0/0 - 40.10.10::255/65535": [
+                          "172.17.2::0/0 - 172.17.3::255/65535",
+                          "172.17.2::0/0 - 172.17.3::255/65535",
+                          "50.20.20::0/0 - 60.20.20::255/65535"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 session with separate selectors",
+      "input": "IPv4 Crypto IKEv2 Session\n\nSession-id:3, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         1.1.1.1/500           1.1.1.2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/38157 sec\n\nChild sa: local selector\u00a0 30.10.10.0/0 - 50.10.10.255/65535\n          local selector\u00a0 20.10.10.0/0 - 40.10.10.255/65535\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 remote selector 172.17.2.0/0 - 172.17.2.255/65535\n          remote selector 172.17.2.0/0 - 172.17.3.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n\nChild sa: local selector\u00a0 20.10.10.0/0 - 40.10.10.255/65535\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 remote selector 50.20.20.0/0 - 60.20.20.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n\n\nIPv6 Crypto IKEv2 Session\nSession-id:5, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         1.1.1::1/500           1.1.1::2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/38157 sec\n\nChild sa:\n          local selector\u00a0 30.10.10::0/0 - 50.10.10::255/65535\n          local selector\u00a0 20.10.10::0/0 - 40.10.10::255/65535\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 remote selector 172.17.2::0/0 - 172.17.2::255/65535\n          remote selector 172.17.2::0/0 - 172.17.3::255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n\nChild sa:\n          local selector\u00a0 20.10.10::0/0 - 40.10.10::255/65535\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 remote selector 50.20.20::0/0 - 60.20.20::255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "3": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "1.1.1.1",
+                      "port": 500
+                    },
+                    "remote": {
+                      "address": "1.1.1.2",
+                      "port": 500
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA256",
+                    "dh_group": 14,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 38157,
+                    "hash": "SHA256"
+                  }
+                },
+                "child_sas": {
+                  "0x232CB82D": {
+                    "0x30767B6E": {
+                      "local_selectors": [
+                        "30.10.10.0/0 - 50.10.10.255/65535",
+                        "20.10.10.0/0 - 40.10.10.255/65535",
+                        "20.10.10.0/0 - 40.10.10.255/65535"
+                      ],
+                      "remote_selectors": [
+                        "172.17.2.0/0 - 172.17.2.255/65535",
+                        "172.17.2.0/0 - 172.17.3.255/65535",
+                        "50.20.20.0/0 - 60.20.20.255/65535"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "IPv6": {
+              "5": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "1.1.1::1",
+                      "port": 500
+                    },
+                    "remote": {
+                      "address": "1.1.1::2",
+                      "port": 500
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA256",
+                    "dh_group": 14,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 38157,
+                    "hash": "SHA256"
+                  }
+                },
+                "child_sas": {
+                  "0x232CB82D": {
+                    "0x30767B6E": {
+                      "local_selectors": [
+                        "30.10.10::0/0 - 50.10.10::255/65535",
+                        "20.10.10::0/0 - 40.10.10::255/65535",
+                        "20.10.10::0/0 - 40.10.10::255/65535"
+                      ],
+                      "remote_selectors": [
+                        "172.17.2::0/0 - 172.17.2::255/65535",
+                        "172.17.2::0/0 - 172.17.3::255/65535",
+                        "50.20.20::0/0 - 60.20.20::255/65535"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 session with child details",
+      "input": "IPv4 Crypto IKEv2 Session\n\nSession-id:3, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         1.1.1.1/500           1.1.1.2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/38157 sec\n      CE id: 1008, Session-id: 3\n      Status Description: Negotiation done\n      Local spi: 6F86196AB2C574E3       Remote spi: 74AD695CF23C4805\n      Local id: 1.1.1.1\n      Remote id: 1.1.1.2\n      Local req msg id:  2              Remote req msg id:  0\n      Local next msg id: 2              Remote next msg id: 0\n      Local req queued:  2              Remote req queued:  0\n      Local window:      5              Remote window:      5\n      DPD configured for 0 seconds, retry 0\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : Yes\nChild sa:\n          local selector       ->      remote selector\n          8001::/0 - 8001::FFFF:FFFF:FFFF:FFFF/65535    ->    9001::/0 - 9001::FFFF:FFFF:FFFF:FFFF/65535\n          89.89.89.0/0 - 89.89.89.255/65535    ->    99.99.99.0/0 - 99.99.99.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n          AH spi in/out: 0x0/0x0\n          CPI in/out: 0x0/0x0\n          Encr: AES-CBC, keysize: 256, esp_hmac: SHA256\n          ah_hmac: None, comp: IPCOMP_NONE, mode tunnel\n\nChild sa:\n          local selector       ->      remote selector\n          3001::/0 - 3001::FFFF:FFFF:FFFF:FFFF/65535    ->    3101::/0 - 3101::FFFF:FFFF:FFFF:FFFF/65535\n          30.30.30.0/0 - 30.30.30.255/65535    ->    31.31.31.0/0 - 31.31.31.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n          AH spi in/out: 0x0/0x0\n          CPI in/out: 0x0/0x0\n          Encr: AES-CBC, keysize: 256, esp_hmac: SHA256\n          ah_hmac: None, comp: IPCOMP_NONE, mode tunnel\n\nIPv6 Crypto IKEv2 Session\nSession-id:5, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         1.1.1::1/500           1.1.1::2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/38157 sec\n      CE id: 1008, Session-id: 3\n      Status Description: Negotiation done\n      Local spi: 6F86196AB2C574E5       Remote spi: 74AD695CF23C4806\n      Local id: 1.1.1::1\n      Remote id: 1.1.1::2\n      Local req msg id:  2              Remote req msg id:  0\n      Local next msg id: 2              Remote next msg id: 0\n      Local req queued:  2              Remote req queued:  0\n      Local window:      5              Remote window:      5\n      DPD configured for 0 seconds, retry 0\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : Yes\nChild sa:\n          local selector       ->      remote selector\n          2001::/0 - 2001::FFFF:FFFF:FFFF:FFFF/65535    ->    2101::/0 - 2101::FFFF:FFFF:FFFF:FFFF/65535\n          20.20.20.0/0 - 20.20.20.255/65535    ->    21.21.21.0/0 - 21.21.21.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n          AH spi in/out: 0x0/0x0\n          CPI in/out: 0x0/0x0\n          Encr: AES-CBC, keysize: 256, esp_hmac: SHA256\n          ah_hmac: None, comp: IPCOMP_NONE, mode tunnel\n\nChild sa:\n          local selector       ->      remote selector\n          10.10.10.0/0 - 10.10.10.255/65535    ->    11.11.11.0/0 - 11.11.11.255/65535\n          ESP spi in/out: 0x232CB82D/0x30767B6E\n          AH spi in/out: 0x0/0x0\n          CPI in/out: 0x0/0x0\n          Encr: AES-CBC, keysize: 256, esp_hmac: SHA256\n          ah_hmac: None, comp: IPCOMP_NONE, mode tunnel\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "3": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "1.1.1.1",
+                      "port": 500,
+                      "spi": "6F86196AB2C574E3",
+                      "id": "1.1.1.1",
+                      "request_message_id": 2,
+                      "next_message_id": 2,
+                      "requests_queued": 2,
+                      "window": 5
+                    },
+                    "remote": {
+                      "address": "1.1.1.2",
+                      "port": 500,
+                      "spi": "74AD695CF23C4805",
+                      "id": "1.1.1.2",
+                      "request_message_id": 0,
+                      "next_message_id": 0,
+                      "requests_queued": 0,
+                      "window": 5
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA256",
+                    "dh_group": 14,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 38157,
+                    "hash": "SHA256",
+                    "ce_id": 1008,
+                    "session_id": 3,
+                    "status_description": "Negotiation done",
+                    "dpd_seconds": 0,
+                    "dpd_retry": 0,
+                    "fragmentation_configured": false,
+                    "dynamic_route_update": "enabled",
+                    "extended_authentication_configured": false,
+                    "nat_t": "not detected",
+                    "cisco_trust_security_sgt": "disabled",
+                    "initiator": "Yes"
+                  }
+                },
+                "child_sas": {
+                  "0x232CB82D": {
+                    "0x30767B6E": {
+                      "selectors": {
+                        "8001::/0 - 8001::FFFF:FFFF:FFFF:FFFF/65535": [
+                          "9001::/0 - 9001::FFFF:FFFF:FFFF:FFFF/65535"
+                        ],
+                        "89.89.89.0/0 - 89.89.89.255/65535": [
+                          "99.99.99.0/0 - 99.99.99.255/65535"
+                        ],
+                        "3001::/0 - 3001::FFFF:FFFF:FFFF:FFFF/65535": [
+                          "3101::/0 - 3101::FFFF:FFFF:FFFF:FFFF/65535"
+                        ],
+                        "30.30.30.0/0 - 30.30.30.255/65535": [
+                          "31.31.31.0/0 - 31.31.31.255/65535"
+                        ]
+                      },
+                      "ah_spi_in": "0x0",
+                      "ah_spi_out": "0x0",
+                      "cpi_in": "0x0",
+                      "cpi_out": "0x0",
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "esp_hmac": "SHA256",
+                      "compression": "IPCOMP_NONE",
+                      "mode": "tunnel"
+                    }
+                  }
+                }
+              }
+            },
+            "IPv6": {
+              "5": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "1.1.1::1",
+                      "port": 500,
+                      "spi": "6F86196AB2C574E5",
+                      "id": "1.1.1::1",
+                      "request_message_id": 2,
+                      "next_message_id": 2,
+                      "requests_queued": 2,
+                      "window": 5
+                    },
+                    "remote": {
+                      "address": "1.1.1::2",
+                      "port": 500,
+                      "spi": "74AD695CF23C4806",
+                      "id": "1.1.1::2",
+                      "request_message_id": 0,
+                      "next_message_id": 0,
+                      "requests_queued": 0,
+                      "window": 5
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA256",
+                    "dh_group": 14,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 38157,
+                    "hash": "SHA256",
+                    "ce_id": 1008,
+                    "session_id": 3,
+                    "status_description": "Negotiation done",
+                    "dpd_seconds": 0,
+                    "dpd_retry": 0,
+                    "fragmentation_configured": false,
+                    "dynamic_route_update": "enabled",
+                    "extended_authentication_configured": false,
+                    "nat_t": "not detected",
+                    "cisco_trust_security_sgt": "disabled",
+                    "initiator": "Yes"
+                  }
+                },
+                "child_sas": {
+                  "0x232CB82D": {
+                    "0x30767B6E": {
+                      "selectors": {
+                        "2001::/0 - 2001::FFFF:FFFF:FFFF:FFFF/65535": [
+                          "2101::/0 - 2101::FFFF:FFFF:FFFF:FFFF/65535"
+                        ],
+                        "20.20.20.0/0 - 20.20.20.255/65535": [
+                          "21.21.21.0/0 - 21.21.21.255/65535"
+                        ],
+                        "10.10.10.0/0 - 10.10.10.255/65535": [
+                          "11.11.11.0/0 - 11.11.11.255/65535"
+                        ]
+                      },
+                      "ah_spi_in": "0x0",
+                      "ah_spi_out": "0x0",
+                      "cpi_in": "0x0",
+                      "cpi_out": "0x0",
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "esp_hmac": "SHA256",
+                      "compression": "IPCOMP_NONE",
+                      "mode": "tunnel"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 session with ipv6 pqc",
+      "input": " IPv4 Crypto IKEv2 Session\n\n IPv6 Crypto IKEv2 Session\n\nSession-id:3, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id    fvrf/ivrf              Status\n1          none/none             READY\nLocal  2001:DB8:1101::131/500\nRemote  2001:DB8:1201::122/500\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      PQC Key Exchange: ML-KEM-1024\n      Life/Active Time: 86400/223 sec\n      CE id: 0, Session-id: 3\n      Local spi: 4CF87E32B25302C0       Remote spi: 96254131FD306002\nChild sa:\n          local selector       ->      remote_selector\n          2001:DB8:1101::131/0 - 2001:DB8:1101::131/65535    ->    2001:DB8:1201::122/0 - 2001:DB8:1201::122/65535\n          ESP spi in/out: 0x5CFCE807/0x34A549BD\n\nSession-id:4, Status:UP-ACTIVE, IKE count:1, CHILD count:1\n\nTunnel-id    fvrf/ivrf              Status\n2          none/none             READY\nLocal  2001:DB8:1101::131/500\nRemote  2001:DB8:1202::123/500\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      PQC Key Exchange: ML-KEM-1024\n      Life/Active Time: 86400/212 sec\n      CE id: 0, Session-id: 4\n      Local spi: DE66CA8E9F3AB6BD       Remote spi: DB3CED85555E739D\nChild sa:\n          local selector       ->      remote_selector\n          2001:DB8:1101::131/0 - 2001:DB8:1101::131/65535    ->    2001:DB8:1202::123/0 - 2001:DB8:1202::123/65535\n          ESP spi in/out: 0x33125863/0x6728BF4E\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv6": {
+              "3": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "1": {
+                    "local": {
+                      "address": "2001:DB8:1101::131",
+                      "port": 500,
+                      "spi": "4CF87E32B25302C0"
+                    },
+                    "remote": {
+                      "address": "2001:DB8:1201::122",
+                      "port": 500,
+                      "spi": "96254131FD306002"
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA512",
+                    "dh_group": 21,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 223,
+                    "hash": "SHA512",
+                    "pqc_key_exchange": "ML-KEM-1024",
+                    "ce_id": 0,
+                    "session_id": 3
+                  }
+                },
+                "child_sas": {
+                  "0x5CFCE807": {
+                    "0x34A549BD": {
+                      "selectors": {
+                        "2001:DB8:1101::131/0 - 2001:DB8:1101::131/65535": [
+                          "2001:DB8:1201::122/0 - 2001:DB8:1201::122/65535"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "4": {
+                "status": "UP-ACTIVE",
+                "ike_count": 1,
+                "child_count": 1,
+                "tunnels": {
+                  "2": {
+                    "local": {
+                      "address": "2001:DB8:1101::131",
+                      "port": 500,
+                      "spi": "DE66CA8E9F3AB6BD"
+                    },
+                    "remote": {
+                      "address": "2001:DB8:1202::123",
+                      "port": 500,
+                      "spi": "DB3CED85555E739D"
+                    },
+                    "status": "READY",
+                    "encryption": "AES-CBC",
+                    "key_size": 256,
+                    "prf": "SHA512",
+                    "dh_group": 21,
+                    "auth_sign": "PSK",
+                    "auth_verify": "PSK",
+                    "lifetime_seconds": 86400,
+                    "active_seconds": 212,
+                    "hash": "SHA512",
+                    "pqc_key_exchange": "ML-KEM-1024",
+                    "ce_id": 0,
+                    "session_id": 4
+                  }
+                },
+                "child_sas": {
+                  "0x33125863": {
+                    "0x6728BF4E": {
+                      "selectors": {
+                        "2001:DB8:1101::131/0 - 2001:DB8:1101::131/65535": [
+                          "2001:DB8:1202::123/0 - 2001:DB8:1202::123/65535"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

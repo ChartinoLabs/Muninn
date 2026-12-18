@@ -1,0 +1,125 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp",
+  "schema": {
+    "name": "ShowIpNhrpResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Mapping",
+                "fields": {
+                  "created": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "expire": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "type": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "flags": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false
+                  },
+                  "nbma_address": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "no_socket": {
+                    "type": "bool",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show ip nhrp with static and dynamic",
+      "input": "show ip nhrp\n100.0.0.2/32 via 100.0.0.2\n   Tunnel100 created 00:00:32, expire 00:02:27\n   Type: dynamic, Flags: router nhop rib\n   NBMA address: 103.1.1.1\n100.0.0.100/32 via 100.0.0.100\n   Tunnel100 created 10w2d, never expire\n   Type: static, Flags:\n   NBMA address: 101.1.1.1\n123.1.1.0/24 via 100.0.0.2\n   Tunnel100 created 00:00:32, expire 00:02:27\n   Type: dynamic, Flags: router rib\n   NBMA address: 103.1.1.1\n100.0.0.1/32 via 100.0.0.1\n   Tunnel100 created 00:00:32, expire 00:02:29\n   Type: dynamic, Flags: router unique local\n   NBMA address: 102.1.1.1\n    (no-socket)\n111.0.0.100/32 via 111.0.0.100\n   Tunnel111 created 10w2d, never expire\n   Type: static, Flags:\n   NBMA address: 111.1.1.1\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel100": {
+            "100.0.0.2/32": {
+              "100.0.0.2": {
+                "created": "00:00:32",
+                "expire": "00:02:27",
+                "type": "dynamic",
+                "nbma_address": "103.1.1.1",
+                "flags": [
+                  "router",
+                  "nhop",
+                  "rib"
+                ]
+              }
+            },
+            "100.0.0.100/32": {
+              "100.0.0.100": {
+                "created": "10w2d",
+                "expire": "never",
+                "type": "static",
+                "nbma_address": "101.1.1.1"
+              }
+            },
+            "123.1.1.0/24": {
+              "100.0.0.2": {
+                "created": "00:00:32",
+                "expire": "00:02:27",
+                "type": "dynamic",
+                "nbma_address": "103.1.1.1",
+                "flags": [
+                  "router",
+                  "rib"
+                ]
+              }
+            },
+            "100.0.0.1/32": {
+              "100.0.0.1": {
+                "created": "00:00:32",
+                "expire": "00:02:29",
+                "type": "dynamic",
+                "nbma_address": "102.1.1.1",
+                "flags": [
+                  "router",
+                  "unique",
+                  "local"
+                ],
+                "no_socket": true
+              }
+            }
+          },
+          "Tunnel111": {
+            "111.0.0.100/32": {
+              "111.0.0.100": {
+                "created": "10w2d",
+                "expire": "never",
+                "type": "static",
+                "nbma_address": "111.1.1.1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

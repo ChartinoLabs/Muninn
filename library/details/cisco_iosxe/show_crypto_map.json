@@ -1,0 +1,204 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto map",
+  "schema": {
+    "name": "ShowCryptoMapResult",
+    "fields": {
+      "maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "CryptoMap",
+                "fields": {
+                  "type": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "warning": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "peers": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": true
+                  },
+                  "ikev2_profile": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "access_list_ss_dynamic": {
+                    "type": "bool | str",
+                    "required": false
+                  },
+                  "access_list": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "matching_address_list_set": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "access_check_in": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "current_peer": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "lifetime_kilobytes": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "lifetime_seconds": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "dualstack": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "responder_only": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "pfs": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "mixed_mode": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "transform_sets": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": "str"
+                    },
+                    "required": true
+                  },
+                  "interfaces": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show crypto map with incomplete",
+      "input": "Crypto Map IPv4 \"VPN_To_Switch2\" 1 ipsec-isakmp\n\tWARNING: This crypto map is in an incomplete state!\n\t\t(missing peer or access-list definitions)\n\tPeer = 172.20.249.12\n\tAccess-List SS dynamic: False\n\tExtended IP access list 101\n\tSecurity association lifetime: 4608000 kilobytes/3600 seconds\n\tDualstack (Y/N): N\n\n\tResponder-Only (Y/N): N\n\tPFS (Y/N): N\n\tMixed-mode : Disabled\n\tTransform sets={\n\t\tdefault:  { esp-aes esp-sha-hmac  } ,\n\t}\n\tInterfaces using crypto map VPN_To_Switch2:\n",
+      "expected": {
+        "maps": {
+          "IPv4": {
+            "VPN_To_Switch2": {
+              "1": {
+                "type": "ipsec-isakmp",
+                "peers": [
+                  "172.20.249.12"
+                ],
+                "transform_sets": {
+                  "default": "esp-aes esp-sha-hmac"
+                },
+                "interfaces": [],
+                "warning": "This crypto map is in an incomplete state! (missing peer or access-list definitions)",
+                "access_list_ss_dynamic": false,
+                "access_list": "101",
+                "lifetime_kilobytes": 4608000,
+                "lifetime_seconds": 3600,
+                "dualstack": "N",
+                "responder_only": "N",
+                "pfs": "N",
+                "mixed_mode": "Disabled"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto map with multiple peers",
+      "input": "Crypto Map IPv4 \"ikev2-cryptomap\" 1 ipsec-isakmp\n\tPeer = 172.20.249.12\n\tPeer = 172.20.249.3\n\tIKEv2 Profile: ikev2profile\n\tAccess-List SS dynamic: False\n\tExtended IP access list 102\n\tCurrent peer: 172.20.249.12\n\tSecurity association lifetime: 4608000 kilobytes/3600 seconds\n\tDualstack (Y/N): N\n\n\tResponder-Only (Y/N): N\n\tPFS (Y/N): N\n\tMixed-mode : Disabled\n\tTransform sets={\n\t\taes256-sha1:  { esp-aes esp-sha-hmac  } ,\n\t}\n\tInterfaces using crypto map ikev2-cryptomap:\n\t\tVlan1\n",
+      "expected": {
+        "maps": {
+          "IPv4": {
+            "ikev2-cryptomap": {
+              "1": {
+                "type": "ipsec-isakmp",
+                "peers": [
+                  "172.20.249.12",
+                  "172.20.249.3"
+                ],
+                "transform_sets": {
+                  "aes256-sha1": "esp-aes esp-sha-hmac"
+                },
+                "interfaces": [
+                  "Vlan1"
+                ],
+                "ikev2_profile": "ikev2profile",
+                "access_list_ss_dynamic": false,
+                "access_list": "102",
+                "current_peer": "172.20.249.12",
+                "lifetime_kilobytes": 4608000,
+                "lifetime_seconds": 3600,
+                "dualstack": "N",
+                "responder_only": "N",
+                "pfs": "N",
+                "mixed_mode": "Disabled"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto map with ipv6 manual",
+      "input": "Crypto Map IPv6 \"sdsd\" 3 ipsec-manual\n\tWARNING: This crypto map is in an incomplete state!\n\t\t(missing peer or access-list definitions)\n\tPeer = 2001::1\n\tAccess-List SS dynamic: False\n\tNo matching address list set.\n\tExtended IP access check IN list sds\n\tTransform sets={\n\t\tdefault:  { esp-aes esp-sha-hmac  } ,\n\t}\n\tInterfaces using crypto map sdsd:\n\t\tTwoGigabitEthernet2/0/17\n\n\t\tTwoGigabitEthernet2/0/19\n",
+      "expected": {
+        "maps": {
+          "IPv6": {
+            "sdsd": {
+              "3": {
+                "type": "ipsec-manual",
+                "peers": [
+                  "2001::1"
+                ],
+                "transform_sets": {
+                  "default": "esp-aes esp-sha-hmac"
+                },
+                "interfaces": [
+                  "TwoGigabitEthernet2/0/17",
+                  "TwoGigabitEthernet2/0/19"
+                ],
+                "warning": "This crypto map is in an incomplete state! (missing peer or access-list definitions)",
+                "access_list_ss_dynamic": false,
+                "matching_address_list_set": false,
+                "access_check_in": "sds"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

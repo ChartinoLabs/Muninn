@@ -1,0 +1,752 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 sa detail",
+  "schema": {
+    "name": "ShowCryptoIkev2SaResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Tunnel",
+                "fields": {
+                  "local": {
+                    "type": {
+                      "name": "Endpoint",
+                      "fields": {
+                        "address": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "port": {
+                          "type": "int",
+                          "required": true
+                        },
+                        "spi": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "id": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "system_id": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "request_message_id": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "next_message_id": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "requests_queued": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "window": {
+                          "type": "int",
+                          "required": false
+                        }
+                      }
+                    },
+                    "required": true
+                  },
+                  "remote": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Endpoint"
+                    },
+                    "required": true
+                  },
+                  "fvrf": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "encryption": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "key_size": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "prf": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "hash": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "dh_group": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "auth_sign": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "auth_verify": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "qr": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "flags": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false
+                  },
+                  "lifetime_seconds": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "active_seconds": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "ce_id": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "session_id": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "pqc_key_exchange": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "status_description": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "dpd_seconds": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "dpd_retry": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "fragmentation_configured": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "dynamic_route_update": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "extended_authentication_configured": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "nat_t": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "cisco_trust_security_sgt": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "initiator": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "pushed_ip_address": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "remote_subnets": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": "str"
+                    },
+                    "required": false
+                  },
+                  "peer_type": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "quantum_encryption": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show crypto ikev2 sa detail with remote subnets",
+      "input": "Tunnel-id Local                 Remote                fvrf/ivrf            Status\n973       92.1.121.1/500        22.1.1.2/500          none/121             READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:19, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/12689 sec\n      CE id: 76468, Session-id: 17155\n      Status Description: Negotiation done\n      Local spi: 000D3669857A0F82       Remote spi: E0419B1DB02DE6AE\n      Local id: user2621@cisco.com\n      Remote id: 22.1.1.2\n      Local req msg id:  214            Remote req msg id:  6\n      Local next msg id: 214            Remote next msg id: 6\n      Local req queued:  214            Remote req queued:  6\n      Local window:      5              Remote window:      5\n      DPD configured for 60 seconds, retry 3\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : Yes\n      Pushed IP address: 8.1.9.4\n      Remote subnets:\n      10.0.0.0 255.0.0.0\n      13.0.0.0 255.0.0.0\n      17.0.0.0 255.0.0.0\n      23.0.0.0 255.0.0.0\n      19.0.0.0 255.0.0.0\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n4         10.1.1.2/4500         10.1.1.1/4500         none/none            READY\n      Encr: AES-GCM, keysize: 256, PRF: SHA384, Hash: None, DH Grp:20, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/4006 sec\n      CE id: 0, Session-id: 59\n      Local spi: 5D4519820D6B9F4A       Remote spi: 65D3D6F7D18D5A47\n      Status Description: Negotiation done\n      Local id: 10.1.1.2\n      Remote id: 10.1.1.1\n      Local req msg id:  402            Remote req msg id:  400\n      Local next msg id: 402            Remote next msg id: 400\n      Local req queued:  402            Remote req queued:  400\n      Local window:      5              Remote window:      5\n      DPD configured for 10 seconds, retry 2\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is detected inside\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : Yes\n      Pushed IP address: 66.6.6.11\n",
+      "expected": {
+        "vrfs": {
+          "121": {
+            "IPv4": {
+              "973": {
+                "local": {
+                  "address": "92.1.121.1",
+                  "port": 500,
+                  "spi": "000D3669857A0F82",
+                  "id": "user2621@cisco.com",
+                  "request_message_id": 214,
+                  "next_message_id": 214,
+                  "requests_queued": 214,
+                  "window": 5
+                },
+                "remote": {
+                  "address": "22.1.1.2",
+                  "port": 500,
+                  "spi": "E0419B1DB02DE6AE",
+                  "id": "22.1.1.2",
+                  "request_message_id": 6,
+                  "next_message_id": 6,
+                  "requests_queued": 6,
+                  "window": 5
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA256",
+                "dh_group": 19,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 12689,
+                "hash": "SHA256",
+                "ce_id": 76468,
+                "session_id": 17155,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 60,
+                "dpd_retry": 3,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "Yes",
+                "pushed_ip_address": "8.1.9.4",
+                "remote_subnets": {
+                  "10.0.0.0": "255.0.0.0",
+                  "13.0.0.0": "255.0.0.0",
+                  "17.0.0.0": "255.0.0.0",
+                  "23.0.0.0": "255.0.0.0",
+                  "19.0.0.0": "255.0.0.0"
+                }
+              }
+            }
+          },
+          "default": {
+            "IPv4": {
+              "4": {
+                "local": {
+                  "address": "10.1.1.2",
+                  "port": 4500,
+                  "spi": "5D4519820D6B9F4A",
+                  "id": "10.1.1.2",
+                  "request_message_id": 402,
+                  "next_message_id": 402,
+                  "requests_queued": 402,
+                  "window": 5
+                },
+                "remote": {
+                  "address": "10.1.1.1",
+                  "port": 4500,
+                  "spi": "65D3D6F7D18D5A47",
+                  "id": "10.1.1.1",
+                  "request_message_id": 400,
+                  "next_message_id": 400,
+                  "requests_queued": 400,
+                  "window": 5
+                },
+                "status": "READY",
+                "encryption": "AES-GCM",
+                "key_size": 256,
+                "prf": "SHA384",
+                "dh_group": 20,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 4006,
+                "ce_id": 0,
+                "session_id": 59,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 10,
+                "dpd_retry": 2,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "detected inside",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "Yes",
+                "pushed_ip_address": "66.6.6.11"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa detail with named vrf",
+      "input": "Tunnel-id Local                 Remote                fvrf/ivrf            Status\n1         10.146.0.154/500     107.90.29.85/500      gre/gre              READY\n      Encr: AES-GCM, keysize: 256, PRF: SHA512, Hash: None, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/20635 sec\n      CE id: 53247, Session-id: 494\n      Local spi: 26E77925771B44B1       Remote spi: 4785C18DB784C439\n      Status Description: Negotiation done\n      Local id: cedar.flex.example.com\n      Remote id: example-r46.flex.example.com\n      Local req msg id:  3              Remote req msg id:  5\n      Local next msg id: 3              Remote next msg id: 5\n      Local req queued:  3              Remote req queued:  5\n      Local window:      5              Remote window:      5\n      DPD configured for 10 seconds, retry 2\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : No\n      Remote subnets:\n      10.255.1.238 255.255.255.255\n      PEER TYPE: IOS-XE\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n8         10.146.0.154/4500    3.130.109.2/4500      gre/gre              READY\n      Encr: AES-CBC, keysize: 128, PRF: SHA256, Hash: SHA256, DH Grp:19, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/16301 sec\n      CE id: 0, Session-id: 470\n      Local spi: B3A917AB8A5F68A9       Remote spi: FBAFD8516EA9D5E8\n      Status Description: Negotiation done\n      Local id: cedar.flex.example.com\n      Remote id: test-r1.flex.example.com\n      Local req msg id:  0              Remote req msg id:  16\n      Local next msg id: 0              Remote next msg id: 16\n      Local req queued:  0              Remote req queued:  16\n      Local window:      5              Remote window:      5\n      DPD configured for 10 seconds, retry 2\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is detected  outside\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : No\n      Remote subnets:\n      172.31.0.4 255.255.255.255\n      PEER TYPE: Other\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n9         10.146.0.154/500     65.27.58.179/500      gre/gre              READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:19, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/16298 sec\n      CE id: 0, Session-id: 471\n      Local spi: EA7CC2DFCC83A760       Remote spi: E4D5BDA3B19BBD80\n      Status Description: Negotiation done\n      Local id: cedar.flex.example.com\n      Remote id: test2-r1.split.flex.example.com\n      Local req msg id:  0              Remote req msg id:  15\n      Local next msg id: 0              Remote next msg id: 15\n      Local req queued:  0              Remote req queued:  15\n      Local window:      5              Remote window:      5\n      DPD configured for 10 seconds, retry 2\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : No\n      Remote subnets:\n      10.255.3.229 255.255.255.255\n      PEER TYPE: Other\n",
+      "expected": {
+        "vrfs": {
+          "gre": {
+            "IPv4": {
+              "1": {
+                "local": {
+                  "address": "10.146.0.154",
+                  "port": 500,
+                  "spi": "26E77925771B44B1",
+                  "id": "cedar.flex.example.com",
+                  "request_message_id": 3,
+                  "next_message_id": 3,
+                  "requests_queued": 3,
+                  "window": 5
+                },
+                "remote": {
+                  "address": "107.90.29.85",
+                  "port": 500,
+                  "spi": "4785C18DB784C439",
+                  "id": "example-r46.flex.example.com",
+                  "request_message_id": 5,
+                  "next_message_id": 5,
+                  "requests_queued": 5,
+                  "window": 5
+                },
+                "status": "READY",
+                "encryption": "AES-GCM",
+                "key_size": 256,
+                "prf": "SHA512",
+                "dh_group": 21,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 20635,
+                "fvrf": "gre",
+                "ce_id": 53247,
+                "session_id": 494,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 10,
+                "dpd_retry": 2,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "remote_subnets": {
+                  "10.255.1.238": "255.255.255.255"
+                },
+                "peer_type": "IOS-XE"
+              },
+              "8": {
+                "local": {
+                  "address": "10.146.0.154",
+                  "port": 4500,
+                  "spi": "B3A917AB8A5F68A9",
+                  "id": "cedar.flex.example.com",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5
+                },
+                "remote": {
+                  "address": "3.130.109.2",
+                  "port": 4500,
+                  "spi": "FBAFD8516EA9D5E8",
+                  "id": "test-r1.flex.example.com",
+                  "request_message_id": 16,
+                  "next_message_id": 16,
+                  "requests_queued": 16,
+                  "window": 5
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 128,
+                "prf": "SHA256",
+                "dh_group": 19,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 16301,
+                "fvrf": "gre",
+                "hash": "SHA256",
+                "ce_id": 0,
+                "session_id": 470,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 10,
+                "dpd_retry": 2,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "detected outside",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "remote_subnets": {
+                  "172.31.0.4": "255.255.255.255"
+                },
+                "peer_type": "Other"
+              },
+              "9": {
+                "local": {
+                  "address": "10.146.0.154",
+                  "port": 500,
+                  "spi": "EA7CC2DFCC83A760",
+                  "id": "cedar.flex.example.com",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5
+                },
+                "remote": {
+                  "address": "65.27.58.179",
+                  "port": 500,
+                  "spi": "E4D5BDA3B19BBD80",
+                  "id": "test2-r1.split.flex.example.com",
+                  "request_message_id": 15,
+                  "next_message_id": 15,
+                  "requests_queued": 15,
+                  "window": 5
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA512",
+                "dh_group": 19,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 16298,
+                "fvrf": "gre",
+                "hash": "SHA512",
+                "ce_id": 0,
+                "session_id": 471,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 10,
+                "dpd_retry": 2,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "remote_subnets": {
+                  "10.255.3.229": "255.255.255.255"
+                },
+                "peer_type": "Other"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa detail with quantum resistance",
+      "input": "IPv4 Crypto IKEv2 SA\n\nTunnel-id Local Remote fvrf/ivrf Status\n6 1.1.1.2/500 2.2.2.2/500 none/none READY\nEncr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK, QR\nLife/Active Time: 86400/1757 sec\nCE id: 0, Session-id: 74\nLocal spi: 4924FD2741CC90FD Remote spi: 601ED2AB91327DAE\nStatus Description: Negotiation done\nLocal id: 1.1.1.2\nRemote id: 2.2.2.2\nLocal req msg id: 0 Remote req msg id: 0\nLocal next msg id: 0 Remote next msg id: 0\nLocal req queued: 0 Remote req queued: 0\nLocal window: 5 Remote window: 5\nDPD configured for 0 seconds, retry 0\nFragmentation not configured.\nDynamic Route Update: enabled\nExtended Authentication not configured.\nNAT-T is not detected\nCisco Trust Security SGT is disabled\nInitiator of SA : No\nQuantum Resistance Enabled\nLocal Sys Id: sks1 Remote Sys Id: sks2\nPEER TYPE: Other\n\nIPv6 Crypto IKEv2 SA\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "6": {
+                "local": {
+                  "address": "1.1.1.2",
+                  "port": 500,
+                  "spi": "4924FD2741CC90FD",
+                  "id": "1.1.1.2",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5,
+                  "system_id": "sks1"
+                },
+                "remote": {
+                  "address": "2.2.2.2",
+                  "port": 500,
+                  "spi": "601ED2AB91327DAE",
+                  "id": "2.2.2.2",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5,
+                  "system_id": "sks2"
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA256",
+                "dh_group": 14,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 1757,
+                "hash": "SHA256",
+                "qr": true,
+                "ce_id": 0,
+                "session_id": 74,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 0,
+                "dpd_retry": 0,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "quantum_encryption": "Quantum Resistance Enabled",
+                "peer_type": "Other"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa detail with ppk",
+      "input": "IPv4 Crypto IKEv2 SA\n\nTunnel-id Local Remote fvrf/ivrf Status\n6 1.1.1.2/500 2.2.2.2/500 none/none READY\nEncr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK, QR\nLife/Active Time: 86400/1757 sec\nCE id: 0, Session-id: 74\nLocal spi: 4924FD2741CC90FD Remote spi: 601ED2AB91327DAE\nStatus Description: Negotiation done\nLocal id: 1.1.1.2\nRemote id: 2.2.2.2\nLocal req msg id: 0 Remote req msg id: 0\nLocal next msg id: 0 Remote next msg id: 0\nLocal req queued: 0 Remote req queued: 0\nLocal window: 5 Remote window: 5\nDPD configured for 0 seconds, retry 0\nFragmentation not configured.\nDynamic Route Update: enabled\nExtended Authentication not configured.\nNAT-T is not detected\nCisco Trust Security SGT is disabled\nInitiator of SA : No\nQuantum-Safe Encryption using PPK is enabled\nLocal Sys Id: sks1 Remote Sys Id: sks2\nPEER TYPE: Other\n\nIPv6 Crypto IKEv2 SA\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "6": {
+                "local": {
+                  "address": "1.1.1.2",
+                  "port": 500,
+                  "spi": "4924FD2741CC90FD",
+                  "id": "1.1.1.2",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5,
+                  "system_id": "sks1"
+                },
+                "remote": {
+                  "address": "2.2.2.2",
+                  "port": 500,
+                  "spi": "601ED2AB91327DAE",
+                  "id": "2.2.2.2",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5,
+                  "system_id": "sks2"
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA256",
+                "dh_group": 14,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 1757,
+                "hash": "SHA256",
+                "qr": true,
+                "ce_id": 0,
+                "session_id": 74,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 0,
+                "dpd_retry": 0,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "quantum_encryption": "Quantum-Safe Encryption using PPK is enabled",
+                "peer_type": "Other"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa detail with manual ppk",
+      "input": "IPv4 Crypto IKEv2  SA\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n5         2.2.2.2/500           1.1.1.2/500           none/none            READY\n      Encr: AES-CBC, keysize: 256, PRF: SHA256, Hash: SHA256, DH Grp:14, Auth sign: PSK, Auth verify: PSK, QR\n      Life/Active Time: 86400/60467 sec\n      CE id: 0, Session-id: 22\n      Local spi: B10AA51B227B62AB       Remote spi: 98184FF7319BFC85\n      Status Description: Negotiation done\n      Local id: branch.cisco.com\n      Remote id: central.cisco.com\n      Local req msg id:  0              Remote req msg id:  40\n      Local next msg id: 0              Remote next msg id: 40\n      Local req queued:  0              Remote req queued:  40\n      Local window:      5              Remote window:      5\n      DPD configured for 0 seconds, retry 0\n      Fragmentation not  configured.\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : No\n      Quantum-safe Encryption using Manual PPK\n      PEER TYPE: Other\n\n IPv6 Crypto IKEv2  SA\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "5": {
+                "local": {
+                  "address": "2.2.2.2",
+                  "port": 500,
+                  "spi": "B10AA51B227B62AB",
+                  "id": "branch.cisco.com",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 5
+                },
+                "remote": {
+                  "address": "1.1.1.2",
+                  "port": 500,
+                  "spi": "98184FF7319BFC85",
+                  "id": "central.cisco.com",
+                  "request_message_id": 40,
+                  "next_message_id": 40,
+                  "requests_queued": 40,
+                  "window": 5
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA256",
+                "dh_group": 14,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 60467,
+                "hash": "SHA256",
+                "qr": true,
+                "ce_id": 0,
+                "session_id": 22,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 0,
+                "dpd_retry": 0,
+                "fragmentation_configured": false,
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "quantum_encryption": "Quantum-safe Encryption using Manual PPK",
+                "peer_type": "Other"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa detail with ipv6 pqc",
+      "input": " IPv4 Crypto IKEv2  SA\n\n IPv6 Crypto IKEv2  SA\n\nTunnel-id    fvrf/ivrf              Status\n1          none/none             READY\nLocal  2001:DB8:1101::131/500\nRemote  2001:DB8:1201::122/500\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      PQC Key Exchange: ML-KEM-1024\n      Life/Active Time: 86400/219 sec\n      CE id: 0, Session-id: 3\n      Local spi: 4CF87E32B25302C0       Remote spi: 96254131FD306002\n      Status Description: Negotiation done\n      Local id: 2001:DB8:1101::131\n      Remote id: 2001:DB8:1201::122\n      Local req msg id:  0              Remote req msg id:  3\n      Local next msg id: 0              Remote next msg id: 3\n      Local req queued:  0              Remote req queued:  3\n      Local window:      20             Remote window:      20\n      DPD configured for 0 seconds, retry 0\n      Fragmentation not  configured.\n      Quantum-safe Encryption using PQC: ML-KEM-1024\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : No\n      PEER TYPE: IOS-XE\n\nTunnel-id    fvrf/ivrf              Status\n2          none/none             READY\nLocal  2001:DB8:1101::131/500\nRemote  2001:DB8:1202::123/500\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      PQC Key Exchange: ML-KEM-1024\n      Life/Active Time: 86400/208 sec\n      CE id: 0, Session-id: 4\n      Local spi: DE66CA8E9F3AB6BD       Remote spi: DB3CED85555E739D\n      Status Description: Negotiation done\n      Local id: 2001:DB8:1101::131\n      Remote id: 2001:DB8:1202::123\n      Local req msg id:  0              Remote req msg id:  3\n      Local next msg id: 0              Remote next msg id: 3\n      Local req queued:  0              Remote req queued:  3\n      Local window:      20             Remote window:      20\n      DPD configured for 0 seconds, retry 0\n      Fragmentation not  configured.\n      Quantum-safe Encryption using PQC: ML-KEM-1024\n      Dynamic Route Update: enabled\n      Extended Authentication not configured.\n      NAT-T is not detected\n      Cisco Trust Security SGT is disabled\n      Initiator of SA : No\n      PEER TYPE: IOS-XE\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv6": {
+              "1": {
+                "local": {
+                  "address": "2001:DB8:1101::131",
+                  "port": 500,
+                  "spi": "4CF87E32B25302C0",
+                  "id": "2001:DB8:1101::131",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 20
+                },
+                "remote": {
+                  "address": "2001:DB8:1201::122",
+                  "port": 500,
+                  "spi": "96254131FD306002",
+                  "id": "2001:DB8:1201::122",
+                  "request_message_id": 3,
+                  "next_message_id": 3,
+                  "requests_queued": 3,
+                  "window": 20
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA512",
+                "dh_group": 21,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 219,
+                "hash": "SHA512",
+                "pqc_key_exchange": "ML-KEM-1024",
+                "ce_id": 0,
+                "session_id": 3,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 0,
+                "dpd_retry": 0,
+                "fragmentation_configured": false,
+                "quantum_encryption": "Quantum-safe Encryption using PQC: ML-KEM-1024",
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "peer_type": "IOS-XE"
+              },
+              "2": {
+                "local": {
+                  "address": "2001:DB8:1101::131",
+                  "port": 500,
+                  "spi": "DE66CA8E9F3AB6BD",
+                  "id": "2001:DB8:1101::131",
+                  "request_message_id": 0,
+                  "next_message_id": 0,
+                  "requests_queued": 0,
+                  "window": 20
+                },
+                "remote": {
+                  "address": "2001:DB8:1202::123",
+                  "port": 500,
+                  "spi": "DB3CED85555E739D",
+                  "id": "2001:DB8:1202::123",
+                  "request_message_id": 3,
+                  "next_message_id": 3,
+                  "requests_queued": 3,
+                  "window": 20
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA512",
+                "dh_group": 21,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 208,
+                "hash": "SHA512",
+                "pqc_key_exchange": "ML-KEM-1024",
+                "ce_id": 0,
+                "session_id": 4,
+                "status_description": "Negotiation done",
+                "dpd_seconds": 0,
+                "dpd_retry": 0,
+                "fragmentation_configured": false,
+                "quantum_encryption": "Quantum-safe Encryption using PQC: ML-KEM-1024",
+                "dynamic_route_update": "enabled",
+                "extended_authentication_configured": false,
+                "nat_t": "not detected",
+                "cisco_trust_security_sgt": "disabled",
+                "initiator": "No",
+                "peer_type": "IOS-XE"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

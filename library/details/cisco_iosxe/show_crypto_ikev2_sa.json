@@ -1,0 +1,335 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 sa",
+  "schema": {
+    "name": "ShowCryptoIkev2SaResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Tunnel",
+                "fields": {
+                  "local": {
+                    "type": {
+                      "name": "Endpoint",
+                      "fields": {
+                        "address": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "port": {
+                          "type": "int",
+                          "required": true
+                        },
+                        "spi": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "id": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "system_id": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "request_message_id": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "next_message_id": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "requests_queued": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "window": {
+                          "type": "int",
+                          "required": false
+                        }
+                      }
+                    },
+                    "required": true
+                  },
+                  "remote": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Endpoint"
+                    },
+                    "required": true
+                  },
+                  "fvrf": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "encryption": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "key_size": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "prf": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "hash": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "dh_group": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "auth_sign": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "auth_verify": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "qr": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "flags": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false
+                  },
+                  "lifetime_seconds": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "active_seconds": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "ce_id": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "session_id": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "pqc_key_exchange": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "status_description": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "dpd_seconds": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "dpd_retry": {
+                    "type": "int",
+                    "required": false
+                  },
+                  "fragmentation_configured": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "dynamic_route_update": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "extended_authentication_configured": {
+                    "type": "bool",
+                    "required": false
+                  },
+                  "nat_t": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "cisco_trust_security_sgt": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "initiator": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "pushed_ip_address": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "remote_subnets": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": "str"
+                    },
+                    "required": false
+                  },
+                  "peer_type": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "quantum_encryption": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show crypto ikev2 sa with ipv4",
+      "input": "IPv4 Crypto IKEv2 SA\n\nTunnel-id Local                 Remote                fvrf/ivrf            Status\n1         66.66.66.1/500        66.66.66.2/500        none/none            READY\n      Encr: AES-CBC, keysize: 128, PRF: SHA1, Hash: SHA96, DH Grp:16, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 86400/735 sec\n\n IPv6 Crypto IKEv2 SA\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "1": {
+                "local": {
+                  "address": "66.66.66.1",
+                  "port": 500
+                },
+                "remote": {
+                  "address": "66.66.66.2",
+                  "port": 500
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 128,
+                "prf": "SHA1",
+                "dh_group": 16,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 735,
+                "hash": "SHA96"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa with nat traversal",
+      "input": "IPv4 Crypto IKEv2 SA\n\nTunnel-id Local Remote fvrf/ivrf Status\n3 30.30.30.30/4500 20.20.20.20/4500 none/none READY\nEncr: AES-CBC, keysize: 128, PRF: SHA1, Hash: SHA96, DH Grp:16, Auth sign: PSK, Auth verify: PSK\nLife/Active Time: 86400/20942 sec\nCE id: 0, Session-id: 5206\nLocal spi: 1F7B76961C3A77ED Remote spi: 1298FDE074BD724C\n\nIPv6 Crypto IKEv2 SA\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv4": {
+              "3": {
+                "local": {
+                  "address": "30.30.30.30",
+                  "port": 4500,
+                  "spi": "1F7B76961C3A77ED"
+                },
+                "remote": {
+                  "address": "20.20.20.20",
+                  "port": 4500,
+                  "spi": "1298FDE074BD724C"
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 128,
+                "prf": "SHA1",
+                "dh_group": 16,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 20942,
+                "hash": "SHA96",
+                "ce_id": 0,
+                "session_id": 5206
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "show crypto ikev2 sa with ipv6 pqc",
+      "input": " IPv4 Crypto IKEv2  SA\n\n IPv6 Crypto IKEv2  SA\n\nTunnel-id    fvrf/ivrf              Status\n1          none/none             READY\nLocal  2001:DB8:1101::131/500\nRemote  2001:DB8:1201::122/500\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      PQC Key Exchange: ML-KEM-1024\n      Life/Active Time: 86400/218 sec\n      CE id: 0, Session-id: 3\n      Local spi: 4CF87E32B25302C0       Remote spi: 96254131FD306002\n\nTunnel-id    fvrf/ivrf              Status\n2          none/none             READY\nLocal  2001:DB8:1101::131/500\nRemote  2001:DB8:1202::123/500\n      Encr: AES-CBC, keysize: 256, PRF: SHA512, Hash: SHA512, DH Grp:21, Auth sign: PSK, Auth verify: PSK\n      PQC Key Exchange: ML-KEM-1024\n      Life/Active Time: 86400/207 sec\n      CE id: 0, Session-id: 4\n      Local spi: DE66CA8E9F3AB6BD       Remote spi: DB3CED85555E739D\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "IPv6": {
+              "1": {
+                "local": {
+                  "address": "2001:DB8:1101::131",
+                  "port": 500,
+                  "spi": "4CF87E32B25302C0"
+                },
+                "remote": {
+                  "address": "2001:DB8:1201::122",
+                  "port": 500,
+                  "spi": "96254131FD306002"
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA512",
+                "dh_group": 21,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 218,
+                "hash": "SHA512",
+                "pqc_key_exchange": "ML-KEM-1024",
+                "ce_id": 0,
+                "session_id": 3
+              },
+              "2": {
+                "local": {
+                  "address": "2001:DB8:1101::131",
+                  "port": 500,
+                  "spi": "DE66CA8E9F3AB6BD"
+                },
+                "remote": {
+                  "address": "2001:DB8:1202::123",
+                  "port": 500,
+                  "spi": "DB3CED85555E739D"
+                },
+                "status": "READY",
+                "encryption": "AES-CBC",
+                "key_size": 256,
+                "prf": "SHA512",
+                "dh_group": 21,
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 86400,
+                "active_seconds": 207,
+                "hash": "SHA512",
+                "pqc_key_exchange": "ML-KEM-1024",
+                "ce_id": 0,
+                "session_id": 4
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
