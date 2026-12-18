@@ -1,0 +1,74 @@
+"""Parse IOS-XR show ssh history."""
+
+import re
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class Channel(TypedDict):
+    """SSH channel details."""
+
+    pty: str
+    location: str
+    user_id: str
+    host: str
+    version: str
+    authentication: str
+    connection_type: str
+
+
+class History(TypedDict):
+    """Channels by direction, then by session and channel ID."""
+
+    incoming: dict[str, dict[str, Channel]]
+    outgoing: NotRequired[dict[str, dict[str, Channel]]]
+
+
+@register(OS.CISCO_IOSXR, "show ssh history")
+class ShowSshHistoryParser(BaseParser[History]):
+    """Parse show ssh history."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})
+
+    @classmethod
+    def parse(cls, output: str) -> History:
+        """Read IOS-XR ssh history output."""
+        result = History(incoming={})
+        sessions = result["incoming"]
+        header = False
+        output = re.sub(
+            r"(?m)^([ \t]*\d+(?:[ \t]+\S+){4}[ \t]+[\da-fA-F]*:[\da-fA-F:]+)"
+            r"[ \t]*\r?\n[ \t]+",
+            r"\1 ",
+            output,
+        )
+        for line in output.splitlines():
+            if line.split()[:3] == ["id", "chan", "pty"]:
+                header = True
+            elif line.strip().lower() == "outgoing sessions":
+                sessions = result.setdefault("outgoing", {})
+            elif line.strip().lower() == "incoming sessions":
+                sessions = result["incoming"]
+            elif line.strip().lower().endswith(" sessions"):
+                sessions = None
+            elif header and sessions is not None and re.match(r"\s*\d+(?:\s|$)", line):
+                sid, chan, pty, location, user, host, version, auth, kind = line.split()
+                channels = sessions.setdefault(sid, {})
+                if chan in channels or not chan.isdigit():
+                    raise ValueError(f"Invalid or duplicate channel: {line}")
+                channels[chan] = Channel(
+                    pty=pty,
+                    location=location,
+                    user_id=user,
+                    host=host,
+                    version=version,
+                    authentication=auth,
+                    connection_type=kind,
+                )
+        if not header:
+            raise ValueError("Missing SSH history")
+        return result
