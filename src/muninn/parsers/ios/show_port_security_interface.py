@@ -1,4 +1,4 @@
-"""Parser for 'show port-security interface <interface>' on IOS."""
+"""Parser for 'show port-security interface <interface>' on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict, cast
@@ -15,17 +15,17 @@ class ShowPortSecurityInterfaceResult(TypedDict):
     Flat dict representing port-security status for a single interface.
     """
 
-    port_security: str
-    port_status: str
-    violation_mode: str
-    aging_time: int
-    aging_type: str
-    secure_static_address_aging: str
-    maximum_mac_addresses: int
-    total_mac_addresses: int
-    configured_mac_addresses: int
-    sticky_mac_addresses: int
-    security_violation_count: int
+    port_security: NotRequired[str]
+    port_status: NotRequired[str]
+    violation_mode: NotRequired[str]
+    aging_time: NotRequired[int]
+    aging_type: NotRequired[str]
+    secure_static_address_aging: NotRequired[str]
+    maximum_mac_addresses: NotRequired[int]
+    total_mac_addresses: NotRequired[int]
+    configured_mac_addresses: NotRequired[int]
+    sticky_mac_addresses: NotRequired[int]
+    security_violation_count: NotRequired[int]
     last_source_address: NotRequired[str]
     last_source_address_vlan: NotRequired[int]
 
@@ -104,11 +104,16 @@ def _parse_kv_line(line: str, result: dict[str, str | int]) -> None:
         result[key] = raw_value
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show port-security interface (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
+    doc_template="show port-security interface <interface>",
+)
 @register(OS.CISCO_IOS, r"show port-security interface (?P<interface>\S+)")
 class ShowPortSecurityInterfaceParser(
     BaseParser[ShowPortSecurityInterfaceResult],
 ):
-    """Parser for 'show port-security interface <interface>' on IOS.
+    """Parser for 'show port-security interface <interface>' on IOS and IOS-XE.
 
     Parses port-security details for a single interface including max MAC
     addresses, violation mode, aging settings, and security violation count.

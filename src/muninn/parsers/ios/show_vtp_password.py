@@ -1,4 +1,4 @@
-"""Parser for 'show vtp password' command on IOS."""
+"""Parser for 'show vtp password' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
@@ -22,6 +22,7 @@ class ShowVtpPasswordResult(TypedDict):
     vtp: VtpStatus
 
 
+@register(OS.CISCO_IOSXE, "show vtp password")
 @register(OS.CISCO_IOS, "show vtp password")
 class ShowVtpPasswordParser(BaseParser[ShowVtpPasswordResult]):
     """Parser for 'show vtp password' command."""
@@ -36,6 +37,7 @@ class ShowVtpPasswordParser(BaseParser[ShowVtpPasswordResult]):
     _NOT_CONFIGURED_PATTERN = re.compile(
         r"^The\s+VTP\s+password\s+is\s+not\s+configured\.$", re.I
     )
+    _CONFIGURED_PATTERN = re.compile(r"^VTP Password is configured\.$", re.I)
     _PASSWORD_PATTERN = re.compile(r"^VTP\s+Password:\s*(?P<password>\S+)$", re.I)
 
     @classmethod
@@ -58,6 +60,9 @@ class ShowVtpPasswordParser(BaseParser[ShowVtpPasswordResult]):
 
             if cls._NOT_CONFIGURED_PATTERN.match(line):
                 return ShowVtpPasswordResult(vtp={"configured": False})
+
+            if cls._CONFIGURED_PATTERN.match(line):
+                return ShowVtpPasswordResult(vtp={"configured": True})
 
             match = cls._PASSWORD_PATTERN.match(line)
             if match:

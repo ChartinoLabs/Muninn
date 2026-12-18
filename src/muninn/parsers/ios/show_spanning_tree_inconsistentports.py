@@ -1,7 +1,7 @@
-"""Parser for 'show spanning-tree inconsistentports' command on IOS."""
+"""Parser for 'show spanning-tree inconsistentports' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,7 +12,7 @@ from muninn.utils import canonical_interface_name
 
 _HEADER_RE = re.compile(r"^\s*Name\s+Interface\s+Inconsistency\s*$", re.IGNORECASE)
 _ROW_RE = re.compile(
-    r"^VLAN(?P<vlan>\d+)\s+(?P<interface>\S+)\s+(?P<inconsistency>.+?)\s*$"
+    r"^(?:(?P<group>G\d+):)?VLAN(?P<vlan>\d+)\s+(?P<interface>\S+)\s+(?P<inconsistency>.+?)\s*$"
 )
 _COUNT_RE = re.compile(
     r"^Number of inconsistent ports \(segments\) in the system\s*:\s*"
@@ -25,25 +25,30 @@ class ShowSpanningTreeInconsistentPortsResult(TypedDict):
     """Schema for 'show spanning-tree inconsistentports' parsed output."""
 
     vlans: dict[str, dict[str, str]]
-    inconsistent_count: int
+    groups: NotRequired[dict[str, dict[str, dict[str, str]]]]
+    inconsistent_count: NotRequired[int]
 
 
-def _try_row(line: str, vlans: dict[str, dict[str, str]]) -> bool:
+def _try_row(line: str, result: ShowSpanningTreeInconsistentPortsResult) -> bool:
     """Attempt to parse one inconsistent-port row into the vlans map."""
     match = _ROW_RE.match(line)
     if match is None:
         return False
     vlan_id = str(int(match.group("vlan")))
     interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_IOS)
+    vlans = result["vlans"]
+    if group := match.group("group"):
+        vlans = result.setdefault("groups", {}).setdefault(group, {})
     vlans.setdefault(vlan_id, {})[interface] = match.group("inconsistency").strip()
     return True
 
 
+@register(OS.CISCO_IOSXE, "show spanning-tree inconsistentports")
 @register(OS.CISCO_IOS, "show spanning-tree inconsistentports")
 class ShowSpanningTreeInconsistentPortsParser(
     BaseParser[ShowSpanningTreeInconsistentPortsResult]
 ):
-    """Parser for 'show spanning-tree inconsistentports' on IOS."""
+    """Parser for 'show spanning-tree inconsistentports' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {
@@ -64,10 +69,9 @@ class ShowSpanningTreeInconsistentPortsParser(
             the device-reported total inconsistent-port count.
 
         Raises:
-            ValueError: If the footer count line is missing from the output.
+            ValueError: If neither rows nor a footer are present.
         """
-        vlans: dict[str, dict[str, str]] = {}
-        count: int | None = None
+        result: ShowSpanningTreeInconsistentPortsResult = {"vlans": {}}
 
         for line in output.splitlines():
             if (
@@ -79,16 +83,17 @@ class ShowSpanningTreeInconsistentPortsParser(
 
             count_match = _COUNT_RE.match(line)
             if count_match:
-                count = int(count_match.group("count"))
+                result["inconsistent_count"] = int(count_match.group("count"))
                 continue
 
-            _try_row(line, vlans)
+            _try_row(line, result)
 
-        if count is None:
-            msg = (
-                "Missing 'Number of inconsistent ports' footer in "
-                "'show spanning-tree inconsistentports' output"
-            )
+        if (
+            not result["vlans"]
+            and "groups" not in result
+            and "inconsistent_count" not in result
+        ):
+            msg = "No inconsistent port data found"
             raise ValueError(msg)
 
-        return {"vlans": vlans, "inconsistent_count": count}
+        return result

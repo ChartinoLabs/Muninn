@@ -1,4 +1,4 @@
-"""Parser for 'show interfaces transceiver' command on IOS."""
+"""Parser for 'show interfaces transceiver' command on IOS and IOS-XE."""
 
 import re
 from typing import Any, ClassVar, NotRequired, TypedDict, cast
@@ -10,6 +10,28 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 
+class Reading(TypedDict):
+    """A diagnostic measurement and its printed limits."""
+
+    value: float
+    unit: str
+    minimum: NotRequired[float]
+    maximum: NotRequired[float]
+    power_mw: NotRequired[float]
+
+
+class Diagnostics(TypedDict):
+    """Module and per-lane readings preceding the summary table."""
+
+    slot: int
+    subslot: int
+    port: int
+    state: str
+    module: dict[str, Reading]
+    lanes: dict[str, dict[str, Reading]]
+    idprom: dict[str, str]
+
+
 class TransceiverEntry(TypedDict):
     """Schema for a single interface transceiver entry."""
 
@@ -18,6 +40,9 @@ class TransceiverEntry(TypedDict):
     current: NotRequired[float]
     tx_power: NotRequired[float]
     rx_power: NotRequired[float]
+    max_power_watts: NotRequired[float]
+    calibration: NotRequired[str]
+    diagnostics: NotRequired[Diagnostics]
 
 
 class ShowInterfaceTransceiverResult(TypedDict):
@@ -26,6 +51,7 @@ class ShowInterfaceTransceiverResult(TypedDict):
     interfaces: dict[str, TransceiverEntry]
 
 
+_NUMBER = r"[+-]?\d+(?:\.\d+)?"
 # Data line pattern:
 # "    Gi0/10       36.9       3.25     537.7      -4.5      -9.7"
 # Also handles alarm/warning markers like ++ + - -- appended to values
@@ -36,11 +62,80 @@ _INTF_DATA_RE = re.compile(
     r"\s+([\d.+-]+(?:\s*[-+]{1,2})?|N/?A)"  # current
     r"\s+([\d.+-]+(?:\s*[-+]{1,2})?|N/?A)"  # tx power
     r"\s+([\d.+-]+(?:\s*[-+]{1,2})?|N/?A)"  # rx power
-    r"\s*$"
+    rf"(?:\s+({_NUMBER}) W)?\s*$"
 )
 
 # Header keywords that should not be parsed as interface names
 _HEADER_KEYWORDS = frozenset({"port", "if", "if-id", "---------", "---"})
+
+
+_LOCATION = re.compile(
+    r"The Transceiver in slot (\d+) subslot (\d+) port (\d+) is (\w+)\."
+)
+_READING = re.compile(
+    rf"({_NUMBER}) (C|Volts|dBm|mA)(?: \(({_NUMBER}) mW\))?"
+    rf"(?:\s+\[Range:\s*({_NUMBER}) to\s+({_NUMBER}) \2\])?"
+)
+_LANE = re.compile(r"(Tx power|Rx power|Bias Current) Network Lane\[(\d+)\]")
+
+
+def _reading(match: re.Match[str]) -> Reading:
+    value, unit, mw, low, high = match.groups()
+    result: Reading = {"value": float(value), "unit": unit}
+    if mw:
+        result["power_mw"] = float(mw)
+    if low and high:
+        result["minimum"] = float(low)
+        result["maximum"] = float(high)
+    return result
+
+
+def _add_reading(result: Diagnostics, label: str, match: re.Match[str]) -> None:
+    if lane := _LANE.fullmatch(label):
+        readings = result["lanes"].setdefault(lane[2], {})
+        label = lane[1]
+    else:
+        readings = result["module"]
+    readings[label] = _reading(match)
+
+
+def _diagnostics(
+    lines: list[str], location: re.Match[str], name: str
+) -> Diagnostics | None:
+    slot, subslot, port, state = location.groups()
+    result: Diagnostics = {
+        "slot": int(slot),
+        "subslot": int(subslot),
+        "port": int(port),
+        "state": state,
+        "module": {},
+        "lanes": {},
+        "idprom": {},
+    }
+    # IDPROM and summary can use different prefixes for the same physical port.
+    physical_port = re.compile(rf"[A-Za-z-]+{slot}/{subslot}/{port}")
+    if not physical_port.fullmatch(name):
+        return None
+    in_idprom = False
+    for line in lines:
+        if line.startswith("IDPROM for transceiver "):
+            port_name = line.removeprefix("IDPROM for transceiver ").removesuffix(":")
+            if in_idprom or not physical_port.fullmatch(
+                canonical_interface_name(port_name, os=OS.CISCO_IOS)
+            ):
+                return None
+            in_idprom = True
+            continue
+        label, sep, raw = line.partition("=")
+        if not sep or not label.strip() or not raw.strip():
+            continue
+        label = label.strip().removesuffix(":")
+        raw = raw.partition("ITU Channel not available")[0].strip()
+        if in_idprom:
+            result["idprom"][label] = raw
+        elif match := _READING.fullmatch(raw):
+            _add_reading(result, label, match)
+    return result
 
 
 def _parse_value(raw: str) -> float | None:
@@ -89,6 +184,8 @@ def _build_entry(m: re.Match[str]) -> TransceiverEntry:
         value = _parse_value(m.group(group_idx))
         if value is not None:
             _d[key] = value
+    if m[7]:
+        entry["max_power_watts"] = float(m[7])
     return entry
 
 
@@ -113,11 +210,33 @@ def _parse_line(line: str) -> tuple[str, TransceiverEntry] | None:
     return intf_name, _build_entry(m)
 
 
+def _parse_preamble(lines: list[str], interfaces: dict[str, TransceiverEntry]) -> None:
+    location = None
+    start = 0
+    for idx, line in enumerate(lines):
+        if match := _LOCATION.fullmatch(line):
+            location = match
+            start = idx + 1
+        elif line == "Transceiver is internally calibrated.":
+            for name, entry in interfaces.items():
+                entry["calibration"] = "internal"
+                if location and (
+                    data := _diagnostics(lines[start:idx], location, name)
+                ):
+                    entry["diagnostics"] = data
+            location = None
+
+
+@register(
+    OS.CISCO_IOSXE,
+    r"show interfaces(?: (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*))? transceiver",
+    doc_template="show interfaces [<interface>] transceiver",
+)
 @register(OS.CISCO_IOS, "show interfaces transceiver")
 class ShowInterfaceTransceiverParser(
     BaseParser[ShowInterfaceTransceiverResult],
 ):
-    """Parser for 'show interfaces transceiver' on IOS.
+    """Parser for 'show interfaces transceiver' on IOS and IOS-XE.
 
     Parses optical transceiver DOM readings including temperature,
     voltage, bias current, transmit power, and receive power per
@@ -150,4 +269,5 @@ class ShowInterfaceTransceiverParser(
             msg = "No transceiver entries found in output"
             raise ValueError(msg)
 
+        _parse_preamble([line.strip() for line in output.splitlines()], interfaces)
         return ShowInterfaceTransceiverResult(interfaces=interfaces)

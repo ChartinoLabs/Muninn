@@ -1,4 +1,4 @@
-"""Parser for 'show errdisable recovery' command on IOS."""
+"""Parser for 'show errdisable recovery' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict, cast
@@ -82,9 +82,10 @@ def _try_pending_row(line: str, pending: dict[str, PendingInterface]) -> bool:
     return True
 
 
+@register(OS.CISCO_IOSXE, "show errdisable recovery")
 @register(OS.CISCO_IOS, "show errdisable recovery")
 class ShowErrdisableRecoveryParser(BaseParser[ShowErrdisableRecoveryResult]):
-    """Parser for 'show errdisable recovery' on IOS."""
+    """Parser for 'show errdisable recovery' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {
