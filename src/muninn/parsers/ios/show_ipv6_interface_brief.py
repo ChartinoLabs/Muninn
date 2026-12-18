@@ -1,4 +1,4 @@
-"""Parser for 'show ipv6 interface brief' command on IOS."""
+"""Parser for 'show ipv6 interface brief' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
@@ -23,6 +23,7 @@ class Ipv6InterfaceBriefEntry(TypedDict):
 
     status: str
     protocol: str
+    unnumbered_interface: NotRequired[str]
     ipv6_addresses: NotRequired[list[str]]
 
 
@@ -32,11 +33,12 @@ class ShowIpv6InterfaceBriefResult(TypedDict):
     interfaces: dict[str, Ipv6InterfaceBriefEntry]
 
 
+@register(OS.CISCO_IOSXE, "show ipv6 interface brief")
 @register(OS.CISCO_IOS, "show ipv6 interface brief")
 class ShowIpv6InterfaceBriefParser(
     BaseParser[ShowIpv6InterfaceBriefResult],
 ):
-    """Parser for 'show ipv6 interface brief' on IOS.
+    """Parser for 'show ipv6 interface brief' on IOS and IOS-XE.
 
     Parses the IPv6 interface summary table showing interface name,
     status, protocol, and assigned IPv6 addresses.
@@ -74,7 +76,13 @@ class ShowIpv6InterfaceBriefParser(
                 interfaces[current_name] = entry
                 continue
 
-            # Try indented address line
+            unnumbered = re.fullmatch(r"unnumbered\s+\((\S+)\)", line.strip())
+            if unnumbered and current_name is not None:
+                interfaces[current_name]["unnumbered_interface"] = (
+                    canonical_interface_name(unnumbered[1], os=OS.CISCO_IOS)
+                )
+                continue
+
             addr_match = _ADDR_RE.match(line)
             if addr_match and current_name is not None:
                 address = addr_match.group("address")
