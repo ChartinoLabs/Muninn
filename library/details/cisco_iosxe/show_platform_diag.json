@@ -1,0 +1,228 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform diag",
+  "schema": {
+    "name": "ShowPlatformDiagResult",
+    "fields": {
+      "chassis_type": {
+        "type": "str",
+        "required": false
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SlotEntry",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true
+              },
+              "running_state": {
+                "type": "str",
+                "required": false
+              },
+              "state": {
+                "type": "str",
+                "required": false
+              },
+              "internal_state": {
+                "type": "str",
+                "required": false
+              },
+              "internal_operational_state": {
+                "type": "str",
+                "required": false
+              },
+              "physical_insert_detect_time": {
+                "type": "str",
+                "required": false
+              },
+              "software_declared_up_time": {
+                "type": "str",
+                "required": false
+              },
+              "hardware_ready_signal_time": {
+                "type": "str",
+                "required": false
+              },
+              "packet_ready_signal_time": {
+                "type": "str",
+                "required": false
+              },
+              "cpld_version": {
+                "type": "str",
+                "required": false
+              },
+              "firmware_version": {
+                "type": "str",
+                "required": false
+              },
+              "subslots": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "SubslotEntry",
+                    "fields": {
+                      "type": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "operational_status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "internal_state": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "physical_insert_detect_time": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "logical_insert_detect_time": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chassis diagnostics with subslots and empty power slots",
+      "input": "show platform  diag\nChassis type: ISR4461/K9\n\nSlot: 0, ISR4461/K9\n  Running state               : ok\n  Internal state              : online\n  Internal operational state  : ok\n  Physical insert detect time : 00:00:40 (1w1d ago)\n  Software declared up time   : 00:01:17 (1w1d ago)\n  CPLD version                : 18012322\n  Firmware version            : 17.15(1r)\n\nSub-slot: 0/0, ISR4461-4x1G-2xTG\n  Operational status          : ok\n  Internal state              : inserted\n  Physical insert detect time : 00:01:28 (1w1d ago)\n  Logical insert detect time  : 00:01:28 (1w1d ago)\n\nSub-slot: 0/1, NIM-2GE-CU-SFP\n  Operational status          : ok\n  Internal state              : inserted\n  Physical insert detect time : 00:01:28 (1w1d ago)\n  Logical insert detect time  : 00:01:28 (1w1d ago)\n\nSlot: 1, ISR4461/K9\n  Running state               : ok\n  Internal state              : online\n  Internal operational state  : ok\n  Physical insert detect time : 00:00:40 (1w1d ago)\n  Software declared up time   : 00:01:18 (1w1d ago)\n  CPLD version                : 18012322\n  Firmware version            : 17.15(1r)\n\nSub-slot: 1/0, SM-X-6X1G\n  Operational status          : ok\n  Internal state              : inserted\n  Physical insert detect time : 1d14h (6d14h ago)\n  Logical insert detect time  : 1d14h (6d14h ago)\n\nSlot: 2, ISR4461/K9\n  Running state               : ok\n  Internal state              : online\n  Internal operational state  : ok\n  Physical insert detect time : 00:00:40 (1w1d ago)\n  Software declared up time   : 00:01:19 (1w1d ago)\n  CPLD version                : 18012322\n  Firmware version            : 17.15(1r)\n\nSlot: 3, ISR4461/K9\n  Running state               : ok\n  Internal state              : online\n  Internal operational state  : ok\n  Physical insert detect time : 00:00:40 (1w1d ago)\n  Software declared up time   : 00:01:20 (1w1d ago)\n  CPLD version                : 18012322\n  Firmware version            : 17.15(1r)\n\nSlot: R0, ISR4461/K9\n  Running state               : ok, active\n  Internal state              : online\n  Internal operational state  : ok\n  Physical insert detect time : 00:00:40 (1w1d ago)\n  Software declared up time   : 00:00:40 (1w1d ago)\n  CPLD version                : 18012322\n  Firmware version            : 17.15(1r)\n\nSlot: F0, ISR4461/K9\n  Running state               : ok, active\n  Internal state              : online\n  Internal operational state  : ok\n  Physical insert detect time : 00:00:40 (1w1d ago)\n  Software declared up time   : 00:01:12 (1w1d ago)\n  Hardware ready signal time  : 00:01:10 (1w1d ago)\n  Packet ready signal time    : 00:02:11 (1w1d ago)\n  CPLD version                : 18012322\n  Firmware version            : 17.15(1r)\n\nSlot: P0, PWR-4450-1000W-AC\n  State                       : ok\n  Physical insert detect time : 00:01:06 (1w1d ago)\n\nSlot: P1, Unknown\n  State                       : empty\n  Physical insert detect time : 00:00:00 (never ago)\n\nSlot: P2, ACS-4460-FANASSY\n  State                       : ok\n  Physical insert detect time : 00:01:06 (1w1d ago)\n\nSlot: POE0, Unknown\n  State                       : empty\n  Physical insert detect time : 00:00:00 (never ago)\n\nSlot: POE1, Unknown\n  State                       : empty\n  Physical insert detect time : 00:00:00 (never ago)\n\nSlot: GE-POE, Unknown\n  State                       : NA\n  Physical insert detect time : 00:00:00 (never ago)\n",
+      "expected": {
+        "slots": {
+          "0": {
+            "type": "ISR4461/K9",
+            "running_state": "ok",
+            "internal_state": "online",
+            "internal_operational_state": "ok",
+            "physical_insert_detect_time": "00:00:40 (1w1d ago)",
+            "software_declared_up_time": "00:01:17 (1w1d ago)",
+            "cpld_version": "18012322",
+            "firmware_version": "17.15(1r)",
+            "subslots": {
+              "0": {
+                "type": "ISR4461-4x1G-2xTG",
+                "operational_status": "ok",
+                "internal_state": "inserted",
+                "physical_insert_detect_time": "00:01:28 (1w1d ago)",
+                "logical_insert_detect_time": "00:01:28 (1w1d ago)"
+              },
+              "1": {
+                "type": "NIM-2GE-CU-SFP",
+                "operational_status": "ok",
+                "internal_state": "inserted",
+                "physical_insert_detect_time": "00:01:28 (1w1d ago)",
+                "logical_insert_detect_time": "00:01:28 (1w1d ago)"
+              }
+            }
+          },
+          "1": {
+            "type": "ISR4461/K9",
+            "running_state": "ok",
+            "internal_state": "online",
+            "internal_operational_state": "ok",
+            "physical_insert_detect_time": "00:00:40 (1w1d ago)",
+            "software_declared_up_time": "00:01:18 (1w1d ago)",
+            "cpld_version": "18012322",
+            "firmware_version": "17.15(1r)",
+            "subslots": {
+              "0": {
+                "type": "SM-X-6X1G",
+                "operational_status": "ok",
+                "internal_state": "inserted",
+                "physical_insert_detect_time": "1d14h (6d14h ago)",
+                "logical_insert_detect_time": "1d14h (6d14h ago)"
+              }
+            }
+          },
+          "2": {
+            "type": "ISR4461/K9",
+            "running_state": "ok",
+            "internal_state": "online",
+            "internal_operational_state": "ok",
+            "physical_insert_detect_time": "00:00:40 (1w1d ago)",
+            "software_declared_up_time": "00:01:19 (1w1d ago)",
+            "cpld_version": "18012322",
+            "firmware_version": "17.15(1r)"
+          },
+          "3": {
+            "type": "ISR4461/K9",
+            "running_state": "ok",
+            "internal_state": "online",
+            "internal_operational_state": "ok",
+            "physical_insert_detect_time": "00:00:40 (1w1d ago)",
+            "software_declared_up_time": "00:01:20 (1w1d ago)",
+            "cpld_version": "18012322",
+            "firmware_version": "17.15(1r)"
+          },
+          "R0": {
+            "type": "ISR4461/K9",
+            "running_state": "ok, active",
+            "internal_state": "online",
+            "internal_operational_state": "ok",
+            "physical_insert_detect_time": "00:00:40 (1w1d ago)",
+            "software_declared_up_time": "00:00:40 (1w1d ago)",
+            "cpld_version": "18012322",
+            "firmware_version": "17.15(1r)"
+          },
+          "F0": {
+            "type": "ISR4461/K9",
+            "running_state": "ok, active",
+            "internal_state": "online",
+            "internal_operational_state": "ok",
+            "physical_insert_detect_time": "00:00:40 (1w1d ago)",
+            "software_declared_up_time": "00:01:12 (1w1d ago)",
+            "hardware_ready_signal_time": "00:01:10 (1w1d ago)",
+            "packet_ready_signal_time": "00:02:11 (1w1d ago)",
+            "cpld_version": "18012322",
+            "firmware_version": "17.15(1r)"
+          },
+          "P0": {
+            "type": "PWR-4450-1000W-AC",
+            "state": "ok",
+            "physical_insert_detect_time": "00:01:06 (1w1d ago)"
+          },
+          "P1": {
+            "type": "Unknown",
+            "state": "empty",
+            "physical_insert_detect_time": "00:00:00 (never ago)"
+          },
+          "P2": {
+            "type": "ACS-4460-FANASSY",
+            "state": "ok",
+            "physical_insert_detect_time": "00:01:06 (1w1d ago)"
+          },
+          "POE0": {
+            "type": "Unknown",
+            "state": "empty",
+            "physical_insert_detect_time": "00:00:00 (never ago)"
+          },
+          "POE1": {
+            "type": "Unknown",
+            "state": "empty",
+            "physical_insert_detect_time": "00:00:00 (never ago)"
+          },
+          "GE-POE": {
+            "type": "Unknown",
+            "physical_insert_detect_time": "00:00:00 (never ago)"
+          }
+        },
+        "chassis_type": "ISR4461/K9"
+      }
+    }
+  ]
+}

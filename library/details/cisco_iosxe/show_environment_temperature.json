@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show environment temperature",
+  "schema": {
+    "name": "ShowEnvironmentTemperatureResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SwitchTemperatureEntry",
+            "fields": {
+              "system_temperature": {
+                "type": "str",
+                "required": true
+              },
+              "inlet": {
+                "type": {
+                  "name": "TemperatureSensorEntry",
+                  "fields": {
+                    "temperature_value": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "temperature_state": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "yellow_threshold": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "red_threshold": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "outlet": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureSensorEntry"
+                },
+                "required": false
+              },
+              "external": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "TemperatureSensorEntry"
+                  }
+                },
+                "required": false
+              },
+              "hotspot": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureSensorEntry"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "supervisor": {
+        "type": {
+          "name": "SupervisorTemperatureEntry",
+          "fields": {
+            "temperature_value": {
+              "type": "int",
+              "required": true
+            },
+            "temperature_state": {
+              "type": "str",
+              "required": true
+            },
+            "yellow_threshold": {
+              "type": "int",
+              "required": true
+            },
+            "red_threshold": {
+              "type": "int",
+              "required": true
+            },
+            "critical_threshold": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Supervisor temperature with critical threshold",
+      "input": "Supervisor Temperature Value: 48 C\nTemperature State: GREEN\n\nSystem Temperature thresholds\n-------------------------------\nMinor Threshold    : 80 C (Yellow)\nMajor Threshold    : 90 C (Red)\nCritical Threshold : 96 C\n",
+      "expected": {
+        "supervisor": {
+          "temperature_value": 48,
+          "temperature_state": "GREEN",
+          "yellow_threshold": 80,
+          "red_threshold": 90,
+          "critical_threshold": 96
+        }
+      }
+    }
+  ]
+}

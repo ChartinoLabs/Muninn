@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp user",
+  "schema": {
+    "name": "ShowSnmpUserResult",
+    "fields": {
+      "users": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SnmpUserEntry",
+            "fields": {
+              "engine_id": {
+                "type": "str",
+                "required": true
+              },
+              "storage_type": {
+                "type": "str",
+                "required": true
+              },
+              "status": {
+                "type": "str",
+                "required": false
+              },
+              "authentication_protocol": {
+                "type": "str",
+                "required": true
+              },
+              "privacy_protocol": {
+                "type": "str",
+                "required": false
+              },
+              "group_name": {
+                "type": "str",
+                "required": true
+              },
+              "access_list": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SNMP users with different privacy protocols and an access list",
+      "input": "User name: SNMPv3-alfa\nEngine ID: 800000090300002790FBCF00\nstorage-type: nonvolatile\t active\nAuthentication Protocol: SHA\nPrivacy Protocol: AES128\nGroup-name: ALFA\n\nUser name: bob\nEngine ID: 800000090300001B53CEDC01\nstorage-type: nonvolatile        active\nAuthentication Protocol: SHA\nPrivacy Protocol: AES256\nGroup-name: group1\n\nUser name: bad2\nEngine ID: 800000090300001B53CEDC01\nstorage-type: nonvolatile        active\nAuthentication Protocol: MD5\nPrivacy Protocol: AES128\nGroup-name: group1\n\nUser name: bad3\nEngine ID: 800000090300001B53CEDC01\nstorage-type: nonvolatile        active\nAuthentication Protocol: MD5\nPrivacy Protocol: 3DES\nGroup-name: group1\n\nUser name: bad4\nEngine ID: 800000090300001B53CEDC01\nstorage-type: nonvolatile        active\nAuthentication Protocol: SHA\nPrivacy Protocol: DES\nGroup-name: group1\n\nUser name: user1\nEngine ID: 800000090300001B53CEDC01\nstorage-type: nonvolatile        active\nAuthentication Protocol: SHA\nPrivacy Protocol: AES128\nGroup-name: group1\n\nUser name: nmsops\nEngine ID: 00000063000100A20A101B3E\nstorage-type: nonvolatile\t active\taccess-list: 69\nAuthentication Protocol: MD5\nPrivacy Protocol: DES\nGroup-name: nmcigroup\n",
+      "expected": {
+        "users": {
+          "SNMPv3-alfa": {
+            "engine_id": "800000090300002790FBCF00",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "ALFA",
+            "authentication_protocol": "SHA",
+            "privacy_protocol": "AES128"
+          },
+          "bob": {
+            "engine_id": "800000090300001B53CEDC01",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "group1",
+            "authentication_protocol": "SHA",
+            "privacy_protocol": "AES256"
+          },
+          "bad2": {
+            "engine_id": "800000090300001B53CEDC01",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "group1",
+            "authentication_protocol": "MD5",
+            "privacy_protocol": "AES128"
+          },
+          "bad3": {
+            "engine_id": "800000090300001B53CEDC01",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "group1",
+            "authentication_protocol": "MD5",
+            "privacy_protocol": "3DES"
+          },
+          "bad4": {
+            "engine_id": "800000090300001B53CEDC01",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "group1",
+            "authentication_protocol": "SHA",
+            "privacy_protocol": "DES"
+          },
+          "user1": {
+            "engine_id": "800000090300001B53CEDC01",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "group1",
+            "authentication_protocol": "SHA",
+            "privacy_protocol": "AES128"
+          },
+          "nmsops": {
+            "engine_id": "00000063000100A20A101B3E",
+            "storage_type": "nonvolatile",
+            "status": "active",
+            "group_name": "nmcigroup",
+            "authentication_protocol": "MD5",
+            "privacy_protocol": "DES",
+            "access_list": "69"
+          }
+        }
+      }
+    }
+  ]
+}

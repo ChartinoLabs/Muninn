@@ -1,0 +1,190 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show vrrp summary",
+  "schema": {
+    "name": "FhrpSummary",
+    "fields": {
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "FamilySummary",
+            "fields": {
+              "states": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "StateCounts",
+                    "fields": {
+                      "sessions": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "slaves": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "total": {
+                        "type": "int",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "int"
+                },
+                "required": false
+              },
+              "virtual_addresses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "int"
+                },
+                "required": false
+              },
+              "bfd_sessions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": "int"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "tracked_objects": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": false
+      },
+      "bfd_sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dual stack states and bfd",
+      "input": "                        IPv4                    IPv6\nState          Sessions Slaves Total  Sessions Slaves Total\n-----          -------- ------ -----  -------- ------ -----\nALL               2      0     2        1      0     1\n\nMASTER (owner)    0      0     0        0      0     0\nMASTER            0      0     0        1      0     1\nBACKUP            1      0     1        0      0     0\nINIT              1      0     1        0      0     0\n\n2    VRRP IPv4 interfaces    (1    up,     1    down)\n1    VRRP IPv6 interfaces    (1    up,     0    down)\n2    Virtual IPv4 addresses  (0    active, 2    inactive)\n1    Virtual IPv6 addresses  (1    active, 0    inactive)\n2    Tracked Objects    (0    up, 2    down)\n1    IPv4 BFD sessions        (0    up, 0    down, 1    inactive)\n0    IPv6 BFD sessions        (0    up, 0    down, 0    inactive)\n",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "states": {
+              "ALL": {
+                "sessions": 2,
+                "slaves": 0,
+                "total": 2
+              },
+              "MASTER (owner)": {
+                "sessions": 0,
+                "slaves": 0,
+                "total": 0
+              },
+              "MASTER": {
+                "sessions": 0,
+                "slaves": 0,
+                "total": 0
+              },
+              "BACKUP": {
+                "sessions": 1,
+                "slaves": 0,
+                "total": 1
+              },
+              "INIT": {
+                "sessions": 1,
+                "slaves": 0,
+                "total": 1
+              }
+            },
+            "interfaces": {
+              "total": 2,
+              "up": 1,
+              "down": 1
+            },
+            "virtual_addresses": {
+              "total": 2,
+              "active": 0,
+              "inactive": 2
+            },
+            "bfd_sessions": {
+              "total": 1,
+              "up": 0,
+              "down": 0,
+              "inactive": 1
+            }
+          },
+          "IPv6": {
+            "states": {
+              "ALL": {
+                "sessions": 1,
+                "slaves": 0,
+                "total": 1
+              },
+              "MASTER (owner)": {
+                "sessions": 0,
+                "slaves": 0,
+                "total": 0
+              },
+              "MASTER": {
+                "sessions": 1,
+                "slaves": 0,
+                "total": 1
+              },
+              "BACKUP": {
+                "sessions": 0,
+                "slaves": 0,
+                "total": 0
+              },
+              "INIT": {
+                "sessions": 0,
+                "slaves": 0,
+                "total": 0
+              }
+            },
+            "interfaces": {
+              "total": 1,
+              "up": 1,
+              "down": 0
+            },
+            "virtual_addresses": {
+              "total": 1,
+              "active": 1,
+              "inactive": 0
+            },
+            "bfd_sessions": {
+              "total": 0,
+              "up": 0,
+              "down": 0,
+              "inactive": 0
+            }
+          }
+        },
+        "tracked_objects": {
+          "total": 2,
+          "up": 0,
+          "down": 2
+        }
+      }
+    }
+  ]
+}

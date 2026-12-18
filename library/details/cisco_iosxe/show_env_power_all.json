@@ -1,0 +1,145 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show env power all",
+  "schema": {
+    "name": "ShowEnvironmentPowerAllResult",
+    "fields": {
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "PowerSupplyEntry",
+            "fields": {
+              "pid": {
+                "type": "str",
+                "required": false
+              },
+              "serial": {
+                "type": "str",
+                "required": false
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "sys_pwr": {
+                "type": "str",
+                "required": false
+              },
+              "poe_pwr": {
+                "type": "str",
+                "required": false
+              },
+              "sensors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "SensorReading",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "reading": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "watts": {
+                "type": "int",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "switch": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Stacked switches with optional PoE power status",
+      "input": "SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n1A  PWR-C2-1600WAC-I    LIT21253552  OK              Good     n/a      1600\n1B  PWR-C2-500WAC-I     LIT21253555  OK              Good     n/a      500\n1C  PWR-C2-850WAC-I     LIT21253558  OK              Good     n/a      850\n2A  PWR-C2-1600WAC-I    LIT21253552  OK              Good     n/a      1600\n2B  PWR-C2-500WAC-I     LIT21253555  OK              Good     n/a      500\n2C  PWR-C2-850WAC-I     LIT21253558  OK              Good     n/a      850\n3A  PWR-C2-1600WAC-I    LIT21253552  OK              Good     Good     1600\n3B  PWR-C2-500WAC-I     LIT21253555  OK              Good     Good     500\n3C  PWR-C2-850WAC-I     LIT21253558  OK              Good     Good     850\n",
+      "expected": {
+        "power_supplies": {
+          "1A": {
+            "pid": "PWR-C2-1600WAC-I",
+            "serial": "LIT21253552",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 1600
+          },
+          "1B": {
+            "pid": "PWR-C2-500WAC-I",
+            "serial": "LIT21253555",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 500
+          },
+          "1C": {
+            "pid": "PWR-C2-850WAC-I",
+            "serial": "LIT21253558",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 850
+          },
+          "2A": {
+            "pid": "PWR-C2-1600WAC-I",
+            "serial": "LIT21253552",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 1600
+          },
+          "2B": {
+            "pid": "PWR-C2-500WAC-I",
+            "serial": "LIT21253555",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 500
+          },
+          "2C": {
+            "pid": "PWR-C2-850WAC-I",
+            "serial": "LIT21253558",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 850
+          },
+          "3A": {
+            "pid": "PWR-C2-1600WAC-I",
+            "serial": "LIT21253552",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 1600,
+            "poe_pwr": "Good"
+          },
+          "3B": {
+            "pid": "PWR-C2-500WAC-I",
+            "serial": "LIT21253555",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 500,
+            "poe_pwr": "Good"
+          },
+          "3C": {
+            "pid": "PWR-C2-850WAC-I",
+            "serial": "LIT21253558",
+            "status": "OK",
+            "sys_pwr": "Good",
+            "watts": 850,
+            "poe_pwr": "Good"
+          }
+        }
+      }
+    }
+  ]
+}

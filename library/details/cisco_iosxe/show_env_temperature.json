@@ -1,0 +1,158 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show env temperature",
+  "schema": {
+    "name": "ShowEnvironmentTemperatureResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "SwitchTemperatureEntry",
+            "fields": {
+              "system_temperature": {
+                "type": "str",
+                "required": true
+              },
+              "inlet": {
+                "type": {
+                  "name": "TemperatureSensorEntry",
+                  "fields": {
+                    "temperature_value": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "temperature_state": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "yellow_threshold": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "red_threshold": {
+                      "type": "int",
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "outlet": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureSensorEntry"
+                },
+                "required": false
+              },
+              "external": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "TemperatureSensorEntry"
+                  }
+                },
+                "required": false
+              },
+              "hotspot": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureSensorEntry"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "supervisor": {
+        "type": {
+          "name": "SupervisorTemperatureEntry",
+          "fields": {
+            "temperature_value": {
+              "type": "int",
+              "required": true
+            },
+            "temperature_state": {
+              "type": "str",
+              "required": true
+            },
+            "yellow_threshold": {
+              "type": "int",
+              "required": true
+            },
+            "red_threshold": {
+              "type": "int",
+              "required": true
+            },
+            "critical_threshold": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switch inlet, outlet, external and hotspot readings",
+      "input": "Switch 2: SYSTEM TEMPERATURE is OK\nSwitch 2 - Inlet Temp Sensor 43 C\nTemperature State: GREEN\nYellow Threshold : 80 C\nRed Threshold    : 96 C\n\nSwitch 2 - Outlet Temp Sensor 55 C\nTemperature State: GREEN\nYellow Threshold : 80 C\nRed Threshold    : 96 C\n\nSwitch 2 - External-1 Temp Sensor 53 C\nTemperature State: GREEN\nYellow Threshold : 80 C\nRed Threshold    : 96 C\n\nSwitch 2 - External-2 Temp Sensor 53 C\nTemperature State: GREEN\nYellow Threshold : 80 C\nRed Threshold    : 96 C\n\nSwitch 2 - HotSpot Temp Sensor 68 C\nTemperature State: GREEN\nYellow Threshold : 105 C\nRed Threshold    : 125 C\n",
+      "expected": {
+        "switches": {
+          "2": {
+            "system_temperature": "OK",
+            "inlet": {
+              "temperature_value": 43,
+              "temperature_state": "GREEN",
+              "yellow_threshold": 80,
+              "red_threshold": 96
+            },
+            "outlet": {
+              "temperature_value": 55,
+              "temperature_state": "GREEN",
+              "yellow_threshold": 80,
+              "red_threshold": 96
+            },
+            "external": {
+              "1": {
+                "temperature_value": 53,
+                "temperature_state": "GREEN",
+                "yellow_threshold": 80,
+                "red_threshold": 96
+              },
+              "2": {
+                "temperature_value": 53,
+                "temperature_state": "GREEN",
+                "yellow_threshold": 80,
+                "red_threshold": 96
+              }
+            },
+            "hotspot": {
+              "temperature_value": 68,
+              "temperature_state": "GREEN",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "System temperature without sensor details",
+      "input": "Switch 1: SYSTEM TEMPERATURE is OK\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "system_temperature": "OK"
+          }
+        }
+      }
+    }
+  ]
+}

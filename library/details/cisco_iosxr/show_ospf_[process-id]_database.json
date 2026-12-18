@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospf [<process-id>] database",
+  "schema": {
+    "name": "ShowOspfDatabaseResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Database",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "Lsa",
+                          "fields": {
+                            "age": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "sequence_number": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "checksum": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "link_count": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "opaque_id": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "tag": {
+                              "type": "int",
+                              "required": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "external": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "Lsa"
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

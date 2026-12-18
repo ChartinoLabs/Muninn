@@ -1,0 +1,291 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license",
+  "schema": {
+    "name": "ShowLicenseResult",
+    "fields": {
+      "licenses": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "LicenseEntry",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true
+              },
+              "feature": {
+                "type": "str",
+                "required": true
+              },
+              "license_type": {
+                "type": "str",
+                "required": false
+              },
+              "license_state": {
+                "type": "str",
+                "required": false
+              },
+              "license_count": {
+                "type": "str",
+                "required": false
+              },
+              "license_priority": {
+                "type": "str",
+                "required": false
+              },
+              "period_left": {
+                "type": "str",
+                "required": false
+              },
+              "period_used": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "License features with and without entitlement details",
+      "input": "Index 1 Feature: adventerprise\n        Period left: Life time\n        License Type: Permanent\n        License State: Active, In Use\n        License Count: Non-Counted\n        License Priority: Medium\nIndex 2 Feature: advipservices\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 3 Feature: ipbase\nIndex 4 Feature: avc\n        Period left: Life time\n        License Type: Permanent\n        License State: Active, In Use\n        License Count: Non-Counted\n        License Priority: Medium\nIndex 5 Feature: broadband\nIndex 6 Feature: broadband_4k\nIndex 7 Feature: cube_250\nIndex 8 Feature: cube_250_red\nIndex 9 Feature: cube_ent_100\nIndex 10 Feature: cube_ent_100_red\nIndex 11 Feature: cube_lab\nIndex 12 Feature: cube_video_b2btp\nIndex 13 Feature: cube_video_b2btp_red\nIndex 14 Feature: firewall\n        Period left: Life time\n        License Type: Permanent\n        License State: Active, Not in Use\n        License Count: Non-Counted\n        License Priority: Medium\nIndex 15 Feature: fpi\nIndex 16 Feature: fwnat_red\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 17 Feature: gtp_addon_aic\nIndex 18 Feature: internal_service\nIndex 19 Feature: ipsec\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 20 Feature: lisp\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 21 Feature: nat64_stateful_2m\nIndex 22 Feature: otv\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 23 Feature: sgt_fw\nIndex 24 Feature: sw_redundancy\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 25 Feature: throughput_5g\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 26 Feature: throughput_5g_to_10g\nIndex 27 Feature: throughput_5g_to_20g\nIndex 28 Feature: throughput_10g\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 29 Feature: throughput_10g_to_20g\nIndex 30 Feature: throughput_20g\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 31 Feature: vpls\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 32 Feature: interface_10g\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: 0/0  (In-use/Violation)\n        License Priority: None\nIndex 33 Feature: FoundationSuiteK9\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 34 Feature: AdvUCSuiteK9\n        Period left: Not Activated\n        Period Used: 0  minute  0  second\n        License Type: EvalRightToUse\n        License State: Active, Not in Use, EULA not accepted\n        License Count: Non-Counted\n        License Priority: None\nIndex 35 Feature: CUBE-Standard\nIndex 36 Feature: CUBE-Redundant\nIndex 37 Feature: interface_10g_x2\n",
+      "expected": {
+        "licenses": {
+          "adventerprise": {
+            "index": 1,
+            "feature": "adventerprise",
+            "period_left": "Life time",
+            "license_type": "Permanent",
+            "license_state": "Active, In Use",
+            "license_count": "Non-Counted",
+            "license_priority": "Medium"
+          },
+          "advipservices": {
+            "index": 2,
+            "feature": "advipservices",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "ipbase": {
+            "index": 3,
+            "feature": "ipbase"
+          },
+          "avc": {
+            "index": 4,
+            "feature": "avc",
+            "period_left": "Life time",
+            "license_type": "Permanent",
+            "license_state": "Active, In Use",
+            "license_count": "Non-Counted",
+            "license_priority": "Medium"
+          },
+          "broadband": {
+            "index": 5,
+            "feature": "broadband"
+          },
+          "broadband_4k": {
+            "index": 6,
+            "feature": "broadband_4k"
+          },
+          "cube_250": {
+            "index": 7,
+            "feature": "cube_250"
+          },
+          "cube_250_red": {
+            "index": 8,
+            "feature": "cube_250_red"
+          },
+          "cube_ent_100": {
+            "index": 9,
+            "feature": "cube_ent_100"
+          },
+          "cube_ent_100_red": {
+            "index": 10,
+            "feature": "cube_ent_100_red"
+          },
+          "cube_lab": {
+            "index": 11,
+            "feature": "cube_lab"
+          },
+          "cube_video_b2btp": {
+            "index": 12,
+            "feature": "cube_video_b2btp"
+          },
+          "cube_video_b2btp_red": {
+            "index": 13,
+            "feature": "cube_video_b2btp_red"
+          },
+          "firewall": {
+            "index": 14,
+            "feature": "firewall",
+            "period_left": "Life time",
+            "license_type": "Permanent",
+            "license_state": "Active, Not in Use",
+            "license_count": "Non-Counted",
+            "license_priority": "Medium"
+          },
+          "fpi": {
+            "index": 15,
+            "feature": "fpi"
+          },
+          "fwnat_red": {
+            "index": 16,
+            "feature": "fwnat_red",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "gtp_addon_aic": {
+            "index": 17,
+            "feature": "gtp_addon_aic"
+          },
+          "internal_service": {
+            "index": 18,
+            "feature": "internal_service"
+          },
+          "ipsec": {
+            "index": 19,
+            "feature": "ipsec",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "lisp": {
+            "index": 20,
+            "feature": "lisp",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "nat64_stateful_2m": {
+            "index": 21,
+            "feature": "nat64_stateful_2m"
+          },
+          "otv": {
+            "index": 22,
+            "feature": "otv",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "sgt_fw": {
+            "index": 23,
+            "feature": "sgt_fw"
+          },
+          "sw_redundancy": {
+            "index": 24,
+            "feature": "sw_redundancy",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "throughput_5g": {
+            "index": 25,
+            "feature": "throughput_5g",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "throughput_5g_to_10g": {
+            "index": 26,
+            "feature": "throughput_5g_to_10g"
+          },
+          "throughput_5g_to_20g": {
+            "index": 27,
+            "feature": "throughput_5g_to_20g"
+          },
+          "throughput_10g": {
+            "index": 28,
+            "feature": "throughput_10g",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "throughput_10g_to_20g": {
+            "index": 29,
+            "feature": "throughput_10g_to_20g"
+          },
+          "throughput_20g": {
+            "index": 30,
+            "feature": "throughput_20g",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "vpls": {
+            "index": 31,
+            "feature": "vpls",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "interface_10g": {
+            "index": 32,
+            "feature": "interface_10g",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "0/0  (In-use/Violation)"
+          },
+          "FoundationSuiteK9": {
+            "index": 33,
+            "feature": "FoundationSuiteK9",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "AdvUCSuiteK9": {
+            "index": 34,
+            "feature": "AdvUCSuiteK9",
+            "period_left": "Not Activated",
+            "period_used": "0  minute  0  second",
+            "license_type": "EvalRightToUse",
+            "license_state": "Active, Not in Use, EULA not accepted",
+            "license_count": "Non-Counted"
+          },
+          "CUBE-Standard": {
+            "index": 35,
+            "feature": "CUBE-Standard"
+          },
+          "CUBE-Redundant": {
+            "index": 36,
+            "feature": "CUBE-Redundant"
+          },
+          "interface_10g_x2": {
+            "index": 37,
+            "feature": "interface_10g_x2"
+          }
+        }
+      }
+    }
+  ]
+}
