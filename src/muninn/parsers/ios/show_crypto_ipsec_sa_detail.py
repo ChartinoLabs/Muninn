@@ -1,11 +1,10 @@
-"""Parser for 'show crypto ipsec sa detail' command on Cisco IOS."""
+"""Parse IPsec associations and details on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -76,7 +75,8 @@ _SECTION = re.compile(r"(inbound|outbound) (esp|ah|pcp) sas:")
 
 _LOCAL = re.compile(r"local +ident \(addr/mask/prot/port\): (\S+)")
 _REMOTE = re.compile(r"remote ident \(addr/mask/prot/port\): (\S+)")
-_COUNTER = re.compile(r"(#+pkts [^,:]+?):? (\d+)(?:, |$)")
+_ERROR_KEYS = {"#send errors": "send_errors", "#recv errors": "recv_errors"}
+_COUNTER = re.compile(r"(#+pkts [^,:]+?|#send errors|#recv errors):? (\d+)(?:, |$)")
 
 
 def _esp_field(line: str, sa: EspAssociation) -> None:
@@ -99,20 +99,22 @@ def _esp_field(line: str, sa: EspAssociation) -> None:
         sa["iv_size_bytes"] = int(match[1])
     elif match := re.match(r"replay detection support: (\S+)", line):
         sa["replay_detection_support"] = match[1]
-    elif match := re.fullmatch(r"Status: (\S+)", line):
+    elif match := re.fullmatch(r"Status: (.+)", line):
         sa["status"] = match[1]
 
 
 def _selector_field(line: str, selector: Selector) -> None:
-    if match := re.fullmatch(rf"current_peer ({IPV4_ADDRESS}) port (\d+)", line):
+    if match := re.fullmatch(r"current_peer (\S+) port (\d+)", line):
         selector["peer"] = match[1]
         selector["port"] = int(match[2])
-    elif match := re.fullmatch(r"(PERMIT), flags=\{([^,]+),\}", line):
+    elif match := re.fullmatch(r"([^,]+), flags=\{(.*)\}", line):
         selector["action"] = match[1]
-        selector["flags"] = match[2]
+        flags = match[2].removesuffix(",")
+        if flags:
+            selector["flags"] = flags
     elif counters := _COUNTER.findall(line):
         selector.setdefault("counters", {}).update(
-            {label: int(count) for label, count in counters}
+            {_ERROR_KEYS.get(label, label): int(count) for label, count in counters}
         )
     elif match := re.fullmatch(
         r"local crypto endpt\.: (\S+), remote crypto endpt\.: (\S+)", line
@@ -128,8 +130,13 @@ def _selector_field(line: str, selector: Selector) -> None:
         selector["ip_mtu_idb"] = canonical_interface_name(match[4], os=OS.CISCO_IOS)
     elif match := re.fullmatch(r"current outbound spi: (\S+)", line):
         selector["current_outbound_spi"] = match[1]
-    elif match := re.fullmatch(
-        r"PFS \(Y/N\): ([YN]), DH group: ([^,]+)(?:, PQC Key Exchange: (\S+))?", line
+    else:
+        _pfs(line, selector)
+
+
+def _pfs(line: str, selector: Selector) -> None:
+    if match := re.fullmatch(
+        r"PFS \(Y/N\): ([^,]+), DH group: ([^,]+)(?:, PQC Key Exchange: (\S+))?", line
     ):
         selector["pfs"] = match[1]
         group = match[2].strip()
@@ -180,6 +187,7 @@ def _interface_fields(lines: list[str], iface: str) -> dict[str, str]:
     return fields
 
 
+@register(OS.CISCO_IOSXE, "show crypto ipsec sa")
 @register(OS.CISCO_IOSXE, "show crypto ipsec sa detail")
 @register(OS.CISCO_IOS, "show crypto ipsec sa detail")
 class ShowCryptoIpsecSaDetailParser(BaseParser[ShowCryptoIpsecSaDetailResult]):
