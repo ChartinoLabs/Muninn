@@ -50,7 +50,7 @@ _SECTION_PATTERN = re.compile(
 # BE1.10     1    0     192.0.2.1/30     1     DR     1/1
 _INTERFACE_PATTERN = re.compile(
     r"^(?P<interface>\S+)\s+"
-    r"\d+\s+"
+    r"\S+\s+"
     r"(?P<area>\S+)\s+"
     rf"(?P<ip_address_mask>{IPV4_PREFIX})\s+"
     r"(?P<cost>\d+)\s+"
@@ -59,7 +59,11 @@ _INTERFACE_PATTERN = re.compile(
 )
 
 
-@register(OS.CISCO_IOSXR, "show ospf vrf all interface brief")
+@register(
+    OS.CISCO_IOSXR,
+    r"show ospf(?: (?P<process_id>\S+))?(?: vrf (?P<vrf>\S+))? interface brief",
+    doc_template="show ospf [<process-id>] [vrf <vrf>] interface brief",
+)
 class ShowOspfVrfAllInterfaceBriefParser(
     BaseParser["ShowOspfVrfAllInterfaceBriefResult"],
 ):

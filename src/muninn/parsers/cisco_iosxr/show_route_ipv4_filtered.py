@@ -102,7 +102,12 @@ class RouteCounts(TypedDict):
     memory_bytes: int
 
 
-@register(OS.CISCO_IOSXR, "show route vrf default ipv4 summary")
+@register(
+    OS.CISCO_IOSXR,
+    r"show route(?: vrf (?P<vrf>(?!all )\S+))?(?: (?P<family>ipv4|ipv6)"
+    r"(?: (?P<safi>unicast|multicast))?)? summary",
+    doc_template="show route [vrf <vrf>] [<family> [<safi>]] summary",
+)
 class ShowRouteVrfDefaultIpv4SummaryParser(BaseParser[dict[str, RouteCounts]]):
     """Summarize each source including multi-word source names."""
 
@@ -111,20 +116,38 @@ class ShowRouteVrfDefaultIpv4SummaryParser(BaseParser[dict[str, RouteCounts]]):
     @classmethod
     def parse(cls, output: str) -> dict[str, RouteCounts]:
         """Parse the per-source counters."""
-        result: dict[str, RouteCounts] = {}
-        for line in output.splitlines():
-            if m := re.fullmatch(
-                r"(.+?)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)", line.strip()
-            ):
-                result[m[1]] = {
-                    "routes": int(m[2]),
-                    "backup": int(m[3]),
-                    "deleted": int(m[4]),
-                    "memory_bytes": int(m[5]),
-                }
-        if not result:
-            raise ValueError("No route sources")
-        return result
+        return parse_route_counts(output)
+
+
+def parse_route_counts(
+    output: str, *, multi_table: bool = False
+) -> dict[str, RouteCounts]:
+    """Read source names from the left and four numeric columns from the right."""
+    result: dict[str, RouteCounts] = {}
+    for line in output.splitlines():
+        line = line.strip()
+        fields = line.rsplit(None, 4)
+        # In padded tables a numeric process ID can mask a missing counter.
+        padded = multi_table and re.match(r"\S+(?: \S+)?\s{2,}\d+\s+\d+\s+\d+\b", line)
+        if padded:
+            source, counters = re.split(r"\s{2,}", line, maxsplit=1)
+            fields = [source, *counters.split()]
+        if len(fields) != 5 or not all(value.isdecimal() for value in fields[1:]):
+            if padded:
+                raise ValueError(f"Malformed route counters: {line}")
+            continue
+        source, routes, backup, deleted, memory = fields
+        if multi_table and (source in result or "Total" in result):
+            raise ValueError(f"Unexpected route source: {source}")
+        result[source] = {
+            "routes": int(routes),
+            "backup": int(backup),
+            "deleted": int(deleted),
+            "memory_bytes": int(memory),
+        }
+    if not result or (multi_table and "Total" not in result):
+        raise ValueError("No complete route source table")
+    return result
 
 
 class StaticLookup(TypedDict):
