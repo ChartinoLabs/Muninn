@@ -64,7 +64,7 @@ class ShowInventoryParser(BaseParser[dict[str, InventoryItem]]):
         for field, group in (("pid", "pid"), ("vid", "vid"), ("sn", "sn")):
             value = pid_match.group(group).strip()
             if value and value not in _NA_SENTINELS:
-                item[field] = value  # type: ignore[literal-required]
+                item[field] = value
 
     @classmethod
     def parse(cls, output: str) -> dict[str, InventoryItem]:

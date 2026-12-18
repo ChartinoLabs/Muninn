@@ -1,19 +1,20 @@
 """Parser for 'show track' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, TypedDict, cast
+from typing import Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 
 class TrackEntry(TypedDict):
     """Schema for a single track entry."""
 
     type: str
-    instance: str
+    instance: NotRequired[str]
     subtrack: str
     state: str
     change_count: int
@@ -34,14 +35,28 @@ class ShowTrackParser(BaseParser[ShowTrackResult]):
 
     _TRACK_ID_PATTERN = re.compile(r"^Track\s+(?P<id>\d+)$", re.I)
     _DETAIL_PATTERN = re.compile(
-        r"^(?P<type>IPv6 Route|IP Route|IP SLA|Interface|List)\s+"
-        r"(?P<instance>\S+)\s+(?P<subtrack>\S+)$"
+        r"^(?:(?P<type>IPv6 Route|IP Route|IP SLA|Interface)\s+(?P<instance>\S+)"
+        r"|(?P<list>List))\s+(?P<subtrack>\S.*)$"
     )
-    _STATE_PATTERN = re.compile(r"^(?P<subtrack>\S+)\s+is\s+(?P<state>\S+)$")
+    _STATE_PATTERN = re.compile(r"^(?P<subtrack>\S.*?)\s+is\s+(?P<state>\S+)$")
     _CHANGE_PATTERN = re.compile(
         r"^(?P<count>\d+)\s+changes,\s+last\s+change\s+(?P<last>\S+)$",
         re.I,
     )
+
+    @staticmethod
+    def _parse_detail(match: re.Match[str]) -> dict[str, str]:
+        """Describe the tracked object. Track lists have no instance."""
+        if match.group("list"):
+            return {"type": "List", "subtrack": match.group("subtrack")}
+        instance = match.group("instance")
+        if match.group("type") == "Interface":
+            instance = canonical_interface_name(instance, os=OS.CISCO_NXOS)
+        return {
+            "type": match.group("type"),
+            "instance": instance,
+            "subtrack": match.group("subtrack"),
+        }
 
     @classmethod
     def parse(cls, output: str) -> ShowTrackResult:
@@ -75,10 +90,7 @@ class ShowTrackParser(BaseParser[ShowTrackResult]):
 
             match = cls._DETAIL_PATTERN.match(line)
             if match:
-                entry = result["track"][current_id]
-                entry["type"] = match.group("type")
-                entry["instance"] = match.group("instance")
-                entry["subtrack"] = match.group("subtrack")
+                result["track"][current_id].update(cls._parse_detail(match))
                 continue
 
             match = cls._STATE_PATTERN.match(line)

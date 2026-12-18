@@ -39,6 +39,8 @@ class ShowProcessesMemoryResult(TypedDict):
 
     processor_pool: NotRequired[PoolSummary]
     io_pool: NotRequired[PoolSummary]
+    reserve_p_pool: NotRequired[PoolSummary]
+    lsmpi_io_pool: NotRequired[PoolSummary]
     processes: NotRequired[dict[str, list[ProcessEntry]]]
 
 

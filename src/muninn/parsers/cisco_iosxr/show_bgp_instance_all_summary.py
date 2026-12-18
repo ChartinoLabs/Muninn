@@ -334,7 +334,7 @@ def _build_vrf_entry(
 
     for key in _OPTIONAL_KEYS:
         if key in fields:
-            result[key] = fields[key]  # type: ignore[literal-required]
+            result[key] = fields[key]
 
     return result
 

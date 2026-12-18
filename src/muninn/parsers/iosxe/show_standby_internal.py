@@ -38,8 +38,8 @@ class ShowStandbyInternalResult(TypedDict):
     """Schema for 'show standby internal' parsed output."""
 
     hsrp_common_process_state: str
-    msgq_size: int
-    msgq_max_size: int
+    msgq_size: NotRequired[int]
+    msgq_max_size: NotRequired[int]
     hsrp_ipv4_process_state: str
     hsrp_ipv6_process_state: str
     hsrp_timer_wheel_state: str

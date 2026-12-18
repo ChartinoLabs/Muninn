@@ -110,7 +110,7 @@ class ShowReloadCauseParser(BaseParser[ShowReloadCauseResult]):
         entry: ReloadCauseEntry = {"cause": cause_text}
         for field in ("reload_time", "recommended_action", "debugging_information"):
             if field in subsections:
-                entry[field] = subsections[field]  # type: ignore[literal-required]
+                entry[field] = subsections[field]
         causes[index] = entry
 
     @classmethod

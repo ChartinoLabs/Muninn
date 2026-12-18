@@ -112,7 +112,7 @@ def _build_entry(
     for key in optional_str_keys:
         val = fields.get(key)
         if val is not None:
-            entry[key] = str(val)  # type: ignore[literal-required]
+            entry[key] = str(val)
 
     mgmt = fields.get("management_addresses")
     if mgmt:

@@ -634,7 +634,7 @@ class ShowL2vpnForwardingSummaryParser(
                     value = m.group("value")
                     key = cls._xid_name_to_key(name)
                     if key:
-                        result[key] = value  # type: ignore
+                        result[key] = value  # ty: ignore[non-literal-typed-dict-key]
                 elif stripped and not stripped.startswith(" ") and ":" not in stripped:
                     break
                 elif stripped.startswith("Maximum internal IDs:"):
@@ -703,7 +703,7 @@ class ShowL2vpnForwardingSummaryParser(
                         "unbound": int(m.group("unbound")),
                         "pending_registration": int(m.group("pending")),
                     }
-                    result[nh_type] = nh_entry  # type: ignore
+                    result[nh_type] = nh_entry  # ty: ignore[non-literal-typed-dict-key]
         return result
 
     @staticmethod

@@ -271,4 +271,4 @@ class DmidecodeSystemParser(BaseParser[DmidecodeSystemResult]):
             msg = "No system information found in output"
             raise ValueError(msg)
 
-        return DmidecodeSystemResult(**result)  # type: ignore[typeddict-item]
+        return DmidecodeSystemResult(**result)
