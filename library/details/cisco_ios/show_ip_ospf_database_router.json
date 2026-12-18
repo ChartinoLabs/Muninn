@@ -32,15 +32,15 @@
                       },
                       "options": {
                         "type": "str",
-                        "required": true
+                        "required": false
                       },
                       "ls_type": {
                         "type": "str",
-                        "required": true
+                        "required": false
                       },
                       "link_state_id": {
                         "type": "str",
-                        "required": true
+                        "required": false
                       },
                       "advertising_router": {
                         "type": "str",
@@ -48,19 +48,19 @@
                       },
                       "ls_seq_number": {
                         "type": "str",
-                        "required": true
+                        "required": false
                       },
                       "checksum": {
                         "type": "str",
-                        "required": true
+                        "required": false
                       },
                       "length": {
                         "type": "int",
-                        "required": true
+                        "required": false
                       },
                       "num_links": {
                         "type": "int",
-                        "required": true
+                        "required": false
                       },
                       "area_border_router": {
                         "type": "bool",
@@ -91,7 +91,19 @@
                               },
                               "tos_metrics": {
                                 "type": "int",
-                                "required": true
+                                "required": false
+                              },
+                              "mtid_count": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "mtid_metrics": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "value": "int"
+                                },
+                                "required": false
                               },
                               "metric": {
                                 "type": "int",
@@ -111,6 +123,37 @@
           }
         },
         "required": true
+      },
+      "additional_processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "process_id": {
+                "type": "int",
+                "required": true
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "AreaEntry"
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
       }
     }
   },

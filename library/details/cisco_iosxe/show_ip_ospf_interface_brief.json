@@ -1,0 +1,181 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf interface brief",
+  "schema": {
+    "name": "ShowIpOspfInterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "OspfInterfaceBriefEntry",
+            "fields": {
+              "process_id": {
+                "type": "int",
+                "required": true
+              },
+              "area": {
+                "type": "str",
+                "required": true
+              },
+              "ip_address": {
+                "type": "str",
+                "required": true
+              },
+              "prefix_length": {
+                "type": "int",
+                "required": true
+              },
+              "cost": {
+                "type": "int",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "neighbors_full": {
+                "type": "int",
+                "required": true
+              },
+              "neighbors_count": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "OSPF processes on physical interfaces and subinterfaces",
+      "input": "\nR1#show ip ospf interface brief\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nLo0          1     0               1.1.1.1/32         1     LOOP  0/0\nGi3          1     0               192.168.14.1/24    1     BDR   1/1\nGi2          1     0               192.168.13.1/24    1     BDR   1/1\nGi1          1     0               192.168.12.1/24    1     BDR   1/1\nLo1          2     0               1.1.1.1/32         1     LOOP  0/0\nGi3.10       2     0               10.0.14.1/24       1     BDR   1/1\nGi2.10       2     0               10.0.13.1/24       1     BDR   1/1\nGi1.10       2     0               10.0.12.1/24       1     BDR   1/1\n",
+      "expected": {
+        "interfaces": {
+          "Loopback0": {
+            "process_id": 1,
+            "area": "0.0.0.0",
+            "ip_address": "1.1.1.1",
+            "prefix_length": 32,
+            "cost": 1,
+            "state": "LOOP",
+            "neighbors_full": 0,
+            "neighbors_count": 0
+          },
+          "GigabitEthernet3": {
+            "process_id": 1,
+            "area": "0.0.0.0",
+            "ip_address": "192.168.14.1",
+            "prefix_length": 24,
+            "cost": 1,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          },
+          "GigabitEthernet2": {
+            "process_id": 1,
+            "area": "0.0.0.0",
+            "ip_address": "192.168.13.1",
+            "prefix_length": 24,
+            "cost": 1,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          },
+          "GigabitEthernet1": {
+            "process_id": 1,
+            "area": "0.0.0.0",
+            "ip_address": "192.168.12.1",
+            "prefix_length": 24,
+            "cost": 1,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          },
+          "Loopback1": {
+            "process_id": 2,
+            "area": "0.0.0.0",
+            "ip_address": "1.1.1.1",
+            "prefix_length": 32,
+            "cost": 1,
+            "state": "LOOP",
+            "neighbors_full": 0,
+            "neighbors_count": 0
+          },
+          "GigabitEthernet3.10": {
+            "process_id": 2,
+            "area": "0.0.0.0",
+            "ip_address": "10.0.14.1",
+            "prefix_length": 24,
+            "cost": 1,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          },
+          "GigabitEthernet2.10": {
+            "process_id": 2,
+            "area": "0.0.0.0",
+            "ip_address": "10.0.13.1",
+            "prefix_length": 24,
+            "cost": 1,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          },
+          "GigabitEthernet1.10": {
+            "process_id": 2,
+            "area": "0.0.0.0",
+            "ip_address": "10.0.12.1",
+            "prefix_length": 24,
+            "cost": 1,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "OSPF interface costs following load and time information",
+      "input": "\nshow ip ospf interface brief\nLoad for five secs: 2%/0%; one minute: 2%; five minutes: 1%\nTime source is NTP, 01:20:44.789 EST Wed Jul 17 2019\n\nInterface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nLo0          65109  8               10.169.197.254/32 1     LOOP  0/0\nGi4          65109  8               10.169.197.98/30  1000  P2P   1/1\nGi2          65109  8               10.169.197.94/30  1000  BDR   1/1\n",
+      "expected": {
+        "interfaces": {
+          "Loopback0": {
+            "process_id": 65109,
+            "area": "0.0.0.8",
+            "ip_address": "10.169.197.254",
+            "prefix_length": 32,
+            "cost": 1,
+            "state": "LOOP",
+            "neighbors_full": 0,
+            "neighbors_count": 0
+          },
+          "GigabitEthernet4": {
+            "process_id": 65109,
+            "area": "0.0.0.8",
+            "ip_address": "10.169.197.98",
+            "prefix_length": 30,
+            "cost": 1000,
+            "state": "P2P",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          },
+          "GigabitEthernet2": {
+            "process_id": 65109,
+            "area": "0.0.0.8",
+            "ip_address": "10.169.197.94",
+            "prefix_length": 30,
+            "cost": 1000,
+            "state": "BDR",
+            "neighbors_full": 1,
+            "neighbors_count": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls l2transport vc",
+  "schema": {
+    "name": "ShowMplsL2transportVcResult",
+    "fields": {
+      "virtual_circuits": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VcEntry",
+            "fields": {
+              "local_interface": {
+                "type": "str",
+                "required": true
+              },
+              "local_circuit": {
+                "type": "str",
+                "required": true
+              },
+              "destination": {
+                "type": "str",
+                "required": true
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "local_label": {
+                "type": "int",
+                "required": false
+              },
+              "remote_label": {
+                "type": "int",
+                "required": false
+              },
+              "output_interface": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Frame Relay and ATM virtual circuits",
+      "input": "\nLocal intf     Local circuit      Dest address    VC ID      Status\n -------------  ------------------ --------------- ---------- ----------\n Se5/0          FR DLCI 55         10.0.0.1        55         UP\n AT4/0          ATM AAL5 0/100     10.0.0.1        100        UP\n AT4/0          ATM AAL5 0/200     10.0.0.1        200        UP\n AT4/0.300      ATM AAL5 0/300     10.0.0.1        300        UP\n",
+      "expected": {
+        "virtual_circuits": {
+          "55": {
+            "local_interface": "Serial5/0",
+            "local_circuit": "FR DLCI 55",
+            "destination": "10.0.0.1",
+            "status": "UP"
+          },
+          "100": {
+            "local_interface": "ATM4/0",
+            "local_circuit": "ATM AAL5 0/100",
+            "destination": "10.0.0.1",
+            "status": "UP"
+          },
+          "200": {
+            "local_interface": "ATM4/0",
+            "local_circuit": "ATM AAL5 0/200",
+            "destination": "10.0.0.1",
+            "status": "UP"
+          },
+          "300": {
+            "local_interface": "ATM4/0.300",
+            "local_circuit": "ATM AAL5 0/300",
+            "destination": "10.0.0.1",
+            "status": "UP"
+          }
+        }
+      }
+    },
+    {
+      "name": "Named VFI local interface",
+      "input": "\nLoad for five secs: 4%/1%; one minute: 4%; five minutes: 2%\nTime source is hardware calendar, *17:26:56.066 GMT Mon Oct 18 2010\n\n\nLocal intf     Local circuit              Dest address    VC ID      Status\n-------------  -------------------------- --------------- ---------- ----------\nVFI auto       VFI                        10.1.1.1        100         UP\n",
+      "expected": {
+        "virtual_circuits": {
+          "100": {
+            "local_interface": "VFI auto",
+            "local_circuit": "VFI",
+            "destination": "10.1.1.1",
+            "status": "UP"
+          }
+        }
+      }
+    },
+    {
+      "name": "Channelized serial interface carrying HDLC",
+      "input": "\nLocal intf     Local circuit              Dest address    VC ID      Status\n-------------  -------------------------- --------------- ---------- ----------\nSe0/1/0:0       HDLC                        10.0.0.1        101         UP\n",
+      "expected": {
+        "virtual_circuits": {
+          "101": {
+            "local_interface": "Serial0/1/0:0",
+            "local_circuit": "HDLC",
+            "destination": "10.0.0.1",
+            "status": "UP"
+          }
+        }
+      }
+    }
+  ]
+}

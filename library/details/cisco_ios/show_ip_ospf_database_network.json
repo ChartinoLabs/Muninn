@@ -31,15 +31,15 @@
                       "fields": {
                         "ls_age": {
                           "type": "int",
-                          "required": true
+                          "required": false
                         },
                         "options": {
                           "type": "str",
-                          "required": true
+                          "required": false
                         },
                         "ls_type": {
                           "type": "str",
-                          "required": true
+                          "required": false
                         },
                         "link_state_id": {
                           "type": "str",
@@ -51,19 +51,19 @@
                         },
                         "ls_seq_number": {
                           "type": "str",
-                          "required": true
+                          "required": false
                         },
                         "checksum": {
                           "type": "str",
-                          "required": true
+                          "required": false
                         },
                         "length": {
                           "type": "int",
-                          "required": true
+                          "required": false
                         },
                         "network_mask": {
                           "type": "str",
-                          "required": true
+                          "required": false
                         },
                         "attached_routers": {
                           "type": {
@@ -87,6 +87,37 @@
           }
         },
         "required": true
+      },
+      "additional_processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "process_id": {
+                "type": "int",
+                "required": true
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "AreaEntry"
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
       }
     }
   },

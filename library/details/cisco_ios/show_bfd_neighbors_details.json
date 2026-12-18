@@ -30,6 +30,194 @@
                   "type": "str",
                   "required": true
                 },
+                "address_family": {
+                  "type": "str",
+                  "required": false
+                },
+                "summary_state": {
+                  "type": "str",
+                  "required": false
+                },
+                "holdown": {
+                  "type": "int",
+                  "required": false
+                },
+                "holdown_multiplier": {
+                  "type": "int",
+                  "required": false
+                },
+                "echo_enabled": {
+                  "type": "bool",
+                  "required": false
+                },
+                "session_host": {
+                  "type": "str",
+                  "required": false
+                },
+                "handle": {
+                  "type": "int",
+                  "required": false
+                },
+                "local_diag": {
+                  "type": "int",
+                  "required": false
+                },
+                "demand_mode": {
+                  "type": "int",
+                  "required": false
+                },
+                "poll_bit": {
+                  "type": "int",
+                  "required": false
+                },
+                "received_min_rx_interval": {
+                  "type": "int",
+                  "required": false
+                },
+                "received_multiplier": {
+                  "type": "int",
+                  "required": false
+                },
+                "holddown_hits": {
+                  "type": "int",
+                  "required": false
+                },
+                "hello": {
+                  "type": "int",
+                  "required": false
+                },
+                "hello_hits": {
+                  "type": "int",
+                  "required": false
+                },
+                "rx_interval": {
+                  "type": {
+                    "name": "IntervalStats",
+                    "fields": {
+                      "min_ms": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "max_ms": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "avg_ms": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "last_ms": {
+                        "type": "int",
+                        "required": false
+                      }
+                    }
+                  },
+                  "required": false
+                },
+                "tx_interval": {
+                  "type": {
+                    "type": "ref",
+                    "name": "IntervalStats"
+                  },
+                  "required": false
+                },
+                "echo_rx_count": {
+                  "type": "int",
+                  "required": false
+                },
+                "echo_tx_count": {
+                  "type": "int",
+                  "required": false
+                },
+                "echo_rx_interval": {
+                  "type": {
+                    "type": "ref",
+                    "name": "IntervalStats"
+                  },
+                  "required": false
+                },
+                "echo_tx_interval": {
+                  "type": {
+                    "type": "ref",
+                    "name": "IntervalStats"
+                  },
+                  "required": false
+                },
+                "elapsed_time_watermarks": {
+                  "type": {
+                    "type": "list",
+                    "items": "int"
+                  },
+                  "required": false
+                },
+                "elapsed_time_last": {
+                  "type": "int",
+                  "required": false
+                },
+                "last_packet": {
+                  "type": {
+                    "name": "LastPacket",
+                    "fields": {
+                      "version": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "diagnostic": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "state_bit": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "demand_bit": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "poll_bit": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "final_bit": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "c_bit": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "multiplier": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "length": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "my_discriminator": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "your_discriminator": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "min_tx_interval": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "min_rx_interval": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "min_echo_interval": {
+                        "type": "int",
+                        "required": true
+                      }
+                    }
+                  },
+                  "required": false
+                },
                 "session_type": {
                   "type": "str",
                   "required": false
@@ -113,21 +301,44 @@
         "neighbors": {
           "10.1.1.2": {
             "GigabitEthernet0/0/1": {
-              "local_address": "10.1.1.1",
               "neighbor_address": "10.1.1.2",
               "interface": "GigabitEthernet0/0/1",
+              "summary_state": "Up",
               "state": "UP",
               "ld_rd": "4097/4097",
               "rh_rs": "Up",
+              "echo_enabled": true,
               "echo_tx_interval_ms": 50,
+              "session_host": "Software",
+              "local_address": "10.1.1.1",
+              "handle": 1,
+              "local_diag": 0,
+              "demand_mode": 0,
+              "poll_bit": 0,
               "timers": {
                 "tx_interval_ms": 50000,
                 "rx_interval_ms": 50000,
                 "multiplier": 3
               },
+              "received_min_rx_interval": 50000,
+              "received_multiplier": 3,
               "holddown_ms": 150,
+              "holddown_hits": 0,
+              "hello": 50,
+              "hello_hits": 0,
               "rx_count": 1234,
+              "rx_interval": {
+                "min_ms": 4,
+                "max_ms": 56,
+                "avg_ms": 49,
+                "last_ms": 12
+              },
               "tx_count": 1230,
+              "tx_interval": {
+                "min_ms": 40,
+                "max_ms": 60,
+                "avg_ms": 49
+              },
               "round_trip_timer_ms": 2,
               "registered_protocols": [
                 "OSPF",
@@ -139,21 +350,44 @@
           },
           "10.2.2.2": {
             "GigabitEthernet0/0/2": {
-              "local_address": "10.2.2.1",
               "neighbor_address": "10.2.2.2",
               "interface": "GigabitEthernet0/0/2",
+              "summary_state": "Up",
               "state": "UP",
               "ld_rd": "4098/4098",
               "rh_rs": "Up",
+              "echo_enabled": true,
               "echo_tx_interval_ms": 100,
+              "session_host": "Software",
+              "local_address": "10.2.2.1",
+              "handle": 2,
+              "local_diag": 0,
+              "demand_mode": 0,
+              "poll_bit": 0,
               "timers": {
                 "tx_interval_ms": 100000,
                 "rx_interval_ms": 100000,
                 "multiplier": 5
               },
+              "received_min_rx_interval": 100000,
+              "received_multiplier": 5,
               "holddown_ms": 500,
+              "holddown_hits": 0,
+              "hello": 100,
+              "hello_hits": 0,
               "rx_count": 5678,
+              "rx_interval": {
+                "min_ms": 8,
+                "max_ms": 112,
+                "avg_ms": 99,
+                "last_ms": 45
+              },
               "tx_count": 5670,
+              "tx_interval": {
+                "min_ms": 80,
+                "max_ms": 120,
+                "avg_ms": 99
+              },
               "round_trip_timer_ms": 5,
               "registered_protocols": [
                 "EIGRP"

@@ -1,0 +1,322 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf database network",
+  "schema": {
+    "name": "ShowIpOspfDatabaseNetworkResult",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true
+      },
+      "process_id": {
+        "type": "int",
+        "required": true
+      },
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AreaEntry",
+            "fields": {
+              "lsas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "NetworkLsaEntry",
+                      "fields": {
+                        "ls_age": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "options": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "ls_type": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "link_state_id": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "advertising_router": {
+                          "type": "str",
+                          "required": true
+                        },
+                        "ls_seq_number": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "checksum": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "length": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "network_mask": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "attached_routers": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "value": "<class 'object'>"
+                            }
+                          },
+                          "required": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "additional_processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "process_id": {
+                "type": "int",
+                "required": true
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "AreaEntry"
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Network LSAs across OSPF processes",
+      "input": "\nR1_ospf_xe#show ip ospf database network\n\n    OSPF Router with ID (10.4.1.1) (Process ID 1)\n\n        Net Link States (Area 0)\n\n  LS age: 786\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.1.2.1 (address of Designated Router)\n  Advertising Router: 10.4.1.1\n  LS Seq Number: 8000000F\n  Checksum: 0x3DD0\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.4.1.1\n        Attached Router: 10.16.2.2\n\n  LS age: 1496\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.1.4.4 (address of Designated Router)\n  Advertising Router: 10.64.4.4\n  LS Seq Number: 8000002E\n  Checksum: 0xA431\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.64.4.4\n        Attached Router: 10.4.1.1\n\n  LS age: 774\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.2.3.3 (address of Designated Router)\n  Advertising Router: 10.36.3.3\n  LS Seq Number: 8000000F\n  Checksum: 0x2ACF\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.16.2.2\n        Attached Router: 10.36.3.3\n\n  LS age: 747\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.2.4.4 (address of Designated Router)\n  Advertising Router: 10.64.4.4\n  LS Seq Number: 8000000F\n  Checksum: 0x9E6\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.64.4.4\n        Attached Router: 10.16.2.2\n\n  LS age: 992\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.3.4.4 (address of Designated Router)\n  Advertising Router: 10.64.4.4\n  LS Seq Number: 8000002E\n  Checksum: 0xF0DA\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.64.4.4\n        Attached Router: 10.36.3.3\n\n\n            OSPF Router with ID (10.229.11.11) (Process ID 2)\n\n                Net Link States (Area 1)\n\n  LS age: 1445\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.186.5.1 (address of Designated Router)\n  Advertising Router: 10.229.11.11\n  LS Seq Number: 80000032\n  Checksum: 0xDFD8\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.229.11.11\n        Attached Router: 10.115.55.55\n\n  LS age: 1073\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.229.6.6 (address of Designated Router)\n  Advertising Router: 10.84.66.66\n  LS Seq Number: 8000000F\n  Checksum: 0x415E\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.84.66.66\n        Attached Router: 10.151.22.22\n\n  LS age: 849\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.19.7.7 (address of Designated Router)\n  Advertising Router: 10.1.77.77\n  LS Seq Number: 8000002A\n  Checksum: 0x5C19\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.1.77.77\n        Attached Router: 10.36.3.3\n\n  LS age: 564\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.115.6.6 (address of Designated Router)\n  Advertising Router: 10.84.66.66\n  LS Seq Number: 80000029\n  Checksum: 0x619C\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.84.66.66\n        Attached Router: 10.115.55.55\n\n  LS age: 1845\n  Options: (No TOS-capability, DC)\n  LS Type: Network Links\n  Link State ID: 10.166.7.6 (address of Designated Router)\n  Advertising Router: 10.84.66.66\n  LS Seq Number: 8000002A\n  Checksum: 0x980A\n  Length: 32\n  Network Mask: /24\n        Attached Router: 10.84.66.66\n        Attached Router: 10.1.77.77\n",
+      "expected": {
+        "router_id": "10.4.1.1",
+        "process_id": 1,
+        "areas": {
+          "0": {
+            "lsas": {
+              "10.1.2.1": {
+                "10.4.1.1": {
+                  "ls_age": 786,
+                  "options": "No TOS-capability, DC",
+                  "ls_type": "Network Links",
+                  "link_state_id": "10.1.2.1",
+                  "advertising_router": "10.4.1.1",
+                  "ls_seq_number": "8000000F",
+                  "checksum": "0x3DD0",
+                  "length": 32,
+                  "network_mask": "/24",
+                  "attached_routers": {
+                    "10.4.1.1": {},
+                    "10.16.2.2": {}
+                  }
+                }
+              },
+              "10.1.4.4": {
+                "10.64.4.4": {
+                  "ls_age": 1496,
+                  "options": "No TOS-capability, DC",
+                  "ls_type": "Network Links",
+                  "link_state_id": "10.1.4.4",
+                  "advertising_router": "10.64.4.4",
+                  "ls_seq_number": "8000002E",
+                  "checksum": "0xA431",
+                  "length": 32,
+                  "network_mask": "/24",
+                  "attached_routers": {
+                    "10.64.4.4": {},
+                    "10.4.1.1": {}
+                  }
+                }
+              },
+              "10.2.3.3": {
+                "10.36.3.3": {
+                  "ls_age": 774,
+                  "options": "No TOS-capability, DC",
+                  "ls_type": "Network Links",
+                  "link_state_id": "10.2.3.3",
+                  "advertising_router": "10.36.3.3",
+                  "ls_seq_number": "8000000F",
+                  "checksum": "0x2ACF",
+                  "length": 32,
+                  "network_mask": "/24",
+                  "attached_routers": {
+                    "10.16.2.2": {},
+                    "10.36.3.3": {}
+                  }
+                }
+              },
+              "10.2.4.4": {
+                "10.64.4.4": {
+                  "ls_age": 747,
+                  "options": "No TOS-capability, DC",
+                  "ls_type": "Network Links",
+                  "link_state_id": "10.2.4.4",
+                  "advertising_router": "10.64.4.4",
+                  "ls_seq_number": "8000000F",
+                  "checksum": "0x9E6",
+                  "length": 32,
+                  "network_mask": "/24",
+                  "attached_routers": {
+                    "10.64.4.4": {},
+                    "10.16.2.2": {}
+                  }
+                }
+              },
+              "10.3.4.4": {
+                "10.64.4.4": {
+                  "ls_age": 992,
+                  "options": "No TOS-capability, DC",
+                  "ls_type": "Network Links",
+                  "link_state_id": "10.3.4.4",
+                  "advertising_router": "10.64.4.4",
+                  "ls_seq_number": "8000002E",
+                  "checksum": "0xF0DA",
+                  "length": 32,
+                  "network_mask": "/24",
+                  "attached_routers": {
+                    "10.64.4.4": {},
+                    "10.36.3.3": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "additional_processes": {
+          "2": {
+            "router_id": "10.229.11.11",
+            "process_id": 2,
+            "areas": {
+              "1": {
+                "lsas": {
+                  "10.186.5.1": {
+                    "10.229.11.11": {
+                      "ls_age": 1445,
+                      "options": "No TOS-capability, DC",
+                      "ls_type": "Network Links",
+                      "link_state_id": "10.186.5.1",
+                      "advertising_router": "10.229.11.11",
+                      "ls_seq_number": "80000032",
+                      "checksum": "0xDFD8",
+                      "length": 32,
+                      "network_mask": "/24",
+                      "attached_routers": {
+                        "10.229.11.11": {},
+                        "10.115.55.55": {}
+                      }
+                    }
+                  },
+                  "10.229.6.6": {
+                    "10.84.66.66": {
+                      "ls_age": 1073,
+                      "options": "No TOS-capability, DC",
+                      "ls_type": "Network Links",
+                      "link_state_id": "10.229.6.6",
+                      "advertising_router": "10.84.66.66",
+                      "ls_seq_number": "8000000F",
+                      "checksum": "0x415E",
+                      "length": 32,
+                      "network_mask": "/24",
+                      "attached_routers": {
+                        "10.84.66.66": {},
+                        "10.151.22.22": {}
+                      }
+                    }
+                  },
+                  "10.19.7.7": {
+                    "10.1.77.77": {
+                      "ls_age": 849,
+                      "options": "No TOS-capability, DC",
+                      "ls_type": "Network Links",
+                      "link_state_id": "10.19.7.7",
+                      "advertising_router": "10.1.77.77",
+                      "ls_seq_number": "8000002A",
+                      "checksum": "0x5C19",
+                      "length": 32,
+                      "network_mask": "/24",
+                      "attached_routers": {
+                        "10.1.77.77": {},
+                        "10.36.3.3": {}
+                      }
+                    }
+                  },
+                  "10.115.6.6": {
+                    "10.84.66.66": {
+                      "ls_age": 564,
+                      "options": "No TOS-capability, DC",
+                      "ls_type": "Network Links",
+                      "link_state_id": "10.115.6.6",
+                      "advertising_router": "10.84.66.66",
+                      "ls_seq_number": "80000029",
+                      "checksum": "0x619C",
+                      "length": 32,
+                      "network_mask": "/24",
+                      "attached_routers": {
+                        "10.84.66.66": {},
+                        "10.115.55.55": {}
+                      }
+                    }
+                  },
+                  "10.166.7.6": {
+                    "10.84.66.66": {
+                      "ls_age": 1845,
+                      "options": "No TOS-capability, DC",
+                      "ls_type": "Network Links",
+                      "link_state_id": "10.166.7.6",
+                      "advertising_router": "10.84.66.66",
+                      "ls_seq_number": "8000002A",
+                      "checksum": "0x980A",
+                      "length": 32,
+                      "network_mask": "/24",
+                      "attached_routers": {
+                        "10.84.66.66": {},
+                        "10.1.77.77": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

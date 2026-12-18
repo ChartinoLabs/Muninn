@@ -1,0 +1,580 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf database router",
+  "schema": {
+    "name": "ShowIpOspfDatabaseRouterResult",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true
+      },
+      "process_id": {
+        "type": "int",
+        "required": true
+      },
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AreaEntry",
+            "fields": {
+              "routers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "RouterLsaEntry",
+                    "fields": {
+                      "ls_age": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "options": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "ls_type": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "link_state_id": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "advertising_router": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "ls_seq_number": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "checksum": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "length": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "num_links": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "area_border_router": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "as_boundary_router": {
+                        "type": "bool",
+                        "required": false
+                      },
+                      "links": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": {
+                            "name": "LinkEntry",
+                            "fields": {
+                              "type": {
+                                "type": "str",
+                                "required": true
+                              },
+                              "link_id": {
+                                "type": "str",
+                                "required": true
+                              },
+                              "link_data": {
+                                "type": "str",
+                                "required": true
+                              },
+                              "tos_metrics": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "mtid_count": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "mtid_metrics": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "value": "int"
+                                },
+                                "required": false
+                              },
+                              "metric": {
+                                "type": "int",
+                                "required": true
+                              }
+                            }
+                          }
+                        },
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "additional_processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true
+              },
+              "process_id": {
+                "type": "int",
+                "required": true
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "ref",
+                    "name": "AreaEntry"
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Router LSAs across OSPF processes",
+      "input": "\nR1_ospf_xe#show ip ospf database router\n\n    OSPF Router with ID (10.4.1.1) (Process ID 1)\n\n        Router Link States (Area 0)\n\n  LS age: 742\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.4.1.1\n  Advertising Router: 10.4.1.1\n  LS Seq Number: 8000003D\n  Checksum: 0x6228\n  Length: 60\n  Number of Links: 3\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.4.1.1\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 2\n       TOS 0 Metrics: 1\n       MTID 32 Metrics: 1\n       MTID 33 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.1.2.1\n     (Link Data) Router Interface address: 10.1.2.1\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.1.4.4\n     (Link Data) Router Interface address: 10.1.4.1\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 1520\n  Options: (No TOS-capability, No DC)\n  LS Type: Router Links\n  Link State ID: 10.16.2.2\n  Advertising Router: 10.16.2.2\n  LS Seq Number: 80000013\n  Checksum: 0x672A\n  Length: 72\n  Number of Links: 4\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.16.2.2\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.2.3.3\n     (Link Data) Router Interface address: 10.2.3.2\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.2.4.4\n     (Link Data) Router Interface address: 10.2.4.2\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.1.2.1\n     (Link Data) Router Interface address: 10.1.2.2\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 235\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.36.3.3\n  Advertising Router: 10.36.3.3\n  LS Seq Number: 80000033\n  Checksum: 0x75F8\n  Length: 60\n  Number of Links: 3\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.36.3.3\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.3.4.4\n     (Link Data) Router Interface address: 10.3.4.3\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.2.3.3\n     (Link Data) Router Interface address: 10.2.3.3\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 1486\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.64.4.4\n  Advertising Router: 10.64.4.4\n  LS Seq Number: 80000036\n  Checksum: 0xA57C\n  Length: 72\n  AS Boundary Router\n  Number of Links: 4\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.64.4.4\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.2.4.4\n     (Link Data) Router Interface address: 10.2.4.4\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.3.4.4\n     (Link Data) Router Interface address: 10.3.4.4\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.1.4.4\n     (Link Data) Router Interface address: 10.1.4.4\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n\n            OSPF Router with ID (10.229.11.11) (Process ID 2)\n\n                Router Link States (Area 1)\n\n  LS age: 1128\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.36.3.3\n  Advertising Router: 10.36.3.3\n  LS Seq Number: 80000035\n  Checksum: 0x5845\n  Length: 36\n  Area Border Router\n  AS Boundary Router\n  Number of Links: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.19.7.7\n     (Link Data) Router Interface address: 10.19.7.3\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 651\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.229.11.11\n  Advertising Router: 10.229.11.11\n  LS Seq Number: 8000003E\n  Checksum: 0x9CE3\n  Length: 48\n  Area Border Router\n  AS Boundary Router\n  Number of Links: 2\n\n    Link connected to: another Router (point-to-point)\n     (Link ID) Neighboring Router ID: 10.151.22.22\n     (Link Data) Router Interface address: 0.0.0.14\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 111\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.186.5.1\n     (Link Data) Router Interface address: 10.186.5.1\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 480\n  Options: (No TOS-capability, No DC)\n  LS Type: Router Links\n  Link State ID: 10.151.22.22\n  Advertising Router: 10.151.22.22\n  LS Seq Number: 80000019\n  Checksum: 0xC41A\n  Length: 48\n  Area Border Router\n  AS Boundary Router\n  Number of Links: 2\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.229.6.6\n     (Link Data) Router Interface address: 10.229.6.2\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 40\n\n    Link connected to: another Router (point-to-point)\n     (Link ID) Neighboring Router ID: 10.229.11.11\n     (Link Data) Router Interface address: 0.0.0.6\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 318\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.115.55.55\n  Advertising Router: 10.115.55.55\n  LS Seq Number: 80000037\n  Checksum: 0xE7BC\n  Length: 60\n  Number of Links: 3\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.115.55.55\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.115.6.6\n     (Link Data) Router Interface address: 10.115.6.5\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 30\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.186.5.1\n     (Link Data) Router Interface address: 10.186.5.5\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n  LS age: 520\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.84.66.66\n  Advertising Router: 10.84.66.66\n  LS Seq Number: 8000003C\n  Checksum: 0x1282\n  Length: 72\n  Number of Links: 4\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.84.66.66\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.166.7.6\n     (Link Data) Router Interface address: 10.166.7.6\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 30\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.229.6.6\n     (Link Data) Router Interface address: 10.229.6.6\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.115.6.6\n     (Link Data) Router Interface address: 10.115.6.6\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 30\n\n\n  LS age: 288\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.1.77.77\n  Advertising Router: 10.1.77.77\n  LS Seq Number: 80000030\n  Checksum: 0x1379\n  Length: 60\n  Number of Links: 3\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.1.77.77\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.166.7.6\n     (Link Data) Router Interface address: 10.166.7.7\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 30\n\n    Link connected to: a Transit Network\n     (Link ID) Designated Router address: 10.19.7.7\n     (Link Data) Router Interface address: 10.19.7.7\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n\n            OSPF Router with ID (10.115.11.11) (Process ID 3)\n\n                Router Link States (Area 0)\n\n  LS age: 50\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.115.11.11\n  Advertising Router: 10.115.11.11\n  LS Seq Number: 80000001\n  Checksum: 0x881A\n  Length: 36\n  AS Boundary Router\n  Number of Links: 1\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.115.11.11\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n\n\n                Router Link States (Area 11)\n\n  LS age: 8\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.115.11.11\n  Advertising Router: 10.115.11.11\n  LS Seq Number: 80000001\n  Checksum: 0x1D1B\n  Length: 24\n  AS Boundary Router\n  Number of Links: 0\n",
+      "expected": {
+        "router_id": "10.4.1.1",
+        "process_id": 1,
+        "areas": {
+          "0.0.0.0": {
+            "routers": {
+              "10.4.1.1": {
+                "ls_age": 742,
+                "options": "No TOS-capability, DC",
+                "ls_type": "Router Links",
+                "link_state_id": "10.4.1.1",
+                "advertising_router": "10.4.1.1",
+                "ls_seq_number": "8000003D",
+                "checksum": "0x6228",
+                "length": 60,
+                "num_links": 3,
+                "links": {
+                  "10.4.1.1": {
+                    "type": "stub",
+                    "link_id": "10.4.1.1",
+                    "link_data": "255.255.255.255",
+                    "mtid_count": 2,
+                    "metric": 1,
+                    "mtid_metrics": {
+                      "32": 1,
+                      "33": 1
+                    }
+                  },
+                  "10.1.2.1": {
+                    "type": "transit",
+                    "link_id": "10.1.2.1",
+                    "link_data": "10.1.2.1",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.1.4.4": {
+                    "type": "transit",
+                    "link_id": "10.1.4.4",
+                    "link_data": "10.1.4.1",
+                    "mtid_count": 0,
+                    "metric": 1
+                  }
+                }
+              },
+              "10.16.2.2": {
+                "ls_age": 1520,
+                "options": "No TOS-capability, No DC",
+                "ls_type": "Router Links",
+                "link_state_id": "10.16.2.2",
+                "advertising_router": "10.16.2.2",
+                "ls_seq_number": "80000013",
+                "checksum": "0x672A",
+                "length": 72,
+                "num_links": 4,
+                "links": {
+                  "10.16.2.2": {
+                    "type": "stub",
+                    "link_id": "10.16.2.2",
+                    "link_data": "255.255.255.255",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.2.3.3": {
+                    "type": "transit",
+                    "link_id": "10.2.3.3",
+                    "link_data": "10.2.3.2",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.2.4.4": {
+                    "type": "transit",
+                    "link_id": "10.2.4.4",
+                    "link_data": "10.2.4.2",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.1.2.1": {
+                    "type": "transit",
+                    "link_id": "10.1.2.1",
+                    "link_data": "10.1.2.2",
+                    "mtid_count": 0,
+                    "metric": 1
+                  }
+                }
+              },
+              "10.36.3.3": {
+                "ls_age": 235,
+                "options": "No TOS-capability, DC",
+                "ls_type": "Router Links",
+                "link_state_id": "10.36.3.3",
+                "advertising_router": "10.36.3.3",
+                "ls_seq_number": "80000033",
+                "checksum": "0x75F8",
+                "length": 60,
+                "num_links": 3,
+                "links": {
+                  "10.36.3.3": {
+                    "type": "stub",
+                    "link_id": "10.36.3.3",
+                    "link_data": "255.255.255.255",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.3.4.4": {
+                    "type": "transit",
+                    "link_id": "10.3.4.4",
+                    "link_data": "10.3.4.3",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.2.3.3": {
+                    "type": "transit",
+                    "link_id": "10.2.3.3",
+                    "link_data": "10.2.3.3",
+                    "mtid_count": 0,
+                    "metric": 1
+                  }
+                }
+              },
+              "10.64.4.4": {
+                "ls_age": 1486,
+                "options": "No TOS-capability, DC",
+                "ls_type": "Router Links",
+                "link_state_id": "10.64.4.4",
+                "advertising_router": "10.64.4.4",
+                "ls_seq_number": "80000036",
+                "checksum": "0xA57C",
+                "length": 72,
+                "as_boundary_router": true,
+                "num_links": 4,
+                "links": {
+                  "10.64.4.4": {
+                    "type": "stub",
+                    "link_id": "10.64.4.4",
+                    "link_data": "255.255.255.255",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.2.4.4": {
+                    "type": "transit",
+                    "link_id": "10.2.4.4",
+                    "link_data": "10.2.4.4",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.3.4.4": {
+                    "type": "transit",
+                    "link_id": "10.3.4.4",
+                    "link_data": "10.3.4.4",
+                    "mtid_count": 0,
+                    "metric": 1
+                  },
+                  "10.1.4.4": {
+                    "type": "transit",
+                    "link_id": "10.1.4.4",
+                    "link_data": "10.1.4.4",
+                    "mtid_count": 0,
+                    "metric": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "additional_processes": {
+          "2": {
+            "router_id": "10.229.11.11",
+            "process_id": 2,
+            "areas": {
+              "0.0.0.1": {
+                "routers": {
+                  "10.36.3.3": {
+                    "ls_age": 1128,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.36.3.3",
+                    "advertising_router": "10.36.3.3",
+                    "ls_seq_number": "80000035",
+                    "checksum": "0x5845",
+                    "length": 36,
+                    "area_border_router": true,
+                    "as_boundary_router": true,
+                    "num_links": 1,
+                    "links": {
+                      "10.19.7.7": {
+                        "type": "transit",
+                        "link_id": "10.19.7.7",
+                        "link_data": "10.19.7.3",
+                        "mtid_count": 0,
+                        "metric": 1
+                      }
+                    }
+                  },
+                  "10.229.11.11": {
+                    "ls_age": 651,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.229.11.11",
+                    "advertising_router": "10.229.11.11",
+                    "ls_seq_number": "8000003E",
+                    "checksum": "0x9CE3",
+                    "length": 48,
+                    "area_border_router": true,
+                    "as_boundary_router": true,
+                    "num_links": 2,
+                    "links": {
+                      "10.151.22.22": {
+                        "type": "point-to-point",
+                        "link_id": "10.151.22.22",
+                        "link_data": "0.0.0.14",
+                        "mtid_count": 0,
+                        "metric": 111
+                      },
+                      "10.186.5.1": {
+                        "type": "transit",
+                        "link_id": "10.186.5.1",
+                        "link_data": "10.186.5.1",
+                        "mtid_count": 0,
+                        "metric": 1
+                      }
+                    }
+                  },
+                  "10.151.22.22": {
+                    "ls_age": 480,
+                    "options": "No TOS-capability, No DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.151.22.22",
+                    "advertising_router": "10.151.22.22",
+                    "ls_seq_number": "80000019",
+                    "checksum": "0xC41A",
+                    "length": 48,
+                    "area_border_router": true,
+                    "as_boundary_router": true,
+                    "num_links": 2,
+                    "links": {
+                      "10.229.6.6": {
+                        "type": "transit",
+                        "link_id": "10.229.6.6",
+                        "link_data": "10.229.6.2",
+                        "mtid_count": 0,
+                        "metric": 40
+                      },
+                      "10.229.11.11": {
+                        "type": "point-to-point",
+                        "link_id": "10.229.11.11",
+                        "link_data": "0.0.0.6",
+                        "mtid_count": 0,
+                        "metric": 1
+                      }
+                    }
+                  },
+                  "10.115.55.55": {
+                    "ls_age": 318,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.115.55.55",
+                    "advertising_router": "10.115.55.55",
+                    "ls_seq_number": "80000037",
+                    "checksum": "0xE7BC",
+                    "length": 60,
+                    "num_links": 3,
+                    "links": {
+                      "10.115.55.55": {
+                        "type": "stub",
+                        "link_id": "10.115.55.55",
+                        "link_data": "255.255.255.255",
+                        "mtid_count": 0,
+                        "metric": 1
+                      },
+                      "10.115.6.6": {
+                        "type": "transit",
+                        "link_id": "10.115.6.6",
+                        "link_data": "10.115.6.5",
+                        "mtid_count": 0,
+                        "metric": 30
+                      },
+                      "10.186.5.1": {
+                        "type": "transit",
+                        "link_id": "10.186.5.1",
+                        "link_data": "10.186.5.5",
+                        "mtid_count": 0,
+                        "metric": 1
+                      }
+                    }
+                  },
+                  "10.84.66.66": {
+                    "ls_age": 520,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.84.66.66",
+                    "advertising_router": "10.84.66.66",
+                    "ls_seq_number": "8000003C",
+                    "checksum": "0x1282",
+                    "length": 72,
+                    "num_links": 4,
+                    "links": {
+                      "10.84.66.66": {
+                        "type": "stub",
+                        "link_id": "10.84.66.66",
+                        "link_data": "255.255.255.255",
+                        "mtid_count": 0,
+                        "metric": 1
+                      },
+                      "10.166.7.6": {
+                        "type": "transit",
+                        "link_id": "10.166.7.6",
+                        "link_data": "10.166.7.6",
+                        "mtid_count": 0,
+                        "metric": 30
+                      },
+                      "10.229.6.6": {
+                        "type": "transit",
+                        "link_id": "10.229.6.6",
+                        "link_data": "10.229.6.6",
+                        "mtid_count": 0,
+                        "metric": 1
+                      },
+                      "10.115.6.6": {
+                        "type": "transit",
+                        "link_id": "10.115.6.6",
+                        "link_data": "10.115.6.6",
+                        "mtid_count": 0,
+                        "metric": 30
+                      }
+                    }
+                  },
+                  "10.1.77.77": {
+                    "ls_age": 288,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.1.77.77",
+                    "advertising_router": "10.1.77.77",
+                    "ls_seq_number": "80000030",
+                    "checksum": "0x1379",
+                    "length": 60,
+                    "num_links": 3,
+                    "links": {
+                      "10.1.77.77": {
+                        "type": "stub",
+                        "link_id": "10.1.77.77",
+                        "link_data": "255.255.255.255",
+                        "mtid_count": 0,
+                        "metric": 1
+                      },
+                      "10.166.7.6": {
+                        "type": "transit",
+                        "link_id": "10.166.7.6",
+                        "link_data": "10.166.7.7",
+                        "mtid_count": 0,
+                        "metric": 30
+                      },
+                      "10.19.7.7": {
+                        "type": "transit",
+                        "link_id": "10.19.7.7",
+                        "link_data": "10.19.7.7",
+                        "mtid_count": 0,
+                        "metric": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "3": {
+            "router_id": "10.115.11.11",
+            "process_id": 3,
+            "areas": {
+              "0.0.0.0": {
+                "routers": {
+                  "10.115.11.11": {
+                    "ls_age": 50,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.115.11.11",
+                    "advertising_router": "10.115.11.11",
+                    "ls_seq_number": "80000001",
+                    "checksum": "0x881A",
+                    "length": 36,
+                    "as_boundary_router": true,
+                    "num_links": 1,
+                    "links": {
+                      "10.115.11.11": {
+                        "type": "stub",
+                        "link_id": "10.115.11.11",
+                        "link_data": "255.255.255.255",
+                        "mtid_count": 0,
+                        "metric": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "0.0.0.11": {
+                "routers": {
+                  "10.115.11.11": {
+                    "ls_age": 8,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.115.11.11",
+                    "advertising_router": "10.115.11.11",
+                    "ls_seq_number": "80000001",
+                    "checksum": "0x1D1B",
+                    "length": 24,
+                    "as_boundary_router": true,
+                    "num_links": 0,
+                    "links": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
