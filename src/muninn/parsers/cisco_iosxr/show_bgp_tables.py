@@ -1,4 +1,4 @@
-"""IOS XR VPLS and VRF IPv4 BGP tables, grouped by RD, prefix and next hop."""
+"""IOS XR VPLS, VPN and VRF IPv4 BGP tables, grouped by RD, prefix and next hop."""
 
 import re
 from collections.abc import Callable, Mapping
@@ -43,6 +43,19 @@ class VplsResult(TypedDict):
     route_distinguishers: dict[str, VplsSection]
 
 
+class VpnSection(TypedDict):
+    """VPNv4 or VPNv6 routes by network, next hop and occurrence."""
+
+    default_vrf: NotRequired[str]
+    routes: dict[str, dict[str, dict[str, UnicastPath]]]
+
+
+class VpnResult(TypedDict):
+    """VPNv4 or VPNv6 routes by route distinguisher."""
+
+    route_distinguishers: dict[str, VpnSection]
+
+
 class UnicastResult(TypedDict):
     """Single VRF routes by network, next hop and occurrence."""
 
@@ -85,6 +98,7 @@ def _routes(
     """Retain repeated next hops, including indistinguishable reflected paths."""
     groups: dict[str, dict[str, list[T]]] = {}
     network = ""
+    wrapped_status = ""
     for line in lines:
         if (
             not line.strip()
@@ -92,6 +106,13 @@ def _routes(
             or line.endswith("#")
         ):
             continue
+        if len(line[3:].split()) == 1 and not line[:3].isspace():
+            # A network too long for its column is printed alone; its path follows.
+            network, wrapped_status = line[3:].strip(), line[:3]
+            continue
+        if wrapped_status and not line[:3].strip():
+            line = wrapped_status + line[3:]
+        wrapped_status = ""
         network = line[3:22].strip() or network
         hop = line[22:38].strip()
         if not network or not hop:
@@ -145,6 +166,40 @@ class ShowBgpL2vpnVplsParser(BaseParser["VplsResult"]):
             result["route_distinguishers"][rd] = entry
         if not sections:
             msg = "No VPLS route distinguishers"
+            raise ValueError(msg)
+        return result
+
+
+@register(OS.CISCO_IOSXR, "show bgp vpnv4 unicast")
+@register(OS.CISCO_IOSXR, "show bgp vpnv6 unicast")
+@register(OS.CISCO_IOSXR, "show bgp instance all vrf default vpnv4 unicast")
+class ShowBgpVpnUnicastParser(BaseParser["VpnResult"]):
+    """Parse VPNv4 or VPNv6 unicast routes in every route distinguisher.
+
+    Each RD block keeps the VRF it is the default for, when the header names one.
+    Also registered for 'show bgp instance all vrf default vpnv4 unicast', which
+    prints one instance banner before the same table.
+    """
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {ParserTag.BGP, ParserTag.ROUTING, ParserTag.VRF}
+    )
+
+    @classmethod
+    def parse(cls, output: str) -> VpnResult:
+        """Parse all VPN route distinguisher blocks."""
+        _, sections = split_rd_sections(output.splitlines())
+        result: VpnResult = {"route_distinguishers": {}}
+        for rd, vrf, _, lines in sections:
+            if rd in result["route_distinguishers"]:
+                msg = "Duplicate VPN route distinguisher"
+                raise ValueError(msg)
+            entry: VpnSection = {"routes": _routes(lines, _unicast)}
+            if vrf:
+                entry["default_vrf"] = vrf
+            result["route_distinguishers"][rd] = entry
+        if not sections:
+            msg = "No VPN route distinguishers"
             raise ValueError(msg)
         return result
 

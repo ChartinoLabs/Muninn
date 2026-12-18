@@ -331,11 +331,14 @@ def _copy_optional_fields(header: dict, result: NeighborDetail) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show bgp neighbors")
+@register(OS.CISCO_IOSXR, "show bgp vrf default ipv4 unicast neighbors")
 class ShowBgpNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
     """Parser for 'show bgp neighbors' on Cisco IOS-XR.
 
     Parses detailed BGP neighbor information including session state,
     timers, message counters, and per-address-family prefix statistics.
+    Also registered for 'show bgp vrf default ipv4 unicast neighbors', which
+    prints the same neighbor blocks for the default VRF.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
