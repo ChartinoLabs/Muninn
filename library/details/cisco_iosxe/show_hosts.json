@@ -1,0 +1,137 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hosts",
+  "schema": {
+    "name": "ShowHostsResult",
+    "fields": {
+      "default_domain": {
+        "type": "str",
+        "required": false
+      },
+      "name_servers": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false
+      },
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "HostEntry",
+            "fields": {
+              "ttl": {
+                "type": "int",
+                "required": true
+              },
+              "record_class": {
+                "type": "str",
+                "required": true
+              },
+              "type": {
+                "type": "str",
+                "required": true
+              },
+              "addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DNS cache with unset domain",
+      "input": "Default domain is not set\nName servers are 171.70.168.183\nNAME  TTL  CLASS   TYPE      DATA/ADDRESS\n-----------------------------------------\n 252.254.255.223.in-addr.arpa   10      IN      PTR     sj20lab-tftp1\n sj20lab-tftp1  10      IN      A       223.255.254.252\n",
+      "expected": {
+        "hosts": {
+          "252.254.255.223.in-addr.arpa": {
+            "addresses": [
+              "sj20lab-tftp1"
+            ],
+            "record_class": "IN",
+            "ttl": 10,
+            "type": "PTR"
+          },
+          "sj20lab-tftp1": {
+            "addresses": [
+              "223.255.254.252"
+            ],
+            "record_class": "IN",
+            "ttl": 10,
+            "type": "A"
+          }
+        },
+        "name_servers": [
+          "171.70.168.183"
+        ]
+      }
+    },
+    {
+      "name": "DNS cache with multiple servers",
+      "input": "Default domain is cisco.com\nName servers are 8.8.8.8, 8.8.4.4, 171.70.168.183\nNAME  TTL  CLASS   TYPE      DATA/ADDRESS\n-----------------------------------------\n router1.cisco.com   3600    IN      A       10.1.1.1\n router2.cisco.com   3600    IN      A       10.1.1.2\n server.example.com  7200    IN      A       192.168.1.100\n 1.1.1.10.in-addr.arpa       300     IN      PTR     router1.cisco.com\n",
+      "expected": {
+        "default_domain": "cisco.com",
+        "hosts": {
+          "1.1.1.10.in-addr.arpa": {
+            "addresses": [
+              "router1.cisco.com"
+            ],
+            "record_class": "IN",
+            "ttl": 300,
+            "type": "PTR"
+          },
+          "router1.cisco.com": {
+            "addresses": [
+              "10.1.1.1"
+            ],
+            "record_class": "IN",
+            "ttl": 3600,
+            "type": "A"
+          },
+          "router2.cisco.com": {
+            "addresses": [
+              "10.1.1.2"
+            ],
+            "record_class": "IN",
+            "ttl": 3600,
+            "type": "A"
+          },
+          "server.example.com": {
+            "addresses": [
+              "192.168.1.100"
+            ],
+            "record_class": "IN",
+            "ttl": 7200,
+            "type": "A"
+          }
+        },
+        "name_servers": [
+          "8.8.8.8",
+          "8.8.4.4",
+          "171.70.168.183"
+        ]
+      }
+    },
+    {
+      "name": "DNS cache with empty cache",
+      "input": "Default domain is example.org\nName servers are 1.1.1.1\nNAME  TTL  CLASS   TYPE      DATA/ADDRESS\n-----------------------------------------\n",
+      "expected": {
+        "default_domain": "example.org",
+        "hosts": {},
+        "name_servers": [
+          "1.1.1.1"
+        ]
+      }
+    }
+  ]
+}

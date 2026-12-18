@@ -1,0 +1,105 @@
+{
+  "os": "cisco_iosxe",
+  "command": "traceroute [<ip>]",
+  "schema": {
+    "name": "TracerouteResult",
+    "fields": {
+      "destination_address": {
+        "type": "str",
+        "required": true
+      },
+      "destination_host": {
+        "type": "str",
+        "required": false
+      },
+      "hops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "HopEntry",
+            "fields": {
+              "probes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "ProbeEntry",
+                    "fields": {
+                      "address": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "rtt": {
+                        "type": "float",
+                        "required": false
+                      },
+                      "mpls_label": {
+                        "type": {
+                          "name": "MplsLabel",
+                          "fields": {
+                            "label": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "exp": {
+                              "type": "int",
+                              "required": true
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "mpls_labels": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false
+                      },
+                      "mpls_exp": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "host": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "as_number": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "vrf_in": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "vrf_in_id": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "vrf_out": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "vrf_out_id": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "timeout": {
+                        "type": "bool",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": []
+}

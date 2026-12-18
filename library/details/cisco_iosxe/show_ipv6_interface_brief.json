@@ -1,0 +1,119 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 interface brief",
+  "schema": {
+    "name": "ShowIpv6InterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Ipv6InterfaceBriefEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "protocol": {
+                "type": "str",
+                "required": true
+              },
+              "unnumbered_interface": {
+                "type": "str",
+                "required": false
+              },
+              "ipv6_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface states and an unnumbered tunnel",
+      "input": "show ipv6 interface brief\nGigabitEthernet0/0/0   [up/up]\n    unassigned\nGigabitEthernet0/0/1   [up/up]\n    unassigned\nGigabitEthernet0/0/2   [administratively down/down]\n    unassigned\nGigabitEthernet0/0/3   [administratively down/down]\n    unassigned\nTe0/0/4                [up/up]\n    FE80::9633:D8FF:FE01:6884\n    2015:A1::1\nTe0/0/5                [up/up]\n    FE80::9633:D8FF:FE01:6885\n    2060:A1::1\nTe0/1/0                [administratively down/down]\n    unassigned\nTe1/0/0                [administratively down/down]\n    unassigned\nSdwan-system-intf      [up/up]\n    unassigned\nvmanage_system         [up/up]\n    unassigned\nLoopback65528          [up/up]\n    unassigned\nLoopback65529          [up/up]\n    unassigned\nTunnel2                [up/up]\n    unassigned\nTunnel101              [up/up]\n    FE80::9633:D8FF:FE01:6880\n    unnumbered (TenGigabitEthernet0/0/4)\n    2015:A1::1\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0": {
+            "protocol": "up",
+            "status": "up"
+          },
+          "GigabitEthernet0/0/1": {
+            "protocol": "up",
+            "status": "up"
+          },
+          "GigabitEthernet0/0/2": {
+            "protocol": "down",
+            "status": "administratively down"
+          },
+          "GigabitEthernet0/0/3": {
+            "protocol": "down",
+            "status": "administratively down"
+          },
+          "Loopback65528": {
+            "protocol": "up",
+            "status": "up"
+          },
+          "Loopback65529": {
+            "protocol": "up",
+            "status": "up"
+          },
+          "Sdwan-system-intf": {
+            "protocol": "up",
+            "status": "up"
+          },
+          "TenGigabitEthernet0/0/4": {
+            "ipv6_addresses": [
+              "FE80::9633:D8FF:FE01:6884",
+              "2015:A1::1"
+            ],
+            "protocol": "up",
+            "status": "up"
+          },
+          "TenGigabitEthernet0/0/5": {
+            "ipv6_addresses": [
+              "FE80::9633:D8FF:FE01:6885",
+              "2060:A1::1"
+            ],
+            "protocol": "up",
+            "status": "up"
+          },
+          "TenGigabitEthernet0/1/0": {
+            "protocol": "down",
+            "status": "administratively down"
+          },
+          "TenGigabitEthernet1/0/0": {
+            "protocol": "down",
+            "status": "administratively down"
+          },
+          "Tunnel101": {
+            "ipv6_addresses": [
+              "FE80::9633:D8FF:FE01:6880",
+              "2015:A1::1"
+            ],
+            "protocol": "up",
+            "status": "up",
+            "unnumbered_interface": "TenGigabitEthernet0/0/4"
+          },
+          "Tunnel2": {
+            "protocol": "up",
+            "status": "up"
+          },
+          "vmanage_system": {
+            "protocol": "up",
+            "status": "up"
+          }
+        }
+      }
+    }
+  ]
+}

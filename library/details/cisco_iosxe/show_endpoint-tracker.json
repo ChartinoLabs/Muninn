@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show endpoint-tracker",
+  "schema": {
+    "name": "ShowEndpointTrackerResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "InterfaceTrackersEntry",
+            "fields": {
+              "trackers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "EndpointTrackerEntry",
+                    "fields": {
+                      "address_family": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "rtt_msec": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "probe_id": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": true
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Endpoint records with IPv4 address family",
+      "input": "Interface                        Record Name            Status          Address Family   RTT in msecs    Probe ID   Next Hop\n201:101:22:t3                    t3                     Up              IPv4             1               1          192.168.46.1\n201:101:22:t4                    t4                     Up              IPv4             1               1          192.168.46.2\n",
+      "expected": {
+        "interfaces": {
+          "201:101:22:t3": {
+            "trackers": {
+              "t3": {
+                "address_family": "IPv4",
+                "next_hop": "192.168.46.1",
+                "probe_id": 1,
+                "rtt_msec": 1,
+                "status": "UP"
+              }
+            }
+          },
+          "201:101:22:t4": {
+            "trackers": {
+              "t4": {
+                "address_family": "IPv4",
+                "next_hop": "192.168.46.2",
+                "probe_id": 1,
+                "rtt_msec": 1,
+                "status": "UP"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
