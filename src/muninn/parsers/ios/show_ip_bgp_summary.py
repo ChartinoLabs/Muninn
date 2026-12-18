@@ -50,7 +50,7 @@ class MemoryInfo(TypedDict):
     extended_community_entries: NotRequired[MemoryGenericEntries]
     route_map_cache_entries: NotRequired[MemoryGenericEntries]
     filter_list_cache_entries: NotRequired[MemoryGenericEntries]
-    total_bytes: int
+    total_bytes: NotRequired[int]
 
 
 class ActivityInfo(TypedDict):
@@ -86,6 +86,11 @@ class AddressFamilyEntry(TypedDict):
     table_version: int
     main_routing_table_version: int
     memory: MemoryInfo
+    multipath_network_entries: NotRequired[int]
+    multipath_paths: NotRequired[int]
+    peak_networks: NotRequired[int]
+    peak_time: NotRequired[str]
+    peak_age: NotRequired[str]
     activity: NotRequired[ActivityInfo]
     neighbors: dict[str, NeighborEntry]
 
@@ -102,6 +107,11 @@ _ROUTER_ID_RE = re.compile(r"^BGP router identifier (\S+),\s*local AS number (\S
 _TABLE_VERSION_RE = re.compile(
     r"^BGP table version is (\d+),\s*main routing table version (\d+)\s*$"
 )
+
+_MULTIPATH_RE = re.compile(
+    r"^(\d+) multipath network entries and (\d+) multipath paths$"
+)
+_PEAK_RE = re.compile(r"^(\d+) networks peaked at ([^(]+) \((\S+) ago\)$")
 
 # --- Memory patterns ---
 _NETWORK_ENTRIES_RE = re.compile(
@@ -319,6 +329,15 @@ def _parse_address_family(lines: list[str], af_name: str) -> AddressFamilyEntry 
 
     if activity is not None:
         entry["activity"] = activity
+
+    for line in lines:
+        if multipath := _MULTIPATH_RE.match(line):
+            entry["multipath_network_entries"] = int(multipath[1])
+            entry["multipath_paths"] = int(multipath[2])
+        elif peak := _PEAK_RE.match(line):
+            entry["peak_networks"] = int(peak[1])
+            entry["peak_time"] = peak[2]
+            entry["peak_age"] = peak[3]
 
     return entry
 

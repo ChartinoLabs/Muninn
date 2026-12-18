@@ -1,0 +1,21 @@
+"""Parse IOS-XE 'show l2vpn evpn mac ip' output."""
+
+from typing import ClassVar
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.parsers.iosxe.show_l2vpn_evpn_mac import EvpnTable, parse_evpn_table
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+@register(OS.CISCO_IOSXE, "show l2vpn evpn mac ip")
+class ShowL2vpnEvpnMacIpParser(BaseParser[EvpnTable]):
+    """Parse EVPN IP advertisements."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MAC, ParserTag.L2VPN})
+
+    @classmethod
+    def parse(cls, output: str) -> EvpnTable:
+        """Read the IP to MAC bindings."""
+        return parse_evpn_table(output, address_type="IP")
