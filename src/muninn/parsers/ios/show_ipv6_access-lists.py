@@ -1,4 +1,4 @@
-"""Parser for 'show ipv6 access-lists' command on IOS."""
+"""Parser for 'show ipv6 access-lists' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
@@ -24,6 +24,7 @@ class Ipv6AccessList(TypedDict):
     """Schema for a single IPv6 access list."""
 
     entries: dict[str, Ipv6AccessListEntry]
+    role_based: NotRequired[bool]
     per_user: NotRequired[bool]
 
 
@@ -35,7 +36,7 @@ class ShowIpv6AccessListsResult(TypedDict):
 
 # Header: "IPv6 access list <name>" optionally followed by "(per-user)"
 _HEADER_PATTERN = re.compile(
-    r"^IPv6\s+(?:Role-based\s+)?access\s+list\s+(?P<name>\S+)"
+    r"^IPv6\s+(?:(?P<role_based>Role-based)\s+)?access\s+list\s+(?P<name>\S+)"
     r"(?:\s+\((?P<per_user>per-user)\))?$"
 )
 
@@ -82,13 +83,15 @@ def _parse_ace_line(line: str) -> Ipv6AccessListEntry | None:
 
     # Extract action (first word)
     parts = rest.split(None, 1)
+    if len(parts) != 2:
+        return None
     action = parts[0]
 
     entry: Ipv6AccessListEntry = {
         "sequence": sequence,
         "action": action,
         "line": rest,
-        "parsed": parse_extended_ace_body(rest.split(None, 1)[1], ip_version=6),
+        "parsed": parse_extended_ace_body(parts[1], ip_version=6),
     }
     if matches is not None:
         entry["matches"] = matches
@@ -96,6 +99,11 @@ def _parse_ace_line(line: str) -> Ipv6AccessListEntry | None:
     return entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ipv6 access-list(?: (?P<name>\S+))?",
+    doc_template="show ipv6 access-list [<name>]",
+)
 @register(OS.CISCO_IOS, "show ipv6 access-lists")
 class ShowIpv6AccessListsParser(BaseParser[ShowIpv6AccessListsResult]):
     """Parser for 'show ipv6 access-lists' command.
@@ -141,6 +149,8 @@ class ShowIpv6AccessListsParser(BaseParser[ShowIpv6AccessListsResult]):
             if header_match:
                 current_name = header_match.group("name")
                 acl: Ipv6AccessList = {"entries": {}}
+                if header_match.group("role_based"):
+                    acl["role_based"] = True
                 if header_match.group("per_user"):
                     acl["per_user"] = True
                 access_lists[current_name] = acl

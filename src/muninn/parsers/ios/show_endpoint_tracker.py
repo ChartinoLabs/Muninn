@@ -1,10 +1,11 @@
-"""Parser for 'show endpoint-tracker' command on IOS."""
+"""Parser for 'show endpoint-tracker' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -14,9 +15,10 @@ _DATA_RE = re.compile(
     r"^(?P<interface>\S+)\s+"
     r"(?P<record_name>\S+)\s+"
     r"(?P<status>Up|Down)\s+"
+    r"(?:(?P<address_family>IPv4)\s+)?"
     r"(?P<rtt>\d+|Timeout)\s+"
     r"(?P<probe_id>\d+)\s+"
-    r"(?P<next_hop>\d+\.\d+\.\d+\.\d+)\s*$",
+    rf"(?P<next_hop>{IPV4_ADDRESS})\s*$",
     re.IGNORECASE,
 )
 
@@ -27,6 +29,7 @@ _HEADER_RE = re.compile(r"^Interface\s+Record Name\s+Status")
 class EndpointTrackerEntry(TypedDict):
     """Schema for a single endpoint tracker entry."""
 
+    address_family: NotRequired[str]
     status: str
     rtt_msec: NotRequired[int]
     probe_id: int
@@ -45,11 +48,12 @@ class ShowEndpointTrackerResult(TypedDict):
     interfaces: dict[str, InterfaceTrackersEntry]
 
 
+@register(OS.CISCO_IOSXE, "show endpoint-tracker")
 @register(OS.CISCO_IOS, "show endpoint-tracker")
 class ShowEndpointTrackerParser(
     BaseParser[ShowEndpointTrackerResult],
 ):
-    """Parser for 'show endpoint-tracker' on IOS.
+    """Parser for 'show endpoint-tracker' on IOS and IOS-XE.
 
     Parses the endpoint tracker table showing interface, tracker name,
     endpoint, status (Up/Down), RTT, probe ID, and next hop.
@@ -97,6 +101,9 @@ class ShowEndpointTrackerParser(
                 "probe_id": probe_id,
                 "next_hop": next_hop,
             }
+
+            if family := match.group("address_family"):
+                entry["address_family"] = family
 
             # RTT is omitted when the value is "Timeout"
             if rtt_raw.lower() != "timeout":

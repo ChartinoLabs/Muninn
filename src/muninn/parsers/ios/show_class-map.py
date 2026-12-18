@@ -1,4 +1,4 @@
-"""Parser for 'show class-map' command on IOS."""
+"""Parser for 'show class-map' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
@@ -32,9 +32,14 @@ _MATCH_LINE_RE = re.compile(r"^\s+Match\s+(?P<criteria>.+?)\s*$")
 _DESCRIPTION_LINE_RE = re.compile(r"^\s+Description:\s+(?P<description>.+?)\s*$")
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show class-map(?: (?P<name>\S+))?",
+    doc_template="show class-map [<name>]",
+)
 @register(OS.CISCO_IOS, "show class-map")
 class ShowClassMapParser(BaseParser["ShowClassMapResult"]):
-    """Parser for 'show class-map' on IOS.
+    """Parser for 'show class-map' on IOS and IOS-XE.
 
     Example output::
 
@@ -83,6 +88,8 @@ class ShowClassMapParser(BaseParser["ShowClassMapResult"]):
             match_match = _MATCH_LINE_RE.match(line)
             if match_match:
                 criteria = match_match.group("criteria")
+                if criteria == "none":
+                    continue
                 entry = class_maps[current_name]
                 if "matches" not in entry:
                     entry["matches"] = []

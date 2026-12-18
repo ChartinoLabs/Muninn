@@ -1,10 +1,11 @@
-"""Parser for 'show ipv6 neighbors' command on IOS."""
+"""Parser for 'show ipv6 neighbors' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -30,9 +31,14 @@ class ShowIpv6NeighborsResult(TypedDict):
 _MISSING_VALUE = "-"
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 neighbors(?: (?P<interface>{INTERFACE_NAME}))?",
+    doc_template="show ipv6 neighbors [<interface>]",
+)
 @register(OS.CISCO_IOS, "show ipv6 neighbors")
 class ShowIpv6NeighborsParser(BaseParser[ShowIpv6NeighborsResult]):
-    """Parser for 'show ipv6 neighbors' command on IOS.
+    """Parser for 'show ipv6 neighbors' command on IOS and IOS-XE.
 
     Parses IPv6 neighbor discovery cache entries.
     """
@@ -74,7 +80,7 @@ class ShowIpv6NeighborsParser(BaseParser[ShowIpv6NeighborsResult]):
 
     @classmethod
     def parse(cls, output: str) -> ShowIpv6NeighborsResult:
-        """Parse 'show ipv6 neighbors' output on IOS.
+        """Parse 'show ipv6 neighbors' output on IOS and IOS-XE.
 
         Args:
             output: Raw CLI output from command.

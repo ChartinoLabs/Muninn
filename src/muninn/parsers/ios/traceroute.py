@@ -1,31 +1,24 @@
-"""Parser for 'traceroute' command on IOS."""
+"""Parser for 'traceroute' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
-# --- Regex patterns ---
-
-# Header line: "Tracing the route to <host> (<ip>)" or "Tracing the route to <ip>"
 _TRACE_HEADER_RE = re.compile(
-    r"Tracing the route to\s+(?:(\S+)\s+\()?(\d{1,3}(?:\.\d{1,3}){3})\)?"
+    rf"Tracing the route to\s+(?:(\S+)\s+\()?({IPV4_ADDRESS})\)?"
 )
-
-# Hop line: "  1 10.1.1.1 4 msec 4 msec 0 msec"
-_HOP_LINE_RE = re.compile(r"^\s*(\d+)\s+(.+)$")
-
-# Probe with IP address: "10.1.1.1 4 msec" or "10.1.1.1 [MPLS: ...] 4 msec"
-_PROBE_IP_RE = re.compile(
-    r"(\d{1,3}(?:\.\d{1,3}){3})"
-    r"(?:\s+\[MPLS:\s+([^\]]+)\])?"
-    r"\s+(\d+)\s+msec"
+_HOP_LINE_RE = re.compile(r"^(\d+)\s+(.+)$")
+_RESPONDER_RE = re.compile(
+    rf"(?:(?P<host>\S+)\s+\()?(?P<address>{IPV4_ADDRESS})\)?"
+    r"(?:\s+\[AS (?P<asn>\d+(?:\.\d+)?)\])?"
+    r"(?:\s+\[MPLS: Labels? (?P<labels>\d+(?:/\d+)*) Exp (?P<exp>\d+)\])?"
 )
-
-# Probe without IP (same address as previous): "4 msec"
+_VRF_RE = re.compile(r"\(([^/]+)/(\d+),\s+([^/]+)/(\d+)\)")
 _PROBE_RTT_RE = re.compile(r"(\d+)\s+msec")
 
 
@@ -42,6 +35,14 @@ class ProbeEntry(TypedDict):
     address: NotRequired[str]
     rtt: NotRequired[float]
     mpls_label: NotRequired[MplsLabel]
+    mpls_labels: NotRequired[list[int]]
+    mpls_exp: NotRequired[int]
+    host: NotRequired[str]
+    as_number: NotRequired[str]
+    vrf_in: NotRequired[str]
+    vrf_in_id: NotRequired[int]
+    vrf_out: NotRequired[str]
+    vrf_out_id: NotRequired[int]
     timeout: NotRequired[bool]
 
 
@@ -59,185 +60,101 @@ class TracerouteResult(TypedDict):
     hops: dict[str, HopEntry]
 
 
-class _ProbeState:
-    """Mutable state for probe parsing."""
-
-    __slots__ = ("address", "mpls")
-
-    def __init__(self) -> None:
-        self.address: str | None = None
-        self.mpls: MplsLabel | None = None
-
-
-def _parse_mpls_label(mpls_str: str) -> MplsLabel:
-    """Parse MPLS label string like 'Label 16 Exp 0'."""
-    label_match = re.search(r"Label\s+(\d+)", mpls_str)
-    exp_match = re.search(r"Exp\s+(\d+)", mpls_str)
-    label_val = int(label_match.group(1)) if label_match else 0
-    exp_val = int(exp_match.group(1)) if exp_match else 0
-    return MplsLabel(label=label_val, exp=exp_val)
-
-
-def _build_probe(address: str, rtt: float, mpls: MplsLabel | None) -> ProbeEntry:
-    """Build a probe entry with address, RTT, and optional MPLS label."""
-    entry: ProbeEntry = {"address": address, "rtt": rtt}
-    if mpls:
-        entry["mpls_label"] = mpls
+def _responder(match: re.Match[str]) -> ProbeEntry:
+    """Collect details shared by consecutive replies from one address."""
+    entry: ProbeEntry = {"address": match["address"]}
+    if host := match["host"]:
+        entry["host"] = host
+    if asn := match["asn"]:
+        entry["as_number"] = asn
+    if raw := match["labels"]:
+        labels = [int(label) for label in raw.split("/")]
+        exp = int(match["exp"])
+        if len(labels) == 1:
+            entry["mpls_label"] = {"label": labels[0], "exp": exp}
+        else:
+            entry["mpls_labels"] = labels
+            entry["mpls_exp"] = exp
     return entry
 
 
-def _try_ip_probe(remaining: str, state: _ProbeState) -> tuple[ProbeEntry, int] | None:
-    """Try to match a probe with an IP address. Returns (entry, consumed_chars)."""
-    m = _PROBE_IP_RE.match(remaining)
-    if not m:
-        return None
-    state.address = m.group(1)
-    state.mpls = _parse_mpls_label(m.group(2)) if m.group(2) else None
-    return _build_probe(state.address, float(m.group(3)), state.mpls), m.end()
-
-
-def _try_rtt_probe(remaining: str, state: _ProbeState) -> tuple[ProbeEntry, int] | None:
-    """Try to match an RTT-only probe (reuses previous address)."""
-    if not state.address:
-        return None
-    m = _PROBE_RTT_RE.match(remaining)
-    if not m:
-        return None
-    return _build_probe(state.address, float(m.group(1)), state.mpls), m.end()
-
-
-def _parse_probes(probe_text: str) -> dict[str, ProbeEntry]:
-    """Parse the probe results portion of a hop line.
-
-    In IOS traceroute, each probe is either a timeout (*), an IP with RTT,
-    an RTT reusing the previous IP, or an IP with MPLS label info.
-
-    Args:
-        probe_text: The text after the hop number.
-
-    Returns:
-        Dict of probes keyed by 1-based probe number (as string).
-    """
+def _parse_probes(text: str) -> dict[str, ProbeEntry]:
+    """Parse one line, retaining the responder across RTTs."""
     probes: dict[str, ProbeEntry] = {}
-    probe_num = 1
-    state = _ProbeState()
-    remaining = probe_text.strip()
-
-    while remaining:
-        remaining = remaining.strip()
-        if not remaining:
-            break
-
-        if remaining.startswith("*"):
-            probes[str(probe_num)] = ProbeEntry(timeout=True)
-            probe_num += 1
-            remaining = remaining[1:]
+    responder: ProbeEntry = {}
+    while text:
+        number = str(len(probes) + 1)
+        if text.startswith("*"):
+            probes[number] = {"timeout": True}
+            text = text[1:].lstrip()
             continue
 
-        # Try IP probe, then RTT-only probe
-        result = _try_ip_probe(remaining, state) or _try_rtt_probe(remaining, state)
-        if result:
-            entry, consumed = result
-            probes[str(probe_num)] = entry
-            probe_num += 1
-            remaining = remaining[consumed:]
+        if match := _RESPONDER_RE.match(text):
+            responder = _responder(match)
+            text = text[match.end() :].lstrip()
+            if vrf := _VRF_RE.fullmatch(text):
+                probes[number] = {
+                    **responder,
+                    "vrf_in": vrf[1],
+                    "vrf_in_id": int(vrf[2]),
+                    "vrf_out": vrf[3],
+                    "vrf_out_id": int(vrf[4]),
+                }
+                break
+
+        rtt = _PROBE_RTT_RE.match(text)
+        if not responder or not rtt:
+            # IOS can interleave other tokens with the probe results.
+            text = text.partition(" ")[2].lstrip()
             continue
-
-        # Skip unrecognized token
-        next_space = remaining.find(" ")
-        if next_space == -1:
-            break
-        remaining = remaining[next_space:]
-
+        probes[number] = {**responder, "rtt": float(rtt[1])}
+        text = text[rtt.end() :].lstrip()
     return probes
 
 
-def _parse_hop_line(line: str) -> tuple[str, HopEntry] | None:
-    """Parse a single hop line from traceroute output."""
-    m = _HOP_LINE_RE.match(line)
-    if not m:
-        return None
-
-    hop_number = str(int(m.group(1)))
-    probes = _parse_probes(m.group(2))
-
-    if not probes:
-        return None
-
-    return hop_number, HopEntry(probes=probes)
-
-
-def _parse_header(line: str) -> tuple[str, str | None] | None:
-    """Parse the traceroute header line for destination info.
-
-    Returns:
-        Tuple of (destination_address, destination_host) or None.
-    """
-    m = _TRACE_HEADER_RE.search(line)
-    if not m:
-        return None
-    hostname = m.group(1)
-    ip_addr = m.group(2)
-    host = hostname if hostname and hostname != ip_addr else None
-    return ip_addr, host
-
-
 def _parse_traceroute(output: str) -> TracerouteResult:
-    """Parse full traceroute output into structured data.
-
-    Args:
-        output: Raw CLI output from 'traceroute' command.
-
-    Returns:
-        Parsed traceroute result with hops keyed by hop number.
-
-    Raises:
-        ValueError: If no traceroute header or hops found.
-    """
-    destination_address: str | None = None
-    destination_host: str | None = None
-    hops: dict[str, HopEntry] = {}
-
-    for line in output.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-
-        # Parse header if not yet found
-        if destination_address is None:
-            header = _parse_header(stripped)
-            if header:
-                destination_address, destination_host = header
-                continue
-
-        # Parse hop lines
-        hop_result = _parse_hop_line(line)
-        if hop_result:
-            hop_num, hop_entry = hop_result
-            hops[hop_num] = hop_entry
-
-    if destination_address is None:
+    """Append wrapped replies to the most recent hop."""
+    header = _TRACE_HEADER_RE.search(output)
+    if not header:
         msg = "No traceroute header found in output"
         raise ValueError(msg)
+
+    hops: dict[str, HopEntry] = {}
+    current: dict[str, ProbeEntry] | None = None
+    for line in output[header.end() :].splitlines():
+        stripped = line.strip()
+        if hop := _HOP_LINE_RE.match(stripped):
+            probes = _parse_probes(hop[2])
+            if probes:
+                current = probes
+                hops[str(int(hop[1]))] = {"probes": current}
+        elif current is not None and (stripped == "*" or _RESPONDER_RE.match(stripped)):
+            for probe in _parse_probes(stripped).values():
+                current[str(len(current) + 1)] = probe
 
     if not hops:
         msg = "No traceroute hops found in output"
         raise ValueError(msg)
 
     result: TracerouteResult = {
-        "destination_address": destination_address,
+        "destination_address": header[2],
         "hops": hops,
     }
 
-    if destination_host:
-        result["destination_host"] = destination_host
+    if header[1] and header[1] != header[2]:
+        result["destination_host"] = header[1]
 
     return result
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"traceroute(?: (?P<ip>{IPV4_ADDRESS}))?",
+    doc_template="traceroute [<ip>]",
+)
 @register(OS.CISCO_IOS, "traceroute")
 class TracerouteParser(BaseParser[TracerouteResult]):
-    """Parser for 'traceroute' command on IOS.
+    """Parser for 'traceroute' command on IOS and IOS-XE.
 
     Example output::
 
