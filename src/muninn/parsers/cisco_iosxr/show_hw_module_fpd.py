@@ -38,7 +38,6 @@ _NA_SENTINELS = frozenset({"", "N/A", "-"})
 
 
 @register(OS.CISCO_IOSXR, "show hw-module fpd")
-@register(OS.CISCO_IOSXR, "show hw-module fpd location all")
 class ShowHwModuleFpdParser(BaseParser[ShowHwModuleFpdResult]):
     """Parser for 'show hw-module fpd' on 64-bit Cisco IOS-XR.
 
