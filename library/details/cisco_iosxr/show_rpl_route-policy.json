@@ -85,7 +85,7 @@
   "examples": [
     {
       "name": "Seven route policies covering conditions, set actions and terminal actions, excerpt of real output with names and values replaced",
-      "input": "Thu Dec 17 14:24:34.542 EST\nListing for all Route Policy objects\n\nroute-policy pass\n  pass\nend-policy\n!\nroute-policy FILTER-AS-PATH\n  if as-path in AS-PATH-LIST-1 then\n    pass\n  else\n    drop\n  endif\nend-policy\n!\nroute-policy SET-PREFERENCE\n  if destination in PREFIX-LIST-1 then\n    set local-preference 90\n    set weight 0\n    set community (1:1, 2:2, 3:3) additive\n  else\n    set community (1:1, 2:2, 3:3) additive\n  endif\nend-policy\n!\nroute-policy SET-CORE-TREE\n  set core-tree ingress-replication-default\nend-policy\n!\nroute-policy EVPN-COLOR-EXPORT\n  # APPLY TO EVPN EVI BGP USING \"route-policy export\"\n  if evpn-route-type is 1 or evpn-route-type is 3 then\n    set extcommunity color COLOR-1\n  endif\n  pass\nend-policy\n!\nroute-policy MATCH-COMMUNITY\n  if community matches-any COMMUNITY-LIST-1 then\n    drop\n  else\n    pass\n  endif\nend-policy\n!\nroute-policy MATCH-RT-AND-PREFIX\n  if extcommunity rt matches-any (65123:100) then\n    if destination in (0.0.0.0/0) then\n      pass\n    else\n      drop\n    endif\n  else\n    pass\n  endif\nend-policy\n!\n",
+      "input": "Thu Dec 17 14:24:34.542 EST\nListing for all Route Policy objects\n\nroute-policy pass\n  pass\nend-policy\n!\nroute-policy FILTER-AS-PATH\n  if as-path in AS-PATH-LIST-1 then\n    pass\n  else\n    drop\n  endif\nend-policy\n!\nroute-policy SET-PREFERENCE\n  if destination in PREFIX-LIST-1 then\n    set local-preference 90\n    set weight 0\n    set community (2:2, 3:3, 4:4) additive\n  else\n    set community (2:2, 3:3, 4:4) additive\n  endif\nend-policy\n!\nroute-policy SET-CORE-TREE\n  set core-tree ingress-replication-default\nend-policy\n!\nroute-policy EVPN-COLOR-EXPORT\n  # APPLY TO EVPN EVI BGP USING \"route-policy export\"\n  if evpn-route-type is 1 or evpn-route-type is 3 then\n    set extcommunity color COLOR-1\n  endif\n  pass\nend-policy\n!\nroute-policy MATCH-COMMUNITY\n  if community matches-any COMMUNITY-LIST-1 then\n    drop\n  else\n    pass\n  endif\nend-policy\n!\nroute-policy MATCH-RT-AND-PREFIX\n  if extcommunity rt matches-any (64513:102) then\n    if destination in (0.0.0.0/0) then\n      pass\n    else\n      drop\n    endif\n  else\n    pass\n  endif\nend-policy\n!\n",
       "expected": {
         "policies": {
           "pass": {
@@ -122,9 +122,9 @@
               "if destination in PREFIX-LIST-1 then",
               "set local-preference 90",
               "set weight 0",
-              "set community (1:1, 2:2, 3:3) additive",
+              "set community (2:2, 3:3, 4:4) additive",
               "else",
-              "set community (1:1, 2:2, 3:3) additive",
+              "set community (2:2, 3:3, 4:4) additive",
               "endif"
             ],
             "conditions": [
@@ -143,8 +143,8 @@
                 "0"
               ],
               "community": [
-                "(1:1, 2:2, 3:3) additive",
-                "(1:1, 2:2, 3:3) additive"
+                "(2:2, 3:3, 4:4) additive",
+                "(2:2, 3:3, 4:4) additive"
               ]
             }
           },
@@ -203,7 +203,7 @@
           },
           "MATCH-RT-AND-PREFIX": {
             "statements": [
-              "if extcommunity rt matches-any (65123:100) then",
+              "if extcommunity rt matches-any (64513:102) then",
               "if destination in (0.0.0.0/0) then",
               "pass",
               "else",
@@ -214,7 +214,7 @@
               "endif"
             ],
             "conditions": [
-              "extcommunity rt matches-any (65123:100)",
+              "extcommunity rt matches-any (64513:102)",
               "destination in (0.0.0.0/0)"
             ],
             "terminal_actions": [
