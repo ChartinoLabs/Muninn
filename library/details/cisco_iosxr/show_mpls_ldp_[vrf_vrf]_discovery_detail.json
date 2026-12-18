@@ -1,0 +1,145 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp [vrf <vrf>] discovery detail",
+  "schema": {
+    "name": "Discovery",
+    "fields": {
+      "local_ldp_id": {
+        "type": "str",
+        "required": true
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Source",
+              "fields": {
+                "direction": {
+                  "type": "str",
+                  "required": true
+                },
+                "interface_id": {
+                  "type": "str",
+                  "required": false
+                },
+                "vrf_id": {
+                  "type": "str",
+                  "required": false
+                },
+                "source_address": {
+                  "type": "str",
+                  "required": false
+                },
+                "transport_address": {
+                  "type": "str",
+                  "required": false
+                },
+                "hello_interval_seconds": {
+                  "type": "int",
+                  "required": false
+                },
+                "hello_due_in": {
+                  "type": "str",
+                  "required": false
+                },
+                "quick_start": {
+                  "type": "str",
+                  "required": false
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false
+                },
+                "peers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "name": "Peer",
+                      "fields": {
+                        "source_address": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "transport_address": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "hold_time_seconds": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "local_hold_time_seconds": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "peer_hold_time_seconds": {
+                          "type": "int",
+                          "required": false
+                        },
+                        "expires_in_seconds": {
+                          "type": "float",
+                          "required": false
+                        },
+                        "established": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "age": {
+                          "type": "str",
+                          "required": false
+                        },
+                        "failures": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "value": {
+                              "name": "Failure",
+                              "fields": {
+                                "reason": {
+                                  "type": "str",
+                                  "required": true
+                                },
+                                "last_up_for": {
+                                  "type": "str",
+                                  "required": false
+                                }
+                              }
+                            }
+                          },
+                          "required": false
+                        }
+                      }
+                    }
+                  },
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "targeted_hellos": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "ref",
+              "name": "Source"
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}

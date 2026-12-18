@@ -1,0 +1,57 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show segment-routing srv6 [locator <locator>] sid",
+  "schema": {
+    "name": "SidTable",
+    "fields": {
+      "locators": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "Sid",
+              "fields": {
+                "behavior": {
+                  "type": "str",
+                  "required": true
+                },
+                "context": {
+                  "type": "str",
+                  "required": false
+                },
+                "owner": {
+                  "type": "str",
+                  "required": false
+                },
+                "state": {
+                  "type": "str",
+                  "required": true
+                },
+                "rewrite": {
+                  "type": "str",
+                  "required": true
+                }
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "sids": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "ref",
+            "name": "Sid"
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": []
+}

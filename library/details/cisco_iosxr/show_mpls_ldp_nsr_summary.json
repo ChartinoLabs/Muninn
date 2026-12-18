@@ -1,0 +1,43 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp nsr summary",
+  "schema": {
+    "name": "Summary",
+    "fields": {
+      "total": {
+        "type": "int",
+        "required": false
+      },
+      "nsr_eligible": {
+        "type": "int",
+        "required": false
+      },
+      "synced": {
+        "type": "int",
+        "required": false
+      },
+      "states": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show mpls ldp nsr summary with synchronized",
+      "input": "RP/0/RP0/CPU0:F17-ASR9922#show mpls ldp nsr summary\nSat Mar 27 14:09:03.042 JST\n\nSessions:\n   Total: 1, NSR-eligible: 1, Sync-ed: 1\n      (1 Oper)\n",
+      "expected": {
+        "total": 1,
+        "nsr_eligible": 1,
+        "synced": 1,
+        "states": {
+          "Oper": 1
+        }
+      }
+    }
+  ]
+}

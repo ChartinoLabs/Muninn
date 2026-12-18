@@ -1,0 +1,64 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp bindings",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show mpls ldp bindings with peers",
+      "input": "RP/0/RP0/CPU0:F11-sjkIAN103#show mpls ldp bindings\n        Mon Sep 14 19:08:39.424 EST\n\n        10.94.1.1/32, rev 2\n                Local binding: label: ImpNull\n                Remote bindings: (2 peers)\n                    Peer                Label\n                    -----------------   ---------\n                    10.145.95.95:0       16002\n                    10.144.96.96:0       16001\n\n        10.145.95.95/32, rev 20\n                Local binding: label: 24001\n                Remote bindings: (2 peers)\n                    Peer                Label\n                    -----------------   ---------\n                    10.145.95.95:0       ImpNull\n                    10.144.96.96:0       16000\n",
+      "expected": {
+        "10.94.1.1/32": {
+          "revision": 2,
+          "local_label": "ImpNull",
+          "peer_count": 2,
+          "remote_bindings": {
+            "10.145.95.95:0": "16002",
+            "10.144.96.96:0": "16001"
+          }
+        },
+        "10.145.95.95/32": {
+          "revision": 20,
+          "local_label": "24001",
+          "peer_count": 2,
+          "remote_bindings": {
+            "10.145.95.95:0": "ImpNull",
+            "10.144.96.96:0": "16000"
+          }
+        }
+      }
+    },
+    {
+      "name": "show mpls ldp bindings with missing labels",
+      "input": "50.1.1.1/32, rev 0 (no route)\n        No local binding\n        Remote bindings: (3 peers)\n            Peer                Label\n            -----------------   ---------\n            50.1.1.2:0          24010\n            50.1.1.4:0          24013\n            50.1.1.6:0          24017\n50.1.1.2/32, rev 267\n        Local binding: label: 24000\n        Remote bindings: (3 peers)\n            Peer                Label\n            -----------------   ---------\n            50.1.1.2:0          ImpNull\n            50.1.1.4:0          24018\n            50.1.1.6:0          24014\n2.2.2.2/32, rev 0\n        No local binding (label OOR)\n        No remote bindings\n",
+      "expected": {
+        "50.1.1.1/32": {
+          "revision": 0,
+          "route_status": "no route",
+          "local_binding_missing": true,
+          "peer_count": 3,
+          "remote_bindings": {
+            "50.1.1.2:0": "24010",
+            "50.1.1.4:0": "24013",
+            "50.1.1.6:0": "24017"
+          }
+        },
+        "50.1.1.2/32": {
+          "revision": 267,
+          "local_label": "24000",
+          "peer_count": 3,
+          "remote_bindings": {
+            "50.1.1.2:0": "ImpNull",
+            "50.1.1.4:0": "24018",
+            "50.1.1.6:0": "24014"
+          }
+        },
+        "2.2.2.2/32": {
+          "revision": 0,
+          "local_binding_missing": true,
+          "local_reason": "label OOR",
+          "remote_bindings": {}
+        }
+      }
+    }
+  ]
+}

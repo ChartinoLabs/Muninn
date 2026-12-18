@@ -1,0 +1,214 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rsvp session detail",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show rsvp session detail with multiple sessions",
+      "input": "RP/0/RP0/CPU0:F17-ASR9922#show rsvp session detail\nTue Mar 30 16:19:12.369 JST\nSESSION: IPv4-LSP Addr: 17.17.17.17, TunID: 15060, ExtID: 141.141.141.141\n PSBs: 1, RSBs: 1, Requests: 1\n LSPId: 5\n Tunnel Name: NHOP_15060_F141-ASR9912_Hu0000_F17-ASR922_Hu0000\n  RSVP Path Info:\n   InLabel: TenGigE0/2/0/0, 3\n   Incoming Address: 99.33.0.1\n   Explicit Route:\n     Strict, 99.33.0.1/32\n     Strict, 17.17.17.17/32\n   Record Route:\n     IPv4 99.33.0.2, flags 0x0\n     IPv4 20.51.0.1, flags 0x0\n     IPv4 27.90.132.57, flags 0x0\n   Tspec: avg rate=0, burst=1K, peak rate=0\n  RSVP Resv Info:\n   OutLabel: No intf, No label\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=0, burst=1K, peak rate=0\n\nSESSION: IPv4-LSP Addr: 17.17.17.17, TunID: 16370, ExtID: 107.107.107.107\n PSBs: 1, RSBs: 1, Requests: 1\n LSPId: 14\n Tunnel Name: NNHOP_16370_F107-ASR9001_F141-ASR9912_F17-ASR9922\n  RSVP Path Info:\n   InLabel: TenGigE0/2/0/0, 3\n   Incoming Address: 99.33.0.1\n   Explicit Route:\n     Strict, 99.33.0.1/32\n     Strict, 17.17.17.17/32\n   Record Route:\n     IPv4 99.33.0.2, flags 0x0\n     IPv4 20.51.0.1, flags 0x0\n   Tspec: avg rate=0, burst=1K, peak rate=0\n  RSVP Resv Info:\n   OutLabel: No intf, No label\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=0, burst=1K, peak rate=0\n\nSESSION: IPv4-LSP Addr: 17.17.17.17, TunID: 16710, ExtID: 107.107.107.107\n PSBs: 1, RSBs: 1, Requests: 1\n LSPId: 23\n Tunnel Name: NNHOP_16710_F107-ASR9001_F106-ASR9001_F17-ASR9922\n  RSVP Path Info:\n   InLabel: HundredGigE0/0/0/0, 3\n   Incoming Address: 20.50.0.2\n   Explicit Route:\n     Strict, 20.50.0.2/32\n     Strict, 17.17.17.17/32\n   Record Route:\n     IPv4 20.50.0.1, flags 0x0\n     IPv4 27.90.132.58, flags 0x0\n   Tspec: avg rate=0, burst=1K, peak rate=0\n  RSVP Resv Info:\n   OutLabel: No intf, No label\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=0, burst=1K, peak rate=0\n\nSESSION: IPv4-LSP Addr: 17.17.17.17, TunID: 55000, ExtID: 109.109.109.109\n PSBs: 1, RSBs: 1, Requests: 1\n LSPId: 22\n Tunnel Name: 55000_F109-ASR9001_F17-ASR9922\n  RSVP Path Info:\n   InLabel: HundredGigE0/0/0/0, 3\n   Incoming Address: 20.50.0.2\n   Explicit Route:\n     Strict, 20.50.0.2/32\n     Strict, 17.17.17.17/32\n   Record Route:\n     IPv4 20.50.0.1, flags 0x0\n     IPv4 21.50.0.2, flags 0x0\n   Tspec: avg rate=0, burst=1K, peak rate=0\n  RSVP Resv Info:\n   OutLabel: No intf, No label\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=0, burst=1K, peak rate=0\n\nSESSION: IPv4-LSP Addr: 17.17.17.17, TunID: 56000, ExtID: 108.108.108.108\n PSBs: 1, RSBs: 1, Requests: 1\n LSPId: 13\n Tunnel Name: 56000_F108-ASR9001_F17-ASR9922\n  RSVP Path Info:\n   InLabel: HundredGigE0/0/0/0, 3\n   Incoming Address: 20.50.0.2\n   Explicit Route:\n     Strict, 20.50.0.2/32\n     Strict, 17.17.17.17/32\n   Record Route:\n     IPv4 20.50.0.1, flags 0x0\n     IPv4 21.50.0.2, flags 0x0\n     IPv4 37.25.0.2, flags 0x0\n   Tspec: avg rate=0, burst=1K, peak rate=0\n  RSVP Resv Info:\n   OutLabel: No intf, No label\n   FRR OutLabel: No intf, No label\n   Record Route: None\n   Fspec: avg rate=0, burst=1K, peak rate=0\n",
+      "expected": {
+        "IPv4-LSP": {
+          "17.17.17.17": {
+            "15060": {
+              "141.141.141.141": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "lsps": {
+                  "5": {
+                    "tunnel_name": "NHOP_15060_F141-ASR9912_Hu0000_F17-ASR922_Hu0000",
+                    "path": {
+                      "in_label": {
+                        "interface": "TenGigabitEthernet0/2/0/0",
+                        "label": 3
+                      },
+                      "incoming_address": "99.33.0.1",
+                      "explicit_route": [
+                        "Strict, 99.33.0.1/32",
+                        "Strict, 17.17.17.17/32"
+                      ],
+                      "record_route": [
+                        "IPv4 99.33.0.2, flags 0x0",
+                        "IPv4 20.51.0.1, flags 0x0",
+                        "IPv4 27.90.132.57, flags 0x0"
+                      ],
+                      "tspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    },
+                    "reservation": {
+                      "fspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "16370": {
+              "107.107.107.107": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "lsps": {
+                  "14": {
+                    "tunnel_name": "NNHOP_16370_F107-ASR9001_F141-ASR9912_F17-ASR9922",
+                    "path": {
+                      "in_label": {
+                        "interface": "TenGigabitEthernet0/2/0/0",
+                        "label": 3
+                      },
+                      "incoming_address": "99.33.0.1",
+                      "explicit_route": [
+                        "Strict, 99.33.0.1/32",
+                        "Strict, 17.17.17.17/32"
+                      ],
+                      "record_route": [
+                        "IPv4 99.33.0.2, flags 0x0",
+                        "IPv4 20.51.0.1, flags 0x0"
+                      ],
+                      "tspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    },
+                    "reservation": {
+                      "fspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "16710": {
+              "107.107.107.107": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "lsps": {
+                  "23": {
+                    "tunnel_name": "NNHOP_16710_F107-ASR9001_F106-ASR9001_F17-ASR9922",
+                    "path": {
+                      "in_label": {
+                        "interface": "HundredGigabitEthernet0/0/0/0",
+                        "label": 3
+                      },
+                      "incoming_address": "20.50.0.2",
+                      "explicit_route": [
+                        "Strict, 20.50.0.2/32",
+                        "Strict, 17.17.17.17/32"
+                      ],
+                      "record_route": [
+                        "IPv4 20.50.0.1, flags 0x0",
+                        "IPv4 27.90.132.58, flags 0x0"
+                      ],
+                      "tspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    },
+                    "reservation": {
+                      "fspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "55000": {
+              "109.109.109.109": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "lsps": {
+                  "22": {
+                    "tunnel_name": "55000_F109-ASR9001_F17-ASR9922",
+                    "path": {
+                      "in_label": {
+                        "interface": "HundredGigabitEthernet0/0/0/0",
+                        "label": 3
+                      },
+                      "incoming_address": "20.50.0.2",
+                      "explicit_route": [
+                        "Strict, 20.50.0.2/32",
+                        "Strict, 17.17.17.17/32"
+                      ],
+                      "record_route": [
+                        "IPv4 20.50.0.1, flags 0x0",
+                        "IPv4 21.50.0.2, flags 0x0"
+                      ],
+                      "tspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    },
+                    "reservation": {
+                      "fspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "56000": {
+              "108.108.108.108": {
+                "psbs": 1,
+                "rsbs": 1,
+                "requests": 1,
+                "lsps": {
+                  "13": {
+                    "tunnel_name": "56000_F108-ASR9001_F17-ASR9922",
+                    "path": {
+                      "in_label": {
+                        "interface": "HundredGigabitEthernet0/0/0/0",
+                        "label": 3
+                      },
+                      "incoming_address": "20.50.0.2",
+                      "explicit_route": [
+                        "Strict, 20.50.0.2/32",
+                        "Strict, 17.17.17.17/32"
+                      ],
+                      "record_route": [
+                        "IPv4 20.50.0.1, flags 0x0",
+                        "IPv4 21.50.0.2, flags 0x0",
+                        "IPv4 37.25.0.2, flags 0x0"
+                      ],
+                      "tspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    },
+                    "reservation": {
+                      "fspec": {
+                        "average_rate": "0",
+                        "burst": "1K",
+                        "peak_rate": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

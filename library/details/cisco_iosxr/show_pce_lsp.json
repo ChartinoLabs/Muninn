@@ -1,0 +1,27 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show pce lsp",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show pce lsp with segment routing",
+      "input": "\nRP/0/RSP0/CPU0:router# show pce lsp\n\nPCE's tunnel database:\n----------------------\nPCC 192.168.0.1:\n\nTunnel Name: rtrA_t1\nLSPs:\nLSP[0]:\nsource 192.168.0.1, destination 192.168.0.4, tunnel ID 1, LSP ID 2\nState: Admin up, Operation up\nSetup type: Segment Routing\nBinding SID: 24013\n",
+      "expected": {
+        "192.168.0.1": {
+          "rtrA_t1": {
+            "0": {
+              "source": "192.168.0.1",
+              "destination": "192.168.0.4",
+              "tunnel_id": 1,
+              "lsp_id": 2,
+              "admin_state": "up",
+              "operational_state": "up",
+              "setup_type": "Segment Routing",
+              "binding_sid": 24013
+            }
+          }
+        }
+      }
+    }
+  ]
+}

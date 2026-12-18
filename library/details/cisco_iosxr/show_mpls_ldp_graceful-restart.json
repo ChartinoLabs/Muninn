@@ -1,0 +1,61 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mpls ldp graceful-restart",
+  "schema": {
+    "name": "Restart",
+    "fields": {
+      "forwarding_state_hold_timer": {
+        "type": "str",
+        "required": false
+      },
+      "neighbor_count": {
+        "type": "int",
+        "required": false
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Neighbor",
+            "fields": {
+              "up": {
+                "type": "str",
+                "required": true
+              },
+              "connect_count": {
+                "type": "int",
+                "required": true
+              },
+              "liveness_timer": {
+                "type": "str",
+                "required": false
+              },
+              "recovery_timer": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "show mpls ldp graceful-restart with connected",
+      "input": "RP/0/RP0/CPU0:F141-ASR9912#show mpls ldp graceful-restart\nWed Mar 24 21:21:13.215 JST\n\n  Forwarding State Hold timer : Not Running\n  GR Neighbors                : 1\n\n   Neighbor ID      Up  Connect Count  Liveness Timer      Recovery Timer\n   ---------------  --  -------------  ------------------  ------------------\n   17.17.17.17      Y        4                -                   -\n",
+      "expected": {
+        "neighbors": {
+          "17.17.17.17": {
+            "up": "Y",
+            "connect_count": 4
+          }
+        },
+        "forwarding_state_hold_timer": "Not Running",
+        "neighbor_count": 1
+      }
+    }
+  ]
+}

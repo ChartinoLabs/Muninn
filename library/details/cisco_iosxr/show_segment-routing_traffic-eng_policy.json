@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show segment-routing traffic-eng policy",
+  "schema": null,
+  "examples": [
+    {
+      "name": "show segment-routing traffic-eng policy with dynamic",
+      "input": "SR-TE policy database\n---------------------\n\nColor: 30, End-point: 10.0.0.14\n  Name: srte_c_30_ep_10.0.0.14\n  Status:\n    Admin: up  Operational: up for 00:00:04 (since Oct  3 12:04:44.675)\n  Candidate-paths:\n    Preference: 100 (configuration) (active) (reoptimizing)\n      Name: srte_c_30_ep_10.0.0.14\n      Requested BSID: dynamic\n      PCC info:\n        Symbolic name: cfg_srte_c_30_ep_10.0.0.14_discr_100\n        PLSP-ID: 1\n      Constraints:\n        Protection Type: protected-preferred\n        Maximum SID Depth: 12\n      Dynamic (pce 10.0.0.11) (valid)\n        Metric Type: TE,   Path Accumulated Metric: 260\n          24000 [Adjacency-SID, 10.2.12.1 - 10.2.12.2]\n          24008 [Adjacency-SID, 10.12.14.1 - 10.12.14.2]\n  Attributes:\n    Binding SID: 26628\n    Forward Class: Not Configured\n    Steering labeled-services disabled: no\n    Steering BGP disabled: no\n    IPv6 caps enable: yes\n    Invalidation drop enabled: no\n    Max Install Standby Candidate Paths: 0\n",
+      "expected": {
+        "30": {
+          "10.0.0.14": {
+            "name": "srte_c_30_ep_10.0.0.14",
+            "admin_state": "up",
+            "operational_state": "up",
+            "duration": "00:00:04",
+            "since": "Oct  3 12:04:44.675",
+            "candidates": {
+              "100": {
+                "origin": "configuration",
+                "flags": [
+                  "active",
+                  "reoptimizing"
+                ],
+                "name": "srte_c_30_ep_10.0.0.14",
+                "requested_bsid": "dynamic",
+                "symbolic_name": "cfg_srte_c_30_ep_10.0.0.14_discr_100",
+                "plsp_id": 1,
+                "protection_type": "protected-preferred",
+                "maximum_sid_depth": 12,
+                "path_type": "Dynamic",
+                "pce": "10.0.0.11",
+                "validity": "valid",
+                "metric_type": "TE",
+                "accumulated_metric": 260,
+                "segments": [
+                  "24000 [Adjacency-SID, 10.2.12.1 - 10.2.12.2]",
+                  "24008 [Adjacency-SID, 10.12.14.1 - 10.12.14.2]"
+                ]
+              }
+            },
+            "binding_sid": 26628,
+            "forward_class": "Not Configured",
+            "steering_labeled_services_disabled": "no",
+            "steering_bgp_disabled": "no",
+            "ipv6_caps_enable": "yes",
+            "invalidation_drop_enabled": "no",
+            "max_install_standby_candidate_paths": 0
+          }
+        }
+      }
+    }
+  ]
+}
