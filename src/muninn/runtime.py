@@ -462,6 +462,7 @@ _NOTHING_TO_REPORT = {
         r"% None of the requested address families are configured"
         r" for instance '[^'\n]+'\(\d+\)"
         r"|Legend: pp = Partially Programmed\."
+        r"|No references to this set or policy were found"
         r"|(?i:(?:%\s*)?(?:RSVP|MPLS[- ]TE|MPLS Traffic Engineering)"
         r"(?: process)? (?:is )?not (?:active|running|enabled|configured)\.?)"
         r"|(?:Global Neighbor:\s+\S+\s+)?Interface Neighbor\s+Interface(?:\s+-+\s+-+)?"
