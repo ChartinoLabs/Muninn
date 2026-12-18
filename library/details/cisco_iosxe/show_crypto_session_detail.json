@@ -1,0 +1,482 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto session detail",
+  "schema": {
+    "name": "ShowCryptoSessionDetailResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "CryptoSessionEntry",
+            "fields": {
+              "peer_address": {
+                "type": "str",
+                "required": true
+              },
+              "peer_port": {
+                "type": "int",
+                "required": true
+              },
+              "session_id": {
+                "type": "int",
+                "required": false
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "interface": {
+                "type": "str",
+                "required": false
+              },
+              "uptime": {
+                "type": "str",
+                "required": false
+              },
+              "session_status": {
+                "type": "str",
+                "required": false
+              },
+              "fvrf": {
+                "type": "str",
+                "required": false
+              },
+              "phase1_id": {
+                "type": "str",
+                "required": false
+              },
+              "desc": {
+                "type": "str",
+                "required": false
+              },
+              "username": {
+                "type": "str",
+                "required": false
+              },
+              "profile": {
+                "type": "str",
+                "required": false
+              },
+              "ivrf": {
+                "type": "str",
+                "required": false
+              },
+              "ike_sa": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "value": {
+                          "name": "IkeSaEntry",
+                          "fields": {
+                            "local_address": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "local_port": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "remote_address": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "remote_port": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "sa_status": {
+                              "type": "str",
+                              "required": true
+                            },
+                            "version": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "capabilities": {
+                              "type": "str",
+                              "required": false
+                            },
+                            "connid": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "lifetime": {
+                              "type": "str",
+                              "required": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false
+              },
+              "ipsec_flow": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "IpsecFlowEntry",
+                    "fields": {
+                      "active_sas": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "origin": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "inbound": {
+                        "type": {
+                          "name": "FlowTraffic",
+                          "fields": {
+                            "packets": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "drops": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "lifetime_seconds": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "lifetime_kb": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "volume_rekey_disabled": {
+                              "type": "bool",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "outbound": {
+                        "type": {
+                          "type": "ref",
+                          "name": "FlowTraffic"
+                        },
+                        "required": false
+                      },
+                      "counters": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "int"
+                        },
+                        "required": false
+                      },
+                      "ip_mtu_idb": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "pkts_encaps": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pkts_encrypt": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pkts_digest": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pkts_decaps": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pkts_decrypt": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "pkts_verify": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "local_crypto_endpt": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "remote_crypto_endpt": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "path_mtu": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "ip_mtu": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "current_outbound_spi": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "inbound_esp_sas": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "IpsecSaEntry",
+                            "fields": {
+                              "spi": {
+                                "type": "str",
+                                "required": true
+                              },
+                              "transform": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "in_use_settings": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "conn_id": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "flow_id": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "spi_decimal": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "sibling_flags": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "remaining_key_lifetime": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "replay_detection_support": {
+                                "type": "str",
+                                "required": false
+                              }
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "outbound_esp_sas": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "type": "ref",
+                            "name": "IpsecSaEntry"
+                          }
+                        },
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two flows with different protocols and drop counts",
+      "input": "Interface: Tunnel0\nSession status: UP-ACTIVE\nPeer: 10.1.1.3 port 500 fvrf: (none) ivrf: (none)\n      Desc: this is my peer at 10.1.1.3:500 Green\n      Phase1_id: 10.1.1.3\n  IKE SA: local 10.1.1.4/500 remote 10.1.1.3/500 Active\n          Capabilities:(none) connid:3 lifetime:22:03:24\n  IPSEC FLOW: permit 47 host 10.1.1.4 host 10.1.1.3\n        Active SAs: 0, origin: crypto map\n        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) 0/0\n        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) 0/0\n  IPSEC FLOW: permit ip host 10.1.1.4 host 10.1.1.3\n        Active SAs: 4, origin: crypto map\n        Inbound:  #pkts dec'ed 4 drop 0 life (KB/Sec) 4605665/2949\n        Outbound: #pkts enc'ed 4 drop 1 life (KB/Sec) 4605665/2949\n",
+      "expected": {
+        "sessions": {
+          "10.1.1.3": {
+            "peer_address": "10.1.1.3",
+            "peer_port": 500,
+            "interface": "Tunnel0",
+            "status": "UP-ACTIVE",
+            "desc": "this is my peer at 10.1.1.3:500 Green",
+            "phase1_id": "10.1.1.3",
+            "ike_sa": {
+              "10.1.1.4": {
+                "500": {
+                  "10.1.1.3": {
+                    "500": {
+                      "local_address": "10.1.1.4",
+                      "local_port": 500,
+                      "remote_address": "10.1.1.3",
+                      "remote_port": 500,
+                      "sa_status": "Active",
+                      "connid": 3,
+                      "lifetime": "22:03:24"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit 47 host 10.1.1.4 host 10.1.1.3": {
+                "active_sas": 0,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 0,
+                  "lifetime_kb": 0
+                },
+                "outbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 0,
+                  "lifetime_kb": 0
+                }
+              },
+              "permit ip host 10.1.1.4 host 10.1.1.3": {
+                "active_sas": 4,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 4,
+                  "drops": 0,
+                  "lifetime_seconds": 2949,
+                  "lifetime_kb": 4605665
+                },
+                "outbound": {
+                  "packets": 4,
+                  "drops": 1,
+                  "lifetime_seconds": 2949,
+                  "lifetime_kb": 4605665
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IKEv2 peer with front and inside VRFs",
+      "input": "Crypto session current status\n\nCode: C - IKE Configuration mode, D - Dead Peer Detection\nK - Keepalives, N - NAT-traversal, T - cTCP encapsulation\nX - IKE Extended Authentication, F - IKE Fragmentation\nR - IKE Auto Reconnect, U - IKE Dynamic Route Update\nS - SIP VPN\n\nInterface: Tunnel0\nProfile: polaris-test\nUptime: 00:27:42\nSession status: UP-ACTIVE\nPeer: 1.1.1.1 port 500 fvrf: myf-vrf ivrf: myi-vrf\n      Phase1_id: polaris-test.polaris-test\n      Desc: (none)\n  Session ID: 3\n  IKEv2 SA: local 2.2.2.2/500 remote 1.1.1.1/500 Active\n          Capabilities:U connid:1 lifetime:23:32:18\n  IPSEC FLOW: permit 47 host 2.2.2.2 host 1.1.1.1\n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 0 drop 0 life (KB/Sec) 4319919/1937\n        Outbound: #pkts enc'ed 0 drop 0 life (KB/Sec) 4319919/1937\n",
+      "expected": {
+        "sessions": {
+          "1.1.1.1": {
+            "peer_address": "1.1.1.1",
+            "peer_port": 500,
+            "fvrf": "myf-vrf",
+            "ivrf": "myi-vrf",
+            "interface": "Tunnel0",
+            "profile": "polaris-test",
+            "uptime": "00:27:42",
+            "status": "UP-ACTIVE",
+            "phase1_id": "polaris-test.polaris-test",
+            "session_id": 3,
+            "ike_sa": {
+              "2.2.2.2": {
+                "500": {
+                  "1.1.1.1": {
+                    "500": {
+                      "local_address": "2.2.2.2",
+                      "local_port": 500,
+                      "remote_address": "1.1.1.1",
+                      "remote_port": 500,
+                      "sa_status": "Active",
+                      "version": "v2",
+                      "capabilities": "U",
+                      "connid": 1,
+                      "lifetime": "23:32:18"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit 47 host 2.2.2.2 host 1.1.1.1": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 1937,
+                  "lifetime_kb": 4319919
+                },
+                "outbound": {
+                  "packets": 0,
+                  "drops": 0,
+                  "lifetime_seconds": 1937,
+                  "lifetime_kb": 4319919
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IKEv1 session with volume rekey disabled",
+      "input": "Crypto session current status\n\nCode: C - IKE Configuration mode, D - Dead Peer Detection\nK - Keepalives, N - NAT-traversal, T - cTCP encapsulation\nX - IKE Extended Authentication, F - IKE Fragmentation\nR - IKE Auto Reconnect, U - IKE Dynamic Route Update\nS - SIP VPN\n\nInterface: Tunnel13\nProfile: GS-GRE:ISAKMP\nUptime: 3d18h\nSession status: UP-ACTIVE\nPeer: 11.0.2.1 port 500 fvrf: (none) ivrf: (none)\n      Phase1_id: 11.0.2.1\n      Desc: (none)\n  Session ID: 0\n  IKEv1 SA: local 11.0.2.2/500 remote 11.0.2.1/500 Active\n          Capabilities:D connid:1042 lifetime:05:50:03\n  IPSEC FLOW: permit 47 host 11.0.2.2 host 11.0.2.1\n        Active SAs: 2, origin: crypto map\n        Inbound:  #pkts dec'ed 449282 drop 0 life (KB/Sec) KB Vol Rekey Disabled/3060\n        Outbound: #pkts enc'ed 772730 drop 0 life (KB/Sec) KB Vol Rekey Disabled/3060\n",
+      "expected": {
+        "sessions": {
+          "11.0.2.1": {
+            "peer_address": "11.0.2.1",
+            "peer_port": 500,
+            "interface": "Tunnel13",
+            "profile": "GS-GRE:ISAKMP",
+            "uptime": "3d18h",
+            "status": "UP-ACTIVE",
+            "phase1_id": "11.0.2.1",
+            "session_id": 0,
+            "ike_sa": {
+              "11.0.2.2": {
+                "500": {
+                  "11.0.2.1": {
+                    "500": {
+                      "local_address": "11.0.2.2",
+                      "local_port": 500,
+                      "remote_address": "11.0.2.1",
+                      "remote_port": 500,
+                      "sa_status": "Active",
+                      "version": "v1",
+                      "capabilities": "D",
+                      "connid": 1042,
+                      "lifetime": "05:50:03"
+                    }
+                  }
+                }
+              }
+            },
+            "ipsec_flow": {
+              "permit 47 host 11.0.2.2 host 11.0.2.1": {
+                "active_sas": 2,
+                "origin": "crypto map",
+                "inbound": {
+                  "packets": 449282,
+                  "drops": 0,
+                  "lifetime_seconds": 3060,
+                  "volume_rekey_disabled": true
+                },
+                "outbound": {
+                  "packets": 772730,
+                  "drops": 0,
+                  "lifetime_seconds": 3060,
+                  "volume_rekey_disabled": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

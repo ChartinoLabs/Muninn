@@ -19,6 +19,10 @@
                 "type": "int",
                 "required": true
               },
+              "session_id": {
+                "type": "int",
+                "required": false
+              },
               "status": {
                 "type": "str",
                 "required": true
@@ -95,6 +99,10 @@
                               "type": "str",
                               "required": true
                             },
+                            "version": {
+                              "type": "str",
+                              "required": false
+                            },
                             "capabilities": {
                               "type": "str",
                               "required": false
@@ -124,11 +132,58 @@
                     "fields": {
                       "active_sas": {
                         "type": "int",
-                        "required": true
+                        "required": false
                       },
                       "origin": {
                         "type": "str",
-                        "required": true
+                        "required": false
+                      },
+                      "inbound": {
+                        "type": {
+                          "name": "FlowTraffic",
+                          "fields": {
+                            "packets": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "drops": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "lifetime_seconds": {
+                              "type": "int",
+                              "required": true
+                            },
+                            "lifetime_kb": {
+                              "type": "int",
+                              "required": false
+                            },
+                            "volume_rekey_disabled": {
+                              "type": "bool",
+                              "required": false
+                            }
+                          }
+                        },
+                        "required": false
+                      },
+                      "outbound": {
+                        "type": {
+                          "type": "ref",
+                          "name": "FlowTraffic"
+                        },
+                        "required": false
+                      },
+                      "counters": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "value": "int"
+                        },
+                        "required": false
+                      },
+                      "ip_mtu_idb": {
+                        "type": "str",
+                        "required": false
                       },
                       "pkts_encaps": {
                         "type": "int",
@@ -199,6 +254,22 @@
                               "flow_id": {
                                 "type": "str",
                                 "required": false
+                              },
+                              "spi_decimal": {
+                                "type": "int",
+                                "required": false
+                              },
+                              "sibling_flags": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "remaining_key_lifetime": {
+                                "type": "str",
+                                "required": false
+                              },
+                              "replay_detection_support": {
+                                "type": "str",
+                                "required": false
                               }
                             }
                           }
@@ -236,9 +307,9 @@
           "10.1.1.1": {
             "peer_address": "10.1.1.1",
             "peer_port": 500,
-            "status": "UP-ACTIVE",
             "interface": "Tunnel0",
             "uptime": "01:23:45",
+            "status": "UP-ACTIVE",
             "session_status": "UP-ACTIVE",
             "fvrf": "none",
             "phase1_id": "10.1.1.1",
@@ -265,33 +336,64 @@
               "permit ip 192.168.1.0/255.255.255.0 192.168.2.0/255.255.255.0": {
                 "active_sas": 2,
                 "origin": "crypto map",
+                "inbound": {
+                  "packets": 14526,
+                  "drops": 0,
+                  "lifetime_seconds": 3415,
+                  "lifetime_kb": 4467197
+                },
+                "outbound": {
+                  "packets": 14527,
+                  "drops": 0,
+                  "lifetime_seconds": 3415,
+                  "lifetime_kb": 4467197
+                },
                 "pkts_encaps": 14527,
                 "pkts_encrypt": 14527,
                 "pkts_digest": 14527,
                 "pkts_decaps": 14526,
                 "pkts_decrypt": 14526,
                 "pkts_verify": 14526,
+                "counters": {
+                  "#pkts compressed": 0,
+                  "#pkts decompressed": 0,
+                  "#pkts not compressed": 0,
+                  "#pkts compr. failed": 0,
+                  "#pkts not decompressed": 0,
+                  "#pkts decompress failed": 0,
+                  "#send errors": 0,
+                  "#recv errors": 0
+                },
                 "local_crypto_endpt": "10.0.0.1",
                 "remote_crypto_endpt": "10.1.1.1",
                 "path_mtu": 1500,
                 "ip_mtu": 1500,
+                "ip_mtu_idb": "Tunnel0",
                 "current_outbound_spi": "0xA1B2C3D4",
                 "inbound_esp_sas": [
                   {
                     "spi": "0xD4C3B2A1",
+                    "spi_decimal": 3569849121,
                     "transform": "esp-256-aes esp-sha-hmac",
                     "in_use_settings": "Tunnel",
                     "conn_id": 2001,
-                    "flow_id": "SW:1"
+                    "flow_id": "SW:1",
+                    "sibling_flags": "80000046",
+                    "remaining_key_lifetime": "(4467197/3415)",
+                    "replay_detection_support": "Y"
                   }
                 ],
                 "outbound_esp_sas": [
                   {
                     "spi": "0xA1B2C3D4",
+                    "spi_decimal": 2712847316,
                     "transform": "esp-256-aes esp-sha-hmac",
                     "in_use_settings": "Tunnel",
                     "conn_id": 2002,
-                    "flow_id": "SW:2"
+                    "flow_id": "SW:2",
+                    "sibling_flags": "80000046",
+                    "remaining_key_lifetime": "(4467197/3415)",
+                    "replay_detection_support": "Y"
                   }
                 ]
               }
@@ -300,9 +402,9 @@
           "10.2.2.2": {
             "peer_address": "10.2.2.2",
             "peer_port": 500,
-            "status": "UP-ACTIVE",
             "interface": "Tunnel1",
             "uptime": "00:45:30",
+            "status": "UP-ACTIVE",
             "session_status": "UP-ACTIVE",
             "fvrf": "none",
             "phase1_id": "10.2.2.2",
@@ -334,27 +436,36 @@
                 "pkts_decaps": 7845,
                 "pkts_decrypt": 7845,
                 "pkts_verify": 7845,
+                "counters": {
+                  "#send errors": 0,
+                  "#recv errors": 0
+                },
                 "local_crypto_endpt": "10.0.0.1",
                 "remote_crypto_endpt": "10.2.2.2",
                 "path_mtu": 1500,
                 "ip_mtu": 1500,
+                "ip_mtu_idb": "Tunnel1",
                 "current_outbound_spi": "0xE5F6A7B8",
                 "inbound_esp_sas": [
                   {
                     "spi": "0xB8A7F6E5",
+                    "spi_decimal": 3098478309,
                     "transform": "esp-256-aes esp-sha-hmac",
                     "in_use_settings": "Tunnel",
                     "conn_id": 2003,
-                    "flow_id": "SW:3"
+                    "flow_id": "SW:3",
+                    "sibling_flags": "80000046"
                   }
                 ],
                 "outbound_esp_sas": [
                   {
                     "spi": "0xE5F6A7B8",
+                    "spi_decimal": 3858909112,
                     "transform": "esp-256-aes esp-sha-hmac",
                     "in_use_settings": "Tunnel",
                     "conn_id": 2004,
-                    "flow_id": "SW:4"
+                    "flow_id": "SW:4",
+                    "sibling_flags": "80000046"
                   }
                 ]
               }

@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show access-session",
+  "schema": {
+    "name": "ShowAuthenticationSessionsResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "name": "AuthSessionEntry",
+              "fields": {
+                "method": {
+                  "type": "str",
+                  "required": false
+                },
+                "domain": {
+                  "type": "str",
+                  "required": true
+                },
+                "status": {
+                  "type": "str",
+                  "required": true
+                },
+                "session_id": {
+                  "type": "str",
+                  "required": true
+                },
+                "fg": {
+                  "type": "str",
+                  "required": false
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "session_count": {
+        "type": "int",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single authorized data session with count",
+      "input": "Interface                MAC Address    Method  Domain  Status Fg  Session ID\n--------------------------------------------------------------------------------------------\nGi1/0/1                  f4cf.beff.9cb1 dot1x   DATA    Auth        000000000000000BB6FC9EAF\n\nSession count = 1\n",
+      "expected": {
+        "sessions": {
+          "GigabitEthernet1/0/1": {
+            "f4cf.beff.9cb1": {
+              "domain": "DATA",
+              "status": "Auth",
+              "session_id": "000000000000000BB6FC9EAF",
+              "method": "dot1x"
+            }
+          }
+        },
+        "session_count": 1
+      }
+    },
+    {
+      "name": "Explicit no sessions message",
+      "input": "No sessions currently exist\n",
+      "expected": {
+        "sessions": {}
+      }
+    }
+  ]
+}
