@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxr",
+  "command": "admin show sdr",
+  "schema": {
+    "name": "AdminShowSdrResult",
+    "fields": {
+      "sdrs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AdminSdr",
+            "fields": {
+              "nodes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "AdminSdrNode",
+                    "fields": {
+                      "ip_address": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true
+                      },
+                      "boot_count": {
+                        "type": "int",
+                        "required": false
+                      },
+                      "time_started": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default SDR with three VMs; addresses replaced",
+      "input": "Thu Dec 17 14:24:35.081 EST\n\nSDR: default-sdr\nLocation     IP Address      Status           Boot Count  Time Started\n-----------------------------------------------------------------------------\n0/RP0/VM1    10.0.0.10       RUNNING          3           09/04/2026 18:16:51\n0/RP1/VM1    10.0.0.11       RUNNING          2           09/04/2026 18:17:13\n0/0/VM1      10.0.0.12       RUNNING          2           09/04/2026 18:16:41\n",
+      "expected": {
+        "sdrs": {
+          "default-sdr": {
+            "nodes": {
+              "0/RP0/VM1": {
+                "status": "RUNNING",
+                "ip_address": "10.0.0.10",
+                "boot_count": 3,
+                "time_started": "09/04/2026 18:16:51"
+              },
+              "0/RP1/VM1": {
+                "status": "RUNNING",
+                "ip_address": "10.0.0.11",
+                "boot_count": 2,
+                "time_started": "09/04/2026 18:17:13"
+              },
+              "0/0/VM1": {
+                "status": "RUNNING",
+                "ip_address": "10.0.0.12",
+                "boot_count": 2,
+                "time_started": "09/04/2026 18:16:41"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
