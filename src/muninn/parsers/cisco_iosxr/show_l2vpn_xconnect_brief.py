@@ -1,0 +1,95 @@
+"""Parse IOS-XR 'show l2vpn xconnect brief'."""
+
+import re
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class Counts(TypedDict):
+    """Cross-connect state counts."""
+
+    up: int
+    down: int
+    unresolved: int
+
+
+class Section(TypedDict):
+    """Cross-connect types and subtotals."""
+
+    like_to_like: dict[str, Counts]
+    like_to_like_total: NotRequired[Counts]
+    total: NotRequired[Counts]
+
+
+class Summary(TypedDict):
+    """Local and AToM switching counts."""
+
+    sections: dict[str, Section]
+    total: NotRequired[Counts]
+
+
+def _counts(values: list[str]) -> Counts:
+    up, down, unresolved = map(int, values)
+    return {"up": up, "down": down, "unresolved": unresolved}
+
+
+def _section_row(section: Section, raw: str) -> None:
+    line = raw.strip()
+    name, *numbers = re.split(r"\s{2,}", line)
+    if name != "Total" and not any(n.isdigit() for n in numbers):
+        return
+    counts = _counts(numbers)
+    if name != "Total":
+        if name in section["like_to_like"]:
+            raise ValueError(f"Repeated cross-connect type: {name}")
+        section["like_to_like"][name] = counts
+    elif len(raw) - len(raw.lstrip()) == 2:
+        section["total"] = counts
+    else:
+        section["like_to_like_total"] = counts
+
+
+@register(OS.CISCO_IOSXR, "show l2vpn xconnect brief")
+class ShowL2vpnXconnectBriefParser(BaseParser[Summary]):
+    """Parse l2vpn xconnect brief output."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})
+
+    @classmethod
+    def parse(cls, output: str) -> Summary:
+        """Extract l2vpn xconnect brief data."""
+        result: Summary = {"sections": {}}
+        section: Section | None = None
+        header = False
+        for raw in output.splitlines():
+            line = raw.strip()
+            if line.startswith("Total:"):
+                match = re.fullmatch(
+                    r"Total: (\d+) UP, (\d+) DOWN, (\d+) UNRESOLVED", line
+                )
+                if not match:
+                    raise ValueError(line)
+                result["total"] = _counts(list(match.groups()))
+            elif line in {"Locally Switching", "AToM"}:
+                if line in result["sections"]:
+                    raise ValueError(f"Repeated section: {line}")
+                section = {"like_to_like": {}}
+                result["sections"][line] = section
+            elif line.split() == ["Like-to-Like", "UP", "DOWN", "UNR"]:
+                header = True
+            elif section is not None and raw.startswith("  "):
+                _section_row(section, raw)
+        if (
+            not header
+            and "total" not in result
+            and not any(
+                s["like_to_like"] or "total" in s or "like_to_like_total" in s
+                for s in result["sections"].values()
+            )
+        ):
+            raise ValueError("Missing cross-connect counts")
+        return result

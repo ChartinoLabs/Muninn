@@ -189,6 +189,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # next_hops uses list-of-dicts; no natural unique key for ECMP entries.
         "cisco_ftd/show_route_bgp/001_basic/expected.json",
         # --- Cisco IOS-XR ---
+        # MAC events repeat at the same timestamp, including identical flags and names.
+        "cisco_iosxr/show_evpn_evi_mac_private/002_legacy_history/expected.json",
+        "cisco_iosxr/show_evpn_evi_mac_private/003_multiple_bindings/expected.json",
+        "cisco_iosxr/show_evpn_evi_mac_private/004_srv6_history/expected.json",
         # routes uses list-of-dicts; no natural unique key for multiple BGP paths
         # (same network with multipath/ECMP entries and different next-hops).
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
