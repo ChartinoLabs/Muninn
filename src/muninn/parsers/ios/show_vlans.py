@@ -1,10 +1,11 @@
-"""Parser for 'show vlans' command on IOS."""
+"""Parser for 'show vlans' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -92,6 +93,8 @@ class VlanEntry(TypedDict):
 
     vlan_id: int
     encapsulation: str
+    isl_subinterface_configured: NotRequired[bool]
+    native_vlan_tx_types: NotRequired[dict[str, str]]
     is_native: NotRequired[bool]
     protocols: NotRequired[dict[str, ProtocolCounterEntry]]
     interfaces: NotRequired[dict[str, InterfaceEntry]]
@@ -244,8 +247,7 @@ def _handle_traffic_stats(line: str, state: _ParseState) -> bool:
     oversub_match = _OVERSUB_RE.match(line)
     if oversub_match:
         drops = int(oversub_match.group("drops"))
-        if drops > 0:
-            state.current_intf["oversubscription_drops"] = drops
+        state.current_intf["oversubscription_drops"] = drops
         return True
 
     # Summary packets (older format without "Total" prefix)
@@ -269,6 +271,19 @@ def _handle_section_markers(line: str, stripped: str, state: _ParseState) -> boo
     """
     if state.current_vlan is None:
         return False
+
+    vlan_id = state.current_vlan["vlan_id"]
+    if stripped == f"No subinterface configured with ISL VLAN ID {vlan_id}":
+        state.current_vlan["isl_subinterface_configured"] = False
+        return True
+
+    if native := re.fullmatch(
+        rf"({INTERFACE_NAME})\s+Native-vlan Tx-type:\s+(\S+)", stripped
+    ):
+        name, tx_type = native.groups()
+        interface = canonical_interface_name(name, os=OS.CISCO_IOS)
+        state.current_vlan.setdefault("native_vlan_tx_types", {})[interface] = tx_type
+        return True
 
     if _NATIVE_VLAN_RE.match(stripped):
         state.current_vlan["is_native"] = True
@@ -330,6 +345,7 @@ def _parse_vlans(lines: list[str]) -> dict[str, VlanEntry]:
     return state.vlans
 
 
+@register(OS.CISCO_IOSXE, r"show vlans (?P<vlan>\d+)")
 @register(OS.CISCO_IOS, "show vlans")
 @register(OS.CISCO_IOSXE, "show vlans")
 class ShowVlansParser(BaseParser[ShowVlansResult]):

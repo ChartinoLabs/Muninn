@@ -6,7 +6,7 @@ from typing import Any, ClassVar, Literal, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -93,6 +93,11 @@ class LldpNeighborDetailEntry(TypedDict):
     physical_media_capabilities: NotRequired[list[str]]
     media_attachment_unit_type: NotRequired[int]
     vlan_id: NotRequired[int]
+    peer_source_mac: NotRequired[str]
+    age_seconds: NotRequired[int]
+    time_since_last_update_seconds: NotRequired[int]
+    management_oids: NotRequired[dict[str, str]]
+    power_via_mdi: NotRequired[dict[str, str | int]]
     med: NotRequired[LldpMedInfo]
 
 
@@ -258,6 +263,9 @@ def _build_entry(
     if mgmt:
         entry["management_addresses"] = cast(list[str], mgmt)
 
+    peer_mac = fields.get("peer_source_mac")
+    if isinstance(peer_mac, str):
+        entry["peer_source_mac"] = peer_mac
     _add_link_fields(entry, fields)
     return entry
 
@@ -276,12 +284,22 @@ def _add_link_fields(
     media = fields.get("physical_media_capabilities")
     if media:
         entry["physical_media_capabilities"] = cast(list[str], media)
-    for key in ("media_attachment_unit_type", "vlan_id"):
+    for key in (
+        "media_attachment_unit_type",
+        "vlan_id",
+        "age_seconds",
+        "time_since_last_update_seconds",
+    ):
         val = fields.get(key)
         if isinstance(val, int):
             entry[key] = val
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show lldp neighbors (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*) detail",
+    doc_template="show lldp neighbors <interface> detail",
+)
 @register(OS.CISCO_IOS, "show lldp neighbors detail")
 @register(OS.CISCO_IOSXE, "show lldp neighbors detail")
 class ShowLldpNeighborsDetailParser(
@@ -326,6 +344,9 @@ class ShowLldpNeighborsDetailParser(
     _MEDIA_HDR = re.compile(r"^Physical media capabilities:\s*$")
     _MAU = re.compile(r"^Media Attachment Unit type:\s+(?P<v>\d+)$")
     _VLAN = re.compile(r"^Vlan ID:\s+(?P<v>\d+)$")
+    _PEER_MAC = re.compile(rf"^Peer Source MAC:\s+(?P<v>{MAC_ADDRESS})$")
+    _AGE = re.compile(r"^Age: (?P<v>\d+) seconds$")
+    _LAST_UPDATE = re.compile(r"^Time since last update: (?P<v>\d+) seconds$")
     _TOTAL = re.compile(
         r"^Total entries displayed:\s*(?P<total>\d+)",
         re.I,
@@ -359,34 +380,42 @@ class ShowLldpNeighborsDetailParser(
 
     @classmethod
     def _collect_mgmt_addresses(
-        cls,
-        lines: list[str],
-        start: int,
+        cls, lines: list[str], start: int, oids: dict[str, str]
     ) -> tuple[list[str], int]:
-        """Collect management addresses from indented lines.
-
-        Args:
-            lines: All block lines.
-            start: Index of first line after the header.
-
-        Returns:
-            Tuple of (address_list, index_of_next_unprocessed).
-        """
+        """Associate each management OID with its preceding address."""
         addrs: list[str] = []
         idx = start
         while idx < len(lines):
             raw = lines[idx]
-            m = cls._MGMT_IP.match(raw)
-            if m:
+            if m := cls._MGMT_IP.match(raw):
                 addrs.append(m.group("v"))
-                idx += 1
-                continue
-            # Indented continuation (OID lines, etc.)
-            if raw.startswith("    ") or raw.startswith("\t"):
-                idx += 1
-                continue
-            break
+            elif not raw.startswith(("    ", "\t")):
+                break
+            elif raw.strip() == "OID:" and addrs and idx + 1 < len(lines):
+                oid = lines[idx + 1].strip()
+                if re.fullmatch(r"(?:\d+\.)+", oid):
+                    oids[addrs[-1]] = oid
+                    idx += 1
+            idx += 1
         return addrs, idx
+
+    @classmethod
+    def _collect_power(
+        cls, lines: list[str], start: int
+    ) -> tuple[dict[str, str | int], int]:
+        """Parse power via MDI attributes."""
+        items, idx = cls._collect_indented(lines, start)
+        power: dict[str, str | int] = {}
+        for item in items:
+            label, _, value = item.partition(": ")
+            key = label.removeprefix("Power ").lower().replace(" ", "_")
+            if key in {"requested", "allocated"} and re.fullmatch(r"\d+ mW", value):
+                power[f"{key}_mw"] = int(value.removesuffix(" mW"))
+            elif (
+                key in {"pair", "class", "device_type", "source", "priority"} and value
+            ):
+                power[key] = value
+        return power, idx
 
     @classmethod
     def _collect_indented(
@@ -416,6 +445,8 @@ class ShowLldpNeighborsDetailParser(
         for pattern, key in (
             (cls._MAU, "media_attachment_unit_type"),
             (cls._VLAN, "vlan_id"),
+            (cls._AGE, "age_seconds"),
+            (cls._LAST_UPDATE, "time_since_last_update_seconds"),
         ):
             if m := pattern.match(stripped):
                 fields[key] = int(m.group("v"))
@@ -433,6 +464,7 @@ class ShowLldpNeighborsDetailParser(
         Returns True if the line was consumed.
         """
         simple_patterns = (
+            (cls._PEER_MAC, "peer_source_mac"),
             (cls._LOCAL_INTF, "local_intf"),
             (cls._CHASSIS_ID, "chassis_id"),
             (cls._PORT_ID, "port_id"),
@@ -493,12 +525,6 @@ class ShowLldpNeighborsDetailParser(
             fields["system_description"] = desc
             return next_idx
 
-        if cls._MGMT_HDR.match(stripped):
-            addrs, next_idx = cls._collect_mgmt_addresses(lines, idx + 1)
-            if addrs:
-                fields["management_addresses"] = addrs
-            return next_idx
-
         return idx + 1
 
     @classmethod
@@ -516,10 +542,21 @@ class ShowLldpNeighborsDetailParser(
         """
         fields: dict[str, str | int | list[str] | None] = {}
         med: LldpMedInfo | None = None
+        power: dict[str, str | int] = {}
+        oids: dict[str, str] = {}
         idx = 0
 
         while idx < len(lines):
-            if _MED_HDR_RE.match(lines[idx].strip()):
+            stripped = lines[idx].strip()
+            if cls._MGMT_HDR.match(stripped):
+                addrs, idx = cls._collect_mgmt_addresses(lines, idx + 1, oids)
+                if addrs:
+                    fields["management_addresses"] = addrs
+                continue
+            if stripped in {"Power via MDI:", "PoE+ Power-via-MDI TLV:"}:
+                power, idx = cls._collect_power(lines, idx + 1)
+                continue
+            if _MED_HDR_RE.match(stripped):
                 med, idx = _parse_med(lines, idx + 1)
                 continue
             idx = cls._parse_block_line(lines, idx, fields)
@@ -529,6 +566,10 @@ class ShowLldpNeighborsDetailParser(
         entry = _build_entry(fields)
         if entry is None:
             return None, None, None
+        if oids:
+            entry["management_oids"] = oids
+        if power:
+            entry["power_via_mdi"] = power
         if med is not None:
             entry["med"] = med
         pid = str(port_id_raw) if port_id_raw is not None else None

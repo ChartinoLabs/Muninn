@@ -1,10 +1,11 @@
-"""Parser for 'show interface link' command on IOS."""
+"""Parser for 'show interface link' command on IOS and IOS-XE."""
 
 import re
 from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -159,9 +160,14 @@ def _parse_down_since_line(
     return port, entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show interfaces(?: (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*))? link",
+    doc_template="show interfaces [<interface>] link",
+)
 @register(OS.CISCO_IOS, "show interface link")
 class ShowInterfaceLinkParser(BaseParser[ShowInterfaceLinkResult]):
-    """Parser for 'show interface link' on IOS."""
+    """Parser for 'show interface link' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})
 
@@ -187,6 +193,8 @@ class ShowInterfaceLinkParser(BaseParser[ShowInterfaceLinkResult]):
         interfaces: dict[str, InterfaceLinkEntry] = {}
 
         for line in lines[header_idx + 1 :]:
+            if not INTERFACE_NAME_RE.fullmatch(line[:name_col].strip()):
+                continue
             if variant == "up_time":
                 result = _parse_up_time_line(line, name_col, down_col, last_col)
             else:
