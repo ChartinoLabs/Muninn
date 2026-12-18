@@ -1,0 +1,32 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp pool",
+  "schema": null,
+  "examples": [
+    {
+      "name": "DHCP pool with one subnet",
+      "input": "Pool TestPool :\n Utilization mark (high/low)    : 100 / 0\n Subnet size (first/next)       : 0 / 0\n Total addresses                : 254\n Leased addresses               : 0\n Excluded addresses             : 0\n Pending event                  : none\n 1 subnet is currently in the pool :\n Current index        IP address range                    Leased/Excluded/Total\n 192.168.1.1          192.168.1.1      - 192.168.1.254     0     / 0     / 254\n",
+      "expected": {
+        "TestPool": {
+          "ranges": {
+            "192.168.1.1": {
+              "current_index": "192.168.1.1",
+              "last_address": "192.168.1.254",
+              "leased": 0,
+              "excluded": 0,
+              "total": 254
+            }
+          },
+          "utilization_high": 100,
+          "utilization_low": 0,
+          "subnet_size_first": 0,
+          "subnet_size_next": 0,
+          "total_addresses": 254,
+          "leased_addresses": 0,
+          "excluded_addresses": 0,
+          "subnet_count": 1
+        }
+      }
+    }
+  ]
+}

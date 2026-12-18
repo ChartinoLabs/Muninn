@@ -1,0 +1,167 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp server statistics",
+  "schema": {
+    "name": "ShowIpDhcpServerStatisticsResult",
+    "fields": {
+      "counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": true
+      },
+      "messages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": "int"
+          }
+        },
+        "required": true
+      },
+      "dhcp_dpm": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "int"
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP server statistics with active leases",
+      "input": "Memory usage         22132\nAddress pools        1\nDatabase agents      0\nAutomatic bindings   10\nManual bindings      0\nExpired bindings     0\nMalformed messages   0\nSecure arp entries   0\nRenew messages       0\nWorkspace timeouts   0\nStatic routes        0\nRelay bindings       0\nRelay bindings active        0\nRelay bindings terminated    0\nRelay bindings selecting     0\n\nMessage              Received\nBOOTREQUEST          0\nDHCPDISCOVER         354\nDHCPREQUEST          364\nDHCPDECLINE          0\nDHCPRELEASE          1\nDHCPINFORM           0\nDHCPVENDOR           0\nBOOTREPLY            0\nDHCPOFFER            0\nDHCPACK              0\nDHCPNAK              0\n\nMessage              Sent\nBOOTREPLY            0\nDHCPOFFER            11\nDHCPACK              11\nDHCPNAK              0\n\nMessage              Forwarded\nBOOTREQUEST          0\nDHCPDISCOVER         0\nDHCPREQUEST          0\nDHCPDECLINE          0\nDHCPRELEASE          0\nDHCPINFORM           0\nDHCPVENDOR           0\nBOOTREPLY            0\nDHCPOFFER            0\nDHCPACK              0\nDHCPNAK              0\n\nDHCP-DPM Statistics\nOffer notifications sent        0\nOffer callbacks received        0\nClassname requests sent         0\nClassname callbacks received    0\n",
+      "expected": {
+        "counters": {
+          "memory_usage": 22132,
+          "address_pools": 1,
+          "database_agents": 0,
+          "automatic_bindings": 10,
+          "manual_bindings": 0,
+          "expired_bindings": 0,
+          "malformed_messages": 0,
+          "secure_arp_entries": 0,
+          "renew_messages": 0,
+          "workspace_timeouts": 0,
+          "static_routes": 0,
+          "relay_bindings": 0,
+          "relay_bindings_active": 0,
+          "relay_bindings_terminated": 0,
+          "relay_bindings_selecting": 0
+        },
+        "messages": {
+          "received": {
+            "BOOTREQUEST": 0,
+            "DHCPDISCOVER": 354,
+            "DHCPREQUEST": 364,
+            "DHCPDECLINE": 0,
+            "DHCPRELEASE": 1,
+            "DHCPINFORM": 0,
+            "DHCPVENDOR": 0,
+            "BOOTREPLY": 0,
+            "DHCPOFFER": 0,
+            "DHCPACK": 0,
+            "DHCPNAK": 0
+          },
+          "sent": {
+            "BOOTREPLY": 0,
+            "DHCPOFFER": 11,
+            "DHCPACK": 11,
+            "DHCPNAK": 0
+          },
+          "forwarded": {
+            "BOOTREQUEST": 0,
+            "DHCPDISCOVER": 0,
+            "DHCPREQUEST": 0,
+            "DHCPDECLINE": 0,
+            "DHCPRELEASE": 0,
+            "DHCPINFORM": 0,
+            "DHCPVENDOR": 0,
+            "BOOTREPLY": 0,
+            "DHCPOFFER": 0,
+            "DHCPACK": 0,
+            "DHCPNAK": 0
+          }
+        },
+        "dhcp_dpm": {
+          "offer_notifications_sent": 0,
+          "offer_callbacks_received": 0,
+          "classname_requests_sent": 0,
+          "classname_callbacks_received": 0
+        }
+      }
+    },
+    {
+      "name": "DHCP server statistics with relay drops",
+      "input": "Memory usage         17342\nAddress pools        1\nDatabase agents      0\nAutomatic bindings   0\nManual bindings      0\nExpired bindings     0\nMalformed messages   0\nSecure arp entries   0\nRenew messages       0\nWorkspace timeouts   0\nStatic routes        0\nRelay bindings       0\nRelay bindings active        0\nRelay bindings terminated    0\nRelay bindings selecting     0\n\nMessage              Received\nBOOTREQUEST          0\nDHCPDISCOVER         0\nDHCPREQUEST          0\nDHCPDECLINE          0\nDHCPRELEASE          0\nDHCPINFORM           0\nDHCPVENDOR           0\nBOOTREPLY            0\nDHCPOFFER            0\nDHCPACK              0\nDHCPNAK              0\n\nMessage              Sent\nBOOTREPLY            0\nDHCPOFFER            0\nDHCPACK              0\nDHCPNAK              0\n\nMessage              Forwarded\nBOOTREQUEST          0\nDHCPDISCOVER         0\nDHCPREQUEST          0\nDHCPDECLINE          0\nDHCPRELEASE          0\nDHCPINFORM           0\nDHCPVENDOR           0\nBOOTREPLY            0\nDHCPOFFER            0\nDHCPACK              0\nDHCPNAK              0\n\nDHCP Relay ACK drop          0\nDHCP Discovers dropped       15261506\n\nDHCP-DPM Statistics\nOffer notifications sent        0\nOffer callbacks received        0\nClassname requests sent         0\nClassname callbacks received    0\n",
+      "expected": {
+        "counters": {
+          "memory_usage": 17342,
+          "address_pools": 1,
+          "database_agents": 0,
+          "automatic_bindings": 0,
+          "manual_bindings": 0,
+          "expired_bindings": 0,
+          "malformed_messages": 0,
+          "secure_arp_entries": 0,
+          "renew_messages": 0,
+          "workspace_timeouts": 0,
+          "static_routes": 0,
+          "relay_bindings": 0,
+          "relay_bindings_active": 0,
+          "relay_bindings_terminated": 0,
+          "relay_bindings_selecting": 0,
+          "dhcp_relay_ack_drop": 0,
+          "dhcp_discovers_dropped": 15261506
+        },
+        "messages": {
+          "received": {
+            "BOOTREQUEST": 0,
+            "DHCPDISCOVER": 0,
+            "DHCPREQUEST": 0,
+            "DHCPDECLINE": 0,
+            "DHCPRELEASE": 0,
+            "DHCPINFORM": 0,
+            "DHCPVENDOR": 0,
+            "BOOTREPLY": 0,
+            "DHCPOFFER": 0,
+            "DHCPACK": 0,
+            "DHCPNAK": 0
+          },
+          "sent": {
+            "BOOTREPLY": 0,
+            "DHCPOFFER": 0,
+            "DHCPACK": 0,
+            "DHCPNAK": 0
+          },
+          "forwarded": {
+            "BOOTREQUEST": 0,
+            "DHCPDISCOVER": 0,
+            "DHCPREQUEST": 0,
+            "DHCPDECLINE": 0,
+            "DHCPRELEASE": 0,
+            "DHCPINFORM": 0,
+            "DHCPVENDOR": 0,
+            "BOOTREPLY": 0,
+            "DHCPOFFER": 0,
+            "DHCPACK": 0,
+            "DHCPNAK": 0
+          }
+        },
+        "dhcp_dpm": {
+          "offer_notifications_sent": 0,
+          "offer_callbacks_received": 0,
+          "classname_requests_sent": 0,
+          "classname_callbacks_received": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,684 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking database",
+  "schema": {
+    "name": "ShowDeviceTrackingDatabaseResult",
+    "fields": {
+      "codes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": false
+      },
+      "preference_flags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": "str"
+        },
+        "required": false
+      },
+      "entries": {
+        "type": "int",
+        "required": false
+      },
+      "dynamic": {
+        "type": "int",
+        "required": false
+      },
+      "limit": {
+        "type": "int",
+        "required": false
+      },
+      "vlan": {
+        "type": "int",
+        "required": false
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "Binding",
+                "fields": {
+                  "code": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "link_layer_address": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "age": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "preference_level": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "time_left": {
+                    "type": "str",
+                    "required": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Device tracking database with mixed timers",
+      "input": "Binding Table has 4 entries, 3 dynamic (limit 200000)\nCodes: L - Local, S - Static, ND - Neighbor Discovery, ARP - Address Resolution Protocol, DH4 - IPv4 DHCP, DH6 - IPv6 DHCP, PKT - Other Packet, API - API created\nPreflevel flags (prlvl):\n0001:MAC and LLA match     0002:Orig trunk            0004:Orig access\n0008:Orig trusted trunk    0010:Orig trusted access   0020:DHCP assigned\n0040:Cga authenticated     0080:Cert authenticated    0100:Statically assigned\n\n\n    Network Layer Address       Link Layer Address    Interface  vlan  prlvl age    state     Time left\nS   10.10.10.10                 7081.05ff.eb41        E0/0       228   0100  10330mn REACHABLE  N/A\nND  10.10.10.11                 7081.05ff.eb42        E0/1       226   0005  235mn   STALE      try 0 73072 s\nND  10.10.10.12                 7081.05ff.eb43        E0/2       224   0005  60s     REACHABLE  250 s\nARP 10.10.10.13                 7081.05ff.eb44        E0/3       222   0005  3mn     REACHABLE  2233 ms try 0\n",
+      "expected": {
+        "vlans": {
+          "228": {
+            "10.10.10.10": [
+              {
+                "code": "S",
+                "age": "10330mn",
+                "link_layer_address": "7081.05ff.eb41",
+                "interface": "Ethernet0/0",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "226": {
+            "10.10.10.11": [
+              {
+                "code": "ND",
+                "age": "235mn",
+                "link_layer_address": "7081.05ff.eb42",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 73072 s"
+              }
+            ]
+          },
+          "224": {
+            "10.10.10.12": [
+              {
+                "code": "ND",
+                "age": "60s",
+                "link_layer_address": "7081.05ff.eb43",
+                "interface": "Ethernet0/2",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "250 s"
+              }
+            ]
+          },
+          "222": {
+            "10.10.10.13": [
+              {
+                "code": "ARP",
+                "age": "3mn",
+                "link_layer_address": "7081.05ff.eb44",
+                "interface": "Ethernet0/3",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "2233 ms try 0"
+              }
+            ]
+          }
+        },
+        "entries": 4,
+        "dynamic": 3,
+        "limit": 200000,
+        "codes": {
+          "L": "Local",
+          "S": "Static",
+          "ND": "Neighbor Discovery",
+          "ARP": "Address Resolution Protocol",
+          "DH4": "IPv4 DHCP",
+          "DH6": "IPv6 DHCP",
+          "PKT": "Other Packet",
+          "API": "API created"
+        },
+        "preference_flags": {
+          "0001": "MAC and LLA match",
+          "0002": "Orig trunk",
+          "0004": "Orig access",
+          "0008": "Orig trusted trunk",
+          "0010": "Orig trusted access",
+          "0020": "DHCP assigned",
+          "0040": "Cga authenticated",
+          "0080": "Cert authenticated",
+          "0100": "Statically assigned"
+        }
+      }
+    },
+    {
+      "name": "Device tracking database with IPv6 prefixes",
+      "input": "Binding Table has 6 entries, 5 dynamic (limit 200000)\nCodes: L - Local, S - Static, ND - Neighbor Discovery, ARP - Address Resolution Protocol, DH4 - IPv4 DHCP, DH6 - IPv6 DHCP, PKT - Other Packet, API - API created\nPreflevel flags (prlvl):\n0001:MAC and LLA match     0002:Orig trunk            0004:Orig access\n0008:Orig trusted trunk    0010:Orig trusted access   0020:DHCP assigned\n0040:Cga authenticated     0080:Cert authenticated    0100:Statically assigned\n\n\n    Network Layer Address                    Link Layer Address     Interface  vlan       prlvl      age        state      Time left\nARP 100.8.14.10                              40f4.9f46.7bd1         Po100      100        0011       5s         REACHABLE  308 s\nND  FE80::7688:BBFF:FE93:6E3F                7488.bb93.6e3f         Po100      100        0011       98s        REACHABLE  208 s\nS   2001:DB8:BAD::1                          7018.a78e.9d77         Gi3/0/12   100        0100       11s        REACHABLE  300 s\nND  2001:DB8:1::1                            7488.bb93.6e3f         Po100      100        0011       108s       REACHABLE  207 s\nDH6 2001:DB8:100::/64                        7018.a78e.9d77         Gi3/0/12   100        0024       3mn        REACHABLE  (2591799 s)\nND  2001:DB8:1::/64                          any                    any        100        0005       3mn        REACHABLE  (2591819 s)\n",
+      "expected": {
+        "vlans": {
+          "100": {
+            "100.8.14.10": [
+              {
+                "code": "ARP",
+                "age": "5s",
+                "link_layer_address": "40f4.9f46.7bd1",
+                "interface": "Port-channel100",
+                "preference_level": "0011",
+                "state": "REACHABLE",
+                "time_left": "308 s"
+              }
+            ],
+            "FE80::7688:BBFF:FE93:6E3F": [
+              {
+                "code": "ND",
+                "age": "98s",
+                "link_layer_address": "7488.bb93.6e3f",
+                "interface": "Port-channel100",
+                "preference_level": "0011",
+                "state": "REACHABLE",
+                "time_left": "208 s"
+              }
+            ],
+            "2001:DB8:BAD::1": [
+              {
+                "code": "S",
+                "age": "11s",
+                "link_layer_address": "7018.a78e.9d77",
+                "interface": "GigabitEthernet3/0/12",
+                "preference_level": "0100",
+                "state": "REACHABLE",
+                "time_left": "300 s"
+              }
+            ],
+            "2001:DB8:1::1": [
+              {
+                "code": "ND",
+                "age": "108s",
+                "link_layer_address": "7488.bb93.6e3f",
+                "interface": "Port-channel100",
+                "preference_level": "0011",
+                "state": "REACHABLE",
+                "time_left": "207 s"
+              }
+            ],
+            "2001:DB8:100::/64": [
+              {
+                "code": "DH6",
+                "age": "3mn",
+                "link_layer_address": "7018.a78e.9d77",
+                "interface": "GigabitEthernet3/0/12",
+                "preference_level": "0024",
+                "state": "REACHABLE",
+                "time_left": "(2591799 s)"
+              }
+            ],
+            "2001:DB8:1::/64": [
+              {
+                "code": "ND",
+                "age": "3mn",
+                "link_layer_address": "any",
+                "interface": "any",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "(2591819 s)"
+              }
+            ]
+          }
+        },
+        "entries": 6,
+        "dynamic": 5,
+        "limit": 200000,
+        "codes": {
+          "L": "Local",
+          "S": "Static",
+          "ND": "Neighbor Discovery",
+          "ARP": "Address Resolution Protocol",
+          "DH4": "IPv4 DHCP",
+          "DH6": "IPv6 DHCP",
+          "PKT": "Other Packet",
+          "API": "API created"
+        },
+        "preference_flags": {
+          "0001": "MAC and LLA match",
+          "0002": "Orig trunk",
+          "0004": "Orig access",
+          "0008": "Orig trusted trunk",
+          "0010": "Orig trusted access",
+          "0020": "DHCP assigned",
+          "0040": "Cga authenticated",
+          "0080": "Cert authenticated",
+          "0100": "Statically assigned"
+        }
+      }
+    },
+    {
+      "name": "Device tracking database with repeated addresses",
+      "input": "    Network Layer Address                    Link Layer Address     Interface  vlan/bd    prlvl      age        state      Time left\nL   192.168.30.254                           0000.5e00.0101         Vl3020     3020       0100       11mn       REACHABLE\nL   192.168.20.254                           0000.5e00.0101         Vl2020     2020       0100       11mn       REACHABLE\nARP 192.168.20.128                           aabb.0000.0191         Et0/1      2020       0005       6mn        STALE     try 0 1708 s\nARP 192.168.20.11                            aabb.0000.0191         Et0/1      2020       0005       6mn        STALE     try 0 1710 s try 0\nARP 192.168.0.11                             aabb.0000.0191         Et0/1      2000       0005       10mn       STALE     try 0 1554 s\nARP 192.168.0.11                             aabb.0000.0191         Et0/1      2000       0005       11mn       STALE     try 0 1411 s\nND  FE80::A8BB:FF:FE00:191                   aabb.0000.0191         Et0/1      2020       0005       13s        REACHABLE  296 s try 0\nND  FE80::A8BB:FF:FE00:191                   aabb.0000.0191         Et0/1      3020       0005       7s         REACHABLE  307 s\nL   FE80::200:5EFF:FE00:101                  0000.5e00.0101         Vl2000     2000       0100       11mn       REACHABLE\nL   FE80::200:5EFF:FE00:101                  0000.5e00.0101         Vl2020     2020       0100       11mn       REACHABLE\nL   FE80::200:5EFF:FE00:101                  0000.5e00.0101         Vl3020     3020       0100       11mn       REACHABLE\nL   ABCD:192:168::254                        0000.5e00.0101         Vl2000     2000       0100       11mn       REACHABLE\nL   2001:192:168:30::254                     0000.5e00.0101         Vl3020     3020       0100       11mn       REACHABLE\nND  2001:192:168:20:8000::11                 aabb.0000.0191         Et0/1      2020       0005       6mn        STALE     try 0 1773 s\nL   2001:192:168:20::254                     0000.5e00.0101         Vl2020     2020       0100       11mn       REACHABLE\nND  2001:192:168:20::11                      aabb.0000.0191         Et0/1      2020       0005       6mn        STALE     try 0 1722 s\n",
+      "expected": {
+        "vlans": {
+          "3020": {
+            "192.168.30.254": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN3020",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "FE80::A8BB:FF:FE00:191": [
+              {
+                "code": "ND",
+                "age": "7s",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "307 s"
+              }
+            ],
+            "FE80::200:5EFF:FE00:101": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN3020",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "2001:192:168:30::254": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN3020",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "2020": {
+            "192.168.20.254": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN2020",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "192.168.20.128": [
+              {
+                "code": "ARP",
+                "age": "6mn",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 1708 s"
+              }
+            ],
+            "192.168.20.11": [
+              {
+                "code": "ARP",
+                "age": "6mn",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 1710 s try 0"
+              }
+            ],
+            "FE80::A8BB:FF:FE00:191": [
+              {
+                "code": "ND",
+                "age": "13s",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "296 s try 0"
+              }
+            ],
+            "FE80::200:5EFF:FE00:101": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN2020",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "2001:192:168:20:8000::11": [
+              {
+                "code": "ND",
+                "age": "6mn",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 1773 s"
+              }
+            ],
+            "2001:192:168:20::254": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN2020",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "2001:192:168:20::11": [
+              {
+                "code": "ND",
+                "age": "6mn",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 1722 s"
+              }
+            ]
+          },
+          "2000": {
+            "192.168.0.11": [
+              {
+                "code": "ARP",
+                "age": "10mn",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 1554 s"
+              },
+              {
+                "code": "ARP",
+                "age": "11mn",
+                "link_layer_address": "aabb.0000.0191",
+                "interface": "Ethernet0/1",
+                "preference_level": "0005",
+                "state": "STALE",
+                "time_left": "try 0 1411 s"
+              }
+            ],
+            "FE80::200:5EFF:FE00:101": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN2000",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "ABCD:192:168::254": [
+              {
+                "code": "L",
+                "age": "11mn",
+                "link_layer_address": "0000.5e00.0101",
+                "interface": "VLAN2000",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Device tracking database with VLAN summary",
+      "input": "vlanDB has 3 entries for vlan 101, 2 dynamic\nCodes: L - Local, S - Static, ND - Neighbor Discovery, ARP - Address Resolution Protocol, DH4 - IPv4 DHCP, DH6 - IPv6 DHCP, PKT - Other Packet, API - API created\nPreflevel flags (prlvl):\n0001:MAC and LLA match     0002:Orig trunk            0004:Orig access\n0008:Orig trusted trunk    0010:Orig trusted access   0020:DHCP assigned\n0040:Cga authenticated     0080:Cert authenticated    0100:Statically assigned\n\n\n    Network Layer Address                    Link Layer Address     Interface  vlan       prlvl      age        state      Time left\nL   10.230.62.1                              6c41.0e2c.0101         Vl101      101        0100       781mn      REACHABLE\nARP 10.230.62.80                             0000.adbb.8d06         Po2        101        0005       116s       REACHABLE  135 s try 0\nARP 10.230.62.2                              0000.84d8.414d         Po2        101        0005       101s       REACHABLE  146 s try 0\n",
+      "expected": {
+        "vlans": {
+          "101": {
+            "10.230.62.1": [
+              {
+                "code": "L",
+                "age": "781mn",
+                "link_layer_address": "6c41.0e2c.0101",
+                "interface": "VLAN101",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ],
+            "10.230.62.80": [
+              {
+                "code": "ARP",
+                "age": "116s",
+                "link_layer_address": "0000.adbb.8d06",
+                "interface": "Port-channel2",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "135 s try 0"
+              }
+            ],
+            "10.230.62.2": [
+              {
+                "code": "ARP",
+                "age": "101s",
+                "link_layer_address": "0000.84d8.414d",
+                "interface": "Port-channel2",
+                "preference_level": "0005",
+                "state": "REACHABLE",
+                "time_left": "146 s try 0"
+              }
+            ]
+          }
+        },
+        "entries": 3,
+        "vlan": 101,
+        "dynamic": 2,
+        "codes": {
+          "L": "Local",
+          "S": "Static",
+          "ND": "Neighbor Discovery",
+          "ARP": "Address Resolution Protocol",
+          "DH4": "IPv4 DHCP",
+          "DH6": "IPv6 DHCP",
+          "PKT": "Other Packet",
+          "API": "API created"
+        },
+        "preference_flags": {
+          "0001": "MAC and LLA match",
+          "0002": "Orig trunk",
+          "0004": "Orig access",
+          "0008": "Orig trusted trunk",
+          "0010": "Orig trusted access",
+          "0020": "DHCP assigned",
+          "0040": "Cga authenticated",
+          "0080": "Cert authenticated",
+          "0100": "Statically assigned"
+        }
+      }
+    },
+    {
+      "name": "Device bindings with lease and retry timers",
+      "input": "Binding Table has 10 entries, 0 dynamic (limit 200000)\nCodes: L - Local, S - Static, ND - Neighbor Discovery, ARP - Address Resolution Protocol, DH4 - IPv4 DHCP, DH6 - IPv6 DHCP, PKT - Other Packet, API - API created\nPreflevel flags (prlvl):\n0001:MAC and LLA match     0002:Orig trunk            0004:Orig access\n0008:Orig trusted trunk    0010:Orig trusted access   0020:DHCP assigned\n0040:Cga authenticated     0080:Cert authenticated    0100:Statically assigned\n\n\n    Network Layer Address                   Link Layer Address Interface  vlan  prlvl age    state     Time left\nL   10.22.66.10                            7081.05ff.eb40     Vl230      230   0100  10194mn REACHABLE\nL   10.22.28.10                            7081.05ff.eb40     Vl238      238   0100  10255mn REACHABLE\nL   10.22.24.10                            7081.05ff.eb40     Vl236      236   0100  10330mn REACHABLE\nL   10.22.20.10                            7081.05ff.eb40     Vl234      234   0100  10329mn REACHABLE\nL   10.22.16.10                            7081.05ff.eb40     Vl232      232   0100  10330mn REACHABLE\nL   10.22.12.10                            7081.05ff.eb40     Vl228      228   0100  10330mn REACHABLE\nL   10.22.8.10                             7081.05ff.eb40     Vl226      226   0100  10329mn REACHABLE\nL   10.22.4.10                             7081.05ff.eb40     Vl224      224   0100  10329mn REACHABLE\nL   10.22.0.10                             7081.05ff.eb40     Vl222      222   0100  10329mn REACHABLE\nL   10.10.68.10                            7081.05ff.eb40     Vl243      243   0100  10330mn REACHABLE\nDH4 10.160.43.197                          94d4.69ff.e606  Te8/0/37      1023  0025  116s    REACHABLE  191 s try 0(557967 s)\n",
+      "expected": {
+        "vlans": {
+          "230": {
+            "10.22.66.10": [
+              {
+                "code": "L",
+                "age": "10194mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN230",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "238": {
+            "10.22.28.10": [
+              {
+                "code": "L",
+                "age": "10255mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN238",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "236": {
+            "10.22.24.10": [
+              {
+                "code": "L",
+                "age": "10330mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN236",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "234": {
+            "10.22.20.10": [
+              {
+                "code": "L",
+                "age": "10329mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN234",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "232": {
+            "10.22.16.10": [
+              {
+                "code": "L",
+                "age": "10330mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN232",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "228": {
+            "10.22.12.10": [
+              {
+                "code": "L",
+                "age": "10330mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN228",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "226": {
+            "10.22.8.10": [
+              {
+                "code": "L",
+                "age": "10329mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN226",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "224": {
+            "10.22.4.10": [
+              {
+                "code": "L",
+                "age": "10329mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN224",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "222": {
+            "10.22.0.10": [
+              {
+                "code": "L",
+                "age": "10329mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN222",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "243": {
+            "10.10.68.10": [
+              {
+                "code": "L",
+                "age": "10330mn",
+                "link_layer_address": "7081.05ff.eb40",
+                "interface": "VLAN243",
+                "preference_level": "0100",
+                "state": "REACHABLE"
+              }
+            ]
+          },
+          "1023": {
+            "10.160.43.197": [
+              {
+                "code": "DH4",
+                "age": "116s",
+                "link_layer_address": "94d4.69ff.e606",
+                "interface": "TenGigabitEthernet8/0/37",
+                "preference_level": "0025",
+                "state": "REACHABLE",
+                "time_left": "191 s try 0(557967 s)"
+              }
+            ]
+          }
+        },
+        "entries": 10,
+        "dynamic": 0,
+        "limit": 200000,
+        "codes": {
+          "L": "Local",
+          "S": "Static",
+          "ND": "Neighbor Discovery",
+          "ARP": "Address Resolution Protocol",
+          "DH4": "IPv4 DHCP",
+          "DH6": "IPv6 DHCP",
+          "PKT": "Other Packet",
+          "API": "API created"
+        },
+        "preference_flags": {
+          "0001": "MAC and LLA match",
+          "0002": "Orig trunk",
+          "0004": "Orig access",
+          "0008": "Orig trusted trunk",
+          "0010": "Orig trusted access",
+          "0020": "DHCP assigned",
+          "0040": "Cga authenticated",
+          "0080": "Cert authenticated",
+          "0100": "Statically assigned"
+        }
+      }
+    }
+  ]
+}

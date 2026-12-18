@@ -1,0 +1,219 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts role-based permissions",
+  "schema": {
+    "name": "ShowCtsRoleBasedPermissionsResult",
+    "fields": {
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "default": {
+                "type": {
+                  "name": "Permission",
+                  "fields": {
+                    "configured": {
+                      "type": "bool",
+                      "required": true
+                    },
+                    "acls": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true
+                    }
+                  }
+                },
+                "required": false
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "value": {
+                      "type": "ref",
+                      "name": "Permission"
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      },
+      "monitor_dynamic": {
+        "type": "str",
+        "required": false
+      },
+      "monitor_configured": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CTS role-based permissions with named groups",
+      "input": "IPv4 Role-based permissions default:\n        Permit IP-00\nIPv4 Role-based permissions from group 42:Untrusted to group Unknown:\n        Deny IP-00\nIPv4 Role-based permissions from group 199:FAILED_AUTH to group Unknown:\n        Deny IP-00\nIPv4 Role-based permissions from group 22:Untrusted to group 22:Untrusted:\n        Deny IP-00\nIPv4 Role-based permissions from group 100:Tech to group 6:Trusted:\n        NFS-08\n        ACCESS-01\n        Deny IP-00\nIPv4 Role-based permissions from group 101:Mars to group 5:Trusted:\n        Deny IP-00\nIPv4 Role-based permissions from group 111:Technicolor to group 9:Printers:\n        PRINTING-10\n        GENERIC-14\n        Deny IP-00\nIPv4 Role-based permissions from group 102:Moon to group 6:Printers:\n        ICMP-01\n        PRINTING-10\n        Deny IP-00\nIPv4 Role-based permissions from group 199:FAILED_AUTH to group 9999:QUARANTINE_REDIRECT_PORTAL:\n        Deny IP-00\nRBACL Monitor All for Dynamic Policies : FALSE\nRBACL Monitor All for Configured Policies : FALSE\n",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "groups": {
+              "42:Untrusted": {
+                "Unknown": {
+                  "configured": false,
+                  "acls": [
+                    "Deny IP-00"
+                  ]
+                }
+              },
+              "199:FAILED_AUTH": {
+                "Unknown": {
+                  "configured": false,
+                  "acls": [
+                    "Deny IP-00"
+                  ]
+                },
+                "9999:QUARANTINE_REDIRECT_PORTAL": {
+                  "configured": false,
+                  "acls": [
+                    "Deny IP-00"
+                  ]
+                }
+              },
+              "22:Untrusted": {
+                "22:Untrusted": {
+                  "configured": false,
+                  "acls": [
+                    "Deny IP-00"
+                  ]
+                }
+              },
+              "100:Tech": {
+                "6:Trusted": {
+                  "configured": false,
+                  "acls": [
+                    "NFS-08",
+                    "ACCESS-01",
+                    "Deny IP-00"
+                  ]
+                }
+              },
+              "101:Mars": {
+                "5:Trusted": {
+                  "configured": false,
+                  "acls": [
+                    "Deny IP-00"
+                  ]
+                }
+              },
+              "111:Technicolor": {
+                "9:Printers": {
+                  "configured": false,
+                  "acls": [
+                    "PRINTING-10",
+                    "GENERIC-14",
+                    "Deny IP-00"
+                  ]
+                }
+              },
+              "102:Moon": {
+                "6:Printers": {
+                  "configured": false,
+                  "acls": [
+                    "ICMP-01",
+                    "PRINTING-10",
+                    "Deny IP-00"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "configured": false,
+              "acls": [
+                "Permit IP-00"
+              ]
+            }
+          }
+        },
+        "monitor_dynamic": "FALSE",
+        "monitor_configured": "FALSE"
+      }
+    },
+    {
+      "name": "CTS role-based permissions with configured IPv6",
+      "input": "IPv6 Role-based permissions default (configured):\n\tDEFAULT_DENY_v6\nIPv6 Role-based permissions from group Unknown to group 100 (configured):\n\tSGACL_PERMIT_IPv6\nIPv6 Role-based permissions from group Unknown to group 200 (configured):\n\tSGACL_PERMIT_IPv6\nIPv6 Role-based permissions from group 100 to group 200 (configured):\n\tSGACL_PERMIT_IPv6\nRBACL Monitor All for Dynamic Policies : FALSE\nRBACL Monitor All for Configured Policies : FALSE\n",
+      "expected": {
+        "families": {
+          "IPv6": {
+            "groups": {
+              "Unknown": {
+                "100": {
+                  "configured": true,
+                  "acls": [
+                    "SGACL_PERMIT_IPv6"
+                  ]
+                },
+                "200": {
+                  "configured": true,
+                  "acls": [
+                    "SGACL_PERMIT_IPv6"
+                  ]
+                }
+              },
+              "100": {
+                "200": {
+                  "configured": true,
+                  "acls": [
+                    "SGACL_PERMIT_IPv6"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "configured": true,
+              "acls": [
+                "DEFAULT_DENY_v6"
+              ]
+            }
+          }
+        },
+        "monitor_dynamic": "FALSE",
+        "monitor_configured": "FALSE"
+      }
+    },
+    {
+      "name": "CTS role-based permissions for one group pair",
+      "input": "IPv4 Role-based permissions from group 100:Tech to group 6:Trusted:\n        NFS-08\n        ACCESS-01\n        Deny IP-00\nRBACL Monitor All for Dynamic Policies : FALSE\nRBACL Monitor All for Configured Policies : FALSE\n",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "groups": {
+              "100:Tech": {
+                "6:Trusted": {
+                  "configured": false,
+                  "acls": [
+                    "NFS-08",
+                    "ACCESS-01",
+                    "Deny IP-00"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "monitor_dynamic": "FALSE",
+        "monitor_configured": "FALSE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip verify source",
+  "schema": null,
+  "examples": [
+    {
+      "name": "Source verification with tracking",
+      "input": "Interface  Filter-type  Filter-mode  IP-address       Mac-address        Vlan\n---------  -----------  -----------  ---------------  -----------------  ----\nGi1/0/3      ip trk       active       40.1.1.24                           10\nGi1/0/3      ip trk       active       40.1.1.20                           10\nGi1/0/3      ip trk       active       40.1.1.21                           10\n",
+      "expected": {
+        "GigabitEthernet1/0/3": {
+          "filter_type": "ip trk",
+          "filter_mode": "active",
+          "vlans": {
+            "10": {
+              "40.1.1.24": {},
+              "40.1.1.20": {},
+              "40.1.1.21": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Source verification with multiple VLANs",
+      "input": "Interface  Filter-type  Filter-mode  IP-address       Mac-address        Vlan\n---------  -----------  -----------  ---------------  -----------------  ----\nGi1/0/13   ip-mac       active       10.1.1.101       00:0A:00:0B:00:01  10\nGi2/0/13   ip-mac       active       deny-all         deny-all           10,20,120\nTe7/0/37   ip-mac       active       10.1.1.85        50:06:04:84:C2:77  10\n",
+      "expected": {
+        "GigabitEthernet1/0/13": {
+          "filter_type": "ip-mac",
+          "filter_mode": "active",
+          "vlans": {
+            "10": {
+              "10.1.1.101": {
+                "mac_address": "00:0A:00:0B:00:01"
+              }
+            }
+          }
+        },
+        "GigabitEthernet2/0/13": {
+          "filter_type": "ip-mac",
+          "filter_mode": "active",
+          "vlans": {
+            "10": {
+              "deny-all": {
+                "mac_address": "deny-all"
+              }
+            },
+            "20": {
+              "deny-all": {
+                "mac_address": "deny-all"
+              }
+            },
+            "120": {
+              "deny-all": {
+                "mac_address": "deny-all"
+              }
+            }
+          }
+        },
+        "TenGigabitEthernet7/0/37": {
+          "filter_type": "ip-mac",
+          "filter_mode": "active",
+          "vlans": {
+            "10": {
+              "10.1.1.85": {
+                "mac_address": "50:06:04:84:C2:77"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Source verification with IP-only filters",
+      "input": "Interface  Filter-type  Filter-mode  IP-address       Mac-address        Vlan\n---------  -----------  -----------  ---------------  -----------------  ----\nGi1/0/2    ip          active       192.168.100.2                       100\nGi2/0/3    ip           active       192.168.100.3                       100\n",
+      "expected": {
+        "GigabitEthernet1/0/2": {
+          "filter_type": "ip",
+          "filter_mode": "active",
+          "vlans": {
+            "100": {
+              "192.168.100.2": {}
+            }
+          }
+        },
+        "GigabitEthernet2/0/3": {
+          "filter_type": "ip",
+          "filter_mode": "active",
+          "vlans": {
+            "100": {
+              "192.168.100.3": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Source verification with a trusted port",
+      "input": "Interface  Filter-type  Filter-mode  IP-address       Mac-address        Vlan\n---------  -----------  -----------  ---------------  -----------------  ----\nGi1/0/4    ip-mac       active       deny-all         deny-all           10\nGi3/0/24   ip-mac       inactive-trust-port\n",
+      "expected": {
+        "GigabitEthernet1/0/4": {
+          "filter_type": "ip-mac",
+          "filter_mode": "active",
+          "vlans": {
+            "10": {
+              "deny-all": {
+                "mac_address": "deny-all"
+              }
+            }
+          }
+        },
+        "GigabitEthernet3/0/24": {
+          "filter_type": "ip-mac",
+          "filter_mode": "inactive-trust-port"
+        }
+      }
+    }
+  ]
+}
