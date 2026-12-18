@@ -22,6 +22,7 @@ from muninn.utils import canonical_interface_name
 class LldpNeighborDetailEntry(TypedDict):
     """Schema for a single LLDP neighbor detail entry on IOS-XR."""
 
+    parent_interface: NotRequired[str]
     chassis_id: str
     port_id: str
     port_description: NotRequired[str]
@@ -40,6 +41,9 @@ class ShowLldpNeighborsDetailResult(TypedDict):
     """Schema for 'show lldp neighbors detail' parsed output on IOS-XR."""
 
     neighbors: dict[str, LldpNeighborDetailEntry]
+    additional_neighbors: NotRequired[
+        dict[str, dict[str, dict[str, LldpNeighborDetailEntry]]]
+    ]
     total_entries: NotRequired[int]
 
 
@@ -48,6 +52,7 @@ class ShowLldpNeighborsDetailResult(TypedDict):
 # ---------------------------------------------------------------------------
 
 _LOCAL_INTF_RE = re.compile(r"^Local Interface:\s+(?P<v>\S+)")
+_PARENT_RE = re.compile(r"^Parent Interface:\s+(?P<v>\S+)")
 _CHASSIS_ID_RE = re.compile(r"^Chassis id:\s+(?P<v>.+)$")
 _PORT_ID_RE = re.compile(r"^Port id:\s+(?P<v>.+)$")
 _PORT_DESC_RE = re.compile(r"^Port Description:\s+(?P<v>.+)$")
@@ -59,8 +64,8 @@ _AGE_RE = re.compile(r"^Age:\s+(?P<v>\d+)\s+seconds")
 _SYS_CAP_RE = re.compile(r"^System Capabilities:\s+(?P<v>.+)$")
 _ENA_CAP_RE = re.compile(r"^Enabled Capabilities:\s+(?P<v>.+)$")
 _MGMT_ADDR_HDR_RE = re.compile(r"^Management Addresses:\s*$")
-_MGMT_IPV4_RE = re.compile(r"^\s+IPv4 address:\s+(?P<v>\S+)")
-_MGMT_IPV6_RE = re.compile(r"^\s+IPv6 address:\s+(?P<v>\S+)")
+_MGMT_IPV4_RE = re.compile(r"^\s*IPv4 address:\s+(?P<v>\S+)")
+_MGMT_IPV6_RE = re.compile(r"^\s*IPv6 address:\s+(?P<v>\S+)")
 _PEER_MAC_RE = re.compile(r"^Peer MAC Address:\s+(?P<v>\S+)")
 _TOTAL_RE = re.compile(r"^Total entries displayed:\s*(?P<v>\d+)", re.I)
 
@@ -130,7 +135,7 @@ def _collect_management_addresses(
     lines: list[str],
     start: int,
 ) -> tuple[list[str], int]:
-    """Collect management addresses from indented lines.
+    """Collect consecutive IPv4 and IPv6 management addresses.
 
     Args:
         lines: All block lines.
@@ -143,14 +148,16 @@ def _collect_management_addresses(
     idx = start
     while idx < len(lines):
         raw = lines[idx]
-        stripped = raw.strip()
         m = _MGMT_IPV4_RE.match(raw) or _MGMT_IPV6_RE.match(raw)
         if m:
             addrs.append(m.group("v"))
             idx += 1
             continue
-        # Indented continuation lines belong to the address block
-        if raw.startswith("  ") and stripped:
+        if (
+            raw.startswith((" ", "\t"))
+            and not _PEER_MAC_RE.match(raw.strip())
+            and not _MGMT_ADDR_HDR_RE.match(raw.strip())
+        ):
             idx += 1
             continue
         break
@@ -163,6 +170,7 @@ _SINGLE_LINE_FIELDS: tuple[
     tuple[re.Pattern[str], str, bool],
     ...,
 ] = (
+    (_PARENT_RE, "parent_interface", False),
     (_LOCAL_INTF_RE, "local_intf", False),
     (_CHASSIS_ID_RE, "chassis_id", False),
     (_PORT_ID_RE, "port_id", False),
@@ -224,7 +232,8 @@ def _parse_block_line(
     if _MGMT_ADDR_HDR_RE.match(stripped):
         addrs, next_idx = _collect_management_addresses(lines, idx + 1)
         if addrs:
-            fields["management_addresses"] = addrs
+            previous = cast(list[str], fields.setdefault("management_addresses", []))
+            previous.extend(addrs)
         return next_idx
 
     return idx + 1
@@ -283,6 +292,14 @@ def _build_entry(
         "hold_time": int(str(fields["hold_time"])),
     }
 
+    if (parent := fields.get("parent_interface")) and parent not in (
+        "N/A",
+        "-",
+        "None",
+    ):
+        entry["parent_interface"] = canonical_interface_name(
+            str(parent), os=OS.CISCO_IOSXR
+        )
     for key in _OPTIONAL_STR_KEYS:
         val = fields.get(key)
         if val is not None:
@@ -299,6 +316,88 @@ def _build_entry(
     return canonical_local, entry
 
 
+def _split_blocks(
+    output: str,
+) -> tuple[list[list[str]], int | None]:
+    """Split output into neighbor blocks separated by dashed lines.
+
+    Returns:
+        Tuple of (blocks, total_entries).
+    """
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    total_entries: int | None = None
+
+    for line in output.splitlines():
+        stripped = line.strip()
+
+        m = _TOTAL_RE.match(stripped)
+        if m:
+            total_entries = int(m.group("v"))
+
+        if SEPARATOR_DASH_RE.match(stripped):
+            if current:
+                blocks.append(current)
+                current = []
+            continue
+
+        if _is_noise_line(stripped):
+            continue
+
+        if _LOCAL_INTF_RE.match(stripped) and any(
+            _LOCAL_INTF_RE.match(previous.strip()) for previous in current
+        ):
+            blocks.append(current)
+            current = []
+        if (
+            current
+            and current[-1].rstrip().endswith(",")
+            and current[-1]
+            .strip()
+            .startswith(("System Capabilities:", "Enabled Capabilities:"))
+            and re.fullmatch(r"[A-Z](?:,\s*[A-Z])*,?", stripped)
+        ):
+            current[-1] += stripped
+        else:
+            current.append(line)
+
+    # Capture trailing block if it has content
+    if current and any(s.strip() for s in current):
+        blocks.append(current)
+
+    return blocks, total_entries
+
+
+def _parse_block(
+    lines: list[str],
+) -> tuple[str | None, LldpNeighborDetailEntry | None]:
+    """Parse a single neighbor block.
+
+    Returns:
+        Tuple of (local_interface, entry) or (None, None).
+    """
+    fields: dict[str, str | int | list[str] | None] = {}
+    idx = 0
+    while idx < len(lines):
+        idx = _parse_block_line(lines, idx, fields)
+    return _build_entry(fields)
+
+
+def read_neighbors(
+    output: str,
+) -> tuple[list[tuple[str, LldpNeighborDetailEntry]], int | None]:
+    """Return all complete advertisements before indexing by command."""
+    blocks, total = _split_blocks(output)
+    entries = []
+    for block in blocks:
+        local, entry = _parse_block(block)
+        if local is not None and entry is not None:
+            entries.append((local, entry))
+    if not entries and total != 0:
+        raise ValueError("No LLDP neighbor detail entries found in output")
+    return entries, total
+
+
 @register(OS.CISCO_IOSXR, "show lldp neighbors detail")
 class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
     """Parser for 'show lldp neighbors detail' on Cisco IOS-XR.
@@ -309,60 +408,6 @@ class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})
-
-    @classmethod
-    def _split_blocks(
-        cls,
-        output: str,
-    ) -> tuple[list[list[str]], int | None]:
-        """Split output into neighbor blocks separated by dashed lines.
-
-        Returns:
-            Tuple of (blocks, total_entries).
-        """
-        blocks: list[list[str]] = []
-        current: list[str] = []
-        total_entries: int | None = None
-
-        for line in output.splitlines():
-            stripped = line.strip()
-
-            m = _TOTAL_RE.match(stripped)
-            if m:
-                total_entries = int(m.group("v"))
-
-            if SEPARATOR_DASH_RE.match(stripped):
-                if current:
-                    blocks.append(current)
-                    current = []
-                continue
-
-            if _is_noise_line(stripped):
-                continue
-
-            current.append(line)
-
-        # Capture trailing block if it has content
-        if current and any(s.strip() for s in current):
-            blocks.append(current)
-
-        return blocks, total_entries
-
-    @classmethod
-    def _parse_block(
-        cls,
-        lines: list[str],
-    ) -> tuple[str | None, LldpNeighborDetailEntry | None]:
-        """Parse a single neighbor block.
-
-        Returns:
-            Tuple of (local_interface, entry) or (None, None).
-        """
-        fields: dict[str, str | int | list[str] | None] = {}
-        idx = 0
-        while idx < len(lines):
-            idx = _parse_block_line(lines, idx, fields)
-        return _build_entry(fields)
 
     @classmethod
     def parse(cls, output: str) -> ShowLldpNeighborsDetailResult:
@@ -377,21 +422,22 @@ class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
         Raises:
             ValueError: If no LLDP neighbor entries found.
         """
-        blocks, total_entries = cls._split_blocks(output)
+        entries, total_entries = read_neighbors(output)
         neighbors: dict[str, LldpNeighborDetailEntry] = {}
-
-        for block in blocks:
-            local_intf, entry = cls._parse_block(block)
-            if local_intf is None or entry is None:
-                continue
-            neighbors[local_intf] = entry
-
-        if not neighbors:
-            msg = "No LLDP neighbor detail entries found in output"
-            raise ValueError(msg)
-
         result: ShowLldpNeighborsDetailResult = {"neighbors": neighbors}
+        # Keep the last advertisement at the legacy path on shared segments.
+        for local, entry in entries:
+            neighbors[local] = entry
+        for local, entry in entries:
+            last = neighbors[local]
+            if (entry["chassis_id"], entry["port_id"]) != (
+                last["chassis_id"],
+                last["port_id"],
+            ):
+                others = result.setdefault("additional_neighbors", {}).setdefault(
+                    local, {}
+                )
+                others.setdefault(entry["chassis_id"], {})[entry["port_id"]] = entry
         if total_entries is not None:
             result["total_entries"] = total_entries
-
         return result
