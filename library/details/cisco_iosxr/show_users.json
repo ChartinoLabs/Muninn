@@ -1,0 +1,78 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show users",
+  "schema": {
+    "name": "ShowUsersResult",
+    "fields": {
+      "current_line": {
+        "type": "str",
+        "required": false
+      },
+      "current_user": {
+        "type": "str",
+        "required": false
+      },
+      "current_service": {
+        "type": "str",
+        "required": false
+      },
+      "lines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "UserSession",
+            "fields": {
+              "active": {
+                "type": "bool",
+                "required": true
+              },
+              "user": {
+                "type": "str",
+                "required": true
+              },
+              "service": {
+                "type": "str",
+                "required": true
+              },
+              "connections": {
+                "type": "int",
+                "required": true
+              },
+              "idle": {
+                "type": "str",
+                "required": true
+              },
+              "location": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "One SSH session; user name replaced",
+      "input": "Thu Dec 17 14:24:38.887 EST\n   Line            User                 Service  Conns   Idle        Location\n*  vty0            user4                ssh          0  00:00:06     10.10.100.108\n",
+      "expected": {
+        "lines": {
+          "vty0": {
+            "active": true,
+            "user": "user4",
+            "service": "ssh",
+            "connections": 0,
+            "idle": "00:00:06",
+            "location": "10.10.100.108"
+          }
+        },
+        "current_line": "vty0",
+        "current_user": "user4",
+        "current_service": "ssh"
+      }
+    }
+  ]
+}

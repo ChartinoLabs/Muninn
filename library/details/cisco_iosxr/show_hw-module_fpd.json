@@ -1,0 +1,326 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show hw-module fpd",
+  "schema": {
+    "name": "ShowHwModuleFpdResult",
+    "fields": {
+      "auto_upgrade_enabled": {
+        "type": "bool",
+        "required": false
+      },
+      "locations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "FpdLocation",
+            "fields": {
+              "card_type": {
+                "type": "str",
+                "required": true
+              },
+              "fpds": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "value": {
+                    "name": "FpdDevice",
+                    "fields": {
+                      "hardware_version": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "attributes": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "running_version": {
+                        "type": "str",
+                        "required": false
+                      },
+                      "programmed_version": {
+                        "type": "str",
+                        "required": false
+                      }
+                    }
+                  }
+                },
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FPD table of an ASR 9903, including an FPD that is not ready",
+      "input": "Thu Dec 17 14:23:16.517 EST\n\nAuto-upgrade:Enabled\n                                                                         FPD Versions\n                                                                        ==============\nLocation   Card type             HWver FPD device       ATR Status    Running   Programd\n-----------------------------------------------------------------------------------------\n0/RP0      A99-RP-F              1.0   TimingIC-A            CURRENT     7.218     7.218\n0/RP0      A99-RP-F              1.0   Aldrin-0-FPGA         CURRENT     1.06      1.06\n0/RP0      A99-RP-F              1.0   CBC                   CURRENT    59.13     59.13\n0/RP0      A99-RP-F              1.0   Lionheart-FPGA        CURRENT     0.30      0.30\n0/RP0      A99-RP-F              1.0   Longshot              CURRENT     2.16      2.16\n0/RP0      A99-RP-F              1.0   Primary-BIOS          CURRENT    33.30     33.30\n0/RP0      A99-RP-F              1.0   SSDa-INTEL            N/A         1.32      1.32\n0/RP0      A99-RP-F              1.0   SSDb-INTEL            N/A         1.32      1.32\n0/RP0      A99-RP-F              1.0   TamFW-Longshot        CURRENT     2.65      2.65\n0/RP0      A99-RP-F              1.0   Wolfpack-FPGA         CURRENT     0.20      0.20\n0/RP1      A99-RP-F              1.0   TimingIC-A            CURRENT     7.218     7.218\n0/RP1      A99-RP-F              1.0   Aldrin-0-FPGA         CURRENT     1.06      1.06\n0/RP1      A99-RP-F              1.0   CBC                   CURRENT    59.13     59.13\n0/RP1      A99-RP-F              1.0   Lionheart-FPGA        CURRENT     0.30      0.30\n0/RP1      A99-RP-F              1.0   Longshot              CURRENT     2.16      2.16\n0/RP1      A99-RP-F              1.0   Primary-BIOS          CURRENT    33.30     33.30\n0/RP1      A99-RP-F              1.0   SSDa-INTEL            N/A         1.32      1.32\n0/RP1      A99-RP-F              1.0   SSDb-INTEL            N/A         1.32      1.32\n0/RP1      A99-RP-F              1.0   TamFW-Longshot        CURRENT     2.65      2.65\n0/RP1      A99-RP-F              1.0   Wolfpack-FPGA         CURRENT     0.20      0.20\n0/0        ASR-9903-LC           1.0   TimingIC-A            CURRENT     7.216     7.216\n0/0        ASR-9903-LC           1.0   TimingIC-B-0          CURRENT     7.216     7.216\n0/0        ASR-9903-LC                 TimingIC-B-1          NOT READY\n0/0        ASR-9903-LC           2.0   Aldrin-0-FPGA         CURRENT     1.05      1.05\n0/0        ASR-9903-LC           2.0   CBC                   CURRENT    60.12     60.12\n0/0        ASR-9903-LC           2.0   IPU-DDR4              CURRENT     1.25      1.25\n0/0        ASR-9903-LC           2.0   Metalmaster-0         CURRENT     0.02      0.02\n0/0        ASR-9903-LC           2.0   Primary-BIOS          CURRENT    34.30     34.30\n0/0        ASR-9903-LC           2.0   SSDa-INTEL            N/A         1.32      1.32\n0/0        ASR-9903-LC           2.0   Sunstreaker           CURRENT     0.19      0.19\n0/0        ASR-9903-LC           2.0   Supernaut             CURRENT     0.14      0.14\n0/0        ASR-9903-LC           2.0   TAMFW-Sunstreaker     CURRENT     2.72      2.72\n0/0        ASR-9903-LC           2.0   Warstar-0             CURRENT     0.02      0.02\n0/BPID0    ASR-9903              0.1   FAN-CBC               CURRENT    61.25     61.25\n0/PT0      PWR-1.6KW-AC          0.1   PM0-PO-PriMCU         CURRENT    17.20     17.20\n0/PT0      PWR-1.6KW-AC          0.1   PM0-PO-SecMCU         N/A         0.00      0.00\n0/PT0      PWR-1.6KW-AC          0.1   PM1-PO-PriMCU         CURRENT    17.20     17.20\n0/PT0      PWR-1.6KW-AC          0.1   PM1-PO-SecMCU         N/A         0.00      0.00\n0/PT0      PWR-1.6KW-AC          0.1   PM2-PO-PriMCU         CURRENT    17.20     17.20\n0/PT0      PWR-1.6KW-AC          0.1   PM2-PO-SecMCU         N/A         0.00      0.00\n",
+      "expected": {
+        "locations": {
+          "0/RP0": {
+            "card_type": "A99-RP-F",
+            "fpds": {
+              "TimingIC-A": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "7.218",
+                "programmed_version": "7.218"
+              },
+              "Aldrin-0-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "1.06",
+                "programmed_version": "1.06"
+              },
+              "CBC": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "59.13",
+                "programmed_version": "59.13"
+              },
+              "Lionheart-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "0.30",
+                "programmed_version": "0.30"
+              },
+              "Longshot": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "2.16",
+                "programmed_version": "2.16"
+              },
+              "Primary-BIOS": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "33.30",
+                "programmed_version": "33.30"
+              },
+              "SSDa-INTEL": {
+                "hardware_version": "1.0",
+                "running_version": "1.32",
+                "programmed_version": "1.32"
+              },
+              "SSDb-INTEL": {
+                "hardware_version": "1.0",
+                "running_version": "1.32",
+                "programmed_version": "1.32"
+              },
+              "TamFW-Longshot": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "2.65",
+                "programmed_version": "2.65"
+              },
+              "Wolfpack-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "0.20",
+                "programmed_version": "0.20"
+              }
+            }
+          },
+          "0/RP1": {
+            "card_type": "A99-RP-F",
+            "fpds": {
+              "TimingIC-A": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "7.218",
+                "programmed_version": "7.218"
+              },
+              "Aldrin-0-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "1.06",
+                "programmed_version": "1.06"
+              },
+              "CBC": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "59.13",
+                "programmed_version": "59.13"
+              },
+              "Lionheart-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "0.30",
+                "programmed_version": "0.30"
+              },
+              "Longshot": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "2.16",
+                "programmed_version": "2.16"
+              },
+              "Primary-BIOS": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "33.30",
+                "programmed_version": "33.30"
+              },
+              "SSDa-INTEL": {
+                "hardware_version": "1.0",
+                "running_version": "1.32",
+                "programmed_version": "1.32"
+              },
+              "SSDb-INTEL": {
+                "hardware_version": "1.0",
+                "running_version": "1.32",
+                "programmed_version": "1.32"
+              },
+              "TamFW-Longshot": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "2.65",
+                "programmed_version": "2.65"
+              },
+              "Wolfpack-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "0.20",
+                "programmed_version": "0.20"
+              }
+            }
+          },
+          "0/0": {
+            "card_type": "ASR-9903-LC",
+            "fpds": {
+              "TimingIC-A": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "7.216",
+                "programmed_version": "7.216"
+              },
+              "TimingIC-B-0": {
+                "status": "CURRENT",
+                "hardware_version": "1.0",
+                "running_version": "7.216",
+                "programmed_version": "7.216"
+              },
+              "TimingIC-B-1": {
+                "status": "NOT READY"
+              },
+              "Aldrin-0-FPGA": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "1.05",
+                "programmed_version": "1.05"
+              },
+              "CBC": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "60.12",
+                "programmed_version": "60.12"
+              },
+              "IPU-DDR4": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "1.25",
+                "programmed_version": "1.25"
+              },
+              "Metalmaster-0": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "0.02",
+                "programmed_version": "0.02"
+              },
+              "Primary-BIOS": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "34.30",
+                "programmed_version": "34.30"
+              },
+              "SSDa-INTEL": {
+                "hardware_version": "2.0",
+                "running_version": "1.32",
+                "programmed_version": "1.32"
+              },
+              "Sunstreaker": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "0.19",
+                "programmed_version": "0.19"
+              },
+              "Supernaut": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "0.14",
+                "programmed_version": "0.14"
+              },
+              "TAMFW-Sunstreaker": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "2.72",
+                "programmed_version": "2.72"
+              },
+              "Warstar-0": {
+                "status": "CURRENT",
+                "hardware_version": "2.0",
+                "running_version": "0.02",
+                "programmed_version": "0.02"
+              }
+            }
+          },
+          "0/BPID0": {
+            "card_type": "ASR-9903",
+            "fpds": {
+              "FAN-CBC": {
+                "status": "CURRENT",
+                "hardware_version": "0.1",
+                "running_version": "61.25",
+                "programmed_version": "61.25"
+              }
+            }
+          },
+          "0/PT0": {
+            "card_type": "PWR-1.6KW-AC",
+            "fpds": {
+              "PM0-PO-PriMCU": {
+                "status": "CURRENT",
+                "hardware_version": "0.1",
+                "running_version": "17.20",
+                "programmed_version": "17.20"
+              },
+              "PM0-PO-SecMCU": {
+                "hardware_version": "0.1",
+                "running_version": "0.00",
+                "programmed_version": "0.00"
+              },
+              "PM1-PO-PriMCU": {
+                "status": "CURRENT",
+                "hardware_version": "0.1",
+                "running_version": "17.20",
+                "programmed_version": "17.20"
+              },
+              "PM1-PO-SecMCU": {
+                "hardware_version": "0.1",
+                "running_version": "0.00",
+                "programmed_version": "0.00"
+              },
+              "PM2-PO-PriMCU": {
+                "status": "CURRENT",
+                "hardware_version": "0.1",
+                "running_version": "17.20",
+                "programmed_version": "17.20"
+              },
+              "PM2-PO-SecMCU": {
+                "hardware_version": "0.1",
+                "running_version": "0.00",
+                "programmed_version": "0.00"
+              }
+            }
+          }
+        },
+        "auto_upgrade_enabled": true
+      }
+    }
+  ]
+}
