@@ -1,13 +1,14 @@
 """Parser for 'show rpl route-policy <name> detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_rpl_route_policy import (
     RoutePolicy,
     ShowRplRoutePolicyParser,
+    ShowRplRoutePolicyResult,
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
@@ -105,9 +106,11 @@ class ShowRplRoutePolicyDetailParser(BaseParser[ShowRplRoutePolicyDetailResult])
         Raises:
             ValueError: If no route policy is found in the output.
         """
-        result: ShowRplRoutePolicyDetailResult = {
-            "policies": ShowRplRoutePolicyParser.parse(output)["policies"]
-        }
+        # The registry decorator hides parse()'s return type from type checkers.
+        policies = cast(
+            ShowRplRoutePolicyResult, ShowRplRoutePolicyParser.parse(output)
+        )
+        result: ShowRplRoutePolicyDetailResult = {"policies": policies["policies"]}
         sets = cls._parse_sets(output)
         if sets:
             result["sets"] = sets
