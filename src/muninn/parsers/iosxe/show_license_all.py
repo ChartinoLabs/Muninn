@@ -12,10 +12,9 @@ from ._fields import CpuLoad, cpu_load
 from .show_license_status import (
     LicenseStatusSections,
     ShowLicenseStatusParser,
-    ShowLicenseStatusResult,
 )
 from .show_license_udi import ShowLicenseUdiParser, ShowLicenseUdiResult
-from .show_license_usage import License, ShowLicenseUsageParser, ShowLicenseUsageResult
+from .show_license_usage import License, ShowLicenseUsageParser
 
 
 class Authorization(TypedDict):
@@ -102,7 +101,7 @@ def _details(lines: list[str], result: ShowLicenseAllResult) -> None:
 
 
 def _status(text: str) -> ShowLicenseAllResult:
-    status = cast(ShowLicenseStatusResult, ShowLicenseStatusParser.parse(text))
+    status = ShowLicenseStatusParser.parse(text)
     load = status.pop("load", "")
     reporting = status.pop("usage_reporting", {})
     result = cast(ShowLicenseAllResult, status)
@@ -132,12 +131,8 @@ class ShowLicenseAllParser(BaseParser[ShowLicenseAllResult]):
             r"(?m)^(?:License Usage|Product Information|Agent Version)\s*$", output
         )
         result = _status(status)
-        result["license_usage"] = cast(
-            ShowLicenseUsageResult, ShowLicenseUsageParser.parse(usage)
-        )["license_usage"]
-        result["product_information"] = cast(
-            ShowLicenseUdiResult, ShowLicenseUdiParser.parse(products)
-        )
+        result["license_usage"] = ShowLicenseUsageParser.parse(usage)["license_usage"]
+        result["product_information"] = ShowLicenseUdiParser.parse(products)
         _details(details.splitlines(), result)
         if "agent_version" not in result:
             raise ValueError("Missing licensing agent version")

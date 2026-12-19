@@ -1,7 +1,7 @@
 """Parser for 'show users' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -168,7 +168,7 @@ class IosUsersParser(BaseParser[IosUsersResult]):
     @classmethod
     def parse(cls, output: str) -> IosUsersResult:
         """Parse IOS sessions and identify the calling session."""
-        lines = cast(ShowUsersResult, ShowUsersParser.parse(output))["lines"]
+        lines = ShowUsersParser.parse(output)["lines"]
         result: IosUsersResult = {"lines": lines}
         for family in lines.values():
             for row in family.values():

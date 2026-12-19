@@ -1,11 +1,9 @@
 """Check paths which cannot be identified by their next hop alone."""
 
 from pathlib import Path
-from typing import cast
 
 from muninn.parsers.cisco_iosxr.show_bgp_tables import (
     ShowBgpVrfIpv4UnicastParser,
-    UnicastResult,
 )
 
 CAPTURE = (
@@ -21,7 +19,7 @@ def test_repeated_next_hop() -> None:
     other = row.replace("150", "175")
     first = output.replace(row, "\n".join([row, other, row]))
     second = output.replace(row, "\n".join([other, row, row]))
-    parsed = cast(UnicastResult, ShowBgpVrfIpv4UnicastParser.parse(first))
+    parsed = ShowBgpVrfIpv4UnicastParser.parse(first)
     assert parsed == ShowBgpVrfIpv4UnicastParser.parse(second)
     paths = parsed["routes"]["10.1.2.1/32"]["10.1.0.2"]
     assert [path["local_preference"] for path in paths.values()] == [150, 150, 175]

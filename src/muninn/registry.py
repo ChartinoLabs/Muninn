@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Literal, Protocol, TypeVar, cast
 
 from muninn.exceptions import ParserAmbiguityError, ParserNotFoundError
 from muninn.os import OS, OperatingSystem, resolve_os
@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.tags import ParserTag
 
 ParserSource = Literal["built_in", "local"]
+
+_ParserT = TypeVar("_ParserT", bound="BaseParser[object]")
 
 _DOC_PLACEHOLDER_RE = re.compile(r"<(?P<name>[a-z0-9-]+)>")
 _NAMED_GROUP_TOKEN_RE = re.compile(
@@ -80,7 +82,7 @@ def register(
     command: str,
     *,
     doc_template: str | None = None,
-) -> Callable[[type[BaseParser[object]]], type[BaseParser[object]]]:
+) -> Callable[[type[_ParserT]], type[_ParserT]]:
     """Class decorator that annotates parser classes with registration metadata.
 
     Stack the decorator to register one parser for several OSes, for example an
@@ -94,7 +96,7 @@ def register(
     """
     resolved_os = resolve_os(os)
 
-    def decorator(cls: type[BaseParser[object]]) -> type[BaseParser[object]]:
+    def decorator(cls: type[_ParserT]) -> type[_ParserT]:
         if "os" not in vars(cls):
             cls.os = resolved_os
             cls.command = _normalize_command(command)

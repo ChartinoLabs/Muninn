@@ -1,10 +1,10 @@
 """Discover IOS-XE relative VTY numbers from the filtered terminal table."""
 
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.ios.show_line import ShowLineParser, ShowLineResult
+from muninn.parsers.ios.show_line import ShowLineParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -30,7 +30,7 @@ class ShowVtyLinesParser(BaseParser[ShowVtyLinesResult]):
     @classmethod
     def parse(cls, output: str) -> ShowVtyLinesResult:
         """Use the first VTY as the base, preserving holes in the range."""
-        rows = cast(ShowLineResult, ShowLineParser.parse(output))["lines"]
+        rows = ShowLineParser.parse(output)["lines"]
         numbers = [row["tty"] for row in rows.values() if row["type"] == "VTY"]
         base = min(numbers)
         return {"vty_lines": {str(n - base): {"tty": n} for n in numbers}}
