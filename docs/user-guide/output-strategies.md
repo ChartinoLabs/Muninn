@@ -51,6 +51,8 @@ The pilot parsers are IOS `show version`, IOS-XE `show ip interface`, IOS-XR `sh
     result.model_dump()  # the same dict as parse_with_nulls()
     ```
 
+`parse_without_nulls()` does the same as `parse()`, for code that wants to be explicit.
+
 If you don't know the parser in advance, use `Muninn().parse()` or `Muninn().parse_with_nulls()`. Both return `dict[str, Any]`.
 
 ## What Gets a Null

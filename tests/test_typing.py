@@ -15,6 +15,7 @@ from muninn.parsers.iosxe.show_ip_interface import (
 )
 
 assert_type(ShowIpInterfaceParser.parse(""), ShowIpInterfaceResult)
+assert_type(ShowIpInterfaceParser.parse_without_nulls(""), ShowIpInterfaceResult)
 assert_type(
     ShowIpInterfaceParser.parse_with_nulls(""), ShowIpInterfaceResultWithNulls
 )
