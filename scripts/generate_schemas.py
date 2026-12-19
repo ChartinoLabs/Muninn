@@ -34,7 +34,7 @@ PARSER_MODULES = (
 )
 
 
-class _ModelsWriter:
+class ModelsWriter:
     """Build the source of one Pydantic models module, nested models first."""
 
     package = "models"
@@ -44,6 +44,7 @@ class _ModelsWriter:
     default = " = None"
 
     def __init__(self, parser_module: ModuleType) -> None:
+        """Prepare to read the parsers of one module."""
         self.parser_module = parser_module
         self.classes: list[str] = []
         self.started: dict[str, object] = {}
@@ -157,7 +158,7 @@ class _ModelsWriter:
         return "\n".join(imports)
 
 
-class _NullsWriter(_ModelsWriter):
+class NullsWriter(ModelsWriter):
     """Build the source of one module of TypedDicts with every field present."""
 
     package = "nulls"
@@ -200,7 +201,7 @@ def generate(parser_modules: tuple[str, ...]) -> dict[Path, str]:
             ".py"
         ): writer(importlib.import_module(f"muninn.parsers.{name}")).source()
         for name in parser_modules
-        for writer in (_ModelsWriter, _NullsWriter)
+        for writer in (ModelsWriter, NullsWriter)
     }
 
 
@@ -212,7 +213,7 @@ def main() -> int:
     expected = generate(PARSER_MODULES)
     existing = {
         path: path.read_text()
-        for writer in (_ModelsWriter, _NullsWriter)
+        for writer in (ModelsWriter, NullsWriter)
         for path in (PACKAGE_DIR / writer.package).glob("*/*.py")
     }
     stale = [

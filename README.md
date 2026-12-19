@@ -114,7 +114,7 @@ result = ShowIpInterfaceModel.parse(raw_output)
 result.interfaces["GigabitEthernet4"].mtu  # int | None
 ```
 
-Only fields are filled in. Entries such as interfaces, VRFs and address families appear only if the device reported them.
+Only fields are filled in. Entries such as interfaces, VRFs and address families appear only if the device reported them. See [Output Strategies](docs/user-guide/output-strategies.md) for how the three compare.
 
 ## Documentation
 
