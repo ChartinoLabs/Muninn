@@ -95,7 +95,13 @@ def test_runtime_parse_with_nulls() -> None:
     expected = ShowIpInterfaceParser.parse_with_nulls(_DISABLED_INTERFACE)
     assert Muninn().parse_with_nulls(*args) == expected
     assert Muninn.parse_with_nulls(*args) == expected
-    assert Muninn().parse(*args) == ShowIpInterfaceParser.parse(_DISABLED_INTERFACE)
+    without_nulls = ShowIpInterfaceParser.parse(_DISABLED_INTERFACE)
+    assert Muninn().parse(*args) == without_nulls
+    assert Muninn().parse_without_nulls(*args) == without_nulls
+    assert Muninn.parse_without_nulls(*args) == without_nulls
+    assert (
+        ShowIpInterfaceParser.parse_without_nulls(_DISABLED_INTERFACE) == without_nulls
+    )
 
 
 def test_parser_without_schema_is_returned_as_is() -> None:

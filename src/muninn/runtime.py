@@ -905,6 +905,7 @@ class Muninn(MuninnRuntime):
     """User-facing parser engine for local and built-in parsers."""
 
     parse = _ParseDispatcher("_parse")
+    parse_without_nulls = _ParseDispatcher("_parse")
     parse_with_nulls = _ParseDispatcher("_parse_with_nulls")
 
     def _parse(
