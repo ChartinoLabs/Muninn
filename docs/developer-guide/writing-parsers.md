@@ -76,6 +76,8 @@ class ShowClockResult(TypedDict):
     year: str
 ```
 
+Some parsers also have a Pydantic model in `src/muninn/models/`, generated from the `TypedDict`. If you change the schema of one of them, regenerate it with `uv run python scripts/generate_models.py`. The tests fail if the two differ. Parsers that have a model are listed in `PARSER_MODULES` in that script.
+
 ### Tags
 
 Built-in parsers **must** define a non-empty `tags` set using one or more values from the `ParserTag` enum. Tags categorize parsers for browsing and filtering in the parser library.

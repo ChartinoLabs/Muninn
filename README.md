@@ -94,6 +94,20 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 # IDE autocompletion and type checking work here
 ```
 
+### Using a Pydantic Model
+
+A few parsers also have a generated Pydantic model. It has every field of the parser's `TypedDict`; fields the device did not report are `None` instead of missing:
+
+```python
+from muninn.models.iosxe.show_ip_interface import ShowIpInterfaceModel
+
+result = ShowIpInterfaceModel.parse(raw_output)
+result.interfaces["GigabitEthernet4"].mtu  # int | None
+result.model_dump()  # plain dict with every field present
+```
+
+Only fields are filled in. Entries such as interfaces, VRFs and address families appear only if the device reported them.
+
 ## Documentation
 
 Full documentation is available at **[chartinolabs.github.io/Muninn](https://chartinolabs.github.io/Muninn/)**.
