@@ -119,33 +119,14 @@ tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.OSPF, ParserTag.ROUT
 
 The full set of available tags is defined in `muninn.tags.ParserTag`. If you feel a tag is missing for your parser's feature area, you're welcome to add a new `ParserTag` value as part of your contribution.
 
-### Dict-of-Dicts Output Pattern
+### Shape of the Result
 
-When output contains multiple entries keyed by a natural identifier (neighbor ID, interface name, etc.), use nested dictionaries rather than lists:
+Follow the [Output Conventions](../conventions.md). The ones that come up in every parser:
 
-```python
-# Preferred
-{
-    "10.1.1.1": {"state": "FULL", "interface": "Ethernet1/1"},
-    "10.1.1.2": {"state": "FULL", "interface": "Ethernet1/2"},
-}
-
-# Avoid
-[
-    {"neighbor_id": "10.1.1.1", "state": "FULL", "interface": "Ethernet1/1"},
-    {"neighbor_id": "10.1.1.2", "state": "FULL", "interface": "Ethernet1/2"},
-]
-```
-
-Use nested dictionaries for hierarchical data rather than composite string keys:
-
-```python
-# Preferred
-{"GigabitEthernet0/1": {"groups": {"5": {"state": "Active", "priority": 110}}}}
-
-# Avoid - composite key encodes multiple dimensions
-{"GigabitEthernet0/1|5": {"state": "Active", "priority": 110}}
-```
+- Key entries by what identifies them, and use lists only when there is no unique key or order matters.
+- Leave out what the device didn't print. Never fill in `0`, `""` or `False`.
+- Treat placeholders such as `-` as unreported.
+- Keep the device's own values and concepts.
 
 ### Multi-OS Parsers
 

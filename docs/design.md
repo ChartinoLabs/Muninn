@@ -8,6 +8,8 @@ Muninn is a standalone CLI output parser library. It transforms unstructured tex
 
 Muninn also aims to offer a superior developer experience through modern Python type hinting practices. Every parser defines a `TypedDict` that describes the structure of its output, enabling faster and more confident development - especially for users leveraging AI coding assistants that can reason about typed data structures.
 
+Muninn does not aim to give different operating systems a common data model. A result mirrors the output of the command it came from. [Output Conventions](conventions.md) has the rules parsers follow, and why.
+
 ## Comparison with Existing Approaches
 
 ### Cisco Genie Parsers

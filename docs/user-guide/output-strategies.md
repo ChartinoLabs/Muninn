@@ -55,10 +55,9 @@ If you don't know the parser in advance, use `Muninn().parse()` or `Muninn().par
 
 ## What Gets a Null
 
-- **Fields** have names fixed by the schema, such as `mtu` or `counters`. These are set to `None`.
-- **Entries** have names that come from the device, such as an interface, a neighbor, a prefix or an address family. These are never added, because the parser cannot know which ones you expected. An empty table looks the same in all three strategies, for example `"neighbors": {}`.
+Only fields, whose names are fixed by the schema. Entries such as interfaces, neighbors or address families are never added. See [Output Conventions](../conventions.md) for both terms and the reasoning.
 
-A missing nested section is `None` as a whole. A subinterface without counters has `"counters": None`, not a `counters` dict full of `None`, so check the section before reading from it:
+A missing section is `None` as a whole, so check it before reading from it:
 
 ```python
 if interface["counters"] is not None:
