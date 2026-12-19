@@ -18,21 +18,21 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 
-class AddressFamilyDetail(TypedDict):
+class AddressFamilyDetail(TypedDict, total=False):
     """Schema for per-address-family details within a neighbor."""
 
-    remote_restart_time: NotRequired[int]
+    remote_restart_time: int
     accepted_prefixes: int
     bestpaths: int
     prefixes_advertised: int
     prefixes_suppressed: int
     prefixes_withdrawn: int
-    max_prefixes_allowed: NotRequired[int]
+    max_prefixes_allowed: int
     route_refresh_received: int
     route_refresh_sent: int
-    is_route_reflector_client: NotRequired[bool]
-    inbound_policy: NotRequired[str]
-    outbound_policy: NotRequired[str]
+    is_route_reflector_client: bool
+    inbound_policy: str
+    outbound_policy: str
 
 
 class NeighborDetail(TypedDict):
@@ -105,15 +105,7 @@ _OUTBOUND_POLICY_RE = re.compile(r"Policy for outgoing advertisements is (\S+)")
 
 def _parse_af_detail(lines: list[str]) -> AddressFamilyDetail:
     """Parse lines belonging to a single address-family section."""
-    result: AddressFamilyDetail = {
-        "accepted_prefixes": 0,
-        "bestpaths": 0,
-        "prefixes_advertised": 0,
-        "prefixes_suppressed": 0,
-        "prefixes_withdrawn": 0,
-        "route_refresh_received": 0,
-        "route_refresh_sent": 0,
-    }
+    result: AddressFamilyDetail = {}
     for line in lines:
         stripped = line.strip()
         if m := re.match(r"Remote Restart time is (\d+) seconds", stripped):
