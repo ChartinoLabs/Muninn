@@ -26,9 +26,9 @@ The pilot parsers are IOS `show version`, IOS-XE `show ip interface`, IOS-XR `sh
 
     result = ShowIpInterfaceParser.parse(raw_output)
     interface = result["interfaces"]["GigabitEthernet4"]
-    "mtu" in interface    # False
+    "mtu" in interface  # False
     interface.get("mtu")  # None
-    interface["mtu"]      # KeyError
+    interface["mtu"]  # KeyError
     ```
 
 === "parse_with_nulls()"
