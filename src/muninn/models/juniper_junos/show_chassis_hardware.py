@@ -11,17 +11,17 @@ from muninn.models import MuninnModel
 from muninn.parsers.juniper_junos.show_chassis_hardware import ShowChassisHardwareParser
 
 
-class HardwareItem(MuninnModel):
+class HardwareItemModel(MuninnModel):
     """Schema for a single hardware inventory item."""
 
     version: str | None = None
     part_number: str | None = None
     serial_number: str | None = None
     description: str | None = None
-    children: "dict[str, HardwareItem] | None" = None
+    children: "dict[str, HardwareItemModel] | None" = None
 
 
-class ShowChassisHardware(RootModel[dict[str, HardwareItem]]):
+class ShowChassisHardwareModel(RootModel[dict[str, HardwareItemModel]]):
     """Parser for 'show chassis hardware' command on Juniper Junos.
 
     Parses the hierarchical hardware inventory table into a nested
@@ -31,6 +31,6 @@ class ShowChassisHardware(RootModel[dict[str, HardwareItem]]):
     model_config = ConfigDict(strict=True)
 
     @classmethod
-    def from_cli(cls, output: str) -> Self:
+    def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowChassisHardwareParser``."""
         return cls.model_validate(ShowChassisHardwareParser.parse(output))

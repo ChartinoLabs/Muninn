@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from muninn.models.iosxe.show_ip_interface import ShowIpInterface
+from muninn.models.iosxe.show_ip_interface import ShowIpInterfaceModel
 
 _TESTS = Path(__file__).parent
 _SCRIPT = _TESTS.parent / "scripts" / "generate_models.py"
@@ -36,16 +36,16 @@ def test_models_are_up_to_date() -> None:
 )
 def test_model_matches_parser_output(module: str, case: Path) -> None:
     """The model keeps everything the parser returned and adds only nulls."""
-    name = module.split(".")[1].title().replace("_", "")
+    name = module.split(".")[1].title().replace("_", "") + "Model"
     model = getattr(importlib.import_module(f"muninn.models.{module}"), name)
-    result = model.from_cli((case / "input.txt").read_text())
+    result = model.parse((case / "input.txt").read_text())
     expected = json.loads((case / "expected.json").read_text())
     assert result.model_dump(exclude_unset=True) == expected
 
 
 def test_unreported_field_is_none() -> None:
     """An interface without an MTU line still has the field."""
-    result = ShowIpInterface.from_cli(
+    result = ShowIpInterfaceModel.parse(
         "GigabitEthernet4 is administratively down, line protocol is down\n"
         "  Internet protocol processing disabled\n"
     )

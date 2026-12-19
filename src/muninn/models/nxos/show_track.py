@@ -9,7 +9,7 @@ from muninn.models import MuninnModel
 from muninn.parsers.nxos.show_track import ShowTrackParser
 
 
-class TrackEntry(MuninnModel):
+class TrackEntryModel(MuninnModel):
     """Schema for a single track entry."""
 
     type: str
@@ -20,12 +20,12 @@ class TrackEntry(MuninnModel):
     last_change: str
 
 
-class ShowTrack(MuninnModel):
+class ShowTrackModel(MuninnModel):
     """Schema for 'show track' parsed output."""
 
-    track: dict[str, TrackEntry]
+    track: dict[str, TrackEntryModel]
 
     @classmethod
-    def from_cli(cls, output: str) -> Self:
+    def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowTrackParser``."""
         return cls.model_validate(ShowTrackParser.parse(output))

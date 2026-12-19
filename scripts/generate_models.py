@@ -43,7 +43,7 @@ class _ModuleWriter:
         origin, args = typing.get_origin(hint), typing.get_args(hint)
         if typing.is_typeddict(hint):
             self._add_model(hint)
-            return hint.__name__
+            return f"{hint.__name__}Model"
         if hint is Any:
             self.typing_imports.add("Any")
             return "Any"
@@ -73,7 +73,7 @@ class _ModuleWriter:
         return f"    {name}: {type_name}" + ("" if required else " = None")
 
     def _add_model(self, schema: Any, name: str = "", extra: str = "") -> None:  # noqa: ANN401
-        name = name or schema.__name__
+        name = name or f"{schema.__name__}Model"
         if name in self.started:
             if self.started[name] is not schema:
                 raise TypeError(
@@ -92,21 +92,21 @@ class _ModuleWriter:
 
     def _add_result(self, parser: type[BaseParser[Any]]) -> None:
         """Add the model a user calls, named after the parser."""
-        name = parser.__name__.removesuffix("Parser")
-        from_cli = (
-            "\n\n    @classmethod\n    def from_cli(cls, output: str) -> Self:\n"
+        name = parser.__name__.removesuffix("Parser") + "Model"
+        parse_method = (
+            "\n\n    @classmethod\n    def parse(cls, output: str) -> Self:\n"
             f'        """Parse CLI output with ``{parser.__name__}``."""\n'
             f"        return cls.model_validate({parser.__name__}.parse(output))"
         )
         result = typing.get_type_hints(parser.parse)["return"]
         if typing.is_typeddict(result):
-            self._add_model(result, name, from_cli)
+            self._add_model(result, name, parse_method)
             return
         root = self._type_name(result)
         self.pydantic_imports |= {"ConfigDict", "RootModel"}
         self.classes.append(
             f'class {name}(RootModel[{root}]):\n    """{parser.__doc__}"""\n\n'
-            "    model_config = ConfigDict(strict=True)" + from_cli
+            "    model_config = ConfigDict(strict=True)" + parse_method
         )
 
     def source(self) -> str:
@@ -139,7 +139,7 @@ class _ModuleWriter:
 
 def _typeddict_names(hint: Any) -> set[str]:  # noqa: ANN401
     if typing.is_typeddict(hint):
-        return {hint.__name__}
+        return {f"{hint.__name__}Model"}
     if typing.get_origin(hint) is Literal:
         return set()
     return set().union(*map(_typeddict_names, typing.get_args(hint)))

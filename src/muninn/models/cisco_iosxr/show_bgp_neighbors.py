@@ -14,7 +14,7 @@ from muninn.parsers.cisco_iosxr.show_bgp_neighbors import (
 )
 
 
-class AddressFamilyDetail(MuninnModel):
+class AddressFamilyDetailModel(MuninnModel):
     """Schema for per-address-family details within a neighbor."""
 
     remote_restart_time: int | None = None
@@ -31,7 +31,7 @@ class AddressFamilyDetail(MuninnModel):
     outbound_policy: str | None = None
 
 
-class NeighborDetail(MuninnModel):
+class NeighborDetailModel(MuninnModel):
     """Schema for a single BGP neighbor in the detailed output."""
 
     remote_as: str
@@ -63,10 +63,10 @@ class NeighborDetail(MuninnModel):
     foreign_port: int
     last_reset: str | None = None
     last_reset_reason: str | None = None
-    address_families: dict[str, AddressFamilyDetail]
+    address_families: dict[str, AddressFamilyDetailModel]
 
 
-class ShowBgpNeighbors(RootModel[dict[str, NeighborDetail]]):
+class ShowBgpNeighborsModel(RootModel[dict[str, NeighborDetailModel]]):
     """Parser for 'show bgp neighbors' on Cisco IOS-XR.
 
     Parses detailed BGP neighbor information including session state,
@@ -78,17 +78,17 @@ class ShowBgpNeighbors(RootModel[dict[str, NeighborDetail]]):
     model_config = ConfigDict(strict=True)
 
     @classmethod
-    def from_cli(cls, output: str) -> Self:
+    def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowBgpNeighborsParser``."""
         return cls.model_validate(ShowBgpNeighborsParser.parse(output))
 
 
-class ShowBgpNeighbor(RootModel[dict[str, NeighborDetail]]):
+class ShowBgpNeighborModel(RootModel[dict[str, NeighborDetailModel]]):
     """Include configured timers alongside the peer's negotiated values."""
 
     model_config = ConfigDict(strict=True)
 
     @classmethod
-    def from_cli(cls, output: str) -> Self:
+    def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowBgpNeighborParser``."""
         return cls.model_validate(ShowBgpNeighborParser.parse(output))

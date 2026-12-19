@@ -9,7 +9,7 @@ from muninn.models import MuninnModel
 from muninn.parsers.iosxe.show_ip_interface import ShowIpInterfaceParser
 
 
-class InterfaceEntry(MuninnModel):
+class InterfaceEntryModel(MuninnModel):
     """Schema for a single interface entry from 'show ip interface'."""
 
     status: str
@@ -56,12 +56,12 @@ class InterfaceEntry(MuninnModel):
     ip_clear_dont_fragment: bool | None = None
 
 
-class ShowIpInterface(MuninnModel):
+class ShowIpInterfaceModel(MuninnModel):
     """Schema for 'show ip interface' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[str, InterfaceEntryModel]
 
     @classmethod
-    def from_cli(cls, output: str) -> Self:
+    def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowIpInterfaceParser``."""
         return cls.model_validate(ShowIpInterfaceParser.parse(output))

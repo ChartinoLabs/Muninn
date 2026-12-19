@@ -9,14 +9,14 @@ from muninn.models import MuninnModel
 from muninn.parsers.ios.show_version import ShowVersionParser
 
 
-class MemoryEntry(MuninnModel):
+class MemoryEntryModel(MuninnModel):
     """Schema for memory information."""
 
     total_bytes: int
     io_bytes: int | None = None
 
 
-class LicenseEntry(MuninnModel):
+class LicenseEntryModel(MuninnModel):
     """Schema for license information."""
 
     level: str | None = None
@@ -26,7 +26,7 @@ class LicenseEntry(MuninnModel):
     air_next_reload_level: str | None = None
 
 
-class SwitchStackEntry(MuninnModel):
+class SwitchStackEntryModel(MuninnModel):
     """Schema for a single switch in a stack."""
 
     switch_number: int
@@ -38,7 +38,7 @@ class SwitchStackEntry(MuninnModel):
     mode: str | None = None
 
 
-class ShowVersion(MuninnModel):
+class ShowVersionModel(MuninnModel):
     """Schema for 'show version' parsed output."""
 
     hostname: str
@@ -49,7 +49,7 @@ class ShowVersion(MuninnModel):
     serial_number: str
     compiled: str
     uptime: str
-    memory: MemoryEntry
+    memory: MemoryEntryModel
     image_type: str | None = None
     rom_version: str | None = None
     bootldr_version: str | None = None
@@ -57,15 +57,15 @@ class ShowVersion(MuninnModel):
     last_reload_reason: str | None = None
     system_returned_to_rom_by: str | None = None
     nvram_bytes: int | None = None
-    license: LicenseEntry | None = None
+    license: LicenseEntryModel | None = None
     mac_address: str | None = None
     model_number: str | None = None
     motherboard_serial: str | None = None
     interfaces: dict[str, int] | None = None
-    switch_stack: list[SwitchStackEntry] | None = None
+    switch_stack: list[SwitchStackEntryModel] | None = None
     config_register_next: str | None = None
 
     @classmethod
-    def from_cli(cls, output: str) -> Self:
+    def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowVersionParser``."""
         return cls.model_validate(ShowVersionParser.parse(output))
