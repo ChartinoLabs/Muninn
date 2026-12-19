@@ -305,7 +305,7 @@ class ShowIsisDatabaseSummaryParser(BaseParser["ShowIsisDatabaseSummaryResult"])
 
         # Data rows for fragment sections
         if current_section in ("fragment_zero", "all_fragments"):
-            section = instances[current_instance][current_section]  # type: ignore[literal-required]
+            section = instances[current_instance][current_section]
             if _try_fragment_row(stripped, section):
                 return
 

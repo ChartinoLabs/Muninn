@@ -349,9 +349,9 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         """Handle area address collection. Returns True if line consumed."""
         if _AREA_ADDRESS_PATTERN.match(line):
             if state.in_manual_area:
-                state.current["manual_area_addresses"].append(stripped)  # type: ignore[index]  # ty: ignore[not-subscriptable]
+                state.current["manual_area_addresses"].append(stripped)  # ty: ignore[not-subscriptable]
             elif state.in_routing_area:
-                state.current["routing_area_addresses"].append(stripped)  # type: ignore[index]  # ty: ignore[not-subscriptable]
+                state.current["routing_area_addresses"].append(stripped)  # ty: ignore[not-subscriptable]
             return True
         state.in_manual_area = False
         state.in_routing_area = False
@@ -492,14 +492,14 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         """Handle SRv6 section lines. Returns True if consumed."""
         if stripped == "Configured locators:":
             state.in_srv6_locators = True
-            if "srv6" not in state.current:  # type: ignore[operator]  # ty: ignore[unsupported-operator]
-                state.current["srv6"] = IsisSrv6(locators={})  # type: ignore[index]  # ty: ignore[invalid-assignment]
+            if "srv6" not in state.current:  # ty: ignore[unsupported-operator]
+                state.current["srv6"] = IsisSrv6(locators={})  # ty: ignore[invalid-assignment]
             return True
         if state.in_srv6_locators:
             m = _SRV6_LOCATOR_PATTERN.match(line)
             if m:
                 name = m.group("name")
-                state.current["srv6"]["locators"][name] = IsisSrv6Locator(  # type: ignore[index]  # ty: ignore[not-subscriptable]
+                state.current["srv6"]["locators"][name] = IsisSrv6Locator(  # ty: ignore[not-subscriptable]
                     status=m.group("status")
                 )
                 return True
@@ -511,7 +511,7 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         m = _INTERFACE_PATTERN.match(line)
         if m:
             name = canonical_interface_name(m.group("name"), os=OS.CISCO_IOSXR)
-            state.current["interfaces"][name] = IsisInterface(  # type: ignore[index]  # ty: ignore[not-subscriptable]
+            state.current["interfaces"][name] = IsisInterface(  # ty: ignore[not-subscriptable]
                 running_state=m.group("running_state"),
                 config_state=m.group("config_state"),
             )
@@ -584,13 +584,13 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         for pattern, key in _STR_FIELD_PATTERNS:
             m = pattern.match(line)
             if m:
-                current[key] = m.group("val")  # type: ignore[literal-required]  # ty: ignore[non-literal-typed-dict-key]
+                current[key] = m.group("val")  # ty: ignore[non-literal-typed-dict-key]
                 return
 
         for pattern, key in _INT_FIELD_PATTERNS:
             m = pattern.match(line)
             if m:
-                current[key] = int(m.group("val"))  # type: ignore[literal-required]  # ty: ignore[non-literal-typed-dict-key]
+                current[key] = int(m.group("val"))  # ty: ignore[non-literal-typed-dict-key]
                 return
 
         m = _LSP_FULL_PATTERN.match(line)

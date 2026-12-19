@@ -171,7 +171,7 @@ def _parse_block(lines: list[str]) -> tuple[str | None, ProcessorEntry]:
         else:
             _store_kv(raw_key, raw_value, entry)
 
-    return socket, ProcessorEntry(**entry)  # type: ignore[arg-type]
+    return socket, ProcessorEntry(**entry)
 
 
 def _split_blocks(output: str) -> list[list[str]]:

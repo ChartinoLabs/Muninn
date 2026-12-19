@@ -161,7 +161,7 @@ def _try_global_line(
     m = _GLOBAL_CLEARING_RE.search(line)
     if m:
         result["last_clearing"] = m.group(1).strip()
-        return in_sent  # type: ignore[return-value]
+        return in_sent
 
     m = _GLOBAL_RCVD_TOTAL_RE.search(line)
     if m:
@@ -180,13 +180,13 @@ def _try_global_line(
         result[f"{prefix}hello"] = int(m.group(1))
         result[f"{prefix}database_desc"] = int(m.group(2))
         result[f"{prefix}link_state_req"] = int(m.group(3))
-        return in_sent  # type: ignore[return-value]
+        return in_sent
 
     m = _GLOBAL_RCVD_DETAIL2_RE.search(line)
     if m:
         result[f"{prefix}link_state_updates"] = int(m.group(1))
         result[f"{prefix}link_state_acks"] = int(m.group(2))
-        return in_sent  # type: ignore[return-value]
+        return in_sent
 
     return None
 

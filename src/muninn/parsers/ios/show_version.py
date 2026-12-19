@@ -22,7 +22,7 @@ class MemoryEntry(TypedDict):
 class LicenseEntry(TypedDict):
     """Schema for license information."""
 
-    level: str
+    level: NotRequired[str]
     type: NotRequired[str]
     next_reload_level: NotRequired[str]
     air_level: NotRequired[str]
@@ -46,7 +46,7 @@ class ShowVersionResult(TypedDict):
 
     hostname: str
     version: str
-    system_image: str
+    system_image: NotRequired[str]
     config_register: str
     platform: str
     serial_number: str
