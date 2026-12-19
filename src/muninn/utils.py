@@ -16,6 +16,13 @@ _IOS_FOUR_HUNDRED_GIGE_PATTERN = re.compile(
 _IOS_FIVE_GIGE_PATTERN = re.compile(
     r"^Fi(?P<suffix>\d.*)$",
 )
+# Case-sensitive: "CE1" is a common customer-edge device name.
+_IOS_CELLULAR_PATTERN = re.compile(
+    r"^Ce(?P<suffix>\d.*)$",
+)
+_IOS_VIRTUAL_PPP_PATTERN = re.compile(
+    r"^Vp(?P<suffix>\d.*)$",
+)
 
 # IOS-XR abbreviated prefixes that netutils does not expand.
 _IOSXR_PREFIX_MAP: dict[str, str] = {
@@ -72,13 +79,19 @@ def _apply_prefix_map(
     return name
 
 
-def _rewrite_ios_gige(name: str) -> str:
+def _rewrite_ios_prefix(name: str) -> str:
     match = _IOS_FOUR_HUNDRED_GIGE_PATTERN.match(name)
     if match:
         return f"FourHundredGigabitEthernet{match.group('suffix')}"
     match = _IOS_FIVE_GIGE_PATTERN.match(name)
     if match:
         return f"FiveGigabitEthernet{match.group('suffix')}"
+    match = _IOS_CELLULAR_PATTERN.match(name)
+    if match:
+        return f"Cellular{match.group('suffix')}"
+    match = _IOS_VIRTUAL_PPP_PATTERN.match(name)
+    if match:
+        return f"Virtual-PPP{match.group('suffix')}"
     return name
 
 
@@ -105,7 +118,7 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
         return name
 
     if os in {OS.CISCO_IOS, OS.CISCO_IOSXE}:
-        name = _rewrite_ios_gige(name)
+        name = _rewrite_ios_prefix(name)
     elif os is OS.CISCO_IOSXR:
         name = _apply_prefix_map(name, _IOSXR_PREFIX_PATTERN, _IOSXR_PREFIX_MAP)
     elif os is OS.ARISTA_EOS:

@@ -11,7 +11,7 @@ with operational state information for each peer.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -27,13 +27,13 @@ class BgpNeighborEntry(TypedDict):
     remote_as: int
     vrf: str
     link_type: str
-    bgp_version: int
-    router_id: str
-    bgp_state: str
-    hold_time: int
-    keepalive_interval: int
-    connections_established: int
-    connections_dropped: int
+    bgp_version: NotRequired[int]
+    router_id: NotRequired[str]
+    bgp_state: NotRequired[str]
+    hold_time: NotRequired[int]
+    keepalive_interval: NotRequired[int]
+    connections_established: NotRequired[int]
+    connections_dropped: NotRequired[int]
     bfd_configured: NotRequired[bool]
     fall_over_configured: NotRequired[bool]
     graceful_restart: NotRequired[str]
@@ -198,29 +198,13 @@ def _build_neighbor_entry(
     lines: list[str],
 ) -> BgpNeighborEntry:
     """Build a BgpNeighborEntry from parsed header and body lines."""
-    fields = _parse_session_fields(lines)
-
-    result: BgpNeighborEntry = {
+    entry = {
         "remote_as": remote_as,
         "vrf": vrf,
         "link_type": link_type,
-        "bgp_version": fields.get("bgp_version", 0),
-        "router_id": fields.get("router_id", ""),
-        "bgp_state": fields.get("bgp_state", ""),
-        "hold_time": fields.get("hold_time", 0),
-        "keepalive_interval": fields.get("keepalive_interval", 0),
-        "connections_established": fields.get("connections_established", 0),
-        "connections_dropped": fields.get("connections_dropped", 0),
+        **_parse_session_fields(lines),
     }
-
-    if fields.get("bfd_configured"):
-        result["bfd_configured"] = True
-    if fields.get("fall_over_configured"):
-        result["fall_over_configured"] = True
-    if "graceful_restart" in fields:
-        result["graceful_restart"] = fields["graceful_restart"]
-
-    return result
+    return cast(BgpNeighborEntry, entry)
 
 
 @register(OS.CISCO_FTD, "show bgp neighbors")

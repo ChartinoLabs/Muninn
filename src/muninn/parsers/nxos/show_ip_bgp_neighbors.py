@@ -1,7 +1,7 @@
 """Parser for 'show ip bgp neighbors' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,7 +10,7 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 
-class MessageStats(TypedDict):
+class MessageStats(TypedDict, total=False):
     """Schema for BGP message statistics."""
 
     opens_sent: int
@@ -36,11 +36,11 @@ class MessageStats(TypedDict):
 class AddressFamilyInfo(TypedDict):
     """Schema for per-address-family information."""
 
-    table_version: int
-    neighbor_version: int
-    accepted_paths: int
-    accepted_paths_memory: int
-    sent_paths: int
+    table_version: NotRequired[int]
+    neighbor_version: NotRequired[int]
+    accepted_paths: NotRequired[int]
+    accepted_paths_memory: NotRequired[int]
+    sent_paths: NotRequired[int]
     inbound_route_map: NotRequired[str]
     outbound_route_map: NotRequired[str]
     inbound_soft_reconfig: NotRequired[bool]
@@ -58,9 +58,9 @@ class NeighborEntry(TypedDict):
     peer_index: int
     description: NotRequired[str]
     peer_template: NotRequired[str]
-    bgp_version: int
-    router_id: str
-    bgp_state: str
+    bgp_version: NotRequired[int]
+    router_id: NotRequired[str]
+    bgp_state: NotRequired[str]
     state_duration: NotRequired[str]
     state_reason: NotRequired[str]
     update_source: NotRequired[str]
@@ -68,24 +68,24 @@ class NeighborEntry(TypedDict):
     md5_auth: NotRequired[str]
     bfd_enabled: NotRequired[bool]
     bfd_state: NotRequired[str]
-    hold_time: int
-    keepalive_interval: int
-    last_read: str
-    last_written: str
-    msgs_sent: int
-    msgs_rcvd: int
-    notifications_sent: int
-    notifications_rcvd: int
-    bytes_in_queue_sent: int
-    bytes_in_queue_rcvd: int
-    connections_established: int
-    connections_dropped: int
+    hold_time: NotRequired[int]
+    keepalive_interval: NotRequired[int]
+    last_read: NotRequired[str]
+    last_written: NotRequired[str]
+    msgs_sent: NotRequired[int]
+    msgs_rcvd: NotRequired[int]
+    notifications_sent: NotRequired[int]
+    notifications_rcvd: NotRequired[int]
+    bytes_in_queue_sent: NotRequired[int]
+    bytes_in_queue_rcvd: NotRequired[int]
+    connections_established: NotRequired[int]
+    connections_dropped: NotRequired[int]
     connection_attempts: NotRequired[int]
     last_reset_by_us: NotRequired[str]
     last_reset_by_us_reason: NotRequired[str]
     last_reset_by_peer: NotRequired[str]
     last_reset_by_peer_reason: NotRequired[str]
-    message_stats: MessageStats
+    message_stats: NotRequired[MessageStats]
     address_families: dict[str, AddressFamilyInfo]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
@@ -258,33 +258,22 @@ def _split_neighbor_blocks(
     return blocks
 
 
-def _build_empty_message_stats() -> MessageStats:
-    """Return a zeroed-out MessageStats dict."""
-    return {
-        "opens_sent": 0,
-        "opens_rcvd": 0,
-        "notifications_sent": 0,
-        "notifications_rcvd": 0,
-        "updates_sent": 0,
-        "updates_rcvd": 0,
-        "keepalives_sent": 0,
-        "keepalives_rcvd": 0,
-        "route_refresh_sent": 0,
-        "route_refresh_rcvd": 0,
-        "capability_sent": 0,
-        "capability_rcvd": 0,
-        "total_sent": 0,
-        "total_rcvd": 0,
-        "total_bytes_sent": 0,
-        "total_bytes_rcvd": 0,
-        "bytes_in_queue_sent": 0,
-        "bytes_in_queue_rcvd": 0,
-    }
+_MESSAGE_LABELS = {
+    "Opens": "opens",
+    "Notifications": "notifications",
+    "Updates": "updates",
+    "Keepalives": "keepalives",
+    "Route Refresh": "route_refresh",
+    "Capability": "capability",
+    "Total": "total",
+    "Total bytes": "total_bytes",
+    "Bytes in queue": "bytes_in_queue",
+}
 
 
 def _parse_message_stats(lines: list[str], start_idx: int) -> MessageStats:
-    """Parse the message statistics table starting at start_idx."""
-    stats: dict[str, tuple[int, int]] = {}
+    """Parse the rows printed in the message statistics table."""
+    stats: dict[str, int] = {}
     idx = start_idx
 
     # Skip to the "Sent  Rcvd" header line
@@ -300,37 +289,12 @@ def _parse_message_stats(lines: list[str], start_idx: int) -> MessageStats:
         m = _MSG_STAT_RE.match(lines[idx])
         if not m:
             break
-        label = m.group("label").strip().rstrip(":")
-        stats[label] = (int(m.group("sent")), int(m.group("rcvd")))
+        if field := _MESSAGE_LABELS.get(m.group("label").strip()):
+            stats[f"{field}_sent"] = int(m.group("sent"))
+            stats[f"{field}_rcvd"] = int(m.group("rcvd"))
         idx += 1
 
-    def _g(key: str) -> tuple[int, int]:
-        return stats.get(key, (0, 0))
-
-    o, n, u = _g("Opens"), _g("Notifications"), _g("Updates")
-    k, rr, c = _g("Keepalives"), _g("Route Refresh"), _g("Capability")
-    t, tb, bq = _g("Total"), _g("Total bytes"), _g("Bytes in queue")
-
-    return {
-        "opens_sent": o[0],
-        "opens_rcvd": o[1],
-        "notifications_sent": n[0],
-        "notifications_rcvd": n[1],
-        "updates_sent": u[0],
-        "updates_rcvd": u[1],
-        "keepalives_sent": k[0],
-        "keepalives_rcvd": k[1],
-        "route_refresh_sent": rr[0],
-        "route_refresh_rcvd": rr[1],
-        "capability_sent": c[0],
-        "capability_rcvd": c[1],
-        "total_sent": t[0],
-        "total_rcvd": t[1],
-        "total_bytes_sent": tb[0],
-        "total_bytes_rcvd": tb[1],
-        "bytes_in_queue_sent": bq[0],
-        "bytes_in_queue_rcvd": bq[1],
-    }
+    return cast(MessageStats, stats)
 
 
 def _apply_af_version_paths(entry: AddressFamilyInfo, line: str) -> bool:
@@ -408,13 +372,7 @@ def _parse_address_families(
             if current_af is not None and current_entry is not None:
                 afs[current_af] = current_entry
             current_af = m.group("af")
-            current_entry = {
-                "table_version": 0,
-                "neighbor_version": 0,
-                "accepted_paths": 0,
-                "accepted_paths_memory": 0,
-                "sent_paths": 0,
-            }
+            current_entry = {}
             continue
 
         if current_entry is not None:
@@ -481,7 +439,7 @@ def _try_parse_header_fields(line: str, entry: NeighborEntry) -> bool:
         return True
 
     m = _BGP_STATE_SIMPLE_RE.match(line)
-    if m and entry["bgp_state"] == "Unknown":
+    if m and "bgp_state" not in entry:
         entry["bgp_state"] = m.group("state")
         return True
 
@@ -574,31 +532,12 @@ def _try_parse_timer_msg_fields(line: str, entry: NeighborEntry) -> bool:
     return False
 
 
-_DEFAULT_ROUTER_ID = "0.0.0.0"  # nosec B104 - BGP default, not a bind address
-
-
 def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
     """Build an initial NeighborEntry from a parsed header match."""
     return {
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
         "peer_index": int(header_m.group("peer_index")),
-        "bgp_version": 4,
-        "router_id": _DEFAULT_ROUTER_ID,
-        "bgp_state": "Unknown",
-        "hold_time": 0,
-        "keepalive_interval": 0,
-        "last_read": "",
-        "last_written": "",
-        "msgs_sent": 0,
-        "msgs_rcvd": 0,
-        "notifications_sent": 0,
-        "notifications_rcvd": 0,
-        "bytes_in_queue_sent": 0,
-        "bytes_in_queue_rcvd": 0,
-        "connections_established": 0,
-        "connections_dropped": 0,
-        "message_stats": _build_empty_message_stats(),
         "address_families": {},
     }
 
@@ -640,7 +579,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
     msg_stats_start, af_start = _scan_neighbor_lines(lines, entry)
 
     if msg_stats_start is not None:
-        entry["message_stats"] = _parse_message_stats(lines, msg_stats_start)
+        stats = _parse_message_stats(lines, msg_stats_start)
+        if stats:
+            entry["message_stats"] = stats
 
     if af_start is not None:
         entry["address_families"] = _parse_address_families(lines, af_start)

@@ -1,7 +1,7 @@
 """Parser for 'show ip bgp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,7 +9,7 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 
-class MessageStats(TypedDict):
+class MessageStats(TypedDict, total=False):
     """Schema for BGP message statistics."""
 
     opens_sent: int
@@ -26,7 +26,7 @@ class MessageStats(TypedDict):
     total_rcvd: int
 
 
-class PrefixActivity(TypedDict):
+class PrefixActivity(TypedDict, total=False):
     """Schema for per-AF prefix activity."""
 
     prefixes_current_sent: int
@@ -44,8 +44,8 @@ class PrefixActivity(TypedDict):
 class AddressFamilyInfo(TypedDict):
     """Schema for per-address-family information."""
 
-    table_version: int
-    neighbor_version: int
+    table_version: NotRequired[int]
+    neighbor_version: NotRequired[int]
     peer_group: NotRequired[str]
     inbound_soft_reconfig: NotRequired[bool]
     community_attr_sent: NotRequired[bool]
@@ -61,17 +61,17 @@ class NeighborEntry(TypedDict):
     vrf: NotRequired[str]
     description: NotRequired[str]
     peer_group: NotRequired[str]
-    bgp_version: int
-    router_id: str
-    bgp_state: str
+    bgp_version: NotRequired[int]
+    router_id: NotRequired[str]
+    bgp_state: NotRequired[str]
     state_duration: NotRequired[str]
-    hold_time: int
-    keepalive_interval: int
+    hold_time: NotRequired[int]
+    keepalive_interval: NotRequired[int]
     last_read: NotRequired[str]
     last_write: NotRequired[str]
-    message_stats: MessageStats
-    connections_established: int
-    connections_dropped: int
+    message_stats: NotRequired[MessageStats]
+    connections_established: NotRequired[int]
+    connections_dropped: NotRequired[int]
     last_reset: NotRequired[str]
     address_families: dict[str, AddressFamilyInfo]
     local_host: NotRequired[str]
@@ -138,7 +138,8 @@ _LAST_RESET_RE = re.compile(r"^\s+Last reset (?P<reset>.+)$")
 
 _MSG_STAT_RE = re.compile(r"^\s+(?P<label>[\w ]+?):\s+(?P<sent>\d+)\s+(?P<rcvd>\d+)")
 
-_AF_HEADER_RE = re.compile(r"^\s*For address family:\s+(?P<af>.+?)\s*$")
+# Indented within a neighbor. Unindented, it is a heading for the neighbors below.
+_AF_HEADER_RE = re.compile(r"^\s+For address family:\s+(?P<af>.+?)\s*$")
 
 _AF_TABLE_VERSION_RE = re.compile(
     r"^\s+BGP table version (?P<table_ver>\d+),\s+"
@@ -189,27 +190,19 @@ def _split_neighbor_blocks(
     return blocks
 
 
-def _build_empty_message_stats() -> MessageStats:
-    """Return a zeroed-out MessageStats dict."""
-    return {
-        "opens_sent": 0,
-        "opens_rcvd": 0,
-        "notifications_sent": 0,
-        "notifications_rcvd": 0,
-        "updates_sent": 0,
-        "updates_rcvd": 0,
-        "keepalives_sent": 0,
-        "keepalives_rcvd": 0,
-        "route_refresh_sent": 0,
-        "route_refresh_rcvd": 0,
-        "total_sent": 0,
-        "total_rcvd": 0,
-    }
+_MESSAGE_LABELS = {
+    "Opens": "opens",
+    "Notifications": "notifications",
+    "Updates": "updates",
+    "Keepalives": "keepalives",
+    "Route Refresh": "route_refresh",
+    "Total": "total",
+}
 
 
 def _parse_message_stats(lines: list[str], start_idx: int) -> MessageStats:
-    """Parse the message statistics table starting at start_idx."""
-    stats: dict[str, tuple[int, int]] = {}
+    """Parse the rows printed in the message statistics table."""
+    stats: dict[str, int] = {}
     idx = start_idx
 
     # Skip to the "Sent  Rcvd" header line
@@ -225,40 +218,23 @@ def _parse_message_stats(lines: list[str], start_idx: int) -> MessageStats:
         m = _MSG_STAT_RE.match(lines[idx])
         if not m:
             break
-        label = m.group("label").strip().rstrip(":")
-        stats[label] = (int(m.group("sent")), int(m.group("rcvd")))
+        if field := _MESSAGE_LABELS.get(m.group("label").strip()):
+            stats[f"{field}_sent"] = int(m.group("sent"))
+            stats[f"{field}_rcvd"] = int(m.group("rcvd"))
         idx += 1
 
-    def _g(key: str) -> tuple[int, int]:
-        return stats.get(key, (0, 0))
-
-    o, n, u = _g("Opens"), _g("Notifications"), _g("Updates")
-    k, rr, t = _g("Keepalives"), _g("Route Refresh"), _g("Total")
-
-    return {
-        "opens_sent": o[0],
-        "opens_rcvd": o[1],
-        "notifications_sent": n[0],
-        "notifications_rcvd": n[1],
-        "updates_sent": u[0],
-        "updates_rcvd": u[1],
-        "keepalives_sent": k[0],
-        "keepalives_rcvd": k[1],
-        "route_refresh_sent": rr[0],
-        "route_refresh_rcvd": rr[1],
-        "total_sent": t[0],
-        "total_rcvd": t[1],
-    }
+    return cast(MessageStats, stats)
 
 
-def _safe_int(value: str) -> int:
-    """Convert a string to int, returning 0 for non-numeric sentinel values."""
-    stripped = value.strip()
-    if not stripped or stripped in ("----", "n/a", "--"):
-        return 0
-    # Handle values like "113 (Consumes 6328 bytes)"
-    parts = stripped.split()
-    return int(parts[0])
+# Sent and received fields of each row. The last two only count received prefixes.
+_PREFIX_LABELS = {
+    "Prefixes Current": ("prefixes_current_sent", "prefixes_current_rcvd"),
+    "Prefixes Total": ("prefixes_total_sent", "prefixes_total_rcvd"),
+    "Implicit Withdraw": ("implicit_withdraw_sent", "implicit_withdraw_rcvd"),
+    "Explicit Withdraw": ("explicit_withdraw_sent", "explicit_withdraw_rcvd"),
+    "Used as bestpath": (None, "used_as_bestpath"),
+    "Used as multipath": (None, "used_as_multipath"),
+}
 
 
 def _parse_prefix_activity(
@@ -266,7 +242,7 @@ def _parse_prefix_activity(
 ) -> tuple[PrefixActivity | None, int]:
     """Parse prefix activity table. Returns (activity, next_idx)."""
     idx = start_idx
-    rows: dict[str, tuple[str, str]] = {}
+    activity: dict[str, int] = {}
 
     # Find "Sent  Rcvd" header
     while idx < len(lines):
@@ -286,37 +262,15 @@ def _parse_prefix_activity(
         m = _PREFIX_ROW_RE.match(lines[idx])
         if not m:
             break
-        label = m.group("label").strip()
-        rows[label] = (m.group("sent"), m.group("rcvd"))
+        sent, rcvd = _PREFIX_LABELS.get(m.group("label").strip(), (None, None))
+        # Unused columns hold "----" or "n/a".
+        if sent and m.group("sent").isdigit():
+            activity[sent] = int(m.group("sent"))
+        if rcvd and m.group("rcvd").isdigit():
+            activity[rcvd] = int(m.group("rcvd"))
         idx += 1
 
-    if not rows:
-        return None, idx
-
-    def _gp(key: str) -> tuple[str, str]:
-        return rows.get(key, ("0", "0"))
-
-    cur = _gp("Prefixes Current")
-    tot = _gp("Prefixes Total")
-    imp = _gp("Implicit Withdraw")
-    exp = _gp("Explicit Withdraw")
-    best = _gp("Used as bestpath")
-    multi = _gp("Used as multipath")
-
-    activity: PrefixActivity = {
-        "prefixes_current_sent": _safe_int(cur[0]),
-        "prefixes_current_rcvd": _safe_int(cur[1]),
-        "prefixes_total_sent": _safe_int(tot[0]),
-        "prefixes_total_rcvd": _safe_int(tot[1]),
-        "implicit_withdraw_sent": _safe_int(imp[0]),
-        "implicit_withdraw_rcvd": _safe_int(imp[1]),
-        "explicit_withdraw_sent": _safe_int(exp[0]),
-        "explicit_withdraw_rcvd": _safe_int(exp[1]),
-        "used_as_bestpath": _safe_int(best[1]),
-        "used_as_multipath": _safe_int(multi[1]),
-    }
-
-    return activity, idx
+    return (cast(PrefixActivity, activity) if activity else None), idx
 
 
 def _apply_af_line(entry: AddressFamilyInfo, line: str) -> bool:
@@ -386,7 +340,7 @@ def _parse_address_families(
             if current_af is not None and current_entry is not None:
                 afs[current_af] = current_entry
             current_af = m.group("af")
-            current_entry = {"table_version": 0, "neighbor_version": 0}
+            current_entry = {}
             idx += 1
         else:
             idx = _process_af_line(current_entry, lines, idx)
@@ -434,7 +388,7 @@ def _try_parse_state_line(line: str, entry: NeighborEntry) -> bool:
         return True
 
     m = _BGP_STATE_SIMPLE_RE.match(line)
-    if m and entry["bgp_state"] == "Unknown":
+    if m and "bgp_state" not in entry:
         entry["bgp_state"] = m.group("state")
         return True
 
@@ -484,22 +438,11 @@ def _try_parse_connection_line(line: str, entry: NeighborEntry) -> bool:
     return False
 
 
-_DEFAULT_ROUTER_ID = "0.0.0.0"  # nosec B104 - BGP default, not a bind address
-
-
 def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
     """Build an initial NeighborEntry from a parsed header match."""
     entry: NeighborEntry = {
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
-        "bgp_version": 4,
-        "router_id": _DEFAULT_ROUTER_ID,
-        "bgp_state": "Unknown",
-        "hold_time": 0,
-        "keepalive_interval": 0,
-        "message_stats": _build_empty_message_stats(),
-        "connections_established": 0,
-        "connections_dropped": 0,
         "address_families": {},
     }
     vrf = header_m.group("vrf")
@@ -554,7 +497,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
     msg_stats_start, af_start = _scan_neighbor_lines(lines, entry)
 
     if msg_stats_start is not None:
-        entry["message_stats"] = _parse_message_stats(lines, msg_stats_start)
+        stats = _parse_message_stats(lines, msg_stats_start)
+        if stats:
+            entry["message_stats"] = stats
 
     if af_start is not None:
         entry["address_families"] = _parse_address_families(lines, af_start)
