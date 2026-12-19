@@ -18,14 +18,14 @@ class AddressFamilyDetailModel(MuninnModel):
     """Schema for per-address-family details within a neighbor."""
 
     remote_restart_time: int | None = None
-    accepted_prefixes: int
-    bestpaths: int
-    prefixes_advertised: int
-    prefixes_suppressed: int
-    prefixes_withdrawn: int
+    accepted_prefixes: int | None = None
+    bestpaths: int | None = None
+    prefixes_advertised: int | None = None
+    prefixes_suppressed: int | None = None
+    prefixes_withdrawn: int | None = None
     max_prefixes_allowed: int | None = None
-    route_refresh_received: int
-    route_refresh_sent: int
+    route_refresh_received: int | None = None
+    route_refresh_sent: int | None = None
     is_route_reflector_client: bool | None = None
     inbound_policy: str | None = None
     outbound_policy: str | None = None
