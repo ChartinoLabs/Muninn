@@ -16,7 +16,7 @@ These rules decide what a parser's result looks like. Each has a **What**, and a
 
 ## 1. Results Mirror the CLI
 
-### What
+**What**
 
 A result is a structured version of what the command printed, and nothing else. It uses the device's own concepts and values, so the same feature can look different on two operating systems.
 
@@ -32,7 +32,7 @@ A common data model across operating systems is **not a goal** of Muninn.
 
 ## 2. Entries Are Dictionaries, Not Lists
 
-### What
+**What**
 
 Key entries by what identifies them. Nest one level per identifier instead of joining them into one string.
 
@@ -71,7 +71,7 @@ Never drop an entry because its key was already used. If keys can repeat, add a 
 
 *Proposed.*
 
-### What
+**What**
 
 Repeat an entry's key as a field inside the entry. If several levels of keys lead straight to the entry, include each of them.
 
@@ -109,7 +109,7 @@ An entry does not repeat the keys of entries above it. A neighbor inside a VRF h
 
 *Proposed.*
 
-### What
+**What**
 
 Describe each key in the parser's `TypedDict`. Other fields need a description only if the name doesn't explain them.
 
@@ -136,7 +136,7 @@ class ShowCdpNeighborsResult(TypedDict):
 
 ## 5. Only Reported Entries Appear
 
-### What
+**What**
 
 An entry is in the result only if the device printed it. This also applies when all possible names are known in advance, as with address families.
 
@@ -158,7 +158,7 @@ This is the same in `parse()`, `parse_with_nulls()` and the Pydantic models.
 
 ## 6. Unreported Fields Are Left Out
 
-### What
+**What**
 
 `parse()` omits a field the device didn't report. `parse_with_nulls()` and the Pydantic models include it as `None`. A missing section is `None` as a whole.
 
@@ -185,7 +185,7 @@ A field is optional in the schema if any known output lacks it, and required if 
 
 ## 7. No Made-Up Values
 
-### What
+**What**
 
 Never fill in `0`, `""`, `False` or `"Unknown"` for something the device didn't print. Leave the field out.
 
@@ -209,7 +209,7 @@ A flag is `True` if the device printed it and `False` only if the device said so
 
 ## 8. Placeholders Are Interpreted
 
-### What
+**What**
 
 If the device prints something that stands for "no value", treat the field as unreported. If the text has a meaning of its own, keep it.
 
@@ -230,7 +230,7 @@ When in doubt, ask whether the text answers the question the field asks. "Never"
 
 ## 9. Empty Containers Were Printed Empty
 
-### What
+**What**
 
 Return `{}` or `[]` if the device printed the section or table with nothing in it. Leave the field out if the section wasn't printed.
 
@@ -257,7 +257,7 @@ Return `{}` or `[]` if the device printed the section or table with nothing in i
 
 *Proposed.*
 
-### What
+**What**
 
 | What happened | Example | Result |
 |---|---|---|
@@ -282,7 +282,7 @@ A command whose purpose is to report a feature's state is different: `show cdp` 
 
 ## 11. The TypedDict Is the Master Schema
 
-### What
+**What**
 
 Results are plain dictionaries that can be written as JSON. Their schema is the `TypedDict` in the parser's module. The types for `parse_with_nulls()` and the Pydantic models are generated from it and never edited by hand. See [Writing Parsers](developer-guide/writing-parsers.md#the-typeddict-is-the-master-schema).
 
@@ -296,7 +296,7 @@ Results are plain dictionaries that can be written as JSON. Their schema is the 
 
 ## 12. Schema Changes Are Announced
 
-### What
+**What**
 
 Any release before 1.0 can change a schema. A change that can break existing code gets a `breaking` changelog entry that names the operating system and command. That includes renaming or removing a field, changing its type or meaning, and making a required field optional.
 
