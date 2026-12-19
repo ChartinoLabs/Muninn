@@ -12,11 +12,11 @@ from muninn.tags import ParserTag
 class TablePrefixes(TypedDict):
     """Schema for per-table prefix counts."""
 
-    active_prefixes: int
-    received_prefixes: int
-    accepted_prefixes: int
-    suppressed_due_to_damping: int
-    advertised_prefixes: int
+    active_prefixes: NotRequired[int]
+    received_prefixes: NotRequired[int]
+    accepted_prefixes: NotRequired[int]
+    suppressed_due_to_damping: NotRequired[int]
+    advertised_prefixes: NotRequired[int]
     rib_state: NotRequired[str]
     send_state: NotRequired[str]
     bit: NotRequired[int]
@@ -469,11 +469,6 @@ def _parse_table_block(
     table_name = m.group("name")
     table: TablePrefixes = {
         "bit": int(m.group("bit")),
-        "active_prefixes": 0,
-        "received_prefixes": 0,
-        "accepted_prefixes": 0,
-        "suppressed_due_to_damping": 0,
-        "advertised_prefixes": 0,
     }
 
     idx = start_idx + 1
