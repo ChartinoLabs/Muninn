@@ -53,6 +53,11 @@ class BaseParser(ABC, Generic[T_co, Nulls_co]):
         ...
 
     @classmethod
+    def parse_without_nulls(cls, output: str) -> T_co:
+        """Do the same as ``parse``, for code that wants to be explicit."""
+        return cls.parse(output)
+
+    @classmethod
     def parse_with_nulls(cls, output: str) -> Nulls_co:
         """Parse CLI output, with fields the device did not report set to ``None``.
 
