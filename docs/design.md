@@ -70,6 +70,8 @@ Parsers return plain `dict` objects that are JSON-serializable with no special t
 - Use `Muninn().parse()` for a quick `dict[str, Any]` result with no extra imports
 - Import the parser directly to get `TypedDict`-annotated results with full IDE autocompletion and type checking
 
+That `TypedDict` is the master schema. Other forms of a result are generated from it, never written by hand. See [Output Strategies](user-guide/output-strategies.md).
+
 The `TypedDict` approach also benefits AI-assisted coding - language models can reason about the structure of parsed data when type information is available.
 
 ### Dict-of-Dicts Output
