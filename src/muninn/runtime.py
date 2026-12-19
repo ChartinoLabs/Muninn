@@ -14,6 +14,7 @@ from typing import Any, Protocol, cast
 
 from muninn.config import Configuration, ExecutionMode
 from muninn.exceptions import EmptyOutputError, ParseError, ParserNotFoundError
+from muninn.nulls import fill_nulls
 from muninn.os import OS, OperatingSystem, resolve_os
 from muninn.parser import BaseParser
 from muninn.registry import ParserCandidate, ParserSource, RuntimeRegistry
@@ -772,6 +773,25 @@ class MuninnRuntime:
         output: str,
     ) -> dict[str, Any]:
         """Parse CLI output into structured data with policy-based fallback."""
+        return self._select(os, command, output)[1]
+
+    def parse_with_nulls(
+        self,
+        os: str | OS | type[OperatingSystem],
+        command: str,
+        output: str,
+    ) -> dict[str, Any]:
+        """Like ``parse``, with fields the device did not report set to ``None``."""
+        parser_cls, result = self._select(os, command, output)
+        return fill_nulls(result, parser_cls.result_schema())
+
+    def _select(
+        self,
+        os: str | OS | type[OperatingSystem],
+        command: str,
+        output: str,
+    ) -> tuple[type[BaseParser[object, object]], dict[str, Any]]:
+        """Return the first parser that handles the output, and its result."""
         resolved_os = resolve_os(os)
         nothing = _NOTHING_TO_REPORT.get(resolved_os)
         text = output.strip()
@@ -832,7 +852,7 @@ class MuninnRuntime:
                 fallback_on_invalid_result,
             )
             if failure_reason is None and result is not None:
-                return result
+                return candidate.parser_cls, result
             label = f"{candidate.source}:{candidate.parser_cls.__name__}"
             attempts.append(f"{label} -> {failure_reason or 'no result'}")
 
@@ -859,6 +879,9 @@ class ParseCallable(Protocol):
 class _ParseDispatcher:
     """Descriptor enabling `Muninn.parse(...)` and `mn.parse(...)` usage."""
 
+    def __init__(self, method: str) -> None:
+        self._method = method
+
     def __get__(
         self,
         instance: Muninn | None,
@@ -871,17 +894,18 @@ class _ParseDispatcher:
                 command: str,
                 output: str,
             ) -> dict[str, Any]:
-                return owner()._parse(os, command, output)
+                return getattr(owner(), self._method)(os, command, output)
 
             return parse_via_class
 
-        return instance._parse
+        return getattr(instance, self._method)
 
 
 class Muninn(MuninnRuntime):
     """User-facing parser engine for local and built-in parsers."""
 
-    parse = _ParseDispatcher()
+    parse = _ParseDispatcher("_parse")
+    parse_with_nulls = _ParseDispatcher("_parse_with_nulls")
 
     def _parse(
         self,
@@ -890,3 +914,11 @@ class Muninn(MuninnRuntime):
         output: str,
     ) -> dict[str, Any]:
         return super().parse(os, command, output)
+
+    def _parse_with_nulls(
+        self,
+        os: str | OS | type[OperatingSystem],
+        command: str,
+        output: str,
+    ) -> dict[str, Any]:
+        return super().parse_with_nulls(os, command, output)

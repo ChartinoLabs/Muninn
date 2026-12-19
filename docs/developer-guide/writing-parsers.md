@@ -76,7 +76,38 @@ class ShowClockResult(TypedDict):
     year: str
 ```
 
-Some parsers also have a Pydantic model in `src/muninn/models/`, generated from the `TypedDict`. If you change the schema of one of them, regenerate it with `uv run python scripts/generate_models.py`. The tests fail if the two differ. Parsers that have a model are listed in `PARSER_MODULES` in that script.
+#### The TypedDict Is the Master Schema
+
+The `TypedDict` in the parser's module is the only schema you write. Two other forms are generated from it and committed:
+
+| File | Contents | Edit by hand? |
+|------|----------|---------------|
+| `src/muninn/parsers/<os>/<command>.py` | The parser and its `TypedDict`, the **master schema** | Yes |
+| `src/muninn/nulls/<os>/<command>.py` | `TypedDict` returned by `parse_with_nulls()` | No, generated |
+| `src/muninn/models/<os>/<command>.py` | Pydantic model | No, generated |
+
+This is a pilot, so only the parsers listed in `PARSER_MODULES` in `scripts/generate_schemas.py` have generated files. After changing the `TypedDict` of one of them, regenerate and commit the result:
+
+```bash
+uv run python scripts/generate_schemas.py
+```
+
+The `generated-schemas` CI job fails if a generated file is missing, out of date, edited by hand or left over from a removed parser. Run the same check locally with `--check`.
+
+To add a parser to the pilot:
+
+1. Add its module to `PARSER_MODULES` and run the script.
+2. Name the generated type as the second type argument of `BaseParser`, so type checkers know what `parse_with_nulls()` returns:
+
+```python
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_clock import ShowClockResultWithNulls
+
+
+class ShowClockParser(BaseParser[ShowClockResult, "ShowClockResultWithNulls"]): ...
+```
+
+`parse_with_nulls()` works on every parser, listed or not. Without the second type argument its return type is `dict[str, Any]`.
 
 ### Tags
 

@@ -1,8 +1,13 @@
-"""Generate Pydantic models from the TypedDicts that parsers declare.
+"""Generate the other result types from the TypedDicts that parsers declare.
 
-Run ``uv run python scripts/generate_models.py`` after changing the schema of a
+The TypedDict in the parser's module is the master schema. From it, this writes:
+
+- ``muninn.models``: Pydantic models
+- ``muninn.nulls``: TypedDicts with every field present, ``None`` if not reported
+
+Run ``uv run python scripts/generate_schemas.py`` after changing the schema of a
 parser listed in ``PARSER_MODULES``. With ``--check``, nothing is written and the
-exit status is 1 if the committed models are out of date.
+exit status is 1 if a generated file is missing, out of date or left over.
 """
 
 import argparse
@@ -13,11 +18,12 @@ import sys
 import typing
 from pathlib import Path
 from types import ModuleType, UnionType
-from typing import Any, Literal, NotRequired, Required, Union
+from typing import Any, Literal, Union
 
+from muninn.nulls import required_fields
 from muninn.parser import BaseParser
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "src" / "muninn" / "models"
+PACKAGE_DIR = Path(__file__).resolve().parent.parent / "src" / "muninn"
 
 PARSER_MODULES = (
     "cisco_iosxr.show_bgp_neighbors",
@@ -28,22 +34,28 @@ PARSER_MODULES = (
 )
 
 
-class _ModuleWriter:
-    """Build the source of one models module, nested models first."""
+class _ModelsWriter:
+    """Build the source of one Pydantic models module, nested models first."""
+
+    package = "models"
+    title = "Pydantic models"
+    base = "MuninnModel"
+    suffix = "Model"
+    default = " = None"
 
     def __init__(self, parser_module: ModuleType) -> None:
         self.parser_module = parser_module
         self.classes: list[str] = []
         self.started: dict[str, object] = {}
         self.finished: set[str] = set()
-        self.typing_imports = {"Self"}
+        self.typing_imports: set[str] = set()
         self.pydantic_imports: set[str] = set()
 
     def _type_name(self, hint: Any) -> str:  # noqa: ANN401
         origin, args = typing.get_origin(hint), typing.get_args(hint)
         if typing.is_typeddict(hint):
             self._add_model(hint)
-            return f"{hint.__name__}Model"
+            return f"{hint.__name__}{self.suffix}"
         if hint is Any:
             self.typing_imports.add("Any")
             return "Any"
@@ -60,20 +72,21 @@ class _ModuleWriter:
             return hint.__name__
         raise TypeError(f"{self.parser_module.__name__}: cannot convert {hint}")
 
-    def _field(self, schema: Any, name: str, hint: Any) -> str:  # noqa: ANN401
-        # ``__required_keys__`` ignores NotRequired in modules that use
-        # ``from __future__ import annotations``.
-        required = name in schema.__required_keys__
-        if typing.get_origin(hint) in (NotRequired, Required):
-            required = typing.get_origin(hint) is Required
-            (hint,) = typing.get_args(hint)
+    def _field(self, name: str, hint: Any, required: bool) -> str:  # noqa: ANN401
         type_name = self._type_name(hint if required else hint | None)
-        if (self.started.keys() - self.finished) & _typeddict_names(hint):
+        if (self.started.keys() - self.finished) & self._typeddict_names(hint):
             type_name = f'"{type_name}"'  # recursive, so not defined yet
-        return f"    {name}: {type_name}" + ("" if required else " = None")
+        return f"    {name}: {type_name}" + ("" if required else self.default)
+
+    def _typeddict_names(self, hint: Any) -> set[str]:  # noqa: ANN401
+        if typing.is_typeddict(hint):
+            return {f"{hint.__name__}{self.suffix}"}
+        if typing.get_origin(hint) is Literal:
+            return set()
+        return set().union(*map(self._typeddict_names, typing.get_args(hint)))
 
     def _add_model(self, schema: Any, name: str = "", extra: str = "") -> None:  # noqa: ANN401
-        name = name or f"{schema.__name__}Model"
+        name = name or f"{schema.__name__}{self.suffix}"
         if name in self.started:
             if self.started[name] is not schema:
                 raise TypeError(
@@ -81,10 +94,13 @@ class _ModuleWriter:
                 )
             return
         self.started[name] = schema
-        hints = typing.get_type_hints(schema, include_extras=True)
-        fields = [self._field(schema, field, hint) for field, hint in hints.items()]
+        required = required_fields(schema)
+        fields = [
+            self._field(field, hint, field in required)
+            for field, hint in typing.get_type_hints(schema).items()
+        ]
         self.classes.append(
-            f'class {name}(MuninnModel):\n    """{schema.__doc__}"""\n\n'
+            f'class {name}({self.base}):\n    """{schema.__doc__}"""\n\n'
             + "\n".join(fields)
             + extra
         )
@@ -93,12 +109,13 @@ class _ModuleWriter:
     def _add_result(self, parser: type[BaseParser[Any]]) -> None:
         """Add the model a user calls, named after the parser."""
         name = parser.__name__.removesuffix("Parser") + "Model"
+        self.typing_imports.add("Self")
         parse_method = (
             "\n\n    @classmethod\n    def parse(cls, output: str) -> Self:\n"
             f'        """Parse CLI output with ``{parser.__name__}``."""\n'
             f"        return cls.model_validate({parser.__name__}.parse(output))"
         )
-        result = typing.get_type_hints(parser.parse)["return"]
+        result = parser.result_schema()
         if typing.is_typeddict(result):
             self._add_model(result, name, parse_method)
             return
@@ -121,28 +138,48 @@ class _ModuleWriter:
         ]
         for parser in parsers:
             self._add_result(parser)
-        module = self.parser_module.__name__
         body = "\n\n\n".join(self.classes)
+        return _format(
+            f'"""{self.title} for ``{self.parser_module.__name__}``.\n\n'
+            "Generated by scripts/generate_schemas.py. Do not edit.\n"
+            f'"""\n\n{self._imports(parsers, body)}\n\n\n{body}\n'
+        )
+
+    def _imports(self, parsers: list[type[BaseParser[Any]]], body: str) -> str:
         imports = [f"from typing import {', '.join(sorted(self.typing_imports))}\n"]
         if self.pydantic_imports:
             names = ", ".join(sorted(self.pydantic_imports))
             imports.append(f"from pydantic import {names}\n")
-        local = f"from {module} import {', '.join(sorted(p.__name__ for p in parsers))}"
         if "(MuninnModel)" in body:
-            local = f"from muninn.models import MuninnModel\n{local}"
-        return _format(
-            f'"""Pydantic models for ``{module}``.\n\n'
-            "Generated by scripts/generate_models.py. Do not edit.\n"
-            '"""\n\n' + "\n".join([*imports, local]) + f"\n\n\n{body}\n"
-        )
+            imports.append("from muninn.models import MuninnModel")
+        names = ", ".join(sorted(parser.__name__ for parser in parsers))
+        imports.append(f"from {self.parser_module.__name__} import {names}")
+        return "\n".join(imports)
 
 
-def _typeddict_names(hint: Any) -> set[str]:  # noqa: ANN401
-    if typing.is_typeddict(hint):
-        return {f"{hint.__name__}Model"}
-    if typing.get_origin(hint) is Literal:
-        return set()
-    return set().union(*map(_typeddict_names, typing.get_args(hint)))
+class _NullsWriter(_ModelsWriter):
+    """Build the source of one module of TypedDicts with every field present."""
+
+    package = "nulls"
+    title = "Results with nulls"
+    base = "TypedDict"
+    suffix = "WithNulls"
+    default = ""
+
+    def _add_result(self, parser: type[BaseParser[Any]]) -> None:
+        """Add the type the parser names as its second type argument."""
+        result = parser.result_schema()
+        if typing.is_typeddict(result):
+            self._add_model(result)
+            return
+        name = parser.__name__.removesuffix("Parser") + "ResultWithNulls"
+        self.classes.append(f"{name} = {self._type_name(result)}")
+
+    def _imports(self, parsers: list[type[BaseParser[Any]]], body: str) -> str:
+        del parsers  # the parser module imports this one
+        if "(TypedDict)" in body:
+            self.typing_imports.add("TypedDict")
+        return f"from typing import {', '.join(sorted(self.typing_imports))}"
 
 
 def _format(source: str) -> str:
@@ -152,34 +189,39 @@ def _format(source: str) -> str:
         capture_output=True,
         text=True,
         check=True,
-        cwd=MODELS_DIR,
+        cwd=PACKAGE_DIR,
     ).stdout
 
 
 def generate(parser_modules: tuple[str, ...]) -> dict[Path, str]:
-    """Map each models file to the source it should contain."""
+    """Map each generated file to the source it should contain."""
     return {
-        MODELS_DIR.joinpath(*name.split(".")).with_suffix(".py"): _ModuleWriter(
-            importlib.import_module(f"muninn.parsers.{name}")
-        ).source()
+        PACKAGE_DIR.joinpath(writer.package, *name.split(".")).with_suffix(
+            ".py"
+        ): writer(importlib.import_module(f"muninn.parsers.{name}")).source()
         for name in parser_modules
+        for writer in (_ModelsWriter, _NullsWriter)
     }
 
 
 def main() -> int:
-    """Write the models, or with ``--check`` report the ones that differ."""
+    """Write the files, or with ``--check`` report the ones that differ."""
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--check", action="store_true", help="report drift, do not write")
     check = cli.parse_args().check
     expected = generate(PARSER_MODULES)
-    existing = {path: path.read_text() for path in MODELS_DIR.glob("*/*.py")}
+    existing = {
+        path: path.read_text()
+        for writer in (_ModelsWriter, _NullsWriter)
+        for path in (PACKAGE_DIR / writer.package).glob("*/*.py")
+    }
     stale = [
         path
         for path in sorted(expected.keys() | existing.keys())
         if expected.get(path) != existing.get(path)
     ]
     for path in stale:
-        print(path.relative_to(MODELS_DIR))  # noqa: T201
+        print(path.relative_to(PACKAGE_DIR))  # noqa: T201
         if check:
             continue
         if path in expected:
@@ -188,7 +230,7 @@ def main() -> int:
         else:
             path.unlink()
     if check and stale:
-        print("Out of date. Run: uv run python scripts/generate_models.py")  # noqa: T201
+        print("Out of date. Run: uv run python scripts/generate_schemas.py")  # noqa: T201
         return 1
     return 0
 

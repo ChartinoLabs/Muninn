@@ -1,12 +1,15 @@
 """Parser for 'show version' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_version import ShowVersionResultWithNulls
 
 # --- Constants ---
 BYTES_PER_KB = 1024
@@ -518,7 +521,7 @@ def _parse_single_line(line: str, result: dict) -> None:
 
 @register(OS.CISCO_IOS, "show version")
 @register(OS.CISCO_IOSXE, "show version")
-class ShowVersionParser(BaseParser["ShowVersionResult"]):
+class ShowVersionParser(BaseParser["ShowVersionResult", "ShowVersionResultWithNulls"]):
     """Parser for 'show version' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

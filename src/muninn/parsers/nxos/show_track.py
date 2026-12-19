@@ -1,13 +1,16 @@
 """Parser for 'show track' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_track import ShowTrackResultWithNulls
 
 
 class TrackEntry(TypedDict):
@@ -28,7 +31,7 @@ class ShowTrackResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show track")
-class ShowTrackParser(BaseParser[ShowTrackResult]):
+class ShowTrackParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
     """Parser for 'show track' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})

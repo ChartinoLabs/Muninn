@@ -51,7 +51,7 @@ def _is_made_up(old: object, new: object, removed: str) -> bool:
     return new in (0, None) or str(new).lower() in _PLACEHOLDERS
 
 
-def made_up_fields(parser: type[BaseParser[object]], output: str) -> set[str]:
+def made_up_fields(parser: type[BaseParser[object, object]], output: str) -> set[str]:
     """Return fields that get a made-up value when their line is missing."""
     original = dict(_flatten(parser.parse(output)))
     entries = {path for path, value in original.items() if value is ...}

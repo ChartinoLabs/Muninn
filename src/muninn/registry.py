@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 ParserSource = Literal["built_in", "local"]
 
-_ParserT = TypeVar("_ParserT", bound="BaseParser[object]")
+_ParserT = TypeVar("_ParserT", bound="BaseParser[object, object]")
 
 _DOC_PLACEHOLDER_RE = re.compile(r"<(?P<name>[a-z0-9-]+)>")
 _NAMED_GROUP_TOKEN_RE = re.compile(
@@ -50,7 +50,7 @@ class CommandSpec:
     command_text: str
     match_text: str
     doc_template: str
-    parser_cls: type[BaseParser[object]]
+    parser_cls: type[BaseParser[object, object]]
     source: ParserSource
     is_pattern: bool
     tags: frozenset[ParserTag] = frozenset()
@@ -72,7 +72,7 @@ class ParserInfo:
 class ParserCandidate:
     """Registered parser candidate with source metadata."""
 
-    parser_cls: type[BaseParser[object]]
+    parser_cls: type[BaseParser[object, object]]
     source: ParserSource
     command_spec: CommandSpec
 
@@ -148,7 +148,7 @@ class RuntimeRegistry:
         self,
         os: str | OS | type[OperatingSystem],
         command: str,
-        parser_cls: type[BaseParser[object]],
+        parser_cls: type[BaseParser[object, object]],
         source: ParserSource,
         *,
         doc_template: str | None = None,
@@ -361,7 +361,7 @@ def _build_command_spec(
     os: OS,
     command: str,
     doc_template: str | None,
-    parser_cls: type[BaseParser[object]],
+    parser_cls: type[BaseParser[object, object]],
     source: ParserSource,
     tags: frozenset[ParserTag] = frozenset(),
 ) -> CommandSpec:
