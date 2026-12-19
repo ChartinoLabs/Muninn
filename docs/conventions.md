@@ -10,7 +10,7 @@ This page documents the conventions that govern Muninn's parser outputs. Each ru
 | **Section** | A fixed group of related fields represented as a nested `TypedDict`. | `counters`, `input_queue`, `tunnel` |
 | **Collection** | A dictionary of entries or a list of items or scalar values. | `interfaces`, `neighbors`, `routes`, `helper_addresses` |
 | **Entry** | One dynamic item inside a collection, derived from the CLI output. | an interface, a neighbor, a prefix, an address family |
-| **Identifier** | A value from the CLI output that uniquely names an entry and is used as its dictionary key. | `GigabitEthernet1`, `10.0.0.2`, `IPv4 Unicast` |
+| **Identifier** | A value from the CLI output that names an entry (unique within its collection) and is used as its dictionary key. | `GigabitEthernet1`, `10.0.0.2`, `IPv4 Unicast` |
 
 ## 1. Results Mirror the CLI Output
 
@@ -65,7 +65,7 @@ Avoid lists when entries have a unique identifier, and avoid composite keys that
 {"GigabitEthernet0/1|5": {"priority": 110}}
 ```
 
-Use a list only when entries have no unique key or when their order carries meaning:
+Use a list only when entries have no unique identifier or when their order carries meaning:
 
 | Data | Structure | Reason |
 |---|---|---|
@@ -194,7 +194,7 @@ This rule applies equally to `parse()`, `parse_without_nulls()`, `parse_with_nul
 
 ## 6. Unreported Fields Are Omitted by Default
 
-By default, `parse()` and `parse_without_nulls()` omit any field that did not appear in the CLI output. `parse_with_nulls()` and the Pydantic models include those fields with a value of `None`. When an entire nested section is absent from the CLI output, that section is set to `None` as a whole rather than populated as a dictionary of `None` values.
+By default, `parse()` and `parse_without_nulls()` omit any field, section, or optional collection that did not appear in the CLI output. `parse_with_nulls()` and the Pydantic models include them with a value of `None`. When an entire nested section is absent from the CLI output, that section is set to `None` as a whole rather than populated as a dictionary of `None` values.
 
 With `parse()` or `parse_without_nulls()`, absent fields and sections are omitted:
 
@@ -214,7 +214,7 @@ Avoid populating an absent section with a dictionary of `None` values:
 {"GigabitEthernet2.10": {"mtu": 1500, "counters": {"crc": None, "runts": None}}}
 ```
 
-In a parser's `TypedDict`, a field is marked `NotRequired` if any known CLI output omits it, and required if every known CLI output includes it. Because we gather CLI captures across different configurations and software versions but cannot anticipate every platform variation up front, a field initially marked required may become optional as new outputs turn up (see [Rule 12](#12-schema-changes-are-announced)).
+In a parser's `TypedDict`, any field, section, or collection is marked `NotRequired` if any known CLI output omits it, and required if every known CLI output includes it. Because we gather CLI captures across different configurations and software versions but cannot anticipate every platform variation up front, a schema member initially marked required may become optional as new outputs turn up (see [Rule 12](#12-schema-changes-are-announced)).
 
 ??? info "Why"
 
@@ -273,7 +273,7 @@ A helpful guideline is to ask whether the text actually answers the question the
 
 ## 9. Empty Containers Reflect Explicitly Empty Output
 
-Return an empty dictionary (`{}`) or empty list (`[]`) when the CLI output explicitly reports a table or collection with zero items. If the CLI output contains no mention of that table or list at all, omit the field in `parse()` and `parse_without_nulls()` (or set it to `None` in `parse_with_nulls()` and Pydantic models). `None` never means "empty".
+Return an empty dictionary (`{}`) or empty list (`[]`) when the CLI output explicitly reports a table or collection with zero items. If the CLI output contains no mention of that table or list at all, omit the collection in `parse()` and `parse_without_nulls()` (or set it to `None` in `parse_with_nulls()` and Pydantic models). `None` never means "empty".
 
 For example, consider the output of IOS-XE `show cdp neighbors` when CDP is enabled but no neighbors are present:
 
@@ -329,7 +329,7 @@ Under this convention, `GigabitEthernet2` gets an empty list because the CLI out
 
 ## 10. Non-Data Outputs Raise an Exception
 
-When CLI output does not contain parseable data, Muninn raises a specific exception rather than returning an empty dictionary or `None`:
+When CLI output does not contain parseable data (as opposed to explicitly reporting zero entries), Muninn raises a specific exception rather than returning an empty dictionary or `None`:
 
 | Scenario | Example CLI output | Result |
 |---|---|---|
@@ -342,7 +342,7 @@ When CLI output does not contain parseable data, Muninn raises a specific except
 
 Commands whose primary purpose is to report a feature's operational status are an exception to this rule: for example, `show cdp` returns whether CDP is enabled as structured data rather than raising `FeatureNotEnabledError`.
 
-`FeatureNotEnabledError` is a subclass of `EmptyOutputError`, and `CommandRejectedError` is a subclass of `ParseError`, so callers catching the broader exception automatically catch the more specific one as well.
+`FeatureNotEnabledError` is a subclass of `EmptyOutputError`, and `CommandRejectedError` is a subclass of `ParseError`, so callers catching the broader exception automatically catch the more specific one as well. The same exceptions are raised whether you call `Muninn` or invoke a parser directly (aside from `ParserNotFoundError`, which only applies to `Muninn` auto-discovery).
 
 Note: `FeatureNotEnabledError` and `CommandRejectedError` are planned and are not yet implemented in the library.
 
@@ -368,9 +368,9 @@ By default, parsers return plain Python dictionaries that can be serialized dire
 
 ## 12. Schema Changes Are Announced
 
-A parser's schema may change in any release as new CLI outputs are observed. Any change that can break existing callers receives a `breaking` changelog entry that explicitly names the affected operating system and command. Breaking changes include renaming or removing a field, changing a field's type or meaning, and changing a required field to optional.
+A parser's schema may change in any release as new CLI outputs are observed. Any change that can break existing callers receives a `breaking` changelog entry that explicitly names the affected operating system and command. Breaking changes include renaming or removing a field, section, or collection, changing its type or meaning, and changing a required member to optional.
 
-Adding a new field or tightening an optional field to required is not considered breaking.
+Adding a new field, section, or collection, or tightening an optional one to required, is not considered breaking.
 
 ??? info "Why"
 

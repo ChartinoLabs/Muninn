@@ -122,8 +122,8 @@ The full set of available tags is defined in `muninn.tags.ParserTag`. If you fee
 
 All built-in parsers should follow the [Output Conventions](../conventions.md). The core rules that apply to every parser are:
 
-- Key entries by their natural identifier, and use lists only when entries have no unique key or when order carries meaning.
-- Omit fields that do not appear in the CLI output. Never invent default values such as `0`, `""`, or `False`.
+- Key entries by their natural identifier, and use lists only when entries have no unique identifier or when order carries meaning.
+- Omit fields, sections, and optional collections that do not appear in the CLI output. Never invent default values such as `0`, `""`, or `False`.
 - Treat non-value placeholders (such as `-` or `n/a` in an empty column) as unreported, while keeping text that carries meaning (such as `never`).
 - Preserve the values, terminology, and concepts from the CLI output rather than normalizing across operating systems.
 
