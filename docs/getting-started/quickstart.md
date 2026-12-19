@@ -58,6 +58,51 @@ import muninn
 result: dict[str, Any] = muninn.Muninn.parse("iosxe", "show clock", raw_output)
 ```
 
+## Using a Parser Directly
+
+When you already know which OS and command you are parsing, the preferred approach is to import the parser class and its `TypedDict` directly. This gives you static type checking and IDE autocompletion on the parsed result:
+
+```python
+from muninn.parsers.iosxe.show_clock import ShowClockParser, ShowClockResult
+
+raw_output: str = """
+*04:45:00.857 UTC Thu Aug 7 2025
+"""
+
+result: ShowClockResult = ShowClockParser.parse(raw_output)
+print(result["timezone"])
+# UTC
+```
+
+## Handling Unreported Fields
+
+By default, `parse()` omits any field absent from the CLI output. You can call `parse_without_nulls()` to make that behavior explicit, or `parse_with_nulls()` to include unreported fields as `None`. Importing the parser directly gives you typed results for both:
+
+```python
+from muninn.nulls.iosxe.show_ip_interface import ShowIpInterfaceResultWithNulls
+from muninn.parsers.iosxe.show_ip_interface import (
+    ShowIpInterfaceParser,
+    ShowIpInterfaceResult,
+)
+
+raw_output: str = """
+GigabitEthernet4 is administratively down, line protocol is down
+  Internet protocol processing disabled
+"""
+
+# Omits unreported fields (same as ShowIpInterfaceParser.parse(...))
+without_nulls: ShowIpInterfaceResult = ShowIpInterfaceParser.parse_without_nulls(
+    raw_output
+)
+
+# Includes unreported fields as None
+with_nulls: ShowIpInterfaceResultWithNulls = ShowIpInterfaceParser.parse_with_nulls(
+    raw_output
+)
+```
+
+Both `parse_without_nulls()` and `parse_with_nulls()` are also available on `Muninn()` (and as classmethods on `Muninn`) when you do not know the parser ahead of time, returning `dict[str, Any]`. For generated Pydantic models, full output snippets, and performance comparisons, see [Output Strategies](../user-guide/output-strategies.md).
+
 ## Handling Errors
 
 Muninn raises specific exceptions for different failure modes:
@@ -110,6 +155,8 @@ for info in mn.registry.list_parser_catalog():
 
 ## Next Steps
 
+- [Output Strategies](../user-guide/output-strategies.md) - Compare omitted fields, `parse_with_nulls()`, and Pydantic models
+- [Output Conventions](../conventions.md) - Rules that govern parser output structure
 - [Configuration](../user-guide/configuration.md) - Customize execution mode and parser paths
 - [Local Parsers](../user-guide/local-parsers.md) - Load your own parser modules
 - [Parser Library](../library.md) - Browse all available parsers

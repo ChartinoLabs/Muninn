@@ -8,7 +8,7 @@ Muninn is a standalone CLI output parser library. It transforms unstructured tex
 
 Muninn also aims to offer a superior developer experience through modern Python type hinting practices. Every parser defines a `TypedDict` that describes the structure of its output, enabling faster and more confident development - especially for users leveraging AI coding assistants that can reason about typed data structures.
 
-Muninn does not aim to give different operating systems a common data model. A result mirrors the output of the command it came from. [Output Conventions](conventions.md) has the rules parsers follow, and why.
+By design, Muninn does not normalize output into a common data model across different operating systems. Each parser's output reflects the structure and concepts of the CLI command that produced it. For the specific rules parsers follow and the reasoning behind them, see [Output Conventions](conventions.md).
 
 ## Comparison with Existing Approaches
 
@@ -72,15 +72,215 @@ Parsers return plain `dict` objects that are JSON-serializable with no special t
 - Use `Muninn().parse()` for a quick `dict[str, Any]` result with no extra imports
 - Import the parser directly to get `TypedDict`-annotated results with full IDE autocompletion and type checking
 
-That `TypedDict` is the master schema. Other forms of a result are generated from it, never written by hand. See [Output Strategies](user-guide/output-strategies.md).
+Each parser's `TypedDict` serves as the single source of truth for its schema. Alternative output forms, including null-filled `TypedDict` definitions for `parse_with_nulls()` and generated Pydantic models, are derived from it automatically rather than maintained by hand. See [Output Strategies](user-guide/output-strategies.md) for details.
 
 The `TypedDict` approach also benefits AI-assisted coding - language models can reason about the structure of parsed data when type information is available.
 
 ### Dict-of-Dicts Output
 
-Parsed output is keyed by natural identifiers (neighbor IDs, interface names, VRF names) rather than returned as lists of objects. This makes lookups direct (`result["10.1.1.1"]`) instead of requiring iteration.
+Parsed output is keyed by natural identifiers (such as prefixes, interface names, neighbor IDs, or VRF names) rather than returned as lists of dictionaries. In our experience in network automation, most checks verify a known item against expected state or scope work to a specific container like a VRF. Keying entries directly makes that code shorter, easier to follow, and faster at scale.
 
-When device output is hierarchical, Muninn uses nested dictionaries to reflect that hierarchy.
+#### Example 1: Single Routing Table
+
+The two examples below use simplified routing-table shapes to keep the focus on traversal patterns. Compare looking up the protocol for a specific prefix (`10.2.2.0/24`) in a hypothetical list-of-dicts structure versus Muninn's dict-of-dicts pattern.
+
+With a hypothetical **list-of-dicts** structure:
+
+```python
+data = {
+    "routes": [
+        {"prefix": "10.1.1.0/24", "protocol": "connected", "metric": 0},
+        {"prefix": "10.2.2.0/24", "protocol": "ospf", "metric": 20},
+    ]
+}
+```
+
+With Muninn's **dict-of-dicts** pattern:
+
+```python
+data = {
+    "routes": {
+        "10.1.1.0/24": {"protocol": "connected", "metric": 0},
+        "10.2.2.0/24": {"protocol": "ospf", "metric": 20},
+    }
+}
+```
+
+=== "Python"
+
+    With a list of dicts, finding a specific prefix requires scanning through the list linearly (O(n)) until you find a match:
+
+    ```python
+    protocol = None
+    for route in data["routes"]:
+        if route["prefix"] == "10.2.2.0/24":
+            protocol = route["protocol"]
+            break
+    ```
+
+    You can compress that into a `next()` call with a generator expression, though it is harder to read and still performs the same O(n) linear scan under the hood:
+
+    ```python
+    protocol = next(
+        (r["protocol"] for r in data["routes"] if r["prefix"] == "10.2.2.0/24"),
+        None,
+    )
+    ```
+
+    With Muninn's dict of dicts, the same lookup is both simpler to read and a constant-time (O(1)) hash lookup:
+
+    ```python
+    protocol = data["routes"].get("10.2.2.0/24", {}).get("protocol")
+    ```
+
+=== "JMESPath"
+
+    With a list of dicts, JMESPath has to filter every element in the list and then unwrap the single-item list it returns:
+
+    ```text
+    routes[?prefix=='10.2.2.0/24'].protocol | [0]
+    ```
+
+    With a dict of dicts, you navigate straight to the prefix key and get the value directly:
+
+    ```text
+    routes."10.2.2.0/24".protocol
+    ```
+
+=== "JSONPath"
+
+    With a list of dicts, JSONPath requires a filter expression that checks `prefix` on every route entry:
+
+    ```text
+    $.routes[?@.prefix=='10.2.2.0/24'].protocol
+    ```
+
+    With a dict of dicts, you index directly by the prefix key with no filter expression needed:
+
+    ```text
+    $.routes['10.2.2.0/24'].protocol
+    ```
+
+#### Example 2: VRF-Scoped Routing Tables
+
+The difference compounds when CLI output is hierarchical. A common list-of-dicts pattern represents each VRF as a dictionary containing a `name` and a `prefixes` list of dictionaries. Nesting dictionaries instead lets you jump straight to one VRF for both targeted lookups and scoped iteration.
+
+With a hypothetical **nested list-of-dicts** structure:
+
+```python
+data = {
+    "vrfs": [
+        {
+            "name": "default",
+            "prefixes": [
+                {"prefix": "10.1.1.0/24", "protocol": "connected", "metric": 0},
+            ],
+        },
+        {
+            "name": "CORP",
+            "prefixes": [
+                {"prefix": "10.2.2.0/24", "protocol": "ospf", "metric": 20},
+                {"prefix": "10.3.3.0/24", "protocol": "bgp", "metric": 100},
+            ],
+        },
+    ]
+}
+```
+
+With Muninn's **nested dict-of-dicts** pattern:
+
+```python
+data = {
+    "vrfs": {
+        "default": {
+            "prefixes": {
+                "10.1.1.0/24": {"protocol": "connected", "metric": 0},
+            }
+        },
+        "CORP": {
+            "prefixes": {
+                "10.2.2.0/24": {"protocol": "ospf", "metric": 20},
+                "10.3.3.0/24": {"protocol": "bgp", "metric": 100},
+            }
+        },
+    }
+}
+```
+
+=== "Python"
+
+    With nested lists of dicts, looking up a prefix inside a specific VRF requires scanning for the VRF first and then scanning its `prefixes` list. Even iterating over one VRF requires searching `vrfs` first:
+
+    ```python
+    protocol = None
+    for vrf in data["vrfs"]:
+        if vrf["name"] == "CORP":
+            for entry in vrf["prefixes"]:
+                if entry["prefix"] == "10.2.2.0/24":
+                    protocol = entry["protocol"]
+                    break
+            break
+
+    corp_prefixes = next(
+        (vrf["prefixes"] for vrf in data["vrfs"] if vrf["name"] == "CORP"),
+        [],
+    )
+    for entry in corp_prefixes:
+        ...
+    ```
+
+    With nested dicts, you jump directly to the `CORP` VRF in constant time, then look up a single prefix directly or iterate straight over that VRF's prefixes:
+
+    ```python
+    corp_prefixes = data["vrfs"].get("CORP", {}).get("prefixes", {})
+    protocol = corp_prefixes.get("10.2.2.0/24", {}).get("protocol")
+
+    for prefix, entry in corp_prefixes.items():
+        ...
+    ```
+
+=== "JMESPath"
+
+    With nested lists of dicts, you have to filter `vrfs`, flatten its `prefixes` list, filter again for the prefix, and unwrap the result:
+
+    ```text
+    vrfs[?name=='CORP'].prefixes[] | [?prefix=='10.2.2.0/24'].protocol | [0]
+    vrfs[?name=='CORP'].prefixes[]
+    ```
+
+    With nested dicts, you follow the VRF and prefix keys directly with no filter expressions or flattening:
+
+    ```text
+    vrfs.CORP.prefixes."10.2.2.0/24".protocol
+    vrfs.CORP.prefixes
+    ```
+
+=== "JSONPath"
+
+    With nested lists of dicts, both targeted lookups and VRF-scoped queries require chained filter expressions across each list level:
+
+    ```text
+    $.vrfs[?@.name=='CORP'].prefixes[?@.prefix=='10.2.2.0/24'].protocol
+    $.vrfs[?@.name=='CORP'].prefixes[*]
+    ```
+
+    With nested dicts, you traverse directly into the `CORP` VRF key and select either one prefix or all prefixes under it:
+
+    ```text
+    $.vrfs['CORP'].prefixes['10.2.2.0/24'].protocol
+    $.vrfs['CORP'].prefixes.*
+    ```
+
+With lists of dictionaries, every level of lookup scans linearly, or forces you to write boilerplate to re-index those lists into dictionaries yourself before doing any real work. On a full routing or BGP table with hundreds of thousands of prefixes across multiple VRFs, constant-time lookups avoid repeated scans while keeping traversal code readable.
+
+#### Why Use Dictionaries Everywhere, Not Just for Large Tables?
+
+It is reasonable to ask why Muninn does not use keyed dictionaries only for commands that obviously grow large (like routing or BGP tables) and lists of dictionaries everywhere else. There are two reasons:
+
+1. **We do not want to assume what will or will not scale.** A table that stays small in most networks can still grow large in specific environments. Most devices only see a handful of CDP neighbors, for example, but a hub in a large Layer 2 Metro Ethernet WAN could see hundreds or thousands. Standardizing on keyed dictionaries avoids guessing which commands will ever need constant-time lookups.
+2. **Consistency across parsers matters.** Mixing keyed dictionaries in some parsers with lists of dictionaries in others makes the library unpredictable as you move from one command to the next. Standardizing on one default pattern gives users a consistent way to navigate parsed data while scaling to whichever commands grow large in their environment.
+
+Lists are still used where entries have no unique key or where order carries meaning. See [Output Conventions](conventions.md#2-entries-are-dictionaries-not-lists) for examples and trade-offs.
 
 ### Test Metadata
 

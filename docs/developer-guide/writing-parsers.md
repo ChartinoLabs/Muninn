@@ -76,30 +76,29 @@ class ShowClockResult(TypedDict):
     year: str
 ```
 
-#### The TypedDict Is the Master Schema
+#### Primary Schema and Generated Types
 
-The `TypedDict` in the parser's module is the only schema you write. Two other forms are generated from it and committed:
+The `TypedDict` in the parser's module is the primary schema and single source of truth for that parser. Because `parse()` (and `parse_without_nulls()`) omits unreported keys using `NotRequired[...]`, while `parse_with_nulls()` always includes those keys as `... | None`, Python type checkers need a separate `TypedDict` to accurately type `parse_with_nulls()`. Both that null-filled `TypedDict` and the Pydantic model are generated automatically from the primary schema and committed to the repository:
 
 | File | Contents | Edit by hand? |
 |------|----------|---------------|
-| `src/muninn/parsers/<os>/<command>.py` | The parser and its `TypedDict`, the **master schema** | Yes |
-| `src/muninn/nulls/<os>/<command>.py` | `TypedDict` returned by `parse_with_nulls()` | No, generated |
-| `src/muninn/models/<os>/<command>.py` | Pydantic model | No, generated |
+| `src/muninn/parsers/<os>/<command>.py` | The parser and its primary `TypedDict` (unreported fields omitted) | Yes |
+| `src/muninn/nulls/<os>/<command>.py` | Generated `TypedDict` returned by `parse_with_nulls()` (unreported fields set to `None`) | No (generated) |
+| `src/muninn/models/<os>/<command>.py` | Generated Pydantic model (unreported fields set to `None`) | No (generated) |
 
-This is a pilot, so only the parsers listed in `PARSER_MODULES` in `scripts/generate_schemas.py` have generated files. After changing the `TypedDict` of one of them, regenerate and commit the result:
+After adding or updating a parser's `TypedDict`, regenerate and commit the derived files:
 
 ```bash
 uv run python scripts/generate_schemas.py
 ```
 
-The `generated-schemas` CI job fails if a generated file is missing, out of date, edited by hand or left over from a removed parser. Run the same check locally with `--check`.
+The `generated-schemas` CI job fails if any generated file is missing, out of date, edited by hand, or left over from a removed parser. You can run the same check locally with `--check`.
 
-To add a parser to the pilot:
-
-1. Add its module to `PARSER_MODULES` and run the script.
-2. Name the generated type as the second type argument of `BaseParser`, so type checkers know what `parse_with_nulls()` returns:
+Pass the generated null `TypedDict` as the second type argument to `BaseParser` so type checkers can infer the return type of `parse_with_nulls()`:
 
 ```python
+from typing import TYPE_CHECKING
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_clock import ShowClockResultWithNulls
 
@@ -107,7 +106,7 @@ if TYPE_CHECKING:
 class ShowClockParser(BaseParser[ShowClockResult, "ShowClockResultWithNulls"]): ...
 ```
 
-`parse_with_nulls()` works on every parser, listed or not. Without the second type argument its return type is `dict[str, Any]`.
+`parse_with_nulls()` works on every parser, even without the second type argument (in which case its return type defaults to `dict[str, Any]`).
 
 ### Tags
 
@@ -119,14 +118,14 @@ tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.OSPF, ParserTag.ROUT
 
 The full set of available tags is defined in `muninn.tags.ParserTag`. If you feel a tag is missing for your parser's feature area, you're welcome to add a new `ParserTag` value as part of your contribution.
 
-### Shape of the Result
+### Output Conventions
 
-Follow the [Output Conventions](../conventions.md). The ones that come up in every parser:
+All built-in parsers should follow the [Output Conventions](../conventions.md). The core rules that apply to every parser are:
 
-- Key entries by what identifies them, and use lists only when there is no unique key or order matters.
-- Leave out what the device didn't print. Never fill in `0`, `""` or `False`.
-- Treat placeholders such as `-` as unreported.
-- Keep the device's own values and concepts.
+- Key entries by their natural identifier, and use lists only when entries have no unique key or when order carries meaning.
+- Omit fields that do not appear in the CLI output. Never invent default values such as `0`, `""`, or `False`.
+- Treat non-value placeholders (such as `-` or `n/a` in an empty column) as unreported, while keeping text that carries meaning (such as `never`).
+- Preserve the values, terminology, and concepts from the CLI output rather than normalizing across operating systems.
 
 ### Multi-OS Parsers
 
