@@ -1,8 +1,12 @@
 """Base parser class for all Muninn parsers."""
 
+import typing
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, Generic
 
+from typing_extensions import TypeVar
+
+from muninn.nulls import fill_nulls
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -10,13 +14,17 @@ if TYPE_CHECKING:
 
 
 T_co = TypeVar("T_co", covariant=True)
+Nulls_co = TypeVar("Nulls_co", covariant=True, default=dict[str, Any])
 
 
-class BaseParser(ABC, Generic[T_co]):
+class BaseParser(ABC, Generic[T_co, Nulls_co]):
     """Abstract base class for all parsers.
 
     Subclasses must implement the `parse` classmethod to transform
     raw CLI output into structured data.
+
+    The first type argument is the parser's ``TypedDict``. The optional second one is
+    the type generated from it in ``muninn.nulls``, which ``parse_with_nulls`` returns.
 
     Attributes:
         os: Operating system of the parser's primary registration. A parser
@@ -43,3 +51,24 @@ class BaseParser(ABC, Generic[T_co]):
             Parsed structured data as a dictionary.
         """
         ...
+
+    @classmethod
+    def parse_with_nulls(cls, output: str) -> Nulls_co:
+        """Parse CLI output, with fields the device did not report set to ``None``.
+
+        Entries such as interfaces or neighbors appear only if the device reported
+        them. A parser whose ``parse`` does not declare a ``TypedDict`` has no known
+        fields, so its result is returned as is.
+
+        Args:
+            output: Raw CLI output string.
+
+        Returns:
+            The result of ``parse`` with every field of its schema present.
+        """
+        return fill_nulls(cls.parse(output), cls.result_schema())
+
+    @classmethod
+    def result_schema(cls) -> Any:  # noqa: ANN401
+        """Return the type that ``parse`` declares, None if it declares none."""
+        return typing.get_type_hints(cls.parse).get("return")

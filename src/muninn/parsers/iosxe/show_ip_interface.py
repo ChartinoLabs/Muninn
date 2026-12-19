@@ -1,7 +1,7 @@
 """Parser for 'show ip interface' command on IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_interface import ShowIpInterfaceResultWithNulls
 
 
 class InterfaceEntry(TypedDict):
@@ -271,7 +274,9 @@ _OUTPUT_FEATURES_RE = re.compile(r"^\s*Output features:\s*(?P<features>.+?)\s*$"
     r"show ip interface (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
     doc_template="show ip interface <interface>",
 )
-class ShowIpInterfaceParser(BaseParser[ShowIpInterfaceResult]):
+class ShowIpInterfaceParser(
+    BaseParser[ShowIpInterfaceResult, "ShowIpInterfaceResultWithNulls"]
+):
     """Parser for 'show ip interface' command.
 
     Parses per-interface IP configuration details including IP MTU,
