@@ -3,7 +3,7 @@
 These rules decide what a parser's result looks like. Each has a **What**, and a **Why** you can expand for the reasoning and the trade-offs.
 
 !!! warning "Draft"
-    This page is being worked out on the `experiment` branch. Rules marked *proposed* are still open, and existing parsers don't all follow the rest yet. See [Where the Library Stands](#where-the-library-stands).
+    This page is being worked out on the `experiment` branch. Existing parsers don't all follow these rules yet. See [Where the Library Stands](#where-the-library-stands).
 
 ## Terms
 
@@ -105,11 +105,9 @@ When an entry does repeat its key, the two values must match. It doesn't need th
 
 ## 4. Keys Are Documented in the Schema
 
-*Proposed.*
-
 **What**
 
-Describe each key in the parser's `TypedDict`. Other fields need a description only if the name doesn't explain them.
+Where you can, describe what each dictionary key represents in the parser's `TypedDict`. We don't expect every parser to do this today, but new parsers and parsers that are being changed for another reason are a good place to start. Other fields only need a description when the name alone doesn't explain them.
 
 ```python
 # Good
@@ -121,16 +119,18 @@ class ShowCdpNeighborsResult(TypedDict):
     neighbors: dict[LocalInterface, dict[DeviceId, CdpNeighborEntry]]
 
 
-# Bad: two levels of str
+# Harder to follow, because both levels are just strings
 class ShowCdpNeighborsResult(TypedDict):
     neighbors: dict[str, dict[str, CdpNeighborEntry]]
 ```
 
+`SchemaDoc` is not part of the library yet.
+
 ??? question "Why"
 
-    `dict[str, dict[str, ...]]` tells neither people nor language models what to look up. The description travels with the type, so editors, generated documentation and generated models can all use it.
+    A type such as `dict[str, dict[str, CdpNeighborEntry]]` doesn't tell a person or a language model which identifiers to look up. Since the description is part of the type, editors, generated documentation, and generated models can all make use of it.
 
-    Describing every field was rejected. `mtu: int` needs no explanation, and text that repeats the name goes stale without helping anyone.
+    This is a goal rather than a requirement because documenting every key and field in the library at once would mean writing tens of thousands of descriptions, many of which would only repeat a name like `mtu`.
 
 ## 5. Only Reported Entries Appear
 
