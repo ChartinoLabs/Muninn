@@ -65,18 +65,16 @@ Never drop an entry because its key was already used. If keys can repeat, add a 
 
     Dictionaries make lookups faster. They don't make parsing faster or results smaller.
 
-    NAPALM, NTC Templates and most APIs use lists in many places, and lists have real advantages: every value has a name, order is kept, and they load straight into tables. Rule 3 gives dictionaries the first of these. For a list, use `result["neighbors"].values()`.
+    NAPALM, NTC Templates and most APIs use lists in many places, and lists have real advantages: every value has a name, order is kept, and they load straight into tables. Rule 3 can give dictionaries the first of these. For a list, use `result["neighbors"].values()`.
 
-## 3. Entries Include Their Own Key
-
-*Proposed.*
+## 3. Entries Can Include Their Own Key
 
 **What**
 
-Repeat an entry's key as a field inside the entry. If several levels of keys lead straight to the entry, include each of them.
+An entry may repeat its key as a field. Do this where the entry is likely to be used on its own, or where the key doesn't explain itself. It's a judgment call for each parser, not a requirement.
 
 ```python
-# Good
+# Helpful: each neighbor still makes sense without the keys above it
 {
     "neighbors": {
         "GigabitEthernet1/0/1": {
@@ -89,11 +87,11 @@ Repeat an entry's key as a field inside the entry. If several levels of keys lea
     }
 }
 
-# Bad: nothing says what the keys are, and the entry alone doesn't say who it is
-{"neighbors": {"GigabitEthernet1/0/1": {"SW2": {"platform": "C9300"}}}}
+# Not worth it: the address family's name says it all
+{"address_families": {"IPv4 Unicast": {"address_family": "IPv4 Unicast"}}}
 ```
 
-An entry does not repeat the keys of entries above it. A neighbor inside a VRF has `neighbor`, and the VRF has `vrf`.
+When an entry does repeat its key, the two values must match. It doesn't need the keys of the entries above it: a neighbor inside a VRF can have `neighbor`, and the VRF can have `vrf`.
 
 ??? question "Why"
 
@@ -101,9 +99,9 @@ An entry does not repeat the keys of entries above it. A neighbor inside a VRF h
 
     It also names the key. `"SW2"` could be a hostname or a serial number; `device_id` says which.
 
-    The cost is size. Adding the key to each entry grew compact JSON by 18% for `show ip bgp`, 14% for `show ip route` and 4% for IOS-XR `show interfaces`. Memory grew by 12% or less. Two copies could also disagree, so a test has to check that they match.
+    The cost is size. Adding the key to each entry grew compact JSON by 18% for `show ip bgp`, 14% for `show ip route` and 4% for IOS-XR `show interfaces`. Memory grew by 12% or less.
 
-    We considered making it optional. With nulls and models already being choices, one more would double the number of shapes a result can have.
+    We considered requiring it everywhere. Python code that walks the dictionaries already has the keys, so for many commands it would only add size.
 
 ## 4. Keys Are Documented in the Schema
 
@@ -255,22 +253,20 @@ Return `{}` or `[]` if the device printed the section or table with nothing in i
 
 ## 10. No Data Raises an Exception
 
-*Proposed.*
-
 **What**
 
 | What happened | Example | Result |
 |---|---|---|
 | It worked, with nothing to list | `Total cdp entries displayed : 0` | Empty container (rule 9) |
 | The output is blank | | `EmptyOutputError` |
-| The feature is off | `% BGP not active` | `FeatureNotEnabledError` (new) |
-| The device rejected the command | `% Invalid input detected` | `CommandRejectedError` (new) |
+| The feature is off | `% BGP not active` | `FeatureNotEnabledError` |
+| The device rejected the command | `% Invalid input detected` | `CommandRejectedError` |
 | The output isn't recognized | | `ParseError` |
 | Muninn has no parser for it | | `ParserNotFoundError` |
 
 A command whose purpose is to report a feature's state is different: `show cdp` returns that CDP is off as data.
 
-`FeatureNotEnabledError` would be a kind of `EmptyOutputError`, and `CommandRejectedError` a kind of `ParseError`, so existing error handling keeps working.
+`FeatureNotEnabledError` is a kind of `EmptyOutputError`, and `CommandRejectedError` is a kind of `ParseError`, so code that catches the general one also catches the specific one. Neither exists in the library yet.
 
 ??? question "Why"
 
@@ -313,7 +309,6 @@ Adding a field, or making an optional field required, is not breaking.
 | Rule | Today |
 |---|---|
 | 2. Dictionaries | 44 of about 980 parser files use lists of dictionaries. Not reviewed yet. |
-| 3. Own key | Most entries don't repeat their key. Adding it changes no existing field. |
 | 4. Documented keys | Not started. `SchemaDoc` is proposed in [#665](https://github.com/ChartinoLabs/Muninn/pull/665). |
 | 7. Made-up values | 95 parser files are listed in `tests/parsers/made_up_defaults.json`. New ones fail a test. |
 | 8. Placeholders | A test covers `-`, `---`, `NA`, `N/A`, `none` and empty strings in fixtures. |
