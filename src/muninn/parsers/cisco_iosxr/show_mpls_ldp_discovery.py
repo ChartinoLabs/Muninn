@@ -54,7 +54,7 @@ class Discovery(TypedDict):
     """Local identifier and discovery sources."""
 
     local_ldp_id: str
-    vrfs: dict[str, dict[str, Source]]
+    vrfs: NotRequired[dict[str, dict[str, Source]]]
     targeted_hellos: NotRequired[dict[str, dict[str, Source]]]
 
 
@@ -124,20 +124,23 @@ def _interface(
     result: Discovery, source: Source, pending: str | None, line: str
 ) -> None:
     vrf, identifier = parse_vrf(line)
-    interfaces = result["vrfs"].setdefault(vrf, {})
+    interfaces = result.setdefault("vrfs", {}).setdefault(vrf, {})
     if not pending or pending in interfaces:
         raise ValueError("Missing or duplicate discovery interface")
     interfaces[pending] = source
     source["vrf_id"] = identifier
 
 
-def _local_id(output: str) -> str:
+def _discovery(output: str) -> Discovery:
     identifiers = re.findall(
         rf"(?m)^[ \t]*Local LDP Identifier: ({IP_ADDRESS}:\d+)\s*$", output
     )
     if len(identifiers) != 1:
         raise ValueError("Expected one local LDP identifier")
-    return identifiers[0]
+    result = Discovery(local_ldp_id=identifiers[0])
+    if any(line.strip() == "Interfaces:" for line in output.splitlines()):
+        result["vrfs"] = {}
+    return result
 
 
 def _target(result: Discovery, pending: str | None, line: str) -> Source:
@@ -170,7 +173,7 @@ class ShowMplsLdpDiscoveryParser(BaseParser[Discovery]):
     @classmethod
     def parse(cls, output: str) -> Discovery:
         """Return structured mpls ldp discovery data."""
-        result = Discovery(local_ldp_id=_local_id(output), vrfs={})
+        result = _discovery(output)
         source = None
         peer = None
         pending = None

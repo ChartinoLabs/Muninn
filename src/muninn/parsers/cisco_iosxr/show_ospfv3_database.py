@@ -32,7 +32,7 @@ class Database(TypedDict):
     """Area tables by type, advertising router and fragment or link ID."""
 
     router_id: str
-    areas: dict[str, dict[str, Table]]
+    areas: NotRequired[dict[str, dict[str, Table]]]
 
 
 class Databases(TypedDict):
@@ -93,14 +93,14 @@ def parse_database(output: str) -> Databases:
         "OSPFv3 Router with ID",
         rf"OSPFv3 Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\S+)\)",
     ):
-        db = Database(router_id=header[1], areas={})
+        db = Database(router_id=header[1])
         insert(result["processes"], header[2], db)
         for kind, area, rows in tables(body):
             if kind not in {"Router", "Link (Type-8)", "Intra Area Prefix"}:
                 continue
             if not area:
                 raise ValueError(f"Missing area for {kind}")
-            table = db["areas"].setdefault(area, {}).setdefault(kind, {})
+            table = db.setdefault("areas", {}).setdefault(area, {}).setdefault(kind, {})
             for line in rows:
                 if re.match(
                     rf"{IPV4_ADDRESS}(?:\s|$)|\S+\s+\d+\s+0x[\da-fA-F]+\s+\d+(?:\s|$)",

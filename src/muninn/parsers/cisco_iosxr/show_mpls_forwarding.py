@@ -10,7 +10,7 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 
-class ForwardingResult(TypedDict):
+class ForwardingResult(TypedDict, total=False):
     """Next hops by prefix and egress, plus per-VRF aggregate dispositions."""
 
     prefixes: dict[str, dict[str, list[str]]]
@@ -30,20 +30,20 @@ class ShowMplsForwardingParser(BaseParser[ForwardingResult]):
     @classmethod
     def parse(cls, output: str) -> ForwardingResult:
         """Group by forwarding destination, egress and next hop."""
-        result: ForwardingResult = {"prefixes": {}, "aggregates": {}, "tunnels": {}}
+        result: ForwardingResult = {}
         for line in re.sub(r"\\\s*\n\s*", " ", output).splitlines():
             if agg := _AGG.match(line):
-                result["aggregates"][agg[1]] = agg[2]
+                result.setdefault("aggregates", {})[agg[1]] = agg[2]
                 continue
             if match := PREFIX_ROW.match(line):
-                group = result["prefixes"]
+                group = result.setdefault("prefixes", {})
             elif match := TE_ROW.match(line):
-                group = result["tunnels"]
+                group = result.setdefault("tunnels", {})
             else:
                 continue
             hops = group.setdefault(match[1], {}).setdefault(interface(match[2]), [])
             if match[3] not in hops:
                 hops.append(match[3])
-        if not any(result.values()):
+        if not result:
             raise ValueError("No MPLS forwarding rows")
         return result

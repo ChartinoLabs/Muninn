@@ -20,7 +20,7 @@ class Counts(TypedDict, total=False):
 class Result(TypedDict):
     """Individual or aggregate VRF totals."""
 
-    vrfs: dict[str, Counts]
+    vrfs: NotRequired[dict[str, Counts]]
     vrf_count: NotRequired[int]
     all_vrfs: NotRequired[Counts]
 
@@ -42,14 +42,15 @@ class ShowMfibRouteSummaryParser(BaseParser[Result]):
     @classmethod
     def parse(cls, output: str) -> Result:
         """Extract mfib route summary data."""
-        result: Result = {"vrfs": {}}
+        result: Result = {}
         header = _TITLE + r"(?:VRF (.+)|ALL VRFs \(num VRFs: (\d+)\))"
         for match, lines in blocks(output, header, _TITLE):
             counts = cast(Counts, counters(lines, ROUTES))
             if match[1]:
-                if match[1] in result["vrfs"]:
+                vrfs = result.setdefault("vrfs", {})
+                if match[1] in vrfs:
                     raise ValueError("Repeated VRF")
-                result["vrfs"][match[1]] = counts
+                vrfs[match[1]] = counts
             else:
                 if "all_vrfs" in result:
                     raise ValueError("Repeated aggregate counts")
