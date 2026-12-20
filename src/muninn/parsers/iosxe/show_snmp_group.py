@@ -1,7 +1,7 @@
 """Parse IOS-XE show snmp group."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,8 +13,8 @@ from muninn.tags import ParserTag
 class ShowSnmpGroupResult(TypedDict):
     """Fields reported by show snmp group."""
 
-    groups: dict[str, dict[str, dict[str, SnmpGroupEntry]]]
-    community_groups: dict[str, int]
+    groups: NotRequired[dict[str, dict[str, dict[str, SnmpGroupEntry]]]]
+    community_groups: NotRequired[dict[str, int]]
 
 
 @register(OS.CISCO_IOSXE, r"show snmp group")
@@ -43,4 +43,9 @@ class ShowSnmpGroupParser(BaseParser[ShowSnmpGroupResult]):
         if not groups and not counts:
             msg = "No SNMP groups found"
             raise ValueError(msg)
-        return {"groups": groups, "community_groups": counts}
+        result: ShowSnmpGroupResult = {}
+        if groups:
+            result["groups"] = groups
+        if counts:
+            result["community_groups"] = counts
+        return result

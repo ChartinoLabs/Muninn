@@ -43,19 +43,19 @@ class TtlSecurityEntry(TypedDict):
 class GracefulRestartEntry(TypedDict):
     """Graceful restart helper configuration."""
 
-    cisco_nsf: bool
-    ietf_nsf: bool
+    cisco_nsf: NotRequired[bool]
+    ietf_nsf: NotRequired[bool]
 
 
 class FloodStatsEntry(TypedDict):
     """Flood scan statistics."""
 
-    index: str
-    queue_length: int
-    last_scan_length: int
-    max_scan_length: int
-    last_scan_time_msec: int
-    max_scan_time_msec: int
+    index: NotRequired[str]
+    queue_length: NotRequired[int]
+    last_scan_length: NotRequired[int]
+    max_scan_length: NotRequired[int]
+    last_scan_time_msec: NotRequired[int]
+    max_scan_time_msec: NotRequired[int]
 
 
 class OspfInterfaceEntry(TypedDict):
@@ -63,13 +63,13 @@ class OspfInterfaceEntry(TypedDict):
 
     status: str
     line_protocol: str
-    interface_id: int
-    area: str
+    interface_id: NotRequired[int]
+    area: NotRequired[str]
     attached_via: NotRequired[str]
-    process_id: int
-    router_id: str
-    network_type: str
-    cost: int
+    process_id: NotRequired[int]
+    router_id: NotRequired[str]
+    network_type: NotRequired[str]
+    cost: NotRequired[int]
     ip_address: NotRequired[str]
     unnumbered_interface: NotRequired[str]
     unnumbered_address: NotRequired[str]
@@ -165,8 +165,8 @@ _TOPOLOGY_ROW_RE = re.compile(r"^\s*(\d+)\s+(\d+)\s+(yes|no)\s+(yes|no)\s+(\S+)\
 
 # --- Features ---
 _LLS_RE = re.compile(r"^\s*Supports Link-local Signaling \(LLS\)\s*$")
-_CISCO_NSF_RE = re.compile(r"^\s*Cisco NSF helper support enabled\s*$")
-_IETF_NSF_RE = re.compile(r"^\s*IETF NSF helper support enabled\s*$")
+_CISCO_NSF_RE = re.compile(r"^\s*Cisco NSF helper support (enabled|disabled)\s*$")
+_IETF_NSF_RE = re.compile(r"^\s*IETF NSF helper support (enabled|disabled)\s*$")
 _PREFIX_SUPP_RE = re.compile(r"^\s*Prefix-suppression is enabled\s*$")
 _DEMAND_CIRCUIT_RE = re.compile(r"^\s*(?:Configured|Run) as demand circuit\s*$")
 _STUB_HOST_RE = re.compile(r"^\s*Loopback interface is treated as a stub Host\s*$")
@@ -440,14 +440,12 @@ def _parse_lsa_info(lines: list[str], entry: dict) -> None:
 
 def _parse_features(lines: list[str], entry: dict) -> None:
     """Parse feature flags: LLS, NSF, TTL, etc."""
-    cisco_nsf = False
-    ietf_nsf = False
-
+    restart: GracefulRestartEntry = {}
     for line in lines:
-        if _CISCO_NSF_RE.match(line):
-            cisco_nsf = True
-        elif _IETF_NSF_RE.match(line):
-            ietf_nsf = True
+        if match := _CISCO_NSF_RE.match(line):
+            restart["cisco_nsf"] = match[1] == "enabled"
+        elif match := _IETF_NSF_RE.match(line):
+            restart["ietf_nsf"] = match[1] == "enabled"
         else:
             for pattern, key in _BOOL_FLAG_PATTERNS:
                 if pattern.match(line):
@@ -461,11 +459,8 @@ def _parse_features(lines: list[str], entry: dict) -> None:
                         "hops": int(m.group(1)),
                     }
 
-    if cisco_nsf or ietf_nsf:
-        entry["graceful_restart"] = {
-            "cisco_nsf": cisco_nsf,
-            "ietf_nsf": ietf_nsf,
-        }
+    if restart:
+        entry["graceful_restart"] = restart
 
 
 def _parse_neighbors(lines: list[str], entry: dict) -> None:

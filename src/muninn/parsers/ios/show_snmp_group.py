@@ -15,11 +15,11 @@ class SnmpGroupEntry(TypedDict):
     group_name: str
     security_model: str
     context_name: NotRequired[str]
-    storage_type: str
+    storage_type: NotRequired[str]
     read_view: NotRequired[str]
     write_view: NotRequired[str]
     notify_view: NotRequired[str]
-    row_status: str
+    row_status: NotRequired[str]
     access_list: NotRequired[str]
 
 
@@ -103,9 +103,11 @@ def parse_snmp_group_block(lines: list[str]) -> SnmpGroupEntry | None:
     entry: SnmpGroupEntry = {
         "group_name": group_match.group(1),
         "security_model": group_match.group(2).strip(),
-        "storage_type": context_match.group(2) if context_match else "unknown",
-        "row_status": row_match.group(1) if row_match else "unknown",
     }
+    if context_match:
+        entry["storage_type"] = context_match.group(2)
+    if row_match:
+        entry["row_status"] = row_match.group(1)
 
     context_name = _normalize_view(context_match.group(1)) if context_match else None
     access_list = row_match.group(2) if row_match and row_match.group(2) else None

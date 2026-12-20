@@ -50,7 +50,7 @@ class ProcessEntry(TypedDict):
     cpu_one_min: float
     cpu_five_min: float
     tty: int
-    process: str
+    process: NotRequired[str]
 
 
 class ShowProcessesCpuSortedResult(TypedDict):
@@ -67,7 +67,7 @@ class ShowProcessesCpuSortedResult(TypedDict):
     load_five_min: NotRequired[int]
     time_source: NotRequired[str]
     time: NotRequired[str]
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[str, ProcessEntry]]
 
 
 def _parse_summary(lines: list[str], result: dict) -> None:
@@ -130,8 +130,9 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
                 "cpu_one_min": float(m.group(6)),
                 "cpu_five_min": float(m.group(7)),
                 "tty": int(m.group(8)),
-                "process": m.group(9).rstrip(),
             }
+            if name := m.group(9).rstrip():
+                processes[key]["process"] = name
             last_pid = key
             continue
 
@@ -142,7 +143,7 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
         if _is_summary_or_header(line):
             continue
 
-        existing = processes[last_pid]["process"]
+        existing = processes[last_pid].get("process")
         processes[last_pid]["process"] = (
             (existing + " " + stripped).strip() if existing else stripped
         )
@@ -165,11 +166,13 @@ class ShowProcessesCpuSortedParser(BaseParser[ShowProcessesCpuSortedResult]):
 
         _parse_summary(lines, result)
         processes = _parse_processes(lines)
-        result["processes"] = processes
+        if processes or any(_HEADER_RE.match(line) for line in lines):
+            result["processes"] = processes
         tasks = {
             row["process"]
             for row in processes.values()
-            if re.fullmatch(r"OSPF-\d+ (?:Router|Hello)", row["process"])
+            if "process" in row
+            and re.fullmatch(r"OSPF-\d+ (?:Router|Hello)", row["process"])
         }
         if tasks:
             result["ospf_tasks"] = sorted(tasks)

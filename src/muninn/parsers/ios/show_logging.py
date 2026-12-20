@@ -1,7 +1,7 @@
 """Parser for 'show logging' command on IOS/IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -57,20 +57,21 @@ class TrapHostEntry(TypedDict):
     protocol: str
     port: int
     audit_disabled: bool
-    link_status: str
-    message_lines_logged: int
-    message_lines_rate_limited: int
-    message_lines_dropped_by_md: int
-    xml_disabled: bool
-    sequence_number_disabled: bool
-    filtering_disabled: bool
+    link_status: NotRequired[str]
+    message_lines_logged: NotRequired[int]
+    message_lines_rate_limited: NotRequired[int]
+    message_lines_dropped_by_md: NotRequired[int]
+    xml_disabled: NotRequired[bool]
+    sequence_number_disabled: NotRequired[bool]
+    filtering_disabled: NotRequired[bool]
 
 
 class TrapLoggingEntry(TypedDict):
     """Schema for trap logging."""
 
-    level: str
-    message_lines_logged: int
+    enabled: NotRequired[bool]
+    level: NotRequired[str]
+    message_lines_logged: NotRequired[int]
     hosts: NotRequired[dict[str, TrapHostEntry]]
 
 
@@ -96,18 +97,18 @@ class LogMessageEntry(TypedDict):
 class ShowLoggingResult(TypedDict):
     """Schema for 'show logging' parsed output."""
 
-    syslog: SyslogEntry
-    console_logging: LoggingSectionEntry
-    monitor_logging: LoggingSectionEntry
-    buffer_logging: LoggingSectionEntry
+    syslog: NotRequired[SyslogEntry]
+    console_logging: NotRequired[LoggingSectionEntry]
+    monitor_logging: NotRequired[LoggingSectionEntry]
+    buffer_logging: NotRequired[LoggingSectionEntry]
     exception_logging: NotRequired[ExceptionLoggingEntry]
-    count_and_timestamp_logging: bool
+    count_and_timestamp_logging: NotRequired[bool]
     file_logging: NotRequired[LoggingSectionEntry]
     persistent_logging: NotRequired[PersistentLoggingEntry]
-    trap_logging: TrapLoggingEntry
+    trap_logging: NotRequired[TrapLoggingEntry]
     source_interfaces: NotRequired[list[SourceInterfaceEntry]]
-    log_buffer_size_bytes: int
-    logs: list[LogMessageEntry]
+    log_buffer_size_bytes: NotRequired[int]
+    logs: NotRequired[list[LogMessageEntry]]
 
 
 # --- Regex patterns ---
@@ -123,6 +124,8 @@ _SYSLOG_RE = re.compile(
 )
 
 _CONSOLE_DISABLED_RE = re.compile(r"^\s*Console logging:\s*disabled")
+
+_DISABLED_SECTION_RE = re.compile(r"^\s*(Monitor|Buffer|Trap)\s+logging:\s*disabled")
 
 _SECTION_RE = re.compile(
     r"^\s*(Console|Monitor|Buffer)\s+logging:\s*level\s+(\S+),\s*(\d+)\s*messages?\s*logged,\s*"
@@ -159,7 +162,7 @@ _HOST_RE = re.compile(
     r"^\s*Logging to\s+(\S+)\s+\((tcp|udp)\s+port\s+(\d+),\s*"
     r"audit\s+(disabled|enabled)"
 )
-_HOST_LINK_RE = re.compile(r"^\s*link\s+(up|down)\)")
+_HOST_LINK_RE = re.compile(r"\blink\s+(up|down)\)")
 _HOST_MSG_LOGGED_RE = re.compile(r"^\s*(\d+)\s*message\s*lines?\s*logged")
 _HOST_RATE_LIMITED_RE = re.compile(r"^\s*(\d+)\s*message\s*lines?\s*rate-limited")
 _HOST_DROPPED_MD_RE = re.compile(r"^\s*(\d+)\s*message\s*lines?\s*dropped-by-MD")
@@ -241,11 +244,8 @@ def _apply_persistent_flags(line: str, entry: PersistentLoggingEntry) -> None:
             entry["notify"] = True
 
 
-def _parse_persistent(line: str) -> PersistentLoggingEntry:
+def _parse_persistent(line: str, m: re.Match[str]) -> PersistentLoggingEntry:
     """Parse persistent logging line."""
-    m = _PERSISTENT_RE.match(line)
-    if not m:
-        return {"enabled": False}
     entry: PersistentLoggingEntry = {"enabled": m.group(1) == "enabled"}
     if not entry["enabled"]:
         return entry
@@ -274,13 +274,6 @@ def _parse_trap_hosts(lines: list[str], start_idx: int) -> dict[str, TrapHostEnt
                 "protocol": m.group(2),
                 "port": int(m.group(3)),
                 "audit_disabled": m.group(4) == "disabled",
-                "link_status": "up",
-                "message_lines_logged": 0,
-                "message_lines_rate_limited": 0,
-                "message_lines_dropped_by_md": 0,
-                "xml_disabled": True,
-                "sequence_number_disabled": True,
-                "filtering_disabled": True,
             }
             hosts[current_ip] = current_host
             # Check for link status on same or next line
@@ -399,7 +392,7 @@ def _try_simple_config_line(line: str, result: dict) -> bool:
 
     m = _PERSISTENT_RE.match(line)
     if m:
-        result["persistent_logging"] = _parse_persistent(line)
+        result["persistent_logging"] = _parse_persistent(line, m)
         return True
 
     return False
@@ -411,6 +404,10 @@ def _parse_config_section(lines: list[str]) -> dict:
 
     for i, line in enumerate(lines):
         if _try_simple_config_line(line, result):
+            continue
+
+        if disabled := _DISABLED_SECTION_RE.match(line):
+            result[f"{disabled[1].lower()}_logging"] = {"enabled": False}
             continue
 
         # Console/Monitor/Buffer logging
@@ -457,60 +454,15 @@ def _parse_logs(lines: list[str]) -> list[LogMessageEntry]:
     return logs
 
 
-def _default_syslog() -> SyslogEntry:
-    """Return a default SyslogEntry for when syslog header is missing."""
-    return SyslogEntry(
-        enabled=False,
-        messages_dropped=0,
-        messages_rate_limited=0,
-        flushes=0,
-        overruns=0,
-        xml_disabled=True,
-        filtering_disabled=True,
-    )
-
-
 def _split_sections(
     lines: list[str],
-) -> tuple[list[str], list[str], int]:
+) -> tuple[list[str], list[str], int | None]:
     """Split output into config lines, log lines, and buffer size."""
     for i, line in enumerate(lines):
         m = _LOG_BUFFER_RE.match(line)
         if m:
             return lines[:i], lines[i + 1 :], int(m.group(1))
-    return lines, [], 0
-
-
-def _build_result(
-    syslog: SyslogEntry,
-    config: dict,
-    logs: list[LogMessageEntry],
-    log_buffer_size: int,
-) -> ShowLoggingResult:
-    """Assemble the final ShowLoggingResult from parsed sections."""
-    result: dict[str, Any] = {
-        "syslog": syslog,
-        "console_logging": config.get("console_logging", {"enabled": False}),
-        "monitor_logging": config.get("monitor_logging", {}),
-        "buffer_logging": config.get("buffer_logging", {}),
-        "count_and_timestamp_logging": config.get("count_and_timestamp_logging", False),
-        "trap_logging": config.get(
-            "trap_logging",
-            {"level": "informational", "message_lines_logged": 0},
-        ),
-        "log_buffer_size_bytes": log_buffer_size,
-        "logs": logs,
-    }
-    optional_keys = (
-        "exception_logging",
-        "file_logging",
-        "persistent_logging",
-        "source_interfaces",
-    )
-    for key in optional_keys:
-        if key in config:
-            result[key] = config[key]
-    return cast(ShowLoggingResult, result)
+    return lines, [], None
 
 
 @register(OS.CISCO_IOS, "show logging")
@@ -529,8 +481,12 @@ class ShowLoggingParser(BaseParser[ShowLoggingResult]):
     def parse(cls, output: str) -> ShowLoggingResult:
         """Parse 'show logging' output."""
         lines = output.splitlines()
-        syslog = _parse_syslog_header(output) or _default_syslog()
+        syslog = _parse_syslog_header(output)
         config_lines, log_lines, log_buffer_size = _split_sections(lines)
         config = _parse_config_section(config_lines)
-        logs = _parse_logs(log_lines)
-        return _build_result(syslog, config, logs, log_buffer_size)
+        if syslog is not None:
+            config["syslog"] = syslog
+        if log_buffer_size is not None:
+            config["log_buffer_size_bytes"] = log_buffer_size
+            config["logs"] = _parse_logs(log_lines)
+        return cast(ShowLoggingResult, config)

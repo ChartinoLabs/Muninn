@@ -43,15 +43,15 @@ class RouteEntry(TypedDict):
     admin_distance: int
     metric: int
     tag: NotRequired[int]
-    next_hops: list[NextHopEntry]
+    next_hops: NotRequired[list[NextHopEntry]]
 
 
 class ShowIpv6RouteResult(TypedDict):
     """Schema for 'show ipv6 route' parsed output."""
 
-    vrf: str
-    entry_count: int
-    routes: dict[str, RouteEntry]
+    vrf: NotRequired[str]
+    entry_count: NotRequired[int]
+    routes: NotRequired[dict[str, RouteEntry]]
 
 
 def _parse_via(via_text: str) -> NextHopEntry:
@@ -125,7 +125,6 @@ def _parse_route_line(line: str) -> RouteEntry | None:
         "network": m.group(2),
         "admin_distance": int(m.group(3)),
         "metric": int(m.group(4)),
-        "next_hops": [],
     }
     if m.group(5) is not None:
         route["tag"] = int(m.group(5))
@@ -144,8 +143,7 @@ class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
     @classmethod
     def parse(cls, output: str) -> ShowIpv6RouteResult:
         """Parse 'show ipv6 route' output into structured data."""
-        vrf = "default"
-        entry_count = 0
+        result: ShowIpv6RouteResult = {}
         routes: dict[str, RouteEntry] = {}
         current_route: RouteEntry | None = None
 
@@ -153,7 +151,7 @@ class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
             # Try header
             header = _parse_header(line)
             if header is not None:
-                vrf, entry_count = header
+                result["vrf"], result["entry_count"] = header
                 continue
 
             # Try route line
@@ -167,11 +165,9 @@ class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
             m = _VIA_RE.match(line)
             if m and current_route is not None:
                 hop = _parse_via(m.group(1))
-                current_route["next_hops"].append(hop)
+                current_route.setdefault("next_hops", []).append(hop)
                 continue
 
-        return {
-            "vrf": vrf,
-            "entry_count": entry_count,
-            "routes": routes,
-        }
+        if routes or result.get("entry_count") == 0:
+            result["routes"] = routes
+        return result
