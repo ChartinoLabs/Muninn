@@ -34,7 +34,7 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     mtid: NotRequired[int]
-    addresses: dict[str, SummaryAddressEntry]
+    addresses: NotRequired[dict[str, SummaryAddressEntry]]
 
 
 ShowIpOspfSummaryAddressResult = dict[str, ProcessEntry]
@@ -80,7 +80,6 @@ class ShowIpOspfSummaryAddressParser(
                 current_pid = proc_match.group("pid")
                 result[current_pid] = {
                     "router_id": proc_match.group("router_id"),
-                    "addresses": {},
                 }
                 continue
 
@@ -95,7 +94,7 @@ class ShowIpOspfSummaryAddressParser(
             addr_match = _ADDRESS_RE.match(line)
             if addr_match:
                 prefix_key = f"{addr_match.group('prefix')}/{addr_match.group('mask')}"
-                result[current_pid]["addresses"][prefix_key] = {
+                result[current_pid].setdefault("addresses", {})[prefix_key] = {
                     "metric": int(addr_match.group("metric")),
                     "tag": int(addr_match.group("tag")),
                 }

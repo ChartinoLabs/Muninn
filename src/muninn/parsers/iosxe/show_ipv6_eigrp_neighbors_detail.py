@@ -21,11 +21,11 @@ class Ipv6EigrpDetailNeighborEntry(TypedDict):
     rto: int
     queue_count: int
     sequence_number: int
-    software_version: str
-    retransmit_count: int
-    retry_count: int
+    software_version: NotRequired[str]
+    retransmit_count: NotRequired[int]
+    retry_count: NotRequired[int]
     prefixes: NotRequired[int]
-    topology_ids_from_peer: int
+    topology_ids_from_peer: NotRequired[int]
     topology_advert_to_peer: NotRequired[str]
 
 
@@ -116,10 +116,6 @@ def _build_entry(
         rto=int(match.group("rto")),
         queue_count=int(match.group("q_count")),
         sequence_number=int(match.group("seq_num")),
-        software_version="0.0/0.0",
-        retransmit_count=0,
-        retry_count=0,
-        topology_ids_from_peer=0,
     )
 
 

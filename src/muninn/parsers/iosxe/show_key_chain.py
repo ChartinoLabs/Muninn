@@ -37,7 +37,7 @@ class KeyChain(TypedDict):
 
     type: NotRequired[str]
     preferred_mkt_id: NotRequired[int]
-    keys: dict[str, Key]
+    keys: NotRequired[dict[str, Key]]
 
 
 class KeyChainResult(TypedDict):
@@ -113,7 +113,7 @@ class ShowKeyChainParser(BaseParser[KeyChainResult]):
                 m = re.fullmatch(r"Key-chain (\S+):", line)
                 if not m:
                     raise ValueError("Malformed key chain header")
-                chain = {"keys": {}}
+                chain = {}
                 chains[m[1]] = chain
                 key = None
             elif chain is None:
@@ -126,7 +126,7 @@ class ShowKeyChainParser(BaseParser[KeyChainResult]):
                 chain["preferred_mkt_id"] = int(line.split()[-1])
             elif re.match(r"key \S+ --", line):
                 key_id, key = _parse_key(line)
-                chain["keys"][key_id] = key
+                chain.setdefault("keys", {})[key_id] = key
             elif key is not None:
                 _key_field(line, key)
         if not chains:

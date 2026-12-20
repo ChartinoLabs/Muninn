@@ -1,7 +1,7 @@
 """Parser for 'show ip ospf request-list' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -40,7 +40,7 @@ class OspfProcessRequestList(TypedDict):
     """Schema for an OSPF process request-list section."""
 
     router_id: str
-    neighbors: dict[str, dict[str, RequestListEntry]]
+    neighbors: NotRequired[dict[str, dict[str, RequestListEntry]]]
 
 
 class ShowIpOspfRequestListResult(TypedDict):
@@ -61,7 +61,6 @@ def _try_process_header(
     if process_id not in result:
         result[process_id] = {
             "router_id": match.group("router_id"),
-            "neighbors": {},
         }
     return process_id
 
@@ -86,7 +85,7 @@ def _store_request_entry(
     if not match:
         return False
     neighbor_id, interface, address = neighbor
-    neighbors = result[process_id]["neighbors"]
+    neighbors = result[process_id].setdefault("neighbors", {})
     neighbors.setdefault(interface, {})[neighbor_id] = {
         "address": address,
         "request_list_size": int(match.group("request_list_size")),

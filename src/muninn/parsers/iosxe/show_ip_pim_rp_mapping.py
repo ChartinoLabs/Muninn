@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip pim rp mapping."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -30,8 +30,8 @@ Methods = dict[str, dict[str, Mapping]]
 class ShowIpPimRpMappingResult(TypedDict):
     """Mappings by range or ACL, selection method and RP."""
 
-    groups: dict[str, Methods]
-    acls: dict[str, Methods]
+    groups: NotRequired[dict[str, Methods]]
+    acls: NotRequired[dict[str, Methods]]
 
 
 def _source(line: str, entry: Mapping) -> str:
@@ -63,7 +63,11 @@ def _header(
     label, key, method, mode = match.groups()
     if label != "Acl:" and not IPV4_PREFIX_RE.fullmatch(key):
         raise ValueError(f"Invalid group range: {key}")
-    table = result["acls"] if label == "Acl:" else result["groups"]
+    table = (
+        result.setdefault("acls", {})
+        if label == "Acl:"
+        else result.setdefault("groups", {})
+    )
     return table.setdefault(key, {}), method, mode
 
 
@@ -116,7 +120,7 @@ class ShowIpPimRpMappingParser(BaseParser[ShowIpPimRpMappingResult]):
     @classmethod
     def parse(cls, output: str) -> ShowIpPimRpMappingResult:
         """Extract show ip pim rp mapping data."""
-        result = ShowIpPimRpMappingResult(groups={}, acls={})
+        result = ShowIpPimRpMappingResult()
         methods = None
         static = mode = entry = None
         address = ""

@@ -42,7 +42,7 @@ class OspfFloodListProcessEntry(TypedDict):
     """Schema for a single OSPF process flood-list."""
 
     router_id: str
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: NotRequired[dict[str, InterfaceEntry]]
 
 
 # Top-level result keyed by OSPF process ID.
@@ -80,7 +80,6 @@ class ShowIpOspfFloodListParser(BaseParser[ShowIpOspfFloodListResult]):
                 router_id = process_match.group("router_id")
                 result[current_process_id] = {
                     "router_id": router_id,
-                    "interfaces": {},
                 }
                 continue
 
@@ -94,7 +93,9 @@ class ShowIpOspfFloodListParser(BaseParser[ShowIpOspfFloodListResult]):
                 )
                 queue_length = int(intf_match.group("queue_length"))
                 entry: InterfaceEntry = {"queue_length": queue_length}
-                result[current_process_id]["interfaces"][intf_name] = entry
+                result[current_process_id].setdefault("interfaces", {})[intf_name] = (
+                    entry
+                )
 
         if not result:
             msg = "No OSPF processes found in output"

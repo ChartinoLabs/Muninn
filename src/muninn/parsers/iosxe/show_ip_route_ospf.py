@@ -70,7 +70,7 @@ class RouteEntry(TypedDict):
     """Schema for a single OSPF route entry."""
 
     network: str
-    mask: str
+    mask: NotRequired[str]
     type: NotRequired[str]
     type_code: NotRequired[str]
     next_hops: list[NextHopEntry]
@@ -114,7 +114,7 @@ def _normalize_prefix(network: str, last_classful: str) -> str:
     if last_classful and "/" in last_classful:
         mask = last_classful.split("/")[1]
         return f"{network}/{mask}"
-    return f"{network}/32"
+    return network
 
 
 def _is_codes_continuation(line: str) -> bool:
@@ -194,9 +194,10 @@ def _build_route_entry(
 
     entry: dict[str, object] = {
         "network": network,
-        "mask": mask,
         "next_hops": [hop],
     }
+    if mask:
+        entry["mask"] = mask
     if type_code:
         entry["type_code"] = type_code
         type_name = _TYPE_MAP.get(type_code)

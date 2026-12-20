@@ -49,7 +49,7 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process fast-reroute state."""
 
     router_id: str
-    configured: bool
+    configured: NotRequired[bool]
     areas: NotRequired[dict[str, AreaFrrEntry]]
 
 
@@ -98,12 +98,13 @@ def _try_area_detail(
 def _finalize_process(
     processes: dict[str, ProcessEntry],
     pid: str,
-    configured: bool,
+    configured: bool | None,
     areas: dict[str, AreaFrrEntry],
 ) -> None:
     """Finalize a process entry with its configured state and areas."""
     entry = processes[pid]
-    entry["configured"] = configured
+    if configured is not None:
+        entry["configured"] = configured
     if areas:
         entry["areas"] = areas
 
@@ -137,7 +138,7 @@ class ShowIpOspfFastRerouteParser(
         current_pid: str | None = None
         current_area: str | None = None
         current_areas: dict[str, AreaFrrEntry] = {}
-        configured = False
+        configured: bool | None = None
 
         for line in output.splitlines():
             header_match = _PROCESS_HEADER_RE.search(line)
@@ -147,17 +148,17 @@ class ShowIpOspfFastRerouteParser(
                 current_pid = header_match.group("process_id")
                 processes[current_pid] = {
                     "router_id": header_match.group("router_id"),
-                    "configured": False,
                 }
                 current_area = None
                 current_areas = {}
-                configured = False
+                configured = None
                 continue
 
             if current_pid is None:
                 continue
 
             if _NOT_CONFIGURED_RE.match(line):
+                configured = False
                 continue
 
             current_area, consumed = _try_area_detail(line, current_area, current_areas)
