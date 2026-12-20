@@ -1,7 +1,7 @@
 """Parser for 'show controller ethernet-controller' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -31,7 +31,7 @@ class ShowControllerEthernetControllerResult(TypedDict):
 
     interface: str
     statistics: ControllerEthernetStatistics
-    last_update: str
+    last_update: NotRequired[str]
 
 
 _IF_RE = re.compile(
@@ -63,7 +63,7 @@ def _parse_controller_ethernet(output: str) -> ShowControllerEthernetControllerR
     interface = ""
     transmit: dict[str, ControllerEthernetCounterEntry] = {}
     receive: dict[str, ControllerEthernetCounterEntry] = {}
-    last_update = ""
+    last_update = None
     for line in lines:
         s = line.rstrip()
         if not s.strip():
@@ -94,11 +94,13 @@ def _parse_controller_ethernet(output: str) -> ShowControllerEthernetControllerR
     if not interface:
         msg = "Ethernet controller interface not found"
         raise ValueError(msg)
-    return ShowControllerEthernetControllerResult(
+    result = ShowControllerEthernetControllerResult(
         interface=interface,
         statistics=ControllerEthernetStatistics(transmit=transmit, receive=receive),
-        last_update=last_update,
     )
+    if last_update is not None:
+        result["last_update"] = last_update
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show controller ethernet-controller")

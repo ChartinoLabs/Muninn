@@ -1,7 +1,7 @@
 """Parser for 'show dlep clients' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,14 +13,14 @@ class DlepClientEntry(TypedDict):
     """One DLEP client entry."""
 
     client_ip: str
-    fields: dict[str, str]
+    fields: NotRequired[dict[str, str]]
 
 
 class DlepClientBlock(TypedDict):
     """DLEP clients for one interface."""
 
     interface: str
-    server_ip: str
+    server_ip: NotRequired[str]
     clients: dict[str, DlepClientEntry]
 
 
@@ -50,7 +50,7 @@ class _DlepClientChunk:
 
     def __init__(self, iface: str) -> None:
         self.iface = iface
-        self.server = ""
+        self.server: str | None = None
         self.clients: dict[str, DlepClientEntry] = {}
         self.current: DlepClientEntry | None = None
 
@@ -78,7 +78,6 @@ class _DlepClientChunk:
             return False
         entry = DlepClientEntry(
             client_ip=f"{cm.group('ip')}:{cm.group('port')}",
-            fields={},
         )
         self.clients[entry["client_ip"]] = entry
         self.current = entry
@@ -89,20 +88,23 @@ class _DlepClientChunk:
             return
         mm = _METRIC_RE.match(s)
         if mm:
-            self.current["fields"][mm.group(1).strip()] = mm.group(2).strip()
+            self.current.setdefault("fields", {})[mm.group(1).strip()] = mm.group(
+                2
+            ).strip()
             return
         km = _KV_RE.match(s)
         if km:
-            self.current["fields"][km.group(1).strip()] = km.group(2).strip()
+            self.current.setdefault("fields", {})[km.group(1).strip()] = km.group(
+                2
+            ).strip()
 
     def build(self) -> DlepClientBlock | None:
         if not self.server and not self.clients:
             return None
-        return DlepClientBlock(
-            interface=self.iface,
-            server_ip=self.server,
-            clients=self.clients,
-        )
+        block = DlepClientBlock(interface=self.iface, clients=self.clients)
+        if self.server is not None:
+            block["server_ip"] = self.server
+        return block
 
 
 def _parse_dlep_client_block(text: str, iface: str) -> DlepClientBlock | None:

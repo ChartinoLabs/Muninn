@@ -39,7 +39,7 @@ class Policy(TypedDict):
 class ShowCryptoIsakmpPolicyResult(TypedDict):
     """Schema for 'show crypto isakmp policy' parsed output."""
 
-    default_ike_policy: bool
+    default_ike_policy: NotRequired[bool]
     policies: dict[str, Policy]
 
 
@@ -187,10 +187,9 @@ class ShowCryptoIsakmpPolicyParser(BaseParser[ShowCryptoIsakmpPolicyResult]):
         for priority, policy in state.policies.items():
             _validate_policy(priority, policy)
 
-        return cast(
-            ShowCryptoIsakmpPolicyResult,
-            {
-                "default_ike_policy": state.default_ike_policy,
-                "policies": state.policies,
-            },
+        result = ShowCryptoIsakmpPolicyResult(
+            policies=cast(dict[str, Policy], state.policies)
         )
+        if state.default_ike_policy:
+            result["default_ike_policy"] = True
+        return result

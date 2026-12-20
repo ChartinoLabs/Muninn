@@ -13,20 +13,20 @@ from muninn.tags import ParserTag
 class DmvpnPeerEntry(TypedDict):
     """Schema for a single DMVPN NHRP peer entry."""
 
-    peer_nbma_address: str
+    peer_nbma_address: NotRequired[str]
     peer_tunnel_address: str
     state: str
     uptime: str
     attribute: str
-    entry_count: int
+    entry_count: NotRequired[int]
 
 
 class DmvpnInterfaceEntry(TypedDict):
     """Schema for a DMVPN tunnel interface."""
 
-    type: str
-    nhrp_peer_count: int
-    peers: dict[str, DmvpnPeerEntry]
+    type: NotRequired[str]
+    nhrp_peer_count: NotRequired[int]
+    peers: NotRequired[dict[str, DmvpnPeerEntry]]
     address_family: NotRequired[str]
 
 
@@ -145,14 +145,13 @@ def _parse_interface_section(
     idx += 1
 
     # Look for the Type line
-    intf_type = "Unknown"
-    peer_count = 0
+    entry = DmvpnInterfaceEntry()
     while idx < len(lines):
         stripped = lines[idx].strip()
         type_match = _TYPE_PATTERN.match(stripped)
         if type_match:
-            intf_type = type_match.group("type")
-            peer_count = int(type_match.group("peer_count"))
+            entry["type"] = type_match.group("type")
+            entry["nhrp_peer_count"] = int(type_match.group("peer_count"))
             idx += 1
             break
         if _INTERFACE_PATTERN.match(stripped):
@@ -161,7 +160,7 @@ def _parse_interface_section(
 
     peers: dict[str, DmvpnPeerEntry] = {}
     pending_nbma: str | None = None
-    pending_ent: int = 0
+    pending_ent: int | None = None
     peer_index = 1
 
     while idx < len(lines):
@@ -183,11 +182,8 @@ def _parse_interface_section(
             peer_index,
         )
 
-    entry = DmvpnInterfaceEntry(
-        type=intf_type,
-        nhrp_peer_count=peer_count,
-        peers=peers,
-    )
+    if peers or entry.get("nhrp_peer_count") == 0:
+        entry["peers"] = peers
     if af != "IPv4":
         entry["address_family"] = af
 
@@ -199,10 +195,10 @@ def _parse_peer_line(
     line: str,
     peers: dict[str, DmvpnPeerEntry],
     pending_nbma: str | None,
-    pending_ent: int,
+    pending_ent: int | None,
     idx: int,
     peer_index: int,
-) -> tuple[int, str | None, int, int]:
+) -> tuple[int, str | None, int | None, int]:
     """Parse a single peer data line.
 
     Returns (next_idx, pending_nbma, pending_ent, next_peer_index).
@@ -218,9 +214,7 @@ def _parse_peer_line(
     # Continuation row (additional tunnel for same NBMA, or tunnel after wrapped NBMA)
     cont_match = _CONTINUATION_PATTERN.match(line)
     if cont_match:
-        nbma = pending_nbma or "UNKNOWN"
-        ent = pending_ent or 1
-        _add_continuation_peer(peers, cont_match, nbma, ent, peer_index)
+        _add_continuation_peer(peers, cont_match, pending_nbma, pending_ent, peer_index)
         return idx + 1, pending_nbma, pending_ent, peer_index + 1
 
     # NBMA-only line (long address wraps)
@@ -233,7 +227,7 @@ def _parse_peer_line(
             peer_index,
         )
 
-    return idx + 1, None, 0, peer_index
+    return idx + 1, None, None, peer_index
 
 
 def _add_peer(
@@ -257,17 +251,20 @@ def _add_peer(
 def _add_continuation_peer(
     peers: dict[str, DmvpnPeerEntry],
     match: re.Match[str],
-    nbma: str,
-    ent: int,
+    nbma: str | None,
+    ent: int | None,
     peer_index: int,
 ) -> None:
     """Add a peer entry from a continuation line."""
     key = _build_peer_key(peer_index)
-    peers[key] = DmvpnPeerEntry(
-        peer_nbma_address=nbma,
+    peer = DmvpnPeerEntry(
         peer_tunnel_address=match.group("tunnel"),
         state=match.group("state"),
         uptime=match.group("uptime"),
         attribute=match.group("attrb"),
-        entry_count=ent,
     )
+    if nbma is not None:
+        peer["peer_nbma_address"] = nbma
+    if ent is not None:
+        peer["entry_count"] = ent
+    peers[key] = peer
