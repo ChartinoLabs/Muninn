@@ -29,11 +29,11 @@ class TrackObjectEntry(TypedDict):
 class HsrpGroupEntry(TypedDict):
     """Schema for a single HSRP group entry."""
 
-    state: str
-    hello_time: int
-    hold_time: int
-    preemption: bool
-    priority: int
+    state: NotRequired[str]
+    hello_time: NotRequired[int]
+    hold_time: NotRequired[int]
+    preemption: NotRequired[bool]
+    priority: NotRequired[int]
     version: NotRequired[int]
     state_changes: NotRequired[int]
     last_state_change: NotRequired[str]
@@ -238,13 +238,7 @@ def _parse_section_lines(
     interfaces: dict[str, HsrpInterfaceEntry],
 ) -> None:
     """Parse a single HSRP section into the nested result structure."""
-    entry: HsrpGroupEntry = {
-        "state": "",
-        "hello_time": 0,
-        "hold_time": 0,
-        "preemption": False,
-        "priority": 0,
-    }
+    entry: HsrpGroupEntry = {}
     if version is not None:
         entry["version"] = version
 

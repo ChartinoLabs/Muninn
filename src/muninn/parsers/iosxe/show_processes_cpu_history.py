@@ -29,7 +29,7 @@ class HistorySection(TypedDict):
 
     period: str
     samples: int
-    average: list[int]
+    average: NotRequired[list[int]]
     maximum: NotRequired[list[int]]
 
 
@@ -67,9 +67,6 @@ def _decode_digit_lines(
     Each column represents one time slot. The topmost line holds
     the most-significant digit, the bottom line holds the units.
     """
-    if not lines:
-        return [0] * num_slots
-
     start_col = _digit_start_col(lines, graph_start_col)
     values = [0] * num_slots
     num_lines = len(lines)
@@ -156,9 +153,11 @@ def _has_max_legend(section_lines: list[str], ruler_idx: int) -> bool:
 
 
 def _collect_digit_lines(section_lines: list[str], first_scale_idx: int) -> list[str]:
-    """Collect all non-blank lines above the first scale row."""
+    """Collect numeric rows above the scale, ignoring prompts and command echoes."""
     return [
-        section_lines[i] for i in range(first_scale_idx) if section_lines[i].strip()
+        line
+        for line in section_lines[:first_scale_idx]
+        if line.strip() and re.fullmatch(r"[\d\s]+", line)
     ]
 
 
@@ -181,21 +180,20 @@ def _parse_section(section_lines: list[str]) -> HistorySection | None:
         return None
 
     digit_lines = _collect_digit_lines(section_lines, first_scale_idx)
-    average = _decode_digit_lines(digit_lines, graph_start_col, num_slots)
+    section = HistorySection(period=period, samples=num_slots)
+    if digit_lines:
+        section["average"] = _decode_digit_lines(
+            digit_lines, graph_start_col, num_slots
+        )
 
-    if not _has_max_legend(section_lines, ruler_idx):
-        return {"period": period, "samples": num_slots, "average": average}
-
-    maximum = _decode_graph_bars(
-        section_lines, first_scale_idx, ruler_idx, graph_start_col, num_slots
-    )
-    _clamp_max_to_avg(maximum, average)
-    return {
-        "period": period,
-        "samples": num_slots,
-        "average": average,
-        "maximum": maximum,
-    }
+    if _has_max_legend(section_lines, ruler_idx):
+        maximum = _decode_graph_bars(
+            section_lines, first_scale_idx, ruler_idx, graph_start_col, num_slots
+        )
+        if "average" in section:
+            _clamp_max_to_avg(maximum, section["average"])
+        section["maximum"] = maximum
+    return section
 
 
 def _skip_trailing_blanks(lines: list[str], pos: int) -> int:

@@ -15,8 +15,8 @@ class PoliceCounters(TypedDict):
 
     packets: int
     bytes: int
-    actions: dict[str, bool]
-    bps: int
+    actions: NotRequired[dict[str, bool]]
+    bps: NotRequired[int]
 
 
 class PoliceEntry(TypedDict):
@@ -44,17 +44,17 @@ class RateEntry(TypedDict):
 class QosSetValue(TypedDict):
     """Schema for a QoS set marker value."""
 
-    marker_statistics: str
+    marker_statistics: NotRequired[str]
 
 
 class ClassMapEntry(TypedDict):
     """Schema for a single class-map entry."""
 
     match_evaluation: str
-    packets: int
-    bytes: int
-    rate: RateEntry
-    match: list[str]
+    packets: NotRequired[int]
+    bytes: NotRequired[int]
+    rate: NotRequired[RateEntry]
+    match: NotRequired[list[str]]
     police: NotRequired[PoliceEntry]
     qos_set: NotRequired[dict[str, dict[str, QosSetValue]]]
 
@@ -62,7 +62,7 @@ class ClassMapEntry(TypedDict):
 class PolicyMapEntry(TypedDict):
     """Schema for a single policy-map entry."""
 
-    class_map: dict[str, ClassMapEntry]
+    class_map: NotRequired[dict[str, ClassMapEntry]]
 
 
 class ShowPolicyMapControlPlaneResult(TypedDict):
@@ -142,13 +142,13 @@ class _ParserState:
     current_police: PoliceEntry | None = None
     last_counter_type: str | None = None
     in_qos_set: bool = False
-    last_qos_field: str | None = None
+    last_qos_value: QosSetValue | None = None
 
     def reset_for_policy(self, name: str) -> None:
         """Reset state when entering a new service-policy."""
         self.current_policy = name
         if name not in self.policy_maps:
-            self.policy_maps[name] = PolicyMapEntry(class_map={})
+            self.policy_maps[name] = PolicyMapEntry()
         self.current_class = None
         self.current_police = None
         self.in_qos_set = False
@@ -159,17 +159,10 @@ class _ParserState:
         self.in_qos_set = False
         self.current_police = None
         self.last_counter_type = None
-        self.current_class = ClassMapEntry(
-            match_evaluation=evaluation,
-            packets=0,
-            bytes=0,
-            rate=RateEntry(interval=0, offered_rate_bps=0, drop_rate_bps=0),
-            match=[],
-        )
+        self.current_class = ClassMapEntry(match_evaluation=evaluation)
         if self.current_policy is not None:
-            self.policy_maps[self.current_policy]["class_map"][name] = (
-                self.current_class
-            )
+            policy = self.policy_maps[self.current_policy]
+            policy.setdefault("class_map", {})[name] = self.current_class
 
     def start_police(self, police: PoliceEntry) -> None:
         """Attach a new police entry to the current class-map."""
@@ -200,7 +193,7 @@ def _handle_class_map_fields(state: _ParserState, line: str) -> bool:
         return True
 
     if m := _MATCH.match(line):
-        cls_entry["match"].append(m.group("criteria"))
+        cls_entry.setdefault("match", []).append(m.group("criteria"))
         return True
 
     return False
@@ -211,7 +204,7 @@ def _handle_qos_set(state: _ParserState, line: str) -> bool:
     if _QOS_SET_LINE.match(line):
         state.in_qos_set = True
         state.current_police = None
-        state.last_qos_field = None
+        state.last_qos_value = None
         return True
 
     if not state.in_qos_set or state.current_class is None:
@@ -220,20 +213,12 @@ def _handle_qos_set(state: _ParserState, line: str) -> bool:
     if m := _QOS_SET_VALUE.match(line):
         if "qos_set" not in state.current_class:
             state.current_class["qos_set"] = {}
-        state.last_qos_field = m.group("field")
-        qos_value = m.group("value")
-        state.current_class["qos_set"].setdefault(state.last_qos_field, {})
-        state.current_class["qos_set"][state.last_qos_field][qos_value] = QosSetValue(
-            marker_statistics=""
-        )
+        values = state.current_class["qos_set"].setdefault(m.group("field"), {})
+        state.last_qos_value = values.setdefault(m.group("value"), QosSetValue())
         return True
 
-    if state.last_qos_field and (m := _MARKER_STATS.match(line)):
-        qos_field_dict = state.current_class.get("qos_set", {}).get(
-            state.last_qos_field, {}
-        )
-        for val_entry in qos_field_dict.values():
-            val_entry["marker_statistics"] = m.group("status")
+    if state.last_qos_value is not None and (m := _MARKER_STATS.match(line)):
+        state.last_qos_value["marker_statistics"] = m.group("status")
         return True
 
     return False
@@ -272,22 +257,19 @@ def _handle_police_counters(state: _ParserState, line: str) -> bool:
         counter_type = m.group("type")
         state.last_counter_type = counter_type
         action = m.group("action")
-        actions: dict[str, bool] = {}
-        if action:
-            actions[action] = True
         counters = PoliceCounters(
             packets=int(m.group("packets")),
             bytes=int(m.group("bytes")),
-            actions=actions,
-            bps=0,
         )
+        if action:
+            counters["actions"] = {action: True}
         cast(dict[str, Any], state.current_police)[counter_type] = counters
         return True
 
     if state.last_counter_type is not None and (m := _ACTION_LINE.match(line)):
         counter_entry = state.current_police.get(state.last_counter_type)
         if counter_entry is not None:
-            counter_entry["actions"][m.group("action")] = True
+            counter_entry.setdefault("actions", {})[m.group("action")] = True
         return True
 
     if m := _BPS_LINE.match(line):

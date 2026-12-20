@@ -21,13 +21,13 @@ class TrackObjectEntry(TypedDict):
 class VrrpGroupEntry(TypedDict):
     """Schema for a single VRRP group entry."""
 
-    state: str
-    virtual_ip_address: str
-    virtual_mac_address: str
-    advertisement_interval_secs: float
-    preemption: str
+    state: NotRequired[str]
+    virtual_ip_address: NotRequired[str]
+    virtual_mac_address: NotRequired[str]
+    advertisement_interval_secs: NotRequired[float]
+    preemption: NotRequired[str]
     preemption_delay_min_secs: NotRequired[int]
-    priority: int
+    priority: NotRequired[int]
     configured_priority: NotRequired[int]
     master_router_ip: NotRequired[str]
     master_router_is_local: NotRequired[bool]
@@ -375,14 +375,7 @@ def _start_new_entry(
     group = match.group("group")
     af = match.group("af") or "IPv4"
 
-    entry = VrrpGroupEntry(
-        state="",
-        virtual_ip_address="",
-        virtual_mac_address="",
-        advertisement_interval_secs=0.0,
-        preemption="",
-        priority=0,
-    )
+    entry = VrrpGroupEntry()
 
     entry["address_family"] = af
 
@@ -403,5 +396,5 @@ def _parse_field_line(line: str, entry: VrrpGroupEntry) -> None:
             _FIELD_DISPATCH[field](entry, match)
             return
     # Some IPv4 groups print an unlabelled description before the state.
-    if not entry["state"] and line == line.lstrip():
+    if "state" not in entry and line == line.lstrip():
         entry["description"] = stripped

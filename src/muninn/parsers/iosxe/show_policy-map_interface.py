@@ -22,11 +22,11 @@ class PoliceEntry(TypedDict):
     conformed_packets: NotRequired[int]
     conformed_bytes: int
     conformed_action: str
-    conformed_bps: int
+    conformed_bps: NotRequired[int]
     exceeded_packets: NotRequired[int]
-    exceeded_bytes: int
-    exceeded_action: str
-    exceeded_bps: int
+    exceeded_bytes: NotRequired[int]
+    exceeded_action: NotRequired[str]
+    exceeded_bps: NotRequired[int]
     violated_packets: NotRequired[int]
     violated_bytes: NotRequired[int]
     violated_action: NotRequired[str]
@@ -80,8 +80,8 @@ class ClassMapEntry(TypedDict):
     """Schema for a class-map entry within a service-policy."""
 
     match_type: str
-    packets: int
-    bytes: int
+    packets: NotRequired[int]
+    bytes: NotRequired[int]
     offered_rate_bps: NotRequired[int]
     drop_rate_bps: NotRequired[int]
     match: NotRequired[list[str]]
@@ -98,7 +98,7 @@ class ServicePolicyEntry(TypedDict):
     """Schema for a service-policy attached to an interface."""
 
     direction: str
-    classes: dict[str, ClassMapEntry]
+    classes: NotRequired[dict[str, ClassMapEntry]]
 
 
 class InterfaceEntry(TypedDict):
@@ -746,12 +746,7 @@ def _parse_class_block(
         msg = f"Expected Class-map line at index {start}"
         raise ValueError(msg)
 
-    class_entry = ClassMapEntry(
-        match_type=cm_m.group(2),
-        packets=0,
-        bytes=0,
-    )
-
+    class_entry = ClassMapEntry(match_type=cm_m.group(2))
     idx = start + 1
     total = len(lines)
     matches: list[str] = []
@@ -848,10 +843,10 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
             sp_indent = _get_indent(line)
             classes, idx = _parse_service_policy(lines, idx + 1, sp_indent)
             policy_name = sp_m.group(2)
-            current_policies[policy_name] = ServicePolicyEntry(
-                direction=sp_m.group(1),
-                classes=classes,
-            )
+            policy = ServicePolicyEntry(direction=sp_m.group(1))
+            if classes:
+                policy["classes"] = classes
+            current_policies[policy_name] = policy
             continue
 
         iface_m = _INTERFACE_RE.match(stripped)
