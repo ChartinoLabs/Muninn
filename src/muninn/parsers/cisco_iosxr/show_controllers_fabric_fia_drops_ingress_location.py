@@ -1,7 +1,7 @@
 """Parser for 'show controllers fabric fia drops ingress location' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,8 +22,8 @@ class FiaInstanceEntry(TypedDict):
     Values are dicts with a ``count`` field.
     """
 
-    category: str
-    counters: dict[str, FiaCounterEntry]
+    category: NotRequired[str]
+    counters: NotRequired[dict[str, FiaCounterEntry]]
 
 
 # Top-level result keyed by FIA instance name (e.g. "FIA-0", "FIA-1").
@@ -71,7 +71,7 @@ class ShowControllersFabricFiaDropsIngressLocationParser(
             # Check for FIA header
             if match := cls._FIA_HEADER.match(line):
                 current_fia = match.group("fia")
-                current_entry = FiaInstanceEntry(category="", counters={})
+                current_entry = FiaInstanceEntry()
                 result[current_fia] = current_entry
                 continue
 
@@ -91,8 +91,10 @@ class ShowControllersFabricFiaDropsIngressLocationParser(
             if match := cls._COUNTER.match(stripped):
                 counter_name = match.group("name").strip()
                 counter_value = int(match.group("count"))
-                current_entry["counters"][counter_name] = FiaCounterEntry(
-                    count=counter_value,
+                current_entry.setdefault("counters", {})[counter_name] = (
+                    FiaCounterEntry(
+                        count=counter_value,
+                    )
                 )
 
         if not result:

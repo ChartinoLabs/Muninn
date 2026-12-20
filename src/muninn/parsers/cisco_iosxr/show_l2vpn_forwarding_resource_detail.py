@@ -5,7 +5,7 @@ state, shared memory utilization, and per-resource hardware status.
 """
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -47,8 +47,8 @@ class ShowL2vpnForwardingResourceDetailResult(TypedDict):
     """
 
     summary_state: str
-    shared_memory: SharedMemoryResource
-    hardware_resources: dict[str, HardwareResource]
+    shared_memory: NotRequired[SharedMemoryResource]
+    hardware_resources: NotRequired[dict[str, HardwareResource]]
 
 
 _SUMMARY_STATE_RE = re.compile(
@@ -123,15 +123,9 @@ class ShowL2vpnForwardingResourceDetailParser(
             msg = "No L2VPN forwarding resource data found in output"
             raise ValueError(msg)
 
-        if shared_memory is None:
-            shared_memory = SharedMemoryResource(
-                mode="",
-                current_available_bytes=0,
-                max_available_bytes=0,
-            )
-
-        return ShowL2vpnForwardingResourceDetailResult(
-            summary_state=summary_state,
-            shared_memory=shared_memory,
-            hardware_resources=hardware_resources,
-        )
+        result = ShowL2vpnForwardingResourceDetailResult(summary_state=summary_state)
+        if shared_memory is not None:
+            result["shared_memory"] = shared_memory
+        if hardware_resources:
+            result["hardware_resources"] = hardware_resources
+        return result
