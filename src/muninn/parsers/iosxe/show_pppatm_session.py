@@ -30,10 +30,10 @@ class PppAtmSessionRow(TypedDict):
 class ShowPppAtmSessionResult(TypedDict):
     """Schema for 'show pppatm session' parsed output."""
 
-    summary_lines: list[str]
-    sessions_in_state: str | None
-    sessions_total: int | None
-    sessions: dict[str, PppAtmSessionRow]
+    summary_lines: NotRequired[list[str]]
+    sessions_in_state: NotRequired[str]
+    sessions_total: NotRequired[int]
+    sessions: NotRequired[dict[str, PppAtmSessionRow]]
 
 
 _STATE_RE = re.compile(
@@ -145,12 +145,16 @@ class _PppAtmAcc:
         if self.sessions_total is None and not self.sessions:
             msg = "No PPPoATM session data parsed"
             raise ValueError(msg)
-        return {
-            "summary_lines": self.summary_lines,
-            "sessions_in_state": self.sessions_in_state,
-            "sessions_total": self.sessions_total,
-            "sessions": self.sessions,
-        }
+        result = ShowPppAtmSessionResult()
+        if self.summary_lines:
+            result["summary_lines"] = self.summary_lines
+        if self.sessions_in_state is not None:
+            result["sessions_in_state"] = self.sessions_in_state
+        if self.sessions_total is not None:
+            result["sessions_total"] = self.sessions_total
+        if self.sessions or self.sessions_total == 0:
+            result["sessions"] = self.sessions
+        return result
 
 
 def _parse_pppatm_session(output: str) -> ShowPppAtmSessionResult:

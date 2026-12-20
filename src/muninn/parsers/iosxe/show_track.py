@@ -29,10 +29,10 @@ class TrackedByEntry(TypedDict):
 class TrackEntry(TypedDict):
     """Schema for a single track entry."""
 
-    track_type: str
-    state: str
-    change_count: int
-    last_change: str
+    track_type: NotRequired[str]
+    state: NotRequired[str]
+    change_count: NotRequired[int]
+    last_change: NotRequired[str]
     object_name: NotRequired[str]
     address: NotRequired[str]
     mask: NotRequired[str]
@@ -285,9 +285,7 @@ class ShowTrackParser(BaseParser[ShowTrackResult]):
             match = _TRACK_HEADER.match(line)
             if match:
                 track_id = match.group("track_id")
-                current_entry = TrackEntry(
-                    track_type="", state="", change_count=0, last_change=""
-                )
+                current_entry = TrackEntry()
                 tracks[track_id] = current_entry
                 in_tracked_by = False
                 continue

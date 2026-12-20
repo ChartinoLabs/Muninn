@@ -1,7 +1,7 @@
 """Parser for 'show subscriber lite-session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -24,8 +24,8 @@ class SubscriberLiteSessionEntry(TypedDict):
 class ShowSubscriberLiteSessionResult(TypedDict):
     """Schema for 'show subscriber lite-session' parsed output."""
 
-    total_lite_sessions_up: int
-    sessions: dict[str, SubscriberLiteSessionEntry]
+    total_lite_sessions_up: NotRequired[int]
+    sessions: NotRequired[dict[str, SubscriberLiteSessionEntry]]
 
 
 _TOTAL_RE = re.compile(r"^Total lite sessions up:\s*(\d+)\s*$", re.I)
@@ -58,7 +58,7 @@ class ShowSubscriberLiteSessionParser(BaseParser[ShowSubscriberLiteSessionResult
     @classmethod
     def parse(cls, output: str) -> ShowSubscriberLiteSessionResult:
         """Parse 'show subscriber lite-session' output."""
-        total = 0
+        total = None
         sessions: dict[str, SubscriberLiteSessionEntry] = {}
         for line in output.splitlines():
             line = line.strip()
@@ -73,7 +73,12 @@ class ShowSubscriberLiteSessionParser(BaseParser[ShowSubscriberLiteSessionResult
             row = _parse_lite_row(line)
             if row:
                 sessions[row["src_ip"]] = row
-        if total == 0 and not sessions:
+        if total is None and not sessions:
             msg = "No lite session data parsed"
             raise ValueError(msg)
-        return {"total_lite_sessions_up": total, "sessions": sessions}
+        result = ShowSubscriberLiteSessionResult()
+        if total is not None:
+            result["total_lite_sessions_up"] = total
+        if sessions or total == 0:
+            result["sessions"] = sessions
+        return result

@@ -20,7 +20,7 @@ class RateEntry(TypedDict):
 class MarkerEntry(TypedDict):
     """Marker statistics for a QoS set value."""
 
-    marker_statistics: str
+    marker_statistics: NotRequired[str]
 
 
 class QosSetEntry(TypedDict):
@@ -33,17 +33,17 @@ class ClassMapEntry(TypedDict):
     """Schema for a single class-map within a policy-map."""
 
     match_evaluation: str
-    packets: int
-    bytes: int
-    rate: RateEntry
-    match: list[str]
+    packets: NotRequired[int]
+    bytes: NotRequired[int]
+    rate: NotRequired[RateEntry]
+    match: NotRequired[list[str]]
     qos_set: NotRequired[QosSetEntry]
 
 
 class PolicyMapEntry(TypedDict):
     """Schema for a policy-map keyed by class-map name."""
 
-    class_map: dict[str, ClassMapEntry]
+    class_map: NotRequired[dict[str, ClassMapEntry]]
 
 
 class ServicePolicyDirection(TypedDict):
@@ -62,7 +62,7 @@ class ServicePolicyEntry(TypedDict):
 class PeerEntry(TypedDict):
     """Schema for a peer endpoint on an interface."""
 
-    service_policy: ServicePolicyEntry
+    service_policy: NotRequired[ServicePolicyEntry]
 
 
 class ShowPolicyMapMultipointResult(TypedDict):
@@ -206,7 +206,10 @@ def _parse_interface_section(
     if interface_name not in interfaces:
         interfaces[interface_name] = {}
 
-    interfaces[interface_name][peer_address] = PeerEntry(service_policy=service_policy)
+    peer = PeerEntry()
+    if service_policy:
+        peer["service_policy"] = service_policy
+    interfaces[interface_name][peer_address] = peer
 
     return idx
 
@@ -232,17 +235,14 @@ def _parse_policy(lines: list[str], idx: int) -> tuple[int, PolicyMapEntry]:
 
         idx += 1
 
-    return idx, PolicyMapEntry(class_map=class_maps)
+    return idx, PolicyMapEntry(class_map=class_maps) if class_maps else PolicyMapEntry()
 
 
 def _parse_class_map(
     lines: list[str], idx: int, evaluation: str
 ) -> tuple[int, ClassMapEntry]:
     """Parse a single class-map section. Returns (next_idx, class_map_entry)."""
-    packets = 0
-    bytes_count = 0
-    rate = RateEntry(interval=0, offered_rate_bps=0, drop_rate_bps=0)
-    matches: list[str] = []
+    entry = ClassMapEntry(match_evaluation=evaluation)
     qos_set: QosSetEntry | None = None
 
     while idx < len(lines):
@@ -258,14 +258,14 @@ def _parse_class_map(
 
         counters_match = _COUNTERS_PATTERN.match(line)
         if counters_match:
-            packets = int(counters_match.group("packets"))
-            bytes_count = int(counters_match.group("bytes"))
+            entry["packets"] = int(counters_match.group("packets"))
+            entry["bytes"] = int(counters_match.group("bytes"))
             idx += 1
             continue
 
         rate_match = _RATE_PATTERN.match(line)
         if rate_match:
-            rate = RateEntry(
+            entry["rate"] = RateEntry(
                 interval=int(rate_match.group("interval")),
                 offered_rate_bps=int(rate_match.group("offered")),
                 drop_rate_bps=int(rate_match.group("drop")),
@@ -275,7 +275,7 @@ def _parse_class_map(
 
         match_match = _MATCH_PATTERN.match(line)
         if match_match:
-            matches.append(match_match.group("match"))
+            entry.setdefault("match", []).append(match_match.group("match"))
             idx += 1
             continue
 
@@ -285,15 +285,7 @@ def _parse_class_map(
 
         idx += 1
 
-    entry = ClassMapEntry(
-        match_evaluation=evaluation,
-        packets=packets,
-        bytes=bytes_count,
-        rate=rate,
-        match=matches,
-    )
-
-    if qos_set is not None:
+    if qos_set:
         entry["qos_set"] = qos_set
 
     return idx, entry
@@ -314,13 +306,13 @@ def _is_qos_set_boundary(line: str) -> bool:
     return any(p.match(line) for p in _QOS_SET_BOUNDARY_PATTERNS)
 
 
-def _parse_dscp_marker(lines: list[str], idx: int) -> tuple[int, str]:
+def _parse_dscp_marker(lines: list[str], idx: int) -> tuple[int, str | None]:
     """Parse marker statistics following a dscp line. Returns (next_idx, status)."""
     if idx < len(lines):
         marker_match = _MARKER_PATTERN.match(lines[idx].strip())
         if marker_match:
             return idx + 1, marker_match.group("status")
-    return idx, "Unknown"
+    return idx, None
 
 
 def _parse_qos_set(lines: list[str], idx: int) -> tuple[int, QosSetEntry]:
@@ -337,7 +329,10 @@ def _parse_qos_set(lines: list[str], idx: int) -> tuple[int, QosSetEntry]:
         if dscp_match:
             dscp_value = dscp_match.group("dscp")
             idx, status = _parse_dscp_marker(lines, idx + 1)
-            dscp_entries[dscp_value] = MarkerEntry(marker_statistics=status)
+            marker = MarkerEntry()
+            if status is not None:
+                marker["marker_statistics"] = status
+            dscp_entries[dscp_value] = marker
             continue
 
         idx += 1

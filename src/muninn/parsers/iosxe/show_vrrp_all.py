@@ -21,12 +21,12 @@ class TrackObjectEntry(TypedDict):
 class VrrpGroupEntry(TypedDict):
     """Schema for a single VRRP group entry."""
 
-    state: str
-    virtual_ip_address: str
-    virtual_mac_address: str
-    advertisement_interval_secs: float
-    preemption: str
-    priority: int
+    state: NotRequired[str]
+    virtual_ip_address: NotRequired[str]
+    virtual_mac_address: NotRequired[str]
+    advertisement_interval_secs: NotRequired[float]
+    preemption: NotRequired[str]
+    priority: NotRequired[int]
     configured_priority: NotRequired[int]
     master_router_ip: NotRequired[str]
     master_router_is_local: NotRequired[bool]
@@ -326,14 +326,7 @@ def _start_new_entry(
     group = match.group("group")
     af = match.group("af")
 
-    entry = VrrpGroupEntry(
-        state="",
-        virtual_ip_address="",
-        virtual_mac_address="",
-        advertisement_interval_secs=0.0,
-        preemption="",
-        priority=0,
-    )
+    entry = VrrpGroupEntry()
 
     if af:
         entry["address_family"] = af
