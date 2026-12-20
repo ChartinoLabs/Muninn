@@ -70,7 +70,7 @@ class L2Statistics(TypedDict):
 class ShowPlatformSoftwareInfractructureInjectResult(TypedDict):
     """Schema for 'show platform software infractructure inject' output."""
 
-    l3_statistics: L3Statistics
+    l3_statistics: NotRequired[L3Statistics]
     per_feature_statistics: NotRequired[dict[str, int]]
     l2_statistics: NotRequired[L2Statistics]
 
@@ -306,9 +306,9 @@ class ShowPlatformSoftwareInfractructureInjectParser(
             msg = "No injection statistics data found in output"
             raise ValueError(msg)
 
-        result = ShowPlatformSoftwareInfractructureInjectResult(
-            l3_statistics=_parse_l3_section(sections["l3"]),
-        )
+        result = ShowPlatformSoftwareInfractructureInjectResult()
+        if sections["l3"]:
+            result["l3_statistics"] = _parse_l3_section(sections["l3"])
 
         if sections["feature"]:
             features = _parse_per_feature(sections["feature"])

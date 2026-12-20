@@ -35,10 +35,10 @@ class MacsecEnabledInterface(TypedDict):
 class ShowMacsecSummaryResult(TypedDict):
     """Schema for 'show macsec summary' parsed output."""
 
-    has_secure_channels: bool
-    summary_interfaces: dict[str, MacsecSummaryInterface]
-    macsec_capable: dict[str, MacsecCapableInterface]
-    macsec_enabled: dict[str, MacsecEnabledInterface]
+    has_secure_channels: NotRequired[bool]
+    summary_interfaces: NotRequired[dict[str, MacsecSummaryInterface]]
+    macsec_capable: NotRequired[dict[str, MacsecCapableInterface]]
+    macsec_enabled: NotRequired[dict[str, MacsecEnabledInterface]]
 
 
 @register(OS.CISCO_IOSXE, "show macsec summary")
@@ -120,15 +120,6 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
         return None
 
     @classmethod
-    def _has_data(cls, result: ShowMacsecSummaryResult) -> bool:
-        """Check if any MACsec data was parsed."""
-        return bool(
-            result["summary_interfaces"]
-            or result["macsec_capable"]
-            or result["macsec_enabled"]
-        )
-
-    @classmethod
     def _process_line(
         cls,
         line: str,
@@ -143,6 +134,12 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
 
         header_mode = cls._match_header(line)
         if header_mode is not None:
+            if header_mode == "summary":
+                result.setdefault("summary_interfaces", {})
+            elif header_mode == "capable":
+                result.setdefault("macsec_capable", {})
+            else:
+                result.setdefault("macsec_enabled", {})
             return header_mode, False
 
         if mode == "capable":
@@ -167,12 +164,7 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        result: ShowMacsecSummaryResult = {
-            "has_secure_channels": True,
-            "summary_interfaces": {},
-            "macsec_capable": {},
-            "macsec_enabled": {},
-        }
+        result: ShowMacsecSummaryResult = {}
         mode: str | None = None
         handlers: dict[str, Callable[[list[str], ShowMacsecSummaryResult], bool]] = {
             "summary": cls._parse_summary_parts,
@@ -189,19 +181,18 @@ class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
             if early_return:
                 return result
 
-        if cls._has_data(result):
-            result["has_secure_channels"] = (
-                any(
-                    row["transmit_sc"] or row["receive_sc"]
-                    for row in result["summary_interfaces"].values()
-                )
-                or any(
-                    row.get("installed_rx_sc")
-                    for row in result["macsec_capable"].values()
-                )
-                or any(row["receive_sc"] for row in result["macsec_enabled"].values())
-            )
+        summary = result.get("summary_interfaces", {})
+        capable = result.get("macsec_capable", {})
+        enabled = result.get("macsec_enabled", {})
+        if summary or capable or enabled:
+            if (
+                any(row["transmit_sc"] or row["receive_sc"] for row in summary.values())
+                or any(row.get("installed_rx_sc") for row in capable.values())
+                or any(row["receive_sc"] for row in enabled.values())
+            ):
+                result["has_secure_channels"] = True
+            elif summary:
+                result["has_secure_channels"] = False
             return result
-
         msg = "No MACsec summary data found"
         raise ValueError(msg)

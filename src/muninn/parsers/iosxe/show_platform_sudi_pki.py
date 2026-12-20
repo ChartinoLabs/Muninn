@@ -23,7 +23,7 @@ class ShowPlatformSudiPkiResult(TypedDict):
     """
 
     certificate_status: NotRequired[str]
-    issuers: dict[str, SudiIssuerEntry]
+    issuers: NotRequired[dict[str, SudiIssuerEntry]]
 
 
 # 'Cisco Manufacturing CA III' certificate : Enabled
@@ -102,10 +102,12 @@ class ShowPlatformSudiPkiParser(BaseParser["ShowPlatformSudiPkiResult"]):
             ValueError: If no SUDI PKI data is found.
         """
         issuers: dict[str, SudiIssuerEntry] = {}
-        result = ShowPlatformSudiPkiResult(issuers=issuers)
+        result = ShowPlatformSudiPkiResult()
 
         for line in output.splitlines():
             stripped = line.strip()
+            if stripped.startswith(_TABLE_HEADER_PREFIX):
+                result["issuers"] = issuers
             if _is_skippable(stripped):
                 continue
 
@@ -118,7 +120,9 @@ class ShowPlatformSudiPkiParser(BaseParser["ShowPlatformSudiPkiResult"]):
             if issuer:
                 issuers[issuer[0]] = issuer[1]
 
-        if not issuers and "certificate_status" not in result:
+        if issuers:
+            result["issuers"] = issuers
+        elif "certificate_status" not in result:
             msg = "No SUDI PKI data found in output"
             raise ValueError(msg)
 

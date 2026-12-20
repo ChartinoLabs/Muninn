@@ -155,13 +155,12 @@ def _process_line(
     """Process a single stripped line, returning updated state."""
     if match := _COMPONENT.match(line):
         name = match.group("name")
-        status = match.group("status") or "ok"
-        role = match.group("role") or "unknown"
-        components[name] = ComponentEntry(
-            status=status,
-            role=role,
-            state=match.group("state"),
-        )
+        component = ComponentEntry(state=match.group("state"))
+        if status := match.group("status"):
+            component["status"] = status
+        if role := match.group("role"):
+            component["role"] = role
+        components[name] = component
         return name, None
 
     if current_component is None:
