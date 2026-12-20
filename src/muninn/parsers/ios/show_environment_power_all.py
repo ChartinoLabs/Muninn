@@ -41,7 +41,7 @@ class PowerSource(TypedDict):
 class ShowEnvironmentPowerAllResult(TypedDict):
     """Schema for 'show environment power all' parsed output."""
 
-    power_supplies: dict[str, PowerSupplyEntry]
+    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
     switch: NotRequired[str]
     available_poe_watts: NotRequired[int]
     power_sources: NotRequired[dict[str, PowerSource]]
@@ -166,8 +166,8 @@ class ShowEnvironmentPowerAllParser(BaseParser[ShowEnvironmentPowerAllResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        result = ShowEnvironmentPowerAllResult(power_supplies={})
-        supplies = result["power_supplies"]
+        result = ShowEnvironmentPowerAllResult()
+        supplies: dict[str, PowerSupplyEntry] = {}
         for raw in output.splitlines():
             line = raw.strip()
             if match := re.fullmatch(r"Switch:(\d+)", line):
@@ -187,7 +187,9 @@ class ShowEnvironmentPowerAllParser(BaseParser[ShowEnvironmentPowerAllResult]):
                 ):
                     supplies[key] = entry
 
-        if not supplies:
+        if supplies:
+            result["power_supplies"] = supplies
+        else:
             _power_sources(output, result)
         if not supplies and not result.get("power_sources"):
             msg = "No power supply entries found in output"

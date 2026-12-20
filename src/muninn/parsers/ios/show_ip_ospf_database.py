@@ -42,7 +42,7 @@ class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    sections: dict[str, LsaTypeSection]
+    sections: NotRequired[dict[str, LsaTypeSection]]
 
 
 class ShowIpOspfDatabaseResult(TypedDict):
@@ -163,7 +163,9 @@ class _ParserState:
             return False
         section_type = _detect_section_type(match.group(1))
         self.current_section_type = section_type
-        section = self.current_process["sections"].setdefault(section_type, {})
+        section = self.current_process.setdefault("sections", {}).setdefault(
+            section_type, {}
+        )
         area = match.group(2)
         if area is None:
             self.current_lsas = section.setdefault("lsas", {})
@@ -252,7 +254,7 @@ def _match_process_header(
         return None
     router_id = m.group(1)
     process_id = m.group(2)
-    entry: ProcessEntry = {"router_id": router_id, "sections": {}}
+    entry: ProcessEntry = {"router_id": router_id}
     return process_id, entry
 
 

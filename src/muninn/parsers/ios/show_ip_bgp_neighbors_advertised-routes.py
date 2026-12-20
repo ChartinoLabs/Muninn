@@ -19,7 +19,7 @@ class RoutePath(TypedDict):
     local_pref: NotRequired[int]
     weight: int
     path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteEntry(RoutePath):
@@ -33,7 +33,7 @@ class ShowIpBgpNeighborsAdvertisedRoutesResult(TypedDict):
 
     local_router_id: str
     table_version: int
-    routes: dict[str, RouteEntry]
+    routes: NotRequired[dict[str, RouteEntry]]
     total_prefixes: NotRequired[int]
     route_distinguisher: NotRequired[str]
     vrf: NotRequired[str]
@@ -76,8 +76,9 @@ def _parse_path(status: str, line: str, header: str) -> RoutePath:
         status_codes=status,
         next_hop=hop,
         weight=int(line[weight:path]),
-        origin=origin,
     )
+    if origin:
+        entry["origin"] = origin
     if value := line[metric:pref].strip():
         entry["metric"] = int(value)
     if value := line[pref:weight].strip():
@@ -165,13 +166,16 @@ class ShowIpBgpNeighborsAdvertisedRoutesParser(
         for index, line in enumerate(lines):
             if match := _TABLE_VERSION_RE.match(line.strip()):
                 result = ShowIpBgpNeighborsAdvertisedRoutesResult(
-                    table_version=int(match[1]), local_router_id=match[2], routes={}
+                    table_version=int(match[1]), local_router_id=match[2]
                 )
             elif result and _COLUMN_HEADER_RE.match(line):
+                result["routes"] = {}
                 _parse_table(line, lines[index + 1 :], result)
                 break
             elif result and (total := _TOTAL_PREFIXES_RE.fullmatch(line.strip())):
                 result["total_prefixes"] = int(total[1])
+                if result["total_prefixes"] == 0:
+                    result["routes"] = {}
         if result is None:
             msg = "Missing advertised routes header"
             raise ValueError(msg)

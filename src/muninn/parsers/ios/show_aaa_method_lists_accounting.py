@@ -22,7 +22,7 @@ class PermanentListEntry(TypedDict):
 class ShowAaaMethodListsAccountingResult(TypedDict):
     """Schema for 'show aaa method-lists accounting' parsed output."""
 
-    acct_queues: list[str]
+    acct_queues: NotRequired[list[str]]
     configured: NotRequired[dict[str, dict[str, ConfiguredList]]]
     permanent_lists: NotRequired[dict[str, PermanentListEntry]]
 
@@ -100,9 +100,6 @@ class ShowAaaMethodListsAccountingParser(
 
         for raw_line in output.splitlines():
             line = raw_line.strip()
-            if not line:
-                continue
-
             queue_match = _ACCT_QUEUE_RE.match(line)
             if queue_match:
                 acct_queues.append(queue_match.group("queue"))
@@ -128,7 +125,9 @@ class ShowAaaMethodListsAccountingParser(
             )
             raise ValueError(msg)
 
-        result: dict = {"acct_queues": acct_queues}
+        result: dict = {}
+        if acct_queues:
+            result["acct_queues"] = acct_queues
         configured = configured_lists(output, "acct")
         if configured:
             result["configured"] = configured

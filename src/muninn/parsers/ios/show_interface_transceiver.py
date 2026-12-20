@@ -27,9 +27,9 @@ class Diagnostics(TypedDict):
     subslot: int
     port: int
     state: str
-    module: dict[str, Reading]
-    lanes: dict[str, dict[str, Reading]]
-    idprom: dict[str, str]
+    module: NotRequired[dict[str, Reading]]
+    lanes: NotRequired[dict[str, dict[str, Reading]]]
+    idprom: NotRequired[dict[str, str]]
 
 
 class TransceiverEntry(TypedDict):
@@ -92,10 +92,10 @@ def _reading(match: re.Match[str]) -> Reading:
 
 def _add_reading(result: Diagnostics, label: str, match: re.Match[str]) -> None:
     if lane := _LANE.fullmatch(label):
-        readings = result["lanes"].setdefault(lane[2], {})
+        readings = result.setdefault("lanes", {}).setdefault(lane[2], {})
         label = lane[1]
     else:
-        readings = result["module"]
+        readings = result.setdefault("module", {})
     readings[label] = _reading(match)
 
 
@@ -108,9 +108,6 @@ def _diagnostics(
         "subslot": int(subslot),
         "port": int(port),
         "state": state,
-        "module": {},
-        "lanes": {},
-        "idprom": {},
     }
     # IDPROM and summary can use different prefixes for the same physical port.
     physical_port = re.compile(rf"[A-Za-z-]+{slot}/{subslot}/{port}")
@@ -124,6 +121,7 @@ def _diagnostics(
                 canonical_interface_name(port_name, os=OS.CISCO_IOS)
             ):
                 return None
+            result["idprom"] = {}
             in_idprom = True
             continue
         label, sep, raw = line.partition("=")
