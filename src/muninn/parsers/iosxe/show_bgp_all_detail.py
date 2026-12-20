@@ -12,16 +12,16 @@ from muninn.tags import ParserTag
 class PathEntry(TypedDict):
     """Schema for a single BGP path within a route."""
 
-    as_path: str
-    origin: str
+    as_path: NotRequired[str]
+    origin: NotRequired[str]
     next_hop: str
     from_peer: str
     router_id: str
     metric: NotRequired[int]
     localpref: NotRequired[int]
     weight: NotRequired[int]
-    valid: bool
-    best: bool
+    valid: NotRequired[bool]
+    best: NotRequired[bool]
     internal: NotRequired[bool]
     sourced: NotRequired[bool]
     multipath: NotRequired[bool]
@@ -56,10 +56,10 @@ class RouteEntry(TypedDict):
     """Schema for a single BGP route (prefix)."""
 
     version: int
-    paths_available: int
+    paths_available: NotRequired[int]
     best_path: NotRequired[int]
     table: NotRequired[str]
-    paths: list[PathEntry]
+    paths: NotRequired[list[PathEntry]]
     no_best_path: NotRequired[bool]
     no_table: NotRequired[bool]
     not_advertised_to_any_peer: NotRequired[bool]
@@ -183,6 +183,11 @@ def _extract_as_path(line: str) -> tuple[str, bool]:
 
 def _apply_path_source(line: str, path: PathEntry) -> None:
     """Read source metadata following the AS path."""
+    as_path, received_only = _extract_as_path(line)
+    if as_path:
+        path["as_path"] = as_path
+    if received_only:
+        path["received_only"] = True
     aggregate = re.search(r"\(aggregated by (\d+) (\S+?)\)", line)
     if aggregate:
         path["aggregator_as"] = int(aggregate[1])
@@ -208,7 +213,6 @@ def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None
         return None, len(lines)
 
     source = lines[idx]
-    as_path, received_only = _extract_as_path(source)
     idx += 1
 
     # Next line should be the next-hop line
@@ -217,19 +221,13 @@ def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None
         return None, idx
 
     path: PathEntry = {
-        "as_path": as_path,
-        "origin": "",
         "next_hop": nh_match.group("nexthop"),
         "from_peer": nh_match.group("from"),
         "router_id": nh_match.group("rid"),
-        "valid": False,
-        "best": False,
     }
     _apply_path_source(source, path)
     if nh_match["inaccessible"]:
         path["inaccessible"] = True
-    if received_only:
-        path["received_only"] = True
     nh_metric = nh_match.group("nh_metric")
     if nh_metric:
         path["next_hop_metric"] = int(nh_metric)
@@ -287,8 +285,14 @@ def _apply_origin_match(m: re.Match[str], path: PathEntry) -> None:
         if val:
             _d[field_name] = int(val)
     flag_set = {f.strip() for f in m.group("flags").split(",")}
-    path["valid"] = "valid" in flag_set
-    path["best"] = "best" in flag_set
+    if "valid" in flag_set:
+        path["valid"] = True
+    elif "invalid" in flag_set or "not valid" in flag_set:
+        path["valid"] = False
+    if "best" in flag_set:
+        path["best"] = True
+    elif "not best" in flag_set:
+        path["best"] = False
     for flag, field in _ORIGIN_BOOL_FLAGS:
         if flag in flag_set:
             _d[field] = True
@@ -362,8 +366,8 @@ def _parse_route_header(
     str,
     int,
     str | None,
-    int,
-    int,
+    int | None,
+    int | None,
     str | None,
     str | None,
     str | None,
@@ -425,13 +429,13 @@ def _parse_route_header(
 
 def _parse_paths_line(
     lines: list[str], idx: int
-) -> tuple[int, int, str | None, str | None, bool, int]:
+) -> tuple[int | None, int | None, str | None, str | None, bool, int]:
     """Parse the 'Paths:' line.
 
     Returns (available, best, table, rib_failure, no_best_path, idx).
     """
     if idx >= len(lines):
-        return 0, 0, "", None, False, idx
+        return None, None, None, None, False, idx
     pm = _PATHS_RE.match(lines[idx])
     if pm:
         extra = pm.group(4)
@@ -442,8 +446,27 @@ def _parse_paths_line(
     # Check for "no best path" variant
     nbp = _PATHS_NO_BEST_RE.match(lines[idx])
     if nbp:
-        return int(nbp.group(1)), 0, "", None, True, idx + 1
-    return 0, 0, "", None, False, idx
+        return int(nbp.group(1)), None, None, None, True, idx + 1
+    return None, None, None, None, False, idx
+
+
+def _apply_paths_summary(
+    route: RouteEntry,
+    paths_available: int | None,
+    best_path: int | None,
+    no_best_path: bool,
+    table: str | None,
+) -> None:
+    if paths_available is not None:
+        route["paths_available"] = paths_available
+    if no_best_path:
+        route["no_best_path"] = True
+    elif best_path is not None:
+        route["best_path"] = best_path
+    if best_path is not None and table is None:
+        route["no_table"] = True
+    elif table:
+        route["table"] = table
 
 
 def _parse_route_block(lines: list[str], idx: int) -> tuple[str, RouteEntry, int]:
@@ -475,19 +498,16 @@ def _parse_route_block(lines: list[str], idx: int) -> tuple[str, RouteEntry, int
     # Strip RD prefix from the route key for cleaner output
     prefix = _strip_rd_prefix(raw_prefix)
 
-    route: RouteEntry = {
-        "version": version,
-        "paths_available": paths_available,
-        "paths": paths,
-    }
-    if no_best_path:
-        route["no_best_path"] = True
-    else:
-        route["best_path"] = best_path
-    if table is None:
-        route["no_table"] = True
-    elif table:
-        route["table"] = table
+    route: RouteEntry = {"version": version}
+    _apply_paths_summary(route, paths_available, best_path, no_best_path, table)
+    # Header positions are reliable only when every advertised path was parsed.
+    if len(paths) == paths_available and (
+        no_best_path or (best_path is not None and 1 <= best_path <= len(paths))
+    ):
+        for position, path in enumerate(paths, start=1):
+            path.setdefault("best", position == best_path)
+    if paths or paths_available == 0:
+        route["paths"] = paths
     if not_advertised_to_any:
         route["not_advertised_to_any_peer"] = True
     if advertised_groups:

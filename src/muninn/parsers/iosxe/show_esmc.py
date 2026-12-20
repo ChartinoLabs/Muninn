@@ -13,9 +13,9 @@ from muninn.utils import canonical_interface_name
 class EsmcAdminConfig(TypedDict):
     """Schema for ESMC administrative configurations."""
 
-    mode: str
-    esmc_tx: str
-    esmc_rx: str
+    mode: NotRequired[str]
+    esmc_tx: NotRequired[str]
+    esmc_rx: NotRequired[str]
     ql_rx_configured: NotRequired[str]
     ql_tx_configured: NotRequired[str]
 
@@ -23,7 +23,7 @@ class EsmcAdminConfig(TypedDict):
 class EsmcOperStatus(TypedDict):
     """Schema for ESMC operational status."""
 
-    port_status: str
+    port_status: NotRequired[str]
     ql_receive: NotRequired[str]
     esmc_information_rate: NotRequired[str]
     esmc_expiry: NotRequired[str]
@@ -32,8 +32,8 @@ class EsmcOperStatus(TypedDict):
 class EsmcInterfaceEntry(TypedDict):
     """Schema for a single interface ESMC entry."""
 
-    admin: EsmcAdminConfig
-    oper: EsmcOperStatus
+    admin: NotRequired[EsmcAdminConfig]
+    oper: NotRequired[EsmcOperStatus]
 
 
 class ShowEsmcResult(TypedDict):
@@ -85,7 +85,7 @@ def _split_interface_sections(output: str) -> list[tuple[str, list[str]]]:
 
 def _parse_admin_config(lines: list[str]) -> EsmcAdminConfig:
     """Extract administrative configuration fields from section lines."""
-    admin: EsmcAdminConfig = {"mode": "", "esmc_tx": "", "esmc_rx": ""}
+    admin: EsmcAdminConfig = {}
 
     for line in lines:
         if match := _MODE_RE.match(line):
@@ -108,7 +108,7 @@ def _parse_admin_config(lines: list[str]) -> EsmcAdminConfig:
 
 def _parse_oper_status(lines: list[str]) -> EsmcOperStatus:
     """Extract operational status fields from section lines."""
-    oper: EsmcOperStatus = {"port_status": ""}
+    oper: EsmcOperStatus = {}
 
     for line in lines:
         if match := _PORT_STATUS_RE.match(line):
@@ -125,10 +125,12 @@ def _parse_oper_status(lines: list[str]) -> EsmcOperStatus:
 
 def _parse_interface_section(lines: list[str]) -> EsmcInterfaceEntry:
     """Parse a single interface section into an EsmcInterfaceEntry."""
-    return EsmcInterfaceEntry(
-        admin=_parse_admin_config(lines),
-        oper=_parse_oper_status(lines),
-    )
+    entry = EsmcInterfaceEntry()
+    if admin := _parse_admin_config(lines):
+        entry["admin"] = admin
+    if oper := _parse_oper_status(lines):
+        entry["oper"] = oper
+    return entry
 
 
 @register(OS.CISCO_IOSXE, "show esmc")

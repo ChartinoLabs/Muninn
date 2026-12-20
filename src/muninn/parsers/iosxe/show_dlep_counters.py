@@ -12,9 +12,9 @@ from muninn.tags import ParserTag
 class DlepHeaderInfo(TypedDict):
     """Per-interface header fields printed before counter groups."""
 
-    dlep_version: str
-    dlep_local_ip: str
-    dlepv5_tcp_port: int
+    dlep_version: NotRequired[str]
+    dlep_local_ip: NotRequired[str]
+    dlepv5_tcp_port: NotRequired[int]
     last_clear_time: NotRequired[str]
 
 
@@ -22,7 +22,7 @@ class DlepCounterSection(TypedDict):
     """Counters for one interface or global."""
 
     name: str
-    header: DlepHeaderInfo
+    header: NotRequired[DlepHeaderInfo]
     counters: dict[str, int]
     timer_wheel: NotRequired[dict[str, str]]
 
@@ -76,9 +76,9 @@ def _parse_dlep_header_kv(line: str) -> tuple[str, str | int] | None:
     raw_key, raw_val = s.split("=", 1)
     key = raw_key.strip().casefold()
     val = raw_val.strip()
+    if not val:
+        return None
     if key == "last clear time":
-        if not val:
-            return None
         return ("last_clear_time", val)
     if key == "dlep version":
         return ("dlep_version", val)
@@ -88,16 +88,8 @@ def _parse_dlep_header_kv(line: str) -> tuple[str, str | int] | None:
         try:
             return ("dlepv5_tcp_port", int(val))
         except ValueError:
-            return ("dlepv5_tcp_port", 0)
+            return None
     return None
-
-
-def _empty_header() -> DlepHeaderInfo:
-    return {
-        "dlep_version": "",
-        "dlep_local_ip": "",
-        "dlepv5_tcp_port": 0,
-    }
 
 
 class _DlepCounterChunk:
@@ -107,7 +99,7 @@ class _DlepCounterChunk:
 
     def __init__(self, name: str) -> None:
         self.name = name
-        self.header: DlepHeaderInfo = _empty_header()
+        self.header: DlepHeaderInfo = {}
         self.counters: dict[str, int] = {}
         self.timer_wheel: dict[str, str] | None = None
         self.in_wheel = False
@@ -155,9 +147,10 @@ class _DlepCounterChunk:
     def build(self) -> DlepCounterSection:
         sec: dict[str, object] = {
             "name": self.name,
-            "header": self.header,
             "counters": self.counters,
         }
+        if self.header:
+            sec["header"] = self.header
         if self.timer_wheel is not None:
             sec["timer_wheel"] = self.timer_wheel
         return cast(DlepCounterSection, sec)

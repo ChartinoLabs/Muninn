@@ -1,7 +1,7 @@
 """Parser for 'show dlep neighbor' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,7 +13,7 @@ class DlepNeighborBlock(TypedDict):
     """DLEP neighbors for one interface."""
 
     interface: str
-    local_ip: str
+    local_ip: NotRequired[str]
     neighbors: dict[str, dict[str, str]]
 
 
@@ -49,7 +49,7 @@ class _DlepNeighborChunk:
 
     def __init__(self, iface: str) -> None:
         self.iface = iface
-        self.local = ""
+        self.local: str | None = None
         self.neighbors: dict[str, dict[str, str]] = {}
         self.current: dict[str, str] | None = None
 
@@ -99,11 +99,10 @@ class _DlepNeighborChunk:
     def build(self) -> DlepNeighborBlock | None:
         if not self.local and not self.neighbors:
             return None
-        return DlepNeighborBlock(
-            interface=self.iface,
-            local_ip=self.local,
-            neighbors=self.neighbors,
-        )
+        block = DlepNeighborBlock(interface=self.iface, neighbors=self.neighbors)
+        if self.local is not None:
+            block["local_ip"] = self.local
+        return block
 
 
 def _parse_dlep_neighbor_block(text: str, iface: str) -> DlepNeighborBlock | None:
