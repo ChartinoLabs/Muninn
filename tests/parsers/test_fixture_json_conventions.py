@@ -85,7 +85,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # (locally originated routes have no next_hop to key on).
         "arista_eos/show_ip_bgp/001_basic/expected.json",
         "arista_eos/show_ip_bgp/002_multipath/expected.json",
-        # next_hops is a list-of-dicts; no natural unique key for ECMP entries.
+        # ECMP hops can share an interface and connected hops lack a gateway.
         "arista_eos/show_ip_route/001_bgp_connected_mixed/expected.json",
         "arista_eos/show_ip_route/002_ecmp_ospf_gateway/expected.json",
         # --- IOS ---
@@ -186,20 +186,21 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_isis_database_detail/001_basic/expected.json",
         "iosxe/show_isis_database_detail/002_interarea_external/expected.json",
         # --- Cisco FTD ---
-        # next_hops uses list-of-dicts; no natural unique key for ECMP entries.
+        # BGP paths can share a next hop. No peer or path ID is printed.
         "cisco_ftd/show_route_bgp/001_basic/expected.json",
         # --- Cisco IOS-XR ---
         # MAC events repeat at the same timestamp, including identical flags and names.
         "cisco_iosxr/show_evpn_evi_mac_private/002_legacy_history/expected.json",
         "cisco_iosxr/show_evpn_evi_mac_private/003_multiple_bindings/expected.json",
         "cisco_iosxr/show_evpn_evi_mac_private/004_srv6_history/expected.json",
-        # routes uses list-of-dicts; no natural unique key for multiple BGP paths
-        # (same network with multipath/ECMP entries and different next-hops).
+        # BGP paths can share a network and next hop within one RD, as in
+        # the EVPN capture. Neither table prints a unique path ID.
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
         "cisco_iosxr/show_bgp_l2vpn_evpn/001_basic/expected.json",
+        # Connected routes omit the gateway and ECMP paths can share an interface.
         "cisco_iosxr/show_ip_route/001_ospf_ecmp_connected/expected.json",
         "cisco_iosxr/show_ip_route/002_mixed_protocols_ecmp/expected.json",
-        # log_entries uses list-of-dicts; no natural unique key for syslog messages.
+        # Syslog timestamps repeat and message order matters.
         "cisco_iosxr/show_logging/001_basic/expected.json",
         # event_trace_history uses list-of-dicts; no natural unique key for event
         # trace entries (same event can repeat at the same timestamp).
@@ -211,12 +212,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_hsrp_detail/002_version2_next_hello/expected.json",
         "cisco_iosxr/show_hsrp_detail/003_standby_remote_active_priority/expected.json",
         "cisco_iosxr/show_hsrp_detail/004_label_slave_group/expected.json",
-        # ECMP next-hops have no natural unique key (same interface can appear with
-        # different next-hops in equal-cost multipath).
+        # IS-IS can use several gateways on one LAN or the same next-hop
+        # address on parallel unnumbered links. No path ID is printed.
         "cisco_iosxr/show_route_ipv4_isis/001_basic/expected.json",
-        # next_hops / paths mirror show_route_ipv4_isis: ECMP and connected paths
-        # have no natural unique key (connected paths lack a next-hop address,
-        # the same interface can carry several next hops).
+        # Connected hops omit the gateway and recursive hops can omit the
+        # interface. Detail paths can include backup descriptors and lack
+        # a consistent ID, even when some blocks print an NHID.
         "cisco_iosxr/show_route_ipv4/001_mixed_protocols_ecmp/expected.json",
         "cisco_iosxr/show_route_ipv4/002_isis_frr_backup/expected.json",
         "cisco_iosxr/show_route_ipv4/003_ospf_external_candidate_default/expected.json",
@@ -240,15 +241,21 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_route_ipv6_prefix_isis_frr/001_protected_ti_lfa_backup/expected.json",
         "cisco_iosxr/show_route_vrf_ipv6_prefix/001_bgp_ipv4_mapped_nexthop/expected.json",
         # --- Cisco FTD ---
-        # next_hops is a list-of-dicts; no natural unique key for ECMP entries.
+        # BGP hops can share a gateway and FTD can omit the interface.
         "cisco_ftd/show_route/001_basic/expected.json",
         # --- NX-OS ---
+        # Flap damping can track more than one path per prefix and peer
+        # (RFC 2439 section 4.4.3). The table omits attributes such as MED
+        # that can distinguish records with the same AS path.
         "nxos/show_bgp_all_dampening_flap-statistics/001_basic/expected.json",
+        # Both BGP commands report paths that can share a next hop and AS path.
         "nxos/show_bgp_vrf_all_all/001_basic/expected.json",
         "nxos/show_ip_bgp/001_basic_routes/expected.json",
         "nxos/show_ip_bgp/002_multi_vrf/expected.json",
         "nxos/show_ip_bgp/003_route_distinguisher/expected.json",
         "nxos/show_ip_bgp/004_ipv6_wrapped_networks/expected.json",
+        # IPv4 and IPv6 local and direct paths can have the same gateway and
+        # interface. Recursive paths can omit the interface entirely.
         "nxos/show_ip_route/001_ospf_single_vrf/expected.json",
         "nxos/show_ip_route/002_mixed_protocols_vxlan/expected.json",
         "nxos/show_ip_route/003_bgp_cross_vrf_special_names/expected.json",
@@ -260,20 +267,21 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "nxos/show_ipv6_route/002_vxlan_overlay/expected.json",
         "nxos/show_ipv6_route/003_eigrp_subinterfaces/expected.json",
         # --- Cisco ACI (NX-OS parsers registered for ACI) ---
+        # The shared IPv4 parser also handles overlay hops without an interface.
+        # The gateway alone does not identify a path.
         "aci/show_ip_route/001_aci_pervasive_overlay_vrf/expected.json",
         # --- Juniper Junos ---
-        # software_packages uses list-of-dicts because package names are not
-        # unique (real device output can list the same package name twice).
         # routes uses list-of-dicts because a prefix can have multiple routes
         # from the same protocol; next_hops has no natural unique key for ECMP.
         "juniper_junos/show_route/001_basic/expected.json",
+        # The QFX5100 prints the same Crypto Software Suite name and version twice.
         "juniper_junos/show_version/001_mx240/expected.json",
         "juniper_junos/show_version/002_qfx5100/expected.json",
         "juniper_junos/show_version/003_srx_cluster/expected.json",
         "juniper_junos/show_version/004_ex4550_multi_fpc/expected.json",
         # --- Linux ---
-        # next_hops uses list-of-dicts because ECMP routes have multiple
-        # next-hops with no natural unique key.
+        # Two default routes use the same gateway and device in 001_mixed_routes.
+        # Only the onlink flag differs.
         "linux/ip_route_show/001_mixed_routes/expected.json",
         "linux/ip_route_show/002_linkdown_routes/expected.json",
     }
