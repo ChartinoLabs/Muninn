@@ -64,7 +64,7 @@ class VrfEntry(TypedDict):
     scan_interval: NotRequired[int]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -255,7 +255,7 @@ def _is_section_boundary(stripped: str) -> bool:
     )
 
 
-def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry] | None:
     """Parse neighbor table lines from a block."""
     neighbors: dict[str, NeighborEntry] = {}
     current_addr: str | None = None
@@ -286,7 +286,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
             current_tokens.extend(stripped.split())
 
     _flush_neighbor(neighbors, current_addr, current_tokens)
-    return neighbors
+    return neighbors if in_section else None
 
 
 # ---------------------------------------------------------------------------
@@ -311,7 +311,7 @@ _OPTIONAL_KEYS = (
 
 def _build_vrf_entry(
     fields: dict[str, Any],
-    neighbors: dict[str, NeighborEntry],
+    neighbors: dict[str, NeighborEntry] | None,
 ) -> VrfEntry:
     """Construct a VrfEntry from extracted header fields and neighbors."""
     router_id = fields.get("router_id")
@@ -329,8 +329,9 @@ def _build_vrf_entry(
         "router_id": str(router_id),
         "local_as": str(local_as),
         "main_routing_table_version": int(str(main_rt_version)),
-        "neighbors": neighbors,
     }
+    if neighbors is not None:
+        result["neighbors"] = neighbors
 
     for key in _OPTIONAL_KEYS:
         if key in fields:

@@ -58,7 +58,7 @@ class ShowBgpVrfSummaryResult(TypedDict):
     nsr_issu_sync_group_versions: NotRequired[str]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +211,7 @@ def _match_header_line(stripped: str, fields: dict[str, Any]) -> bool:
 
 def _parse_vrf_output(
     output: str,
-) -> tuple[dict[str, Any], dict[str, NeighborEntry]]:
+) -> tuple[dict[str, Any], dict[str, NeighborEntry] | None]:
     """Parse all lines from a single-VRF BGP summary output.
 
     Returns:
@@ -247,7 +247,7 @@ def _parse_vrf_output(
 
 def _build_result(
     fields: dict[str, Any],
-    neighbors: dict[str, NeighborEntry],
+    neighbors: dict[str, NeighborEntry] | None,
 ) -> ShowBgpVrfSummaryResult:
     """Build the typed result dict from parsed fields and neighbors.
 
@@ -269,8 +269,9 @@ def _build_result(
         "vrf": str(vrf_name),
         "router_id": str(router_id),
         "local_as": str(local_as),
-        "neighbors": neighbors,
     }
+    if neighbors is not None:
+        result["neighbors"] = neighbors
 
     optional_keys = (
         "state",

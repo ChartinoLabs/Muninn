@@ -104,13 +104,13 @@ class RouteDetail(TypedDict):
     known_via: str
     distance: int
     metric: int
-    candidate_default: bool
-    labeled_sr: bool
+    candidate_default: NotRequired[bool]
+    labeled_sr: NotRequired[bool]
     route_type: NotRequired[str]
     tag: NotRequired[int]
     installed: NotRequired[str]
     installed_age: NotRequired[str]
-    paths: list[RouteDetailPath]
+    paths: NotRequired[list[RouteDetailPath]]
     route_version: NotRequired[int]
     local_label: NotRequired[str]
     ip_precedence: NotRequired[str]
@@ -402,8 +402,6 @@ def _apply_known_via(match: re.Match[str], route: dict) -> None:
     route["known_via"] = match["known_via"]
     route["distance"] = int(match["distance"])
     route["metric"] = int(match["metric"])
-    route["candidate_default"] = False
-    route["labeled_sr"] = False
     for item in match["rest"].split(","):
         item = item.strip()
         if item == "candidate default path":
@@ -446,7 +444,6 @@ def _start_entry(match: re.Match[str], state: _DetailState) -> None:
     route: dict = {
         "prefix": match["prefix"],
         "mask": int(match["mask"]),
-        "paths": [],
     }
     state.routes[f"{match['prefix']}/{match['mask']}"] = route
     state.route, state.path, state.section = route, None, None
@@ -454,6 +451,7 @@ def _start_entry(match: re.Match[str], state: _DetailState) -> None:
 
 def _handle_section_line(line: str, route: dict, state: _DetailState) -> bool:
     if line == "Routing Descriptor Blocks":
+        route.setdefault("paths", [])
         state.section = "paths"
         return True
     if line == "Redist Advertisers:":

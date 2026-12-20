@@ -34,7 +34,7 @@ class Hop(TypedDict):
 class Family(TypedDict):
     """Per-family gateway and next hop table."""
 
-    processing: dict[str, Processing]
+    processing: NotRequired[dict[str, Processing]]
     gateway_address_family: NotRequired[str]
     table_id: NotRequired[str]
     nexthop_count: NotRequired[int]
@@ -46,7 +46,7 @@ class Family(TypedDict):
     epe_label_version: NotRequired[int]
     epe_downloaded_version: NotRequired[int]
     epe_standby_version: NotRequired[int]
-    nexthops: dict[str, dict[str, Hop]]
+    nexthops: NotRequired[dict[str, dict[str, Hop]]]
 
 
 class Result(TypedDict):
@@ -84,7 +84,7 @@ def _headers(family: Family, lines: list[str]) -> None:
         if line.endswith(" Processing") and line not in _SECTIONS:
             stats = None
         elif line in _SECTIONS:
-            stats = family["processing"].setdefault(_SECTIONS[line], {})
+            stats = family.setdefault("processing", {}).setdefault(_SECTIONS[line], {})
         elif stats is not None and line.startswith("Time Spent: "):
             stats["time_spent_seconds"] = float(line[12:].removesuffix(" secs"))
         elif stats is not None and line.startswith("Received: "):
@@ -133,7 +133,7 @@ def _rows(family: Family, lines: list[str]) -> None:
             line = line[groups.end() :]
         if flags and re.match(r"\d+\s", line):
             metric, table, notifications, last, event, refs = line.split()
-            tables = family["nexthops"].setdefault(pending, {})
+            tables = family.setdefault("nexthops", {}).setdefault(pending, {})
             if table in tables or not re.fullmatch(r"\([^)]+\)", event):
                 raise ValueError(line)
             tables[table] = Hop(
@@ -166,17 +166,17 @@ class ShowBgpAllAllNexthopsParser(BaseParser[Result]):
         result = Result(address_families={})
         for block in re.split(r"(?m)^[ \t]*Address Family: ", output)[1:]:
             name, *lines = map(str.strip, block.splitlines())
-            family = Family(processing={}, nexthops={})
+            family = Family()
             _headers(family, lines)
-            _rows(family, lines)
             if not name or name in result["address_families"]:
                 raise ValueError(name)
-            if (
-                len(family) == 2
-                and not family["processing"]
-                and not any(line.startswith("Next Hop ") for line in lines)
+            if family.get("nexthop_count") == 0 or any(
+                line.startswith("Next Hop ") for line in lines
             ):
+                family.setdefault("nexthops", {})
+            if not family:
                 raise ValueError("Missing address family data")
+            _rows(family, lines)
             result["address_families"][name] = family
         if not result["address_families"]:
             raise ValueError("Missing BGP address families")

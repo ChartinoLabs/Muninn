@@ -49,9 +49,9 @@ class RouteEntry(TypedDict):
     label: NotRequired[str]
     metric: NotRequired[int]
     locprf: NotRequired[int]
-    weight: int
+    weight: NotRequired[int]
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteDistinguisherEntry(TypedDict):
@@ -75,7 +75,7 @@ class ShowBgpL2vpnEvpnResult(TypedDict):
     nsr_initial_initsync_version: NotRequired[str]
     nsr_issu_sync_group_versions: NotRequired[str]
     scan_interval: NotRequired[int]
-    route_distinguishers: dict[str, RouteDistinguisherEntry]
+    route_distinguishers: NotRequired[dict[str, RouteDistinguisherEntry]]
     total_prefixes: NotRequired[int]
     total_paths: NotRequired[int]
 
@@ -177,7 +177,7 @@ def _parse_vrf_from_rd_annotation(annotation: str) -> str | None:
 
 def _parse_data_fields(
     tokens: list[str],
-) -> tuple[str, str | None, int | None, int | None, int, str, str]:
+) -> tuple[str, str | None, int | None, int | None, int | None, str, str | None]:
     """Parse the data portion of a route line into individual fields.
 
     Args:
@@ -202,20 +202,22 @@ def _parse_data_fields(
         label = tokens[idx]
         idx += 1
 
-    # Last token is always the origin code
+    # A row may end after the weight, without an origin code.
     if idx >= len(tokens):
         msg = "Insufficient tokens for route data"
         raise ValueError(msg)
 
     origin_char = tokens[-1]
-    origin = _ORIGIN_MAP.get(origin_char, "incomplete")
+    origin = _ORIGIN_MAP.get(origin_char)
 
     # Remaining tokens between (next_hop/label) and origin code
     middle = tokens[idx:-1]
+    if not middle and origin_char.isdecimal():
+        middle = [origin_char]
 
     # Parse middle tokens: [metric] [locprf] weight [as_path_numbers...]
     # For EVPN routes, AS path numbers appear after weight
-    # Heuristic: weight is always present; metric/locprf precede it
+    # Heuristic: weight is normally present; metric/locprf precede it
     # We identify the split point based on count:
     #   1 token  -> weight
     #   2 tokens -> locprf, weight
@@ -224,12 +226,10 @@ def _parse_data_fields(
     #              OR locprf, weight, as_path... (if no metric)
     metric: int | None = None
     locprf: int | None = None
-    weight: int = 0
+    weight: int | None = None
     as_path_parts: list[str] = []
 
-    if len(middle) == 0:
-        weight = 0
-    elif len(middle) == 1:
+    if len(middle) == 1:
         weight = int(middle[0])
     elif len(middle) == 2:
         locprf = int(middle[0])
@@ -238,7 +238,7 @@ def _parse_data_fields(
         metric = int(middle[0])
         locprf = int(middle[1])
         weight = int(middle[2])
-    else:
+    elif middle:
         # 4+ tokens: first 3 are metric, locprf, weight; rest is AS path
         # But if metric is absent, first 2 are locprf, weight; rest is AS path
         # Use heuristic: if first token is very large (>= 100) and second is
@@ -282,9 +282,11 @@ def _build_route_entry(
         "status_codes": status,
         "network": network,
         "next_hop": next_hop,
-        "weight": weight,
-        "origin": origin,
     }
+    if weight is not None:
+        entry["weight"] = weight
+    if origin is not None:
+        entry["origin"] = origin
     if as_path:
         entry["as_path"] = as_path
     if label is not None:
@@ -608,8 +610,13 @@ class ShowBgpL2vpnEvpnParser(BaseParser["ShowBgpL2vpnEvpnResult"]):
             "router_id": str(router_id),
             "local_as": str(local_as),
             "main_routing_table_version": int(str(main_rt_version)),
-            "route_distinguishers": route_distinguishers,
         }
+        if (
+            route_distinguishers
+            or total_prefixes == 0
+            or any(_COLUMN_HEADER_RE.match(line) for line in header_lines)
+        ):
+            result["route_distinguishers"] = route_distinguishers
 
         _apply_optional_fields(result, header, total_prefixes, total_paths)
         return result

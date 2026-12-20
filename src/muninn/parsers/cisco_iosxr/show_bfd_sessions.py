@@ -22,7 +22,7 @@ class BfdSessionEntry(TypedDict):
     async_detect_time_ms: NotRequired[int]
     async_interval_ms: NotRequired[int]
     async_multiplier: NotRequired[int]
-    hardware_offload: bool
+    hardware_offload: NotRequired[bool]
     npu: NotRequired[str]
 
 
@@ -155,7 +155,6 @@ class ShowBfdSessionsParser(BaseParser["dict[str, BfdSessionEntry]"]):
         entry = BfdSessionEntry(
             interface=interface,
             state=match.group("state").upper(),
-            hardware_offload=False,
         )
         for prefix in ("echo", "async"):
             _apply_timer(entry, match, prefix)
@@ -167,8 +166,9 @@ class ShowBfdSessionsParser(BaseParser["dict[str, BfdSessionEntry]"]):
         match: re.Match[str],
     ) -> None:
         """Apply hardware offload and NPU info from the second line."""
-        hw_raw = match.group("hw").strip()
-        entry["hardware_offload"] = hw_raw.lower() == "yes"
+        hw_raw = match.group("hw").strip().lower()
+        if hw_raw in {"yes", "no", "disabled", "off"}:
+            entry["hardware_offload"] = hw_raw == "yes"
 
         npu_raw = match.group("npu").strip()
         if npu_raw not in _NPU_NA_VALUES:

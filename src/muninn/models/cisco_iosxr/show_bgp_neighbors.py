@@ -63,7 +63,7 @@ class NeighborDetailModel(MuninnModel):
     foreign_port: int
     last_reset: str | None = None
     last_reset_reason: str | None = None
-    address_families: dict[str, AddressFamilyDetailModel]
+    address_families: dict[str, AddressFamilyDetailModel] | None = None
 
 
 class ShowBgpNeighborsModel(RootModel[dict[str, NeighborDetailModel]]):

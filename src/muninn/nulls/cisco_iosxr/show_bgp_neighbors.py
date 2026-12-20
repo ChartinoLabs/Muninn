@@ -55,7 +55,7 @@ class NeighborDetailWithNulls(TypedDict):
     foreign_port: int
     last_reset: str | None
     last_reset_reason: str | None
-    address_families: dict[str, AddressFamilyDetailWithNulls]
+    address_families: dict[str, AddressFamilyDetailWithNulls] | None
 
 
 ShowBgpNeighborsResultWithNulls = dict[str, NeighborDetailWithNulls]

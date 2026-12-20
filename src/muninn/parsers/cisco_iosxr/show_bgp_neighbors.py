@@ -73,7 +73,7 @@ class NeighborDetail(TypedDict):
     foreign_port: int
     last_reset: NotRequired[str]
     last_reset_reason: NotRequired[str]
-    address_families: dict[str, AddressFamilyDetail]
+    address_families: NotRequired[dict[str, AddressFamilyDetail]]
 
 
 ShowBgpNeighborsResult = dict[str, NeighborDetail]
@@ -302,8 +302,9 @@ def _build_neighbor_entry(
         "local_port": header["local_port"],
         "foreign_host": header["foreign_host"],
         "foreign_port": header["foreign_port"],
-        "address_families": address_families,
     }
+    if address_families:
+        result["address_families"] = address_families
 
     _copy_optional_fields(header, result)
     return result
