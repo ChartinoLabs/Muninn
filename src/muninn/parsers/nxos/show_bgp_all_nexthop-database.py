@@ -22,24 +22,24 @@ class NexthopEntry(TypedDict):
     flags: str
     refcount: int
     igp_cost: int
-    igp_route_type: int
-    igp_preference: int
-    attached: bool
-    local: bool
-    reachable: bool
-    labeled: bool
-    resolve_time: str
-    rib_route: str
-    metric_next_advertise: str
-    rnh_epoch: int
+    igp_route_type: NotRequired[int]
+    igp_preference: NotRequired[int]
+    attached: NotRequired[bool]
+    local: NotRequired[bool]
+    reachable: NotRequired[bool]
+    labeled: NotRequired[bool]
+    resolve_time: NotRequired[str]
+    rib_route: NotRequired[str]
+    metric_next_advertise: NotRequired[str]
+    rnh_epoch: NotRequired[int]
     attached_nexthops: NotRequired[dict[str, AttachedNexthopEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
     """Schema for an address family nexthop database."""
 
-    trigger_delay_critical_ms: int
-    trigger_delay_non_critical_ms: int
+    trigger_delay_critical_ms: NotRequired[int]
+    trigger_delay_non_critical_ms: NotRequired[int]
     nexthops: NotRequired[dict[str, NexthopEntry]]
 
 
@@ -96,39 +96,27 @@ _METRIC_ADVERTISE_RE = re.compile(r"^Metric next advertise:\s+(?P<value>.+)$")
 _RNH_EPOCH_RE = re.compile(r"^RNH epoch:\s+(?P<epoch>\d+)")
 
 
-def _parse_nexthop_flags(flags_str: str) -> dict[str, bool]:
+def _parse_nexthop_flags(flags_str: str, entry: NexthopEntry) -> None:
     """Parse the nexthop status flags string into boolean fields."""
     tokens = flags_str.strip().split()
-    attached = False
-    local = False
-    reachable = False
-    labeled = False
-
     for token in tokens:
         token_lower = token.lower()
         if token_lower == "attached":  # nosec B105
-            attached = True
+            entry["attached"] = True
         elif token_lower == "not-attached":  # nosec B105
-            attached = False
+            entry["attached"] = False
         elif token_lower == "local":  # nosec B105
-            local = True
+            entry["local"] = True
         elif token_lower == "not-local":  # nosec B105
-            local = False
+            entry["local"] = False
         elif token_lower == "reachable":  # nosec B105
-            reachable = True
+            entry["reachable"] = True
         elif token_lower == "unreachable":  # nosec B105
-            reachable = False
+            entry["reachable"] = False
         elif token_lower == "labeled":  # nosec B105
-            labeled = True
+            entry["labeled"] = True
         elif token_lower == "not-labeled":  # nosec B105
-            labeled = False
-
-    return {
-        "attached": attached,
-        "local": local,
-        "reachable": reachable,
-        "labeled": labeled,
-    }
+            entry["labeled"] = False
 
 
 def _try_match_nexthop_detail(line: str, entry: NexthopEntry) -> bool:
@@ -150,11 +138,7 @@ def _try_match_nexthop_detail(line: str, entry: NexthopEntry) -> bool:
 
     m = _NEXTHOP_FLAGS_RE.match(line)
     if m:
-        flags = _parse_nexthop_flags(m.group("flags"))
-        entry["attached"] = flags["attached"]
-        entry["local"] = flags["local"]
-        entry["reachable"] = flags["reachable"]
-        entry["labeled"] = flags["labeled"]
+        _parse_nexthop_flags(m.group("flags"), entry)
         return True
 
     m = _RESOLVE_TIME_RE.match(line)
@@ -182,16 +166,6 @@ def _build_nexthop_entry(m: re.Match[str]) -> NexthopEntry:
         "flags": m.group("flags"),
         "refcount": int(m.group("refcount")),
         "igp_cost": int(m.group("igp_cost")),
-        "igp_route_type": 0,
-        "igp_preference": 0,
-        "attached": False,
-        "local": False,
-        "reachable": False,
-        "labeled": False,
-        "resolve_time": "",
-        "rib_route": "",
-        "metric_next_advertise": "",
-        "rnh_epoch": 0,
     }
 
 
@@ -217,10 +191,7 @@ def _parse_output(output: str) -> ShowBgpAllNexthopDatabaseResult:
             _flush_af(vrfs, current_vrf, current_af, current_af_entry)
             current_vrf = m.group("vrf")
             current_af = m.group("af").lower()
-            current_af_entry = {
-                "trigger_delay_critical_ms": 0,
-                "trigger_delay_non_critical_ms": 0,
-            }
+            current_af_entry = {}
             current_nexthop = None
             current_nexthop_addr = None
             continue

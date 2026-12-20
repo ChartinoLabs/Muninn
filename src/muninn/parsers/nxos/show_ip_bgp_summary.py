@@ -20,7 +20,7 @@ class BracketEntries(TypedDict):
     bytes: int
 
 
-class MemoryInfo(TypedDict):
+class MemoryInfo(TypedDict, total=False):
     """Schema for NX-OS BGP memory statistics."""
 
     network_entries: int
@@ -61,10 +61,10 @@ class AddressFamilyEntry(TypedDict):
     table_version: int
     config_peers: int
     capable_peers: int
-    memory: MemoryInfo
+    memory: NotRequired[MemoryInfo]
     dampening: NotRequired[DampeningInfo]
     received_paths: NotRequired[int]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 class VrfEntry(TypedDict):
@@ -171,40 +171,37 @@ def _split_sections(
 
 def _parse_memory(lines: list[str]) -> MemoryInfo:
     """Parse memory statistics from section lines."""
-    network_entries = 0
-    paths = 0
-    bytes_used = 0
-    attribute_entries: BracketEntries = {"count": 0, "bytes": 0}
-    as_path_entries: BracketEntries = {"count": 0, "bytes": 0}
-    community_entries: BracketEntries = {"count": 0, "bytes": 0}
-    clusterlist_entries: BracketEntries = {"count": 0, "bytes": 0}
-
+    memory: MemoryInfo = {}
     for line in lines:
         if m := _COMPACT_MEMORY_RE.match(line):
-            network_entries = int(m.group(1))
-            paths = int(m.group(2))
-            bytes_used = int(m.group(3))
+            memory["network_entries"] = int(m.group(1))
+            memory["paths"] = int(m.group(2))
+            memory["bytes_used"] = int(m.group(3))
             continue
 
         if m := _BRACKET_LINE1_RE.match(line):
-            attribute_entries = {"count": int(m.group(1)), "bytes": int(m.group(2))}
-            as_path_entries = {"count": int(m.group(3)), "bytes": int(m.group(4))}
+            memory["attribute_entries"] = {
+                "count": int(m.group(1)),
+                "bytes": int(m.group(2)),
+            }
+            memory["as_path_entries"] = {
+                "count": int(m.group(3)),
+                "bytes": int(m.group(4)),
+            }
             continue
 
         if m := _BRACKET_LINE2_RE.match(line):
-            community_entries = {"count": int(m.group(1)), "bytes": int(m.group(2))}
-            clusterlist_entries = {"count": int(m.group(3)), "bytes": int(m.group(4))}
+            memory["community_entries"] = {
+                "count": int(m.group(1)),
+                "bytes": int(m.group(2)),
+            }
+            memory["clusterlist_entries"] = {
+                "count": int(m.group(3)),
+                "bytes": int(m.group(4)),
+            }
             continue
 
-    return {
-        "network_entries": network_entries,
-        "paths": paths,
-        "bytes_used": bytes_used,
-        "attribute_entries": attribute_entries,
-        "as_path_entries": as_path_entries,
-        "community_entries": community_entries,
-        "clusterlist_entries": clusterlist_entries,
-    }
+    return memory
 
 
 def _parse_dampening(lines: list[str]) -> DampeningInfo | None:
@@ -369,9 +366,11 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
         "table_version": header.table_version,
         "config_peers": header.config_peers,
         "capable_peers": header.capable_peers,
-        "memory": _parse_memory(lines),
-        "neighbors": _parse_neighbors(lines),
     }
+    if memory := _parse_memory(lines):
+        entry["memory"] = memory
+    if any(_NEIGHBOR_HEADER_RE.match(line) for line in lines):
+        entry["neighbors"] = _parse_neighbors(lines)
 
     if (dampening := _parse_dampening(lines)) is not None:
         entry["dampening"] = dampening
