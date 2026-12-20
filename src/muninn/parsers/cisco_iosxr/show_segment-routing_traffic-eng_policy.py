@@ -108,7 +108,9 @@ def _preference(policy: Policy, line: str) -> Candidate:
     m = re.fullmatch(r"Preference: (\d+) \(([^)]+)\)((?: \([^)]+\))*)", line)
     if not m or m[1] in policy.setdefault("candidates", {}):
         raise ValueError("Invalid or duplicate candidate preference")
-    entry = Candidate(origin=m[2], flags=re.findall(r"\(([^)]+)\)", m[3]))
+    entry = Candidate(origin=m[2])
+    if m[3]:
+        entry["flags"] = re.findall(r"\(([^)]+)\)", m[3])
     policy["candidates"][m[1]] = entry
     return entry
 

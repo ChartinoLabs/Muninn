@@ -1,7 +1,7 @@
 """Filtered IOS XR IPv4 RIB views."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -70,7 +70,7 @@ class ShowRouteVrfAllIpv4BgpParser(BaseParser[BgpRoutes]):
 class ConnectedRoute(TypedDict):
     """Attachments to one connected network."""
 
-    interfaces: list[str]
+    interfaces: NotRequired[list[str]]
 
 
 @register(OS.CISCO_IOSXR, "show route vrf default ipv4 connected")
@@ -83,14 +83,13 @@ class ShowRouteVrfDefaultIpv4ConnectedParser(BaseParser[dict[str, ConnectedRoute
     def parse(cls, output: str) -> dict[str, ConnectedRoute]:
         """Collect all attached interfaces."""
         data = cast(ShowRouteResult, parse_route_table(output, _ROUTE))
-        return {
-            prefix: {
-                "interfaces": [
-                    hop["interface"] for hop in route["next_hops"] if "interface" in hop
-                ]
-            }
-            for prefix, route in data["routes"].items()
-        }
+        result: dict[str, ConnectedRoute] = {}
+        for prefix, route in data["routes"].items():
+            links = [
+                hop["interface"] for hop in route["next_hops"] if "interface" in hop
+            ]
+            result[prefix] = {"interfaces": links} if links else {}
+        return result
 
 
 class RouteCounts(TypedDict):

@@ -39,7 +39,7 @@ class Table(TypedDict):
 
     table_id: str
     last_path_event: NotRequired[str]
-    prefixes: dict[str, Route]
+    prefixes: NotRequired[dict[str, Route]]
 
 
 class Result(TypedDict):
@@ -110,6 +110,8 @@ def _table(table: Table, lines: list[str]) -> None:
     has_label = any(
         line.startswith("Prefix/Len") and "Local-Label" in line for line in lines
     )
+    if any(line.startswith("Prefix/Len") for line in lines):
+        table["prefixes"] = {}
     route = None
     path = None
     for line in lines:
@@ -118,7 +120,7 @@ def _table(table: Table, lines: list[str]) -> None:
             continue
         if re.match(r"[\da-fA-F.:]+/\d+(?:\s|$)", line):
             prefix, *fields = line.split(maxsplit=1)
-            route = table["prefixes"].setdefault(prefix, {})
+            route = table.setdefault("prefixes", {}).setdefault(prefix, {})
             path = None
             if not fields:
                 continue
@@ -164,9 +166,9 @@ class ShowStaticTopologyDetailParser(BaseParser[Result]):
             tables = result["vrfs"].setdefault(m[1], {}).setdefault(m[3], {})
             if m[4] in tables:
                 raise ValueError(header)
-            table = Table(table_id=m[2], prefixes={})
+            table = Table(table_id=m[2])
             _table(table, lines)
-            if not all(table["prefixes"].values()):
+            if not all(table.get("prefixes", {}).values()):
                 raise ValueError("Incomplete static route")
             tables[m[4]] = table
         if not result["vrfs"]:

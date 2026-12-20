@@ -1,7 +1,7 @@
 """Parser for 'show rpl <policy or set> <name> references' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -27,7 +27,7 @@ class ShowRplReferencesResult(TypedDict):
     """
 
     counts: ReferenceCounts
-    references: dict[str, dict[str, str]]
+    references: NotRequired[dict[str, dict[str, str]]]
 
 
 _COUNT_RE = re.compile(
@@ -69,7 +69,10 @@ class ShowRplReferencesParser(BaseParser["ShowRplReferencesResult"]):
         """Parse the count table and the referencing policies."""
         counts: dict[str, int] = {}
         references: dict[str, dict[str, str]] = {}
+        has_table = False
         for line in output.splitlines():
+            if line.split() == ["Usage", "Status", "Route-policy"]:
+                has_table = True
             if (
                 not line.strip()
                 or _LEGEND_RE.match(line)
@@ -94,7 +97,7 @@ class ShowRplReferencesParser(BaseParser["ShowRplReferencesResult"]):
         if missing:
             msg = f"Missing RPL reference counts: {', '.join(sorted(missing))}"
             raise ValueError(msg)
-        return {
+        result: ShowRplReferencesResult = {
             "counts": {
                 "direct": counts["direct"],
                 "indirect": counts["indirect"],
@@ -102,5 +105,7 @@ class ShowRplReferencesParser(BaseParser["ShowRplReferencesResult"]):
                 "inactive": counts["inactive"],
                 "unused": counts["unused"],
             },
-            "references": references,
         }
+        if references or has_table or not (counts["direct"] or counts["indirect"]):
+            result["references"] = references
+        return result

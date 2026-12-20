@@ -24,8 +24,8 @@ class Sessions(TypedDict):
     """SSH sessions by direction and ID."""
 
     version: NotRequired[str]
-    incoming: dict[str, Algorithms]
-    outgoing: dict[str, Algorithms]
+    incoming: NotRequired[dict[str, Algorithms]]
+    outgoing: NotRequired[dict[str, Algorithms]]
 
 
 @register(OS.CISCO_IOSXR, "show ssh session details")
@@ -37,7 +37,7 @@ class ShowSshSessionDetailsParser(BaseParser[Sessions]):
     @classmethod
     def parse(cls, output: str) -> Sessions:
         """Read IOS-XR ssh session details output."""
-        result = Sessions(incoming={}, outgoing={})
+        result = Sessions()
         sessions = None
         header = False
         for raw in output.splitlines():
@@ -47,9 +47,9 @@ class ShowSshSessionDetailsParser(BaseParser[Sessions]):
             elif line.split()[:2] == ["id", "key-exchange"]:
                 header = True
             elif line == "Incoming Session":
-                sessions = result["incoming"]
+                sessions = result.setdefault("incoming", {})
             elif line == "Outgoing connection":
-                sessions = result["outgoing"]
+                sessions = result.setdefault("outgoing", {})
             elif line.lower().endswith((" session", " connection")):
                 sessions = None
             elif header and sessions is not None and re.match(r"\d+(?:\s|$)", line):
@@ -66,4 +66,5 @@ class ShowSshSessionDetailsParser(BaseParser[Sessions]):
                 )
         if not header and sessions is None and "version" not in result:
             raise ValueError("No SSH session data")
-        return result
+        # Preserve the empty table result for a bare column header.
+        return result or Sessions(incoming={}, outgoing={})
