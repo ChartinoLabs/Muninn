@@ -1,7 +1,7 @@
 """Parser for 'show interfaces summary' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -26,7 +26,7 @@ class ShowInterfacesSummaryResult(TypedDict):
     """
 
     all_types: InterfaceTypeSummaryEntry
-    by_type: dict[str, InterfaceTypeSummaryEntry]
+    by_type: NotRequired[dict[str, InterfaceTypeSummaryEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show interfaces summary")
@@ -107,7 +107,7 @@ class ShowInterfacesSummaryParser(BaseParser[ShowInterfacesSummaryResult]):
             msg = "No ALL TYPES summary row found in output"
             raise ValueError(msg)
 
-        return ShowInterfacesSummaryResult(
-            all_types=all_types,
-            by_type=by_type,
-        )
+        result = ShowInterfacesSummaryResult(all_types=all_types)
+        if by_type or all_types["total"] == 0:
+            result["by_type"] = by_type
+        return result

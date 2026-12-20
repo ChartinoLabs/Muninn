@@ -140,7 +140,8 @@ def _on_local_state(entry: dict, m: re.Match[str]) -> None:
     entry["state"] = m.group("state")
     if m.group("priority"):
         entry["priority"] = int(m.group("priority"))
-        entry["preempt"] = m.group("preempt") is not None
+        if m.group("preempt"):
+            entry["preempt"] = True
 
 
 def _on_timers(entry: dict, m: re.Match[str]) -> None:
@@ -160,7 +161,8 @@ def _on_delay(entry: dict, m: re.Match[str]) -> None:
 
 def _on_virtual_ip(entry: dict, m: re.Match[str]) -> None:
     entry["virtual_ip"] = m.group("ip")
-    entry["virtual_ip_configured"] = m.group("configured") is not None
+    if m.group("configured"):
+        entry["virtual_ip_configured"] = True
 
 
 def _on_router(entry: dict, m: re.Match[str]) -> None:
@@ -176,7 +178,8 @@ def _on_router(entry: dict, m: re.Match[str]) -> None:
 
 def _on_virtual_mac(entry: dict, m: re.Match[str]) -> None:
     entry["virtual_mac"] = m.group("mac")
-    entry["virtual_mac_configured"] = m.group("configured") is not None
+    if m.group("configured"):
+        entry["virtual_mac_configured"] = True
     entry["virtual_mac_state"] = m.group("state")
 
 

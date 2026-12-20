@@ -27,7 +27,7 @@ class CoreContext(TypedDict):
 class NodeContexts(TypedDict):
     """Schema for one node: its core dumps keyed by context number."""
 
-    contexts: dict[str, CoreContext]
+    contexts: NotRequired[dict[str, CoreContext]]
 
 
 class ShowContextResult(TypedDict):
@@ -113,10 +113,14 @@ class ShowContextParser(BaseParser[ShowContextResult]):
         context: CoreContext | None = None
         for line in map(str.strip, output.splitlines()):
             if (match := _NODE_RE.match(line)) is not None:
-                node = nodes.setdefault(match["node"], {"contexts": {}})
+                node = nodes.setdefault(match["node"], {})
                 context = None
+            elif node is not None and line == "No context":
+                node.setdefault("contexts", {})
             elif node is not None and (match := _CONTEXT_RE.match(line)) is not None:
-                context = node["contexts"].setdefault(match["number"], {})
+                context = node.setdefault("contexts", {}).setdefault(
+                    match["number"], {}
+                )
             elif context is not None and line:
                 _record(context, line)
         if not nodes:

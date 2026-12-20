@@ -36,21 +36,23 @@ def _read_release(line: str, result: Summary) -> None:
 
 
 def _start_fixes(result: Summary, count: int) -> None:
-    if "committed_fixes" in result:
+    if "fix_count" in result:
         raise ValueError("Duplicate committed fixes section")
-    result.update(fix_count=count, committed_fixes={})
+    result["fix_count"] = count
+    if count == 0:
+        result["committed_fixes"] = {}
 
 
 def _read_fix(line: str, result: Summary) -> None:
     fix, _, names = line.partition(":")
     packages = [name.strip() for name in names.split(",")]
     if (
-        "committed_fixes" not in result
+        "fix_count" not in result
         or not re.fullmatch(r"CSC\w+", fix)
         or not all(len(name.split()) == 1 for name in packages)
     ):
         raise ValueError(f"Invalid committed fix: {line}")
-    previous = result["committed_fixes"].setdefault(fix, [])
+    previous = result.setdefault("committed_fixes", {}).setdefault(fix, [])
     if set(previous).intersection(packages):
         raise ValueError(f"Duplicate package for {fix}")
     previous.extend(packages)
