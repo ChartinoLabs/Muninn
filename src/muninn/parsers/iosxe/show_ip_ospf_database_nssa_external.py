@@ -38,7 +38,7 @@ class ProcessEntry(TypedDict):
     """A single OSPF process with its NSSA external LSAs."""
 
     router_id: str
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[str, AreaEntry]]
 
 
 class ShowIpOspfDatabaseNssaExternalResult(TypedDict):
@@ -169,14 +169,14 @@ def _parse_processes(
             current_area = None
             processes[process_id] = {
                 "router_id": router_id,
-                "areas": {},
             }
             continue
 
         m = _AREA_RE.match(line)
-        if m:
+        if m and current_process_id is not None:
             _flush_lsa()
             current_area = m.group(1)
+            processes[current_process_id].setdefault("areas", {})
             continue
 
         if _LS_AGE_RE.match(line):

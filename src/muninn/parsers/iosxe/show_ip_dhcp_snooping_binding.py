@@ -22,7 +22,7 @@ class DhcpSnoopingBindingEntry(TypedDict):
 class DhcpSnoopingInterface(TypedDict):
     """Schema for DHCP snooping bindings on an interface."""
 
-    vlan: dict[str, DhcpSnoopingBindingEntry]
+    vlan: NotRequired[dict[str, DhcpSnoopingBindingEntry]]
     additional: NotRequired[dict[str, dict[str, DhcpSnoopingBindingEntry]]]
     static: NotRequired[dict[str, dict[str, str]]]
 
@@ -88,7 +88,7 @@ class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult
                 interfaces = result.setdefault("interfaces", {})
                 interface = cls._normalize_interface(entry_match.group("interface"))
                 vlan = entry_match.group("vlan")
-                interface_entry = interfaces.setdefault(interface, {"vlan": {}})
+                interface_entry = interfaces.setdefault(interface, {})
                 mac = entry_match["mac"]
                 ip = entry_match["ip"]
                 if entry_match["type"] == "static":
@@ -104,7 +104,7 @@ class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult
                 }
 
                 # Preserve the legacy first row and retain other clients on the VLAN.
-                if vlan in interface_entry["vlan"]:
+                if vlan in interface_entry.setdefault("vlan", {}):
                     extra = interface_entry.setdefault("additional", {}).setdefault(
                         vlan, {}
                     )

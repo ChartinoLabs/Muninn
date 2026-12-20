@@ -27,7 +27,7 @@ IdpromValue = str | int | float | dict[str, LinkReach]
 class Transceiver(TypedDict):
     """Module readings and optional lane and IDPROM data."""
 
-    module: dict[str, Reading]
+    module: NotRequired[dict[str, Reading]]
     lanes: NotRequired[dict[str, dict[str, Reading]]]
     idprom: NotRequired[dict[str, IdpromValue]]
     pages: NotRequired[dict[str, dict[str, str]]]
@@ -46,7 +46,7 @@ def _add_reading(
     entry: Transceiver, metric: str, units: list[str], parts: list[str]
 ) -> None:
     key = _METRICS[metric]
-    readings = entry["module"]
+    readings = entry.get("module")
     if metric in {"Current", "Transmit Power", "Receive Power"}:
         if len(parts) != 6 or not (is_placeholder(parts[0]) or parts[0].isdecimal()):
             msg = "Invalid transceiver lane row"
@@ -54,6 +54,8 @@ def _add_reading(
         lane, *parts = parts
         if not is_placeholder(lane):
             readings = entry.setdefault("lanes", {}).setdefault(lane, {})
+    if readings is None:
+        readings = entry.setdefault("module", {})
     if key in readings or len(parts) != 5:
         msg = f"Duplicate or malformed {metric} row"
         raise ValueError(msg)
@@ -136,7 +138,7 @@ def _idprom_interface(line: str, interfaces: dict[str, Transceiver]) -> str:
 
 def _idprom(lines: Iterator[str]) -> Transceiver:
     """Read through the IDPROM section up to the measurement legend."""
-    entry = Transceiver(module={})
+    entry = Transceiver()
     fields: dict[str, str] = {}
     pages: dict[str, dict[str, str]] = {}
     page = None
@@ -223,7 +225,7 @@ class ShowInterfacesTransceiverDetailParser(
                 port, *parts = line.split()
                 name = canonical_interface_name(port, os=OS.CISCO_IOSXE)
                 _add_reading(
-                    interfaces.setdefault(name, Transceiver(module={})),
+                    interfaces.setdefault(name, Transceiver()),
                     metric,
                     units,
                     parts,

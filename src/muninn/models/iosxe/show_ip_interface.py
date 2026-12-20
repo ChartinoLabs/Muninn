@@ -20,9 +20,9 @@ class InterfaceEntryModel(MuninnModel):
     broadcast_address: str | None = None
     address_determined_by: str | None = None
     mtu: int | None = None
-    helper_addresses: list[str]
+    helper_addresses: list[str] | None = None
     directed_broadcast_forwarding: bool | None = None
-    multicast_groups: list[str]
+    multicast_groups: list[str] | None = None
     outgoing_common_access_list: str | None = None
     outgoing_access_list: str | None = None
     inbound_common_access_list: str | None = None
@@ -48,7 +48,7 @@ class InterfaceEntryModel(MuninnModel):
     policy_routing: bool | None = None
     network_address_translation: bool | None = None
     bgp_policy_mapping: bool | None = None
-    input_features: list[str]
+    input_features: list[str] | None = None
     output_features: list[str] | None = None
     ipv4_wccp_redirect_outbound: bool | None = None
     ipv4_wccp_redirect_inbound: bool | None = None

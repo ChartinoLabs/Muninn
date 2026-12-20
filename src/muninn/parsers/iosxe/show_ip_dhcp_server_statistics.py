@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip dhcp server statistics output."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,9 +12,9 @@ from muninn.tags import ParserTag
 class ShowIpDhcpServerStatisticsResult(TypedDict):
     """Server counters, message counts by direction, and DHCP-DPM counters."""
 
-    counters: dict[str, int]
-    messages: dict[str, dict[str, int]]
-    dhcp_dpm: dict[str, int]
+    counters: NotRequired[dict[str, int]]
+    messages: NotRequired[dict[str, dict[str, int]]]
+    dhcp_dpm: NotRequired[dict[str, int]]
 
 
 _COUNTERS = {
@@ -48,12 +48,16 @@ _MESSAGE = re.compile(r"[A-Z][A-Z0-9_-]*")
 def _counter(result: ShowIpDhcpServerStatisticsResult, section: str, line: str) -> None:
     label, _, value = line.rpartition(" ")
     if label in _COUNTERS or label in _DPM:
-        target = result["counters"] if label in _COUNTERS else result["dhcp_dpm"]
+        target = (
+            result.setdefault("counters", {})
+            if label in _COUNTERS
+            else result.setdefault("dhcp_dpm", {})
+        )
         label = label.lower().replace(" ", "_")
     elif _MESSAGE.fullmatch(label) and (
         (section and value.isdecimal()) or label.startswith(("DHCP", "BOOT"))
     ):
-        if section not in result["messages"]:
+        if section not in result.get("messages", {}):
             raise ValueError(f"Missing message direction: {line}")
         target = result["messages"][section]
     elif (
@@ -78,19 +82,22 @@ class ShowIpDhcpServerStatisticsParser(BaseParser[ShowIpDhcpServerStatisticsResu
     @classmethod
     def parse(cls, output: str) -> ShowIpDhcpServerStatisticsResult:
         """Extract show ip dhcp server statistics data."""
-        result = ShowIpDhcpServerStatisticsResult(counters={}, messages={}, dhcp_dpm={})
+        result = ShowIpDhcpServerStatisticsResult()
         direction = ""
         for raw in output.splitlines():
             line = " ".join(raw.split())
             if header := re.fullmatch(r"Message (\S+)", line):
                 direction = header[1].lower()
-                result["messages"].setdefault(direction, {})
+                result.setdefault("messages", {}).setdefault(direction, {})
             elif line == "DHCP-DPM Statistics":
+                result.setdefault("dhcp_dpm", {})
                 direction = ""
             else:
                 _counter(result, direction, line)
         if not (
-            result["counters"] or result["dhcp_dpm"] or any(result["messages"].values())
+            result.get("counters")
+            or result.get("dhcp_dpm")
+            or any(result.get("messages", {}).values())
         ):
             raise ValueError("Missing DHCP statistics")
         return result

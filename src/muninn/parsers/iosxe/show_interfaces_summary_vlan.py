@@ -1,7 +1,7 @@
 """Parser for 'show interfaces summary vlan' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -32,7 +32,7 @@ class ShowInterfacesSummaryVlanResult(TypedDict):
     """
 
     total: int
-    configured_vlans: list[int]
+    configured_vlans: NotRequired[list[int]]
 
 
 def _parse_vlan_ids(lines: list[str], start: int) -> list[int]:
@@ -80,7 +80,7 @@ class ShowInterfacesSummaryVlanParser(
         """
         lines = output.splitlines()
         total: int | None = None
-        configured_vlans: list[int] = []
+        configured_vlans: list[int] | None = None
 
         for idx, line in enumerate(lines):
             total_match = _TOTAL_RE.match(line)
@@ -96,7 +96,7 @@ class ShowInterfacesSummaryVlanParser(
             msg = "Missing 'Total number of Vlan interfaces' line in output"
             raise ValueError(msg)
 
-        return ShowInterfacesSummaryVlanResult(
-            total=total,
-            configured_vlans=configured_vlans,
-        )
+        result = ShowInterfacesSummaryVlanResult(total=total)
+        if configured_vlans is not None or total == 0:
+            result["configured_vlans"] = configured_vlans or []
+        return result

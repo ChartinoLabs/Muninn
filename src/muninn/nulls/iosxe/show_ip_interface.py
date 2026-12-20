@@ -17,9 +17,9 @@ class InterfaceEntryWithNulls(TypedDict):
     broadcast_address: str | None
     address_determined_by: str | None
     mtu: int | None
-    helper_addresses: list[str]
+    helper_addresses: list[str] | None
     directed_broadcast_forwarding: bool | None
-    multicast_groups: list[str]
+    multicast_groups: list[str] | None
     outgoing_common_access_list: str | None
     outgoing_access_list: str | None
     inbound_common_access_list: str | None
@@ -45,7 +45,7 @@ class InterfaceEntryWithNulls(TypedDict):
     policy_routing: bool | None
     network_address_translation: bool | None
     bgp_policy_mapping: bool | None
-    input_features: list[str]
+    input_features: list[str] | None
     output_features: list[str] | None
     ipv4_wccp_redirect_outbound: bool | None
     ipv4_wccp_redirect_inbound: bool | None

@@ -29,7 +29,7 @@ _PORT = re.compile(r"(Port-channel\d+)\s+:\s+(\S+) \((.+)\)")
 class ShowEtherchannelLoadBalancingResult(LoadBalancing):
     """Parsed etherchannel load-balancing data."""
 
-    port_channels: dict[str, LoadBalancing]
+    port_channels: NotRequired[dict[str, LoadBalancing]]
     load_five_sec_percent: NotRequired[int]
     load_five_sec_interrupt_percent: NotRequired[int]
     load_one_min_percent: NotRequired[int]
@@ -69,9 +69,8 @@ class ShowEtherchannelLoadBalancingParser(
     @classmethod
     def parse(cls, output: str) -> ShowEtherchannelLoadBalancingResult:
         """Extract etherchannel load-balancing data."""
-        result = ShowEtherchannelLoadBalancingResult(port_channels={})
+        result = ShowEtherchannelLoadBalancingResult()
         method = algorithm = ""
-        ports = result["port_channels"]
         for line in output.splitlines():
             line = line.strip()
             if load := _LOAD.fullmatch(line):
@@ -88,7 +87,9 @@ class ShowEtherchannelLoadBalancingParser(
             elif line.startswith("LB Algo type:"):
                 algorithm = line.partition(":")[2].strip()
             elif re.match(r"Port-channel\d+(?:\s|:|$)", line):
-                _add_port(ports, line)
+                _add_port(result.setdefault("port_channels", {}), line)
+            elif line.lower().startswith("port-channel:"):
+                result.setdefault("port_channels", {})
         if not method or not algorithm:
             msg = "Missing global load-balancing method or algorithm"
             raise ValueError(msg)

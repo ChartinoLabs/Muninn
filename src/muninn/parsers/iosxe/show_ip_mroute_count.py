@@ -53,7 +53,7 @@ class Group(TypedDict):
     packets_forwarded: int
     packets_received: int
     rp_tree: NotRequired[ForwardingCounts]
-    sources: dict[str, ForwardingCounts]
+    sources: NotRequired[dict[str, ForwardingCounts]]
 
 
 class ShowIpMrouteCountResult(TypedDict):
@@ -63,7 +63,7 @@ class ShowIpMrouteCountResult(TypedDict):
     memory_bytes: int
     group_count: int
     average_sources_per_group: float
-    groups: dict[str, Group]
+    groups: NotRequired[dict[str, Group]]
 
 
 def _group(line: str) -> tuple[str, Group]:
@@ -74,12 +74,14 @@ def _group(line: str) -> tuple[str, Group]:
     )
     if not match:
         raise ValueError(f"Invalid multicast group: {line}")
-    return match[1], Group(
+    group = Group(
         source_count=int(match[2]),
         packets_forwarded=int(match[3]),
         packets_received=int(match[4]),
-        sources={},
     )
+    if group["source_count"] == 0:
+        group["sources"] = {}
+    return match[1], group
 
 
 @register(OS.CISCO_IOSXE, "show ip mroute count")
@@ -112,15 +114,17 @@ class ShowIpMrouteCountParser(BaseParser[ShowIpMrouteCountResult]):
                 if group is None or not match:
                     raise ValueError(f"Invalid multicast counts: {line}")
                 if match[1]:
-                    group["sources"][match[1]] = parse_counts(match[2])
+                    group.setdefault("sources", {})[match[1]] = parse_counts(match[2])
                 else:
                     group["rp_tree"] = parse_counts(match[2])
         if not routes or not summary:
             raise ValueError("Missing multicast statistics")
-        return ShowIpMrouteCountResult(
+        result = ShowIpMrouteCountResult(
             routes=int(routes[1]),
             memory_bytes=int(routes[2]),
             group_count=int(summary[1]),
             average_sources_per_group=float(summary[2]),
-            groups=groups,
         )
+        if groups or result["group_count"] == 0:
+            result["groups"] = groups
+        return result

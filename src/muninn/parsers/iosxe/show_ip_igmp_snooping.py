@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip igmp snooping."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -33,8 +33,8 @@ class Settings(TypedDict, total=False):
 class ShowIpIgmpSnoopingResult(TypedDict):
     """Snooping configuration by scope."""
 
-    global_settings: Settings
-    vlans: dict[str, Settings]
+    global_settings: NotRequired[Settings]
+    vlans: NotRequired[dict[str, Settings]]
 
 
 def _setting(settings: Settings, key: str, value: str) -> None:
@@ -103,4 +103,9 @@ class ShowIpIgmpSnoopingParser(BaseParser[ShowIpIgmpSnoopingResult]):
                     _setting(current, key.strip(), value.strip())
         if not global_settings and not any(vlans.values()):
             raise ValueError("No snooping settings found")
-        return {"global_settings": global_settings, "vlans": vlans}
+        result = ShowIpIgmpSnoopingResult()
+        if global_settings:
+            result["global_settings"] = global_settings
+        if vlans:
+            result["vlans"] = vlans
+        return result
