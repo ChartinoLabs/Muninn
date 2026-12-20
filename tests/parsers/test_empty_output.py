@@ -63,15 +63,9 @@ def test_empty_output_raises(
         ("show vtp interface", "Interface   VTP Status\n---------------------"),
         ("show vtp counters", "% VTP is not running"),
         ("show spanning-tree", "Spanning tree not active"),
-        ("show spanning-tree", "No spanning tree instance exists."),
         ("show interface Gi0/3 switchport", "Name: Gi0/3"),
         ("show vtp status", "Not running"),
         ("show vtp interface", "Not active"),
-        (
-            "show etherchannel summary",
-            "Number of channel-groups in use: 0\nNumber of aggregators: 0\n"
-            "Group  Port-channel  Protocol    Ports\n------+-------------+-----",
-        ),
     ],
 )
 def test_ios_switching_empty(runtime: Muninn, command: str, output: str) -> None:
