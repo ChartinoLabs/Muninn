@@ -23,9 +23,9 @@ class Circuit(TypedDict):
 class ShowL2vpnForwardingResult(TypedDict):
     """XR omits EVI identities, so retain each anonymous port state in a list."""
 
-    acs: dict[str, Circuit]
-    pseudowires: dict[str, dict[str, str]]
-    evpn_states: list[str]
+    acs: NotRequired[dict[str, Circuit]]
+    pseudowires: NotRequired[dict[str, dict[str, str]]]
+    evpn_states: NotRequired[list[str]]
     evpn_ports_up: int
 
 
@@ -34,6 +34,20 @@ _ROW = re.compile(
 )
 _WIRE = re.compile(r"mpls\s+\((\S+),\s*(\d+)\)")
 _INTERFACE = re.compile(r"[A-Za-z][\w-]*\d[\w/.:]*")
+
+
+def _result(
+    acs: dict[str, Circuit], wires: dict[str, dict[str, str]], evpn: list[str]
+) -> ShowL2vpnForwardingResult:
+    """Keep the port count even when the table has no EVPN rows."""
+    result: ShowL2vpnForwardingResult = {"evpn_ports_up": evpn.count("up")}
+    if acs:
+        result["acs"] = acs
+    if wires:
+        result["pseudowires"] = wires
+    if evpn:
+        result["evpn_states"] = evpn
+    return result
 
 
 @register(OS.CISCO_IOSXR, r"show l2vpn forwarding location (?P<location>\S+)")
@@ -73,9 +87,4 @@ class ShowL2vpnForwardingParser(BaseParser[ShowL2vpnForwardingResult]):
         if not (acs or wires or evpn):
             msg = "No forwarding segments found"
             raise ValueError(msg)
-        return {
-            "acs": acs,
-            "pseudowires": wires,
-            "evpn_states": evpn,
-            "evpn_ports_up": evpn.count("up"),
-        }
+        return _result(acs, wires, evpn)

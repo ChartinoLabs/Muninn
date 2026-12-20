@@ -93,9 +93,9 @@ class ShowL2vpnForwardingMessageCountersResult(TypedDict):
     """
 
     message_counters: dict[str, MessageCounterEntry]
-    event_trace_history: list[EventTraceEntry]
-    event_trace_total_events: int
-    round_trip_delays: dict[str, RoundTripDelayTable]
+    event_trace_history: NotRequired[list[EventTraceEntry]]
+    event_trace_total_events: NotRequired[int]
+    round_trip_delays: NotRequired[dict[str, RoundTripDelayTable]]
 
 
 # Whole entry on one line: "     message name:   count   info1   info2   [timestamp]"
@@ -477,8 +477,9 @@ class ShowL2vpnForwardingMessageCountersParser(
         message_counters, counter_end = _parse_counter_section(lines, 0)
 
         # Phase 2: Parse event trace history
-        event_trace_history: list[EventTraceEntry] = []
-        event_trace_total_events: int = 0
+        result: ShowL2vpnForwardingMessageCountersResult = {
+            "message_counters": message_counters
+        }
         rtd_start = counter_end
 
         # Find event trace header
@@ -489,6 +490,9 @@ class ShowL2vpnForwardingMessageCountersParser(
                 event_trace_history, rtd_start = _parse_event_trace(
                     lines, idx + 1, event_trace_total_events
                 )
+                result["event_trace_total_events"] = event_trace_total_events
+                if event_trace_history or event_trace_total_events == 0:
+                    result["event_trace_history"] = event_trace_history
                 break
 
         # Phase 3: Parse round-trip delay tables
@@ -498,9 +502,6 @@ class ShowL2vpnForwardingMessageCountersParser(
             msg = "No L2VPN forwarding message counter data found in output"
             raise ValueError(msg)
 
-        return ShowL2vpnForwardingMessageCountersResult(
-            message_counters=message_counters,
-            event_trace_history=event_trace_history,
-            event_trace_total_events=event_trace_total_events,
-            round_trip_delays=round_trip_delays,
-        )
+        if round_trip_delays:
+            result["round_trip_delays"] = round_trip_delays
+        return result

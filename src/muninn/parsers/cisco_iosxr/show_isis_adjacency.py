@@ -28,7 +28,7 @@ class IsisAdjacencyEntry(TypedDict):
     state: str
     hold_time: int
     uptime: NotRequired[str]
-    nsf: str
+    nsf: NotRequired[str]
     ipv4_bfd: NotRequired[str]
     ipv6_bfd: NotRequired[str]
     bfd_status: NotRequired[str]
@@ -248,8 +248,9 @@ class _IsisAdjacencyTable:
             "snpa": pending["snpa"],
             "state": pending["state"],
             "hold_time": pending["hold_time"],
-            "nsf": pending["nsf"] or "Yes",
         }
+        if pending["nsf"] is not None:
+            entry["nsf"] = pending["nsf"]
         if pending["uptime"] != "not up":
             entry["uptime"] = pending["uptime"]
 

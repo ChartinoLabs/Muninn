@@ -29,7 +29,7 @@ class ShowLoggingResult(TypedDict):
     overruns: int
 
     # Console logging
-    console_logging_enabled: bool
+    console_logging_enabled: NotRequired[bool]
     console_logging_level: NotRequired[str]
     console_logging_messages_logged: NotRequired[int]
 
@@ -47,7 +47,7 @@ class ShowLoggingResult(TypedDict):
     buffer_size_bytes: NotRequired[int]
 
     # Log entries from the buffer
-    log_entries: list[LogEntry]
+    log_entries: NotRequired[list[LogEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show logging")
@@ -196,6 +196,11 @@ class ShowLoggingParser(BaseParser[ShowLoggingResult]):
             msg = "Could not parse syslog logging status from output"
             raise ValueError(msg)
 
-        result["log_entries"] = log_entries
+        if (
+            log_entries
+            or "buffer_size_bytes" in result
+            or result.get("buffer_logging_messages_logged") == 0
+        ):
+            result["log_entries"] = log_entries
 
         return cast(ShowLoggingResult, result)

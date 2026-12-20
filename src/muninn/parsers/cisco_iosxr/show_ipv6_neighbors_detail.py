@@ -27,8 +27,8 @@ class Neighbor(TypedDict):
 class ShowIpv6NeighborsDetailResult(TypedDict):
     """Neighbors by address, interface and location."""
 
-    neighbors: dict[str, dict[str, dict[str, Neighbor]]]
-    multicast_adjacencies: dict[str, dict[str, Neighbor]]
+    neighbors: NotRequired[dict[str, dict[str, dict[str, Neighbor]]]]
+    multicast_adjacencies: NotRequired[dict[str, dict[str, Neighbor]]]
 
 
 def _entry(fields: list[str]) -> tuple[str, str, Neighbor]:
@@ -118,4 +118,9 @@ class ShowIpv6NeighborsDetailParser(BaseParser[ShowIpv6NeighborsDetailResult]):
             locations[location] = entry
         if not (header or neighbors or multicast):
             raise ValueError("Missing IPv6 neighbor table")
-        return {"neighbors": neighbors, "multicast_adjacencies": multicast}
+        result: ShowIpv6NeighborsDetailResult = {}
+        if header or neighbors:
+            result["neighbors"] = neighbors
+        if multicast:
+            result["multicast_adjacencies"] = multicast
+        return result

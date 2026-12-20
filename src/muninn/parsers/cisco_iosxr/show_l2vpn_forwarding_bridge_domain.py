@@ -28,9 +28,9 @@ class Domain(TypedDict):
     routed_interface_state: NotRequired[str]
     arp_suppression: NotRequired[str]
     nd_suppression: NotRequired[str]
-    acs: dict[str, str]
-    evpns: dict[str, str]
-    pseudowires: dict[str, Peer]
+    acs: NotRequired[dict[str, str]]
+    evpns: NotRequired[dict[str, str]]
+    pseudowires: NotRequired[dict[str, Peer]]
 
 
 class ShowL2vpnForwardingBridgeDomainResult(TypedDict):
@@ -65,7 +65,7 @@ def _settings(domain: Domain, line: str) -> None:
 
 
 def _parse_block(lines: list[str], state: str) -> Domain:
-    domain: Domain = {"state": state, "acs": {}, "evpns": {}, "pseudowires": {}}
+    domain: Domain = {"state": state}
     evpn_state = ""
     for raw in lines:
         line = raw.strip()
@@ -75,12 +75,13 @@ def _parse_block(lines: list[str], state: str) -> Domain:
             if m[1] == "EVPN":
                 evpn_state = m[2].lower()
             else:
-                domain["acs"][canonical_interface_name(m[1], os=OS.CISCO_IOSXR)] = m[2]
+                name = canonical_interface_name(m[1], os=OS.CISCO_IOSXR)
+                domain.setdefault("acs", {})[name] = m[2]
         elif evpn_state and line.startswith("Evi: "):
-            domain["evpns"][line.split()[1]] = evpn_state
+            domain.setdefault("evpns", {})[line.split()[1]] = evpn_state
             evpn_state = ""
         elif m := _WIRE.match(line):
-            peer = domain["pseudowires"].setdefault(m[1], {"pw_ids": []})
+            peer = domain.setdefault("pseudowires", {}).setdefault(m[1], {"pw_ids": []})
             peer["pw_ids"].append(m[2])
         else:
             _settings(domain, line)

@@ -18,10 +18,10 @@ class IsisNeighborDetailEntry(TypedDict):
     holdtime: int
     neighbor_type: str
     ietf_nsf: NotRequired[str]
-    area_addresses: list[str]
+    area_addresses: NotRequired[list[str]]
     ipv4_addresses: NotRequired[list[str]]
     ipv6_addresses: NotRequired[list[str]]
-    topologies: list[str]
+    topologies: NotRequired[list[str]]
     uptime: NotRequired[str]
 
 
@@ -200,8 +200,6 @@ class ShowIsisNeighborsDetailParser(BaseParser["ShowIsisNeighborsDetailResult"])
             "state": match.group("state"),
             "holdtime": int(match.group("holdtime")),
             "neighbor_type": match.group("type"),
-            "area_addresses": [],
-            "topologies": [],
         }
 
         ietf_nsf = match.group("ietf_nsf")

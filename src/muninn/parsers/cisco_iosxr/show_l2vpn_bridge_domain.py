@@ -22,7 +22,7 @@ class Vfi(TypedDict):
     """Named VFI and its peers."""
 
     state: str
-    pseudowires: dict[str, dict[str, Wire]]
+    pseudowires: NotRequired[dict[str, dict[str, Wire]]]
 
 
 class Domain(TypedDict):
@@ -33,10 +33,10 @@ class Domain(TypedDict):
     mac_limit: NotRequired[int]
     mac_limit_action: NotRequired[str]
     mac_limit_notification: NotRequired[str]
-    evpn_states: list[str]
-    acs: dict[str, str]
-    access_pws: dict[str, dict[str, Wire]]
-    vfis: dict[str, Vfi]
+    evpn_states: NotRequired[list[str]]
+    acs: NotRequired[dict[str, str]]
+    access_pws: NotRequired[dict[str, dict[str, Wire]]]
+    vfis: NotRequired[dict[str, Vfi]]
 
 
 class ShowL2vpnBridgeDomainResult(TypedDict):
@@ -55,32 +55,53 @@ _PW = re.compile(
 )
 
 
+def _record_lists(domain: Domain, match: re.Match[str]) -> None:
+    """Keep collections reported by a list heading or a zero count."""
+    fields = match.groupdict()
+    kind = fields.get("kind")
+    if kind == "ACs" or fields.get("acs") == "0":
+        domain.setdefault("acs", {})
+    if kind == "Access PWs" or fields.get("pws") == "0":
+        domain.setdefault("access_pws", {})
+    if kind in {"VFIs", "Access VFIs"} or fields.get("vfis") == "0":
+        domain.setdefault("vfis", {})
+    if kind == "EVPNs":
+        domain.setdefault("evpn_states", [])
+
+
+def _record_policy(domain: Domain, m: re.Match[str]) -> None:
+    domain.update(mac_aging_time_seconds=int(m[1]), mac_limit=int(m[2]))
+    if m[3] != "none":
+        domain["mac_limit_action"] = m[3]
+    if m[4] != "none":
+        domain["mac_limit_notification"] = m[4]
+
+
 def _parse_domain(state: str, lines: list[str]) -> Domain:
-    domain: Domain = {
-        "state": state,
-        "acs": {},
-        "access_pws": {},
-        "vfis": {},
-        "evpn_states": [],
-    }
-    wires = domain["access_pws"]
+    domain: Domain = {"state": state}
+    vfi: Vfi | None = None
     for line in lines:
         if m := _POLICY.match(line):
-            domain.update(mac_aging_time_seconds=int(m[1]), mac_limit=int(m[2]))
-            if m[3] != "none":
-                domain["mac_limit_action"] = m[3]
-            if m[4] != "none":
-                domain["mac_limit_notification"] = m[4]
+            _record_policy(domain, m)
         elif m := detail._EVPN_RE.match(line):
-            domain["evpn_states"].append(m["state"])
+            domain.setdefault("evpn_states", []).append(m["state"])
         elif m := _AC.match(line):
-            domain["acs"][canonical_interface_name(m[1], os=OS.CISCO_IOSXR)] = m[2]
-        elif detail._LIST_RE.match(line):
-            wires = domain["access_pws"]
+            name = canonical_interface_name(m[1], os=OS.CISCO_IOSXR)
+            domain.setdefault("acs", {})[name] = m[2]
+        elif m := detail._COUNTS_RE.match(line):
+            _record_lists(domain, m)
+        elif m := detail._LIST_RE.match(line):
+            vfi = None
+            _record_lists(domain, m)
         elif m := detail._VFI_RE.match(line):
-            wires = {}
-            domain["vfis"][m["name"]] = {"state": m["state"], "pseudowires": wires}
+            vfi = {"state": m["state"]}
+            domain.setdefault("vfis", {})[m["name"]] = vfi
         elif m := _PW.match(line):
+            wires = (
+                vfi.setdefault("pseudowires", {})
+                if vfi is not None
+                else domain.setdefault("access_pws", {})
+            )
             wires.setdefault(m[1], {})[m[2]] = {"state": m[3], "backup": bool(m[4])}
     return domain
 
