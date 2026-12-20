@@ -73,7 +73,7 @@ class NeighborEntry(TypedDict):
     connections_established: NotRequired[int]
     connections_dropped: NotRequired[int]
     last_reset: NotRequired[str]
-    address_families: dict[str, AddressFamilyInfo]
+    address_families: NotRequired[dict[str, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -443,7 +443,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
     entry: NeighborEntry = {
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
-        "address_families": {},
     }
     vrf = header_m.group("vrf")
     if vrf:

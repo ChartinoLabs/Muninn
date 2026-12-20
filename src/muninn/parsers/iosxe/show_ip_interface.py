@@ -25,9 +25,9 @@ class InterfaceEntry(TypedDict):
     broadcast_address: NotRequired[str]
     address_determined_by: NotRequired[str]
     mtu: NotRequired[int]
-    helper_addresses: list[str]
+    helper_addresses: NotRequired[list[str]]
     directed_broadcast_forwarding: NotRequired[bool]
-    multicast_groups: list[str]
+    multicast_groups: NotRequired[list[str]]
     outgoing_common_access_list: NotRequired[str]
     outgoing_access_list: NotRequired[str]
     inbound_common_access_list: NotRequired[str]
@@ -53,7 +53,7 @@ class InterfaceEntry(TypedDict):
     policy_routing: NotRequired[bool]
     network_address_translation: NotRequired[bool]
     bgp_policy_mapping: NotRequired[bool]
-    input_features: list[str]
+    input_features: NotRequired[list[str]]
     output_features: NotRequired[list[str]]
     ipv4_wccp_redirect_outbound: NotRequired[bool]
     ipv4_wccp_redirect_inbound: NotRequired[bool]
@@ -290,9 +290,6 @@ class ShowIpInterfaceParser(
         return InterfaceEntry(
             status=status,
             line_protocol=protocol,
-            helper_addresses=[],
-            multicast_groups=[],
-            input_features=[],
         )
 
     @staticmethod
@@ -321,8 +318,9 @@ class ShowIpInterfaceParser(
         m = _HELPER_ADDRESS_RE.match(line)
         if m:
             addr = m.group("addr")
+            helpers = entry.setdefault("helper_addresses", [])
             if addr != "not set":
-                entry["helper_addresses"].append(addr)
+                helpers.append(addr)
             return True
 
         return False
@@ -337,8 +335,7 @@ class ShowIpInterfaceParser(
         m = _MULTICAST_GROUPS_RE.match(line)
         if m:
             groups = m.group("groups").strip()
-            if groups:
-                entry["multicast_groups"].extend(groups.split())
+            entry.setdefault("multicast_groups", []).extend(groups.split())
             return True
 
         m = _VRF_RE.match(line)
@@ -358,7 +355,7 @@ class ShowIpInterfaceParser(
         m = _INPUT_FEATURES_RE.match(line)
         if m:
             features = [f.strip() for f in m.group("features").split(",") if f.strip()]
-            entry["input_features"].extend(features)
+            entry.setdefault("input_features", []).extend(features)
             return True
 
         m = _OUTPUT_FEATURES_RE.match(line)

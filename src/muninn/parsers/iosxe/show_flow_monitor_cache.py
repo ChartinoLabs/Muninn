@@ -62,7 +62,7 @@ class ShowFlowMonitorCacheResult(TypedDict):
     inactive_timeout_flows: NotRequired[int]
     update_interval_seconds: NotRequired[int]
     updates_sent: NotRequired[int]
-    flows: dict[str, dict[str, PortPairs]]
+    flows: NotRequired[dict[str, dict[str, PortPairs]]]
 
 
 _HEADER = {
@@ -119,7 +119,7 @@ def _store(result: ShowFlowMonitorCacheResult, keys: list[str], flow: Flow) -> N
         v.isdecimal() for v in (sport, dport, protocol)
     ):
         raise ValueError(f"Invalid flow key {keys}")
-    ports = result["flows"].setdefault(src, {}).setdefault(dst, {})
+    ports = result.setdefault("flows", {}).setdefault(src, {}).setdefault(dst, {})
     protocols = ports.setdefault(sport, {}).setdefault(dport, {})
     if protocol in protocols:
         raise ValueError(f"Duplicate flow {keys}")
@@ -161,6 +161,7 @@ def _flows(lines: list[str], result: ShowFlowMonitorCacheResult) -> None:
         line = raw.strip()
         if line.startswith("IPV4 SRC ADDR"):
             table = True
+            result.setdefault("flows", {})
         elif not line and record:
             _record(result, record)
             record = []
@@ -202,7 +203,8 @@ class ShowFlowMonitorCacheParser(BaseParser[ShowFlowMonitorCacheResult]):
             ):
                 raise ValueError(f"Invalid cache counter: {line}")
         result = cast(ShowFlowMonitorCacheResult, fields)
-        result["flows"] = {}
+        if result.get("current_entries") == 0:
+            result["flows"] = {}
         _flows(lines, result)
         if "cache_type" not in result:
             raise ValueError("Missing flow cache header")

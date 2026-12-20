@@ -34,7 +34,7 @@ class Entry(TypedDict):
     oif_a_count: NotRequired[int]
     software: NotRequired[ForwardingCounts]
     hardware: NotRequired[ForwardingCounts]
-    interfaces: dict[str, Item]
+    interfaces: NotRequired[dict[str, Item]]
 
 
 Groups = dict[str, dict[str, Entry]]
@@ -53,7 +53,7 @@ def _entry(groups: Groups, line: str) -> Entry:
     if not match:
         raise ValueError(f"Invalid MFIB entry: {line}")
     source, group, flags = match.groups()
-    entry = Entry(interfaces={})
+    entry = Entry()
     if not missing(flags.strip()):
         entry["flags"] = flags.split()
     groups.setdefault(group, {})[source] = entry
@@ -70,7 +70,9 @@ def _item(entry: Entry, line: str) -> Item:
         item["flags"] = flags.split()
     if detail and not missing(detail):
         item["detail"] = detail
-    entry["interfaces"][canonical_interface_name(name, os=OS.CISCO_IOSXE)] = item
+    entry.setdefault("interfaces", {})[
+        canonical_interface_name(name, os=OS.CISCO_IOSXE)
+    ] = item
     return item
 
 

@@ -20,7 +20,7 @@ class PathEntry(TypedDict):
     locprf: NotRequired[int]
     weight: int
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteEntry(TypedDict):
@@ -216,8 +216,9 @@ def _build_path_entry(
         "status_codes": status_codes,
         "next_hop": next_hop,
         "weight": weight,
-        "origin": origin,
     }
+    if origin:
+        entry["origin"] = origin
     if path_type:
         entry["path_type"] = path_type
     if as_path:

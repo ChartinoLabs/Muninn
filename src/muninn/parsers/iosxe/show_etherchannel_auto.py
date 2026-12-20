@@ -33,7 +33,7 @@ class ShowEtherchannelAutoResult(TypedDict):
 
     num_channel_groups: int
     num_aggregators: int
-    port_channels: dict[str, PortChannelEntry]
+    port_channels: NotRequired[dict[str, PortChannelEntry]]
 
 
 _STATUS_MAP: dict[str, str] = {
@@ -188,12 +188,15 @@ class ShowEtherchannelAutoParser(BaseParser[ShowEtherchannelAutoResult]):
         num_aggregators: int | None = None
         port_channels: dict[str, PortChannelEntry] = {}
         current_group: str | None = None
+        table = False
 
         for line in output.splitlines():
             stripped = line.strip()
             if not stripped or SEPARATOR_DASH_SPACE_RE.match(stripped):
                 continue
 
+            if stripped.split()[:2] == ["Group", "Port-channel"]:
+                table = True
             match = _NUM_CHANNEL_GROUPS_RE.search(stripped)
             if match:
                 num_channel_groups = int(match.group("value"))
@@ -215,8 +218,10 @@ class ShowEtherchannelAutoParser(BaseParser[ShowEtherchannelAutoResult]):
 
         _validate_required_fields(num_channel_groups, num_aggregators)
 
-        return ShowEtherchannelAutoResult(
+        result = ShowEtherchannelAutoResult(
             num_channel_groups=cast(int, num_channel_groups),
             num_aggregators=cast(int, num_aggregators),
-            port_channels=port_channels,
         )
+        if table or port_channels or num_channel_groups == 0:
+            result["port_channels"] = port_channels
+        return result

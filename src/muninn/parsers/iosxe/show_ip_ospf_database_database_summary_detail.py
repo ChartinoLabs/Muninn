@@ -1,7 +1,7 @@
 """Parser for 'show ip ospf database database-summary detail' on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -35,7 +35,7 @@ class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    routers: dict[str, RouterSummary]
+    routers: NotRequired[dict[str, RouterSummary]]
 
 
 class ShowIpOspfDatabaseDatabaseSummaryDetailResult(TypedDict):
@@ -91,7 +91,7 @@ def _parse_output(output: str) -> dict[str, ProcessEntry]:
         if m:
             router_id = m.group(1)
             process_id = m.group(2)
-            current_process = {"router_id": router_id, "routers": {}}
+            current_process = {"router_id": router_id}
             processes[process_id] = current_process
             current_router = None
             continue
@@ -103,7 +103,7 @@ def _parse_output(output: str) -> dict[str, ProcessEntry]:
         if m:
             adv_router = m.group(1)
             current_router = {"lsa_types": {}}
-            current_process["routers"][adv_router] = current_router
+            current_process.setdefault("routers", {})[adv_router] = current_router
             continue
 
         if current_router is None:

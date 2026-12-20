@@ -20,7 +20,7 @@ class ShowHostsSummaryResult(TypedDict):
 
     default_domain: NotRequired[str]
     domain_list: NotRequired[list[str]]
-    name_servers: list[str]
+    name_servers: NotRequired[list[str]]
     local_cache_entries: int
     dynamic_cache_entries: int
 
@@ -124,7 +124,7 @@ class ShowHostsSummaryParser(BaseParser[ShowHostsSummaryResult]):
             ValueError: If either cache-entry count line is missing from
                 the output.
         """
-        result: dict = {"name_servers": []}
+        result: dict = {}
         saw_local = False
         saw_dynamic = False
 

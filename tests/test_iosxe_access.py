@@ -8,7 +8,7 @@ def test_ip_dhcp_pool_name_with_spaces() -> None:
     result = Muninn().parse(
         "ios-xe", "show ip dhcp pool", "Pool VLAN 10 DATA :\n Total addresses : 254"
     )
-    assert result == {"VLAN 10 DATA": {"ranges": {}, "total_addresses": 254}}
+    assert result == {"VLAN 10 DATA": {"total_addresses": 254}}
 
 
 def test_device_tracking_database_repeated_age() -> None:

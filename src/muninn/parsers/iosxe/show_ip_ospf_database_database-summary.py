@@ -59,8 +59,8 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process database summary."""
 
     router_id: str
-    areas: dict[str, AreaSummaryEntry]
-    process_summary: ProcessSummaryEntry
+    areas: NotRequired[dict[str, AreaSummaryEntry]]
+    process_summary: NotRequired[ProcessSummaryEntry]
 
 
 ShowIpOspfDatabaseDatabaseSummaryResult = dict[str, ProcessEntry]
@@ -188,8 +188,6 @@ class ShowIpOspfDatabaseDatabaseSummaryParser(
                 current_process_id = proc_match.group(2)
                 result[current_process_id] = {
                     "router_id": router_id,
-                    "areas": {},
-                    "process_summary": {},
                 }
                 idx += 1
                 continue
@@ -198,7 +196,7 @@ class ShowIpOspfDatabaseDatabaseSummaryParser(
             if area_match and current_process_id is not None:
                 area_id = area_match.group(1)
                 area_entry, idx = _try_area_section(lines, idx, area_id)
-                result[current_process_id]["areas"][area_id] = area_entry
+                result[current_process_id].setdefault("areas", {})[area_id] = area_entry
                 continue
 
             proc_sum_match = _PROCESS_SUMMARY_RE.match(line.strip())
