@@ -1,13 +1,18 @@
 """Parser for 'show interface capabilities' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_capabilities import (
+        ShowInterfaceCapabilitiesResultWithNulls,
+    )
 
 
 class InterfaceCapabilitiesEntry(TypedDict):
@@ -182,7 +187,9 @@ def _save_block(
 
 @register(OS.CISCO_NXOS, "show interface capabilities")
 class ShowInterfaceCapabilitiesParser(
-    BaseParser[ShowInterfaceCapabilitiesResult],
+    BaseParser[
+        ShowInterfaceCapabilitiesResult, "ShowInterfaceCapabilitiesResultWithNulls"
+    ],
 ):
     """Parser for 'show interface capabilities' command on NX-OS.
 

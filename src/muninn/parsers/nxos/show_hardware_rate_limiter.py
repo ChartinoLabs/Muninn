@@ -1,12 +1,17 @@
 """NX-OS hardware rate limits by module and class."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_hardware_rate_limiter import (
+        ShowHardwareRateLimiterResultWithNulls,
+    )
 
 
 class RateLimit(TypedDict):
@@ -25,7 +30,9 @@ class ShowHardwareRateLimiterResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show hardware rate-limiter")
-class ShowHardwareRateLimiterParser(BaseParser[ShowHardwareRateLimiterResult]):
+class ShowHardwareRateLimiterParser(
+    BaseParser[ShowHardwareRateLimiterResult, "ShowHardwareRateLimiterResultWithNulls"]
+):
     """Parse module tables, preserving spaces in class names."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.QOS})

@@ -1,12 +1,15 @@
 """Parser for 'show crypto eli all' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_eli_all import ShowCryptoEliAllResultWithNulls
 
 # Hardware Encryption : INACTIVE
 _HW_ENCRYPTION_RE = re.compile(
@@ -536,7 +539,9 @@ def _parse_engines(
 
 
 @register(OS.CISCO_IOSXE, "show crypto eli all")
-class ShowCryptoEliAllParser(BaseParser[ShowCryptoEliAllResult]):
+class ShowCryptoEliAllParser(
+    BaseParser[ShowCryptoEliAllResult, "ShowCryptoEliAllResultWithNulls"]
+):
     """Parser for 'show crypto eli all' on IOS-XE.
 
     Extracts hardware encryption status, crypto engine details

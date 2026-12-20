@@ -1,12 +1,15 @@
 """Parse current IOS-XR redundancy roles and standby readiness."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_redundancy import ShowRedundancyResultWithNulls
 
 
 class RedundancyNode(TypedDict):
@@ -59,7 +62,9 @@ def _parse_status(line: str, node: str, current: RedundancyNode) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show redundancy")
-class ShowRedundancyParser(BaseParser[ShowRedundancyResult]):
+class ShowRedundancyParser(
+    BaseParser[ShowRedundancyResult, "ShowRedundancyResultWithNulls"]
+):
     """Read current state without treating boot history as readiness reports."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.REDUNDANCY})

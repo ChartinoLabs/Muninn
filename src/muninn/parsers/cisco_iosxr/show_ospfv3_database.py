@@ -1,7 +1,7 @@
 """IOS-XR OSPFv3 database tables."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._ospf import insert, logical_lines, sections, tables
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospfv3_database import DatabasesWithNulls
 
 
 class Lsa(TypedDict):
@@ -117,7 +120,7 @@ def parse_database(output: str) -> Databases:
     r"show ospfv3(?: (?P<process_id>\S+))? database",
     doc_template="show ospfv3 [<process-id>] database",
 )
-class ShowOspfv3DatabaseParser(BaseParser[Databases]):
+class ShowOspfv3DatabaseParser(BaseParser[Databases, "DatabasesWithNulls"]):
     """Parse show ospfv3 database output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

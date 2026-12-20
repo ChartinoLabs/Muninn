@@ -1,12 +1,17 @@
 """Parse Layer 2 consistency checker results on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_consistency_checker_l2_module import (
+        ShowConsistencyCheckerL2ModuleResultWithNulls,
+    )
 
 
 class Check(TypedDict):
@@ -24,7 +29,10 @@ class ShowConsistencyCheckerL2ModuleResult(TypedDict):
 
 @register(OS.CISCO_NXOS, r"show consistency-checker l2 module (?P<module>\d+)")
 class ShowConsistencyCheckerL2ModuleParser(
-    BaseParser[ShowConsistencyCheckerL2ModuleResult]
+    BaseParser[
+        ShowConsistencyCheckerL2ModuleResult,
+        "ShowConsistencyCheckerL2ModuleResultWithNulls",
+    ]
 ):
     """Retain aborted checks even when the hardware unit is unavailable."""
 

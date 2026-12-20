@@ -1,13 +1,18 @@
 """Parser for 'show environment all' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_environment_all import (
+        ShowEnvironmentAllResultWithNulls,
+    )
 
 
 class FanEntry(TypedDict):
@@ -268,7 +273,9 @@ def _apply_ps_not_present(
 
 
 @register(OS.CISCO_IOSXE, "show environment all")
-class ShowEnvironmentAllParser(BaseParser[ShowEnvironmentAllResult]):
+class ShowEnvironmentAllParser(
+    BaseParser[ShowEnvironmentAllResult, "ShowEnvironmentAllResultWithNulls"]
+):
     """Parser for 'show environment all' command.
 
     Example output::

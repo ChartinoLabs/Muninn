@@ -1,7 +1,7 @@
 """Parse IOS-XR `show arp detail`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS_RE, MAC_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_arp_detail import ShowArpDetailResultWithNulls
 
 
 class ArpEntry(TypedDict):
@@ -52,7 +55,9 @@ def _entry(fields: list[str]) -> tuple[str, ArpEntry]:
     r"show arp(?: vrf (?P<vrf>\S+))? detail",
     doc_template="show arp [vrf <vrf>] detail",
 )
-class ShowArpDetailParser(BaseParser[ShowArpDetailResult]):
+class ShowArpDetailParser(
+    BaseParser[ShowArpDetailResult, "ShowArpDetailResultWithNulls"]
+):
     """Parse show arp detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})

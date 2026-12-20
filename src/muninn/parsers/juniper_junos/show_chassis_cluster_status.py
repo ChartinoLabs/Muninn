@@ -1,12 +1,17 @@
 """Parser for 'show chassis cluster status' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_chassis_cluster_status import (
+        ShowChassisClusterStatusResultWithNulls,
+    )
 
 # Sentinel values that mean "no data" in chassis cluster output.
 _NO_VALUE_SENTINELS = frozenset({"n/a", "N/A", "none", "None", "NONE"})
@@ -42,7 +47,9 @@ class ShowChassisClusterStatusResult(TypedDict):
 
 @register(OS.JUNIPER_JUNOS, "show chassis cluster status")
 class ShowChassisClusterStatusParser(
-    BaseParser[ShowChassisClusterStatusResult],
+    BaseParser[
+        ShowChassisClusterStatusResult, "ShowChassisClusterStatusResultWithNulls"
+    ],
 ):
     """Parser for 'show chassis cluster status' command on Juniper Junos.
 

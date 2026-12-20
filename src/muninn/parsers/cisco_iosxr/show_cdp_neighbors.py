@@ -1,13 +1,18 @@
 """Parse Cisco IOS-XR `show cdp neighbors`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cdp_neighbors import (
+        ShowCdpNeighborsResultWithNulls,
+    )
 
 
 class CdpNeighbor(TypedDict):
@@ -25,7 +30,9 @@ class ShowCdpNeighborsResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show cdp neighbors")
-class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
+class ShowCdpNeighborsParser(
+    BaseParser[ShowCdpNeighborsResult, "ShowCdpNeighborsResultWithNulls"]
+):
     """Read show cdp neighbors on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CDP})

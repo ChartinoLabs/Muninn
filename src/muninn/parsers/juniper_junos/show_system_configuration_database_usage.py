@@ -1,12 +1,17 @@
 """Parser for 'show system configuration database usage' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_system_configuration_database_usage import (
+        ShowSystemConfigurationDatabaseUsageResultWithNulls,
+    )
 
 
 class ShowSystemConfigurationDatabaseUsageResult(TypedDict):
@@ -34,7 +39,10 @@ _LINE_PATTERN = re.compile(r"^(?P<label>[^:]+):\s+(?P<value>[\d.]+)\s+MB\s*$")
 
 @register(OS.JUNIPER_JUNOS, "show system configuration database usage")
 class ShowSystemConfigurationDatabaseUsageParser(
-    BaseParser[ShowSystemConfigurationDatabaseUsageResult],
+    BaseParser[
+        ShowSystemConfigurationDatabaseUsageResult,
+        "ShowSystemConfigurationDatabaseUsageResultWithNulls",
+    ],
 ):
     """Parser for 'show system configuration database usage' on Juniper Junos.
 

@@ -1,12 +1,17 @@
 """Parser for 'show controllers fabric fia drops egress location' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_fabric_fia_drops_egress_location import (  # noqa: E501
+        ShowControllersFabricFiaDropsEgressLocationResultWithNulls,
+    )
 
 
 class FiaDropCounters(TypedDict):
@@ -32,7 +37,10 @@ class ShowControllersFabricFiaDropsEgressLocationResult(TypedDict):
     r"show controllers fabric fia drops egress location (?P<location>\S+)",
 )
 class ShowControllersFabricFiaDropsEgressLocationParser(
-    BaseParser[ShowControllersFabricFiaDropsEgressLocationResult],
+    BaseParser[
+        ShowControllersFabricFiaDropsEgressLocationResult,
+        "ShowControllersFabricFiaDropsEgressLocationResultWithNulls",
+    ],
 ):
     """Parser for 'show controllers fabric fia drops egress location' on IOS-XR.
 

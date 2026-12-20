@@ -1,12 +1,15 @@
 """Parse IOS-XR show install commit summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_commit_summary import SummaryWithNulls
 
 
 class Summary(TypedDict, total=False):
@@ -59,7 +62,7 @@ def _read_fix(line: str, result: Summary) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show install commit summary")
-class ShowInstallCommitSummaryParser(BaseParser[Summary]):
+class ShowInstallCommitSummaryParser(BaseParser[Summary, "SummaryWithNulls"]):
     """Parse show install commit summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

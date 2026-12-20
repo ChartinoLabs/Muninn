@@ -1,12 +1,15 @@
 """Parse ICMP echo response settings on ISE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_icmp_status import ShowIcmpStatusResultWithNulls
 
 
 class ShowIcmpStatusResult(TypedDict):
@@ -16,7 +19,9 @@ class ShowIcmpStatusResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show icmp_status")
-class ShowIcmpStatusParser(BaseParser[ShowIcmpStatusResult]):
+class ShowIcmpStatusParser(
+    BaseParser[ShowIcmpStatusResult, "ShowIcmpStatusResultWithNulls"]
+):
     """Read the ICMP echo setting."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CONNECTIVITY})

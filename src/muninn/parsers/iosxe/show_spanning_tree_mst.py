@@ -1,7 +1,7 @@
 """Parse IOS-XE MST region and instance summaries."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_interfac
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_spanning_tree_mst import (
+        ShowSpanningTreeMstResultWithNulls,
+    )
 
 
 class MstInstance(TypedDict):
@@ -75,7 +80,9 @@ def _instance(ranges: str, body: str) -> MstInstance:
 
 @register(OS.CISCO_IOSXE, "show spanning-tree mst")
 @register(OS.CISCO_IOSXE, r"show spanning-tree mst (?P<instance>\d+)")
-class ShowSpanningTreeMstParser(BaseParser[ShowSpanningTreeMstResult]):
+class ShowSpanningTreeMstParser(
+    BaseParser[ShowSpanningTreeMstResult, "ShowSpanningTreeMstResultWithNulls"]
+):
     """Parse all MST instances or a single selected tree."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.STP})

@@ -1,13 +1,18 @@
 """Parser for 'show mac address-table dynamic' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mac_address_table_dynamic import (
+        ShowMacAddressTableDynamicResultWithNulls,
+    )
 
 
 class MacAddressEntry(TypedDict):
@@ -30,7 +35,11 @@ class ShowMacAddressTableDynamicResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show mac address-table dynamic")
-class ShowMacAddressTableDynamicParser(BaseParser[ShowMacAddressTableDynamicResult]):
+class ShowMacAddressTableDynamicParser(
+    BaseParser[
+        ShowMacAddressTableDynamicResult, "ShowMacAddressTableDynamicResultWithNulls"
+    ]
+):
     """Parser for 'show mac address-table dynamic' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

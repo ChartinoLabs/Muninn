@@ -1,7 +1,7 @@
 """Parse IOS-XR show cef [vrf <vrf>] [<afi>] <prefix> detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._routing_fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cef_prefix_detail import ResultWithNulls
 
 
 class Resolution(TypedDict, total=False):
@@ -343,7 +346,7 @@ def _paths(result: Result, lines: list[str]) -> None:
     ),
     doc_template="show cef [vrf <vrf>] [<afi>] <prefix> detail",
 )
-class ShowCefPrefixDetailParser(BaseParser[Result]):
+class ShowCefPrefixDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show cef [vrf <vrf>] [<afi>] <prefix> detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

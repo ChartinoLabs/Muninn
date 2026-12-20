@@ -1,13 +1,16 @@
 """Parser for 'show inventory' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_inventory import ShowInventoryResultWithNulls
 
 
 class SystemInfo(TypedDict):
@@ -93,7 +96,9 @@ def _clean_optional(value: str) -> str | None:
 
 
 @register(OS.ARISTA_EOS, "show inventory")
-class ShowInventoryParser(BaseParser[ShowInventoryResult]):
+class ShowInventoryParser(
+    BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
     """Parser for 'show inventory' command on Arista EOS.
 
     Parses system information, power supplies, fan modules, port summary,

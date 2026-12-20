@@ -1,13 +1,16 @@
 """Parser for 'show pppatm session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_pppatm_session import ShowPppAtmSessionResultWithNulls
 
 
 class PppAtmSessionRow(TypedDict):
@@ -165,7 +168,9 @@ def _parse_pppatm_session(output: str) -> ShowPppAtmSessionResult:
 
 
 @register(OS.CISCO_IOSXE, "show pppatm session")
-class ShowPppAtmSessionParser(BaseParser[ShowPppAtmSessionResult]):
+class ShowPppAtmSessionParser(
+    BaseParser[ShowPppAtmSessionResult, "ShowPppAtmSessionResultWithNulls"]
+):
     """Parser for 'show pppatm session' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

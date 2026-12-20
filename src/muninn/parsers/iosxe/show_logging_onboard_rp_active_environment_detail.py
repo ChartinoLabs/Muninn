@@ -1,13 +1,18 @@
 """Parser for 'show logging onboard rp active environment detail' on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_logging_onboard_rp_active_environment_detail import (
+        ShowLoggingOnboardRpActiveEnvironmentDetailResultWithNulls,
+    )
 
 
 class HardwareInfo(TypedDict):
@@ -130,7 +135,10 @@ def _is_skip_line(line: str) -> bool:
 
 @register(OS.CISCO_IOSXE, "show logging onboard rp active environment detail")
 class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
-    BaseParser[ShowLoggingOnboardRpActiveEnvironmentDetailResult],
+    BaseParser[
+        ShowLoggingOnboardRpActiveEnvironmentDetailResult,
+        "ShowLoggingOnboardRpActiveEnvironmentDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show logging onboard rp active environment detail'.
 

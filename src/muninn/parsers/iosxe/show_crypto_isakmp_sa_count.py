@@ -1,12 +1,17 @@
 """Parser for 'show crypto isakmp sa count' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_isakmp_sa_count import (
+        ShowCryptoIsakmpSaCountResultWithNulls,
+    )
 
 _COUNTER_RE = re.compile(
     r"^\s*(?P<label>Active|Standby|Currently being negotiated|Dead)"
@@ -31,7 +36,9 @@ class ShowCryptoIsakmpSaCountResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto isakmp sa count")
-class ShowCryptoIsakmpSaCountParser(BaseParser[ShowCryptoIsakmpSaCountResult]):
+class ShowCryptoIsakmpSaCountParser(
+    BaseParser[ShowCryptoIsakmpSaCountResult, "ShowCryptoIsakmpSaCountResultWithNulls"]
+):
     """Parser for 'show crypto isakmp sa count' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

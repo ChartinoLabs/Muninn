@@ -2,13 +2,18 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_interface import (
+        ShowIsisInterfaceResultWithNulls,
+    )
 
 
 class IsisTopologyEntry(TypedDict):
@@ -140,7 +145,9 @@ class _ParseState:
 
 
 @register(OS.CISCO_IOSXR, "show isis interface")
-class ShowIsisInterfaceParser(BaseParser["ShowIsisInterfaceResult"]):
+class ShowIsisInterfaceParser(
+    BaseParser["ShowIsisInterfaceResult", "ShowIsisInterfaceResultWithNulls"]
+):
     """Parser for 'show isis interface' command on IOS-XR.
 
     Parses IS-IS interface configuration and state information.

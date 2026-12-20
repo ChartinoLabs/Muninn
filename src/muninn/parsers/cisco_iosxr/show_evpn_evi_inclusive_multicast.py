@@ -1,12 +1,17 @@
 """Parse IOS-XR 'show evpn evi inclusive-multicast'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, TypeVar
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_evi_inclusive_multicast import (
+        ShowEvpnEviInclusiveMulticastResultWithNulls,
+    )
 
 
 class Origin(TypedDict):
@@ -35,7 +40,9 @@ def add_origin(rows: dict[str, dict[str, dict[str, T]]], line: str, entry: T) ->
 
 @register(OS.CISCO_IOSXR, r"show evpn evi vpn-id (?P<vpn_id>\d+) inclusive-multicast")
 @register(OS.CISCO_IOSXR, "show evpn evi inclusive-multicast")
-class ShowEvpnEviInclusiveMulticastParser(BaseParser[Origins]):
+class ShowEvpnEviInclusiveMulticastParser(
+    BaseParser[Origins, "ShowEvpnEviInclusiveMulticastResultWithNulls"]
+):
     """Parse evpn evi inclusive-multicast output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

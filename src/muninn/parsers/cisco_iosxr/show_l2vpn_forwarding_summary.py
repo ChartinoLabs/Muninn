@@ -6,12 +6,17 @@ replication lists.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_summary import (
+        ShowL2vpnForwardingSummaryResultWithNulls,
+    )
 
 
 class SharedMemory(TypedDict):
@@ -405,7 +410,9 @@ def _match_xconnect_bp_line(line: str, result: XconnectEntries) -> bool:
     r"show l2vpn forwarding summary private location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingSummaryParser(
-    BaseParser["ShowL2vpnForwardingSummaryResult"],
+    BaseParser[
+        "ShowL2vpnForwardingSummaryResult", "ShowL2vpnForwardingSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show l2vpn forwarding summary private location' on IOS-XR.
 

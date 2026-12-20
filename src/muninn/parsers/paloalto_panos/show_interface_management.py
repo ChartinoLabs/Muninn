@@ -1,13 +1,18 @@
 """Parser for 'show interface management' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_interface_management import (
+        ShowInterfaceManagementResultWithNulls,
+    )
 
 
 class ShowInterfaceManagementCounters(TypedDict):
@@ -85,7 +90,9 @@ _UNKNOWN_VALUES = frozenset({"unknown", ""})
 
 
 @register(OS.PALOALTO_PANOS, "show interface management")
-class ShowInterfaceManagementParser(BaseParser[ShowInterfaceManagementResult]):
+class ShowInterfaceManagementParser(
+    BaseParser[ShowInterfaceManagementResult, "ShowInterfaceManagementResultWithNulls"]
+):
     """Parser for 'show interface management' command on Palo Alto PAN-OS.
 
     Parses link status (speed/duplex/state), MAC address, IP configuration,

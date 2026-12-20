@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_bfd_neighbors_details import (
+        ShowBfdNeighborsDetailsResultWithNulls,
+    )
 
 
 class BfdTimers(TypedDict, total=False):
@@ -316,7 +321,7 @@ def _sessions(output: str) -> Iterator[BfdSessionEntry]:
 @register(OS.CISCO_IOSXE, "show bfd neighbors details")
 @register(OS.CISCO_IOS, "show bfd neighbors details")
 class ShowBfdNeighborsDetailsParser(
-    BaseParser[ShowBfdNeighborsDetailsResult],
+    BaseParser[ShowBfdNeighborsDetailsResult, "ShowBfdNeighborsDetailsResultWithNulls"],
 ):
     """Parser for 'show bfd neighbors details' on IOS and IOS-XE.
 

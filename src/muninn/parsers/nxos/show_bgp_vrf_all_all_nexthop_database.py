@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_vrf_all_all_nexthop_database import (
+        ShowBgpVrfAllAllNexthopDatabaseResultWithNulls,
+    )
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -247,7 +252,10 @@ def _process_line(
 
 @register(OS.CISCO_NXOS, "show bgp vrf all all nexthop-database")
 class ShowBgpVrfAllAllNexthopDatabaseParser(
-    BaseParser["ShowBgpVrfAllAllNexthopDatabaseResult"],
+    BaseParser[
+        "ShowBgpVrfAllAllNexthopDatabaseResult",
+        "ShowBgpVrfAllAllNexthopDatabaseResultWithNulls",
+    ],
 ):
     """Parser for 'show bgp vrf all all nexthop-database' on NX-OS.
 

@@ -1,13 +1,18 @@
 """Parser for 'show platform sudi pki' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_sudi_pki import (
+        ShowPlatformSudiPkiResultWithNulls,
+    )
 
 
 class SudiIssuerEntry(TypedDict):
@@ -67,7 +72,9 @@ def _extract_issuer(line: str) -> tuple[str, SudiIssuerEntry] | None:
 
 
 @register(OS.CISCO_IOSXE, "show platform sudi pki")
-class ShowPlatformSudiPkiParser(BaseParser["ShowPlatformSudiPkiResult"]):
+class ShowPlatformSudiPkiParser(
+    BaseParser["ShowPlatformSudiPkiResult", "ShowPlatformSudiPkiResultWithNulls"]
+):
     """Parser for 'show platform sudi pki' command.
 
     Example output::

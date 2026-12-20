@@ -5,7 +5,15 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, ForwardRef, Literal, NotRequired, TypedDict, get_args
+from typing import (
+    Any,
+    ForwardRef,
+    Literal,
+    NotRequired,
+    TypedDict,
+    get_args,
+    get_origin,
+)
 
 import pytest
 
@@ -17,12 +25,17 @@ from muninn.parsers.iosxe.show_ip_interface import ShowIpInterfaceParser
 
 _TESTS = Path(__file__).parent
 _SCRIPT = _TESTS.parent / "scripts" / "generate_schemas.py"
-_MODELS = _TESTS.parent / "src" / "muninn" / "models"
-_CASES = [
-    (f"{path.parent.name}.{path.stem}", case)
-    for path in sorted(_MODELS.glob("*/*.py"))
-    for case in sorted((_TESTS / "parsers" / path.parent.name / path.stem).glob("*/"))
-]
+_CASES = sorted(
+    path.parent for path in (_TESTS / "parsers").glob("*/*/*/expected.json")
+)
+_RUNTIME = Muninn()
+
+
+def _command(case: Path) -> str:
+    override = case.parent / "command.txt"
+    if override.exists():
+        return override.read_text().strip()
+    return case.parent.name.replace("_", " ")
 
 
 def test_generated_schemas_are_up_to_date() -> None:
@@ -37,23 +50,32 @@ def test_generated_schemas_are_up_to_date() -> None:
 
 
 @pytest.mark.parametrize(
-    ("module", "case"), _CASES, ids=[f"{module}/{case.name}" for module, case in _CASES]
+    "case", _CASES, ids=[str(case.relative_to(_TESTS / "parsers")) for case in _CASES]
 )
-def test_strategies_agree(module: str, case: Path) -> None:
+def test_strategies_agree(case: Path) -> None:
     """Both generated forms keep the parser's data and add the same nulls."""
-    name = module.split(".")[1].title().replace("_", "")
-    model = getattr(importlib.import_module(f"muninn.models.{module}"), f"{name}Model")
-    parser = getattr(
-        importlib.import_module(f"muninn.parsers.{module}"), f"{name}Parser"
-    )
     output = (case / "input.txt").read_text()
+    parser, _ = _RUNTIME._select(case.parent.parent.name, _command(case), output)
+    module = parser.__module__.replace(".parsers.", ".models.", 1)
+    model = getattr(
+        importlib.import_module(module),
+        parser.__name__.removesuffix("Parser") + "Model",
+    )
     result = model.parse(output)
     expected = json.loads((case / "expected.json").read_text())
     assert result.model_dump(exclude_unset=True) == expected
     assert result.model_dump() == parser.parse_with_nulls(output)
 
 
-@pytest.mark.parametrize("module", sorted({module for module, _ in _CASES}))
+@pytest.mark.parametrize(
+    "module",
+    [
+        str(path.relative_to(_TESTS.parent / "src" / "muninn" / "models"))[:-3].replace(
+            "/", "."
+        )
+        for path in sorted((_TESTS.parent / "src/muninn/models").glob("*/*.py"))
+    ],
+)
 def test_parser_names_its_generated_type(module: str) -> None:
     """Without it, ``parse_with_nulls`` is typed as ``dict[str, Any]``."""
     nulls = importlib.import_module(f"muninn.nulls.{module}")
@@ -62,11 +84,12 @@ def test_parser_names_its_generated_type(module: str) -> None:
         for value in vars(importlib.import_module(f"muninn.parsers.{module}")).values()
         if isinstance(value, type)
         and issubclass(value, BaseParser)
-        and value is not BaseParser
+        and value.__module__ == f"muninn.parsers.{module}"
     ]
     assert parsers
     for parser in parsers:
-        linked = get_args(parser.__orig_bases__[0])[1]
+        base = next(b for b in parser.__orig_bases__ if get_origin(b) is BaseParser)
+        linked = get_args(base)[1]
         assert isinstance(linked, ForwardRef), parser
         assert hasattr(nulls, linked.__forward_arg__)
 

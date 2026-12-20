@@ -1,12 +1,17 @@
 """Parser for 'show crypto isakmp key' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_isakmp_key import (
+        ShowCryptoIsakmpKeyResultWithNulls,
+    )
 
 # Column header line:
 #   "Keyring      Hostname/Address                            Preshared Key"
@@ -48,7 +53,9 @@ class ShowCryptoIsakmpKeyResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto isakmp key")
-class ShowCryptoIsakmpKeyParser(BaseParser[ShowCryptoIsakmpKeyResult]):
+class ShowCryptoIsakmpKeyParser(
+    BaseParser[ShowCryptoIsakmpKeyResult, "ShowCryptoIsakmpKeyResultWithNulls"]
+):
     """Parser for 'show crypto isakmp key' on Cisco IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

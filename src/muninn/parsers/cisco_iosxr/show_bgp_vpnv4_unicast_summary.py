@@ -11,7 +11,7 @@ with an ``address_families`` key containing a ``"default"`` entry (since
 no explicit Address Family header is present in this output).
 """
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,12 +22,19 @@ from muninn.parsers.cisco_iosxr.show_bgp_summary import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vpnv4_unicast_summary import (
+        ShowBgpSummaryResultWithNulls,
+    )
+
 __all__ = ["ShowBgpVpnv4UnicastSummaryParser"]
 
 
 @register(OS.CISCO_IOSXR, "show bgp vpnv4 unicast summary")
 @register(OS.CISCO_IOSXR, "show bgp vpnv6 unicast summary")
-class ShowBgpVpnv4UnicastSummaryParser(BaseParser["ShowBgpSummaryResult"]):
+class ShowBgpVpnv4UnicastSummaryParser(
+    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp vpnv4|vpnv6 unicast summary' on Cisco IOS-XR.
 
     Parses BGP process information, speaker table, and neighbor summary

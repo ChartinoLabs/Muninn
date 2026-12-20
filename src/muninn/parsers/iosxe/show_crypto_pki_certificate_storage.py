@@ -1,12 +1,17 @@
 """Parser for 'show crypto pki certificate storage' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_certificate_storage import (
+        ShowCryptoPkiCertificateStorageResultWithNulls,
+    )
 
 _ENTRY_RE = re.compile(
     r"^(?P<trustpoint>\S+)"
@@ -32,7 +37,10 @@ class ShowCryptoPkiCertificateStorageResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show crypto pki certificate storage")
 class ShowCryptoPkiCertificateStorageParser(
-    BaseParser[ShowCryptoPkiCertificateStorageResult],
+    BaseParser[
+        ShowCryptoPkiCertificateStorageResult,
+        "ShowCryptoPkiCertificateStorageResultWithNulls",
+    ],
 ):
     """Parser for 'show crypto pki certificate storage' on IOS-XE."""
 

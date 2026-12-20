@@ -1,7 +1,7 @@
 """IOS-XR forwarding entries indexed by local AC or configured MPLS peer and PW."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.parsers.cisco_iosxr.show_l2vpn_xconnect import STATE_CODES
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding import (
+        ShowL2vpnForwardingResultWithNulls,
+    )
 
 
 class Circuit(TypedDict):
@@ -51,7 +56,9 @@ def _result(
 
 
 @register(OS.CISCO_IOSXR, r"show l2vpn forwarding location (?P<location>\S+)")
-class ShowL2vpnForwardingParser(BaseParser[ShowL2vpnForwardingResult]):
+class ShowL2vpnForwardingParser(
+    BaseParser[ShowL2vpnForwardingResult, "ShowL2vpnForwardingResultWithNulls"]
+):
     """Read segment pairs without persisting allocated bridge or SHG IDs."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

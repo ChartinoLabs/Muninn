@@ -1,12 +1,17 @@
 """Parser for 'show ntp associations' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ntp_associations import (
+        ShowNtpAssociationsResultWithNulls,
+    )
 
 # Tally names come from the legend the device prints under the table, kept in
 # the device's own wording.  Current IOS-XR prints
@@ -126,7 +131,9 @@ def _build_entry(match: re.Match[str], tally_names: dict[str, str]) -> NtpPeerEn
 
 
 @register(OS.CISCO_IOSXR, "show ntp associations")
-class ShowNtpAssociationsParser(BaseParser[ShowNtpAssociationsResult]):
+class ShowNtpAssociationsParser(
+    BaseParser[ShowNtpAssociationsResult, "ShowNtpAssociationsResultWithNulls"]
+):
     """Parser for 'show ntp associations' command on Cisco IOS-XR.
 
     Handles VRF-qualified peers whose rows wrap onto a second line.  Tally

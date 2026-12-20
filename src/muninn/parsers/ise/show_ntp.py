@@ -1,12 +1,15 @@
 """Parse configured NTP servers and synchronization on ISE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_ntp import ShowNtpResultWithNulls
 
 
 class ShowNtpResult(TypedDict):
@@ -18,7 +21,7 @@ class ShowNtpResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show ntp")
-class ShowNtpParser(BaseParser[ShowNtpResult]):
+class ShowNtpParser(BaseParser[ShowNtpResult, "ShowNtpResultWithNulls"]):
     """Read the configuration separately from the chrony source table."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

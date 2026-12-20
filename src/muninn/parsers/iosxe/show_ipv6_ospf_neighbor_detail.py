@@ -1,7 +1,7 @@
 """Parser for 'show ipv6 ospf neighbor detail' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -14,6 +14,11 @@ from muninn.parsers.ios.show_ip_ospf_neighbor_detail import (
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_neighbor_detail import (
+        ShowIpv6OspfNeighborDetailResultWithNulls,
+    )
 
 
 class Ospfv3NeighborDetailEntry(TypedDict):
@@ -85,7 +90,11 @@ def _parse_address(lines: list[str], entry: dict) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 ospf neighbor detail")
-class ShowIpv6OspfNeighborDetailParser(BaseParser[ShowIpv6OspfNeighborDetailResult]):
+class ShowIpv6OspfNeighborDetailParser(
+    BaseParser[
+        ShowIpv6OspfNeighborDetailResult, "ShowIpv6OspfNeighborDetailResultWithNulls"
+    ]
+):
     """Parser for 'show ipv6 ospf neighbor detail' command on IOS-XE.
 
     Example output:

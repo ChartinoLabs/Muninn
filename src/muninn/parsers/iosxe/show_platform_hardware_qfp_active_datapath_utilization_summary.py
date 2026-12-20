@@ -4,12 +4,17 @@ Command: ``show platform hardware qfp active datapath utilization summary``.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_hardware_qfp_active_datapath_utilization_summary import (  # noqa: E501
+        ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResultWithNulls,
+    )
 
 
 class IntervalEntry(TypedDict):
@@ -112,7 +117,10 @@ def _derive_field(
     "show platform hardware qfp active datapath utilization summary",
 )
 class ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryParser(
-    BaseParser[ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResult],
+    BaseParser[
+        ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResult,
+        "ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResultWithNulls",
+    ],
 ):
     """Parser for QFP active datapath utilization summary on IOS-XE."""
 

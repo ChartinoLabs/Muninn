@@ -1,7 +1,7 @@
 """Parser for 'show mac address-table' command on Arista EOS."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_mac_address_table import (
+        ShowMacAddressTableResultWithNulls,
+    )
 
 
 class MacTableRow(TypedDict):
@@ -40,7 +45,9 @@ class ShowMacAddressTableResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show mac address-table")
-class ShowMacAddressTableParser(BaseParser[ShowMacAddressTableResult]):
+class ShowMacAddressTableParser(
+    BaseParser[ShowMacAddressTableResult, "ShowMacAddressTableResultWithNulls"]
+):
     """Parser for 'show mac address-table' command on Arista EOS.
 
     Parses both unicast and multicast MAC address table sections.

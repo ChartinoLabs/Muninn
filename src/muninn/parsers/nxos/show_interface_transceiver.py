@@ -1,13 +1,18 @@
 """Parser for 'show interface transceiver' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_transceiver import (
+        ShowInterfaceTransceiverResultWithNulls,
+    )
 
 
 class TransceiverEntry(TypedDict):
@@ -74,7 +79,9 @@ def _parse_float(value: str) -> float | None:
 
 @register(OS.CISCO_NXOS, "show interface transceiver")
 class ShowInterfaceTransceiverParser(
-    BaseParser[ShowInterfaceTransceiverResult],
+    BaseParser[
+        ShowInterfaceTransceiverResult, "ShowInterfaceTransceiverResultWithNulls"
+    ],
 ):
     """Parser for 'show interface transceiver' on NX-OS.
 

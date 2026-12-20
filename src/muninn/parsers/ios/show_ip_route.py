@@ -1,7 +1,7 @@
 """Parser for 'show ip route' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,12 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_route import (
+        ShowIpRouteResultWithNulls,
+        ShowIpRouteVrfResultWithNulls,
+    )
 
 RouteFlagKey = Literal[
     "candidate_default",
@@ -598,7 +604,7 @@ def _parse_routes(lines: list[str]) -> ShowIpRouteResult:
 
 @register(OS.CISCO_IOS, "show ip route")
 @register(OS.CISCO_IOSXE, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Parser for 'show ip route' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -639,7 +645,9 @@ def _forwarding_path(hop: NextHopEntry) -> str:
 
 
 @register(OS.CISCO_IOS, r"show ip route vrf (?P<vrf>[^\s*]+)")
-class ShowIpRouteVrfParser(BaseParser[ShowIpRouteVrfResult]):
+class ShowIpRouteVrfParser(
+    BaseParser[ShowIpRouteVrfResult, "ShowIpRouteVrfResultWithNulls"]
+):
     """Parse a single named IOS routing table."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.VRF})

@@ -1,13 +1,18 @@
 """Parser for 'show controllers HundredGigabitEthernet' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_hundredgigabitethernet import (
+        ShowControllersHundredGigabitEthernetResultWithNulls,
+    )
 
 
 class LaneDomInfo(TypedDict):
@@ -129,7 +134,10 @@ _PLACEHOLDER_TOKENS: frozenset[str] = frozenset({"n/a", "N/A", "NA", "-inf", "+i
     r"show controllers (?P<interface>\S+)",
 )
 class ShowControllersHundredGigabitEthernetParser(
-    BaseParser[ShowControllersHundredGigabitEthernetResult],
+    BaseParser[
+        ShowControllersHundredGigabitEthernetResult,
+        "ShowControllersHundredGigabitEthernetResultWithNulls",
+    ],
 ):
     """Parser for 'show controllers HundredGigabitEthernet' on Cisco IOS-XR.
 

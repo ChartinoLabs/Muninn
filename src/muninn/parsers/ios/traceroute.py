@@ -1,13 +1,16 @@
 """Parser for 'traceroute' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.traceroute import TracerouteResultWithNulls
 
 _TRACE_HEADER_RE = re.compile(
     rf"Tracing the route to\s+(?:(\S+)\s+\()?({IPV4_ADDRESS})\)?"
@@ -153,7 +156,7 @@ def _parse_traceroute(output: str) -> TracerouteResult:
     doc_template="traceroute [<ip>]",
 )
 @register(OS.CISCO_IOS, "traceroute")
-class TracerouteParser(BaseParser[TracerouteResult]):
+class TracerouteParser(BaseParser[TracerouteResult, "TracerouteResultWithNulls"]):
     """Parser for 'traceroute' command on IOS and IOS-XE.
 
     Example output::

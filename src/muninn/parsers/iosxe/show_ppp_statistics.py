@@ -2,12 +2,15 @@
 
 import re
 from enum import IntEnum
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ppp_statistics import ShowPppStatisticsResultWithNulls
 
 
 class _PppSection(IntEnum):
@@ -152,7 +155,9 @@ def _parse_ppp_statistics_output(output: str) -> ShowPppStatisticsResult:
 
 
 @register(OS.CISCO_IOSXE, "show ppp statistics")
-class ShowPppStatisticsParser(BaseParser[ShowPppStatisticsResult]):
+class ShowPppStatisticsParser(
+    BaseParser[ShowPppStatisticsResult, "ShowPppStatisticsResultWithNulls"]
+):
     """Parser for 'show ppp statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

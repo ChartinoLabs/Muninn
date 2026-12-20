@@ -1,7 +1,7 @@
 """Parser for 'show power inline police' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_power_inline_police import (
+        ShowPowerInlinePoliceResultWithNulls,
+    )
 
 # Null-equivalent values to omit from output
 _NULL_VALUES = frozenset({"n/a", "none", ""})
@@ -126,7 +131,7 @@ def _build_interface_entry(
 
 @register(OS.CISCO_IOSXE, "show power inline police")
 class ShowPowerInlinePoliceParser(
-    BaseParser[ShowPowerInlinePoliceResult],
+    BaseParser[ShowPowerInlinePoliceResult, "ShowPowerInlinePoliceResultWithNulls"],
 ):
     """Parser for 'show power inline police' on IOS-XE.
 

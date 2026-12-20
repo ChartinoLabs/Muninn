@@ -1,12 +1,17 @@
 """Parse IOS-XE show cts role-based permissions output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_cts_role_based_permissions import (
+        ShowCtsRoleBasedPermissionsResultWithNulls,
+    )
 
 
 class Permission(TypedDict):
@@ -62,7 +67,11 @@ def _permission(result: ShowCtsRoleBasedPermissionsResult, line: str) -> Permiss
 
 
 @register(OS.CISCO_IOSXE, r"show cts role-based permissions")
-class ShowCtsRoleBasedPermissionsParser(BaseParser[ShowCtsRoleBasedPermissionsResult]):
+class ShowCtsRoleBasedPermissionsParser(
+    BaseParser[
+        ShowCtsRoleBasedPermissionsResult, "ShowCtsRoleBasedPermissionsResultWithNulls"
+    ]
+):
     """Parse show cts role-based permissions."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

@@ -1,12 +1,17 @@
 """Parser for 'show platform usb status' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_usb_status import (
+        ShowPlatformUsbStatusResultWithNulls,
+    )
 
 
 class ShowPlatformUsbStatusResult(TypedDict):
@@ -16,7 +21,9 @@ class ShowPlatformUsbStatusResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show platform usb status")
-class ShowPlatformUsbStatusParser(BaseParser[ShowPlatformUsbStatusResult]):
+class ShowPlatformUsbStatusParser(
+    BaseParser[ShowPlatformUsbStatusResult, "ShowPlatformUsbStatusResultWithNulls"]
+):
     """Parser for 'show platform usb status' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

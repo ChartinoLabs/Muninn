@@ -1,7 +1,7 @@
 """Parse Cisco IOS-XR show ipv4 interface brief and its show ip alias."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ip_interface_brief import (
+        ShowIpInterfaceBriefResultWithNulls,
+    )
 
 
 class IpInterfaceBriefEntry(TypedDict):
@@ -31,7 +36,9 @@ class ShowIpInterfaceBriefResult(TypedDict):
 
 @register(OS.CISCO_IOSXR, "show ipv4 interface brief")
 @register(OS.CISCO_IOSXR, "show ip interface brief")
-class ShowIpInterfaceBriefParser(BaseParser[ShowIpInterfaceBriefResult]):
+class ShowIpInterfaceBriefParser(
+    BaseParser[ShowIpInterfaceBriefResult, "ShowIpInterfaceBriefResultWithNulls"]
+):
     """Parser for 'show ip interface brief' command on Cisco IOS-XR.
 
     Parses the tabular IP interface summary output into a dict-of-dicts

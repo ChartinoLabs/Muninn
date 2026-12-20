@@ -1,12 +1,17 @@
 """Parse IOS-XE show ip dhcp snooping database output."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_dhcp_snooping_database import (
+        ShowIpDhcpSnoopingDatabaseResultWithNulls,
+    )
 
 
 class ShowIpDhcpSnoopingDatabaseResult(TypedDict, total=False):
@@ -42,7 +47,11 @@ def _field(label: str) -> str:
 
 
 @register(OS.CISCO_IOSXE, r"show ip dhcp snooping database")
-class ShowIpDhcpSnoopingDatabaseParser(BaseParser[ShowIpDhcpSnoopingDatabaseResult]):
+class ShowIpDhcpSnoopingDatabaseParser(
+    BaseParser[
+        ShowIpDhcpSnoopingDatabaseResult, "ShowIpDhcpSnoopingDatabaseResultWithNulls"
+    ]
+):
     """Parse show ip dhcp snooping database."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.DHCP})

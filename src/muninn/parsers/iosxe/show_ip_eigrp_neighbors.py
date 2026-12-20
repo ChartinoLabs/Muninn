@@ -1,7 +1,7 @@
 """Parser for 'show ip eigrp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_eigrp_neighbors import (
+        ShowIpEigrpNeighborsResultWithNulls,
+    )
 
 
 class EigrpNeighborEntry(TypedDict):
@@ -30,7 +35,9 @@ class ShowIpEigrpNeighborsResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp neighbors")
-class ShowIpEigrpNeighborsParser(BaseParser[ShowIpEigrpNeighborsResult]):
+class ShowIpEigrpNeighborsParser(
+    BaseParser[ShowIpEigrpNeighborsResult, "ShowIpEigrpNeighborsResultWithNulls"]
+):
     """Parser for 'show ip eigrp neighbors' command.
 
     Example output:

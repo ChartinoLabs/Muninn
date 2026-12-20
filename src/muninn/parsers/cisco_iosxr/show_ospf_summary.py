@@ -1,7 +1,7 @@
 """OSPF summary counts."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._ospf import fields, insert, logical_lines, sections
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_summary import SummariesWithNulls
 
 
 class Summary(TypedDict, total=False):
@@ -82,7 +85,7 @@ def parse_summary(output: str) -> Summaries:
     r"show ospf (?P<process_id>(?!database )\S+)(?: vrf (?P<vrf>\S+))? summary",
     doc_template="show ospf <process-id> [vrf <vrf>] summary",
 )
-class ShowOspfSummaryParser(BaseParser[Summaries]):
+class ShowOspfSummaryParser(BaseParser[Summaries, "SummariesWithNulls"]):
     """Parse show ospf summary output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

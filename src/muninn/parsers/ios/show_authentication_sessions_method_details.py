@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import INTERFACE_NAME, SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_authentication_sessions_method_details import (
+        ShowAuthenticationSessionsMethodDetailsResultWithNulls,
+    )
 
 
 class MethodEntry(TypedDict):
@@ -412,7 +417,10 @@ _INTF_PATTERN = rf"{INTERFACE_NAME}|GigabitEthernet \d+(?:/\d+)+"
 )
 @register(OS.CISCO_IOS, "show authentication sessions method details")
 class ShowAuthenticationSessionsMethodDetailsParser(
-    BaseParser[ShowAuthenticationSessionsMethodDetailsResult],
+    BaseParser[
+        ShowAuthenticationSessionsMethodDetailsResult,
+        "ShowAuthenticationSessionsMethodDetailsResultWithNulls",
+    ],
 ):
     """Parser for 'show authentication sessions method details' on IOS."""
 

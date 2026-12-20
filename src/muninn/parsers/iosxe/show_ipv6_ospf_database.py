@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 ospf database' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_database import (
+        ShowIpv6OspfDatabaseResultWithNulls,
+    )
 
 
 class Ospfv3LsaEntry(TypedDict):
@@ -96,7 +101,9 @@ def _open_section(process: Ospfv3ProcessEntry, m: re.Match[str]) -> LsaTable:
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 ospf database")
-class ShowIpv6OspfDatabaseParser(BaseParser[ShowIpv6OspfDatabaseResult]):
+class ShowIpv6OspfDatabaseParser(
+    BaseParser[ShowIpv6OspfDatabaseResult, "ShowIpv6OspfDatabaseResultWithNulls"]
+):
     """Parser for 'show ipv6 ospf database' command on IOS-XE.
 
     Example output:

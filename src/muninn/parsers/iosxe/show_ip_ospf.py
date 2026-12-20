@@ -2,13 +2,16 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf import ShowIpOspfResultWithNulls
 
 
 class AreaRange(TypedDict):
@@ -758,7 +761,7 @@ def _parse_process(
 @register(OS.CISCO_IOSXE, r"show ip ospf (?P<process_id>\d+)")
 @register(OS.CISCO_IOSXE, "show ipv6 ospf")
 @register(OS.CISCO_IOSXE, r"show ipv6 ospf (?P<process_id>\d+)")
-class ShowIpOspfParser(BaseParser[ShowIpOspfResult]):
+class ShowIpOspfParser(BaseParser[ShowIpOspfResult, "ShowIpOspfResultWithNulls"]):
     """Parser for 'show ip ospf' command.
 
     Parses OSPF process information including router ID, VRF, timers,

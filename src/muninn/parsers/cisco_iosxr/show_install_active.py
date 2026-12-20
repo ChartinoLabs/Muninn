@@ -1,12 +1,17 @@
 """Parser for 'show install active' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_active import (
+        ShowInstallActiveResultWithNulls,
+    )
 
 
 class NodeInfo(TypedDict):
@@ -31,7 +36,9 @@ class ShowInstallActiveResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show install active")
-class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
+class ShowInstallActiveParser(
+    BaseParser[ShowInstallActiveResult, "ShowInstallActiveResultWithNulls"]
+):
     """Parser for 'show install active' command on Cisco IOS-XR.
 
     Parses the active installed packages per node/location, including

@@ -1,12 +1,17 @@
 """Parse IOS-XR show isis [instance <instance>] segment-routing srv6 locators."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_segment_routing_srv6_locators import (
+        ResultWithNulls,
+    )
 
 
 class Locator(TypedDict):
@@ -29,7 +34,7 @@ class Result(TypedDict):
     r"show isis(?: instance (?P<instance>\S+))? segment-routing srv6 locators",
     doc_template="show isis [instance <instance>] segment-routing srv6 locators",
 )
-class ShowIsisSegmentRoutingSrv6LocatorsParser(BaseParser[Result]):
+class ShowIsisSegmentRoutingSrv6LocatorsParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show isis [instance <instance>] segment-routing srv6 locators."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

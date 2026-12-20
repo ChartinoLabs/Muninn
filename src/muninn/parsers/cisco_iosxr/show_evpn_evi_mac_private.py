@@ -1,7 +1,7 @@
 """Parse IOS-XR 'show evpn evi mac private'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -15,6 +15,11 @@ from .show_evpn_evi_mac_detail import (
     mac_attribute,
     mac_fields,
 )
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_evi_mac_private import (
+        ShowEvpnEviMacPrivateResultWithNulls,
+    )
 
 
 class Event(TypedDict):
@@ -185,7 +190,9 @@ def _block(rows: PrivateTable, lines: list[str], header: str) -> None:
 
 @register(OS.CISCO_IOSXR, r"show evpn evi vpn-id (?P<vpn_id>\d+) mac private")
 @register(OS.CISCO_IOSXR, "show evpn evi mac private")
-class ShowEvpnEviMacPrivateParser(BaseParser[PrivateTable]):
+class ShowEvpnEviMacPrivateParser(
+    BaseParser[PrivateTable, "ShowEvpnEviMacPrivateResultWithNulls"]
+):
     """Parse evpn evi mac private output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

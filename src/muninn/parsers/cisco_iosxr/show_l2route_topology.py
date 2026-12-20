@@ -1,12 +1,17 @@
 """Parse IOS-XR 'show l2route topology'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2route_topology import (
+        ShowL2routeTopologyResultWithNulls,
+    )
 
 
 class Topology(TypedDict):
@@ -17,7 +22,9 @@ class Topology(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show l2route topology")
-class ShowL2routeTopologyParser(BaseParser[dict[str, Topology]]):
+class ShowL2routeTopologyParser(
+    BaseParser[dict[str, Topology], "ShowL2routeTopologyResultWithNulls"]
+):
     """Parse l2route topology output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

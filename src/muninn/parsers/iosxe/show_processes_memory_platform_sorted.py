@@ -1,13 +1,18 @@
 """Parser for 'show processes memory platform sorted' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_processes_memory_platform_sorted import (
+        ShowProcessesMemoryPlatformSortedResultWithNulls,
+    )
 
 
 class SystemMemory(TypedDict):
@@ -104,7 +109,10 @@ def _try_process_line(line: str, processes: dict[str, ProcessEntry]) -> bool:
 
 @register(OS.CISCO_IOSXE, "show processes memory platform sorted")
 class ShowProcessesMemoryPlatformSortedParser(
-    BaseParser[ShowProcessesMemoryPlatformSortedResult]
+    BaseParser[
+        ShowProcessesMemoryPlatformSortedResult,
+        "ShowProcessesMemoryPlatformSortedResultWithNulls",
+    ]
 ):
     """Parser for 'show processes memory platform sorted' on IOS-XE."""
 

@@ -1,7 +1,7 @@
 """Parser for 'show route ipv4 isis' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_route_ipv4_isis import (
+        ShowRouteIpv4IsisResultWithNulls,
+    )
 
 
 class IsisNextHop(TypedDict):
@@ -121,7 +126,9 @@ def _process_route(
 
 
 @register(OS.CISCO_IOSXR, "show route ipv4 isis")
-class ShowRouteIpv4IsisParser(BaseParser[ShowRouteIpv4IsisResult]):
+class ShowRouteIpv4IsisParser(
+    BaseParser[ShowRouteIpv4IsisResult, "ShowRouteIpv4IsisResultWithNulls"]
+):
     """Parser for 'show route ipv4 isis' on Cisco IOS-XR.
 
     Parses IS-IS IPv4 routes including ECMP paths with

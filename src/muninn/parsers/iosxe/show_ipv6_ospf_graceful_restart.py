@@ -1,12 +1,17 @@
 """Parse IOS-XE show ipv6 ospf graceful-restart."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_graceful_restart import (
+        ShowIpv6OspfGracefulRestartResultWithNulls,
+    )
 
 
 class RestartProcess(TypedDict):
@@ -25,7 +30,11 @@ class ShowIpv6OspfGracefulRestartResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show ipv6 ospf graceful-restart")
-class ShowIpv6OspfGracefulRestartParser(BaseParser[ShowIpv6OspfGracefulRestartResult]):
+class ShowIpv6OspfGracefulRestartParser(
+    BaseParser[
+        ShowIpv6OspfGracefulRestartResult, "ShowIpv6OspfGracefulRestartResultWithNulls"
+    ]
+):
     """Parse show ipv6 ospf graceful-restart."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.OSPF})

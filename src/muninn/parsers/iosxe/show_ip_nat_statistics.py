@@ -1,7 +1,7 @@
 """Parser for 'show ip nat statistics' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_nat_statistics import (
+        ShowIpNatStatisticsResultWithNulls,
+    )
 
 
 class AddressRange(TypedDict):
@@ -329,7 +334,9 @@ def _parse_line(line: str, state: _State, result: dict) -> None:
 
 @register(OS.CISCO_IOS, "show ip nat statistics")
 @register(OS.CISCO_IOSXE, "show ip nat statistics")
-class ShowIpNatStatisticsParser(BaseParser[ShowIpNatStatisticsResult]):
+class ShowIpNatStatisticsParser(
+    BaseParser[ShowIpNatStatisticsResult, "ShowIpNatStatisticsResultWithNulls"]
+):
     """Parser for 'show ip nat statistics' on IOS and IOS-XE.
 
     Example output::

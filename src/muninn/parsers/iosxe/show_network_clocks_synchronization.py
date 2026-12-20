@@ -1,13 +1,18 @@
 """Parser for 'show network-clocks synchronization' command on IOS-XE."""
 
 import re
-from typing import ClassVar, Final, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Final, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_network_clocks_synchronization import (
+        ShowNetworkClocksSynchronizationResultWithNulls,
+    )
 
 
 class NetworkClockInterfaceRow(TypedDict):
@@ -136,7 +141,10 @@ def _parse_network_clocks_synchronization(
 
 @register(OS.CISCO_IOSXE, "show network-clocks synchronization")
 class ShowNetworkClocksSynchronizationParser(
-    BaseParser[ShowNetworkClocksSynchronizationResult]
+    BaseParser[
+        ShowNetworkClocksSynchronizationResult,
+        "ShowNetworkClocksSynchronizationResultWithNulls",
+    ]
 ):
     """Parser for 'show network-clocks synchronization' command."""
 

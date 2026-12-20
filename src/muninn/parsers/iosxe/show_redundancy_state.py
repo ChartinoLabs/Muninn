@@ -1,7 +1,7 @@
 """Parser for 'show redundancy state' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import CpuLoad, cpu_load
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_redundancy_state import (
+        ShowRedundancyStateResultWithNulls,
+    )
 
 
 class ShowRedundancyStateResult(TypedDict):
@@ -170,7 +175,9 @@ def _additional_fields(line: str, result: dict[str, str | int | CpuLoad]) -> Non
 
 @register(OS.CISCO_IOSXE, "show redundancy states")
 @register(OS.CISCO_IOSXE, "show redundancy state")
-class ShowRedundancyStateParser(BaseParser[ShowRedundancyStateResult]):
+class ShowRedundancyStateParser(
+    BaseParser[ShowRedundancyStateResult, "ShowRedundancyStateResultWithNulls"]
+):
     """Parser for 'show redundancy state' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

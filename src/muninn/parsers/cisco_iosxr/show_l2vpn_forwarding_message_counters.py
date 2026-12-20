@@ -4,12 +4,17 @@ Targets Cisco IOS-XR.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_message_counters import (
+        ShowL2vpnForwardingMessageCountersResultWithNulls,
+    )
 
 
 class MessageCounterEntry(TypedDict):
@@ -448,7 +453,10 @@ def _parse_rtd_tables(
     r"show l2vpn forwarding message counters private location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingMessageCountersParser(
-    BaseParser["ShowL2vpnForwardingMessageCountersResult"],
+    BaseParser[
+        "ShowL2vpnForwardingMessageCountersResult",
+        "ShowL2vpnForwardingMessageCountersResultWithNulls",
+    ],
 ):
     """Parser for 'show l2vpn forwarding message counters private location'.
 

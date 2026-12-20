@@ -1,13 +1,18 @@
 """Parse IOS-XE DHCP snooping policy and port overrides."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_dhcp_snooping import (
+        ShowIpDhcpSnoopingResultWithNulls,
+    )
 
 
 class SnoopingPort(TypedDict):
@@ -64,7 +69,9 @@ def _policy(line: str, result: ShowIpDhcpSnoopingResult) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping")
-class ShowIpDhcpSnoopingParser(BaseParser[ShowIpDhcpSnoopingResult]):
+class ShowIpDhcpSnoopingParser(
+    BaseParser[ShowIpDhcpSnoopingResult, "ShowIpDhcpSnoopingResultWithNulls"]
+):
     """Read switch policy even when no interface overrides exist."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

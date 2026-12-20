@@ -1,7 +1,7 @@
 """Parser for 'show power inline priority' command on IOS-XE."""
 
 import re
-from typing import ClassVar, Final, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Final, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_power_inline_priority import (
+        ShowPowerInlinePriorityResultWithNulls,
+    )
 
 
 class PowerInlinePriorityEntry(TypedDict):
@@ -78,7 +83,9 @@ def _entry_from_row_match(m: re.Match[str]) -> tuple[str, PowerInlinePriorityEnt
 
 
 @register(OS.CISCO_IOSXE, "show power inline priority")
-class ShowPowerInlinePriorityParser(BaseParser[ShowPowerInlinePriorityResult]):
+class ShowPowerInlinePriorityParser(
+    BaseParser[ShowPowerInlinePriorityResult, "ShowPowerInlinePriorityResultWithNulls"]
+):
     """Parser for 'show power inline priority' command.
 
     Example output::

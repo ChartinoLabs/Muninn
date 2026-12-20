@@ -1,12 +1,17 @@
 """IOS-XR SecY counters for one MACsec interface and its secure channels."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_macsec_secy_stats_interface_sc import (
+        SecyStatsResultWithNulls,
+    )
 
 
 class InterfaceStats(TypedDict, total=False):
@@ -151,7 +156,9 @@ def _blocks(output: str) -> dict[tuple[str, ...], dict[str, int]]:
     r"show macsec secy stats interface (?P<interface>\S+(?: \S+)?) sc",
     doc_template="show macsec secy stats interface <interface> sc",
 )
-class ShowMacsecSecyStatsInterfaceScParser(BaseParser[SecyStatsResult]):
+class ShowMacsecSecyStatsInterfaceScParser(
+    BaseParser[SecyStatsResult, "SecyStatsResultWithNulls"]
+):
     """Parse SecY interface, secure channel and association statistics."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

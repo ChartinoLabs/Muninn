@@ -1,12 +1,17 @@
 """Parser for 'show platform software yang-management process' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_yang_management_process import (
+        ShowPlatformSoftwareYangManagementProcessResultWithNulls,
+    )
 
 
 class ProcessEntry(TypedDict):
@@ -28,7 +33,10 @@ _PROCESS_LINE = re.compile(r"^(?P<name>\S+)\s*:\s*(?P<status>Running|Not Running
 
 @register(OS.CISCO_IOSXE, "show platform software yang-management process")
 class ShowPlatformSoftwareYangManagementProcessParser(
-    BaseParser[ShowPlatformSoftwareYangManagementProcessResult],
+    BaseParser[
+        ShowPlatformSoftwareYangManagementProcessResult,
+        "ShowPlatformSoftwareYangManagementProcessResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software yang-management process' command.
 

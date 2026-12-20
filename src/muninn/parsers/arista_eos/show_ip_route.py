@@ -1,13 +1,16 @@
 """Parser for 'show ip route' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_route import ShowIpRouteResultWithNulls
 
 # --- Protocol code to name mapping ---
 _PROTOCOL_MAP: dict[str, str] = {
@@ -358,7 +361,7 @@ def _parse_routes(output: str) -> ShowIpRouteResult:
 
 
 @register(OS.ARISTA_EOS, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Parser for 'show ip route' command on Arista EOS.
 
     Parses the IPv4 routing table including VRF context, multiple

@@ -1,7 +1,7 @@
 """Parser for 'show endpoint-tracker' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_endpoint_tracker import (
+        ShowEndpointTrackerResultWithNulls,
+    )
 
 # Data line: interface, record name, status, RTT, probe ID, next hop
 _DATA_RE = re.compile(
@@ -51,7 +56,7 @@ class ShowEndpointTrackerResult(TypedDict):
 @register(OS.CISCO_IOSXE, "show endpoint-tracker")
 @register(OS.CISCO_IOS, "show endpoint-tracker")
 class ShowEndpointTrackerParser(
-    BaseParser[ShowEndpointTrackerResult],
+    BaseParser[ShowEndpointTrackerResult, "ShowEndpointTrackerResultWithNulls"],
 ):
     """Parser for 'show endpoint-tracker' on IOS and IOS-XE.
 

@@ -1,7 +1,7 @@
 """Parser for 'show arp' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_arp import ShowArpResultWithNulls
 
 
 class ArpEntry(TypedDict):
@@ -28,7 +31,7 @@ class ShowArpResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show arp")
-class ShowArpParser(BaseParser[ShowArpResult]):
+class ShowArpParser(BaseParser[ShowArpResult, "ShowArpResultWithNulls"]):
     """Parser for 'show arp' command on Cisco IOS-XR.
 
     Parses ARP table entries showing IP-to-MAC address mappings.

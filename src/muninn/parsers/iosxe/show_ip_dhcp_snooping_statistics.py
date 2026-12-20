@@ -1,12 +1,17 @@
 """Parser for 'show ip dhcp snooping statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_dhcp_snooping_statistics import (
+        ShowIpDhcpSnoopingStatisticsResultWithNulls,
+    )
 
 
 class ShowIpDhcpSnoopingStatisticsResult(TypedDict):
@@ -19,7 +24,10 @@ class ShowIpDhcpSnoopingStatisticsResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping statistics")
 class ShowIpDhcpSnoopingStatisticsParser(
-    BaseParser[ShowIpDhcpSnoopingStatisticsResult]
+    BaseParser[
+        ShowIpDhcpSnoopingStatisticsResult,
+        "ShowIpDhcpSnoopingStatisticsResultWithNulls",
+    ]
 ):
     """Parser for 'show ip dhcp snooping statistics' command."""
 

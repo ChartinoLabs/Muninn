@@ -1,12 +1,15 @@
 """Parser for 'show jobs all' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_jobs_all import ShowJobsAllResultWithNulls
 
 
 class ShowJobsAllEntry(TypedDict):
@@ -23,7 +26,7 @@ ShowJobsAllResult = dict[str, ShowJobsAllEntry]
 
 
 @register(OS.PALOALTO_PANOS, "show jobs all")
-class ShowJobsAllParser(BaseParser[ShowJobsAllResult]):
+class ShowJobsAllParser(BaseParser[ShowJobsAllResult, "ShowJobsAllResultWithNulls"]):
     """Parser for 'show jobs all' command on Palo Alto PAN-OS.
 
     Parses the tabular job listing into a dict-of-dicts keyed by job ID.

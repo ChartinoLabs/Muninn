@@ -1,12 +1,17 @@
 """Parser for 'show environment power' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_environment_power import (
+        ShowEnvironmentPowerResultWithNulls,
+    )
 
 
 class PowerSupplyEntry(TypedDict):
@@ -22,7 +27,9 @@ class PowerSupplyEntry(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show environment power")
-class ShowEnvironmentPowerParser(BaseParser[dict[str, PowerSupplyEntry]]):
+class ShowEnvironmentPowerParser(
+    BaseParser[dict[str, PowerSupplyEntry], "ShowEnvironmentPowerResultWithNulls"]
+):
     """Parser for 'show environment power' command on Arista EOS.
 
     Returns a dict-of-dicts keyed by power supply name (e.g. "1", "2").

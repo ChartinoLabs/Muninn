@@ -2,13 +2,16 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, Literal, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._process_locations import process_locations
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_processes import ProcessesWithNulls
 
 
 class Thread(TypedDict):
@@ -163,7 +166,7 @@ def _job_lines(output: str) -> Iterator[str]:
     r"(?: location (?P<location>\S+))?",
     doc_template="show processes [<process>] [location <location>]",
 )
-class ShowProcessesParser(BaseParser[Processes]):
+class ShowProcessesParser(BaseParser[Processes, "ProcessesWithNulls"]):
     """Parse show processes."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

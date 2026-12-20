@@ -1,12 +1,17 @@
 """Parser for 'show macsec policy' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_macsec_policy import (
+        ShowMacsecPolicyResultWithNulls,
+    )
 
 
 class MacsecPolicyEntry(TypedDict):
@@ -59,7 +64,9 @@ _POLICY_ROW_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show macsec policy")
-class ShowMacsecPolicyParser(BaseParser["ShowMacsecPolicyResult"]):
+class ShowMacsecPolicyParser(
+    BaseParser["ShowMacsecPolicyResult", "ShowMacsecPolicyResultWithNulls"]
+):
     """Parser for 'show macsec policy' command on IOS-XR.
 
     Parses MACsec policy table output including cipher suite,

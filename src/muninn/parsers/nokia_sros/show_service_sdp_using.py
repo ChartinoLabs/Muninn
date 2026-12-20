@@ -1,12 +1,17 @@
 """Parser for 'show service sdp-using' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_service_sdp_using import (
+        ShowServiceSdpUsingResultWithNulls,
+    )
 
 _NULL_VALUES = frozenset({"none"})
 
@@ -28,7 +33,9 @@ ShowServiceSdpUsingResult = dict[str, SdpBindingEntry]
 
 
 @register(OS.NOKIA_SROS, "show service sdp-using")
-class ShowServiceSdpUsingParser(BaseParser[ShowServiceSdpUsingResult]):
+class ShowServiceSdpUsingParser(
+    BaseParser[ShowServiceSdpUsingResult, "ShowServiceSdpUsingResultWithNulls"]
+):
     """Parser for 'show service sdp-using' command on Nokia SR OS.
 
     Parses the tabular SDP binding summary output, returning a dict keyed

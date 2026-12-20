@@ -1,12 +1,17 @@
 """Parser for 'show install inactive' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_inactive import (
+        ShowInstallInactiveResultWithNulls,
+    )
 
 
 class SdrInfo(TypedDict):
@@ -38,7 +43,9 @@ class ShowInstallInactiveResult(TypedDict):
 
 @register(OS.CISCO_IOSXR, "show install inactive")
 @register(OS.CISCO_IOSXR, "show install inactive summary")
-class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
+class ShowInstallInactiveParser(
+    BaseParser[ShowInstallInactiveResult, "ShowInstallInactiveResultWithNulls"]
+):
     """Parser for 'show install inactive' command on Cisco IOS-XR.
 
     Parses the inactive installed packages, listing packages available for

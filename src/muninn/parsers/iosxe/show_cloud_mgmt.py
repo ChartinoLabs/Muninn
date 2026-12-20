@@ -1,12 +1,15 @@
 """Parser for 'show cloud-mgmt' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_cloud_mgmt import ShowCloudMgmtResultWithNulls
 
 
 class SwitchEntry(TypedDict):
@@ -66,7 +69,9 @@ _NA_VALUE = "N/A"
 
 
 @register(OS.CISCO_IOSXE, "show cloud-mgmt")
-class ShowCloudMgmtParser(BaseParser[ShowCloudMgmtResult]):
+class ShowCloudMgmtParser(
+    BaseParser[ShowCloudMgmtResult, "ShowCloudMgmtResultWithNulls"]
+):
     """Parser for 'show cloud-mgmt' command.
 
     Parses the cloud management switch table showing switch numbers,

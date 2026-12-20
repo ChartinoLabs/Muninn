@@ -1,13 +1,16 @@
 """Parser for 'show vrrp brief' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vrrp_brief import ShowVrrpBriefResultWithNulls
 
 
 class VrrpBriefEntry(TypedDict):
@@ -93,7 +96,9 @@ _HEADER_PATTERN = re.compile(r"^\s*Interface\s+Grp", re.IGNORECASE)
 
 @register(OS.CISCO_IOSXE, "show vrrp brief")
 @register(OS.CISCO_IOSXE, "show vrrp brief all")
-class ShowVrrpBriefParser(BaseParser[ShowVrrpBriefResult]):
+class ShowVrrpBriefParser(
+    BaseParser[ShowVrrpBriefResult, "ShowVrrpBriefResultWithNulls"]
+):
     """Parser for 'show vrrp brief' command.
 
     Example output (VRRPv2):

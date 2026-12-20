@@ -1,7 +1,7 @@
 """Parser for 'show vtp counters' command on IOS / IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_vtp_counters import ShowVtpCountersResultWithNulls
 
 _STATS_KV_RE = re.compile(r"^\s*(?P<label>.+?)\s*:\s*(?P<value>\d+)\s*$")
 _PRUNING_HEADER_RE = re.compile(
@@ -99,7 +102,9 @@ def _try_pruning_row(line: str, pruning: dict[str, VtpPruningEntry]) -> None:
 
 @register(OS.CISCO_IOS, "show vtp counters")
 @register(OS.CISCO_IOSXE, "show vtp counters")
-class ShowVtpCountersParser(BaseParser[ShowVtpCountersResult]):
+class ShowVtpCountersParser(
+    BaseParser[ShowVtpCountersResult, "ShowVtpCountersResultWithNulls"]
+):
     """Parser for 'show vtp counters' command on IOS / IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -5,12 +5,17 @@ Note: The command contains a typo in the actual IOS-XE CLI — it is
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_infractructure_inject import (
+        ShowPlatformSoftwareInfractructureInjectResultWithNulls,
+    )
 
 
 class L3Statistics(TypedDict):
@@ -256,7 +261,10 @@ def _split_sections(
 
 @register(OS.CISCO_IOSXE, "show platform software infractructure inject")
 class ShowPlatformSoftwareInfractructureInjectParser(
-    BaseParser[ShowPlatformSoftwareInfractructureInjectResult],
+    BaseParser[
+        ShowPlatformSoftwareInfractructureInjectResult,
+        "ShowPlatformSoftwareInfractructureInjectResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software infractructure inject' command.
 

@@ -1,12 +1,17 @@
 """Kernel capacity and limits from NX-OS meminfo."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_system_internal_kernel_meminfo import (
+        ShowSystemInternalKernelMeminfoResultWithNulls,
+    )
 
 
 class ShowSystemInternalKernelMeminfoResult(TypedDict, total=False):
@@ -22,7 +27,10 @@ class ShowSystemInternalKernelMeminfoResult(TypedDict, total=False):
 
 @register(OS.CISCO_NXOS, "show system internal kernel meminfo")
 class ShowSystemInternalKernelMeminfoParser(
-    BaseParser[ShowSystemInternalKernelMeminfoResult]
+    BaseParser[
+        ShowSystemInternalKernelMeminfoResult,
+        "ShowSystemInternalKernelMeminfoResultWithNulls",
+    ]
 ):
     """Extract kernel capacities without instantaneous utilization."""
 

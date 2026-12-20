@@ -1,13 +1,18 @@
 """Parser for 'show pim ipv4 neighbor' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_pim_ipv4_neighbor import (
+        ShowPimIpv4NeighborResultWithNulls,
+    )
 
 
 class PimNeighborEntry(TypedDict):
@@ -24,7 +29,9 @@ ShowPimIpv4NeighborResult = dict[str, dict[str, PimNeighborEntry]]
 
 
 @register(OS.ARISTA_EOS, "show pim ipv4 neighbor")
-class ShowPimIpv4NeighborParser(BaseParser[ShowPimIpv4NeighborResult]):
+class ShowPimIpv4NeighborParser(
+    BaseParser[ShowPimIpv4NeighborResult, "ShowPimIpv4NeighborResultWithNulls"]
+):
     """Parser for 'show pim ipv4 neighbor' command on Arista EOS.
 
     Returns a nested dict keyed by VRF name, then neighbor IP address.

@@ -2,12 +2,15 @@
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_flex_algo import ShowIsisFlexAlgoResultWithNulls
 
 
 class FlexAlgoLevelDefinition(TypedDict):
@@ -361,7 +364,7 @@ def _process_lines(
 
 @register(OS.CISCO_IOSXE, "show isis flex-algo")
 class ShowIsisFlexAlgoParser(
-    BaseParser["ShowIsisFlexAlgoResult"],
+    BaseParser["ShowIsisFlexAlgoResult", "ShowIsisFlexAlgoResultWithNulls"],
 ):
     """Parser for 'show isis flex-algo' on IOS-XE.
 

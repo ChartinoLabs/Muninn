@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf max-metric' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_max_metric import (
+        ShowIpOspfMaxMetricResultWithNulls,
+    )
 
 _PROCESS_HEADER_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -196,7 +201,9 @@ def _parse_output(output: str) -> ShowIpOspfMaxMetricResult:
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf max-metric")
-class ShowIpOspfMaxMetricParser(BaseParser[ShowIpOspfMaxMetricResult]):
+class ShowIpOspfMaxMetricParser(
+    BaseParser[ShowIpOspfMaxMetricResult, "ShowIpOspfMaxMetricResultWithNulls"]
+):
     """Parser for 'show ip ospf max-metric' on IOS-XE.
 
     Parses max-metric status per OSPF process and topology.

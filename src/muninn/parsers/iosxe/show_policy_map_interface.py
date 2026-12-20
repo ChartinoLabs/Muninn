@@ -1,13 +1,19 @@
 """Parser for 'show policy-map interface' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_policy_map_interface import (
+        InterfaceEntryWithNulls,
+        ShowPolicyMapInterfaceResultWithNulls,
+    )
 
 
 class PoliceEntry(TypedDict):
@@ -869,7 +875,7 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
 @register(OS.CISCO_IOS, r"show policy-map interface (?P<interface>\S+) output")
 @register(OS.CISCO_IOSXE, "show policy-map interface")
 class ShowPolicyMapInterfaceParser(
-    BaseParser[ShowPolicyMapInterfaceResult],
+    BaseParser[ShowPolicyMapInterfaceResult, "ShowPolicyMapInterfaceResultWithNulls"],
 ):
     """Parser for 'show policy-map interface' command.
 
@@ -908,7 +914,7 @@ class ShowPolicyMapInterfaceParser(
 
 @register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) input")
 @register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) output")
-class ShowOutputPolicyParser(BaseParser[InterfaceEntry]):
+class ShowOutputPolicyParser(BaseParser[InterfaceEntry, "InterfaceEntryWithNulls"]):
     """Return the policy block for a single, explicitly selected interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.QOS})

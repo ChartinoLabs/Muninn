@@ -1,12 +1,15 @@
 """Parser for 'show boot' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_boot import ShowBootResultWithNulls
 
 
 class BootEntry(TypedDict):
@@ -364,7 +367,7 @@ def _process_line(
 @register(OS.CISCO_IOS, "show boot")
 @register(OS.CISCO_IOSXE, "show boot")
 @register(OS.CISCO_IOSXE, "show boot system")
-class ShowBootParser(BaseParser[ShowBootResult]):
+class ShowBootParser(BaseParser[ShowBootResult, "ShowBootResultWithNulls"]):
     """Parser for 'show boot' / 'show boot system' command.
 
     Handles two output formats:

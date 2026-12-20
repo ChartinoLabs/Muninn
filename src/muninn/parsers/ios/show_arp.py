@@ -1,7 +1,7 @@
 """Parser for 'show arp' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_arp import ShowArpResultWithNulls
 
 _LOAD_RE = re.compile(
     r"Load for five secs:\s*(\d+)%/(\d+)%;"
@@ -45,7 +48,7 @@ class ShowArpResult(TypedDict):
     doc_template="show arp [<interface-or-ip>]",
 )
 @register(OS.CISCO_IOS, "show arp")
-class ShowArpParser(BaseParser[ShowArpResult]):
+class ShowArpParser(BaseParser[ShowArpResult, "ShowArpResultWithNulls"]):
     """Parser for 'show arp' command.
 
     Example output:

@@ -1,12 +1,15 @@
 """Parser for 'show mka statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mka_statistics import ShowMkaStatisticsResultWithNulls
 
 
 class MkaSessionTotals(TypedDict, total=False):
@@ -363,7 +366,9 @@ def _build_result(
 
 
 @register(OS.CISCO_IOSXE, "show mka statistics")
-class ShowMkaStatisticsParser(BaseParser[ShowMkaStatisticsResult]):
+class ShowMkaStatisticsParser(
+    BaseParser[ShowMkaStatisticsResult, "ShowMkaStatisticsResultWithNulls"]
+):
     """Parser for 'show mka statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MACSEC})

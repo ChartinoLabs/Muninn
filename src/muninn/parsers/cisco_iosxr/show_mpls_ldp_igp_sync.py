@@ -1,7 +1,7 @@
 """Parse IOS-XR show mpls ldp igp sync."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,6 +12,11 @@ from muninn.utils import canonical_interface_name
 
 from ._ldp import parse_vrf
 from ._mpls import IP_ADDRESS
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_igp_sync import (
+        ShowMplsLdpIgpSyncResultWithNulls,
+    )
 
 
 class Sync(TypedDict):
@@ -46,7 +51,9 @@ def _field(entry: Sync, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp igp sync")
-class ShowMplsLdpIgpSyncParser(BaseParser[dict[str, dict[str, Sync]]]):
+class ShowMplsLdpIgpSyncParser(
+    BaseParser[dict[str, dict[str, Sync]], "ShowMplsLdpIgpSyncResultWithNulls"]
+):
     """Parse mpls ldp igp sync output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

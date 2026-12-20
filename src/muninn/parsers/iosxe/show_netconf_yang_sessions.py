@@ -1,12 +1,17 @@
 """Parser for 'show netconf-yang sessions' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_netconf_yang_sessions import (
+        ShowNetconfYangSessionsResultWithNulls,
+    )
 
 
 class NetconfYangSessionEntry(TypedDict):
@@ -40,7 +45,9 @@ _SESSION_ROW_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show netconf-yang sessions")
-class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
+class ShowNetconfYangSessionsParser(
+    BaseParser[ShowNetconfYangSessionsResult, "ShowNetconfYangSessionsResultWithNulls"]
+):
     """Parser for 'show netconf-yang sessions' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

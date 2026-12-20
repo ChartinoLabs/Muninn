@@ -1,12 +1,17 @@
 """Parser for 'show platform software audit summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_audit_summary import (
+        ShowPlatformSoftwareAuditSummaryResultWithNulls,
+    )
 
 # "AUDIT LOG ON chassis 1 route-processor 0"
 _CHASSIS_HEADER = re.compile(
@@ -106,7 +111,10 @@ def _record_denial(
 
 @register(OS.CISCO_IOSXE, "show platform software audit summary")
 class ShowPlatformSoftwareAuditSummaryParser(
-    BaseParser[ShowPlatformSoftwareAuditSummaryResult],
+    BaseParser[
+        ShowPlatformSoftwareAuditSummaryResult,
+        "ShowPlatformSoftwareAuditSummaryResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software audit summary' command.
 

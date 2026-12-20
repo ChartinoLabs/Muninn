@@ -1,13 +1,16 @@
 """Parser for 'show interfaces' command on IOS/IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_interfaces import ShowInterfacesResultWithNulls
 
 
 class InputQueueEntry(TypedDict):
@@ -883,7 +886,9 @@ def _parse_block(lines: list[str]) -> InterfaceEntry | None:
     r"show interfaces (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
     doc_template="show interfaces <interface>",
 )
-class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
+class ShowInterfacesParser(
+    BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
+):
     """Parser for 'show interfaces' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

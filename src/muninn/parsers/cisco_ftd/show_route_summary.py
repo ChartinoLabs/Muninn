@@ -1,12 +1,17 @@
 """Parser for 'show route summary' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_route_summary import (
+        ShowRouteSummaryResultWithNulls,
+    )
 
 
 class RouteSourceEntry(TypedDict):
@@ -53,7 +58,9 @@ _BGP_DETAIL_RE = re.compile(
 
 
 @register(OS.CISCO_FTD, "show route summary")
-class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
+class ShowRouteSummaryParser(
+    BaseParser["ShowRouteSummaryResult", "ShowRouteSummaryResultWithNulls"]
+):
     """Parser for 'show route summary' command on Cisco FTD.
 
     Example output:

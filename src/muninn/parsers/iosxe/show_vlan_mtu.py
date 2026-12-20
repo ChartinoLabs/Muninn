@@ -1,13 +1,16 @@
 """Parser for 'show vlan mtu' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vlan_mtu import ShowVlanMtuResultWithNulls
 
 _HEADER_RE = re.compile(
     r"^VLAN\s+SVI_MTU\s+MinMTU\(port\)\s+MaxMTU\(port\)\s+MTU_Mismatch\s*$"
@@ -80,7 +83,7 @@ def _parse_table(output: str) -> dict[str, VlanMtuEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show vlan mtu")
-class ShowVlanMtuParser(BaseParser[ShowVlanMtuResult]):
+class ShowVlanMtuParser(BaseParser[ShowVlanMtuResult, "ShowVlanMtuResultWithNulls"]):
     """Parser for 'show vlan mtu' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

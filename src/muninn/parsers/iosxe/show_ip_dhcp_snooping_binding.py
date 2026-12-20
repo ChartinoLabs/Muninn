@@ -1,13 +1,18 @@
 """Parser for 'show ip dhcp snooping binding' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_dhcp_snooping_binding import (
+        ShowIpDhcpSnoopingBindingResultWithNulls,
+    )
 
 
 class DhcpSnoopingBindingEntry(TypedDict):
@@ -37,7 +42,11 @@ class ShowIpDhcpSnoopingBindingResult(TypedDict):
 @register(OS.CISCO_IOSXE, "show ip source binding")
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping binding")
 @register(OS.CISCO_IOS, "show ip dhcp snooping binding")
-class ShowIpDhcpSnoopingBindingParser(BaseParser[ShowIpDhcpSnoopingBindingResult]):
+class ShowIpDhcpSnoopingBindingParser(
+    BaseParser[
+        ShowIpDhcpSnoopingBindingResult, "ShowIpDhcpSnoopingBindingResultWithNulls"
+    ]
+):
     """Parser for 'show ip dhcp snooping binding' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

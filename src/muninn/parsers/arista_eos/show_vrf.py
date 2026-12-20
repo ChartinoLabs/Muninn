@@ -1,7 +1,7 @@
 """Parser for 'show vrf' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NamedTuple, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NamedTuple, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_vrf import ShowVrfResultWithNulls
 
 # Minimum number of columns expected in the header separator.
 _MIN_COLUMNS = 5
@@ -142,7 +145,7 @@ def _extract_line_columns(
 
 
 @register(OS.ARISTA_EOS, "show vrf")
-class ShowVrfParser(BaseParser[ShowVrfResult]):
+class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
     """Parser for 'show vrf' command on Arista EOS.
 
     Returns a dict-of-dicts keyed by VRF name. Each entry contains

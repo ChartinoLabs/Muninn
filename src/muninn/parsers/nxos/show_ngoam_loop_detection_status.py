@@ -1,12 +1,17 @@
 """Parser for 'show ngoam loop-detection status' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ngoam_loop_detection_status import (
+        ShowNgoamLoopDetectionStatusResultWithNulls,
+    )
 
 
 class LoopDetectionEntry(TypedDict):
@@ -30,7 +35,10 @@ class ShowNgoamLoopDetectionStatusResult(TypedDict):
 
 @register(OS.CISCO_NXOS, "show ngoam loop-detection status")
 class ShowNgoamLoopDetectionStatusParser(
-    BaseParser[ShowNgoamLoopDetectionStatusResult]
+    BaseParser[
+        ShowNgoamLoopDetectionStatusResult,
+        "ShowNgoamLoopDetectionStatusResultWithNulls",
+    ]
 ):
     """Parser for 'show ngoam loop-detection status' command."""
 

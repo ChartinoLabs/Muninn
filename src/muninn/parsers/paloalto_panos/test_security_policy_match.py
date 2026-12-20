@@ -1,12 +1,17 @@
 """Parser for 'test security-policy-match' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.test_security_policy_match import (
+        TestSecurityPolicyMatchResultWithNulls,
+    )
 
 
 class SecurityPolicyMatchEntry(TypedDict):
@@ -68,7 +73,7 @@ _LIST_FIELDS: frozenset[str] = frozenset(
     r"test security-policy-match (?P<arguments>.+)",
 )
 class TestSecurityPolicyMatchParser(
-    BaseParser[SecurityPolicyMatchResult],
+    BaseParser[SecurityPolicyMatchResult, "TestSecurityPolicyMatchResultWithNulls"],
 ):
     """Parser for 'test security-policy-match' on Palo Alto PAN-OS.
 

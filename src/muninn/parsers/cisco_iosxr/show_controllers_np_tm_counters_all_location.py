@@ -1,12 +1,17 @@
 """Parse IOS-XR NP traffic manager counters for one location."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_np_tm_counters_all_location import (
+        ShowControllersNpTmCountersResultWithNulls,
+    )
 
 
 class TmCounters(TypedDict):
@@ -36,7 +41,9 @@ _DROP = re.compile(r"drop paks: (?P<packets>\d+)")
     r"show controllers np tm counters all location (?P<location>\S+)",
 )
 class ShowControllersNpTmCountersAllLocationParser(
-    BaseParser[ShowControllersNpTmCountersResult],
+    BaseParser[
+        ShowControllersNpTmCountersResult, "ShowControllersNpTmCountersResultWithNulls"
+    ],
 ):
     """Parse each ``TM Counters (NP n TM n)`` block."""
 

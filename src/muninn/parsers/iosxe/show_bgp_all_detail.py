@@ -1,12 +1,15 @@
 """Parser for 'show bgp all detail' / 'show ip bgp all detail' on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bgp_all_detail import ShowBgpAllDetailResultWithNulls
 
 
 class PathEntry(TypedDict):
@@ -763,7 +766,9 @@ def _copy_rd_entry(rd_entry: RouteDistinguisherEntry) -> RouteDistinguisherEntry
 
 @register(OS.CISCO_IOSXE, "show bgp all detail")
 @register(OS.CISCO_IOSXE, "show ip bgp all detail")
-class ShowBgpAllDetailParser(BaseParser["ShowBgpAllDetailResult"]):
+class ShowBgpAllDetailParser(
+    BaseParser["ShowBgpAllDetailResult", "ShowBgpAllDetailResultWithNulls"]
+):
     """Parser for 'show bgp all detail' on IOS-XE.
 
     Example output:

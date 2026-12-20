@@ -1,12 +1,17 @@
 """Parser for 'show routing route' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_routing_route import (
+        ShowRoutingRouteResultWithNulls,
+    )
 
 
 class RoutingRouteEntry(TypedDict):
@@ -150,7 +155,9 @@ def _is_header(stripped: str) -> bool:
 
 
 @register(OS.PALOALTO_PANOS, "show routing route")
-class ShowRoutingRouteParser(BaseParser[ShowRoutingRouteResult]):
+class ShowRoutingRouteParser(
+    BaseParser[ShowRoutingRouteResult, "ShowRoutingRouteResultWithNulls"]
+):
     """Parser for 'show routing route' command on Palo Alto PAN-OS.
 
     Parses the routing table output into a dict-of-dicts keyed by

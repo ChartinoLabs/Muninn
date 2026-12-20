@@ -1,13 +1,18 @@
 """IOS-XR forwarding-plane bridge membership and operational settings."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_bridge_domain import (
+        ShowL2vpnForwardingBridgeDomainResultWithNulls,
+    )
 
 
 class Peer(TypedDict):
@@ -94,7 +99,10 @@ def _parse_block(lines: list[str], state: str) -> Domain:
     r"no-statistics location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingBridgeDomainParser(
-    BaseParser[ShowL2vpnForwardingBridgeDomainResult]
+    BaseParser[
+        ShowL2vpnForwardingBridgeDomainResult,
+        "ShowL2vpnForwardingBridgeDomainResultWithNulls",
+    ]
 ):
     """Read the named forwarding bridge at one location."""
 

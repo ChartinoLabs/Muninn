@@ -1,12 +1,15 @@
 """Parse Cisco Discovery Protocol neighbors on ISE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_cdp_neighbors import ShowCdpNeighborsResultWithNulls
 
 
 class Neighbor(TypedDict):
@@ -24,7 +27,9 @@ class ShowCdpNeighborsResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show cdp neighbors")
-class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
+class ShowCdpNeighborsParser(
+    BaseParser[ShowCdpNeighborsResult, "ShowCdpNeighborsResultWithNulls"]
+):
     """Preserve multiple neighbors on the same local port."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CDP})

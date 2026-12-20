@@ -1,12 +1,17 @@
 """Parser for 'show crypto pki certificates' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_crypto_pki_certificates import (
+        ShowCryptoPkiCertificatesResultWithNulls,
+    )
 
 
 class ValidityDate(TypedDict):
@@ -196,7 +201,9 @@ def _extract_trustpoint(entry: CertificateEntry) -> str:
 @register(OS.CISCO_IOSXE, "show crypto pki certificates")
 @register(OS.CISCO_IOS, "show crypto pki certificates")
 class ShowCryptoPkiCertificatesParser(
-    BaseParser["ShowCryptoPkiCertificatesResult"],
+    BaseParser[
+        "ShowCryptoPkiCertificatesResult", "ShowCryptoPkiCertificatesResultWithNulls"
+    ],
 ):
     """Parser for 'show crypto pki certificates' on IOS."""
 

@@ -1,12 +1,15 @@
 """Parser for 'show ip bgp summary' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_bgp_summary import ShowIpBgpSummaryResultWithNulls
 
 
 class MemoryNetworkEntries(TypedDict):
@@ -429,7 +432,9 @@ def _split_address_families(lines: list[str]) -> list[tuple[str, list[str]]]:
 
 @register(OS.CISCO_IOS, "show ip bgp summary")
 @register(OS.CISCO_IOSXE, "show ip bgp summary")
-class ShowIpBgpSummaryParser(BaseParser["ShowIpBgpSummaryResult"]):
+class ShowIpBgpSummaryParser(
+    BaseParser["ShowIpBgpSummaryResult", "ShowIpBgpSummaryResultWithNulls"]
+):
     """Parser for 'show ip bgp summary' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

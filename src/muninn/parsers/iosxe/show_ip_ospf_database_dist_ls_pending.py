@@ -1,12 +1,17 @@
 """Parser for 'show ip ospf database dist-ls-pending' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_dist_ls_pending import (
+        ShowIpOspfDatabaseDistLsPendingResultWithNulls,
+    )
 
 _PROCESS_RE = re.compile(r"^\s*OSPF Router with ID \((\S+)\) \(Process ID (\d+)\)\s*$")
 
@@ -25,7 +30,10 @@ class ShowIpOspfDatabaseDistLsPendingResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show ip ospf database dist-ls-pending")
 class ShowIpOspfDatabaseDistLsPendingParser(
-    BaseParser[ShowIpOspfDatabaseDistLsPendingResult],
+    BaseParser[
+        ShowIpOspfDatabaseDistLsPendingResult,
+        "ShowIpOspfDatabaseDistLsPendingResultWithNulls",
+    ],
 ):
     """Parser for 'show ip ospf database dist-ls-pending' on IOS-XE."""
 

@@ -1,12 +1,15 @@
 """Parser for 'show version' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_version import ShowVersionResultWithNulls
 
 
 class UptimeInfo(TypedDict):
@@ -49,7 +52,7 @@ class ShowVersionResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
+class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNulls"]):
     """Parser for 'show version' command on Arista EOS.
 
     Parses system version, hardware, and uptime information.

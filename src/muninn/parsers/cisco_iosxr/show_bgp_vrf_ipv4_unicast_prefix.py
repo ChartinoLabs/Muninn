@@ -1,13 +1,18 @@
 """Parser for 'show bgp vrf <vrf> ipv4 unicast <prefix>' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_ipv4_unicast_prefix import (
+        ShowBgpVrfIpv4UnicastPrefixResultWithNulls,
+    )
 
 
 class Sid(TypedDict):
@@ -289,7 +294,11 @@ def _srv6(path: BgpPrefixPath, line: str) -> None:
     OS.CISCO_IOSXR,
     r"show ip bgp vrf (?P<vrf>\S+) (?P<prefix>\d+\.\d+\.\d+\.\d+(?:/\d+)?)",
 )
-class ShowBgpVrfIpv4UnicastPrefixParser(BaseParser[ShowBgpVrfIpv4UnicastPrefixResult]):
+class ShowBgpVrfIpv4UnicastPrefixParser(
+    BaseParser[
+        ShowBgpVrfIpv4UnicastPrefixResult, "ShowBgpVrfIpv4UnicastPrefixResultWithNulls"
+    ]
+):
     """Parser for 'show bgp vrf <vrf> ipv4 unicast <prefix>' on Cisco IOS-XR.
 
     Also registered for 'show ip bgp vrf <vrf> <prefix>', which prints the

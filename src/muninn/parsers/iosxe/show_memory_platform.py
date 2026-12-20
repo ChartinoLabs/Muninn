@@ -1,12 +1,17 @@
 """Parser for 'show memory platform' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_memory_platform import (
+        ShowMemoryPlatformResultWithNulls,
+    )
 
 
 class MemoryKbBlock(TypedDict):
@@ -238,7 +243,9 @@ def _try_float_block_field(
 
 
 @register(OS.CISCO_IOSXE, "show memory platform")
-class ShowMemoryPlatformParser(BaseParser[ShowMemoryPlatformResult]):
+class ShowMemoryPlatformParser(
+    BaseParser[ShowMemoryPlatformResult, "ShowMemoryPlatformResultWithNulls"]
+):
     r"""Parser for 'show memory platform' on IOS-XE.
 
     Example output::

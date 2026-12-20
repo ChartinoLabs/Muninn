@@ -2,12 +2,17 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stack_power_detail import (
+        ShowStackPowerDetailResultWithNulls,
+    )
 
 
 class SwitchPowerDetail(TypedDict):
@@ -232,7 +237,9 @@ def _parse_stack_power_detail_lines(
 
 
 @register(OS.CISCO_IOSXE, "show stack-power detail")
-class ShowStackPowerDetailParser(BaseParser[ShowStackPowerDetailResult]):
+class ShowStackPowerDetailParser(
+    BaseParser[ShowStackPowerDetailResult, "ShowStackPowerDetailResultWithNulls"]
+):
     """Parser for 'show stack-power detail' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

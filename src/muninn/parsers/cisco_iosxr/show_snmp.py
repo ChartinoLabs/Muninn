@@ -1,12 +1,15 @@
 """Parse IOS-XR show snmp."""
 
 import re
-from typing import ClassVar, Literal, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_snmp import SnmpWithNulls
 
 
 class Destination(TypedDict, total=False):
@@ -144,7 +147,7 @@ def _notification_port(line: str, result: Snmp) -> dict[str, Destination]:
 
 
 @register(OS.CISCO_IOSXR, "show snmp")
-class ShowSnmpParser(BaseParser[Snmp]):
+class ShowSnmpParser(BaseParser[Snmp, "SnmpWithNulls"]):
     """Parse show snmp."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})

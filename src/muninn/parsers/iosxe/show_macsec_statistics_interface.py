@@ -1,13 +1,18 @@
 """Parser for 'show macsec statistics interface <interface>' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_macsec_statistics_interface import (
+        ShowMacsecStatisticsInterfaceResultWithNulls,
+    )
 
 
 class SecYCounters(TypedDict, total=False):
@@ -218,7 +223,10 @@ def _check_section_header(line: str, state: _ParseState) -> bool:
 
 @register(OS.CISCO_IOSXE, r"show macsec statistics interface (?P<interface>\S+)")
 class ShowMacsecStatisticsInterfaceParser(
-    BaseParser[ShowMacsecStatisticsInterfaceResult],
+    BaseParser[
+        ShowMacsecStatisticsInterfaceResult,
+        "ShowMacsecStatisticsInterfaceResultWithNulls",
+    ],
 ):
     """Parser for 'show macsec statistics interface <interface>' command."""
 

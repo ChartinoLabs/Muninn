@@ -1,12 +1,15 @@
 """Parser for 'show sdwan software' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_software import ShowSdwanSoftwareResultWithNulls
 
 
 class SdwanSoftwareRow(TypedDict):
@@ -106,7 +109,9 @@ def _parse_sdwan_software(output: str) -> ShowSdwanSoftwareResult:
 
 
 @register(OS.CISCO_IOSXE, "show sdwan software")
-class ShowSdwanSoftwareParser(BaseParser[ShowSdwanSoftwareResult]):
+class ShowSdwanSoftwareParser(
+    BaseParser[ShowSdwanSoftwareResult, "ShowSdwanSoftwareResultWithNulls"]
+):
     """Parser for 'show sdwan software' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SDWAN})

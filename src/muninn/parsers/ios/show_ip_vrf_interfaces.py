@@ -1,13 +1,18 @@
 """Parser for 'show ip vrf interfaces' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_vrf_interfaces import (
+        ShowIpVrfInterfacesResultWithNulls,
+    )
 
 
 class VrfInterfaceEntry(TypedDict):
@@ -25,7 +30,9 @@ class ShowIpVrfInterfacesResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, "show ip vrf interfaces")
-class ShowIpVrfInterfacesParser(BaseParser[ShowIpVrfInterfacesResult]):
+class ShowIpVrfInterfacesParser(
+    BaseParser[ShowIpVrfInterfacesResult, "ShowIpVrfInterfacesResultWithNulls"]
+):
     """Parser for 'show ip vrf interfaces' command.
 
     Example output:

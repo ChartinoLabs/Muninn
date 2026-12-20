@@ -1,13 +1,16 @@
 """Parse IOS-XR show mpls ldp graceful-restart."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._mpls import IP_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_graceful_restart import RestartWithNulls
 
 
 class Neighbor(TypedDict):
@@ -46,7 +49,7 @@ def _neighbor(result: Restart, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp graceful-restart")
-class ShowMplsLdpGracefulRestartParser(BaseParser[Restart]):
+class ShowMplsLdpGracefulRestartParser(BaseParser[Restart, "RestartWithNulls"]):
     """Parse mpls ldp graceful-restart output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

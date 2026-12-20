@@ -1,12 +1,17 @@
 """Parser for 'show crypto pki trustpoint status' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_trustpoint_status import (
+        ShowCryptoPkiTrustpointStatusResultWithNulls,
+    )
 
 # Trustpoint header, e.g. ``Trustpoint TP-self-signed-4032138694:``
 _TRUSTPOINT_HEADER_RE = re.compile(r"^Trustpoint\s+(?P<name>\S+)\s*:\s*$")
@@ -234,7 +239,10 @@ def _try_parse_state_section(
 
 @register(OS.CISCO_IOSXE, "show crypto pki trustpoint status")
 class ShowCryptoPkiTrustpointStatusParser(
-    BaseParser["ShowCryptoPkiTrustpointStatusResult"],
+    BaseParser[
+        "ShowCryptoPkiTrustpointStatusResult",
+        "ShowCryptoPkiTrustpointStatusResultWithNulls",
+    ],
 ):
     """Parser for 'show crypto pki trustpoint status' on IOS-XE."""
 

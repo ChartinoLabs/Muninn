@@ -1,12 +1,15 @@
 """Parser for 'show environment' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_environment import ShowEnvironmentResultWithNulls
 
 
 class FanEntry(TypedDict):
@@ -458,7 +461,9 @@ def _parse_temperature_section(lines: list[str], idx: int, result: dict) -> int:
 
 @register(OS.CISCO_ACI, "show environment")
 @register(OS.CISCO_NXOS, "show environment")
-class ShowEnvironmentParser(BaseParser[ShowEnvironmentResult]):
+class ShowEnvironmentParser(
+    BaseParser[ShowEnvironmentResult, "ShowEnvironmentResultWithNulls"]
+):
     """Parser for 'show environment' command on NX-OS.
 
     Parses temperature sensors, fans, power supplies, modules,

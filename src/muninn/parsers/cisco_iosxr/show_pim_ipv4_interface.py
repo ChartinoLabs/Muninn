@@ -1,7 +1,7 @@
 """Parser for 'show pim ipv4 interface' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_ipv4_interface import (
+        ShowPimIpv4InterfaceResultWithNulls,
+    )
 
 
 class PimIpv4InterfaceEntry(TypedDict):
@@ -48,7 +53,9 @@ _DEFAULT_VRF = "default"
 
 
 @register(OS.CISCO_IOSXR, "show pim ipv4 interface")
-class ShowPimIpv4InterfaceParser(BaseParser["ShowPimIpv4InterfaceResult"]):
+class ShowPimIpv4InterfaceParser(
+    BaseParser["ShowPimIpv4InterfaceResult", "ShowPimIpv4InterfaceResultWithNulls"]
+):
     """Parser for 'show pim ipv4 interface' command on IOS-XR.
 
     Parses PIM IPv4 interface information including neighbor counts,

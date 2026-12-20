@@ -1,12 +1,17 @@
 """Parser for 'show system info' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_system_info import (
+        ShowSystemInfoResultWithNulls,
+    )
 
 
 class ShowSystemInfoResult(TypedDict):
@@ -127,7 +132,9 @@ _REQUIRED_FIELDS: tuple[str, ...] = (
 
 
 @register(OS.PALOALTO_PANOS, "show system info")
-class ShowSystemInfoParser(BaseParser[ShowSystemInfoResult]):
+class ShowSystemInfoParser(
+    BaseParser[ShowSystemInfoResult, "ShowSystemInfoResultWithNulls"]
+):
     """Parser for 'show system info' command on Palo Alto PAN-OS.
 
     Parses the key-value output into a structured dictionary containing

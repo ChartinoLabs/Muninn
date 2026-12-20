@@ -1,6 +1,6 @@
 """Parsers for 'show route ipv4' commands on Cisco IOS-XR."""
 
-from typing import ClassVar, cast
+from typing import TYPE_CHECKING, ClassVar, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,13 +17,20 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_route_ipv4 import (
+        ShowRouteDetailResultWithNulls,
+        ShowRouteResultWithNulls,
+        ShowRouteVrfAllResultWithNulls,
+    )
+
 _ROUTE_LINE_RE = route_line_re(IPV4_ADDRESS)
 _ENTRY_RE = entry_re(IPV4_ADDRESS)
 
 
 @register(OS.CISCO_IOSXR, "show route ipv4")
 @register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) ipv4")
-class ShowRouteIpv4Parser(BaseParser[ShowRouteResult]):
+class ShowRouteIpv4Parser(BaseParser[ShowRouteResult, "ShowRouteResultWithNulls"]):
     """Parser for 'show route [vrf <vrf>] ipv4' on Cisco IOS-XR.
 
     Parses the IPv4 routing table keyed by prefix, including ECMP and FRR
@@ -50,7 +57,9 @@ class ShowRouteIpv4Parser(BaseParser[ShowRouteResult]):
 
 
 @register(OS.CISCO_IOSXR, "show route vrf all ipv4")
-class ShowRouteVrfAllIpv4Parser(BaseParser[ShowRouteVrfAllResult]):
+class ShowRouteVrfAllIpv4Parser(
+    BaseParser[ShowRouteVrfAllResult, "ShowRouteVrfAllResultWithNulls"]
+):
     """Parser for 'show route vrf all ipv4' on Cisco IOS-XR.
 
     Parses each ``VRF: <name>`` section into its own routing table, keyed by
@@ -84,7 +93,9 @@ class ShowRouteVrfAllIpv4Parser(BaseParser[ShowRouteVrfAllResult]):
     r"(?: detail)?",
     doc_template="show route [vrf <vrf>] ipv4 <prefix> [detail]",
 )
-class ShowRouteIpv4DetailParser(BaseParser[ShowRouteDetailResult]):
+class ShowRouteIpv4DetailParser(
+    BaseParser[ShowRouteDetailResult, "ShowRouteDetailResultWithNulls"]
+):
     """Parser for 'show route [vrf <vrf>] ipv4 <prefix> [detail]' on IOS-XR.
 
     Parses ``Routing entry for`` blocks: source protocol, distance, metric,

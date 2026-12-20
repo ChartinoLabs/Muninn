@@ -1,12 +1,17 @@
 """Parser for 'show ntp associations' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ntp_associations import (
+        ShowNtpAssociationsResultWithNulls,
+    )
 
 # NTP tally code meanings on Cisco IOS/IOS-XE:
 #   * = sys.peer (current sync source)
@@ -89,7 +94,9 @@ _LEGEND_RE = re.compile(r"^\s*\*\s*sys\.peer,")
 
 @register(OS.CISCO_IOS, "show ntp associations")
 @register(OS.CISCO_IOSXE, "show ntp associations")
-class ShowNtpAssociationsParser(BaseParser[ShowNtpAssociationsResult]):
+class ShowNtpAssociationsParser(
+    BaseParser[ShowNtpAssociationsResult, "ShowNtpAssociationsResultWithNulls"]
+):
     """Parser for 'show ntp associations' command on Cisco IOS and IOS-XE.
 
     Parses the NTP peer association table including tally code, configuration

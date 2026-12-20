@@ -1,12 +1,17 @@
 """Parse IOS-XE show ip pim vrf interface."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_pim_vrf_interface import (
+        ShowIpPimVrfInterfaceResultWithNulls,
+    )
 
 
 class PimInterface(TypedDict):
@@ -28,7 +33,9 @@ class ShowIpPimVrfInterfaceResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) interface")
-class ShowIpPimVrfInterfaceParser(BaseParser[ShowIpPimVrfInterfaceResult]):
+class ShowIpPimVrfInterfaceParser(
+    BaseParser[ShowIpPimVrfInterfaceResult, "ShowIpPimVrfInterfaceResultWithNulls"]
+):
     """Parse show ip pim vrf interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

@@ -1,12 +1,17 @@
 """Parser for 'show router isis adjacency' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_router_isis_adjacency import (
+        ShowRouterIsisAdjacencyResultWithNulls,
+    )
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -33,7 +38,9 @@ class ShowRouterIsisAdjacencyResult(TypedDict):
 
 
 @register(OS.NOKIA_SROS, "show router isis adjacency")
-class ShowRouterIsisAdjacencyParser(BaseParser[ShowRouterIsisAdjacencyResult]):
+class ShowRouterIsisAdjacencyParser(
+    BaseParser[ShowRouterIsisAdjacencyResult, "ShowRouterIsisAdjacencyResultWithNulls"]
+):
     """Parser for 'show router isis adjacency' command on Nokia SR OS.
 
     Parses the IS-IS adjacency table output. Captures the router context

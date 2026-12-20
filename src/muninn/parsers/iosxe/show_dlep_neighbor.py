@@ -1,12 +1,15 @@
 """Parser for 'show dlep neighbor' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dlep_neighbor import ShowDlepNeighborResultWithNulls
 
 
 class DlepNeighborBlock(TypedDict):
@@ -113,7 +116,9 @@ def _parse_dlep_neighbor_block(text: str, iface: str) -> DlepNeighborBlock | Non
 
 
 @register(OS.CISCO_IOSXE, "show dlep neighbor")
-class ShowDlepNeighborParser(BaseParser[ShowDlepNeighborResult]):
+class ShowDlepNeighborParser(
+    BaseParser[ShowDlepNeighborResult, "ShowDlepNeighborResultWithNulls"]
+):
     """Parser for 'show dlep neighbor' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

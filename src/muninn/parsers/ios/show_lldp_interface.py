@@ -1,13 +1,16 @@
 """Parser for 'show lldp interface' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_lldp_interface import ShowLldpInterfaceResultWithNulls
 
 
 class InterfaceEntry(TypedDict):
@@ -105,7 +108,9 @@ def _finalize_interface(
 
 @register(OS.CISCO_IOSXE, "show lldp interface")
 @register(OS.CISCO_IOS, "show lldp interface")
-class ShowLldpInterfaceParser(BaseParser[ShowLldpInterfaceResult]):
+class ShowLldpInterfaceParser(
+    BaseParser[ShowLldpInterfaceResult, "ShowLldpInterfaceResultWithNulls"]
+):
     """Parser for 'show lldp interface' command on IOS and IOS-XE.
 
     The command exposes per-interface LLDP Tx/Rx enable state and the

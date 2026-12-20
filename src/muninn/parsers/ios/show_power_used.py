@@ -1,12 +1,15 @@
 """Parser for 'show power used' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_power_used import ShowPowerUsedResultWithNulls
 
 
 class ShowPowerUsedResult(TypedDict):
@@ -18,7 +21,9 @@ class ShowPowerUsedResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, "show power used")
-class ShowPowerUsedParser(BaseParser[ShowPowerUsedResult]):
+class ShowPowerUsedParser(
+    BaseParser[ShowPowerUsedResult, "ShowPowerUsedResultWithNulls"]
+):
     """Parser for 'show power used' command.
 
     Example output:

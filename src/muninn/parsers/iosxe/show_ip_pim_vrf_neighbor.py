@@ -1,12 +1,17 @@
 """Parse IOS-XE show ip pim vrf neighbor."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_pim_vrf_neighbor import (
+        ShowIpPimVrfNeighborResultWithNulls,
+    )
 
 
 class PimNeighbor(TypedDict):
@@ -26,7 +31,9 @@ class ShowIpPimVrfNeighborResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) neighbor")
-class ShowIpPimVrfNeighborParser(BaseParser[ShowIpPimVrfNeighborResult]):
+class ShowIpPimVrfNeighborParser(
+    BaseParser[ShowIpPimVrfNeighborResult, "ShowIpPimVrfNeighborResultWithNulls"]
+):
     """Parse show ip pim vrf neighbor."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

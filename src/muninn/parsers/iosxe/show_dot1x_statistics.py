@@ -1,13 +1,18 @@
 """Parser for 'show dot1x statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dot1x_statistics import (
+        ShowDot1xStatisticsResultWithNulls,
+    )
 
 _KV_RE = re.compile(r"(?P<key>\w+)\s*=\s*(?P<value>\d+)")
 
@@ -73,7 +78,9 @@ def _extract_counters(output: str) -> dict[str, int]:
 
 
 @register(OS.CISCO_IOSXE, "show dot1x statistics")
-class ShowDot1xStatisticsParser(BaseParser[ShowDot1xStatisticsResult]):
+class ShowDot1xStatisticsParser(
+    BaseParser[ShowDot1xStatisticsResult, "ShowDot1xStatisticsResultWithNulls"]
+):
     """Parser for 'show dot1x statistics' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

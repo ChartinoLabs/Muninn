@@ -1,12 +1,17 @@
 """Parser for 'show macsec mka statistics location' command on Cisco IOS-XR."""
 
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._macsec import counters, statistics_sections
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_macsec_mka_statistics_location import (
+        ShowMacsecMkaStatisticsLocationResultWithNulls,
+    )
 
 
 class MkaSessionTotals(TypedDict, total=False):
@@ -210,7 +215,10 @@ def _groups(
 
 @register(OS.CISCO_IOSXR, r"show macsec mka statistics location (?P<location>\S+)")
 class ShowMacsecMkaStatisticsLocationParser(
-    BaseParser[ShowMacsecMkaStatisticsLocationResult]
+    BaseParser[
+        ShowMacsecMkaStatisticsLocationResult,
+        "ShowMacsecMkaStatisticsLocationResultWithNulls",
+    ]
 ):
     """Parse MKA totals and errors for a node."""
 

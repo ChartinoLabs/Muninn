@@ -1,13 +1,18 @@
 """Parser for 'show controllers all phy' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_all_phy import (
+        ShowControllersAllPhyResultWithNulls,
+    )
 
 
 class ThresholdSet(TypedDict):
@@ -108,7 +113,9 @@ def _strip_trailing_comma(value: str) -> str:
 
 @register(OS.CISCO_IOSXR, r"show controllers (?P<interface>\S+) phy")
 @register(OS.CISCO_IOSXR, "show controllers all phy")
-class ShowControllersAllPhyParser(BaseParser[ShowControllersAllPhyResult]):
+class ShowControllersAllPhyParser(
+    BaseParser[ShowControllersAllPhyResult, "ShowControllersAllPhyResultWithNulls"]
+):
     """Parser for 'show controllers all phy' on Cisco IOS-XR.
 
     Extracts transceiver EEPROM data, alarm/warning thresholds, and

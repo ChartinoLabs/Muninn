@@ -1,7 +1,7 @@
 """Parser for 'show ip ospf flood-list' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_flood_list import (
+        ShowIpOspfFloodListResultWithNulls,
+    )
 
 _PROCESS_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -50,7 +55,9 @@ ShowIpOspfFloodListResult = dict[str, OspfFloodListProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf flood-list")
-class ShowIpOspfFloodListParser(BaseParser[ShowIpOspfFloodListResult]):
+class ShowIpOspfFloodListParser(
+    BaseParser[ShowIpOspfFloodListResult, "ShowIpOspfFloodListResultWithNulls"]
+):
     """Parser for 'show ip ospf flood-list' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,13 +1,18 @@
 """Parser for 'show mac security participants detail' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_mac_security_participants_detail import (
+        ShowMacSecurityParticipantsDetailResultWithNulls,
+    )
 
 
 class MacsecParticipantEntry(TypedDict):
@@ -37,7 +42,10 @@ class ShowMacSecurityParticipantsDetailResult(TypedDict):
 
 @register(OS.ARISTA_EOS, "show mac security participants detail")
 class ShowMacSecurityParticipantsDetailParser(
-    BaseParser[ShowMacSecurityParticipantsDetailResult],
+    BaseParser[
+        ShowMacSecurityParticipantsDetailResult,
+        "ShowMacSecurityParticipantsDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show mac security participants detail' on Arista EOS.
 

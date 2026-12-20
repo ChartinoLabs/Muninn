@@ -1,12 +1,17 @@
 """Parser for 'show bgp all dampening flap-statistics' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_all_dampening_flap_statistics import (
+        ShowBgpAllDampeningFlapStatisticsResultWithNulls,
+    )
 
 # --- VRF/AF section header ---
 _VRF_AF_RE = re.compile(
@@ -117,7 +122,10 @@ def _parse_section(
 
 @register(OS.CISCO_NXOS, "show bgp all dampening flap-statistics")
 class ShowBgpAllDampeningFlapStatisticsParser(
-    BaseParser["ShowBgpAllDampeningFlapStatisticsResult"],
+    BaseParser[
+        "ShowBgpAllDampeningFlapStatisticsResult",
+        "ShowBgpAllDampeningFlapStatisticsResultWithNulls",
+    ],
 ):
     """Parser for 'show bgp all dampening flap-statistics' on NX-OS."""
 

@@ -1,12 +1,15 @@
 """Parse IOS-XR show processes memory detail."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._process_locations import process_locations
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_processes_memory_detail import MemoryWithNulls
 
 
 class ProcessMemory(TypedDict):
@@ -31,7 +34,7 @@ class Memory(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, "show processes memory detail")
-class ShowProcessesMemoryDetailParser(BaseParser[Memory]):
+class ShowProcessesMemoryDetailParser(BaseParser[Memory, "MemoryWithNulls"]):
     """Parse show processes memory detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

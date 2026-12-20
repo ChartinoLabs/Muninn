@@ -1,7 +1,7 @@
 """Parse IOS-XR 'show evpn ethernet-segment detail'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,11 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from .show_evpn_ethernet_segment import Segment, is_address, segment_row
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_ethernet_segment_detail import (
+        ShowEvpnEthernetSegmentDetailResultWithNulls,
+    )
 
 
 class Timer(TypedDict):
@@ -194,7 +199,9 @@ def parse_segments(output: str) -> dict[str, SegmentDetail]:
 
 @register(OS.CISCO_IOSXR, r"show evpn ethernet-segment esi (?P<esi>\S+) detail")
 @register(OS.CISCO_IOSXR, "show evpn ethernet-segment detail")
-class ShowEvpnEthernetSegmentDetailParser(BaseParser[dict[str, SegmentDetail]]):
+class ShowEvpnEthernetSegmentDetailParser(
+    BaseParser[dict[str, SegmentDetail], "ShowEvpnEthernetSegmentDetailResultWithNulls"]
+):
     """Parse evpn ethernet-segment detail output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

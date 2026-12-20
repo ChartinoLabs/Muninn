@@ -2,12 +2,15 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.top import TopResultWithNulls
 
 
 class TasksSummary(TypedDict):
@@ -358,7 +361,7 @@ class _ParseState:
 
 
 @register(OS.LINUX, "top")
-class TopParser(BaseParser[TopResult]):
+class TopParser(BaseParser[TopResult, "TopResultWithNulls"]):
     """Parser for 'top' command on Linux.
 
     Parses the summary header (uptime, load averages, tasks, CPU%,

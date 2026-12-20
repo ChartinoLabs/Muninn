@@ -1,13 +1,18 @@
 """Parser for 'show macsec mka session' on IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._macsec import add_role, session_rows
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_macsec_mka_session import (
+        ShowMacsecMkaSessionResultWithNulls,
+    )
 
 
 class SessionFields(TypedDict):
@@ -38,7 +43,9 @@ _ROW = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show macsec mka session")
-class ShowMacsecMkaSessionParser(BaseParser[ShowMacsecMkaSessionResult]):
+class ShowMacsecMkaSessionParser(
+    BaseParser[ShowMacsecMkaSessionResult, "ShowMacsecMkaSessionResultWithNulls"]
+):
     """Parse MKA peers and key-server roles by canonical interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

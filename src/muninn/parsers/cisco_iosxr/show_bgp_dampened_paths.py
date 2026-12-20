@@ -1,13 +1,16 @@
 """Parse IOS-XR show bgp dampened-paths."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._routing_fields import read_fields
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_dampened_paths import ResultWithNulls
 
 
 class Path(TypedDict):
@@ -67,7 +70,7 @@ def _add_path(result: Result, prefix: str, status: str, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show bgp dampened-paths")
-class ShowBgpDampenedPathsParser(BaseParser[Result]):
+class ShowBgpDampenedPathsParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show bgp dampened-paths."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.BGP})

@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show lacp neighbor' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_lacp_neighbor import ShowLacpNeighborResultWithNulls
 
 
 class LacpNeighbor(TypedDict):
@@ -61,7 +64,9 @@ class ShowLacpNeighborResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show lacp neighbor")
-class ShowLacpNeighborParser(BaseParser[ShowLacpNeighborResult]):
+class ShowLacpNeighborParser(
+    BaseParser[ShowLacpNeighborResult, "ShowLacpNeighborResultWithNulls"]
+):
     """Parse 'show lacp neighbor'."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LAG})

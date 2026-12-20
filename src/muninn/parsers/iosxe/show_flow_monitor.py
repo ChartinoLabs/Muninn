@@ -1,7 +1,7 @@
 """Parse IOS-XE show flow monitor output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_flow_monitor import ShowFlowMonitorResultWithNulls
 
 
 class Cache(TypedDict):
@@ -73,7 +76,9 @@ def _monitor(lines: list[str]) -> Monitor:
 
 
 @register(OS.CISCO_IOSXE, r"show flow monitor")
-class ShowFlowMonitorParser(BaseParser[ShowFlowMonitorResult]):
+class ShowFlowMonitorParser(
+    BaseParser[ShowFlowMonitorResult, "ShowFlowMonitorResultWithNulls"]
+):
     """Parse flow monitor data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

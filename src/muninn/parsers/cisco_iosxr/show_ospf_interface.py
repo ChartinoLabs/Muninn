@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_interface import (
+        ShowOspfInterfaceResultWithNulls,
+    )
 
 
 class LabelStackEntry(TypedDict):
@@ -389,7 +394,9 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
     r"(?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
     doc_template="show ospf <process-id> interface <interface>",
 )
-class ShowOspfInterfaceParser(BaseParser["ShowOspfInterfaceResult"]):
+class ShowOspfInterfaceParser(
+    BaseParser["ShowOspfInterfaceResult", "ShowOspfInterfaceResultWithNulls"]
+):
     """Parser for 'show ospf interface' on IOS-XR.
 
     Parses detailed per-interface OSPF state, grouped by OSPF process

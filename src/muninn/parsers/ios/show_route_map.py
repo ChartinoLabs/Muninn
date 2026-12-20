@@ -2,12 +2,15 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_route_map import ShowRouteMapResultWithNulls
 
 
 class RouteMapSequenceEntry(TypedDict):
@@ -139,7 +142,7 @@ def _parse_clause_lines(lines: list[str], start: int) -> tuple[list[str], int]:
 
 
 @register(OS.CISCO_IOS, "show route-map")
-class ShowRouteMapParser(BaseParser[ShowRouteMapResult]):
+class ShowRouteMapParser(BaseParser[ShowRouteMapResult, "ShowRouteMapResultWithNulls"]):
     """Parser for 'show route-map' command.
 
     Example output:

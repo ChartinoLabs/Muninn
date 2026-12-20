@@ -1,12 +1,15 @@
 """IOS XR LDP settings."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_parameters import LdpParametersWithNulls
 
 
 class LdpParameters(TypedDict, total=False):
@@ -49,7 +52,7 @@ def _families(output: str, section: str) -> dict[str, str]:
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp parameters")
-class ShowMplsLdpParametersParser(BaseParser[LdpParameters]):
+class ShowMplsLdpParametersParser(BaseParser[LdpParameters, "LdpParametersWithNulls"]):
     """Parse LDP session, discovery and recovery settings."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

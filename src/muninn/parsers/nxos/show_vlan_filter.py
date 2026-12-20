@@ -1,12 +1,15 @@
 """Parser for 'show vlan filter' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vlan_filter import ShowVlanFilterResultWithNulls
 
 
 class VlanFilterEntry(TypedDict):
@@ -22,7 +25,9 @@ class ShowVlanFilterResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show vlan filter")
-class ShowVlanFilterParser(BaseParser[ShowVlanFilterResult]):
+class ShowVlanFilterParser(
+    BaseParser[ShowVlanFilterResult, "ShowVlanFilterResultWithNulls"]
+):
     """Parser for 'show vlan filter' command.
 
     Example output:

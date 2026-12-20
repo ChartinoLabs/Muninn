@@ -1,12 +1,15 @@
 """Parser for 'show snmp view' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_snmp_view import ShowSnmpViewResultWithNulls
 
 
 class SubtreeEntry(TypedDict):
@@ -38,7 +41,7 @@ _MASK_PLACEHOLDERS = frozenset({"-"})
 
 
 @register(OS.CISCO_IOS, "show snmp view")
-class ShowSnmpViewParser(BaseParser[ShowSnmpViewResult]):
+class ShowSnmpViewParser(BaseParser[ShowSnmpViewResult, "ShowSnmpViewResultWithNulls"]):
     """Parser for 'show snmp view' command on IOS.
 
     Example output:

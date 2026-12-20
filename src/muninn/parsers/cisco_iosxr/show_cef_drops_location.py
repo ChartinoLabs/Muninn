@@ -1,12 +1,17 @@
 """Parser for 'show cef drops location' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cef_drops_location import (
+        ShowCefDropsLocationResultWithNulls,
+    )
 
 
 class CefDropEntry(TypedDict):
@@ -26,7 +31,9 @@ ShowCefDropsLocationResult = dict[str, CefDropNodeEntry]
 
 
 @register(OS.CISCO_IOSXR, r"show cef drops location (?P<location>\S+)")
-class ShowCefDropsLocationParser(BaseParser[ShowCefDropsLocationResult]):
+class ShowCefDropsLocationParser(
+    BaseParser[ShowCefDropsLocationResult, "ShowCefDropsLocationResultWithNulls"]
+):
     """Parser for 'show cef drops location' on Cisco IOS-XR.
 
     Parses per-node CEF drop counters into a dict-of-dicts keyed by

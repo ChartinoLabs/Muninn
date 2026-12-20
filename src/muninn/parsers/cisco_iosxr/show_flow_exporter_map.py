@@ -1,13 +1,18 @@
 """Parse IOS XR show flow exporter-map <map>."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._flow import fields as _fields
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_flow_exporter_map import (
+        ShowFlowExporterMapResultWithNulls,
+    )
 
 
 class ExporterMap(TypedDict, total=False):
@@ -48,7 +53,9 @@ def _exporter(block: str) -> ExporterMap:
 
 @register(OS.CISCO_IOSXR, "show flow exporter-map")
 @register(OS.CISCO_IOSXR, r"show flow exporter-map (?P<map>\S+)")
-class ShowFlowExporterMapParser(BaseParser[dict[str, ExporterMap]]):
+class ShowFlowExporterMapParser(
+    BaseParser[dict[str, ExporterMap], "ShowFlowExporterMapResultWithNulls"]
+):
     """Read effective collector settings and source addresses."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

@@ -1,12 +1,17 @@
 """Parser for 'admin show inventory' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.admin_show_inventory import (
+        AdminShowInventoryResultWithNulls,
+    )
 
 
 class InventoryItem(TypedDict):
@@ -26,7 +31,9 @@ class AdminShowInventoryResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "admin show inventory")
-class AdminShowInventoryParser(BaseParser[AdminShowInventoryResult]):
+class AdminShowInventoryParser(
+    BaseParser[AdminShowInventoryResult, "AdminShowInventoryResultWithNulls"]
+):
     """Parser for 'admin show inventory' command on Cisco IOS-XR.
 
     Parses hardware inventory information including chassis, modules,

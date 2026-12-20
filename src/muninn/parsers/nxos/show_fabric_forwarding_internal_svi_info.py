@@ -1,12 +1,17 @@
 """Parse HMM global settings and per-VLAN SVI state on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_fabric_forwarding_internal_svi_info import (
+        ShowFabricForwardingInternalSviInfoResultWithNulls,
+    )
 
 
 class Svi(TypedDict):
@@ -181,7 +186,10 @@ def _global(fields: dict[str, str]) -> ShowFabricForwardingInternalSviInfoResult
     doc_template="show fabric forwarding internal svi-info [vlan <vlan>]",
 )
 class ShowFabricForwardingInternalSviInfoParser(
-    BaseParser[ShowFabricForwardingInternalSviInfoResult]
+    BaseParser[
+        ShowFabricForwardingInternalSviInfoResult,
+        "ShowFabricForwardingInternalSviInfoResultWithNulls",
+    ]
 ):
     """Parse both the full table and the single VLAN command."""
 

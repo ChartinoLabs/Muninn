@@ -1,13 +1,18 @@
 """Parser for 'show ip access-lists' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_access_lists import (
+        ShowIpAccessListsResultWithNulls,
+    )
 
 AddressSpec = dict[str, object]
 PortSpec = dict[str, object]
@@ -192,7 +197,9 @@ def _build_entry(sequence: int, action: str, rest: str) -> AclEntry:
 
 
 @register(OS.ARISTA_EOS, "show ip access-lists")
-class ShowIpAccessListsParser(BaseParser[ShowIpAccessListsResult]):
+class ShowIpAccessListsParser(
+    BaseParser[ShowIpAccessListsResult, "ShowIpAccessListsResultWithNulls"]
+):
     """Parser for 'show ip access-lists' command on Arista EOS.
 
     Parses IP access lists with their entries including action,

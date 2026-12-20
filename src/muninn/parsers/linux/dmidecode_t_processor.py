@@ -1,12 +1,17 @@
 """Parser for 'dmidecode -t processor' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.dmidecode_t_processor import (
+        DmidecodeProcessorResultWithNulls,
+    )
 
 # Values that indicate "no data" in dmidecode output — omit these keys.
 _SKIP_VALUES = frozenset(
@@ -207,7 +212,9 @@ def _build_result(blocks: list[list[str]]) -> dict[str, ProcessorEntry]:
 
 
 @register(OS.LINUX, "dmidecode -t processor")
-class DmidecodeProcessorParser(BaseParser[DmidecodeProcessorResult]):
+class DmidecodeProcessorParser(
+    BaseParser[DmidecodeProcessorResult, "DmidecodeProcessorResultWithNulls"]
+):
     """Parser for 'dmidecode -t processor' command on Linux.
 
     Parses processor information from SMBIOS/DMI data including

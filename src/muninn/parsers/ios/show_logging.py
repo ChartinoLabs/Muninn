@@ -1,12 +1,15 @@
 """Parser for 'show logging' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_logging import ShowLoggingResultWithNulls
 
 
 class SyslogEntry(TypedDict):
@@ -467,7 +470,7 @@ def _split_sections(
 
 @register(OS.CISCO_IOS, "show logging")
 @register(OS.CISCO_IOSXE, "show logging")
-class ShowLoggingParser(BaseParser[ShowLoggingResult]):
+class ShowLoggingParser(BaseParser[ShowLoggingResult, "ShowLoggingResultWithNulls"]):
     """Parser for 'show logging' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -2,13 +2,18 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_eigrp_topology import (
+        ShowIpEigrpTopologyResultWithNulls,
+    )
 
 
 class PathEntry(TypedDict):
@@ -71,8 +76,8 @@ class VrfTopologyResult(TypedDict):
     vrfs: dict[str, VrfTopology]
 
 
-class ShowIpEigrpTopologyResult(TypedDict):
-    """Schema for 'show ip eigrp topology' parsed output."""
+class TopologyResult(TypedDict):
+    """Schema for 'show ip eigrp topology' parsed output without VRFs."""
 
     autonomous_systems: dict[str, AutonomousSystemEntry]
 
@@ -243,7 +248,7 @@ def _parse_section(
 @register(OS.CISCO_IOSXE, "show ip eigrp topology")
 @register(OS.CISCO_IOS, "show ip eigrp topology")
 class ShowIpEigrpTopologyParser(
-    BaseParser[ShowIpEigrpTopologyResult | VrfTopologyResult]
+    BaseParser[TopologyResult | VrfTopologyResult, "ShowIpEigrpTopologyResultWithNulls"]
 ):
     """Parser for 'show ip eigrp topology' command.
 
@@ -261,7 +266,7 @@ class ShowIpEigrpTopologyParser(
     )
 
     @classmethod
-    def parse(cls, output: str) -> ShowIpEigrpTopologyResult | VrfTopologyResult:
+    def parse(cls, output: str) -> TopologyResult | VrfTopologyResult:
         """Parse 'show ip eigrp topology' output.
 
         Args:

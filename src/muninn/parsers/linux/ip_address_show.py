@@ -1,12 +1,15 @@
 """Parser for 'ip address show' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.ip_address_show import IpAddressShowResultWithNulls
 
 
 class AddressEntry(TypedDict):
@@ -244,7 +247,9 @@ class _ParseState:
 
 
 @register(OS.LINUX, "ip address show")
-class IpAddressShowParser(BaseParser[IpAddressShowResult]):
+class IpAddressShowParser(
+    BaseParser[IpAddressShowResult, "IpAddressShowResultWithNulls"]
+):
     """Parser for 'ip address show' command on Linux.
 
     Parses interface information including flags, MTU, state,

@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip pim rp mapping."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_pim_rp_mapping import (
+        ShowIpPimRpMappingResultWithNulls,
+    )
 
 
 class Mapping(TypedDict, total=False):
@@ -112,7 +117,9 @@ def _validate(
 
 @register(OS.CISCO_IOSXE, "show ip pim rp mapping")
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) rp mapping")
-class ShowIpPimRpMappingParser(BaseParser[ShowIpPimRpMappingResult]):
+class ShowIpPimRpMappingParser(
+    BaseParser[ShowIpPimRpMappingResult, "ShowIpPimRpMappingResultWithNulls"]
+):
     """Parse show ip pim rp mapping."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

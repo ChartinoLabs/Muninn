@@ -1,12 +1,15 @@
 """Parser for 'show port' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_port import ShowPortResultWithNulls
 
 
 class PortEntry(TypedDict):
@@ -29,7 +32,7 @@ ShowPortResult = dict[str, PortEntry]
 
 
 @register(OS.NOKIA_SROS, "show port")
-class ShowPortParser(BaseParser[ShowPortResult]):
+class ShowPortParser(BaseParser[ShowPortResult, "ShowPortResultWithNulls"]):
     """Parser for 'show port' command on Nokia SR OS.
 
     Parses the tabular port summary output, returning a dict keyed

@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 interface brief' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ipv6_interface_brief import (
+        ShowIpv6InterfaceBriefResultWithNulls,
+    )
 
 # Interface header line: "InterfaceName    [status/protocol]"
 _INTF_RE = re.compile(
@@ -36,7 +41,7 @@ class ShowIpv6InterfaceBriefResult(TypedDict):
 @register(OS.CISCO_IOSXE, "show ipv6 interface brief")
 @register(OS.CISCO_IOS, "show ipv6 interface brief")
 class ShowIpv6InterfaceBriefParser(
-    BaseParser[ShowIpv6InterfaceBriefResult],
+    BaseParser[ShowIpv6InterfaceBriefResult, "ShowIpv6InterfaceBriefResultWithNulls"],
 ):
     """Parser for 'show ipv6 interface brief' on IOS and IOS-XE.
 

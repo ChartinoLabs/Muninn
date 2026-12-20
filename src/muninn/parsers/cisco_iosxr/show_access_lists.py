@@ -2,12 +2,17 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_access_lists import (
+        ShowAccessListsResultWithNulls,
+    )
 
 
 class Rule(TypedDict):
@@ -66,7 +71,9 @@ def _rule(line: str, family: str) -> tuple[str, Rule]:
 
 @register(OS.CISCO_IOSXR, "show access-lists afi-all")
 @register(OS.CISCO_IOSXR, "show access-lists ethernet-services")
-class ShowAccessListsParser(BaseParser[ShowAccessListsResult]):
+class ShowAccessListsParser(
+    BaseParser[ShowAccessListsResult, "ShowAccessListsResultWithNulls"]
+):
     """Parse show access-lists."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ACL})

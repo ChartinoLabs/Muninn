@@ -1,13 +1,18 @@
 """Parser for 'show ip eigrp neighbors' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_eigrp_neighbors import (
+        ShowIpEigrpNeighborsResultWithNulls,
+    )
 
 
 class EigrpNeighborEntry(TypedDict):
@@ -56,7 +61,9 @@ _NEIGHBOR_RE = re.compile(
 
 
 @register(OS.CISCO_NXOS, "show ip eigrp neighbors")
-class ShowIpEigrpNeighborsParser(BaseParser["ShowIpEigrpNeighborsResult"]):
+class ShowIpEigrpNeighborsParser(
+    BaseParser["ShowIpEigrpNeighborsResult", "ShowIpEigrpNeighborsResultWithNulls"]
+):
     """Parser for 'show ip eigrp neighbors' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

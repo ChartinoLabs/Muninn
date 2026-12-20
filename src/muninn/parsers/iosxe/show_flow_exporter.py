@@ -1,7 +1,7 @@
 """Parse IOS-XE show flow exporter output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_flow_exporter import ShowFlowExporterResultWithNulls
 
 
 class Exporter(TypedDict):
@@ -52,7 +55,9 @@ _LABELS: dict[str, str] = {
 
 
 @register(OS.CISCO_IOSXE, r"show flow exporter")
-class ShowFlowExporterParser(BaseParser[ShowFlowExporterResult]):
+class ShowFlowExporterParser(
+    BaseParser[ShowFlowExporterResult, "ShowFlowExporterResultWithNulls"]
+):
     """Parse flow exporter data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

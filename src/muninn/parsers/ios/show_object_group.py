@@ -2,12 +2,15 @@
 
 import ipaddress
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_object_group import ShowObjectGroupResultWithNulls
 
 
 class RangeEnd(TypedDict):
@@ -227,7 +230,9 @@ def _parse_object_groups(output: str) -> dict[str, ObjectGroup]:
 
 
 @register(OS.CISCO_IOS, "show object-group")
-class ShowObjectGroupParser(BaseParser[ShowObjectGroupResult]):
+class ShowObjectGroupParser(
+    BaseParser[ShowObjectGroupResult, "ShowObjectGroupResultWithNulls"]
+):
     """Parser for 'show object-group' command.
 
     Example output::

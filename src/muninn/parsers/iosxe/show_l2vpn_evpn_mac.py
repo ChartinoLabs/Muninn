@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show l2vpn evpn mac' output."""
 
 from ipaddress import ip_address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_l2vpn_evpn_mac import EvpnTableWithNulls
 
 
 class MacEntry(TypedDict):
@@ -105,7 +108,7 @@ def _is_address(value: str, address_type: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show l2vpn evpn mac")
-class ShowL2vpnEvpnMacParser(BaseParser[EvpnTable]):
+class ShowL2vpnEvpnMacParser(BaseParser[EvpnTable, "EvpnTableWithNulls"]):
     """Parse EVPN MAC advertisements."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MAC, ParserTag.L2VPN})

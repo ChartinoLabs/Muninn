@@ -1,13 +1,18 @@
 """Parser for 'show sdwan tunnel statistics table' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_tunnel_statistics_table import (
+        ShowSdwanTunnelStatisticsTableResultWithNulls,
+    )
 
 
 class TunnelStatisticsEntry(TypedDict):
@@ -54,7 +59,10 @@ def _is_header_or_separator(line: str) -> bool:
 
 @register(OS.CISCO_IOSXE, "show sdwan tunnel statistics table")
 class ShowSdwanTunnelStatisticsTableParser(
-    BaseParser[ShowSdwanTunnelStatisticsTableResult],
+    BaseParser[
+        ShowSdwanTunnelStatisticsTableResult,
+        "ShowSdwanTunnelStatisticsTableResultWithNulls",
+    ],
 ):
     """Parser for 'show sdwan tunnel statistics table' command.
 

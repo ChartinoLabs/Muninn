@@ -2,12 +2,15 @@
 
 import re
 import shlex
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_variables_boot import BootVariablesWithNulls
 
 
 class BootVariables(TypedDict):
@@ -18,7 +21,7 @@ class BootVariables(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show variables boot")
-class ShowVariablesBootParser(BaseParser[BootVariables]):
+class ShowVariablesBootParser(BaseParser[BootVariables, "BootVariablesWithNulls"]):
     """Parse show variables boot."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

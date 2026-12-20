@@ -1,12 +1,15 @@
 """Parser for 'show gnxi state' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_gnxi_state import ShowGnxiStateResultWithNulls
 
 
 class GnxiStateRow(TypedDict):
@@ -38,7 +41,9 @@ def _parse_gnxi_row(line: str) -> GnxiStateRow | None:
 
 
 @register(OS.CISCO_IOSXE, "show gnxi state")
-class ShowGnxiStateParser(BaseParser[ShowGnxiStateResult]):
+class ShowGnxiStateParser(
+    BaseParser[ShowGnxiStateResult, "ShowGnxiStateResultWithNulls"]
+):
     """Parser for 'show gnxi state' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

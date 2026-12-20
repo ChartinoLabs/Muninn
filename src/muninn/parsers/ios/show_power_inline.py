@@ -1,13 +1,16 @@
 """Parser for 'show power inline' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_power_inline import ShowPowerInlineResultWithNulls
 
 # Null-equivalent values for device and class fields
 _NULL_VALUES = frozenset({"n/a", "none", ""})
@@ -194,7 +197,9 @@ def _parse_lines(lines: list[str]) -> ShowPowerInlineResult:
 
 @register(OS.CISCO_IOS, "show power inline")
 @register(OS.CISCO_IOSXE, "show power inline")
-class ShowPowerInlineParser(BaseParser[ShowPowerInlineResult]):
+class ShowPowerInlineParser(
+    BaseParser[ShowPowerInlineResult, "ShowPowerInlineResultWithNulls"]
+):
     """Parser for 'show power inline' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.POE, ParserTag.SYSTEM})

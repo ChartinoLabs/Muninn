@@ -1,12 +1,17 @@
 """Parse IOS-XR show rsvp session."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rsvp_session import (
+        ShowRsvpSessionResultWithNulls,
+    )
 
 
 class Session(TypedDict):
@@ -24,7 +29,9 @@ ShowRsvpSessionResult = dict[str, dict[str, dict[str, dict[str, Session]]]]
 
 
 @register(OS.CISCO_IOSXR, "show rsvp session")
-class ShowRsvpSessionParser(BaseParser[ShowRsvpSessionResult]):
+class ShowRsvpSessionParser(
+    BaseParser[ShowRsvpSessionResult, "ShowRsvpSessionResultWithNulls"]
+):
     """Parse RSVP sessions."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

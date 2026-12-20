@@ -1,13 +1,16 @@
 """Parser for 'show ip eigrp timers' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_eigrp_timers import ShowIpEigrpTimersResultWithNulls
 
 
 class TimerAttributes(TypedDict):
@@ -119,7 +122,9 @@ def _handle_timer_line(match: re.Match[str], state: _ParserState) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp timers")
-class ShowIpEigrpTimersParser(BaseParser[ShowIpEigrpTimersResult]):
+class ShowIpEigrpTimersParser(
+    BaseParser[ShowIpEigrpTimersResult, "ShowIpEigrpTimersResultWithNulls"]
+):
     """Parser for 'show ip eigrp timers' command.
 
     Example output:

@@ -1,12 +1,17 @@
 """Parser for 'show isis hostname' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_hostname import (
+        ShowIsisHostnameResultWithNulls,
+    )
 
 
 class IsisHostnameEntry(TypedDict):
@@ -51,7 +56,9 @@ _HOSTNAME_ENTRY = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show isis hostname")
-class ShowIsisHostnameParser(BaseParser["ShowIsisHostnameResult"]):
+class ShowIsisHostnameParser(
+    BaseParser["ShowIsisHostnameResult", "ShowIsisHostnameResultWithNulls"]
+):
     """Parser for 'show isis hostname' command on IOS-XR.
 
     Parses the IS-IS dynamic hostname table, which maps system IDs to

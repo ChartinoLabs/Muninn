@@ -2,12 +2,15 @@
 
 import re
 from ipaddress import IPv6Address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_segment_routing_srv6_sid import SidTableWithNulls
 
 
 class Sid(TypedDict):
@@ -42,7 +45,7 @@ def _sid(columns: str) -> Sid:
     r"show segment-routing srv6(?: locator (?P<locator>\S+))? sid",
     doc_template="show segment-routing srv6 [locator <locator>] sid",
 )
-class ShowSegmentRoutingSrv6SidParser(BaseParser[SidTable]):
+class ShowSegmentRoutingSrv6SidParser(BaseParser[SidTable, "SidTableWithNulls"]):
     """Parse segment-routing srv6 sid output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

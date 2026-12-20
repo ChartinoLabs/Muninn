@@ -1,13 +1,16 @@
 """Parser for 'arp -a' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.arp_a import ArpAResultWithNulls
 
 
 class ArpEntry(TypedDict):
@@ -40,7 +43,7 @@ _INCOMPLETE_MAC = "<incomplete>"
 
 
 @register(OS.LINUX, "arp -a")
-class ArpAParser(BaseParser[ArpResult]):
+class ArpAParser(BaseParser[ArpResult, "ArpAResultWithNulls"]):
     """Parser for 'arp -a' command on Linux.
 
     Parses ARP table entries including hostname, MAC address,

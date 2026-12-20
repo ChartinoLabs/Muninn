@@ -1,6 +1,6 @@
 """Parse IOS-XR `show msdp context`."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,6 +8,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, interface, labels
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_msdp_context import ResultWithNulls
 
 
 class CacheCount(TypedDict):
@@ -132,7 +135,7 @@ def _context(fields: dict[str, str]) -> Context:
     r"show msdp(?: vrf (?P<vrf_name>\S+))? context",
     doc_template="show msdp [vrf <vrf-name>] context",
 )
-class ShowMsdpContextParser(BaseParser[Result]):
+class ShowMsdpContextParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show msdp context."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

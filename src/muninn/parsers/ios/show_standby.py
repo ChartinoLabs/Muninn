@@ -3,13 +3,16 @@
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_standby import ShowStandbyResultWithNulls
 
 
 class TrackEntry(TypedDict):
@@ -406,7 +409,7 @@ def _parse_standby(output: str, os: OS) -> ShowStandbyResult:
 
 
 @register(OS.CISCO_IOS, "show standby")
-class ShowStandbyParser(BaseParser[ShowStandbyResult]):
+class ShowStandbyParser(BaseParser[ShowStandbyResult, "ShowStandbyResultWithNulls"]):
     """Parser for 'show standby' on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})
@@ -418,7 +421,9 @@ class ShowStandbyParser(BaseParser[ShowStandbyResult]):
 
 
 @register(OS.CISCO_IOSXE, "show standby")
-class IOSXEShowStandbyParser(BaseParser[ShowStandbyResult]):
+class IOSXEShowStandbyParser(
+    BaseParser[ShowStandbyResult, "ShowStandbyResultWithNulls"]
+):
     """Parser for 'show standby' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})

@@ -2,12 +2,17 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_policy_map_control_plane import (
+        ShowPolicyMapControlPlaneResultWithNulls,
+    )
 
 
 class PoliceCounters(TypedDict):
@@ -326,7 +331,9 @@ def _process_line(state: _ParserState, line: str) -> None:
 @register(OS.CISCO_IOS, "show policy-map control-plane")
 @register(OS.CISCO_IOSXE, "show policy-map control-plane")
 class ShowPolicyMapControlPlaneParser(
-    BaseParser[ShowPolicyMapControlPlaneResult],
+    BaseParser[
+        ShowPolicyMapControlPlaneResult, "ShowPolicyMapControlPlaneResultWithNulls"
+    ],
 ):
     """Parser for 'show policy-map control-plane' command.
 

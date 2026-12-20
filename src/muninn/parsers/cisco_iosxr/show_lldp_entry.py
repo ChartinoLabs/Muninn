@@ -1,6 +1,6 @@
 """Parse IOS-XR `show lldp entry *`."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.parsers.cisco_iosxr.show_lldp_neighbors_detail import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp_entry import ShowLldpEntryResultWithNulls
 
 
 class Advertisement(TypedDict, total=False):
@@ -35,7 +38,9 @@ class ShowLldpEntryResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show lldp entry *")
-class ShowLldpEntryParser(BaseParser[ShowLldpEntryResult]):
+class ShowLldpEntryParser(
+    BaseParser[ShowLldpEntryResult, "ShowLldpEntryResultWithNulls"]
+):
     """Read all LLDP entries on each interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

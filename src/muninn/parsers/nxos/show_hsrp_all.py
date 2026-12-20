@@ -1,13 +1,16 @@
 """Parser for 'show hsrp all' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_hsrp_all import ShowHsrpAllResultWithNulls
 
 
 class PreemptionDelay(TypedDict):
@@ -67,7 +70,7 @@ class ShowHsrpAllResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show hsrp all")
-class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
+class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNulls"]):
     """Parser for 'show hsrp all' command on NX-OS.
 
     Parses operational HSRP state including group priorities, virtual IPs,

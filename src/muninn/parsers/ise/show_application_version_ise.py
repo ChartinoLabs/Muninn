@@ -1,12 +1,17 @@
 """Parse ISE application and patch versions."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_application_version_ise import (
+        ShowApplicationVersionIseResultWithNulls,
+    )
 
 
 class ShowApplicationVersionIseResult(TypedDict):
@@ -41,7 +46,11 @@ def parse_application(output: str) -> ShowApplicationVersionIseResult:
 
 
 @register(OS.CISCO_ISE, "show application version ise")
-class ShowApplicationVersionIseParser(BaseParser[ShowApplicationVersionIseResult]):
+class ShowApplicationVersionIseParser(
+    BaseParser[
+        ShowApplicationVersionIseResult, "ShowApplicationVersionIseResultWithNulls"
+    ]
+):
     """Read the application section common to both version commands."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

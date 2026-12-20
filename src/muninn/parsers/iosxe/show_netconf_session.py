@@ -1,12 +1,17 @@
 """Parser for 'show netconf session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_netconf_session import (
+        ShowNetconfSessionResultWithNulls,
+    )
 
 
 class ShowNetconfSessionResult(TypedDict):
@@ -23,7 +28,9 @@ _LINE_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show netconf session")
-class ShowNetconfSessionParser(BaseParser[ShowNetconfSessionResult]):
+class ShowNetconfSessionParser(
+    BaseParser[ShowNetconfSessionResult, "ShowNetconfSessionResultWithNulls"]
+):
     """Parser for 'show netconf session' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

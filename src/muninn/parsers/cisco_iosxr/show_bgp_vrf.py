@@ -15,12 +15,15 @@ network field.
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf import ShowBgpVrfResultWithNulls
 
 __all__ = ["ShowBgpVrfParser"]
 
@@ -606,7 +609,7 @@ def _apply_optional_fields(
 
 
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+)")
-class ShowBgpVrfParser(BaseParser["ShowBgpVrfResult"]):
+class ShowBgpVrfParser(BaseParser["ShowBgpVrfResult", "ShowBgpVrfResultWithNulls"]):
     """Parser for 'show bgp vrf <vrf>' on Cisco IOS-XR.
 
     Parses the full BGP routing table for a specific VRF including BGP process

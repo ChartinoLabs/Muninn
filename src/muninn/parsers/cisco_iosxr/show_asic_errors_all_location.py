@@ -1,12 +1,17 @@
 """Parser for 'show asic-errors all location' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_asic_errors_all_location import (
+        ShowAsicErrorsAllLocationResultWithNulls,
+    )
 
 
 class AsicInstanceErrors(TypedDict):
@@ -30,7 +35,9 @@ ShowAsicErrorsAllLocationResult = dict[str, dict[str, AsicInstanceErrors]]
     r"show asic-errors all location (?P<location>\S+)",
 )
 class ShowAsicErrorsAllLocationParser(
-    BaseParser[ShowAsicErrorsAllLocationResult],
+    BaseParser[
+        ShowAsicErrorsAllLocationResult, "ShowAsicErrorsAllLocationResultWithNulls"
+    ],
 ):
     """Parser for 'show asic-errors all location <location>' on Cisco IOS-XR.
 

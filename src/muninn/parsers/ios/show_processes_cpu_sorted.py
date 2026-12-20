@@ -1,12 +1,17 @@
 """Parser for 'show processes cpu sorted' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_processes_cpu_sorted import (
+        ShowProcessesCpuSortedResultWithNulls,
+    )
 
 # --- Summary line ---
 # "CPU utilization for five seconds: 77%/2%; one minute: 44%; five minutes: 39%"
@@ -153,7 +158,9 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
 
 @register(OS.CISCO_IOS, "show processes cpu sorted")
 @register(OS.CISCO_IOSXE, "show processes cpu sorted")
-class ShowProcessesCpuSortedParser(BaseParser[ShowProcessesCpuSortedResult]):
+class ShowProcessesCpuSortedParser(
+    BaseParser[ShowProcessesCpuSortedResult, "ShowProcessesCpuSortedResultWithNulls"]
+):
     """Parser for 'show processes cpu sorted' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

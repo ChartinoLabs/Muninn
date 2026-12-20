@@ -2,12 +2,15 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_policy_map import ShowPolicyMapResultWithNulls
 
 
 class PoliceEntry(TypedDict):
@@ -324,7 +327,9 @@ def _parse_class_line(line: str, state: _ParseState) -> None:
 
 
 @register(OS.CISCO_IOS, "show policy-map")
-class ShowPolicyMapParser(BaseParser[ShowPolicyMapResult]):
+class ShowPolicyMapParser(
+    BaseParser[ShowPolicyMapResult, "ShowPolicyMapResultWithNulls"]
+):
     """Parser for 'show policy-map' command.
 
     Example output:

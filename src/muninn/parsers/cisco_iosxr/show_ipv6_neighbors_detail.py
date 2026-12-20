@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 from ipaddress import IPv6Address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import MAC_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv6_neighbors_detail import (
+        ShowIpv6NeighborsDetailResultWithNulls,
+    )
 
 
 class Neighbor(TypedDict):
@@ -88,7 +93,9 @@ def _rows(output: str) -> Iterator[list[str]]:
 
 
 @register(OS.CISCO_IOSXR, "show ipv6 neighbors detail")
-class ShowIpv6NeighborsDetailParser(BaseParser[ShowIpv6NeighborsDetailResult]):
+class ShowIpv6NeighborsDetailParser(
+    BaseParser[ShowIpv6NeighborsDetailResult, "ShowIpv6NeighborsDetailResultWithNulls"]
+):
     """Parse show ipv6 neighbors detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})

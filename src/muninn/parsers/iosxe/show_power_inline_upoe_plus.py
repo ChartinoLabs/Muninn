@@ -1,13 +1,18 @@
 """Parser for 'show power inline upoe-plus' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_power_inline_upoe_plus import (
+        ShowPowerInlineUpoePlusResultWithNulls,
+    )
 
 # Null-equivalent values for type, class, and device fields
 _NULL_VALUES = frozenset({"n/a", "none", ""})
@@ -101,7 +106,7 @@ def _build_entry(match: re.Match[str]) -> InterfaceEntry:
 
 @register(OS.CISCO_IOSXE, "show power inline upoe-plus")
 class ShowPowerInlineUpoePlusParser(
-    BaseParser[ShowPowerInlineUpoePlusResult],
+    BaseParser[ShowPowerInlineUpoePlusResult, "ShowPowerInlineUpoePlusResultWithNulls"],
 ):
     """Parser for 'show power inline upoe-plus' command.
 

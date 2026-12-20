@@ -1,7 +1,7 @@
 """IOS-XR VRRP group details."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_vrrp_detail import ShowVrrpDetailResultWithNulls
 
 
 class Transition(TypedDict):
@@ -187,7 +190,9 @@ def _tracking(group: VrrpGroup, line: str) -> None:
     r"(?: (?P<group>\d+))?)? detail",
     doc_template="show vrrp [[<family>] <interface> [<group>]] detail",
 )
-class ShowVrrpDetailParser(BaseParser[dict[str, VrrpInterface]]):
+class ShowVrrpDetailParser(
+    BaseParser[dict[str, VrrpInterface], "ShowVrrpDetailResultWithNulls"]
+):
     """Parse IOS-XR VRRP details."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})

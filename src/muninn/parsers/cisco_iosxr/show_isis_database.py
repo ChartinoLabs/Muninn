@@ -1,6 +1,6 @@
 """Parse Cisco IOS-XR `show isis database`."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,11 @@ from muninn.parsers.cisco_iosxr.show_isis_database_detail import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_database import (
+        ShowIsisDatabaseResultWithNulls,
+    )
+
 
 class ShowIsisDatabaseResult(TypedDict):
     """Full LSP headers by instance, level, origin and fragment."""
@@ -19,7 +24,9 @@ class ShowIsisDatabaseResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show isis database")
-class ShowIsisDatabaseParser(BaseParser[ShowIsisDatabaseResult]):
+class ShowIsisDatabaseParser(
+    BaseParser[ShowIsisDatabaseResult, "ShowIsisDatabaseResultWithNulls"]
+):
     """Read show isis database on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ISIS})

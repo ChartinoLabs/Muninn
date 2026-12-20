@@ -1,12 +1,17 @@
 """Parser for 'show system uptime' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_system_uptime import (
+        ShowSystemUptimeResultWithNulls,
+    )
 
 
 class ShowSystemUptimeResult(TypedDict):
@@ -37,7 +42,9 @@ _TS_AGO = rf"(?P<time>{_TS})\s+\((?P<ago>[^)]+)\)"
 
 
 @register(OS.JUNIPER_JUNOS, "show system uptime")
-class ShowSystemUptimeParser(BaseParser[ShowSystemUptimeResult]):
+class ShowSystemUptimeParser(
+    BaseParser[ShowSystemUptimeResult, "ShowSystemUptimeResultWithNulls"]
+):
     """Parser for 'show system uptime' command on Juniper Junos.
 
     Parses current time, boot time, protocol start time, last configuration

@@ -2,12 +2,15 @@
 
 import re
 from ipaddress import IPv4Interface
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_interface import ShowInterfaceResultWithNulls
 
 
 class Interface(TypedDict):
@@ -74,7 +77,9 @@ def _read_details(interface: Interface, body: str) -> None:
 
 
 @register(OS.CISCO_ISE, "show interface")
-class ShowInterfaceParser(BaseParser[ShowInterfaceResult]):
+class ShowInterfaceParser(
+    BaseParser[ShowInterfaceResult, "ShowInterfaceResultWithNulls"]
+):
     """Read physical, loopback, container bridge and virtual interfaces."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

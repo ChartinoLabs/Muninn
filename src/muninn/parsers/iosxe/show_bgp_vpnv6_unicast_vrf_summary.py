@@ -1,6 +1,6 @@
 """VPNv6 unicast summary for a single IOS-XE VRF."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,6 +8,11 @@ from muninn.parsers.ios.show_ip_bgp_summary import NeighborEntry
 from muninn.parsers.iosxe.show_bgp_all_summary import ShowBgpAllSummaryParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bgp_vpnv6_unicast_vrf_summary import (
+        VpnSummaryWithNulls,
+    )
 
 
 class Peer(NeighborEntry):
@@ -25,7 +30,9 @@ class VpnSummary(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show bgp vpnv6 unicast vrf (?P<vrf>[^\s*]+) summary")
-class ShowBgpVpnv6UnicastVrfSummaryParser(BaseParser[VpnSummary]):
+class ShowBgpVpnv6UnicastVrfSummaryParser(
+    BaseParser[VpnSummary, "VpnSummaryWithNulls"]
+):
     """Read the unlabelled VPNv6 section using the shared summary parser."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

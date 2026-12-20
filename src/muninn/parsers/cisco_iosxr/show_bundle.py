@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bundle import ShowBundleResultWithNulls
 
 
 class LoadBalancingEntry(TypedDict):
@@ -317,7 +320,7 @@ def _validate(bundles: dict[str, dict]) -> None:
     r"show bundle (?P<interface>bundle-ether ?\d+)",
     doc_template="show bundle <interface>",
 )
-class ShowBundleParser(BaseParser[ShowBundleResult]):
+class ShowBundleParser(BaseParser[ShowBundleResult, "ShowBundleResultWithNulls"]):
     """Parser for 'show bundle' command on Cisco IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

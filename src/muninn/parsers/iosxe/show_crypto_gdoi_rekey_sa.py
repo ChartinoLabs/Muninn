@@ -1,12 +1,15 @@
 """IOS-XE GDOI rekey association status."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_gdoi_rekey_sa import RekeyResultWithNulls
 
 
 class RekeyPeer(TypedDict):
@@ -22,7 +25,7 @@ class RekeyResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto gdoi rekey sa")
-class ShowCryptoGdoiRekeySaParser(BaseParser[RekeyResult]):
+class ShowCryptoGdoiRekeySaParser(BaseParser[RekeyResult, "RekeyResultWithNulls"]):
     """Discard transient connection IDs and group by endpoint pair."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VPN})

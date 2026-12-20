@@ -1,12 +1,17 @@
 """Parser for 'show meraki migration' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_meraki_migration import (
+        ShowMerakiMigrationResultWithNulls,
+    )
 
 
 class ShowMerakiMigrationResult(TypedDict):
@@ -27,7 +32,9 @@ def _parse_meraki_migration_line(line: str) -> tuple[str, str] | None:
 
 
 @register(OS.CISCO_IOSXE, "show meraki migration")
-class ShowMerakiMigrationParser(BaseParser[ShowMerakiMigrationResult]):
+class ShowMerakiMigrationParser(
+    BaseParser[ShowMerakiMigrationResult, "ShowMerakiMigrationResultWithNulls"]
+):
     """Parser for 'show meraki migration' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})

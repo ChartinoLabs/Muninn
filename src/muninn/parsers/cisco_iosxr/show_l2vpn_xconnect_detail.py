@@ -13,7 +13,7 @@ to the wrong xconnect.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,6 +22,11 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_detail import (
+        ShowL2vpnXconnectDetailResultWithNulls,
+    )
 
 
 class Statistics(TypedDict):
@@ -343,7 +348,9 @@ class _State:
 
 
 @register(OS.CISCO_IOSXR, "show l2vpn xconnect detail")
-class ShowL2vpnXconnectDetailParser(BaseParser[ShowL2vpnXconnectDetailResult]):
+class ShowL2vpnXconnectDetailParser(
+    BaseParser[ShowL2vpnXconnectDetailResult, "ShowL2vpnXconnectDetailResultWithNulls"]
+):
     """Parser for 'show l2vpn xconnect detail' on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

@@ -1,7 +1,7 @@
 """Parser for 'show isis segment-routing label table' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_segment_routing_label_table import (
+        ShowIsisSegmentRoutingLabelTableResultWithNulls,
+    )
 
 
 class IsisSegmentRoutingLabelEntry(TypedDict):
@@ -77,7 +82,10 @@ def _build_entry(match: re.Match[str]) -> IsisSegmentRoutingLabelEntry:
 
 @register(OS.CISCO_IOSXR, "show isis segment-routing label table")
 class ShowIsisSegmentRoutingLabelTableParser(
-    BaseParser["ShowIsisSegmentRoutingLabelTableResult"],
+    BaseParser[
+        "ShowIsisSegmentRoutingLabelTableResult",
+        "ShowIsisSegmentRoutingLabelTableResultWithNulls",
+    ],
 ):
     """Parser for 'show isis segment-routing label table' command on IOS-XR.
 

@@ -1,7 +1,7 @@
 """Parse IOS-XE show device-tracking database output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_device_tracking_database import (
+        ShowDeviceTrackingDatabaseResultWithNulls,
+    )
 
 
 class Binding(TypedDict):
@@ -65,7 +70,11 @@ def _binding(result: ShowDeviceTrackingDatabaseResult, row: re.Match[str]) -> No
 
 
 @register(OS.CISCO_IOSXE, r"show device-tracking database")
-class ShowDeviceTrackingDatabaseParser(BaseParser[ShowDeviceTrackingDatabaseResult]):
+class ShowDeviceTrackingDatabaseParser(
+    BaseParser[
+        ShowDeviceTrackingDatabaseResult, "ShowDeviceTrackingDatabaseResultWithNulls"
+    ]
+):
     """Parse show device-tracking database."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

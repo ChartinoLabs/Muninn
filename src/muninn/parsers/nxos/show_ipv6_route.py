@@ -1,13 +1,16 @@
 """Parser for 'show ipv6 route' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ipv6_route import ShowIpv6RouteResultWithNulls
 
 
 class NextHop(TypedDict):
@@ -159,7 +162,9 @@ def _handle_nexthop_line(state: _ParseState, stripped: str) -> bool:
 
 
 @register(OS.CISCO_NXOS, "show ipv6 route")
-class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
+class ShowIpv6RouteParser(
+    BaseParser[ShowIpv6RouteResult, "ShowIpv6RouteResultWithNulls"]
+):
     """Parser for 'show ipv6 route' command on NX-OS.
 
     Parses IPv6 routing table entries grouped by VRF with next-hop details.

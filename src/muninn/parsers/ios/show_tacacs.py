@@ -1,12 +1,15 @@
 """Parser for 'show tacacs' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_tacacs import ShowTacacsResultWithNulls
 
 
 class TacacsServerEntry(TypedDict):
@@ -130,7 +133,7 @@ def parse_tacacs_block(lines: list[str]) -> tuple[str, TacacsServerEntry] | None
 
 
 @register(OS.CISCO_IOS, "show tacacs")
-class ShowTacacsParser(BaseParser[ShowTacacsResult]):
+class ShowTacacsParser(BaseParser[ShowTacacsResult, "ShowTacacsResultWithNulls"]):
     """Parser for 'show tacacs' command.
 
     Example output:

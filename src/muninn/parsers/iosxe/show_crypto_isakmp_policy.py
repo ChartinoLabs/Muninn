@@ -1,12 +1,17 @@
 """Parser for 'show crypto isakmp policy' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_isakmp_policy import (
+        ShowCryptoIsakmpPolicyResultWithNulls,
+    )
 
 _DEFAULT_HEADER_RE = re.compile(r"^\s*Default\s+IKE\s+policy\s*$", re.I)
 _PRIORITY_RE = re.compile(
@@ -155,7 +160,9 @@ def _handle_field(state: _ParseState, match: re.Match[str]) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show crypto isakmp policy")
-class ShowCryptoIsakmpPolicyParser(BaseParser[ShowCryptoIsakmpPolicyResult]):
+class ShowCryptoIsakmpPolicyParser(
+    BaseParser[ShowCryptoIsakmpPolicyResult, "ShowCryptoIsakmpPolicyResultWithNulls"]
+):
     """Parser for 'show crypto isakmp policy' on Cisco IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip verify source output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_verify_source import (
+        ShowIpVerifySourceResultWithNulls,
+    )
 
 
 class SourceFilter(TypedDict):
@@ -48,7 +53,9 @@ def _store(result: ShowIpVerifySourceResult, match: re.Match[str]) -> None:
 
 
 @register(OS.CISCO_IOSXE, r"show ip verify source")
-class ShowIpVerifySourceParser(BaseParser[ShowIpVerifySourceResult]):
+class ShowIpVerifySourceParser(
+    BaseParser[ShowIpVerifySourceResult, "ShowIpVerifySourceResultWithNulls"]
+):
     """Parse show ip verify source."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

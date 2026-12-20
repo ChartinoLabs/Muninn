@@ -1,12 +1,15 @@
 """Parser for 'show vtemplate' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vtemplate import ShowVtemplateResultWithNulls
 
 
 class VtemplateEntry(TypedDict):
@@ -45,7 +48,9 @@ def _parse_protect(value: str | None) -> bool | None:
 
 
 @register(OS.CISCO_IOSXE, "show vtemplate")
-class ShowVtemplateParser(BaseParser[ShowVtemplateResult]):
+class ShowVtemplateParser(
+    BaseParser[ShowVtemplateResult, "ShowVtemplateResultWithNulls"]
+):
     """Parser for 'show vtemplate' command.
 
     Example output::

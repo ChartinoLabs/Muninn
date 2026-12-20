@@ -1,7 +1,7 @@
 """Parser for 'show dhcp ipv4 proxy binding' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_dhcp_ipv4_proxy_binding import (
+        ShowDhcpIpv4ProxyBindingResultWithNulls,
+    )
 
 
 class ProxyBindingEntry(TypedDict):
@@ -38,7 +43,11 @@ class ShowDhcpIpv4ProxyBindingResult(TypedDict):
     r"show dhcp ipv4 proxy binding interface (?P<interface>[A-Za-z-]+ ?\d\S*)",
     doc_template="show dhcp ipv4 proxy binding interface <interface>",
 )
-class ShowDhcpIpv4ProxyBindingParser(BaseParser[ShowDhcpIpv4ProxyBindingResult]):
+class ShowDhcpIpv4ProxyBindingParser(
+    BaseParser[
+        ShowDhcpIpv4ProxyBindingResult, "ShowDhcpIpv4ProxyBindingResultWithNulls"
+    ]
+):
     """Parser for 'show dhcp ipv4 proxy binding' on Cisco IOS-XR.
 
     Columns are split on whitespace rather than fixed widths because long

@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show bgp l2vpn evpn summary' output."""
 
 import re
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -14,9 +14,16 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bgp_l2vpn_evpn_summary import (
+        ShowIpBgpSummaryResultWithNulls,
+    )
+
 
 @register(OS.CISCO_IOSXE, "show bgp l2vpn evpn summary")
-class ShowBgpL2vpnEvpnSummaryParser(BaseParser[ShowIpBgpSummaryResult]):
+class ShowBgpL2vpnEvpnSummaryParser(
+    BaseParser[ShowIpBgpSummaryResult, "ShowIpBgpSummaryResultWithNulls"]
+):
     """Parse the L2VPN EVPN address family."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.L2VPN})

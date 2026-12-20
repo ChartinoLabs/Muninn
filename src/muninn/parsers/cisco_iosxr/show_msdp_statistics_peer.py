@@ -1,7 +1,7 @@
 """Parse IOS-XR `show msdp statistics peer`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import ADDRESS, blocks
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_msdp_statistics_peer import ResultWithNulls
 
 
 class Totals(TypedDict):
@@ -109,7 +112,7 @@ def _stats(peer: Peer, lines: list[str]) -> None:
     rf"(?: (?P<peer>{ADDRESS}))?",
     doc_template="show msdp [vrf <vrf-name>] statistics peer [<peer>]",
 )
-class ShowMsdpStatisticsPeerParser(BaseParser[Result]):
+class ShowMsdpStatisticsPeerParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show msdp statistics peer."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

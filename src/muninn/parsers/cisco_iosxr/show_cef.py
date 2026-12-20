@@ -1,12 +1,15 @@
 """IOS XR CEF tables for the default VRF and all IPv4 or IPv6 VRFs."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cef import CefTableWithNulls, CefVrfsWithNulls
 
 
 class CefPath(TypedDict):
@@ -80,7 +83,7 @@ def _parse(output: str) -> CefVrfs:
 
 
 @register(OS.CISCO_IOSXR, "show cef")
-class ShowCefParser(BaseParser[CefTable]):
+class ShowCefParser(BaseParser[CefTable, "CefTableWithNulls"]):
     """Parse IPv4 CEF."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -93,7 +96,7 @@ class ShowCefParser(BaseParser[CefTable]):
 
 @register(OS.CISCO_IOSXR, "show cef vrf all brief")
 @register(OS.CISCO_IOSXR, "show cef vrf all ipv6 brief")
-class ShowCefVrfAllBriefParser(BaseParser[CefVrfs]):
+class ShowCefVrfAllBriefParser(BaseParser[CefVrfs, "CefVrfsWithNulls"]):
     """Parse both address families, including wrapped IPv6 paths."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

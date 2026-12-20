@@ -1,13 +1,18 @@
 """Parser for 'show ip bgp neighbors' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_bgp_neighbors import (
+        ShowIpBgpNeighborsResultWithNulls,
+    )
 
 
 class MessageStats(TypedDict, total=False):
@@ -592,7 +597,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 
 
 @register(OS.CISCO_NXOS, "show ip bgp neighbors")
-class ShowIpBgpNeighborsParser(BaseParser["ShowIpBgpNeighborsResult"]):
+class ShowIpBgpNeighborsParser(
+    BaseParser["ShowIpBgpNeighborsResult", "ShowIpBgpNeighborsResultWithNulls"]
+):
     """Parser for 'show ip bgp neighbors' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

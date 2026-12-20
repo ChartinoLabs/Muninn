@@ -1,12 +1,17 @@
 """Parser for 'show graceful-reload' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_graceful_reload import (
+        ShowGracefulReloadResultWithNulls,
+    )
 
 
 class ClientEntry(TypedDict):
@@ -48,7 +53,9 @@ def _normalize_client_name(name: str) -> str:
 
 
 @register(OS.CISCO_IOSXE, "show graceful-reload")
-class ShowGracefulReloadParser(BaseParser[ShowGracefulReloadResult]):
+class ShowGracefulReloadParser(
+    BaseParser[ShowGracefulReloadResult, "ShowGracefulReloadResultWithNulls"]
+):
     """Parser for 'show graceful-reload' command.
 
     Example output:

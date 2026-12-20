@@ -1,13 +1,18 @@
 """Parser for 'show isis neighbors' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_neighbors import (
+        ShowIsisNeighborsResultWithNulls,
+    )
 
 
 class IsisNeighborEntry(TypedDict):
@@ -55,7 +60,9 @@ _DEFAULT_INSTANCE = "default"
 
 
 @register(OS.CISCO_IOSXR, "show isis neighbors")
-class ShowIsisNeighborsParser(BaseParser["ShowIsisNeighborsResult"]):
+class ShowIsisNeighborsParser(
+    BaseParser["ShowIsisNeighborsResult", "ShowIsisNeighborsResultWithNulls"]
+):
     """Parser for 'show isis neighbors' command on IOS-XR.
 
     Parses IS-IS neighbor adjacency information. Neighbors are grouped

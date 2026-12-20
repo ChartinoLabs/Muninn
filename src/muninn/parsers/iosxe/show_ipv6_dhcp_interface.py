@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 dhcp interface' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_dhcp_interface import (
+        ShowIpv6DhcpInterfaceResultWithNulls,
+    )
 
 
 class IaPdEntry(TypedDict):
@@ -389,7 +394,9 @@ def _split_interface_blocks(
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 dhcp interface")
-class ShowIpv6DhcpInterfaceParser(BaseParser[ShowIpv6DhcpInterfaceResult]):
+class ShowIpv6DhcpInterfaceParser(
+    BaseParser[ShowIpv6DhcpInterfaceResult, "ShowIpv6DhcpInterfaceResultWithNulls"]
+):
     """Parser for 'show ipv6 dhcp interface' command.
 
     Example output:

@@ -1,12 +1,17 @@
 """Parse IOS-XR show mpls traffic-eng tunnels tabular."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_traffic_eng_tunnels_tabular import (
+        ShowMplsTrafficEngTunnelsTabularResultWithNulls,
+    )
 
 
 class Head(TypedDict):
@@ -38,7 +43,10 @@ _ROW = re.compile(r"(.+?)\s+\d+\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(\S
 
 @register(OS.CISCO_IOSXR, "show mpls traffic-eng tunnels tabular")
 class ShowMplsTrafficEngTunnelsTabularParser(
-    BaseParser[ShowMplsTrafficEngTunnelsTabularResult]
+    BaseParser[
+        ShowMplsTrafficEngTunnelsTabularResult,
+        "ShowMplsTrafficEngTunnelsTabularResultWithNulls",
+    ]
 ):
     """Parse local tunnel numbers and remote LSP groups."""
 

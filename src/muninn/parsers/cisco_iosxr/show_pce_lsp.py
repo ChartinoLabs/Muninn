@@ -1,7 +1,7 @@
 """Parse IOS-XR show pce lsp."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._mpls import IP_ADDRESS, binding_sid
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pce_lsp import ShowPceLspResultWithNulls
 
 
 class Lsp(TypedDict, total=False):
@@ -59,7 +62,7 @@ def _pcc(line: str) -> str:
 
 
 @register(OS.CISCO_IOSXR, "show pce lsp")
-class ShowPceLspParser(BaseParser[Tunnels]):
+class ShowPceLspParser(BaseParser[Tunnels, "ShowPceLspResultWithNulls"]):
     """Parse pce lsp output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

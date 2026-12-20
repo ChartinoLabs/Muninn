@@ -1,12 +1,15 @@
 """Parser for 'show class-map' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_class_map import ShowClassMapResultWithNulls
 
 
 class ClassMapEntry(TypedDict):
@@ -38,7 +41,9 @@ _DESCRIPTION_LINE_RE = re.compile(r"^\s+Description:\s+(?P<description>.+?)\s*$"
     doc_template="show class-map [<name>]",
 )
 @register(OS.CISCO_IOS, "show class-map")
-class ShowClassMapParser(BaseParser["ShowClassMapResult"]):
+class ShowClassMapParser(
+    BaseParser["ShowClassMapResult", "ShowClassMapResultWithNulls"]
+):
     """Parser for 'show class-map' on IOS and IOS-XE.
 
     Example output::

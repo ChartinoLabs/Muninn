@@ -1,12 +1,15 @@
 """Parser for 'show switch detail' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_switch_detail import ShowSwitchDetailResultWithNulls
 
 
 class StackPortEntry(TypedDict):
@@ -160,7 +163,9 @@ def _parse_output(
 
 
 @register(OS.CISCO_IOSXE, "show switch detail")
-class ShowSwitchDetailParser(BaseParser[ShowSwitchDetailResult]):
+class ShowSwitchDetailParser(
+    BaseParser[ShowSwitchDetailResult, "ShowSwitchDetailResultWithNulls"]
+):
     """Parser for 'show switch detail' command.
 
     Example output::

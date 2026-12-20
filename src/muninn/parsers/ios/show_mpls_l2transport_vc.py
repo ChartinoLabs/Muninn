@@ -1,7 +1,7 @@
 """Parser for 'show mpls l2transport vc' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_mpls_l2transport_vc import (
+        ShowMplsL2transportVcResultWithNulls,
+    )
 
 
 class VcEntry(TypedDict):
@@ -50,7 +55,9 @@ _SEPARATOR_PATTERN = SEPARATOR_DASH_SPACE_RE
 
 @register(OS.CISCO_IOSXE, "show mpls l2transport vc")
 @register(OS.CISCO_IOS, "show mpls l2transport vc")
-class ShowMplsL2transportVcParser(BaseParser[ShowMplsL2transportVcResult]):
+class ShowMplsL2transportVcParser(
+    BaseParser[ShowMplsL2transportVcResult, "ShowMplsL2transportVcResultWithNulls"]
+):
     """Parser for 'show mpls l2transport vc' command.
 
     Example output:

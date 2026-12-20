@@ -1,12 +1,17 @@
 """Parser for 'show ip ospf database database-summary detail' on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_database_summary_detail import (
+        ShowIpOspfDatabaseDatabaseSummaryDetailResultWithNulls,
+    )
 
 # --- Regex patterns ---
 
@@ -46,7 +51,10 @@ class ShowIpOspfDatabaseDatabaseSummaryDetailResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show ip ospf database database-summary detail")
 class ShowIpOspfDatabaseDatabaseSummaryDetailParser(
-    BaseParser[ShowIpOspfDatabaseDatabaseSummaryDetailResult],
+    BaseParser[
+        ShowIpOspfDatabaseDatabaseSummaryDetailResult,
+        "ShowIpOspfDatabaseDatabaseSummaryDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show ip ospf database database-summary detail' on IOS-XE."""
 

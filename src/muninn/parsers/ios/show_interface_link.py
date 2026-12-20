@@ -1,7 +1,7 @@
 """Parser for 'show interface link' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_interface_link import ShowInterfaceLinkResultWithNulls
 
 # Column header labels used to detect output variant
 _HEADER_UP_TIME = "Up Time"
@@ -166,7 +169,9 @@ def _parse_down_since_line(
     doc_template="show interfaces [<interface>] link",
 )
 @register(OS.CISCO_IOS, "show interface link")
-class ShowInterfaceLinkParser(BaseParser[ShowInterfaceLinkResult]):
+class ShowInterfaceLinkParser(
+    BaseParser[ShowInterfaceLinkResult, "ShowInterfaceLinkResultWithNulls"]
+):
     """Parser for 'show interface link' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

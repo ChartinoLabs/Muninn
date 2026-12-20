@@ -1,7 +1,7 @@
 """Parser for 'show ipv6 neighbors' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv6_neighbors import (
+        ShowIpv6NeighborsResultWithNulls,
+    )
 
 
 class Ipv6NeighborEntry(TypedDict):
@@ -49,7 +54,9 @@ _NEIGHBOR_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show ipv6 neighbors")
-class ShowIpv6NeighborsParser(BaseParser["ShowIpv6NeighborsResult"]):
+class ShowIpv6NeighborsParser(
+    BaseParser["ShowIpv6NeighborsResult", "ShowIpv6NeighborsResultWithNulls"]
+):
     """Parser for 'show ipv6 neighbors' on Cisco IOS-XR.
 
     Parses the IPv6 neighbor discovery (NDP) table. Entries are keyed

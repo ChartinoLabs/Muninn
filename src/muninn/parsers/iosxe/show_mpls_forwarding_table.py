@@ -1,7 +1,7 @@
 """Parser for 'show mpls forwarding-table' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mpls_forwarding_table import (
+        ShowMplsForwardingTableResultWithNulls,
+    )
 
 
 class MplsForwardingPath(TypedDict):
@@ -107,7 +112,9 @@ def _parse_row(line: str) -> tuple[str | None, dict, bool]:
     rf"show mpls forwarding-table (?P<prefix>{IPV4_ADDRESS}) "
     rf"(?P<mask>{IPV4_ADDRESS}) algo (?P<algo>\d+)",
 )
-class ShowMplsForwardingTableParser(BaseParser[ShowMplsForwardingTableResult]):
+class ShowMplsForwardingTableParser(
+    BaseParser[ShowMplsForwardingTableResult, "ShowMplsForwardingTableResultWithNulls"]
+):
     """Parser for 'show mpls forwarding-table' on IOS-XE.
 
     Returns a dict keyed by local label; each label holds the list of

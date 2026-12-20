@@ -1,13 +1,18 @@
 """Parser for 'show controllers ethernet-controller' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_controllers_ethernet_controller import (
+        ShowControllersEthernetControllerResultWithNulls,
+    )
 
 
 class ControllerEthernetCounterEntry(TypedDict):
@@ -107,7 +112,10 @@ def _handle_tx_only_row(
     doc_template="show controllers ethernet-controller <interface>",
 )
 class ShowControllersEthernetControllerParser(
-    BaseParser[ShowControllersEthernetControllerResult]
+    BaseParser[
+        ShowControllersEthernetControllerResult,
+        "ShowControllersEthernetControllerResultWithNulls",
+    ]
 ):
     """Parser for 'show controllers ethernet-controller' on IOS-XE.
 

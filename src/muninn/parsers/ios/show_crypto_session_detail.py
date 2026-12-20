@@ -1,13 +1,18 @@
 """Parse crypto sessions and session details on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_crypto_session_detail import (
+        ShowCryptoSessionDetailResultWithNulls,
+    )
 
 
 class IkeSaEntry(TypedDict):
@@ -648,7 +653,7 @@ def _parse_session_block(
 @register(OS.CISCO_IOSXE, "show crypto session detail")
 @register(OS.CISCO_IOS, "show crypto session detail")
 class ShowCryptoSessionDetailParser(
-    BaseParser[ShowCryptoSessionDetailResult],
+    BaseParser[ShowCryptoSessionDetailResult, "ShowCryptoSessionDetailResultWithNulls"],
 ):
     """Parser for 'show crypto session detail' on IOS."""
 

@@ -1,12 +1,15 @@
 """Parser for 'dir' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.dir import DirResultWithNulls
 
 
 class FileEntry(TypedDict):
@@ -28,7 +31,7 @@ class DirResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "dir")
-class DirParser(BaseParser[DirResult]):
+class DirParser(BaseParser[DirResult, "DirResultWithNulls"]):
     """Parser for 'dir' command on Arista EOS.
 
     Parses directory listing including file entries with permissions,

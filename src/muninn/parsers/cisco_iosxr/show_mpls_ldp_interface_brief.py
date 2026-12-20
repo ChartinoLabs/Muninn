@@ -1,13 +1,18 @@
 """IOS XR LDP interface status."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_interface_brief import (
+        ShowMplsLdpInterfaceBriefResultWithNulls,
+    )
 
 
 class LdpInterface(TypedDict):
@@ -20,7 +25,9 @@ class LdpInterface(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp interface brief")
-class ShowMplsLdpInterfaceBriefParser(BaseParser[dict[str, LdpInterface]]):
+class ShowMplsLdpInterfaceBriefParser(
+    BaseParser[dict[str, LdpInterface], "ShowMplsLdpInterfaceBriefResultWithNulls"]
+):
     """Parse the LDP interface inventory."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

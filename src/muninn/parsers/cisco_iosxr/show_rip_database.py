@@ -2,7 +2,7 @@
 
 import re
 from ipaddress import IPv6Network
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,6 +12,9 @@ from muninn.patterns import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rip_database import ResultWithNulls
 
 
 class Hop(TypedDict):
@@ -79,7 +82,7 @@ def _path(route: Route, line: str) -> None:
     r"show rip(?: vrf (?P<vrf>\S+))? database",
     doc_template="show rip [vrf <vrf>] database",
 )
-class ShowRipDatabaseParser(BaseParser[Result]):
+class ShowRipDatabaseParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show rip [vrf <vrf>] database."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf database network' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_ospf_database_network import (
+        ShowIpOspfDatabaseNetworkResultWithNulls,
+    )
 
 
 class NetworkLsaEntry(TypedDict):
@@ -191,7 +196,9 @@ def _parse_lsa_blocks(
 @register(OS.CISCO_IOSXE, "show ip ospf database network")
 @register(OS.CISCO_IOS, "show ip ospf database network")
 class ShowIpOspfDatabaseNetworkParser(
-    BaseParser["ShowIpOspfDatabaseNetworkResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseNetworkResult", "ShowIpOspfDatabaseNetworkResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf database network' on IOS and IOS-XE."""
 

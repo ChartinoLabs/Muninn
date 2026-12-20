@@ -1,13 +1,18 @@
 """Parse IOS-XE trunk state and the three VLAN membership tables."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_interfaces_trunk import (
+        ShowInterfacesTrunkResultWithNulls,
+    )
 
 
 class Trunk(TypedDict):
@@ -62,7 +67,9 @@ def _vlans(lines: list[str], ports: dict[str, Trunk]) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show interfaces trunk")
-class ShowInterfacesTrunkParser(BaseParser[ShowInterfacesTrunkResult]):
+class ShowInterfacesTrunkParser(
+    BaseParser[ShowInterfacesTrunkResult, "ShowInterfacesTrunkResultWithNulls"]
+):
     """Parse the summary once, then associate VLAN ranges by port."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SWITCHING})

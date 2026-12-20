@@ -2,13 +2,16 @@
 
 import re
 from ipaddress import IPv6Address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_lisp_session import LispResultWithNulls
 
 
 class Session(TypedDict):
@@ -73,7 +76,7 @@ def _session(line: str, has_rtt: bool) -> tuple[str, Session]:
 
 
 @register(OS.CISCO_IOSXE, "show lisp session")
-class ShowLispSessionParser(BaseParser[LispResult]):
+class ShowLispSessionParser(BaseParser[LispResult, "LispResultWithNulls"]):
     """Parse LISP session tables."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

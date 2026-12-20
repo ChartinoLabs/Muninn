@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf database opaque-link' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_opaque_link import (
+        ShowIpOspfDatabaseOpaqueLinkResultWithNulls,
+    )
 
 
 class OpaqueLinkLsaEntry(TypedDict):
@@ -164,7 +169,10 @@ def _parse_output(output: str) -> dict[str, ProcessEntry]:
 
 @register(OS.CISCO_IOSXE, "show ip ospf database opaque-link")
 class ShowIpOspfDatabaseOpaqueLinkParser(
-    BaseParser["ShowIpOspfDatabaseOpaqueLinkResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseOpaqueLinkResult",
+        "ShowIpOspfDatabaseOpaqueLinkResultWithNulls",
+    ],
 ):
     """Parser for 'show ip ospf database opaque-link' on IOS-XE."""
 

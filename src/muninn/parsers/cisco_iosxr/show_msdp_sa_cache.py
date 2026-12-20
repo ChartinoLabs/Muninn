@@ -1,13 +1,16 @@
 """Parse IOS-XR `show msdp sa-cache`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._multicast import ADDRESS, blocks, present, unfold
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_msdp_sa_cache import ResultWithNulls
 
 
 class Advertisement(TypedDict):
@@ -71,7 +74,7 @@ def _details(entry: Advertisement, lines: list[str]) -> None:
     rf"show msdp(?: vrf (?P<vrf_name>\S+))? sa-cache(?: (?P<address>{ADDRESS}))?",
     doc_template="show msdp [vrf <vrf-name>] sa-cache [<address>]",
 )
-class ShowMsdpSaCacheParser(BaseParser[Result]):
+class ShowMsdpSaCacheParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show msdp sa-cache."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

@@ -1,12 +1,17 @@
 """Parse IOS XR show install active summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_active_summary import (
+        ActiveSummaryWithNulls,
+    )
 
 
 class ActiveSummary(TypedDict):
@@ -17,7 +22,9 @@ class ActiveSummary(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, r"show install active summary")
-class ShowInstallActiveSummaryParser(BaseParser[ActiveSummary]):
+class ShowInstallActiveSummaryParser(
+    BaseParser[ActiveSummary, "ActiveSummaryWithNulls"]
+):
     """Read release labels and optional package versions."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

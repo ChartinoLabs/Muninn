@@ -1,12 +1,15 @@
 """Parser for 'show power supplies' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_power_supplies import ShowPowerSuppliesResultWithNulls
 
 
 class ShowPowerSuppliesResult(TypedDict):
@@ -39,7 +42,9 @@ def _match_field(line: str, result: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_IOS, "show power supplies")
-class ShowPowerSuppliesParser(BaseParser[ShowPowerSuppliesResult]):
+class ShowPowerSuppliesParser(
+    BaseParser[ShowPowerSuppliesResult, "ShowPowerSuppliesResultWithNulls"]
+):
     """Parser for 'show power supplies' command.
 
     Example output:

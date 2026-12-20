@@ -8,13 +8,16 @@ the "is directly connected" portion to wrap to the next line.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_route import ShowRouteResultWithNulls
 
 
 class NextHopEntry(TypedDict):
@@ -309,7 +312,7 @@ def _parse_lines(lines: list[str]) -> ShowRouteResult:
 
 
 @register(OS.CISCO_FTD, "show route")
-class ShowRouteParser(BaseParser["ShowRouteResult"]):
+class ShowRouteParser(BaseParser["ShowRouteResult", "ShowRouteResultWithNulls"]):
     """Parser for 'show route' command on Cisco FTD.
 
     Parses the FTD routing table including BGP, connected, local, and

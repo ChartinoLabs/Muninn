@@ -1,12 +1,15 @@
 """Parser for 'show clock' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_clock import ShowClockResultWithNulls
 
 
 class ShowClockResult(TypedDict):
@@ -21,7 +24,7 @@ class ShowClockResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show clock")
-class ShowClockParser(BaseParser[ShowClockResult]):
+class ShowClockParser(BaseParser[ShowClockResult, "ShowClockResultWithNulls"]):
     """Parser for 'show clock' command on Arista EOS.
 
     Parses the current device time, date components, and timezone.

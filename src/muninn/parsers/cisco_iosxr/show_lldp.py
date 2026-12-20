@@ -1,12 +1,15 @@
 """Parse IOS-XR `show lldp`."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp import ShowLldpResultWithNulls
 
 
 class ShowLldpResult(TypedDict, total=False):
@@ -27,7 +30,7 @@ _TIMERS = {
 
 
 @register(OS.CISCO_IOSXR, "show lldp")
-class ShowLldpParser(BaseParser[ShowLldpResult]):
+class ShowLldpParser(BaseParser[ShowLldpResult, "ShowLldpResultWithNulls"]):
     """Parse show lldp."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

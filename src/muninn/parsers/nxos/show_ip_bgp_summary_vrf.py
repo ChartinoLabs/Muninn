@@ -1,13 +1,18 @@
 """Parser for 'show ip bgp summary vrf' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_bgp_summary_vrf import (
+        ShowIpBgpSummaryVrfResultWithNulls,
+    )
 
 
 class NeighborEntry(TypedDict):
@@ -242,7 +247,9 @@ def _parse_neighbor_line(
 
 
 @register(OS.CISCO_NXOS, "show ip bgp summary vrf")
-class ShowIpBgpSummaryVrfParser(BaseParser["ShowIpBgpSummaryVrfResult"]):
+class ShowIpBgpSummaryVrfParser(
+    BaseParser["ShowIpBgpSummaryVrfResult", "ShowIpBgpSummaryVrfResultWithNulls"]
+):
     """Parser for 'show ip bgp summary vrf' on NX-OS.
 
     Parses VRF-scoped BGP summary information showing neighbor state

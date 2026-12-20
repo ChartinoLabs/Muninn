@@ -1,7 +1,7 @@
 """Parser for 'show mpls ldp neighbor' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mpls_ldp_neighbor import (
+        ShowMplsLdpNeighborResultWithNulls,
+    )
 
 
 class LdpTcpConnection(TypedDict):
@@ -156,7 +161,9 @@ def _apply_section_line(entry: dict, section: str | None, line: str) -> dict | N
 
 @register(OS.CISCO_IOSXE, "show mpls ldp neighbor")
 @register(OS.CISCO_IOSXE, r"show mpls ldp neighbor vrf (?P<vrf>\S+)")
-class ShowMplsLdpNeighborParser(BaseParser["ShowMplsLdpNeighborResult"]):
+class ShowMplsLdpNeighborParser(
+    BaseParser["ShowMplsLdpNeighborResult", "ShowMplsLdpNeighborResultWithNulls"]
+):
     """Parser for 'show mpls ldp neighbor [vrf <vrf>]' on IOS-XE.
 
     Parses each LDP session block into a dict keyed by peer LDP identifier.

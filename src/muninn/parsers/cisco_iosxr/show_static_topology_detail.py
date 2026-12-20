@@ -1,7 +1,7 @@
 """Parse IOS-XR show static [vrf <vrf>] [<afi>] topology detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_static_topology_detail import ResultWithNulls
 
 
 class Path(TypedDict):
@@ -149,7 +152,7 @@ def _table(table: Table, lines: list[str]) -> None:
     r"show static(?: vrf (?P<vrf>\S+))?(?: (?P<afi>ipv[46]))? topology detail",
     doc_template="show static [vrf <vrf>] [<afi>] topology detail",
 )
-class ShowStaticTopologyDetailParser(BaseParser[Result]):
+class ShowStaticTopologyDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show static [vrf <vrf>] [<afi>] topology detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

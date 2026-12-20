@@ -1,12 +1,17 @@
 """Parse IOS XR show running-config flow exporter-map."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_running_config_flow_exporter_map import (
+        ShowRunningConfigFlowExporterMapResultWithNulls,
+    )
 
 
 class ExportConfig(TypedDict, total=False):
@@ -21,7 +26,11 @@ class ExportConfig(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, r"show running-config flow exporter-map")
-class ShowRunningConfigFlowExporterMapParser(BaseParser[dict[str, ExportConfig]]):
+class ShowRunningConfigFlowExporterMapParser(
+    BaseParser[
+        dict[str, ExportConfig], "ShowRunningConfigFlowExporterMapResultWithNulls"
+    ]
+):
     """Read configured exporter maps by name."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

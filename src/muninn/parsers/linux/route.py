@@ -1,12 +1,15 @@
 """Parser for 'route' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.route import RouteResultWithNulls
 
 
 class RouteEntry(TypedDict):
@@ -71,7 +74,7 @@ def _parse_route_line(line: str) -> tuple[str, RouteEntry] | None:
 
 
 @register(OS.LINUX, "route")
-class RouteParser(BaseParser[RouteResult]):
+class RouteParser(BaseParser[RouteResult, "RouteResultWithNulls"]):
     """Parser for 'route' command on Linux.
 
     Parses the kernel IP routing table into a dict-of-dicts keyed by

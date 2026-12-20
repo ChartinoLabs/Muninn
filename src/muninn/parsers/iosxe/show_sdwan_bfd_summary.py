@@ -1,12 +1,17 @@
 """Parser for 'show sdwan bfd summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_bfd_summary import (
+        ShowSdwanBfdSummaryResultWithNulls,
+    )
 
 
 class ShowSdwanBfdSummaryResult(TypedDict):
@@ -46,7 +51,9 @@ def _match_bfd_line(line: str, result: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show sdwan bfd summary")
-class ShowSdwanBfdSummaryParser(BaseParser[ShowSdwanBfdSummaryResult]):
+class ShowSdwanBfdSummaryParser(
+    BaseParser[ShowSdwanBfdSummaryResult, "ShowSdwanBfdSummaryResultWithNulls"]
+):
     """Parser for 'show sdwan bfd summary' command.
 
     Example output:

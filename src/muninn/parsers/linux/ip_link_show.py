@@ -1,12 +1,15 @@
 """Parser for 'ip link show' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.ip_link_show import IpLinkShowResultWithNulls
 
 
 class LinkEntry(TypedDict):
@@ -128,7 +131,7 @@ def _parse_altname(line: str, entry: LinkEntry) -> bool:
 
 
 @register(OS.LINUX, "ip link show")
-class IpLinkShowParser(BaseParser[IpLinkShowResult]):
+class IpLinkShowParser(BaseParser[IpLinkShowResult, "IpLinkShowResultWithNulls"]):
     """Parser for 'ip link show' command on Linux.
 
     Parses interface link-layer information including flags, MTU, state,

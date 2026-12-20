@@ -1,7 +1,7 @@
 """Parser for 'show bfd sessions' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bfd_sessions import (
+        ShowBfdSessionsResultWithNulls,
+    )
 
 
 class BfdSessionEntry(TypedDict):
@@ -79,7 +84,9 @@ def _apply_timer(entry: BfdSessionEntry, match: re.Match[str], prefix: str) -> N
 
 @register(OS.CISCO_IOSXR, "show bfd sessions")
 @register(OS.CISCO_IOSXR, "show bfd session")
-class ShowBfdSessionsParser(BaseParser["dict[str, BfdSessionEntry]"]):
+class ShowBfdSessionsParser(
+    BaseParser["dict[str, BfdSessionEntry]", "ShowBfdSessionsResultWithNulls"]
+):
     """Parser for 'show bfd sessions' command on IOS-XR.
 
     Parses BFD session information including timers, state, and

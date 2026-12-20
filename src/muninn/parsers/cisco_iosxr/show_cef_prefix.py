@@ -1,12 +1,15 @@
 """Parse IOS XR show cef <prefix>."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cef_prefix import CefPrefixWithNulls
 
 
 class CefPrefix(TypedDict, total=False):
@@ -18,7 +21,7 @@ class CefPrefix(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, r"show cef (?P<prefix>[\d.]+(?:/\d+)?)")
-class ShowCefPrefixParser(BaseParser[CefPrefix]):
+class ShowCefPrefixParser(BaseParser[CefPrefix, "CefPrefixWithNulls"]):
     """Read the forwarding action and path properties."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

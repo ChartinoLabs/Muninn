@@ -1,11 +1,14 @@
 """Parse the ISE unique device identifier."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_udi import ShowUdiResultWithNulls
 
 
 class ShowUdiResult(TypedDict):
@@ -17,7 +20,7 @@ class ShowUdiResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show udi")
-class ShowUdiParser(BaseParser[ShowUdiResult]):
+class ShowUdiParser(BaseParser[ShowUdiResult, "ShowUdiResultWithNulls"]):
     """Read the appliance product, revision and serial number."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INVENTORY})

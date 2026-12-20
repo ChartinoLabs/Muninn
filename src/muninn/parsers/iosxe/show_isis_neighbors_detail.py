@@ -2,13 +2,18 @@
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_neighbors_detail import (
+        ShowIsisNeighborsDetailResultWithNulls,
+    )
 
 
 class AdjacencySid(TypedDict):
@@ -392,7 +397,9 @@ def _process_lines(lines: list[str]) -> dict[str, dict[str, IsisNeighborDetail]]
 
 @register(OS.CISCO_IOSXE, "show isis neighbors detail")
 class ShowIsisNeighborsDetailParser(
-    BaseParser["ShowIsisNeighborsDetailResult"],
+    BaseParser[
+        "ShowIsisNeighborsDetailResult", "ShowIsisNeighborsDetailResultWithNulls"
+    ],
 ):
     """Parser for 'show isis neighbors detail' on IOS-XE.
 

@@ -1,13 +1,18 @@
 """Parser for 'show ipv4 interface' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv4_interface import (
+        ShowIPv4InterfaceResultWithNulls,
+    )
 
 
 class IPv4InterfaceEntry(TypedDict, total=False):
@@ -51,7 +56,9 @@ class ShowIPv4InterfaceResult(TypedDict):
 
 @register(OS.CISCO_IOSXR, "show ipv4 vrf all interface")
 @register(OS.CISCO_IOSXR, "show ipv4 interface")
-class ShowIPv4InterfaceParser(BaseParser[ShowIPv4InterfaceResult]):
+class ShowIPv4InterfaceParser(
+    BaseParser[ShowIPv4InterfaceResult, "ShowIPv4InterfaceResultWithNulls"]
+):
     """Parser for 'show ipv4 interface' command on Cisco IOS-XR.
 
     Parses per-interface IPv4 configuration and status information into

@@ -11,13 +11,16 @@ by MAC address within each EVI, mirroring the natural hierarchy of the data.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_evi_mac import ShowEvpnEviMacResultWithNulls
 
 __all__ = ["ShowEvpnEviMacParser"]
 
@@ -86,7 +89,9 @@ def _build_entry(
 
 
 @register(OS.CISCO_IOSXR, "show evpn evi mac")
-class ShowEvpnEviMacParser(BaseParser[ShowEvpnEviMacResult]):
+class ShowEvpnEviMacParser(
+    BaseParser[ShowEvpnEviMacResult, "ShowEvpnEviMacResultWithNulls"]
+):
     """Parser for 'show evpn evi mac' on Cisco IOS-XR.
 
     Parses the EVPN MAC address table showing EVI, encapsulation type, MAC

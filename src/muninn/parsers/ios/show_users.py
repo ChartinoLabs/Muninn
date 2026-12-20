@@ -1,12 +1,18 @@
 """Parser for 'show users' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_users import (
+        IosUsersResultWithNulls,
+        ShowUsersResultWithNulls,
+    )
 
 
 class UserEntry(TypedDict):
@@ -96,7 +102,7 @@ def _build_entry(match: re.Match[str]) -> tuple[str, str, UserEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show users")
-class ShowUsersParser(BaseParser[ShowUsersResult]):
+class ShowUsersParser(BaseParser[ShowUsersResult, "ShowUsersResultWithNulls"]):
     """Parser for 'show users' on IOS and IOS-XE.
 
     Parses the user session table showing line, user, host, idle time,
@@ -160,7 +166,7 @@ class IosUsersResult(ShowUsersResult):
 
 
 @register(OS.CISCO_IOS, "show users")
-class IosUsersParser(BaseParser[IosUsersResult]):
+class IosUsersParser(BaseParser[IosUsersResult, "IosUsersResultWithNulls"]):
     """Expose the authenticated IOS operator when the starred row has a user."""
 
     tags: ClassVar[frozenset[ParserTag]] = ShowUsersParser.tags

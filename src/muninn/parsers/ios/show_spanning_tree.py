@@ -1,13 +1,19 @@
 """Parser for 'show spanning-tree' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree import (
+        ShowSpanningTreeInterfaceResultWithNulls,
+        ShowSpanningTreeResultWithNulls,
+    )
 
 # --- Role and status normalization maps ---
 _ROLE_MAP: dict[str, str] = {
@@ -310,7 +316,9 @@ def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
 @register(OS.CISCO_IOS, "show spanning-tree")
 @register(OS.CISCO_IOSXE, "show spanning-tree")
 @register(OS.CISCO_IOSXE, r"show spanning-tree vlan (?P<vlan>\d+)")
-class ShowSpanningTreeParser(BaseParser[ShowSpanningTreeResult]):
+class ShowSpanningTreeParser(
+    BaseParser[ShowSpanningTreeResult, "ShowSpanningTreeResultWithNulls"]
+):
     """Parser for 'show spanning-tree' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -339,7 +347,11 @@ class ShowSpanningTreeInterfaceResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, r"show spanning-tree interface (?P<interface>\S+)")
-class ShowSpanningTreeInterfaceParser(BaseParser[ShowSpanningTreeInterfaceResult]):
+class ShowSpanningTreeInterfaceParser(
+    BaseParser[
+        ShowSpanningTreeInterfaceResult, "ShowSpanningTreeInterfaceResultWithNulls"
+    ]
+):
     """Parse the instance table of a single IOS spanning tree port."""
 
     tags: ClassVar[frozenset[ParserTag]] = ShowSpanningTreeParser.tags

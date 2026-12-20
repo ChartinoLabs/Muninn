@@ -1,12 +1,17 @@
 """Parser for 'show system processes brief' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_system_processes_brief import (
+        ShowSystemProcessesBriefResultWithNulls,
+    )
 
 
 class ProcessStates(TypedDict):
@@ -79,7 +84,9 @@ def _parse_size_mb(value: str) -> int:
 
 @register(OS.JUNIPER_JUNOS, "show system processes brief")
 class ShowSystemProcessesBriefParser(
-    BaseParser[ShowSystemProcessesBriefResult],
+    BaseParser[
+        ShowSystemProcessesBriefResult, "ShowSystemProcessesBriefResultWithNulls"
+    ],
 ):
     """Parser for 'show system processes brief' command on Juniper Junos.
 

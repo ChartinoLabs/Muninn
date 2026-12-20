@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 eigrp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_eigrp_neighbors import (
+        ShowIpv6EigrpNeighborsResultWithNulls,
+    )
 
 
 class Ipv6EigrpNeighborEntry(TypedDict):
@@ -29,7 +34,9 @@ class ShowIpv6EigrpNeighborsResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp neighbors")
-class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
+class ShowIpv6EigrpNeighborsParser(
+    BaseParser[ShowIpv6EigrpNeighborsResult, "ShowIpv6EigrpNeighborsResultWithNulls"]
+):
     """Parser for 'show ipv6 eigrp neighbors' command.
 
     Example output::

@@ -1,12 +1,17 @@
 """Parser for 'show task replication' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_task_replication import (
+        ShowTaskReplicationResultWithNulls,
+    )
 
 
 class ProtocolSyncEntry(TypedDict):
@@ -28,7 +33,9 @@ class ShowTaskReplicationResult(TypedDict):
 
 
 @register(OS.JUNIPER_JUNOS, "show task replication")
-class ShowTaskReplicationParser(BaseParser[ShowTaskReplicationResult]):
+class ShowTaskReplicationParser(
+    BaseParser[ShowTaskReplicationResult, "ShowTaskReplicationResultWithNulls"]
+):
     """Parser for 'show task replication' command on Juniper Junos.
 
     Parses stateful replication status, routing engine mode, and

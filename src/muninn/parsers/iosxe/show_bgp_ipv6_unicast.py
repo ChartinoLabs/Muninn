@@ -4,7 +4,7 @@ The table is one address-family section of 'show bgp all' without its
 'For address family' line, so the parsing logic is reused.
 """
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,9 +12,14 @@ from muninn.parsers.iosxe.show_bgp_all import ShowBgpAllParser, ShowBgpAllResult
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bgp_ipv6_unicast import ShowBgpAllResultWithNulls
+
 
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast")
-class ShowBgpIpv6UnicastParser(BaseParser[ShowBgpAllResult]):
+class ShowBgpIpv6UnicastParser(
+    BaseParser[ShowBgpAllResult, "ShowBgpAllResultWithNulls"]
+):
     """Parser for 'show bgp ipv6 unicast' command on IOS-XE.
 
     Example output:

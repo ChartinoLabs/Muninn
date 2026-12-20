@@ -1,12 +1,17 @@
 """Parser for 'show diagnostic status' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_diagnostic_status import (
+        ShowDiagnosticStatusResultWithNulls,
+    )
 
 
 class DiagnosticTestEntry(TypedDict):
@@ -73,7 +78,9 @@ def _parse_diagnostic_status(output: str) -> dict[str, DiagnosticCardEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show diagnostic status")
-class ShowDiagnosticStatusParser(BaseParser[ShowDiagnosticStatusResult]):
+class ShowDiagnosticStatusParser(
+    BaseParser[ShowDiagnosticStatusResult, "ShowDiagnosticStatusResultWithNulls"]
+):
     """Parser for 'show diagnostic status' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})

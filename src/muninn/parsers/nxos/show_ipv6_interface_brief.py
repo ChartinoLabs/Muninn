@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 interface brief' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ipv6_interface_brief import (
+        ShowIPv6InterfaceBriefResultWithNulls,
+    )
 
 
 class IPv6AddressEntry(TypedDict):
@@ -113,7 +118,9 @@ def _validate_result(vrfs: dict[str, VrfEntry]) -> None:
     OS.CISCO_NXOS,
     r"show ipv6 interface brief vrf (?P<vrf_name>\S+)",
 )
-class ShowIPv6InterfaceBriefParser(BaseParser[ShowIPv6InterfaceBriefResult]):
+class ShowIPv6InterfaceBriefParser(
+    BaseParser[ShowIPv6InterfaceBriefResult, "ShowIPv6InterfaceBriefResultWithNulls"]
+):
     """Parser for 'show ipv6 interface brief' command on NX-OS.
 
     Example output:

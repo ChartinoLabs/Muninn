@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip mfib."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_mfib import ShowIpMfibResultWithNulls
 
 
 class Item(TypedDict):
@@ -125,7 +128,7 @@ def _counters(entry: Entry, item: Item | None, line: str) -> None:
     OS.CISCO_IOSXE,
     rf"show ip mfib (?P<group>{IPV4_ADDRESS}) (?P<source>{IPV4_ADDRESS})",
 )
-class ShowIpMfibParser(BaseParser[ShowIpMfibResult]):
+class ShowIpMfibParser(BaseParser[ShowIpMfibResult, "ShowIpMfibResultWithNulls"]):
     """Parse show ip mfib."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

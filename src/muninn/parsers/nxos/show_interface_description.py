@@ -1,13 +1,18 @@
 """Parser for 'show interface description' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_description import (
+        ShowInterfaceDescriptionResultWithNulls,
+    )
 
 
 class InterfaceDescriptionEntry(TypedDict):
@@ -42,7 +47,11 @@ _SEPARATOR_PATTERN = re.compile(r"^-{3,}\s*$")
 
 
 @register(OS.CISCO_NXOS, "show interface description")
-class ShowInterfaceDescriptionParser(BaseParser[ShowInterfaceDescriptionResult]):
+class ShowInterfaceDescriptionParser(
+    BaseParser[
+        ShowInterfaceDescriptionResult, "ShowInterfaceDescriptionResultWithNulls"
+    ]
+):
     """Parser for 'show interface description' command on NX-OS.
 
     Parses interface descriptions from two section formats:

@@ -1,11 +1,14 @@
 """Parse IOS-XE EXEC banner text."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_banner_exec import ShowBannerExecResultWithNulls
 
 
 class ShowBannerExecResult(TypedDict):
@@ -15,7 +18,9 @@ class ShowBannerExecResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show banner exec")
-class ShowBannerExecParser(BaseParser[ShowBannerExecResult]):
+class ShowBannerExecParser(
+    BaseParser[ShowBannerExecResult, "ShowBannerExecResultWithNulls"]
+):
     """Parse the banner without interpreting its contents as CLI fields."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

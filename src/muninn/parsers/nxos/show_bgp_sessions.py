@@ -1,12 +1,15 @@
 """Parser for 'show bgp sessions' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_sessions import ShowBgpSessionsResultWithNulls
 
 # --- State abbreviation mapping ---
 
@@ -190,7 +193,9 @@ def _try_parse_single_neighbor(
 
 
 @register(OS.CISCO_NXOS, "show bgp sessions")
-class ShowBgpSessionsParser(BaseParser["ShowBgpSessionsResult"]):
+class ShowBgpSessionsParser(
+    BaseParser["ShowBgpSessionsResult", "ShowBgpSessionsResultWithNulls"]
+):
     """Parser for 'show bgp sessions' command on NX-OS.
 
     Example output:

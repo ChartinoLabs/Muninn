@@ -1,12 +1,15 @@
 """Parser for 'dmidecode -t memory' command on Linux."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.dmidecode_t_memory import DmidecodeMemoryResultWithNulls
 
 # Sentinel values that should be omitted from output rather than carried through.
 _OMIT_VALUES = frozenset(
@@ -214,7 +217,9 @@ def _set_numeric_fields(kv: dict[str, str], device: dict[str, Any]) -> None:
 
 
 @register(OS.LINUX, "dmidecode -t memory")
-class DmidecodeMemoryParser(BaseParser[DmidecodeMemoryResult]):
+class DmidecodeMemoryParser(
+    BaseParser[DmidecodeMemoryResult, "DmidecodeMemoryResultWithNulls"]
+):
     """Parser for 'dmidecode -t memory' command on Linux.
 
     Parses Physical Memory Array and Memory Device sections from

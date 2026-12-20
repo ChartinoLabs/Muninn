@@ -16,7 +16,7 @@ path and simply produce a ``vrfs`` mapping with one or many entries.
 """
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -30,6 +30,11 @@ from muninn.parsers.ios.show_ip_route_summary import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_route_vrf_summary import (
+        ShowIpRouteVrfSummaryResultWithNulls,
+    )
 
 __all__ = ["ShowIpRouteVrfSummaryParser"]
 
@@ -111,7 +116,7 @@ def _parse_vrf_block(block_lines: list[str]) -> ShowIpRouteSummaryResult:
 @register(OS.CISCO_IOS, r"show ip route vrf (?P<vrf>\S+) summary")
 @register(OS.CISCO_IOSXE, r"show ip route vrf (?P<vrf>\S+) summary")
 class ShowIpRouteVrfSummaryParser(
-    BaseParser["ShowIpRouteVrfSummaryResult"],
+    BaseParser["ShowIpRouteVrfSummaryResult", "ShowIpRouteVrfSummaryResultWithNulls"],
 ):
     """Parser for 'show ip route vrf <name> summary' on IOS-XE.
 

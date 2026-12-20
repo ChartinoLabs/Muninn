@@ -1,12 +1,17 @@
 """Parser for 'show crypto ipsec sa count' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_ipsec_sa_count import (
+        ShowCryptoIpsecSaCountResultWithNulls,
+    )
 
 _COUNT_LINE_RE = re.compile(
     r"^\s*IPsec\s+SA\s+total:\s*(?P<total>\d+),\s*"
@@ -29,7 +34,9 @@ class ShowCryptoIpsecSaCountResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto ipsec sa count")
-class ShowCryptoIpsecSaCountParser(BaseParser[ShowCryptoIpsecSaCountResult]):
+class ShowCryptoIpsecSaCountParser(
+    BaseParser[ShowCryptoIpsecSaCountResult, "ShowCryptoIpsecSaCountResultWithNulls"]
+):
     """Parser for 'show crypto ipsec sa count' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

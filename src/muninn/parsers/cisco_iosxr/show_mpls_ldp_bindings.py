@@ -2,7 +2,7 @@
 
 import re
 from ipaddress import ip_interface
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._mpls import IP_ADDRESS, IP_PREFIX
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_bindings import (
+        ShowMplsLdpBindingsResultWithNulls,
+    )
 
 
 class Binding(TypedDict):
@@ -51,7 +56,9 @@ def _field(entry: Binding, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp bindings")
-class ShowMplsLdpBindingsParser(BaseParser[dict[str, Binding]]):
+class ShowMplsLdpBindingsParser(
+    BaseParser[dict[str, Binding], "ShowMplsLdpBindingsResultWithNulls"]
+):
     """Parse mpls ldp bindings output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 neighbors' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ipv6_neighbors import (
+        ShowIpv6NeighborsResultWithNulls,
+    )
 
 
 class Ipv6NeighborEntry(TypedDict):
@@ -32,7 +37,9 @@ class ShowIpv6NeighborsResult(TypedDict):
 
 
 @register(OS.JUNIPER_JUNOS, "show ipv6 neighbors")
-class ShowIpv6NeighborsParser(BaseParser[ShowIpv6NeighborsResult]):
+class ShowIpv6NeighborsParser(
+    BaseParser[ShowIpv6NeighborsResult, "ShowIpv6NeighborsResultWithNulls"]
+):
     """Parser for 'show ipv6 neighbors' command on Juniper Junos.
 
     Parses IPv6 neighbor discovery table entries containing IPv6 address,

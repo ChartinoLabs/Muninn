@@ -2,13 +2,18 @@
 
 import re
 from itertools import pairwise
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_ospf_database_router import (
+        ShowIpOspfDatabaseRouterResultWithNulls,
+    )
 
 
 class LinkEntry(TypedDict):
@@ -232,7 +237,9 @@ def _parse_areas(lines: list[str]) -> dict[str, AreaEntry]:
 @register(OS.CISCO_IOSXE, "show ip ospf database router")
 @register(OS.CISCO_IOS, "show ip ospf database router")
 class ShowIpOspfDatabaseRouterParser(
-    BaseParser["ShowIpOspfDatabaseRouterResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseRouterResult", "ShowIpOspfDatabaseRouterResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf database router' on IOS and IOS-XE."""
 

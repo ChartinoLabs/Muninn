@@ -1,12 +1,17 @@
 """Parser for 'show isis node summary' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_node_summary import (
+        ShowIsisNodeSummaryResultWithNulls,
+    )
 
 
 class IsisNodeLevelSummary(TypedDict):
@@ -42,7 +47,9 @@ _NODE_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show isis node summary")
-class ShowIsisNodeSummaryParser(BaseParser["ShowIsisNodeSummaryResult"]):
+class ShowIsisNodeSummaryParser(
+    BaseParser["ShowIsisNodeSummaryResult", "ShowIsisNodeSummaryResultWithNulls"]
+):
     """Parser for 'show isis node summary' command on IOS-XE.
 
     Parses IS-IS node summary output showing the list of nodes

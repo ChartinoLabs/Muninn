@@ -1,13 +1,16 @@
 """Parser for 'show line' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_line import ShowLineResultWithNulls
 
 # IOS emits ``Tty Typ ...`` while IOS-XE inserts an extra ``Line`` column
 # between ``Tty`` and ``Typ``. A single regex accepts both forms.
@@ -166,7 +169,7 @@ def _parse_inactive_ranges(
 
 @register(OS.CISCO_IOSXE, "show line")
 @register(OS.CISCO_IOS, "show line")
-class ShowLineParser(BaseParser[ShowLineResult]):
+class ShowLineParser(BaseParser[ShowLineResult, "ShowLineResultWithNulls"]):
     """Parser for 'show line' on Cisco IOS and IOS-XE.
 
     Parses the terminal line summary table showing TTY number, line type,

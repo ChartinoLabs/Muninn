@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip msdp sa-cache."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_msdp_sa_cache import (
+        ShowIpMsdpSaCacheResultWithNulls,
+    )
 
 
 class SourceActive(TypedDict):
@@ -59,7 +64,9 @@ def _entry(line: str) -> tuple[str, str, SourceActive]:
 
 @register(OS.CISCO_IOSXE, "show ip msdp sa-cache")
 @register(OS.CISCO_IOSXE, r"show ip msdp vrf (?P<vrf>\S+) sa-cache")
-class ShowIpMsdpSaCacheParser(BaseParser[ShowIpMsdpSaCacheResult]):
+class ShowIpMsdpSaCacheParser(
+    BaseParser[ShowIpMsdpSaCacheResult, "ShowIpMsdpSaCacheResultWithNulls"]
+):
     """Parse show ip msdp sa-cache."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

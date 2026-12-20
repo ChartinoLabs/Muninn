@@ -1,13 +1,16 @@
 """Parse IOS-XE show snmp group."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_snmp_group import SnmpGroupEntry, parse_snmp_group_block
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_snmp_group import ShowSnmpGroupResultWithNulls
 
 
 class ShowSnmpGroupResult(TypedDict):
@@ -18,7 +21,9 @@ class ShowSnmpGroupResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show snmp group")
-class ShowSnmpGroupParser(BaseParser[ShowSnmpGroupResult]):
+class ShowSnmpGroupParser(
+    BaseParser[ShowSnmpGroupResult, "ShowSnmpGroupResultWithNulls"]
+):
     """Parse show snmp group."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})
