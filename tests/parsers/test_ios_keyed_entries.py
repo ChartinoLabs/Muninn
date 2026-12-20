@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from muninn import Muninn
+from muninn import Muninn, ParseError
 from muninn.parsers.ios.show_crypto_session_detail import ShowCryptoSessionDetailParser
 from muninn.parsers.ios.show_ip_ospf_database import ShowIpOspfDatabaseParser
 from muninn.parsers.ios.show_version import ShowVersionParser
@@ -77,7 +77,7 @@ def test_summary_area_matches_full_database(runtime: Muninn) -> None:
         ShowIpOspfDatabaseSummaryParser,
         ShowIpOspfDatabaseOpaqueAreaParser,
     ):
-        with pytest.raises(ValueError, match="Conflicting LSA"):
+        with pytest.raises(ParseError, match="Conflicting LSA"):
             parser.parse("\n".join([summary, title, columns, conflict]))
 
 
@@ -88,7 +88,7 @@ def test_duplicate_esp_spi(spi: str) -> None:
     row = next(
         line for line in raw.splitlines() if line.strip().startswith(f"spi: {spi}")
     )
-    with pytest.raises(ValueError, match=spi):
+    with pytest.raises(ParseError, match=spi):
         ShowCryptoSessionDetailParser.parse(raw.replace(row, f"{row}\n{row}"))
 
 
@@ -101,7 +101,7 @@ def test_repeated_switch_number() -> None:
     conflict = next(line for line in other.splitlines() if line.startswith("*    1 "))
     repeated = ShowVersionParser.parse(raw.replace(row, f"{row}\n{row}"))
     assert repeated == ShowVersionParser.parse(raw)
-    with pytest.raises(ValueError, match="switch 1"):
+    with pytest.raises(ParseError, match="switch 1"):
         ShowVersionParser.parse(raw.replace(row, f"{row}\n{conflict}"))
 
 
@@ -124,7 +124,7 @@ def test_opaque_link_repeated_area() -> None:
     assert lsas[link][router]["checksum"] == first.split()[-1]
     assert lsas[link][other_router]["checksum"] == second.split()[-1]
     conflict = shared.replace(other_router, router)
-    with pytest.raises(ValueError, match="Conflicting LSA"):
+    with pytest.raises(ParseError, match="Conflicting LSA"):
         ShowIpOspfDatabaseOpaqueLinkParser.parse(
             f"{raw}\n{title}\n{columns}\n{conflict}"
         )

@@ -23,7 +23,6 @@ class ArchiveEntry(TypedDict):
 class ShowArchiveResult(TypedDict):
     """Schema for 'show archive' parsed output."""
 
-    enabled: NotRequired[bool]
     max_archive_count: NotRequired[int]
     current_count: NotRequired[int]
     next_filename: NotRequired[str]
@@ -37,7 +36,6 @@ _CURRENT_COUNT_RE = re.compile(
 )
 _NEXT_FILENAME_RE = re.compile(r"^The next archive file will be named (.+)$")
 _ENTRY_RE = re.compile(r"^\s*(\d+)\s+(\S+.*\S)\s*$")
-_NOT_ENABLED_RE = re.compile(r"^\s*Archive feature not enabled\s*$", re.IGNORECASE)
 
 
 def _try_parse_header(stripped: str, result: ShowArchiveResult) -> bool:
@@ -113,9 +111,6 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult]):
             stripped = line.strip()
             if not stripped:
                 continue
-
-            if _NOT_ENABLED_RE.match(stripped):
-                return {"entries": {}, "enabled": False}
 
             if stripped.startswith("Archive #"):
                 found_content = True

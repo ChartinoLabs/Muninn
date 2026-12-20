@@ -30,7 +30,6 @@ class ShowSnmpViewResult(TypedDict):
     views: dict[str, ViewEntry]
 
 
-_NOT_ENABLED_RE = re.compile(r"^%SNMP agent not enabled\s*$")
 _ENTRY_RE = re.compile(
     r"^(?P<view>\S+)\s+(?P<subtree>\S+)\s+(?P<mask>\S+)\s+"
     r"(?P<type>included|excluded)\s+(?P<storage>\S+)\s+(?P<status>\S+)\s*$"
@@ -46,9 +45,6 @@ class ShowSnmpViewParser(BaseParser[ShowSnmpViewResult]):
         v1default mib-2 - included nonvolatile active
         v1default cisco - included nonvolatile active
         testview iso - included nonvolatile active
-
-    When SNMP is not enabled on the device, the command returns
-    ``%SNMP agent not enabled`` and the parser yields an empty ``views`` map.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})
@@ -72,9 +68,6 @@ class ShowSnmpViewParser(BaseParser[ShowSnmpViewResult]):
             line = raw_line.strip()
             if not line:
                 continue
-
-            if _NOT_ENABLED_RE.match(line):
-                return ShowSnmpViewResult(views={})
 
             match = _ENTRY_RE.match(line)
             if not match:

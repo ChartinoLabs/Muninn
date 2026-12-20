@@ -110,19 +110,32 @@ Muninn raises specific exceptions for different failure modes:
 ```python
 from typing import Any
 
-from muninn import EmptyOutputError, Muninn, ParseError, ParserNotFoundError
+from muninn import (
+    CommandRejectedError,
+    EmptyOutputError,
+    FeatureNotEnabledError,
+    Muninn,
+    ParseError,
+    ParserNotFoundError,
+)
 
 mn: Muninn = Muninn()
 
 try:
-    result: dict[str, Any] = mn.parse("iosxe", "show clock", raw_output)
+    result: dict[str, Any] = mn.parse("iosxe", "show cdp neighbors", raw_output)
+except FeatureNotEnabledError:
+    print("CDP is not enabled")
 except EmptyOutputError:
-    print("Device returned empty output")
+    print("The CLI output is empty")
+except CommandRejectedError:
+    print("The device rejected the command")
 except ParserNotFoundError:
     print("No parser available for this OS/command combination")
 except ParseError:
     print("Parser failed to extract structured data")
 ```
+
+`FeatureNotEnabledError` is a subclass of `EmptyOutputError`, and `CommandRejectedError` is a subclass of `ParseError`, so list them first or catch only the broader exception. See [Rule 10](../conventions.md#rule-10-non-data-outputs-raise-an-exception) for when each one is raised.
 
 ## Listing Available Parsers
 

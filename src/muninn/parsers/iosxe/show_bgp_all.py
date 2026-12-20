@@ -554,16 +554,12 @@ class ShowBgpAllParser(BaseParser["ShowBgpAllResult"]):
             output: Raw CLI output from 'show bgp all' command.
 
         Returns:
-            Parsed data with routes grouped by address family and RD. Empty when
-            BGP is not configured.
+            Parsed data with routes grouped by address family and RD.
 
         Raises:
             ValueError: If no address families are found in the output.
         """
         address_families: dict[str, AddressFamilyEntry] = {}
-        if "% BGP not active" in output:
-            return {"address_families": address_families}
-
         lines = output.splitlines()
         idx = 0
         total = len(lines)
