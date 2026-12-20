@@ -14,7 +14,7 @@ class NodeInfo(TypedDict):
 
     node_type: str
     boot_partition: NotRequired[str]
-    active_packages: list[str]
+    active_packages: NotRequired[list[str]]
 
 
 class ShowInstallActiveResult(TypedDict):
@@ -43,7 +43,7 @@ class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
     _LABEL = re.compile(r"^Label\s*:\s*(?P<label>\S+)")
     _NODE = re.compile(r"^Node\s+(?P<location>\S+)\s+\[(?P<node_type>[^\]]+)\]")
     _BOOT_PARTITION = re.compile(r"^\s+Boot Partition:\s+(?P<partition>\S+)")
-    _ACTIVE_PACKAGES_COUNT = re.compile(r"^\s+Active Packages:\s+\d+")
+    _ACTIVE_PACKAGES_COUNT = re.compile(r"^\s+Active Packages:\s+(?P<count>\d+)")
     _PACKAGE = re.compile(r"^\s{8}(?P<package>.+\S)")
 
     @classmethod
@@ -64,12 +64,16 @@ class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
                 nodes[current_node]["boot_partition"] = match.group("partition")
             return current_node, in_packages
 
-        if cls._ACTIVE_PACKAGES_COUNT.match(line):
+        if count := cls._ACTIVE_PACKAGES_COUNT.match(line):
+            if current_node is not None and int(count["count"]) == 0:
+                nodes[current_node].setdefault("active_packages", [])
             return current_node, True
 
         if in_packages and current_node is not None:
             if match := cls._PACKAGE.match(line):
-                nodes[current_node]["active_packages"].append(match.group("package"))
+                nodes[current_node].setdefault("active_packages", []).append(
+                    match.group("package")
+                )
 
         return current_node, in_packages
 
@@ -104,7 +108,6 @@ class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
                 current_node = match.group("location")
                 nodes[current_node] = NodeInfo(
                     node_type=match.group("node_type"),
-                    active_packages=[],
                 )
                 in_packages = False
                 continue

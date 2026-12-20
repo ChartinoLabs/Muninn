@@ -12,7 +12,7 @@ from muninn.tags import ParserTag
 class SdrInfo(TypedDict):
     """Schema for a single SDR's inactive install information."""
 
-    inactive_packages: list[str]
+    inactive_packages: NotRequired[list[str]]
 
 
 class ShowInstallInactiveResult(TypedDict):
@@ -94,6 +94,8 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
                 continue
 
             if cls._INACTIVE_PACKAGES_HEADER.match(line):
+                if current_sdr is not None:
+                    sdrs[current_sdr].setdefault("inactive_packages", [])
                 in_sdrs = False
                 in_packages = True
                 continue
@@ -128,10 +130,11 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
             for line in lines
             if (match := cls._PACKAGE.match(line))
         ]
-        return {
-            "package_count": int(header.group("count")),
-            "inactive_packages": packages,
-        }
+        count = int(header.group("count"))
+        result = ShowInstallInactiveResult(package_count=count)
+        if packages or count == 0:
+            result["inactive_packages"] = packages
+        return result
 
     @classmethod
     def _handle_sdr_line(
@@ -140,7 +143,7 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
         """Handle a line in the SDRs section, returning updated current_sdr."""
         if match := cls._SDR_NAME.match(line):
             sdr_name = match.group("sdr_name")
-            sdrs.setdefault(sdr_name, SdrInfo(inactive_packages=[]))
+            sdrs.setdefault(sdr_name, SdrInfo())
             return sdr_name
         return current_sdr
 

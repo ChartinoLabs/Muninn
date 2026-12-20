@@ -386,6 +386,8 @@ class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
         data_rate: dict[str, object],
     ) -> None:
         """Attach counters and data_rate sub-dicts if they have content."""
+        if entry.get("bundle_member_count") and entry.get("bundle_members") == {}:
+            del entry["bundle_members"]
         if counters:
             entry["counters"] = dict(counters)
         if data_rate:

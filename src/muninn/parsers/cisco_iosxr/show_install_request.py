@@ -25,7 +25,7 @@ class ShowInstallRequestResult(TypedDict):
         last_operation: Details of the last operation performed, if present.
     """
 
-    in_progress: bool
+    in_progress: NotRequired[bool]
     last_operation: NotRequired[LastOperationEntry]
 
 
@@ -40,6 +40,9 @@ class ShowInstallRequestParser(BaseParser[ShowInstallRequestResult]):
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
 
     _NO_OPERATION = re.compile(r"^No install operation in progress", re.IGNORECASE)
+    _IN_PROGRESS = re.compile(
+        r"^Install operation(?: \d+)?(?: is)? in progress\b", re.IGNORECASE
+    )
     _OPERATION_ID = re.compile(r"^Operation Id\s*:\s*(?P<id>\d+)")
     _REQUEST = re.compile(r"^Request\s*:\s*(?P<request>.+\S)")
     _STATE = re.compile(r"^State\s*:\s*(?P<state>.+\S)")
@@ -61,7 +64,7 @@ class ShowInstallRequestParser(BaseParser[ShowInstallRequestResult]):
         Returns:
             Parsed install request status with operation details.
         """
-        in_progress = True
+        in_progress: bool | None = None
         fields: dict[str, str | int | None] = {
             "operation_id": None,
             "request": None,
@@ -77,6 +80,8 @@ class ShowInstallRequestParser(BaseParser[ShowInstallRequestResult]):
                 in_progress = False
                 continue
 
+            if cls._IN_PROGRESS.match(stripped):
+                in_progress = True
             cls._match_field(stripped, fields)
 
         return cls._build_result(in_progress, fields)
@@ -93,10 +98,12 @@ class ShowInstallRequestParser(BaseParser[ShowInstallRequestResult]):
 
     @classmethod
     def _build_result(
-        cls, in_progress: bool, fields: dict[str, str | int | None]
+        cls, in_progress: bool | None, fields: dict[str, str | int | None]
     ) -> ShowInstallRequestResult:
         """Assemble the final result dict from parsed fields."""
-        result: dict[str, object] = {"in_progress": in_progress}
+        result: ShowInstallRequestResult = {}
+        if in_progress is not None:
+            result["in_progress"] = in_progress
 
         if all(fields[k] is not None for k in ("operation_id", "request", "state")):
             result["last_operation"] = LastOperationEntry(
@@ -105,4 +112,4 @@ class ShowInstallRequestParser(BaseParser[ShowInstallRequestResult]):
                 state=cast(str, fields["state"]),
             )
 
-        return cast(ShowInstallRequestResult, result)
+        return result

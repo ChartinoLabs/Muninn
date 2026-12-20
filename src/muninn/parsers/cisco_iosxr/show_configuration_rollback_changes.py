@@ -27,7 +27,7 @@ class ShowConfigurationRollbackChangesResult(TypedDict):
     """
 
     ios_xr_version: str
-    sections: dict[str, SectionChanges]
+    sections: NotRequired[dict[str, SectionChanges]]
 
 
 @register(
@@ -162,7 +162,7 @@ class ShowConfigurationRollbackChangesParser(
             msg = "No IOS XR Configuration version header found in output"
             raise ValueError(msg)
 
-        return {
-            "ios_xr_version": ios_xr_version,
-            "sections": sections,
-        }
+        result = ShowConfigurationRollbackChangesResult(ios_xr_version=ios_xr_version)
+        if sections or any(cls._END_RE.match(line) for line in output.splitlines()):
+            result["sections"] = sections
+        return result

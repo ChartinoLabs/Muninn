@@ -96,7 +96,8 @@ def _history(entry: PrivateEntry, line: str) -> None:
         if not match:
             raise ValueError(line)
         entry["event_count"] = int(match[1])
-        entry.setdefault("events", [])
+        if entry["event_count"] == 0:
+            entry.setdefault("events", [])
     elif re.match(r"^[A-Za-z]{3}\s+\d+ \d+:", line) and re.search(
         r"\s[\da-fA-F]{8},?(?:\s|$)", line
     ):
@@ -152,6 +153,7 @@ def _details(entry: PrivateEntry, lines: list[str]) -> None:
             )
         elif (
             line.startswith(("Base info:", "EVPN MAC event history"))
+            or "event_count" in entry
             or "events" in entry
         ):
             _history(entry, line)
