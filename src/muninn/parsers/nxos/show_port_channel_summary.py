@@ -1,7 +1,7 @@
 """Parser for 'show port-channel summary' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -21,8 +21,8 @@ class PortChannelEntry(TypedDict):
     """Schema for a single port-channel entry."""
 
     group: int
-    mode: str
-    status: str
+    mode: NotRequired[str]
+    status: NotRequired[str]
     type: str
     protocol: str
     members: dict[str, PortChannelMember]
@@ -83,18 +83,15 @@ class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
     _MEMBER_PATTERN = re.compile(r"(?P<interface>Eth\S+)\((?P<flag>[A-Za-z])\)")
 
     @classmethod
-    def _parse_port_channel_flags(cls, flags: str) -> tuple[str, str]:
+    def _parse_port_channel_flags(cls, flags: str, entry: PortChannelEntry) -> None:
         """Parse port-channel status flags into mode and status.
 
-        Args:
-            flags: Raw flags string (e.g., "RU", "SU", "SD").
-
-        Returns:
-            Tuple of (mode, status).
+        Only the R/S and U/D flags specify mode and status.
         """
-        mode = "routed" if "R" in flags else "switched"
-        status = "up" if "U" in flags else "down"
-        return mode, status
+        if "R" in flags or "S" in flags:
+            entry["mode"] = "routed" if "R" in flags else "switched"
+        if "U" in flags or "D" in flags:
+            entry["status"] = "up" if "U" in flags else "down"
 
     @classmethod
     def _parse_members(cls, members_str: str) -> dict[str, PortChannelMember]:
@@ -182,17 +179,15 @@ class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
                 protocol = po_match.group("protocol")
                 members_str = po_match.group("members")
 
-                mode, status = cls._parse_port_channel_flags(flags)
                 members = cls._parse_members(members_str)
 
                 port_channels[name] = PortChannelEntry(
                     group=group,
-                    mode=mode,
-                    status=status,
                     type=po_type,
                     protocol=protocol,
                     members=members,
                 )
+                cls._parse_port_channel_flags(flags, port_channels[name])
                 current_po = name
                 continue
 

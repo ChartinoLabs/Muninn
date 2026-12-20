@@ -19,7 +19,7 @@ class PathEntry(TypedDict):
     locprf: NotRequired[int]
     weight: int
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteEntry(TypedDict):
@@ -195,8 +195,9 @@ def _build_path_entry(
     entry: PathEntry = {
         "next_hop": next_hop,
         "weight": weight,
-        "origin": origin,
     }
+    if origin:
+        entry["origin"] = origin
     if status_codes:
         entry["status_codes"] = status_codes
     if path_type:
@@ -234,7 +235,7 @@ def _parse_route_line(
     Returns None path_entry if the line only contains a wrapped network.
     """
     status_codes = line[0:2].rstrip()
-    path_type = line[2] if len(line) > 2 else ""
+    path_type = line[2].strip() if len(line) > 2 else ""
     nh_col = cols[0]
 
     next_hop, metric, locprf, weight, path = _parse_data_fields(line, cols)

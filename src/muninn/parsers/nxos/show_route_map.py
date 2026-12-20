@@ -14,8 +14,8 @@ class RouteMapSequenceEntry(TypedDict):
     """Schema for a single route-map sequence."""
 
     action: str
-    match_clauses: list[str]
-    set_clauses: list[str]
+    match_clauses: NotRequired[list[str]]
+    set_clauses: NotRequired[list[str]]
     description: NotRequired[str]
 
 
@@ -49,9 +49,9 @@ class _ParseState:
     name: str | None = None
     seq: str | None = None
     action: str | None = None
-    section: str | None = None
-    match_clauses: list[str] = field(default_factory=list)
-    set_clauses: list[str] = field(default_factory=list)
+    section: list[str] | None = None
+    match_clauses: list[str] | None = None
+    set_clauses: list[str] | None = None
 
     def flush(self) -> None:
         """Save current sequence into route_maps and reset."""
@@ -59,11 +59,12 @@ class _ParseState:
             return
         if self.name not in self.route_maps:
             self.route_maps[self.name] = RouteMapEntry(sequences={})
-        self.route_maps[self.name]["sequences"][self.seq] = RouteMapSequenceEntry(
-            action=self.action,
-            match_clauses=list(self.match_clauses),
-            set_clauses=list(self.set_clauses),
-        )
+        entry = RouteMapSequenceEntry(action=self.action)
+        if self.match_clauses is not None:
+            entry["match_clauses"] = self.match_clauses
+        if self.set_clauses is not None:
+            entry["set_clauses"] = self.set_clauses
+        self.route_maps[self.name]["sequences"][self.seq] = entry
 
     def start_new(self, name: str, seq: str, action: str) -> None:
         """Begin a new route-map sequence, flushing the previous one."""
@@ -71,8 +72,8 @@ class _ParseState:
         self.name = name
         self.seq = seq
         self.action = action
-        self.match_clauses = []
-        self.set_clauses = []
+        self.match_clauses = None
+        self.set_clauses = None
         self.section = None
 
 
@@ -95,18 +96,19 @@ def _process_line(line: str, state: _ParseState) -> None:
         return
 
     if _MATCH_HEADER.match(line):
-        state.section = "match"
+        if state.match_clauses is None:
+            state.match_clauses = []
+        state.section = state.match_clauses
         return
 
     if _SET_HEADER.match(line):
-        state.section = "set"
+        if state.set_clauses is None:
+            state.set_clauses = []
+        state.section = state.set_clauses
         return
 
-    if _is_clause_line(line) and state.section:
-        if state.section == "match":
-            state.match_clauses.append(stripped)
-        else:
-            state.set_clauses.append(stripped)
+    if _is_clause_line(line) and state.section is not None:
+        state.section.append(stripped)
 
 
 @register(OS.CISCO_NXOS, "show route-map")

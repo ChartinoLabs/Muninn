@@ -1,7 +1,7 @@
 """Parse Layer 2 consistency checker results on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -19,7 +19,7 @@ class ShowConsistencyCheckerL2ModuleResult(TypedDict):
     """Named results and ordered diagnostics, including repeated errors."""
 
     checks: dict[str, Check]
-    diagnostics: list[str]
+    diagnostics: NotRequired[list[str]]
 
 
 @register(OS.CISCO_NXOS, r"show consistency-checker l2 module (?P<module>\d+)")
@@ -50,6 +50,7 @@ class ShowConsistencyCheckerL2ModuleParser(
                 diagnostics.append(line)
         if not checks:
             raise ValueError("Missing L2 consistency check result")
-        return ShowConsistencyCheckerL2ModuleResult(
-            checks=checks, diagnostics=diagnostics
-        )
+        result = ShowConsistencyCheckerL2ModuleResult(checks=checks)
+        if diagnostics:
+            result["diagnostics"] = diagnostics
+        return result

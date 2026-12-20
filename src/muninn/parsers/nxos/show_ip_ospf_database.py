@@ -47,7 +47,7 @@ class ShowIpOspfDatabaseResult(TypedDict):
 
     router_id: str
     process_id: str
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[str, AreaEntry]]
     external: NotRequired[dict[str, dict[str, LsaEntry]]]
 
 
@@ -250,8 +250,9 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
         result: ShowIpOspfDatabaseResult = {
             "router_id": router_id,
             "process_id": process_id,
-            "areas": areas,
         }
+        if areas:
+            result["areas"] = areas
 
         if external:
             result["external"] = external

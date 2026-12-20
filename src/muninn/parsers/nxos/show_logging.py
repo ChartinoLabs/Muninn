@@ -1,7 +1,7 @@
 """NX-OS logging configuration, excluding event history."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -103,4 +103,7 @@ class ShowLoggingParser(BaseParser[ShowLoggingResult]):
                 _option(result, line)
         if not result:
             raise ValueError("No logging settings")
-        return result
+        return cast(
+            ShowLoggingResult,
+            {key: value for key, value in result.items() if value != ""},
+        )

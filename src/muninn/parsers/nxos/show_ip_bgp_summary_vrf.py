@@ -32,7 +32,7 @@ class AddressFamilyEntry(TypedDict):
     table_version: NotRequired[int]
     config_peers: NotRequired[int]
     capable_peers: NotRequired[int]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 class VrfEntry(TypedDict):
@@ -177,6 +177,8 @@ def _parse_header_fields(
     if m_tv:
         af_entry["table_version"] = int(m_tv.group(1))
         af_entry["config_peers"] = int(m_tv.group(2))
+        if not af_entry["config_peers"]:
+            af_entry.setdefault("neighbors", {})
         af_entry["capable_peers"] = int(m_tv.group(3))
         return True
 
@@ -279,7 +281,7 @@ class ShowIpBgpSummaryVrfParser(BaseParser["ShowIpBgpSummaryVrfResult"]):
                 _save_af_entry(vrfs, current_vrf, current_af, af_entry)
                 current_vrf = m_vrf.group(1)
                 current_af = m_vrf.group(2)
-                af_entry = {"neighbors": {}}
+                af_entry = {}
                 in_neighbor_table = False
                 in_type_table = False
                 pending_wrap = None
@@ -298,6 +300,7 @@ class ShowIpBgpSummaryVrfParser(BaseParser["ShowIpBgpSummaryVrfResult"]):
                 pending_wrap = None
                 continue
             if _NEIGHBOR_HEADER_RE.match(stripped):
+                af_entry.setdefault("neighbors", {})
                 in_neighbor_table = True
                 in_type_table = False
                 pending_wrap = None

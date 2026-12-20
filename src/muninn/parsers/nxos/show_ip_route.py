@@ -21,7 +21,7 @@ class NextHop(TypedDict):
     preference: int
     metric: int
     uptime: str
-    protocol: str
+    protocol: NotRequired[str]
     next_hop_vrf: NotRequired[str]
     interface: NotRequired[str]
     process: NotRequired[str]
@@ -43,7 +43,7 @@ class Route(TypedDict):
     direct: bool
     pervasive: bool
     pending: bool
-    next_hops: list[NextHop]
+    next_hops: NotRequired[list[NextHop]]
 
 
 class VrfRoutes(TypedDict):
@@ -111,7 +111,7 @@ def _parse_protocol_tokens(
     if tokens:
         proto_parts = tokens[0].split("-", 1)
         result["protocol"] = proto_parts[0]
-        if len(proto_parts) > 1:
+        if len(proto_parts) > 1 and proto_parts[1]:
             result["process"] = proto_parts[1]
 
     if len(tokens) > 1:
@@ -124,7 +124,7 @@ def _parse_protocol_info(
     proto_info: str,
 ) -> dict[str, str | int | None]:
     """Parse protocol, process, route_type, tag, and VXLAN fields."""
-    result: dict[str, str | int | None] = {"protocol": ""}
+    result: dict[str, str | int | None] = {}
 
     # Remove eLB marker and parenthetical modifiers like (evpn), (hidden)
     proto_info = re.sub(r",?\s*eLB\b", "", proto_info)
@@ -167,8 +167,9 @@ def _build_nexthop(
         "preference": int(nh_match.group("preference")),
         "metric": int(nh_match.group("metric")),
         "uptime": nh_match.group("uptime").strip(),
-        "protocol": str(proto_fields["protocol"]),
     }
+    if protocol := proto_fields.get("protocol"):
+        nexthop["protocol"] = str(protocol)
 
     # Add optional fields only when present
     next_hop_vrf = nh_match.group("next_hop_vrf")
@@ -228,8 +229,9 @@ def _add_route(route_match: re.Match[str], routes: dict[str, Route]) -> str:
         direct=flags["direct"],
         pervasive=flags["pervasive"],
         pending=flags["pending"],
-        next_hops=[],
     )
+    if not routes[route_key]["ubest"] and not routes[route_key]["mbest"]:
+        routes[route_key]["next_hops"] = []
     return route_key
 
 
@@ -243,7 +245,7 @@ def _process_nexthop(
     if nh_match and current_route_key and current_route_key in routes:
         proto_fields = _parse_protocol_info(nh_match.group("protocol_info"))
         nexthop = _build_nexthop(nh_match, proto_fields)
-        routes[current_route_key]["next_hops"].append(nexthop)
+        routes[current_route_key].setdefault("next_hops", []).append(nexthop)
     return current_route_key
 
 

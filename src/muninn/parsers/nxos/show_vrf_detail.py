@@ -24,8 +24,8 @@ class VrfDetailEntry(TypedDict):
     state: str
     vpn_id: NotRequired[str]
     rd: NotRequired[str]
-    max_routes: int
-    mid_threshold: int
+    max_routes: NotRequired[int]
+    mid_threshold: NotRequired[int]
     address_families: NotRequired[dict[str, AddressFamilyEntry]]
 
 
@@ -97,8 +97,6 @@ class ShowVrfDetailParser(BaseParser[ShowVrfDetailResult]):
                 current_entry = VrfDetailEntry(
                     vrf_id=int(match.group("vrf_id")),
                     state=match.group("state"),
-                    max_routes=0,
-                    mid_threshold=0,
                 )
                 vrfs[current_name] = current_entry
                 continue
