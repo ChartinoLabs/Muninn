@@ -104,7 +104,6 @@ def test_isakmp_headings(runtime: Muninn, command: str) -> None:
         ("show policy-map interface Gi2 output", "GigabitEthernet2"),
         ("show users", "Line User Host(s) Idle Location"),
         ("show netconf-yang sessions", "There are no active sessions"),
-        ("show netconf-yang sessions", "Number of sessions : 0"),
         (
             "show netconf-yang sessions",
             "session-id  transport    username    source-host    global-lock",

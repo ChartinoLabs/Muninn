@@ -1,7 +1,7 @@
 """Parser for 'show netconf-yang sessions' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -21,7 +21,7 @@ class NetconfYangSessionEntry(TypedDict):
 class ShowNetconfYangSessionsResult(TypedDict):
     """Schema for 'show netconf-yang sessions' parsed output."""
 
-    session_count: int
+    session_count: NotRequired[int]
     sessions: dict[str, NetconfYangSessionEntry]
 
 
@@ -53,7 +53,7 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
             output: Raw CLI output from 'show netconf-yang sessions'.
 
         Returns:
-            Session count and sessions keyed by session id.
+            The printed session count and sessions keyed by session id.
         """
         session_count: int | None = None
         sessions: dict[str, NetconfYangSessionEntry] = {}
@@ -83,9 +83,9 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
                     "global_lock": row_match.group("lock"),
                 }
 
-        if not sessions:
+        if not sessions and session_count != 0:
             raise ValueError("Missing NETCONF session rows")
-        return ShowNetconfYangSessionsResult(
-            session_count=len(sessions) if session_count is None else session_count,
-            sessions=sessions,
-        )
+        result = ShowNetconfYangSessionsResult(sessions=sessions)
+        if session_count is not None:
+            result["session_count"] = session_count
+        return result
