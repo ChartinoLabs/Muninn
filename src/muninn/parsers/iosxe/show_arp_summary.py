@@ -28,11 +28,7 @@ class LearnArpLimits(TypedDict):
 class ShowArpSummaryResult(TypedDict):
     """Schema for 'show arp summary' parsed output.
 
-    Only ``total_entries`` (the ARP-table total, which the parser asserts is
-    present) and ``interface_entry_counts`` (always initialized) are
-    required.  Every other per-kind counter and the ``learn_arp`` block is
-    written only when the corresponding line is present in device output,
-    which varies by IOS-XE release and feature configuration.
+    Only the ARP-table total is required. The interface table may be absent.
     """
 
     total_entries: int
@@ -45,7 +41,7 @@ class ShowArpSummaryResult(TypedDict):
     application_alias_entries: NotRequired[int]
     application_timer_entries: NotRequired[int]
     learn_arp: NotRequired[LearnArpLimits]
-    interface_entry_counts: dict[str, int]
+    interface_entry_counts: NotRequired[dict[str, int]]
 
 
 # Patterns for the "Total number of <kind> ARP entries: <N>." lines.
@@ -183,7 +179,7 @@ class ShowArpSummaryParser(BaseParser[ShowArpSummaryResult]):
         Raises:
             ValueError: If the total ARP-table entry count cannot be found.
         """
-        result: dict = {"interface_entry_counts": {}}
+        result: dict = {}
         in_interface_table = False
 
         for raw_line in output.splitlines():
@@ -192,6 +188,7 @@ class ShowArpSummaryParser(BaseParser[ShowArpSummaryResult]):
                 continue
 
             if _INTERFACE_HEADER_RE.match(line):
+                result.setdefault("interface_entry_counts", {})
                 in_interface_table = True
                 continue
 

@@ -35,8 +35,8 @@ class FanTrayEntry(TypedDict):
 class SwitchEnvironment(TypedDict):
     """Schema for environment status of a single switch."""
 
-    power_supplies: dict[str, PowerSupplyEntry]
-    fan_trays: dict[str, FanTrayEntry]
+    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
+    fan_trays: NotRequired[dict[str, FanTrayEntry]]
 
 
 class ShowEnvironmentStatusResult(TypedDict):
@@ -154,7 +154,7 @@ def _ensure_switch(
 ) -> SwitchEnvironment:
     """Ensure a switch entry exists and return it."""
     if key not in switches:
-        switches[key] = SwitchEnvironment(power_supplies={}, fan_trays={})
+        switches[key] = SwitchEnvironment()
     return switches[key]
 
 
@@ -171,10 +171,10 @@ def _process_data_line(line: str, section: str, switch_env: SwitchEnvironment) -
     """Process a data line within the current section."""
     if section == "power":
         if m := _PS_ROW.match(line):
-            _parse_ps_row(m, switch_env["power_supplies"])
+            _parse_ps_row(m, switch_env.setdefault("power_supplies", {}))
     elif section == "fan":
         if m := _FAN_ROW.match(line):
-            _parse_fan_row(m, switch_env["fan_trays"])
+            _parse_fan_row(m, switch_env.setdefault("fan_trays", {}))
 
 
 @register(OS.CISCO_IOSXE, "show environment status")
@@ -218,6 +218,7 @@ class ShowEnvironmentStatusParser(BaseParser[ShowEnvironmentStatusResult]):
         switches: dict[str, SwitchEnvironment] = {}
         current_switch = "1"
         section = "unknown"
+        saw_content = False
 
         for line in output.splitlines():
             line = line.strip()
@@ -226,18 +227,25 @@ class ShowEnvironmentStatusParser(BaseParser[ShowEnvironmentStatusResult]):
 
             if m := _SWITCH_HEADER.match(line):
                 current_switch = m.group("num")
-                continue
-
-            detected = _detect_section(line)
-            if detected:
-                section = detected
                 _ensure_switch(switches, current_switch)
                 continue
 
-            switch_env = _ensure_switch(switches, current_switch)
-            _process_data_line(line, section, switch_env)
+            saw_content = True
+            detected = _detect_section(line)
+            if detected:
+                section = detected
+                switch_env = _ensure_switch(switches, current_switch)
+                if section == "power":
+                    switch_env.setdefault("power_supplies", {})
+                else:
+                    switch_env.setdefault("fan_trays", {})
+                continue
 
-        if not switches:
+            if section != "unknown":
+                switch_env = _ensure_switch(switches, current_switch)
+                _process_data_line(line, section, switch_env)
+
+        if not saw_content:
             msg = "No environment status data found in output"
             raise ValueError(msg)
 

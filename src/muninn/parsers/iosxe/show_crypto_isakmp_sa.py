@@ -55,8 +55,8 @@ class ShowCryptoIsakmpSaResult(TypedDict):
     """
 
     established_peers: NotRequired[dict[str, dict[str, EstablishedPeer]]]
-    ipv4_sa: dict[str, IsakmpSaEntry]
-    ipv6_sa: dict[str, IsakmpSaEntry]
+    ipv4_sa: NotRequired[dict[str, IsakmpSaEntry]]
+    ipv6_sa: NotRequired[dict[str, IsakmpSaEntry]]
 
 
 def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:
@@ -132,9 +132,8 @@ class ShowCryptoIsakmpSaParser(BaseParser[ShowCryptoIsakmpSaResult]):
 
         Returns:
             Parsed structure with separate ``ipv4_sa`` and ``ipv6_sa``
-            dictionaries keyed by ISAKMP connection identifier. Both
-            keys are always present; empty dicts represent address
-            families with no active SAs.
+            dictionaries keyed by ISAKMP connection identifier. Empty dictionaries
+            represent printed sections with no active SAs.
 
         Raises:
             ValueError: If neither the IPv4 nor IPv6 section header is
@@ -146,14 +145,18 @@ class ShowCryptoIsakmpSaParser(BaseParser[ShowCryptoIsakmpSaResult]):
             msg = "No IPv4 or IPv6 Crypto ISAKMP SA section header found in output"
             raise ValueError(msg)
 
-        result: ShowCryptoIsakmpSaResult = {
-            "ipv4_sa": _parse_section(ipv4_lines),
-            "ipv6_sa": _parse_section(ipv6_lines),
-        }
+        result: ShowCryptoIsakmpSaResult = {}
+        ipv4 = _parse_section(ipv4_lines)
+        ipv6 = _parse_section(ipv6_lines)
+        if ipv4_seen:
+            result["ipv4_sa"] = ipv4
+        if ipv6_seen:
+            result["ipv6_sa"] = ipv6
+
         # Initiator and responder can switch after a rekey. Group live
         # associations by unordered endpoint pair, without connection IDs.
         peers: dict[str, dict[str, EstablishedPeer]] = {}
-        for row in (*result["ipv4_sa"].values(), *result["ipv6_sa"].values()):
+        for row in (*ipv4.values(), *ipv6.values()):
             if row["state"] != "QM_IDLE" or row.get("deleted"):
                 continue
             a, b = sorted((row["src"], row["dst"]))

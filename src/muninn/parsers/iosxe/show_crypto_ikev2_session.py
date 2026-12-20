@@ -39,7 +39,7 @@ class Session(TypedDict):
     ike_count: int
     child_count: int
     tunnels: dict[str, Tunnel]
-    child_sas: dict[str, dict[str, ChildSa]]
+    child_sas: NotRequired[dict[str, dict[str, ChildSa]]]
 
 
 class ShowCryptoIkev2SessionResult(TypedDict):
@@ -130,8 +130,9 @@ def _session(lines: list[str]) -> tuple[str, str, Session]:
         ike_count=int(header[3]),
         child_count=int(header[4]),
         tunnels=tunnels,
-        child_sas=_children(lines, starts),
     )
+    if starts or session["child_count"] == 0:
+        session["child_sas"] = _children(lines, starts)
     return vrf, header[1], session
 
 

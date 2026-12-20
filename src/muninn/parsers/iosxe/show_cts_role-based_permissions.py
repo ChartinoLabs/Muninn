@@ -12,7 +12,7 @@ from muninn.tags import ParserTag
 class Permission(TypedDict):
     """Ordered ACLs applied to a group pair or default policy."""
 
-    configured: bool
+    configured: NotRequired[bool]
     acls: list[str]
 
 
@@ -20,7 +20,7 @@ class Family(TypedDict):
     """Permissions by source group and destination group."""
 
     default: NotRequired[Permission]
-    groups: dict[str, dict[str, Permission]]
+    groups: NotRequired[dict[str, dict[str, Permission]]]
 
 
 class ShowCtsRoleBasedPermissionsResult(TypedDict):
@@ -45,10 +45,12 @@ def _permission(result: ShowCtsRoleBasedPermissionsResult, line: str) -> Permiss
     if not header:
         raise ValueError(f"Malformed permission: {line}")
     version, source, dest, configured = header.groups()
-    family = result["families"].setdefault(version, {"groups": {}})
-    policy = Permission(configured=bool(configured), acls=[])
+    family = result["families"].setdefault(version, {})
+    policy = Permission(acls=[])
+    if configured:
+        policy["configured"] = True
     if source:
-        destinations = family["groups"].setdefault(source, {})
+        destinations = family.setdefault("groups", {}).setdefault(source, {})
         if dest in destinations:
             raise ValueError(f"Repeated group pair: {line}")
         destinations[dest] = policy

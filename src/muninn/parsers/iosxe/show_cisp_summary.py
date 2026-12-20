@@ -1,7 +1,7 @@
 """Parser for 'show cisp summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,7 +13,7 @@ class CispStatus(TypedDict):
     """Schema for CISP status."""
 
     enabled: bool
-    running: bool
+    running: NotRequired[bool]
 
 
 class ShowCispSummaryResult(TypedDict):
@@ -49,7 +49,7 @@ class ShowCispSummaryParser(BaseParser[ShowCispSummaryResult]):
                 continue
 
             if cls._NOT_ENABLED_PATTERN.match(line):
-                return ShowCispSummaryResult(cisp={"enabled": False, "running": False})
+                return ShowCispSummaryResult(cisp={"enabled": False})
 
         msg = "No CISP summary line found"
         raise ValueError(msg)

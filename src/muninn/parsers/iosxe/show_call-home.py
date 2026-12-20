@@ -69,7 +69,7 @@ class Profile(TypedDict):
     status: NotRequired[str]
 
 
-class ShowCallHomeResult(TypedDict):
+class ShowCallHomeResult(TypedDict, total=False):
     """Schema for 'show call-home' parsed output."""
 
     settings: CallHomeSettings
@@ -280,11 +280,8 @@ class ShowCallHomeParser(BaseParser[ShowCallHomeResult]):
     @classmethod
     def parse(cls, output: str) -> ShowCallHomeResult:
         """Parse raw ``show call-home`` output into structured data."""
-        result: ShowCallHomeResult = {
-            "settings": {},
-            "alert_groups": {},
-            "profiles": {},
-        }
+        result: ShowCallHomeResult = {}
+
         # Profile status lives in the settings block as lines like
         # ``Profile: CiscoTAC-1 (status: INACTIVE)``. The Profiles section
         # then lists configured profiles by name. Statuses are tracked
@@ -303,6 +300,7 @@ class ShowCallHomeParser(BaseParser[ShowCallHomeResult]):
             new_section = _SECTION_HEADERS.get(stripped)
             if new_section is not None:
                 section = cast(_Section, new_section)
+                result.setdefault(section, {})
                 nested_setting = None
                 continue
 

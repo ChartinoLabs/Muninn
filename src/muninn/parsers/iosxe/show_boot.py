@@ -415,4 +415,6 @@ class ShowBootParser(BaseParser[ShowBootResult]):
             msg = "No boot information found in output"
             raise ValueError(msg)
 
+        if len(switches) > 1 and switches.get("active") == {}:
+            del switches["active"]
         return ShowBootResult(switches=switches)
