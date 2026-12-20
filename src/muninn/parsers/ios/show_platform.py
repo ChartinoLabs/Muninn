@@ -20,9 +20,9 @@ from muninn.tags import ParserTag
 class SubslotEntry(TypedDict):
     """Schema for a subslot within a chassis slot."""
 
-    type: str
+    type: NotRequired[str]
     state: NotRequired[str]
-    insert_time: str
+    insert_time: NotRequired[str]
 
 
 class SlotEntry(TypedDict):
@@ -167,11 +167,12 @@ def _add_subslot(
     parent_num = m.group(1)
     sub_num = m.group(2)
     _, sub_type, sub_state, sub_insert = _parse_slot_row(line, cols)
-    subslot_entry: SubslotEntry = {
-        "type": sub_type,
-        "insert_time": sub_insert,
-    }
-    if not _omit_na_state_for_empty_module(sub_type, sub_state):
+    subslot_entry: SubslotEntry = {}
+    if sub_type:
+        subslot_entry["type"] = sub_type
+    if sub_insert:
+        subslot_entry["insert_time"] = sub_insert
+    if sub_state and not _omit_na_state_for_empty_module(sub_type, sub_state):
         subslot_entry["state"] = sub_state
     if parent_num in slots:
         current_parent = parent_num

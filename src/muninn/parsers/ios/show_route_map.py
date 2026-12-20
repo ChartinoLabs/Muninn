@@ -14,8 +14,8 @@ class RouteMapSequenceEntry(TypedDict):
     """Schema for a single route-map sequence entry."""
 
     action: str
-    match_clauses: list[str]
-    set_clauses: list[str]
+    match_clauses: NotRequired[list[str]]
+    set_clauses: NotRequired[list[str]]
     policy_routing_packets: NotRequired[int]
     policy_routing_bytes: NotRequired[int]
 
@@ -60,8 +60,8 @@ class _ParseState:
     name: str | None = None
     sequence: str | None = None
     action: str | None = None
-    match_clauses: list[str] = field(default_factory=list)
-    set_clauses: list[str] = field(default_factory=list)
+    match_clauses: list[str] | None = None
+    set_clauses: list[str] | None = None
     policy_routing_packets: int | None = None
     policy_routing_bytes: int | None = None
 
@@ -73,11 +73,11 @@ class _ParseState:
         if self.name not in self.route_maps:
             self.route_maps[self.name] = RouteMapEntry(sequences={})
 
-        sequence_entry: RouteMapSequenceEntry = {
-            "action": self.action,
-            "match_clauses": list(self.match_clauses),
-            "set_clauses": list(self.set_clauses),
-        }
+        sequence_entry: RouteMapSequenceEntry = {"action": self.action}
+        if self.match_clauses is not None:
+            sequence_entry["match_clauses"] = self.match_clauses
+        if self.set_clauses is not None:
+            sequence_entry["set_clauses"] = self.set_clauses
         if self.policy_routing_packets is not None:
             sequence_entry["policy_routing_packets"] = self.policy_routing_packets
         if self.policy_routing_bytes is not None:
@@ -91,8 +91,8 @@ class _ParseState:
         self.name = name
         self.sequence = sequence
         self.action = action
-        self.match_clauses = []
-        self.set_clauses = []
+        self.match_clauses = None
+        self.set_clauses = None
         self.policy_routing_packets = None
         self.policy_routing_bytes = None
 

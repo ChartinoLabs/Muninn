@@ -40,7 +40,7 @@ class ShowPowerInlineResult(TypedDict):
     watts_used: NotRequired[float]
     watts_remaining: NotRequired[float]
     modules: NotRequired[dict[str, ModuleEntry]]
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: NotRequired[dict[str, InterfaceEntry]]
 
 
 # Module header line: "1          1550.0      147.0      1403.0"
@@ -137,8 +137,6 @@ def _is_skip_line(line: str) -> bool:
         return True
     if stripped.startswith("---"):
         return True
-    if stripped.startswith("Interface") and "Admin" in stripped:
-        return True
     if stripped.startswith("Module") and "Available" in stripped:
         return True
     if stripped.startswith("(Watts)"):
@@ -148,11 +146,14 @@ def _is_skip_line(line: str) -> bool:
 
 def _parse_lines(lines: list[str]) -> ShowPowerInlineResult:
     """Parse all lines of show power inline output."""
-    result: ShowPowerInlineResult = {"interfaces": {}}
+    result: ShowPowerInlineResult = {}
     modules: dict[str, ModuleEntry] = {}
     current_module: int | None = None
 
     for line in lines:
+        if line.lstrip().startswith("Interface") and "Admin" in line:
+            result.setdefault("interfaces", {})
+            continue
         if _is_skip_line(line):
             continue
 
@@ -180,10 +181,13 @@ def _parse_lines(lines: list[str]) -> ShowPowerInlineResult:
         parsed = _parse_interface_line(line, current_module)
         if parsed is not None:
             intf_name, intf_entry = parsed
-            result["interfaces"][intf_name] = intf_entry
+            result.setdefault("interfaces", {})[intf_name] = intf_entry
 
     if modules:
         result["modules"] = modules
+    # Preserve the existing empty response for output with no observations.
+    if not result:
+        return {"interfaces": {}}
 
     return result
 
