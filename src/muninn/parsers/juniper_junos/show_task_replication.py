@@ -1,7 +1,7 @@
 """Parser for 'show task replication' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -24,7 +24,7 @@ class ShowTaskReplicationResult(TypedDict):
 
     stateful_replication: str
     re_mode: str
-    protocols: dict[str, ProtocolSyncEntry]
+    protocols: NotRequired[dict[str, ProtocolSyncEntry]]
 
 
 @register(OS.JUNIPER_JUNOS, "show task replication")
@@ -100,14 +100,12 @@ class ShowTaskReplicationParser(BaseParser[ShowTaskReplicationResult]):
                 table_start = idx + 1
                 break
 
-        protocols: dict[str, ProtocolSyncEntry] = {}
-        if table_start is not None:
-            protocols = cls._parse_protocols(lines, table_start)
-
         cls._validate_required(stateful_replication, re_mode)
 
-        return ShowTaskReplicationResult(
+        result = ShowTaskReplicationResult(
             stateful_replication=cast(str, stateful_replication),
             re_mode=cast(str, re_mode),
-            protocols=protocols,
         )
+        if table_start is not None:
+            result["protocols"] = cls._parse_protocols(lines, table_start)
+        return result

@@ -26,7 +26,7 @@ class ShowVersionResult(TypedDict):
     hostname: str
     model: str
     junos_version: NotRequired[str]
-    software_packages: list[SoftwarePackage]
+    software_packages: NotRequired[list[SoftwarePackage]]
 
 
 @register(OS.JUNIPER_JUNOS, "show version")
@@ -152,8 +152,5 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         if missing:
             msg = f"Missing required fields: {', '.join(missing)}"
             raise ValueError(msg)
-
-        # Ensure software_packages is always present
-        result.setdefault("software_packages", [])
 
         return cast(ShowVersionResult, result)

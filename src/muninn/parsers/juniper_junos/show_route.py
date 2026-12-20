@@ -32,7 +32,7 @@ class RouteEntry(TypedDict):
     from_peer: NotRequired[str]
     as_path: NotRequired[str]
     validation_state: NotRequired[str]
-    next_hops: list[NextHopEntry]
+    next_hops: NotRequired[list[NextHopEntry]]
     active: bool
 
 
@@ -50,7 +50,7 @@ class RoutingTableEntry(TypedDict):
     active_routes: int
     holddown: int
     hidden: int
-    prefixes: dict[str, PrefixEntry]
+    prefixes: NotRequired[dict[str, PrefixEntry]]
 
 
 # Top-level result keyed by routing table name (e.g. 'inet.0').
@@ -140,7 +140,6 @@ def _build_route_entry(
         "protocol": match.group("protocol"),
         "preference": int(match.group("pref")),
         "age": match.group("age").rstrip(","),
-        "next_hops": [],
         "active": active_marker == "*",
     }
 
@@ -188,14 +187,16 @@ def _is_noise(stripped: str) -> bool:
 
 def _new_table_entry(m: re.Match[str]) -> RoutingTableEntry:
     """Create a RoutingTableEntry from a table header regex match."""
-    return {
+    table: RoutingTableEntry = {
         "destinations": int(m.group("destinations")),
         "total_routes": int(m.group("total")),
         "active_routes": int(m.group("active")),
         "holddown": int(m.group("holddown")),
         "hidden": int(m.group("hidden")),
-        "prefixes": {},
     }
+    if table["destinations"] == 0:
+        table["prefixes"] = {}
+    return table
 
 
 def _apply_as_path(route: RouteEntry, m: re.Match[str]) -> None:
@@ -208,9 +209,10 @@ def _apply_as_path(route: RouteEntry, m: re.Match[str]) -> None:
 
 def _add_prefix_route(table: RoutingTableEntry, prefix: str, route: RouteEntry) -> None:
     """Append a route entry to the given prefix within a routing table."""
-    if prefix not in table["prefixes"]:
-        table["prefixes"][prefix] = {"routes": []}
-    table["prefixes"][prefix]["routes"].append(route)
+    prefixes = table.setdefault("prefixes", {})
+    if prefix not in prefixes:
+        prefixes[prefix] = {"routes": []}
+    prefixes[prefix]["routes"].append(route)
 
 
 class _ParseState:
@@ -261,7 +263,7 @@ def _process_line(state: _ParseState, line: str, stripped: str) -> None:
     nh = _parse_nexthop(line)
     if nh is not None:
         if state.route is not None:
-            state.route["next_hops"].append(nh)
+            state.route.setdefault("next_hops", []).append(nh)
         return
 
     # Prefix + route line

@@ -40,7 +40,7 @@ class ShowSystemNtpAllResult(TypedDict):
     """Schema for 'show system ntp all' parsed output."""
 
     status: NtpStatusSection
-    associations: dict[str, NtpAssociationEntry]
+    associations: NotRequired[dict[str, NtpAssociationEntry]]
 
 
 @register(OS.NOKIA_SROS, "show system ntp all")
@@ -194,6 +194,7 @@ class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
         # Identify section boundaries by separator blocks
         status_lines: list[str] = []
         assoc_lines: list[str] = []
+        has_associations_table = False
         current_section: str | None = None
 
         for line in all_lines:
@@ -204,6 +205,7 @@ class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
                     current_section = "status"
                 elif "active associations" in title_lower:
                     current_section = "associations"
+                    has_associations_table = True
                 elif "clients" in title_lower:
                     current_section = "clients"
                 continue
@@ -218,9 +220,7 @@ class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
             msg = "No NTP status information found in output"
             raise ValueError(msg)
 
-        associations = cls._parse_associations_section(assoc_lines)
-
-        return ShowSystemNtpAllResult(
-            status=status,
-            associations=associations,
-        )
+        result = ShowSystemNtpAllResult(status=status)
+        if has_associations_table:
+            result["associations"] = cls._parse_associations_section(assoc_lines)
+        return result

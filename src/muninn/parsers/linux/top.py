@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -80,7 +80,7 @@ class TopResult(TypedDict):
     cpu: CpuSummary
     memory: MemorySummary
     swap: SwapSummary
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[str, ProcessEntry]]
 
 
 # -- Header TypedDict for intermediate parsing --
@@ -268,6 +268,7 @@ class _ParseState:
     memory: MemorySummary | None = None
     swap: SwapSummary | None = None
     processes: dict[str, ProcessEntry] = field(default_factory=dict)
+    process_header: bool = False
 
     def _try_summary(self, line: str) -> bool:
         """Attempt to parse the next missing summary section. Returns True on match."""
@@ -292,6 +293,8 @@ class _ParseState:
         """Dispatch a single line to the appropriate sub-parser."""
         if self._try_summary(line):
             return
+        if line.split()[:2] == ["PID", "USER"]:
+            self.process_header = True
         proc = _parse_process(line)
         if proc is not None:
             pid, entry = proc
@@ -337,7 +340,7 @@ class _ParseState:
         ):
             msg = "Required section missing after validation"
             raise ValueError(msg)
-        return TopResult(
+        result = TopResult(
             current_time=header["current_time"],
             uptime=header["uptime"],
             users=header["users"],
@@ -348,8 +351,10 @@ class _ParseState:
             cpu=cpu,
             memory=memory,
             swap=swap,
-            processes=self.processes,
         )
+        if self.processes or self.process_header or tasks["total"] == 0:
+            result["processes"] = self.processes
+        return result
 
 
 @register(OS.LINUX, "top")

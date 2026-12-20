@@ -95,8 +95,8 @@ class MemoryDevice(TypedDict):
 class DmidecodeMemoryResult(TypedDict):
     """Schema for 'dmidecode -t memory' parsed output."""
 
-    physical_memory_arrays: dict[str, PhysicalMemoryArray]
-    memory_devices: dict[str, MemoryDevice]
+    physical_memory_arrays: NotRequired[dict[str, PhysicalMemoryArray]]
+    memory_devices: NotRequired[dict[str, MemoryDevice]]
 
 
 def _parse_kv_pairs(lines: list[str]) -> dict[str, str]:
@@ -253,7 +253,11 @@ class DmidecodeMemoryParser(BaseParser[DmidecodeMemoryResult]):
             msg = "No memory information found in output"
             raise ValueError(msg)
 
-        return DmidecodeMemoryResult(
-            physical_memory_arrays=arrays,
-            memory_devices=devices,
-        )
+        result: DmidecodeMemoryResult = {}
+        if arrays:
+            result["physical_memory_arrays"] = arrays
+        if devices or (
+            arrays and all(a["number_of_devices"] == 0 for a in arrays.values())
+        ):
+            result["memory_devices"] = devices
+        return result

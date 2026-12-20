@@ -27,7 +27,7 @@ class ShowInterfaceManagementCounters(TypedDict):
 class ShowInterfaceManagementResult(TypedDict):
     """Schema for 'show interface management' parsed output."""
 
-    name: str
+    name: NotRequired[str]
     runtime_speed: str
     runtime_duplex: str
     runtime_state: str
@@ -108,7 +108,9 @@ class ShowInterfaceManagementParser(BaseParser[ShowInterfaceManagementResult]):
         Raises:
             ValueError: If required fields are not found in output.
         """
-        result: dict[str, object] = {"name": "Management Interface"}
+        result: dict[str, object] = {}
+        if match := re.search(r"^[ \t]*Name:[ \t]*(\S.*)$", output, re.MULTILINE):
+            result["name"] = match.group(1).strip()
 
         cls._parse_link_status(output, result)
         cls._parse_addressing(output, result)

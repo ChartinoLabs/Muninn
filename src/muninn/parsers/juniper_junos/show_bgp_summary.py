@@ -54,7 +54,7 @@ class ShowBgpSummaryResult(TypedDict):
     peers: int
     down_peers: int
     tables: NotRequired[dict[str, TableEntry]]
-    neighbors: dict[str, PeerEntry]
+    neighbors: NotRequired[dict[str, PeerEntry]]
 
 
 # --- Header patterns ---
@@ -258,8 +258,9 @@ class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
             "groups": groups,
             "peers": peers,
             "down_peers": down_peers,
-            "neighbors": neighbors,
         }
+        if neighbors or peers == 0:
+            result["neighbors"] = neighbors
 
         if threading_mode is not None:
             result["threading_mode"] = threading_mode

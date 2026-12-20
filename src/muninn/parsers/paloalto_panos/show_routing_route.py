@@ -12,10 +12,10 @@ from muninn.tags import ParserTag
 class RoutingRouteEntry(TypedDict):
     """Schema for a single routing table entry."""
 
-    virtual_router: str
+    virtual_router: NotRequired[str]
     destination: str
-    nexthop: str
-    flags: str
+    nexthop: NotRequired[str]
+    flags: NotRequired[str]
     metric: NotRequired[str]
     age: NotRequired[str]
     interface: NotRequired[str]
@@ -97,7 +97,7 @@ _COL_NEXT_AS = 6
 def _parse_route_line(
     line: str,
     positions: list[int],
-    virtual_router: str,
+    virtual_router: str | None,
     result: dict[str, RoutingRouteEntry],
 ) -> None:
     """Parse a single route entry line and add it to the result dict."""
@@ -114,12 +114,13 @@ def _parse_route_line(
     interface = _extract_column(line, positions, _COL_INTERFACE)
     next_as = _extract_column(line, positions, _COL_NEXT_AS)
 
-    entry: RoutingRouteEntry = {
-        "virtual_router": virtual_router,
-        "destination": destination,
-        "nexthop": nexthop,
-        "flags": flags,
-    }
+    entry: RoutingRouteEntry = {"destination": destination}
+    if virtual_router is not None:
+        entry["virtual_router"] = virtual_router
+    if nexthop:
+        entry["nexthop"] = nexthop
+    if flags or len(line) >= positions[_COL_AGE]:
+        entry["flags"] = flags
 
     if metric:
         entry["metric"] = metric
@@ -172,7 +173,7 @@ class ShowRoutingRouteParser(BaseParser[ShowRoutingRouteResult]):
             ValueError: If no routing entries can be parsed.
         """
         result: dict[str, RoutingRouteEntry] = {}
-        current_vr = "default"
+        current_vr: str | None = None
         positions: list[int] | None = None
 
         for line in output.splitlines():
