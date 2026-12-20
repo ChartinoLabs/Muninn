@@ -12,11 +12,11 @@ This page documents the conventions that govern Muninn's parser outputs. Each ru
 | **Entry** | One dynamic item inside a collection, derived from the CLI output. | an interface, a neighbor, a prefix, an address family |
 | **Identifier** | A value from the CLI output that names an entry (unique within its collection) and is used as its dictionary key. | `GigabitEthernet1`, `10.0.0.2`, `IPv4 Unicast` |
 
-## 1. Results Mirror the CLI Output
+## Rule 1: Results Mirror the CLI Output
 
 A parsed result is a structured representation of the CLI output produced by a command. It preserves the terminology, structure, and concepts of that platform's CLI rather than forcing different operating systems into a common schema. As a result, the same networking feature may look different across IOS-XE, Junos, and EOS.
 
-Parsers do normalize a few mechanical details: converting string values to native Python types (`"1500"` to `1500`), expanding abbreviated interface names (`Gi1` to `GigabitEthernet1`), and interpreting [placeholders](#8-placeholders-are-interpreted).
+Parsers do normalize a few mechanical details: converting string values to native Python types (`"1500"` to `1500`), expanding abbreviated interface names (`Gi1` to `GigabitEthernet1`), and interpreting [placeholders](#rule-8-placeholders-are-interpreted).
 
 Providing a vendor-agnostic, normalized data model across operating systems is **not a goal** of Muninn.
 
@@ -28,7 +28,7 @@ Providing a vendor-agnostic, normalized data model across operating systems is *
 
     A normalized layer can always be built on top of Muninn's output, whereas details discarded during parsing can never be recovered. Muninn focuses instead on producing a faithful structured representation of the CLI output emitted by each device.
 
-## 2. Entries Are Dictionaries, Not Lists
+## Rule 2: Entries Are Dictionaries, Not Lists
 
 Key entries by their natural identifier, and nest one dictionary level per identifier rather than combining multiple identifiers into a single composite string key.
 
@@ -81,11 +81,11 @@ Never silently overwrite or drop an entry because its key already appeared in th
 
     In our experience in network automation, most checks look up a specific known item (such as a prefix, neighbor, or VLAN) or scope work to a container like a VRF. Keyed dictionaries turn those lookups into constant-time key access instead of linear scans, and make comparing two results simpler because entry order does not matter. They optimize lookup ergonomics and lookup speed, not parse speed or memory size.
 
-    Lists of dictionaries do have real strengths: every value carries an explicit field name, original CLI order remains guaranteed after JSON serialization across tools and languages, and they map directly to tabular exports. [Rule 3](#3-entries-can-include-their-own-key) addresses the first point where helpful, and `list(result["neighbors"].values())` converts a dictionary to a list whenever you need one.
+    Lists of dictionaries do have real strengths: every value carries an explicit field name, original CLI order remains guaranteed after JSON serialization across tools and languages, and they map directly to tabular exports. [Rule 3](#rule-3-entries-can-include-their-own-key) addresses the first point where helpful, and `list(result["neighbors"].values())` converts a dictionary to a list whenever you need one.
 
     For full Python, JMESPath, and JSONPath comparisons (and why Muninn applies this pattern consistently even to tables that are usually small), see [Dict-of-Dicts Output](design.md#dict-of-dicts-output).
 
-## 3. Entries Can Include Their Own Key
+## Rule 3: Entries Can Include Their Own Key
 
 An entry may repeat its key as a field inside the entry itself. This is a judgment call per parser rather than a strict requirement, and is most useful when entries are likely to be extracted on their own or when the dictionary key is not self-explanatory.
 
@@ -127,7 +127,7 @@ When an entry repeats its key, the dictionary key and the inner field value must
 
     The trade-off is payload size. In synthetic benchmarks, repeating the key on every entry grew compact JSON by 18% for `show ip bgp`, 14% for `show ip route`, and 4% for IOS-XR `show interfaces`, with memory increasing by 12% or less. Because plain Python code walking the dictionaries already has the keys in hand, repeating keys is optional per parser rather than mandated across the library.
 
-## 4. Keys Are Documented in the Schema
+## Rule 4: Keys Are Documented in the Schema
 
 Where practical, annotate dictionary keys in the parser's `TypedDict` so readers can tell what each key represents. This is a goal rather than a hard requirement across all existing parsers, with new parsers and parsers being updated for other reasons as the natural starting point. Other fields only need a description when the field name alone is ambiguous.
 
@@ -159,7 +159,7 @@ Note: `SchemaDoc` is planned and is not yet available in the library.
 
     Documenting keys is a goal rather than a strict requirement across every field because annotating tens of thousands of self-explanatory fields (such as `mtu: int`) adds maintenance noise without adding much value.
 
-## 5. Only Reported Entries Appear
+## Rule 5: Only Reported Entries Appear
 
 An entry appears in the result only if it is present in the CLI output. This applies even when all possible entry names come from a relatively small, known set, such as BGP address families.
 
@@ -192,7 +192,7 @@ This rule applies equally to `parse()`, `parse_without_nulls()`, `parse_with_nul
 
     Even for smaller enumerable sets like BGP address families, filling in `None` for every unprinted family creates ambiguity: a `None` value could mean the family is not configured, is unsupported on that platform, or is simply unknown to the parser, and the set of valid address families changes across software versions. Keeping one consistent rule for all entries also keeps `len()` and dictionary iteration predictable without forcing callers to filter out `None` entries.
 
-## 6. Unreported Fields Are Omitted by Default
+## Rule 6: Unreported Fields Are Omitted by Default
 
 By default, `parse()` and `parse_without_nulls()` omit any field, section, or optional collection that did not appear in the CLI output. `parse_with_nulls()` and the Pydantic models include them with a value of `None`. When an entire nested section is absent from the CLI output, that section is set to `None` as a whole rather than populated as a dictionary of `None` values.
 
@@ -214,17 +214,17 @@ Avoid populating an absent section with a dictionary of `None` values:
 {"GigabitEthernet2.10": {"mtu": 1500, "counters": {"crc": None, "runts": None}}}
 ```
 
-In a parser's `TypedDict`, any field, section, or collection is marked `NotRequired` if any known CLI output omits it, and required if every known CLI output includes it. Because we gather CLI captures across different configurations and software versions but cannot anticipate every platform variation up front, a schema member initially marked required may become optional as new outputs turn up (see [Rule 12](#12-schema-changes-are-announced)).
+In a parser's `TypedDict`, any field, section, or collection is marked `NotRequired` if any known CLI output omits it, and required if every known CLI output includes it. Because we gather CLI captures across different configurations and software versions but cannot anticipate every platform variation up front, a schema member initially marked required may become optional as new outputs turn up (see [Rule 12](#rule-12-schema-changes-are-announced)).
 
 ??? info "Why"
 
-    Omitting unreported fields by default follows directly from [Rule 1](#1-results-mirror-the-cli-output): the returned dictionary reflects only what appeared in the CLI output. It also produces the smallest payload and lowest memory footprint; on a million-route table, filling in `None` fields roughly doubles compact JSON size.
+    Omitting unreported fields by default follows directly from [Rule 1](#rule-1-results-mirror-the-cli-output): the returned dictionary reflects only what appeared in the CLI output. It also produces the smallest payload and lowest memory footprint; on a million-route table, filling in `None` fields roughly doubles compact JSON size.
 
     The trade-off is that accessing optional fields requires `.get()`, an `in` check, or a `try`/`except KeyError` block, and people, other programs, or AI agents reading only the serialized JSON cannot see which optional fields exist without consulting the schema. That is why `parse_with_nulls()` and the generated Pydantic models are available as opt-in alternatives (see [Output Strategies](user-guide/output-strategies.md)).
 
     Absent sections are set to `None` as a whole rather than filled with `None` fields or an empty `{}` for two reasons: populating every optional sub-section would give every physical port a `tunnel` object full of `None` values, and typing an absent section as `SectionType | None` preserves required fields inside the section while keeping `parse_with_nulls()` identical to Pydantic's `model_dump()`.
 
-## 7. No Invented Default Values
+## Rule 7: No Invented Default Values
 
 Never substitute zero values or placeholder defaults such as `0`, `""`, `False`, or `"Unknown"` for a field that did not appear in the CLI output. Omit the field instead (so `parse_with_nulls()` and Pydantic models can populate it as `None`).
 
@@ -252,7 +252,7 @@ Avoid inventing zero or false defaults for lines absent from the CLI output:
 
     For boolean flags, an absent line often does mean the feature is off, but it can also be absent because of a different software version, platform, or interface state. Leaving the field out avoids guessing; callers who want to treat an absent flag as `False` can write `entry.get("is_route_reflector_client", False)` explicitly.
 
-## 8. Placeholders Are Interpreted
+## Rule 8: Placeholders Are Interpreted
 
 When the CLI output contains a placeholder token that simply means "no value", treat the field as unreported (omit it in `parse()` and `parse_without_nulls()`, or set it to `None` in `parse_with_nulls()` and Pydantic models). When the text carries a real meaning of its own, preserve it.
 
@@ -271,7 +271,7 @@ A helpful guideline is to ask whether the text actually answers the question the
 
     Conversely, stripping sentinel words globally would discard real information, since the same token can mean different things depending on context (for example, `N/A` in an empty column versus `N/A` for the age of a static ARP entry). Each parser therefore interprets placeholders in context, while the test suite flags common placeholder strings in fixtures so intentional exceptions are explicitly documented.
 
-## 9. Empty Containers Reflect Explicitly Empty Output
+## Rule 9: Empty Containers Reflect Explicitly Empty Output
 
 Return an empty dictionary (`{}`) or empty list (`[]`) when the CLI output explicitly reports a table or collection with zero items. If the CLI output contains no mention of that table or list at all, omit the collection in `parse()` and `parse_without_nulls()` (or set it to `None` in `parse_with_nulls()` and Pydantic models). `None` never means "empty".
 
@@ -327,13 +327,13 @@ Under this convention, `GigabitEthernet2` gets an empty list because the CLI out
 
     Returning `{}` or `[]` for an empty table also works cleanly in Python: truthiness checks (`if not result["neighbors"]:`) still evaluate as expected, while `for` loops, `len()`, and unpacking all continue to work without failing on devices that happen to have zero entries.
 
-## 10. Non-Data Outputs Raise an Exception
+## Rule 10: Non-Data Outputs Raise an Exception
 
 When CLI output does not contain parseable data (as opposed to explicitly reporting zero entries), Muninn raises a specific exception rather than returning an empty dictionary or `None`:
 
 | Scenario | Example CLI output | Result |
 |---|---|---|
-| Command succeeded with zero entries | `Total cdp entries displayed : 0` | Empty container ([Rule 9](#9-empty-containers-reflect-explicitly-empty-output)) |
+| Command succeeded with zero entries | `Total cdp entries displayed : 0` | Empty container ([Rule 9](#rule-9-empty-containers-reflect-explicitly-empty-output)) |
 | CLI output is blank or whitespace-only | *(blank)* | `EmptyOutputError` |
 | Feature is not enabled | `% BGP not active`, `% CDP is not enabled` | `FeatureNotEnabledError` |
 | Device rejected the command | `% Invalid input detected` | `CommandRejectedError` |
@@ -354,7 +354,7 @@ Note: `FeatureNotEnabledError` and `CommandRejectedError` are planned and are no
 
     The trade-off is that scripts running a fixed set of commands across a heterogeneous fleet need to catch `FeatureNotEnabledError` on devices that do not run that feature.
 
-## 11. The TypedDict Is the Primary Schema
+## Rule 11: The TypedDict Is the Primary Schema
 
 By default, parsers return plain Python dictionaries that can be serialized directly to JSON. Each parser's `TypedDict` serves as its primary schema; the null-filled `TypedDict` definitions for `parse_with_nulls()` and the Pydantic models are generated from it automatically rather than maintained by hand. See [Primary Schema and Generated Types](developer-guide/writing-parsers.md#primary-schema-and-generated-types).
 
@@ -366,7 +366,7 @@ By default, parsers return plain Python dictionaries that can be serialized dire
 
     Generating both derived forms from the parser's `TypedDict` keeps one source of truth to maintain, and CI verifies that generated files never drift from the primary schema.
 
-## 12. Schema Changes Are Announced
+## Rule 12: Schema Changes Are Announced
 
 A parser's schema may change in any release as new CLI outputs are observed. Any change that can break existing callers receives a `breaking` changelog entry that explicitly names the affected operating system and command. Breaking changes include renaming or removing a field, section, or collection, changing its type or meaning, and changing a required member to optional.
 

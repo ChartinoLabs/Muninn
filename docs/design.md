@@ -280,7 +280,7 @@ It is reasonable to ask why Muninn does not use keyed dictionaries only for comm
 1. **We do not want to assume what will or will not scale.** A table that stays small in most networks can still grow large in specific environments. Most devices only see a handful of CDP neighbors, for example, but a hub in a large Layer 2 Metro Ethernet WAN could see hundreds or thousands. Standardizing on keyed dictionaries avoids guessing which commands will ever need constant-time lookups.
 2. **Consistency across parsers matters.** Mixing keyed dictionaries in some parsers with lists of dictionaries in others makes the library unpredictable as you move from one command to the next. Standardizing on one default pattern gives users a consistent way to navigate parsed data while scaling to whichever commands grow large in their environment.
 
-Lists are still used where entries have no unique identifier or where order carries meaning. See [Output Conventions](conventions.md#2-entries-are-dictionaries-not-lists) for examples and trade-offs.
+Lists are still used where entries have no unique identifier or where order carries meaning. See [Output Conventions](conventions.md#rule-2-entries-are-dictionaries-not-lists) for examples and trade-offs.
 
 ### Test Metadata
 
