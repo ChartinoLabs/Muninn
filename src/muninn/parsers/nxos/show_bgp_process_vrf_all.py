@@ -15,7 +15,7 @@ from muninn.tags import ParserTag
 # ---------------------------------------------------------------------------
 
 
-class AttributesInfo(TypedDict):
+class AttributesInfo(TypedDict, total=False):
     """Schema for BGP attribute statistics."""
 
     num_attribute_entries: int
@@ -42,9 +42,9 @@ class AddressFamilyCounters(TypedDict):
 class AddressFamilyEntry(TypedDict):
     """Schema for a single address family within a VRF."""
 
-    table_id: str
-    table_state: str
-    counters: AddressFamilyCounters
+    table_id: NotRequired[str]
+    table_state: NotRequired[str]
+    counters: NotRequired[AddressFamilyCounters]
     redistribution: NotRequired[list[str]]
     export_rt_list: NotRequired[list[str]]
     import_rt_list: NotRequired[list[str]]
@@ -65,7 +65,7 @@ class AddressFamilyEntry(TypedDict):
     advertise_to_evpn: NotRequired[bool]
 
 
-class VrfEntry(TypedDict):
+class VrfEntry(TypedDict, total=False):
     """Schema for a single VRF."""
 
     vrf_id: int
@@ -82,7 +82,7 @@ class VrfEntry(TypedDict):
     address_families: dict[str, AddressFamilyEntry]
 
 
-class ProcessInfo(TypedDict):
+class ProcessInfo(TypedDict, total=False):
     """Schema for the top-level BGP process information."""
 
     process_id: int
@@ -97,7 +97,7 @@ class ProcessInfo(TypedDict):
     segment_routing_global_block: NotRequired[str]
 
 
-class ShowBgpProcessVrfAllResult(TypedDict):
+class ShowBgpProcessVrfAllResult(TypedDict, total=False):
     """Schema for 'show bgp process vrf all' parsed output on NX-OS."""
 
     process: ProcessInfo
@@ -273,17 +273,7 @@ def _try_dispatch(
 
 def _parse_process_info(lines: list[str]) -> ProcessInfo:
     """Parse the BGP Process Information block."""
-    fields: dict[str, object] = {
-        "process_id": 0,
-        "protocol_started_reason": "",
-        "protocol_tag": 0,
-        "protocol_state": "",
-        "isolate_mode": False,
-        "mmode": "",
-        "memory_state": "",
-        "as_format": "",
-    }
-
+    fields: dict[str, object] = {}
     for line in lines:
         stripped = line.strip()
         if _try_dispatch(stripped, _PROCESS_DISPATCH, fields):
@@ -300,7 +290,7 @@ def _parse_process_info(lines: list[str]) -> ProcessInfo:
 
 def _parse_attributes_info(lines: list[str]) -> AttributesInfo:
     """Parse the BGP attributes information block."""
-    fields: dict[str, int] = {key: 0 for _, key in _ATTR_DISPATCH}
+    fields: dict[str, int] = {}
 
     for line in lines:
         stripped = line.strip()
@@ -314,20 +304,7 @@ def _parse_attributes_info(lines: list[str]) -> AttributesInfo:
 
 def _parse_vrf_fields(lines: list[str]) -> VrfEntry:
     """Parse VRF-level fields from lines between VRF header and first AF."""
-    fields: dict[str, object] = {
-        "vrf_id": 0,
-        "vrf_state": "",
-        "router_id": "",
-        "configured_router_id": "",
-        "confed_id": 0,
-        "cluster_id": "",
-        "configured_peers": 0,
-        "pending_config_peers": 0,
-        "established_peers": 0,
-        "vrf_rd": "",
-        "address_families": {},
-    }
-
+    fields: dict[str, object] = {}
     for line in lines:
         stripped = line.strip()
         _try_dispatch(stripped, _VRF_FIELD_DISPATCH, fields)
@@ -450,19 +427,7 @@ def _try_parse_rt_list(
 
 def _parse_address_family(lines: list[str]) -> AddressFamilyEntry:
     """Parse a single address family block from its lines."""
-    af_entry: AddressFamilyEntry = {
-        "table_id": "",
-        "table_state": "",
-        "counters": {
-            "peers": 0,
-            "active_peers": 0,
-            "routes": 0,
-            "paths": 0,
-            "networks": 0,
-            "aggregates": 0,
-        },
-    }
-
+    af_entry: AddressFamilyEntry = {}
     _parse_af_table_fields(lines, af_entry)
 
     idx = 0
@@ -597,11 +562,18 @@ class ShowBgpProcessVrfAllParser(BaseParser["ShowBgpProcessVrfAllResult"]):
         for vrf_name, vrf_lines, af_sections in vrf_sections:
             vrf_entry = _parse_vrf_fields(vrf_lines)
             for af_name, af_lines in af_sections:
-                vrf_entry["address_families"][af_name] = _parse_address_family(af_lines)
+                vrf_entry.setdefault("address_families", {})[af_name] = (
+                    _parse_address_family(af_lines)
+                )
             vrfs[vrf_name] = vrf_entry
 
-        return {
-            "process": process_info,
-            "attributes": attributes_info,
-            "vrfs": vrfs,
-        }
+        result: ShowBgpProcessVrfAllResult = {}
+        headings = {line.strip().lower() for line in header_lines}
+        if process_info or "bgp process information" in headings:
+            result["process"] = process_info
+        if attributes_info or "bgp attributes information" in headings:
+            result["attributes"] = attributes_info
+        if vrfs or "information regarding configured vrfs:" in headings:
+            result["vrfs"] = vrfs
+        # Keep a section for otherwise unrecognized output. The runtime rejects {}.
+        return result or {"process": {}}

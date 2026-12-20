@@ -15,8 +15,8 @@ class PathEntry(TypedDict):
     next_hop: str
     metric: NotRequired[int]
     local_preference: NotRequired[int]
-    weight: int
-    origin: str
+    weight: NotRequired[int]
+    origin: NotRequired[str]
     as_path: NotRequired[str]
     communities: NotRequired[str]
     extended_communities: NotRequired[str]
@@ -24,24 +24,24 @@ class PathEntry(TypedDict):
     cluster_list: NotRequired[str]
     peer_id: NotRequired[str]
     source_id: NotRequired[str]
-    status: str
-    best_path: bool
+    status: NotRequired[str]
+    best_path: NotRequired[bool]
     multipath: NotRequired[bool]
 
 
 class PrefixEntry(TypedDict):
     """Schema for a single BGP prefix."""
 
-    version: int
+    version: NotRequired[int]
     paths: dict[str, PathEntry]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF."""
 
-    router_id: str
-    local_as: int
-    prefixes: dict[str, PrefixEntry]
+    router_id: NotRequired[str]
+    local_as: NotRequired[int]
+    prefixes: NotRequired[dict[str, PrefixEntry]]
 
 
 class ShowBgpVrfAllIpv4UnicastDetailResult(TypedDict):
@@ -79,6 +79,7 @@ _EXT_COMMUNITY_RE = re.compile(
 _ORIGINATOR_RE = re.compile(r"^\s*Originator:\s+(?P<originator>\S+)")
 _CLUSTER_LIST_RE = re.compile(r"^\s*Cluster list:\s+(?P<cluster_list>.+?)\s*$")
 _PEER_ID_RE = re.compile(r".*,\s+from\s+(?P<peer_id>\S+)")
+_PATH_SUMMARY_RE = re.compile(r"^\s*Paths:\s*\((\d+) available, best #(\d+)\)")
 _BEST_PATH_RE = re.compile(r"best.*path", re.IGNORECASE)
 _MULTIPATH_RE = re.compile(r"multipath", re.IGNORECASE)
 _PATH_STATUS_RE = re.compile(r"^\s*Path type:\s+(?P<status>.+?),")
@@ -125,16 +126,16 @@ class _PathState:
         self.source_id: str | None = None
         self.metric: int | None = None
         self.local_preference: int | None = None
-        self.weight: int = 0
-        self.origin: str = ""
+        self.weight: int | None = None
+        self.origin: str | None = None
         self.as_path: str | None = None
         self.communities: str | None = None
         self.ext_communities: str | None = None
         self.originator_id: str | None = None
         self.cluster_list: str | None = None
         self.peer_id: str | None = None
-        self.status: str = ""
-        self.best_path: bool = False
+        self.status: str | None = None
+        self.best_path: bool | None = None
         self.multipath: bool = False
 
 
@@ -202,6 +203,10 @@ def _try_parse_attribute(line: str, state: _PathState) -> bool:
 
 
 _OPTIONAL_PATH_FIELDS: list[tuple[str, str]] = [
+    ("weight", "weight"),
+    ("origin", "origin"),
+    ("status", "status"),
+    ("best_path", "best_path"),
     ("metric", "metric"),
     ("local_preference", "local_preference"),
     ("as_path", "as_path"),
@@ -214,15 +219,9 @@ _OPTIONAL_PATH_FIELDS: list[tuple[str, str]] = [
 ]
 
 
-def _build_path_entry(state: _PathState) -> PathEntry:
+def _build_path_entry(state: _PathState, next_hop: str) -> PathEntry:
     """Build a PathEntry from accumulated state."""
-    entry: PathEntry = {
-        "next_hop": state.next_hop or "",
-        "weight": state.weight,
-        "origin": state.origin,
-        "status": state.status,
-        "best_path": state.best_path,
-    }
+    entry: PathEntry = {"next_hop": next_hop}
     _d = cast(dict[str, Any], entry)
     for attr, key in _OPTIONAL_PATH_FIELDS:
         value = getattr(state, attr)
@@ -268,7 +267,7 @@ def _parse_path_block(lines: list[str]) -> PathEntry | None:
     if state.next_hop is None:
         return None
 
-    return _build_path_entry(state)
+    return _build_path_entry(state, state.next_hop)
 
 
 def _split_path_blocks(lines: list[str]) -> list[list[str]]:
@@ -309,10 +308,10 @@ class _ParserState:
     def __init__(self) -> None:
         self.vrfs: dict[str, VrfEntry] = {}
         self.current_vrf: str | None = None
-        self.current_router_id: str = ""
-        self.current_local_as: int = 0
+        self.current_router_id: str | None = None
+        self.current_local_as: int | None = None
         self.current_prefix: str | None = None
-        self.current_version: int = 0
+        self.current_version: int | None = None
         self.prefix_lines: list[str] = []
 
     def flush_prefix(self) -> None:
@@ -339,8 +338,8 @@ def _handle_vrf_header(line: str, state: _ParserState) -> bool:
     state.current_prefix = None
     state.prefix_lines = []
     state.current_vrf = m.group("vrf")
-    state.current_router_id = ""
-    state.current_local_as = 0
+    state.current_router_id = None
+    state.current_local_as = None
     return True
 
 
@@ -365,7 +364,7 @@ def _handle_network_line(line: str, state: _ParserState) -> bool:
     state.flush_prefix()
     state.current_prefix = m.group("prefix")
     vm = _VERSION_RE.search(line)
-    state.current_version = int(vm.group("version")) if vm else 0
+    state.current_version = int(vm.group("version")) if vm else None
     state.prefix_lines = []
     return True
 
@@ -427,22 +426,32 @@ class ShowBgpVrfAllIpv4UnicastDetailParser(
         return {"vrfs": state.vrfs}
 
 
+def _apply_path_summary(lines: list[str], paths: dict[str, PathEntry]) -> None:
+    """Use the printed best-path ordinal only for a complete set of paths."""
+    for line in lines:
+        summary = _PATH_SUMMARY_RE.match(line)
+        if summary and summary[1] == str(len(paths)) and summary[2] in paths:
+            for index, path in paths.items():
+                path.setdefault("best_path", index == summary[2])
+            return
+
+
 def _flush_prefix(
     vrfs: dict[str, VrfEntry],
     vrf_name: str,
-    router_id: str,
-    local_as: int,
+    router_id: str | None,
+    local_as: int | None,
     prefix: str,
-    version: int,
+    version: int | None,
     lines: list[str],
 ) -> None:
     """Parse accumulated prefix lines and add to vrfs dict."""
     if vrf_name not in vrfs:
-        vrfs[vrf_name] = {
-            "router_id": router_id,
-            "local_as": local_as,
-            "prefixes": {},
-        }
+        vrfs[vrf_name] = {}
+        if router_id is not None:
+            vrfs[vrf_name]["router_id"] = router_id
+        if local_as is not None:
+            vrfs[vrf_name]["local_as"] = local_as
 
     paths: dict[str, PathEntry] = {}
     path_blocks = _split_path_blocks(lines)
@@ -455,7 +464,8 @@ def _flush_prefix(
             path_index += 1
 
     if paths:
-        vrfs[vrf_name]["prefixes"][prefix] = {
-            "version": version,
-            "paths": paths,
-        }
+        _apply_path_summary(lines, paths)
+        prefix_entry: PrefixEntry = {"paths": paths}
+        if version is not None:
+            prefix_entry["version"] = version
+        vrfs[vrf_name].setdefault("prefixes", {})[prefix] = prefix_entry

@@ -30,16 +30,16 @@ class ShowVpcResult(TypedDict):
     """Schema for 'show vpc' parsed output on NX-OS."""
 
     domain_id: NotRequired[int]
-    peer_status: str
-    keepalive_status: str
-    configuration_consistency_status: str
-    per_vlan_consistency_status: str
-    vpc_role: str
-    number_of_vpcs: int
-    peer_gateway: str
+    peer_status: NotRequired[str]
+    keepalive_status: NotRequired[str]
+    configuration_consistency_status: NotRequired[str]
+    per_vlan_consistency_status: NotRequired[str]
+    vpc_role: NotRequired[str]
+    number_of_vpcs: NotRequired[int]
+    peer_gateway: NotRequired[str]
     dual_active_excluded_vlans: NotRequired[str]
-    graceful_consistency_check: str
-    auto_recovery_status: str
+    graceful_consistency_check: NotRequired[str]
+    auto_recovery_status: NotRequired[str]
     delay_restore_status: NotRequired[str]
     delay_restore_svi_status: NotRequired[str]
     type_2_consistency_status: NotRequired[str]
@@ -221,18 +221,7 @@ class ShowVpcParser(BaseParser["ShowVpcResult"]):
         """
         # No domain_id default: a switch without a vPC domain prints
         # "vPC domain id : Not configured", and the key is then omitted.
-        result: dict[str, Any] = {
-            "peer_status": "",
-            "keepalive_status": "",
-            "configuration_consistency_status": "",
-            "per_vlan_consistency_status": "",
-            "vpc_role": "",
-            "number_of_vpcs": 0,
-            "peer_gateway": "",
-            "graceful_consistency_check": "",
-            "auto_recovery_status": "",
-        }
-
+        result: dict[str, Any] = {}
         peer_links: dict[str, PeerLinkEntry] = {}
 
         # The ACI peer link runs over the fabric, with a blank Port column.

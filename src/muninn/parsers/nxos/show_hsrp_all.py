@@ -39,25 +39,25 @@ class HsrpGroupEntry(TypedDict):
     group: int
     version: int
     address_family: str
-    local_state: str
-    priority: int
-    configured_priority: int
-    preempt: bool
-    forwarding_threshold_lower: int
-    forwarding_threshold_upper: int
+    local_state: NotRequired[str]
+    priority: NotRequired[int]
+    configured_priority: NotRequired[int]
+    preempt: NotRequired[bool]
+    forwarding_threshold_lower: NotRequired[int]
+    forwarding_threshold_upper: NotRequired[int]
     preemption_delay: NotRequired[PreemptionDelay]
-    hellotime: int
-    holdtime: int
-    virtual_ip: str
+    hellotime: NotRequired[int]
+    holdtime: NotRequired[int]
+    virtual_ip: NotRequired[str]
     secondary_virtual_ips: NotRequired[list[str]]
-    active_router: ActiveRouter
-    standby_router: StandbyRouter
+    active_router: NotRequired[ActiveRouter]
+    standby_router: NotRequired[StandbyRouter]
     authentication_type: NotRequired[str]
     authentication_value: NotRequired[str]
-    virtual_mac_address: str
-    state_changes: int
-    last_state_change: str
-    ip_redundancy_name: str
+    virtual_mac_address: NotRequired[str]
+    state_changes: NotRequired[int]
+    last_state_change: NotRequired[str]
+    ip_redundancy_name: NotRequired[str]
 
 
 class ShowHsrpAllResult(TypedDict):
@@ -86,7 +86,7 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
     _STATE_PATTERN = re.compile(
         r"Local state is (?P<state>.+?),\s+priority\s+(?P<priority>\d+)\s+"
         r"\(Cfged\s+(?P<cfged_priority>\d+)\)"
-        r"(?P<preempt>,\s+may preempt)?"
+        r"(?:,\s+(?P<preempt>may preempt|may not preempt|cannot preempt))?"
     )
 
     # Forwarding threshold(for vPC), lower: 1 upper: 250
@@ -158,21 +158,6 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
             group=int(match.group("group")),
             version=int(match.group("version")),
             address_family=match.group("af"),
-            local_state="",
-            priority=0,
-            configured_priority=0,
-            preempt=False,
-            forwarding_threshold_lower=0,
-            forwarding_threshold_upper=0,
-            hellotime=0,
-            holdtime=0,
-            virtual_ip="",
-            active_router=ActiveRouter(address=""),
-            standby_router=StandbyRouter(address=""),
-            virtual_mac_address="",
-            state_changes=0,
-            last_state_change="",
-            ip_redundancy_name="",
         )
 
     @classmethod
@@ -228,7 +213,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
             entry["local_state"] = state_match.group("state")
             entry["priority"] = int(state_match.group("priority"))
             entry["configured_priority"] = int(state_match.group("cfged_priority"))
-            entry["preempt"] = state_match.group("preempt") is not None
+            if preempt := state_match.group("preempt"):
+                entry["preempt"] = preempt == "may preempt"
             return True
 
         threshold_match = cls._THRESHOLD_PATTERN.search(stripped)

@@ -25,10 +25,10 @@ class TransceiverDetailEntry(TypedDict):
     """Schema for a single interface transceiver detail entry."""
 
     type: str
-    name: str
-    part_number: str
-    revision: str
-    serial_number: str
+    name: NotRequired[str]
+    part_number: NotRequired[str]
+    revision: NotRequired[str]
+    serial_number: NotRequired[str]
     nominal_bitrate_mbps: NotRequired[int]
     link_lengths: NotRequired[dict[str, str]]
     cisco_id: NotRequired[str]
@@ -286,13 +286,7 @@ def _handle_identification(
 
     # "type" initialises the entry
     if mapped_key == "type" and state.current_entry is None:
-        state.current_entry = TransceiverDetailEntry(
-            type=raw_value,
-            name="",
-            part_number="",
-            revision="",
-            serial_number="",
-        )
+        state.current_entry = TransceiverDetailEntry(type=raw_value)
         return True
 
     if state.current_entry is None:

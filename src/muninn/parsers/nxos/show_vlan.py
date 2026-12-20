@@ -14,7 +14,7 @@ from muninn.utils import canonical_interface_name
 class PrivateVlanInfo(TypedDict):
     """Schema for private VLAN association on a VLAN entry."""
 
-    type: str
+    type: NotRequired[str]
     primary_vlan: NotRequired[str]
     secondary_vlans: NotRequired[list[str]]
 
@@ -23,11 +23,11 @@ class VlanEntry(TypedDict):
     """Schema for a single VLAN entry."""
 
     vlan_id: int
-    name: str
-    status: str
+    name: NotRequired[str]
+    status: NotRequired[str]
     ports: list[str]
-    type: str
-    vlan_mode: str
+    type: NotRequired[str]
+    vlan_mode: NotRequired[str]
     private_vlan: NotRequired[PrivateVlanInfo]
 
 
@@ -135,14 +135,15 @@ def _parse_basic_line(line: str) -> VlanEntry | None:
     status = _col_field(line, _STATUS_COL, _PORTS_COL)
     ports_str = _col_field(line, _PORTS_COL)
     name, status = _fix_overflowed_status(line, name, status)
-    return {
+    entry: VlanEntry = {
         "vlan_id": int(vlan_field),
-        "name": name,
-        "status": status,
         "ports": _normalize_ports(ports_str),
-        "type": "",
-        "vlan_mode": "",
     }
+    if name:
+        entry["name"] = name
+    if status:
+        entry["status"] = status
+    return entry
 
 
 def _parse_basic_table(lines: list[str]) -> dict[str, VlanEntry]:
@@ -163,7 +164,9 @@ def _parse_basic_table(lines: list[str]) -> dict[str, VlanEntry]:
             current_vlan_id = vlan_field
         elif current_vlan_id is not None:
             # ACI wraps the application and EPG part of long VLAN names.
-            vlans[current_vlan_id]["name"] += _col_field(line, _NAME_COL, _STATUS_COL)
+            if suffix := _col_field(line, _NAME_COL, _STATUS_COL):
+                vlan = vlans[current_vlan_id]
+                vlan["name"] = vlan.get("name", "") + suffix
             ports_str = _col_field(line, _PORTS_COL)
             if ports_str:
                 vlans[current_vlan_id]["ports"].extend(_normalize_ports(ports_str))
@@ -221,10 +224,13 @@ def _apply_secondary_pv(
     sec_entry = vlans.get(sec_str)
     if sec_entry is None:
         return
-    pv_info: PrivateVlanInfo = {"type": type_str}
+    pv_info: PrivateVlanInfo = {}
+    if type_str:
+        pv_info["type"] = type_str
     if pri_str and pri_str.isdigit():
         pv_info["primary_vlan"] = pri_str
-    sec_entry["private_vlan"] = pv_info
+    if pv_info:
+        sec_entry["private_vlan"] = pv_info
     if ports_str:
         sec_entry["ports"] = _normalize_ports(ports_str)
 
@@ -357,7 +363,7 @@ class ShowVlanParser(BaseParser[ShowVlanResult]):
 class TenantVlan(TypedDict):
     """Membership across all local VLANs for one named tenant object."""
 
-    statuses: list[str]
+    statuses: NotRequired[list[str]]
     ethernet_ports: list[str]
     port_channel_count: int
 
@@ -386,16 +392,18 @@ class ShowAciVlanParser(BaseParser[AciVlanResult]):
         ports: dict[str, set[str]] = {}
         statuses: dict[str, set[str]] = {}
         for vlan in result["vlans"].values():
+            if "name" not in vlan:
+                continue
             name = vlan["name"]
             tenant, _, obj = name.partition(":")
             if not tenant or not obj or tenant == "infra":
                 continue
             ports.setdefault(name, set()).update(vlan["ports"])
-            statuses.setdefault(name, set()).add(vlan["status"])
+            if "status" in vlan:
+                statuses.setdefault(name, set()).add(vlan["status"])
         if ports:
             result["tenant_vlans"] = {
                 name: TenantVlan(
-                    statuses=sorted(statuses[name]),
                     ethernet_ports=sorted(
                         p for p in members if p.startswith("Ethernet")
                     ),
@@ -405,4 +413,6 @@ class ShowAciVlanParser(BaseParser[AciVlanResult]):
                 )
                 for name, members in ports.items()
             }
+            for name, values in statuses.items():
+                result["tenant_vlans"][name]["statuses"] = sorted(values)
         return result
