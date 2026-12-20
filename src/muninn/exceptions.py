@@ -72,3 +72,24 @@ class EmptyOutputError(MuninnError):
         self.os = os
         self.command = command
         super().__init__(f"Empty output for os={os!r}, command={command!r}")
+
+
+class FeatureNotEnabledError(EmptyOutputError):
+    """Raised when CLI output only says that the feature is not enabled."""
+
+    def __init__(self, os: str, command: str, reply: str) -> None:
+        """Initialize the exception.
+
+        Args:
+            os: The operating system identifier.
+            command: The command that produced the output.
+            reply: The CLI output.
+        """
+        super().__init__(os, command)
+        self.args = (
+            f"Feature not enabled for os={os!r}, command={command!r}: {reply!r}",
+        )
+
+
+class CommandRejectedError(ParseError):
+    """Raised when CLI output says that the device rejected the command."""

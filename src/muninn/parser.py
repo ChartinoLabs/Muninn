@@ -1,7 +1,10 @@
 """Base parser class for all Muninn parsers."""
 
+import functools
 import typing
 from abc import ABC, abstractmethod
+from collections.abc import Callable
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any, ClassVar, Generic
 
 from typing_extensions import TypeVar
@@ -15,6 +18,32 @@ if TYPE_CHECKING:
 
 T_co = TypeVar("T_co", covariant=True)
 Nulls_co = TypeVar("Nulls_co", covariant=True, default=dict[str, Any])
+
+# True while a parser runs, so parsers that call each other skip the outer checks.
+_running: ContextVar[bool] = ContextVar("muninn_parser_running", default=False)
+
+
+def run_parser(parser_cls: "type[BaseParser[Any, Any]]", output: str) -> object:
+    """Run only the parser's own code, without the checks around a direct call."""
+    token = _running.set(True)
+    try:
+        return parser_cls.parse(output)
+    finally:
+        _running.reset(token)
+
+
+def _checked(parse: Callable[..., Any]) -> Callable[..., Any]:
+    """Make a direct call to ``parse`` raise what ``Muninn.parse`` raises."""
+
+    @functools.wraps(parse)
+    def checked(cls: "type[BaseParser[Any, Any]]", output: str) -> object:
+        if _running.get() or "_muninn_registrations" not in vars(cls):
+            return parse(cls, output)
+        from muninn.runtime import parse_directly
+
+        return parse_directly(cls, output)
+
+    return checked
 
 
 class BaseParser(ABC, Generic[T_co, Nulls_co]):
@@ -38,6 +67,16 @@ class BaseParser(ABC, Generic[T_co, Nulls_co]):
     os: ClassVar["OS"]
     command: ClassVar[str]
     tags: ClassVar[frozenset[ParserTag]] = frozenset()
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:  # noqa: ANN401
+        """Wrap the parser's ``parse`` with the checks ``Muninn`` does."""
+        super().__init_subclass__(**kwargs)
+        owner = next(base for base in cls.__mro__ if "parse" in vars(base))
+        # A parse() inherited from another parser is wrapped already, one from a
+        # plain mixin class is not.
+        if owner is cls or not issubclass(owner, BaseParser):
+            parse = vars(owner)["parse"]
+            type.__setattr__(cls, "parse", classmethod(_checked(parse.__func__)))
 
     @classmethod
     @abstractmethod

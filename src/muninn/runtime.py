@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
 import logging
 import pkgutil
@@ -13,11 +14,24 @@ from types import ModuleType
 from typing import Any, Protocol, cast
 
 from muninn.config import Configuration, ExecutionMode
-from muninn.exceptions import EmptyOutputError, ParseError, ParserNotFoundError
+from muninn.exceptions import (
+    CommandRejectedError,
+    EmptyOutputError,
+    FeatureNotEnabledError,
+    MuninnError,
+    ParseError,
+    ParserNotFoundError,
+)
 from muninn.nulls import fill_nulls
 from muninn.os import OS, OperatingSystem, resolve_os
-from muninn.parser import BaseParser
-from muninn.registry import ParserCandidate, ParserSource, RuntimeRegistry
+from muninn.parser import BaseParser, run_parser
+from muninn.registry import (
+    ParserCandidate,
+    ParserSource,
+    Registration,
+    RuntimeRegistry,
+    _build_command_spec,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -533,12 +547,150 @@ _NOTHING_TO_REPORT = {
 }
 
 
+# These replies can follow the echoed command, a timestamp and a caret line, and
+# come before the next prompt.
+_BEFORE_REPLY = r"(?:[^\n]*\n){0,3}\s*"
+_AFTER_REPLY = r"[ \t]*(?:\n\s*[^\n]*)?"
+
+_REJECTED = re.compile(
+    _BEFORE_REPLY + r"(?P<reply>% ?(?:Invalid input|Invalid command"
+    r"|Incomplete command|Ambiguous command)[^\n]*)" + _AFTER_REPLY,
+    re.I,
+)
+_FEATURE_OFF = re.compile(
+    _BEFORE_REPLY + r"(?P<reply>(?:% ?)?(?P<feature>[\w-]+)(?: [\w-]+)?(?: is)?"
+    r" not (?:active|running|enabled)\.?)" + _AFTER_REPLY,
+    re.I,
+)
+# Within a reply already known to be empty, these words mean a feature is off.
+_OFF_WORDS = re.compile(
+    r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?"
+    r"(?P<reply>[^\n]*\bnot (?:active|running|enabled|configured)\b[^\n]*)",
+    re.I,
+)
+
+# Commands that report whether a feature is on, so "not enabled" is their data.
+_STATUS_COMMANDS = {"show cdp", "show lldp", "show cisp summary"}
+
+
 def _source_order_for_mode(mode: ExecutionMode) -> tuple[ParserSource, ...]:
     if mode is ExecutionMode.CENTRALIZED_FIRST_FALLBACK:
         return ("built_in", "local")
     if mode is ExecutionMode.LOCAL_FIRST_FALLBACK:
         return ("local", "built_in")
     return ("local",)
+
+
+def _is_empty_reply(os: OS, command: str, text: str) -> bool:
+    """Recognize replies with nothing to report, such as bare table headings."""
+    if os is OS.CISCO_ACI and _empty_table(_ACI_HEADERS, command, text):
+        return True
+    if os is OS.CISCO_ISE and _empty_table(_ISE_HEADERS, command, text):
+        return True
+    if (
+        os is OS.CISCO_IOS
+        and re.fullmatch(
+            r"show policy-map interface \S+ (?:input|output)",
+            " ".join(command.lower().split()),
+        )
+        and re.fullmatch(r"[A-Za-z][\w-]*\d[\d/.:]*", text)
+    ):
+        return True
+    if os is OS.CISCO_IOSXE and _empty_iosxe_table(command, text):
+        return True
+    if os is OS.CISCO_IOSXR and _empty_xr_macsec(command, text):
+        return True
+    nothing = _NOTHING_TO_REPORT.get(os)
+    return bool(nothing and nothing.fullmatch(text))
+
+
+def _feature_off_reply(command: str, text: str) -> str | None:
+    """Return the line that says the command's own feature is off, if any."""
+    words = command.lower().split()
+    match = _FEATURE_OFF.fullmatch(text)
+    if (
+        match
+        and match["feature"].lower() in words
+        and " ".join(words) not in _STATUS_COMMANDS
+    ):
+        return match["reply"]
+    return None
+
+
+def output_error(os: OS, command: str, output: str) -> MuninnError | None:
+    """Return the exception that fits output without data, None if it may have some.
+
+    Muninn raises it before running a parser, so it doesn't depend on which one runs.
+    """
+    text = output.strip()
+    os_name = os.value.name
+    if not text:
+        return EmptyOutputError(os_name, command)
+    # These replies are short; the patterns never run on long ones.
+    if len(text) > _MAX_EMPTY_REPLY:
+        return None
+    if rejected := _REJECTED.fullmatch(text):
+        msg = f"the device rejected the command: {rejected['reply']!r}"
+        return CommandRejectedError(os_name, command, msg)
+    if reply := _feature_off_reply(command, text):
+        return FeatureNotEnabledError(os_name, command, reply)
+    if _is_empty_reply(os, command, text):
+        if off := _OFF_WORDS.fullmatch(text):
+            return FeatureNotEnabledError(os_name, command, off["reply"])
+        return EmptyOutputError(os_name, command)
+    return None
+
+
+@functools.cache
+def _registered_commands(
+    parser_cls: type[BaseParser[Any, Any]],
+) -> list[tuple[OS, str]]:
+    """Return each OS and command of a parser, the primary registration first."""
+    registrations: list[Registration] = vars(parser_cls).get(
+        "_muninn_registrations", []
+    )
+    return [
+        (
+            registration.os,
+            _build_command_spec(
+                os=registration.os,
+                command=registration.command,
+                doc_template=registration.doc_template,
+                parser_cls=parser_cls,
+                source="built_in",
+            ).doc_template,
+        )
+        for registration in registrations
+    ]
+
+
+def parse_directly(parser_cls: type[BaseParser[Any, Any]], output: str) -> object:
+    """Run one parser for a direct call, with the exceptions ``Muninn`` raises.
+
+    The call doesn't say which OS the output came from. If the OSes the parser is
+    registered for disagree on whether the output has data, the parser decides.
+    """
+    commands = _registered_commands(parser_cls)
+    errors = [output_error(os, command, output) for os, command in commands]
+    known = next((error for error in errors if error), None)
+    if known and all(errors):
+        raise known
+
+    os, command = commands[0]
+    name = parser_cls.__name__
+    try:
+        result = run_parser(parser_cls, output)
+    except (EmptyOutputError, CommandRejectedError):
+        raise
+    except Exception as exc:
+        msg = f"{name} raised {type(exc).__name__}: {exc}"
+        raise known or ParseError(os.value.name, command, msg) from exc
+    if result is None or (
+        _is_invalid_result(result) and Configuration().get_fallback_on_invalid_result()
+    ):
+        msg = f"{name} returned an invalid result ({result!r})"
+        raise known or ParseError(os.value.name, command, msg)
+    return result
 
 
 def _is_invalid_result(result: object) -> bool:
@@ -725,7 +877,10 @@ class MuninnRuntime:
         )
 
         try:
-            result = parser_cls.parse(output)
+            result = run_parser(parser_cls, output)
+        except (EmptyOutputError, CommandRejectedError):
+            # These describe the output, so another parser can't do better.
+            raise
         except Exception as exc:
             reason = f"exception:{type(exc).__name__}"
             logger.debug(
@@ -793,44 +948,8 @@ class MuninnRuntime:
     ) -> tuple[type[BaseParser[object, object]], dict[str, Any]]:
         """Return the first parser that handles the output, and its result."""
         resolved_os = resolve_os(os)
-        nothing = _NOTHING_TO_REPORT.get(resolved_os)
-        text = output.strip()
-        # Empty replies are short; the patterns never run on long ones.
-        short = len(text) <= _MAX_EMPTY_REPLY
-        if (
-            not text
-            or (
-                short
-                and resolved_os is OS.CISCO_ACI
-                and _empty_table(_ACI_HEADERS, command, text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_ISE
-                and _empty_table(_ISE_HEADERS, command, text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_IOS
-                and re.fullmatch(
-                    r"show policy-map interface \S+ (?:input|output)",
-                    " ".join(command.lower().split()),
-                )
-                and re.fullmatch(r"[A-Za-z][\w-]*\d[\d/.:]*", text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_IOSXE
-                and _empty_iosxe_table(command, text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_IOSXR
-                and _empty_xr_macsec(command, text)
-            )
-            or (short and nothing and nothing.fullmatch(text))
-        ):
-            raise EmptyOutputError(resolved_os.value.name, command)
+        if error := output_error(resolved_os, command, output):
+            raise error
 
         execution_mode, candidate_order, candidates, fallback_on_invalid_result = (
             self._prepare_parse_candidates(os, command)

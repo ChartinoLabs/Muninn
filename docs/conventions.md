@@ -344,8 +344,6 @@ Commands whose primary purpose is to report a feature's operational status are a
 
 `FeatureNotEnabledError` is a subclass of `EmptyOutputError`, and `CommandRejectedError` is a subclass of `ParseError`, so callers catching the broader exception automatically catch the more specific one as well. The same exceptions are raised whether you call `Muninn` or invoke a parser directly (aside from `ParserNotFoundError`, which only applies to `Muninn` auto-discovery).
 
-Note: `FeatureNotEnabledError` and `CommandRejectedError` are planned and are not yet implemented in the library.
-
 ??? info "Why"
 
     "Zero neighbors", "CDP is not enabled", and "this device rejected the command" call for different handling in automation code. If all three returned `{}`, an audit checking for unexpected CDP neighbors would silently pass on devices where CDP was never running.

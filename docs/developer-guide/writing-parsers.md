@@ -53,6 +53,8 @@ class ShowPrivilegeParser(BaseParser[ShowPrivilegeResult]):
         raise ValueError(msg)
 ```
 
+Callers see `ParseError` when a parser raises `ValueError`, whether they call the parser directly or go through `Muninn`. Muninn also handles blank output, rejected commands, and replies such as `% CDP is not enabled` before the parser runs, so a parser does not need to check for them.
+
 ## Key Conventions
 
 ### One Parser Per File

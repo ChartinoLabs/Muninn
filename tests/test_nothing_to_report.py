@@ -542,13 +542,10 @@ def test_ios_empty(runtime: Muninn, command: str, reply: str) -> None:
         runtime.parse("ios", command, reply)
 
 
-def test_iosxe_inactive_results(runtime: Muninn) -> None:
-    """Keep disabled states for commands that explicitly report them."""
+def test_iosxe_inactive_status(runtime: Muninn) -> None:
+    """Keep the disabled state for a command that reports it."""
     assert runtime.parse("ios-xe", "show cdp", "% CDP is not enabled") == {
         "cdp_enabled": False,
-    }
-    assert runtime.parse("ios-xe", "show bgp ipv6 unicast", "% BGP not active") == {
-        "address_families": {}
     }
 
 
