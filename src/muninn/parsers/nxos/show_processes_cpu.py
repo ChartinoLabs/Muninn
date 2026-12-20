@@ -28,7 +28,7 @@ class ShowProcessesCpuResult(TypedDict):
     cpu_utilization_one_min: int
     cpu_utilization_five_min: int
     interrupt_percentage: int
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[str, ProcessEntry]]
 
 
 @register(OS.CISCO_NXOS, "show processes cpu")
@@ -75,6 +75,7 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
+        table_found = False
         summary_found = False
         cpu_five_sec = 0
         cpu_one_min = 0
@@ -96,6 +97,8 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
                 summary_found = True
                 continue
 
+            if line.startswith("PID ") and "Process" in line:
+                table_found = True
             process_match = cls._PROCESS_PATTERN.match(line)
             if process_match:
                 name = process_match.group("process").strip()
@@ -119,10 +122,12 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
             msg = "No CPU utilization summary found in output"
             raise ValueError(msg)
 
-        return ShowProcessesCpuResult(
+        result = ShowProcessesCpuResult(
             cpu_utilization_five_sec=cpu_five_sec,
             cpu_utilization_one_min=cpu_one_min,
             cpu_utilization_five_min=cpu_five_min,
             interrupt_percentage=interrupt_pct,
-            processes=processes,
         )
+        if processes or table_found:
+            result["processes"] = processes
+        return result

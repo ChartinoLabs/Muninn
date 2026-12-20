@@ -86,7 +86,7 @@ class NeighborEntry(TypedDict):
     last_reset_by_peer: NotRequired[str]
     last_reset_by_peer_reason: NotRequired[str]
     message_stats: NotRequired[MessageStats]
-    address_families: dict[str, AddressFamilyInfo]
+    address_families: NotRequired[dict[str, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -471,7 +471,9 @@ def _try_parse_transport_fields(line: str, entry: NeighborEntry) -> bool:
 
     m = _BFD_RE.match(line)
     if m:
-        entry["bfd_enabled"] = True
+        admin = m.group("admin").lower()
+        if admin in ("enabled", "disabled"):
+            entry["bfd_enabled"] = admin == "enabled"
         entry["bfd_state"] = m.group("state")
         return True
 
@@ -538,7 +540,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
         "peer_index": int(header_m.group("peer_index")),
-        "address_families": {},
     }
 
 

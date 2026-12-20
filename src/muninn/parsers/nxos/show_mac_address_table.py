@@ -40,7 +40,7 @@ class MacTableEntry(TypedDict):
 
 
 class MacTableRow(TypedDict, total=False):
-    """Leaf under ``mac_table[vlan_key][mac_key]``."""
+    """Leaf under ``mac_table[vlan_key][mac_key][port]``."""
 
     kind: Literal["unicast"]
     type: str
@@ -55,7 +55,7 @@ class MacTableRow(TypedDict, total=False):
 class ShowMacAddressTableResult(TypedDict):
     """Schema for 'show mac address-table' parsed output."""
 
-    mac_table: dict[str, dict[str, MacTableRow]]
+    mac_table: dict[str, dict[str, dict[str, MacTableRow]]]
 
 
 def _vlan_segment_key(entry: MacTableEntry) -> str:
@@ -68,7 +68,6 @@ def _vlan_segment_key(entry: MacTableEntry) -> str:
 def _row_from_entry(entry: MacTableEntry) -> MacTableRow:
     """Strip ``vlan`` / ``mac_address``; they appear only as parent keys."""
     row: MacTableRow = {
-        "kind": "unicast",
         "type": entry["type"],
         "secure": entry["secure"],
         "ntfy": entry["ntfy"],
@@ -82,13 +81,17 @@ def _row_from_entry(entry: MacTableEntry) -> MacTableRow:
     return row
 
 
-def _nest_mac_table(entries: list[MacTableEntry]) -> dict[str, dict[str, MacTableRow]]:
-    """Build ``vlan -> mac -> row`` (last row wins on duplicate keys)."""
-    mac_table: dict[str, dict[str, MacTableRow]] = {}
+def _nest_mac_table(
+    entries: list[MacTableEntry],
+) -> dict[str, dict[str, dict[str, MacTableRow]]]:
+    """Build ``vlan -> mac -> port -> row``."""
+    mac_table: dict[str, dict[str, dict[str, MacTableRow]]] = {}
     for entry in entries:
         vk = _vlan_segment_key(entry)
         mk = entry["mac_address"]
-        mac_table.setdefault(vk, {})[mk] = _row_from_entry(entry)
+        mac_table.setdefault(vk, {}).setdefault(mk, {})[entry["port"]] = (
+            _row_from_entry(entry)
+        )
     return mac_table
 
 

@@ -24,7 +24,7 @@ class OspfNeighborEntry(TypedDict):
 class OspfProcessEntry(TypedDict):
     """Schema for an OSPF process within a VRF."""
 
-    neighbors: dict[str, dict[str, OspfNeighborEntry]]
+    neighbors: NotRequired[dict[str, dict[str, OspfNeighborEntry]]]
 
 
 class OspfVrfEntry(TypedDict):
@@ -100,6 +100,17 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
                 current_vrf, current_process_id = section
                 continue
 
+            if (
+                current_vrf is not None
+                and current_process_id is not None
+                and (
+                    re.fullmatch(r"Total number of neighbors:\s*0", line)
+                    or re.match(r"Neighbor\s+ID\b", line)
+                )
+            ):
+                vrfs[current_vrf]["processes"][current_process_id].setdefault(
+                    "neighbors", {}
+                )
             cls._parse_neighbor_line(line, vrfs, current_vrf, current_process_id)
 
         if not vrfs:
@@ -124,7 +135,7 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
 
         processes = vrfs[vrf]["processes"]
         if process_id not in processes:
-            processes[process_id] = {"neighbors": {}}
+            processes[process_id] = {}
 
         return vrf, process_id
 
@@ -145,7 +156,9 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
 
         interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_NXOS)
         neighbor_id = match.group("neighbor_id")
-        neighbors = vrfs[current_vrf]["processes"][current_process_id]["neighbors"]
+        neighbors = vrfs[current_vrf]["processes"][current_process_id].setdefault(
+            "neighbors", {}
+        )
 
         if interface not in neighbors:
             neighbors[interface] = {}

@@ -14,9 +14,9 @@ class ModuleEntry(TypedDict):
     """Schema for a single module entry."""
 
     module_number: int
-    ports: int
-    module_type: str
-    status: str
+    ports: NotRequired[int]
+    module_type: NotRequired[str]
+    status: NotRequired[str]
     model: NotRequired[str]
     software_version: NotRequired[str]
     hardware_version: NotRequired[str]
@@ -143,10 +143,13 @@ def _build_mod_entry(
 
     entry: ModuleEntry = {
         "module_number": int(mod_str),
-        "ports": int(ports_str) if ports_str.isdigit() else 0,
-        "module_type": module_type,
-        "status": status,
     }
+    if ports_str.isdigit():
+        entry["ports"] = int(ports_str)
+    if module_type:
+        entry["module_type"] = module_type
+    if status:
+        entry["status"] = status
     model_normalized = _normalize(model)
     if model_normalized:
         entry["model"] = model_normalized
