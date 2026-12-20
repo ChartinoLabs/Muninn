@@ -32,9 +32,9 @@ class Domain(TypedDict):
 
     state: str
     vine_state: NotRequired[str]
-    acs: dict[str, Circuit]
-    pseudowires: dict[str, dict[str, Wire]]
-    vfis: dict[str, str]
+    acs: NotRequired[dict[str, Circuit]]
+    pseudowires: NotRequired[dict[str, dict[str, Wire]]]
+    vfis: NotRequired[dict[str, str]]
 
 
 class ShowL2vpnBridgeDomainPrivateResult(TypedDict):
@@ -54,25 +54,43 @@ def _rewrite_and_manager(ac: Circuit, line: str) -> None:
         ac.update(pushes=int(m[1]), pops=int(m[2]))
 
 
+def _record_lists(domain: Domain, match: re.Match[str]) -> None:
+    """Keep collections reported by a list heading or a zero count."""
+    fields = match.groupdict()
+    kind = fields.get("kind")
+    if kind == "ACs" or fields.get("acs") == "0":
+        domain.setdefault("acs", {})
+    if kind == "Access PWs" or fields.get("pws") == "0":
+        domain.setdefault("pseudowires", {})
+    if kind in {"VFIs", "Access VFIs"} or fields.get("vfis") == "0":
+        domain.setdefault("vfis", {})
+
+
 def _parse_domain(state: str, lines: list[str]) -> Domain:
-    domain: Domain = {"state": state, "acs": {}, "vfis": {}, "pseudowires": {}}
+    domain: Domain = {"state": state}
     ac: Circuit | None = None
     pw: Wire | None = None
     for line in lines:
         if line.startswith("VINE state: "):
             domain["vine_state"] = line.removeprefix("VINE state: ")
-        elif detail._LIST_RE.match(line):
+        elif m := detail._COUNTS_RE.match(line):
+            _record_lists(domain, m)
+        elif m := detail._LIST_RE.match(line):
+            _record_lists(domain, m)
             ac = pw = None
         elif m := detail._VFI_RE.match(line):
-            domain["vfis"][m["name"]] = m["state"]
+            domain.setdefault("vfis", {})[m["name"]] = m["state"]
             ac = pw = None
         elif m := detail._AC_RE.match(line):
             ac = {"state": m["state"]}
-            domain["acs"][canonical_interface_name(m["intf"], os=OS.CISCO_IOSXR)] = ac
+            name = canonical_interface_name(m["intf"], os=OS.CISCO_IOSXR)
+            domain.setdefault("acs", {})[name] = ac
             pw = None
         elif m := detail._PW_RE.match(line):
             pw = {"state": m["state"]}
-            domain["pseudowires"].setdefault(m["neighbor"], {})[m["pw_id"]] = pw
+            domain.setdefault("pseudowires", {}).setdefault(m["neighbor"], {})[
+                m["pw_id"]
+            ] = pw
             ac = None
         elif ac is not None:
             _rewrite_and_manager(ac, line)

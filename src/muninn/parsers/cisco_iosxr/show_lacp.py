@@ -45,7 +45,7 @@ class Bundle(TypedDict):
     """Bundle ports by owner."""
 
     iccp_group: NotRequired[int]
-    local: dict[str, Member]
+    local: NotRequired[dict[str, Member]]
     peers: NotRequired[dict[str, Peer]]
 
 
@@ -83,7 +83,8 @@ def _status(member: Member | None, fields: list[str]) -> None:
 
 
 def _read_bundle(bundle: Bundle, lines: list[str]) -> None:
-    ports = bundle["local"]
+    local: dict[str, Member] = {}
+    ports = local
     current: Member | None = None
     status = False
     for line in lines:
@@ -91,7 +92,7 @@ def _read_bundle(bundle: Bundle, lines: list[str]) -> None:
             status = "Receive" in line
             current = None
         elif line == "Local":
-            ports = bundle["local"]
+            ports = local
             current = None
         elif match := re.fullmatch(
             r"mLACP Peer (\S+) \(ICCP Group (\d+)\)(?: \([^)]+\))*", line
@@ -109,8 +110,10 @@ def _read_bundle(bundle: Bundle, lines: list[str]) -> None:
                 name,
                 fields,
                 status=status,
-                remote=ports is not bundle["local"],
+                remote=ports is not local,
             )
+    if local or "Local" in lines:
+        bundle["local"] = local
 
 
 def _port(
@@ -165,7 +168,7 @@ class ShowLacpParser(BaseParser[ShowLacpResult]):
                 if bundle is not None:
                     _read_bundle(bundle, lines)
                 name, group = match.groups()
-                bundle = Bundle(local={})
+                bundle = Bundle()
                 if group:
                     bundle["iccp_group"] = int(group)
                 name = canonical_interface_name(name, os=OS.CISCO_IOSXR)

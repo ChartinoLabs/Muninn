@@ -7,7 +7,7 @@ when the terminal width is insufficient for all columns.
 """
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -27,10 +27,10 @@ class BridgeDomainEntry(TypedDict):
     num_acs_up: int
     num_pws: int
     num_pws_up: int
-    num_pbbs: int
-    num_pbbs_up: int
-    num_vnis: int
-    num_vnis_up: int
+    num_pbbs: NotRequired[int]
+    num_pbbs_up: NotRequired[int]
+    num_vnis: NotRequired[int]
+    num_vnis_up: NotRequired[int]
 
 
 class ShowL2vpnBridgeDomainBriefResult(TypedDict):
@@ -54,7 +54,7 @@ _BD_LINE_RE = re.compile(
 
 # Regex to match the continuation line with PBBs and VNIs counts.
 _BD_CONTINUATION_RE = re.compile(
-    r"^\s+(?P<num_pbbs>\d+)/(?P<num_pbbs_up>\d+)\s+"
+    r"^\s*(?P<num_pbbs>\d+)/(?P<num_pbbs_up>\d+)\s+"
     r"(?P<num_vnis>\d+)/(?P<num_vnis_up>\d+)\s*$"
 )
 
@@ -136,13 +136,10 @@ class ShowL2vpnBridgeDomainBriefParser(
             "num_acs_up": int(m.group("num_acs_up")),
             "num_pws": int(m.group("num_pws")),
             "num_pws_up": int(m.group("num_pws_up")),
-            "num_pbbs": int(m.group("num_pbbs") or "0"),
-            "num_pbbs_up": int(m.group("num_pbbs_up") or "0"),
-            "num_vnis": int(m.group("num_vnis") or "0"),
-            "num_vnis_up": int(m.group("num_vnis_up") or "0"),
         }
 
         if m.group("num_pbbs") is not None:
+            cls._add_counts(entry, m)
             bridge_domains[group_name] = entry
             return None, None
         return group_name, entry
@@ -163,9 +160,14 @@ class ShowL2vpnBridgeDomainBriefParser(
         if not m:
             return pending_key, pending_entry
 
-        pending_entry["num_pbbs"] = int(m.group("num_pbbs"))
-        pending_entry["num_pbbs_up"] = int(m.group("num_pbbs_up"))
-        pending_entry["num_vnis"] = int(m.group("num_vnis"))
-        pending_entry["num_vnis_up"] = int(m.group("num_vnis_up"))
+        cls._add_counts(pending_entry, m)
         bridge_domains[pending_key] = pending_entry
         return None, None
+
+    @staticmethod
+    def _add_counts(entry: BridgeDomainEntry, m: re.Match[str]) -> None:
+        """Read the final columns from the row or its continuation."""
+        entry["num_pbbs"] = int(m["num_pbbs"])
+        entry["num_pbbs_up"] = int(m["num_pbbs_up"])
+        entry["num_vnis"] = int(m["num_vnis"])
+        entry["num_vnis_up"] = int(m["num_vnis_up"])

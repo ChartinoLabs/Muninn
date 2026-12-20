@@ -29,7 +29,7 @@ class FlowTypeEntry(TypedDict):
     tos_value: str
 
 
-class StatisticsEntry(TypedDict):
+class StatisticsEntry(TypedDict, total=False):
     """Schema for the summary statistics block."""
 
     packets_accepted_by_deleted_entries: int
@@ -184,12 +184,7 @@ class ShowLptsPifibHardwarePoliceLocationParser(
         node, burst_ms = cls._parse_header(lines)
 
         flow_types: dict[str, FlowTypeEntry] = {}
-        statistics: dict[str, int] = {
-            "packets_accepted_by_deleted_entries": 0,
-            "packets_dropped_by_deleted_entries": 0,
-            "run_out_of_statistics_counter_errors": 0,
-        }
-        has_statistics = False
+        statistics: dict[str, int] = {}
 
         for line in lines:
             stripped = line.strip()
@@ -197,8 +192,7 @@ class ShowLptsPifibHardwarePoliceLocationParser(
                 continue
             if _parse_flow_entry(stripped, flow_types):
                 continue
-            if _parse_statistics_line(stripped, statistics):
-                has_statistics = True
+            _parse_statistics_line(stripped, statistics)
 
         if not flow_types:
             msg = "No flow type entries found in output"
@@ -210,7 +204,7 @@ class ShowLptsPifibHardwarePoliceLocationParser(
             "flow_types": flow_types,
         }
 
-        if has_statistics:
+        if statistics:
             result["statistics"] = cast(StatisticsEntry, statistics)
 
         return result

@@ -20,7 +20,7 @@ class Counts(TypedDict):
 class Section(TypedDict):
     """Cross-connect types and subtotals."""
 
-    like_to_like: dict[str, Counts]
+    like_to_like: NotRequired[dict[str, Counts]]
     like_to_like_total: NotRequired[Counts]
     total: NotRequired[Counts]
 
@@ -44,9 +44,10 @@ def _section_row(section: Section, raw: str) -> None:
         return
     counts = _counts(numbers)
     if name != "Total":
-        if name in section["like_to_like"]:
+        rows = section.setdefault("like_to_like", {})
+        if name in rows:
             raise ValueError(f"Repeated cross-connect type: {name}")
-        section["like_to_like"][name] = counts
+        rows[name] = counts
     elif len(raw) - len(raw.lstrip()) == 2:
         section["total"] = counts
     else:
@@ -77,17 +78,19 @@ class ShowL2vpnXconnectBriefParser(BaseParser[Summary]):
             elif line in {"Locally Switching", "AToM"}:
                 if line in result["sections"]:
                     raise ValueError(f"Repeated section: {line}")
-                section = {"like_to_like": {}}
+                section = {}
                 result["sections"][line] = section
             elif line.split() == ["Like-to-Like", "UP", "DOWN", "UNR"]:
                 header = True
+                if section is not None:
+                    section.setdefault("like_to_like", {})
             elif section is not None and raw.startswith("  "):
                 _section_row(section, raw)
         if (
             not header
             and "total" not in result
             and not any(
-                s["like_to_like"] or "total" in s or "like_to_like_total" in s
+                s.get("like_to_like") or "total" in s or "like_to_like_total" in s
                 for s in result["sections"].values()
             )
         ):
