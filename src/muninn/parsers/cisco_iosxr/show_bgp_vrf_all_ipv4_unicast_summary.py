@@ -53,7 +53,7 @@ class VrfEntry(TypedDict):
     nsr_issu_sync_group_versions: NotRequired[str]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 ShowBgpVrfAllIpv4UnicastSummaryResult = dict[str, VrfEntry]
@@ -228,8 +228,9 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
     result: VrfEntry = {
         "router_id": str(router_id),
         "local_as": str(local_as),
-        "neighbors": parse_summary_neighbors(lines),
     }
+    if (neighbors := parse_summary_neighbors(lines)) is not None:
+        result["neighbors"] = neighbors
 
     optional_keys = (
         "state",

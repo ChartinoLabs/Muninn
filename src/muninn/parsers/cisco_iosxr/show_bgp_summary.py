@@ -23,13 +23,13 @@ from muninn.tags import ParserTag
 class NeighborEntry(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 
-    spk: int
+    spk: NotRequired[int]
     remote_as: str
-    msg_rcvd: int
-    msg_sent: int
-    tbl_ver: int
-    in_queue: int
-    out_queue: int
+    msg_rcvd: NotRequired[int]
+    msg_sent: NotRequired[int]
+    tbl_ver: NotRequired[int]
+    in_queue: NotRequired[int]
+    out_queue: NotRequired[int]
     up_down: str
     state_pfxrcd: str
 
@@ -61,7 +61,7 @@ class AddressFamilyEntry(TypedDict):
     scan_interval: NotRequired[int]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 class ShowBgpSummaryResult(TypedDict):
@@ -172,19 +172,6 @@ def _parse_process_line(line: str) -> ProcessEntry | None:
     }
 
 
-def _safe_int(value: str) -> int:
-    """Convert a string to int, treating non-numeric placeholders as 0.
-
-    IOS-XR displays ``--`` for numeric fields (TblVer, MsgRcvd, MsgSent, etc.)
-    when a BGP neighbor is not in Established state.  This helper treats any
-    non-numeric token as 0.
-    """
-    try:
-        return int(value)
-    except ValueError:
-        return 0
-
-
 def _complete_neighbor(
     neighbors: dict[str, NeighborEntry],
     address: str,
@@ -199,17 +186,25 @@ def _complete_neighbor(
     min_tokens = 9
     if len(tokens) < min_tokens:
         return
-    neighbors[address] = {
-        "spk": _safe_int(tokens[0]),
+    entry: NeighborEntry = {
         "remote_as": tokens[1],
-        "msg_rcvd": _safe_int(tokens[2]),
-        "msg_sent": _safe_int(tokens[3]),
-        "tbl_ver": _safe_int(tokens[4]),
-        "in_queue": _safe_int(tokens[5]),
-        "out_queue": _safe_int(tokens[6]),
         "up_down": tokens[7],
         "state_pfxrcd": " ".join(tokens[8:]),
     }
+    # Inactive neighbors can have "--" in place of numeric counters.
+    for key, index in (
+        ("spk", 0),
+        ("msg_rcvd", 2),
+        ("msg_sent", 3),
+        ("tbl_ver", 4),
+        ("in_queue", 5),
+        ("out_queue", 6),
+    ):
+        try:
+            entry[key] = int(tokens[index])
+        except ValueError:
+            continue
+    neighbors[address] = entry
 
 
 def _flush_neighbor(
@@ -232,7 +227,7 @@ def _is_section_boundary(stripped: str) -> bool:
     )
 
 
-def _extract_neighbor_lines(lines: list[str]) -> list[str]:
+def _extract_neighbor_lines(lines: list[str]) -> list[str] | None:
     """Extract only the raw lines belonging to the neighbor table."""
     result: list[str] = []
     in_section = False
@@ -246,10 +241,10 @@ def _extract_neighbor_lines(lines: list[str]) -> list[str]:
         if _is_section_boundary(stripped):
             break
         result.append(line)
-    return result
+    return result if in_section else None
 
 
-def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry] | None:
     """Parse neighbor table lines.
 
     Handles IOS-XR wrapping patterns:
@@ -264,7 +259,10 @@ def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
     current_addr: str | None = None
     current_tokens: list[str] = []
 
-    for line in _extract_neighbor_lines(lines):
+    rows = _extract_neighbor_lines(lines)
+    if rows is None:
+        return None
+    for line in rows:
         stripped = line.strip()
         if not stripped:
             _flush_neighbor(neighbors, current_addr, current_tokens)
@@ -387,8 +385,9 @@ def _parse_af_block(lines: list[str]) -> AddressFamilyEntry:
         "router_id": str(router_id),
         "local_as": str(local_as),
         "main_routing_table_version": int(str(main_rt_version)),
-        "neighbors": neighbors,
     }
+    if neighbors is not None:
+        result["neighbors"] = neighbors
 
     # Add optional fields
     optional_keys = (

@@ -32,15 +32,15 @@ class PrefixEntry(TypedDict):
 
     next_hop: str
     source: str
-    as_path: str
-    origin: str
+    as_path: NotRequired[str]
+    origin: NotRequired[str]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF section."""
 
     route_distinguisher: NotRequired[str]
-    prefixes: dict[str, PrefixEntry]
+    prefixes: NotRequired[dict[str, PrefixEntry]]
 
 
 class ShowBgpVrfAllNeighborsAdvertisedRoutesResult(TypedDict):
@@ -85,19 +85,14 @@ _ROUTE_RE = re.compile(
 )
 
 
-def _parse_as_path_and_origin(raw: str) -> tuple[str, str]:
+def _parse_as_path_and_origin(raw: str) -> tuple[str, str | None]:
     """Split a raw AS path string into the path and origin code.
 
     The last character of the AS path field is the origin code (i, e, ?).
     """
     raw = raw.strip()
-    if not raw:
-        return ("", "incomplete")
-
-    origin_char = raw[-1]
-    origin = _ORIGIN_MAP.get(origin_char, "incomplete")
-    as_path = raw[:-1].strip()
-    return (as_path, origin)
+    origin = _ORIGIN_MAP.get(raw[-1:])
+    return (raw[:-1].strip() if origin else raw, origin)
 
 
 def _is_noise_line(stripped: str) -> bool:
@@ -139,14 +134,21 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
             source = route_match.group(3)
             as_path_raw = route_match.group(4)
             as_path, origin = _parse_as_path_and_origin(as_path_raw)
-            prefixes[network] = PrefixEntry(
-                next_hop=next_hop,
-                source=source,
-                as_path=as_path,
-                origin=origin,
-            )
+            prefix = PrefixEntry(next_hop=next_hop, source=source)
+            if as_path:
+                prefix["as_path"] = as_path
+            if origin is not None:
+                prefix["origin"] = origin
+            prefixes[network] = prefix
 
-    entry = VrfEntry(prefixes=prefixes)
+    entry = VrfEntry()
+    if prefixes or any(
+        _COLUMN_HEADER_RE.match(line.strip())
+        or _NO_NEIGHBOR_RE.match(line.strip())
+        or _PROCESSED_RE.match(line.strip())
+        for line in lines
+    ):
+        entry["prefixes"] = prefixes
     if rd is not None:
         entry["route_distinguisher"] = rd
     return entry
