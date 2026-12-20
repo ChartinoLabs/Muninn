@@ -1,7 +1,7 @@
 """Parser for 'show asic-errors all location' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,13 +12,13 @@ from muninn.tags import ParserTag
 class AsicInstanceErrors(TypedDict):
     """Error counters for a single ASIC instance."""
 
-    number_of_nodes: int
-    sbe_error_count: int
-    mbe_error_count: int
-    parity_error_count: int
-    crc_error_count: int
-    generic_error_count: int
-    reset_error_count: int
+    number_of_nodes: NotRequired[int]
+    sbe_error_count: NotRequired[int]
+    mbe_error_count: NotRequired[int]
+    parity_error_count: NotRequired[int]
+    crc_error_count: NotRequired[int]
+    generic_error_count: NotRequired[int]
+    reset_error_count: NotRequired[int]
 
 
 # ASIC name -> instance ID (str) -> error counters
@@ -130,12 +130,11 @@ class ShowAsicErrorsAllLocationParser(
         """Store a completed instance block into the result dict."""
         if asic is None or instance_id is None or not fields:
             return
-        result[asic][instance_id] = AsicInstanceErrors(
-            number_of_nodes=fields.get("number_of_nodes", 0),
-            sbe_error_count=fields.get("sbe_error_count", 0),
-            mbe_error_count=fields.get("mbe_error_count", 0),
-            parity_error_count=fields.get("parity_error_count", 0),
-            crc_error_count=fields.get("crc_error_count", 0),
-            generic_error_count=fields.get("generic_error_count", 0),
-            reset_error_count=fields.get("reset_error_count", 0),
+        result[asic][instance_id] = cast(
+            AsicInstanceErrors,
+            {
+                key: value
+                for key, value in fields.items()
+                if key in AsicInstanceErrors.__annotations__
+            },
         )

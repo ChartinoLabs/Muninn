@@ -20,7 +20,7 @@ class PowerSupplyEntry(TypedDict):
     output_voltage: float
     output_current: float
     status: str
-    power_group: int
+    power_group: NotRequired[int]
 
 
 class PowerConsumerEntry(TypedDict):
@@ -45,20 +45,20 @@ class PowerGroupTotals(TypedDict):
 class ChassisPowerSummary(TypedDict):
     """Schema for chassis-level power summary."""
 
-    chassis_number: int
-    total_capacity_watts: int
-    total_required_watts: int
-    total_input_watts: int
-    total_output_watts: int
+    chassis_number: NotRequired[int]
+    total_capacity_watts: NotRequired[int]
+    total_required_watts: NotRequired[int]
+    total_input_watts: NotRequired[int]
+    total_output_watts: NotRequired[int]
 
 
 class AdminShowEnvironmentPowerResult(TypedDict):
     """Schema for 'admin show environment power' parsed output."""
 
-    chassis_summary: ChassisPowerSummary
-    power_supplies: dict[str, PowerSupplyEntry]
-    power_group_totals: dict[str, PowerGroupTotals]
-    power_consumers: dict[str, PowerConsumerEntry]
+    chassis_summary: NotRequired[ChassisPowerSummary]
+    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
+    power_group_totals: NotRequired[dict[str, PowerGroupTotals]]
+    power_consumers: NotRequired[dict[str, PowerConsumerEntry]]
 
 
 @register(OS.CISCO_IOSXR, "admin show environment power")
@@ -127,33 +127,23 @@ class AdminShowEnvironmentPowerParser(
     @classmethod
     def _parse_chassis_summary(cls, output: str) -> ChassisPowerSummary:
         """Extract chassis-level power totals."""
-        chassis_number = 0
+        summary: ChassisPowerSummary = {}
         if match := cls._CHASSIS_HEADER.search(output):
-            chassis_number = int(match.group(1))
+            summary["chassis_number"] = int(match.group(1))
 
-        capacity = 0
         if match := cls._TOTAL_CAPACITY.search(output):
-            capacity = int(match.group(1)) + int(match.group(2))
+            summary["total_capacity_watts"] = int(match.group(1)) + int(match.group(2))
 
-        required = 0
         if match := cls._TOTAL_REQUIRED.search(output):
-            required = int(match.group(1))
+            summary["total_required_watts"] = int(match.group(1))
 
-        total_in = 0
         if match := cls._TOTAL_INPUT.search(output):
-            total_in = int(match.group(1))
+            summary["total_input_watts"] = int(match.group(1))
 
-        total_out = 0
         if match := cls._TOTAL_OUTPUT.search(output):
-            total_out = int(match.group(1))
+            summary["total_output_watts"] = int(match.group(1))
 
-        return ChassisPowerSummary(
-            chassis_number=chassis_number,
-            total_capacity_watts=capacity,
-            total_required_watts=required,
-            total_input_watts=total_in,
-            total_output_watts=total_out,
-        )
+        return summary
 
     @classmethod
     def _parse_power_group_totals(
@@ -185,12 +175,15 @@ class AdminShowEnvironmentPowerParser(
     ) -> dict[str, PowerSupplyEntry]:
         """Extract per-module power supply entries."""
         supplies: dict[str, PowerSupplyEntry] = {}
-        current_group = 0
+        current_group: int | None = None
 
         for line in output.splitlines():
             group_match = cls._POWER_GROUP.match(line.strip())
             if group_match:
                 current_group = int(group_match.group(1))
+                continue
+            if cls._POWER_GROUP_TOTAL.match(line.strip()):
+                current_group = None
                 continue
 
             match = cls._SUPPLY_LINE.match(line)
@@ -205,8 +198,9 @@ class AdminShowEnvironmentPowerParser(
                     output_voltage=float(match.group("vout")),
                     output_current=float(match.group("iout")),
                     status=match.group("status"),
-                    power_group=current_group,
                 )
+                if current_group is not None:
+                    supplies[location]["power_group"] = current_group
 
         return supplies
 
@@ -286,9 +280,15 @@ class AdminShowEnvironmentPowerParser(
             msg = "No power supply or consumer data found in output"
             raise ValueError(msg)
 
-        return {
-            "chassis_summary": chassis_summary,
-            "power_supplies": power_supplies,
-            "power_group_totals": power_group_totals,
-            "power_consumers": power_consumers,
-        }
+        result: AdminShowEnvironmentPowerResult = {}
+        if chassis_summary:
+            result["chassis_summary"] = chassis_summary
+        if power_supplies or re.search(r"Power\s+Supply\s+-+Input", output):
+            result["power_supplies"] = power_supplies
+        if power_group_totals:
+            result["power_group_totals"] = power_group_totals
+        if power_consumers or any(
+            "Location" in line and "Card Type" in line for line in output.splitlines()
+        ):
+            result["power_consumers"] = power_consumers
+        return result

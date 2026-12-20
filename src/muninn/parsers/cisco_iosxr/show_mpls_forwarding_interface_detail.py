@@ -156,20 +156,6 @@ def _new_entry_from_summary(summary_match: re.Match[str]) -> tuple[str, dict]:
         "outgoing_interface": outgoing_intf,
         "next_hop": summary_match.group("next_hop"),
         "bytes_switched": int(summary_match.group("bytes_switched")),
-        "updated": "",
-        "version": 0,
-        "priority": 0,
-        "label_stack": "",
-        "nhid": "",
-        "encap_id": "",
-        "path_idx": 0,
-        "backup_path_idx": 0,
-        "weight": 0,
-        "mac_encaps": "",
-        "mtu": 0,
-        "outgoing_interface_full": "",
-        "ifhandle": "",
-        "packets_switched": 0,
     }
     return local_label, entry
 

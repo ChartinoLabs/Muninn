@@ -1,7 +1,7 @@
 """Parse IOS-XR NP traffic manager counters for one location."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -20,7 +20,7 @@ class TmCounters(TypedDict):
 class ShowControllersNpTmCountersResult(TypedDict):
     """Traffic managers keyed as ``NP<n> TM<n>``."""
 
-    node: str
+    node: NotRequired[str]
     tms: dict[str, TmCounters]
 
 
@@ -45,7 +45,7 @@ class ShowControllersNpTmCountersAllLocationParser(
     @classmethod
     def parse(cls, output: str) -> ShowControllersNpTmCountersResult:
         """Parse the node and every traffic manager block."""
-        node = ""
+        node = None
         blocks: dict[str, dict[str, int]] = {}
         current: dict[str, int] | None = None
         for raw in output.splitlines():
@@ -77,4 +77,7 @@ class ShowControllersNpTmCountersAllLocationParser(
             )
             for key, v in blocks.items()
         }
-        return ShowControllersNpTmCountersResult(node=node, tms=tms)
+        result = ShowControllersNpTmCountersResult(tms=tms)
+        if node is not None:
+            result["node"] = node
+        return result

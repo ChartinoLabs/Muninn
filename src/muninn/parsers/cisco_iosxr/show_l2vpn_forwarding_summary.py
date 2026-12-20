@@ -6,7 +6,7 @@ replication lists.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,37 +17,37 @@ from muninn.tags import ParserTag
 class SharedMemory(TypedDict):
     """Shared memory metadata."""
 
-    major_version_num: int
-    minor_version_num: int
-    shared_memory_timestamp: str
+    major_version_num: NotRequired[int]
+    minor_version_num: NotRequired[int]
+    shared_memory_timestamp: NotRequired[str]
 
 
 class XconnectEntries(TypedDict):
     """Forwarding xconnect entry counts."""
 
-    total: int
-    up: int
-    down: int
-    ac_pw_atom: int
-    ac_pw_iid: int
-    ac_pw_l2tpv2: int
-    ac_pw_l2tpv3: int
-    ac_pw_l2tpv3_ipv6: int
+    total: NotRequired[int]
+    up: NotRequired[int]
+    down: NotRequired[int]
+    ac_pw_atom: NotRequired[int]
+    ac_pw_iid: NotRequired[int]
+    ac_pw_l2tpv2: NotRequired[int]
+    ac_pw_l2tpv3: NotRequired[int]
+    ac_pw_l2tpv3_ipv6: NotRequired[int]
     ac_pw_atom_mpls: NotRequired[int]
-    ac_ac: int
-    ac_bp: int
-    pwhe_ac_bp: int
-    ac_unknown: int
-    pw_bp: int
-    pw_unknown: int
-    pbb_bp: int
-    pbb_unknown: int
-    evpn_bp: int
-    evpn_unknown: int
-    vni_bp: int
-    vni_unknown: int
-    monitor_session_pw: int
-    monitor_session_unknown: int
+    ac_ac: NotRequired[int]
+    ac_bp: NotRequired[int]
+    pwhe_ac_bp: NotRequired[int]
+    ac_unknown: NotRequired[int]
+    pw_bp: NotRequired[int]
+    pw_unknown: NotRequired[int]
+    pbb_bp: NotRequired[int]
+    pbb_unknown: NotRequired[int]
+    evpn_bp: NotRequired[int]
+    evpn_unknown: NotRequired[int]
+    vni_bp: NotRequired[int]
+    vni_unknown: NotRequired[int]
+    monitor_session_pw: NotRequired[int]
+    monitor_session_unknown: NotRequired[int]
 
 
 class XconnectsDownDueTo(TypedDict):
@@ -62,13 +62,13 @@ class XconnectsDownDueTo(TypedDict):
 class InvalidXidDrops(TypedDict):
     """Invalid XID drop counters."""
 
-    vpws_pw: int
-    vpls_pw: int
-    virtual_ac: int
-    pbb: int
-    evpn: int
-    vni: int
-    global_: int
+    vpws_pw: NotRequired[int]
+    vpls_pw: NotRequired[int]
+    virtual_ac: NotRequired[int]
+    pbb: NotRequired[int]
+    evpn: NotRequired[int]
+    vni: NotRequired[int]
+    global_: NotRequired[int]
 
 
 class ExceededMaxDrops(TypedDict):
@@ -81,20 +81,20 @@ class ExceededMaxDrops(TypedDict):
 class MaximumXids(TypedDict):
     """Maximum XID values."""
 
-    vpws_pw: str
-    vpls_pw: str
-    virtual_ac: str
-    pbb: str
-    evpn: str
-    vni: str
-    global_: str
+    vpws_pw: NotRequired[str]
+    vpls_pw: NotRequired[str]
+    virtual_ac: NotRequired[str]
+    pbb: NotRequired[str]
+    evpn: NotRequired[str]
+    vni: NotRequired[str]
+    global_: NotRequired[str]
 
 
 class MaximumInternalIds(TypedDict):
     """Maximum internal ID limits."""
 
-    vpls_pw: int
-    bundle_ac: int
+    vpls_pw: NotRequired[int]
+    bundle_ac: NotRequired[int]
 
 
 class NexthopType(TypedDict):
@@ -108,7 +108,7 @@ class NexthopType(TypedDict):
 class Nexthops(TypedDict):
     """Nexthop summary information."""
 
-    total: int
+    total: NotRequired[int]
     mpls: NotRequired[NexthopType]
     p2mp_mldp: NotRequired[NexthopType]
     p2mp_te: NotRequired[NexthopType]
@@ -119,34 +119,34 @@ class Nexthops(TypedDict):
 class BridgeDomains(TypedDict):
     """Bridge domain summary."""
 
-    total: int
-    with_routed_interface: int
-    with_pbb_evpn_enabled: int
-    with_evpn_enabled: int
-    with_p2mp_enabled: int
-    updates_dropped: int
+    total: NotRequired[int]
+    with_routed_interface: NotRequired[int]
+    with_pbb_evpn_enabled: NotRequired[int]
+    with_evpn_enabled: NotRequired[int]
+    with_p2mp_enabled: NotRequired[int]
+    updates_dropped: NotRequired[int]
 
 
 class MacStatistics(TypedDict):
     """MAC address statistics."""
 
-    total: int
-    static: int
-    routed: int
-    bmac: int
-    source_bmac: int
-    locally_learned: int
-    remotely_learned: int
+    total: NotRequired[int]
+    static: NotRequired[int]
+    routed: NotRequired[int]
+    bmac: NotRequired[int]
+    source_bmac: NotRequired[int]
+    locally_learned: NotRequired[int]
+    remotely_learned: NotRequired[int]
 
 
 class IpmacStatistics(TypedDict):
     """IP-MAC address statistics."""
 
-    total: int
-    locally_learned_ipv4: int
-    remotely_learned_ipv4: int
-    locally_learned_ipv6: int
-    remotely_learned_ipv6: int
+    total: NotRequired[int]
+    locally_learned_ipv4: NotRequired[int]
+    remotely_learned_ipv4: NotRequired[int]
+    locally_learned_ipv6: NotRequired[int]
+    remotely_learned_ipv6: NotRequired[int]
 
 
 class EvpnMulticastReplication(TypedDict):
@@ -175,25 +175,25 @@ class ServiceGroups(TypedDict):
 class ShowL2vpnForwardingSummaryResult(TypedDict):
     """Schema for 'show l2vpn forwarding summary private location' parsed output."""
 
-    shared_memory: SharedMemory
+    shared_memory: NotRequired[SharedMemory]
     evpn_e_tree_local_label: NotRequired[str]
-    xconnect_entries: XconnectEntries
-    xconnects_down_due_to: XconnectsDownDueTo
-    invalid_xid_drops: InvalidXidDrops
-    exceeded_max_drops: ExceededMaxDrops
-    maximum_xids: MaximumXids
-    maximum_internal_ids: MaximumInternalIds
-    p2p_xconnects: int
-    bridge_port_xconnects: int
-    nexthops: Nexthops
-    bridge_domains: BridgeDomains
-    mac_statistics: MacStatistics
-    ipmac_statistics: IpmacStatistics
-    p2mp_ptree_entries: int
-    pwhe_main_port_entries: int
+    xconnect_entries: NotRequired[XconnectEntries]
+    xconnects_down_due_to: NotRequired[XconnectsDownDueTo]
+    invalid_xid_drops: NotRequired[InvalidXidDrops]
+    exceeded_max_drops: NotRequired[ExceededMaxDrops]
+    maximum_xids: NotRequired[MaximumXids]
+    maximum_internal_ids: NotRequired[MaximumInternalIds]
+    p2p_xconnects: NotRequired[int]
+    bridge_port_xconnects: NotRequired[int]
+    nexthops: NotRequired[Nexthops]
+    bridge_domains: NotRequired[BridgeDomains]
+    mac_statistics: NotRequired[MacStatistics]
+    ipmac_statistics: NotRequired[IpmacStatistics]
+    p2mp_ptree_entries: NotRequired[int]
+    pwhe_main_port_entries: NotRequired[int]
     evpn_imc_label_block: NotRequired[LabelBlock]
     service_groups: NotRequired[ServiceGroups]
-    evpn_multicast_replication: EvpnMulticastReplication
+    evpn_multicast_replication: NotRequired[EvpnMulticastReplication]
 
 
 # --- Regex patterns ---
@@ -448,24 +448,35 @@ class ShowL2vpnForwardingSummaryParser(
         pwhe_mainport = cls._parse_pwhe_mainport(lines)
         evpn_mcast = cls._parse_evpn_multicast_replication(lines)
 
-        result = ShowL2vpnForwardingSummaryResult(
-            shared_memory=shared_memory,
-            xconnect_entries=xconnect_entries,
-            xconnects_down_due_to=xconnects_down,
-            invalid_xid_drops=invalid_xid,
-            exceeded_max_drops=exceeded_max,
-            maximum_xids=max_xids,
-            maximum_internal_ids=max_internal,
-            p2p_xconnects=p2p,
-            bridge_port_xconnects=bp,
-            nexthops=nexthops,
-            bridge_domains=bridge_domains,
-            mac_statistics=mac_stats,
-            ipmac_statistics=ipmac_stats,
-            p2mp_ptree_entries=p2mp_ptree,
-            pwhe_main_port_entries=pwhe_mainport,
-            evpn_multicast_replication=evpn_mcast,
+        fields: dict[str, object] = {
+            "xconnect_entries": xconnect_entries,
+            "xconnects_down_due_to": xconnects_down,
+            "invalid_xid_drops": invalid_xid,
+            "exceeded_max_drops": exceeded_max,
+            "maximum_xids": max_xids,
+            "maximum_internal_ids": max_internal,
+            "p2p_xconnects": p2p,
+            "bridge_port_xconnects": bp,
+            "nexthops": nexthops,
+            "bridge_domains": bridge_domains,
+            "mac_statistics": mac_stats,
+            "ipmac_statistics": ipmac_stats,
+            "p2mp_ptree_entries": p2mp_ptree,
+            "pwhe_main_port_entries": pwhe_mainport,
+            "evpn_multicast_replication": evpn_mcast,
+        }
+        result = cast(
+            ShowL2vpnForwardingSummaryResult,
+            {
+                key: value
+                for key, value in fields.items()
+                if value is not None and value != {}
+            },
         )
+
+        if shared_memory or any(line.strip() == "Shared memory:" for line in lines):
+            result["shared_memory"] = shared_memory
+
         block = re.search(r"EVPN IMC Label Block:\s*(\d+)\s*-\s*(\d+)", output)
         if block:
             result["evpn_imc_label_block"] = LabelBlock(
@@ -485,23 +496,17 @@ class ShowL2vpnForwardingSummaryParser(
     @staticmethod
     def _parse_shared_memory(lines: list[str]) -> SharedMemory:
         """Parse shared memory version and timestamp."""
-        major = 0
-        minor = 0
-        timestamp = ""
+        result: SharedMemory = {}
         for line in lines:
             m = _SHARED_MEM_VERSION_RE.search(line)
             if m:
-                major = int(m.group("major"))
-                minor = int(m.group("minor"))
+                result["major_version_num"] = int(m.group("major"))
+                result["minor_version_num"] = int(m.group("minor"))
                 continue
             m = _SHARED_MEM_TIMESTAMP_RE.search(line)
             if m:
-                timestamp = m.group("timestamp")
-        return {
-            "major_version_num": major,
-            "minor_version_num": minor,
-            "shared_memory_timestamp": timestamp,
-        }
+                result["shared_memory_timestamp"] = m.group("timestamp")
+        return result
 
     @staticmethod
     def _parse_evpn_e_tree_label(lines: list[str]) -> str | None:
@@ -522,36 +527,13 @@ class ShowL2vpnForwardingSummaryParser(
     @staticmethod
     def _parse_xconnect_entries(lines: list[str]) -> XconnectEntries:
         """Parse forwarding xconnect entry counters."""
-        result: XconnectEntries = {
-            "total": 0,
-            "up": 0,
-            "down": 0,
-            "ac_pw_atom": 0,
-            "ac_pw_iid": 0,
-            "ac_pw_l2tpv2": 0,
-            "ac_pw_l2tpv3": 0,
-            "ac_pw_l2tpv3_ipv6": 0,
-            "ac_ac": 0,
-            "ac_bp": 0,
-            "pwhe_ac_bp": 0,
-            "ac_unknown": 0,
-            "pw_bp": 0,
-            "pw_unknown": 0,
-            "pbb_bp": 0,
-            "pbb_unknown": 0,
-            "evpn_bp": 0,
-            "evpn_unknown": 0,
-            "vni_bp": 0,
-            "vni_unknown": 0,
-            "monitor_session_pw": 0,
-            "monitor_session_unknown": 0,
-        }
+        result: XconnectEntries = {}
         for line in lines:
             _match_xconnect_line(line, result)
         return result
 
     @staticmethod
-    def _parse_xconnects_down(lines: list[str]) -> XconnectsDownDueTo:
+    def _parse_xconnects_down(lines: list[str]) -> XconnectsDownDueTo | None:
         """Parse xconnects down reason counters."""
         for line in lines:
             m = _DOWN_DUE_TO_RE.search(line)
@@ -562,20 +544,12 @@ class ShowL2vpnForwardingSummaryParser(
                     "l3fib": int(m.group("l3fib")),
                     "vpdn": int(m.group("vpdn")),
                 }
-        return {"aib": 0, "l2vpn": 0, "l3fib": 0, "vpdn": 0}
+        return None
 
     @staticmethod
     def _parse_invalid_xid_drops(lines: list[str]) -> InvalidXidDrops:
         """Parse invalid XID drop counters."""
-        result: InvalidXidDrops = {
-            "vpws_pw": 0,
-            "vpls_pw": 0,
-            "virtual_ac": 0,
-            "pbb": 0,
-            "evpn": 0,
-            "vni": 0,
-            "global_": 0,
-        }
+        result: InvalidXidDrops = {}
         for line in lines:
             m = _INVALID_XID_LINE1_RE.search(line)
             if m:
@@ -598,7 +572,7 @@ class ShowL2vpnForwardingSummaryParser(
         return result
 
     @staticmethod
-    def _parse_exceeded_max_drops(lines: list[str]) -> ExceededMaxDrops:
+    def _parse_exceeded_max_drops(lines: list[str]) -> ExceededMaxDrops | None:
         """Parse exceeded max allowed drop counters."""
         for line in lines:
             m = _EXCEEDED_MAX_RE.search(line)
@@ -607,20 +581,12 @@ class ShowL2vpnForwardingSummaryParser(
                     "vpls_pw": int(m.group("vpls")),
                     "bundle_ac": int(m.group("bundle")),
                 }
-        return {"vpls_pw": 0, "bundle_ac": 0}
+        return None
 
     @classmethod
     def _parse_maximum_xids(cls, lines: list[str]) -> MaximumXids:
         """Parse Maximum XIDs section."""
-        result: MaximumXids = {
-            "vpws_pw": "0x0",
-            "vpls_pw": "0x0",
-            "virtual_ac": "0x0",
-            "pbb": "0x0",
-            "evpn": "0x0",
-            "vni": "0x0",
-            "global_": "0x0",
-        }
+        result: MaximumXids = {}
         in_section = False
         for line in lines:
             stripped = line.strip()
@@ -644,10 +610,7 @@ class ShowL2vpnForwardingSummaryParser(
     @classmethod
     def _parse_maximum_internal_ids(cls, lines: list[str]) -> MaximumInternalIds:
         """Parse Maximum internal IDs section."""
-        result: MaximumInternalIds = {
-            "vpls_pw": 0,
-            "bundle_ac": 0,
-        }
+        result: MaximumInternalIds = {}
         in_section = False
         for line in lines:
             stripped = line.strip()
@@ -668,27 +631,27 @@ class ShowL2vpnForwardingSummaryParser(
         return result
 
     @staticmethod
-    def _parse_p2p_xconnects(lines: list[str]) -> int:
+    def _parse_p2p_xconnects(lines: list[str]) -> int | None:
         """Parse number of P2P xconnects."""
         for line in lines:
             m = _P2P_XCONNECTS_RE.search(line)
             if m:
                 return int(m.group("count"))
-        return 0
+        return None
 
     @staticmethod
-    def _parse_bridge_port_xconnects(lines: list[str]) -> int:
+    def _parse_bridge_port_xconnects(lines: list[str]) -> int | None:
         """Parse number of bridge-port xconnects."""
         for line in lines:
             m = _BP_XCONNECTS_RE.search(line)
             if m:
                 return int(m.group("count"))
-        return 0
+        return None
 
     @staticmethod
     def _parse_nexthops(lines: list[str]) -> Nexthops:
         """Parse nexthop summary section."""
-        result: Nexthops = {"total": 0}
+        result: Nexthops = {}
         for line in lines:
             m = _NEXTHOPS_TOTAL_RE.search(line)
             if m:
@@ -709,14 +672,7 @@ class ShowL2vpnForwardingSummaryParser(
     @staticmethod
     def _parse_bridge_domains(lines: list[str]) -> BridgeDomains:
         """Parse bridge domain summary."""
-        result: BridgeDomains = {
-            "total": 0,
-            "with_routed_interface": 0,
-            "with_pbb_evpn_enabled": 0,
-            "with_evpn_enabled": 0,
-            "with_p2mp_enabled": 0,
-            "updates_dropped": 0,
-        }
+        result: BridgeDomains = {}
         for line in lines:
             m = _BD_TOTAL_RE.search(line)
             if m:
@@ -746,15 +702,7 @@ class ShowL2vpnForwardingSummaryParser(
     @staticmethod
     def _parse_mac_statistics(lines: list[str]) -> MacStatistics:
         """Parse MAC address statistics."""
-        result: MacStatistics = {
-            "total": 0,
-            "static": 0,
-            "routed": 0,
-            "bmac": 0,
-            "source_bmac": 0,
-            "locally_learned": 0,
-            "remotely_learned": 0,
-        }
+        result: MacStatistics = {}
         for line in lines:
             m = _MACS_TOTAL_RE.search(line)
             if m:
@@ -788,13 +736,7 @@ class ShowL2vpnForwardingSummaryParser(
     @staticmethod
     def _parse_ipmac_statistics(lines: list[str]) -> IpmacStatistics:
         """Parse IP-MAC statistics."""
-        result: IpmacStatistics = {
-            "total": 0,
-            "locally_learned_ipv4": 0,
-            "remotely_learned_ipv4": 0,
-            "locally_learned_ipv6": 0,
-            "remotely_learned_ipv6": 0,
-        }
+        result: IpmacStatistics = {}
         for line in lines:
             m = _IPMACS_TOTAL_RE.search(line)
             if m:
@@ -818,27 +760,27 @@ class ShowL2vpnForwardingSummaryParser(
         return result
 
     @staticmethod
-    def _parse_p2mp_ptree(lines: list[str]) -> int:
+    def _parse_p2mp_ptree(lines: list[str]) -> int | None:
         """Parse P2MP Ptree entries count."""
         for line in lines:
             m = _P2MP_PTREE_RE.search(line)
             if m:
                 return int(m.group("count"))
-        return 0
+        return None
 
     @staticmethod
-    def _parse_pwhe_mainport(lines: list[str]) -> int:
+    def _parse_pwhe_mainport(lines: list[str]) -> int | None:
         """Parse PWHE Main-port entries count."""
         for line in lines:
             m = _PWHE_MAINPORT_RE.search(line)
             if m:
                 return int(m.group("count"))
-        return 0
+        return None
 
     @staticmethod
     def _parse_evpn_multicast_replication(
         lines: list[str],
-    ) -> EvpnMulticastReplication:
+    ) -> EvpnMulticastReplication | None:
         """Parse EVPN Multicast Replication list counts."""
         for line in lines:
             m = _EVPN_MCAST_RE.search(line)
@@ -851,7 +793,7 @@ class ShowL2vpnForwardingSummaryParser(
                 if m.group("isid") is not None:
                     counts["isid"] = int(m.group("isid"))
                 return counts
-        return {"total": 0, "default": 0, "stitching": 0}
+        return None
 
     @staticmethod
     def _xid_name_to_key(name: str) -> str | None:

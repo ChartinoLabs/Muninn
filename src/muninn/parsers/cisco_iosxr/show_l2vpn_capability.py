@@ -31,9 +31,9 @@ class ShowL2vpnCapabilityResult(TypedDict):
     and per-node capabilities keyed by node ID (e.g., "0/0/CPU0").
     """
 
-    capability_mode: str
-    system_capabilities: dict[str, CapabilityEntry]
-    node_capabilities: dict[str, dict[str, CapabilityEntry]]
+    capability_mode: NotRequired[str]
+    system_capabilities: NotRequired[dict[str, CapabilityEntry]]
+    node_capabilities: NotRequired[dict[str, dict[str, CapabilityEntry]]]
 
 
 # Capability mode line: "Capability mode: mixed-mode"
@@ -125,7 +125,7 @@ class _ParserState:
 
     def __init__(self) -> None:
         self.capability_mode: str | None = None
-        self.system_capabilities: dict[str, CapabilityEntry] = {}
+        self.system_capabilities: dict[str, CapabilityEntry] | None = None
         self.node_capabilities: dict[str, dict[str, CapabilityEntry]] = {}
         self.current_section: dict[str, CapabilityEntry] | None = None
         self.pending_key: str | None = None
@@ -243,11 +243,14 @@ class ShowL2vpnCapabilityParser(BaseParser["ShowL2vpnCapabilityResult"]):
             msg = "No L2VPN capability data found in output"
             raise ValueError(msg)
 
-        return {
-            "capability_mode": state.capability_mode or "",
-            "system_capabilities": state.system_capabilities,
-            "node_capabilities": state.node_capabilities,
-        }
+        result: ShowL2vpnCapabilityResult = {}
+        if state.capability_mode is not None:
+            result["capability_mode"] = state.capability_mode
+        if state.system_capabilities is not None:
+            result["system_capabilities"] = state.system_capabilities
+        if state.node_capabilities:
+            result["node_capabilities"] = state.node_capabilities
+        return result
 
     @staticmethod
     def _process_header(state: _ParserState, stripped: str) -> bool:
@@ -261,6 +264,8 @@ class ShowL2vpnCapabilityParser(BaseParser["ShowL2vpnCapabilityResult"]):
             return True
 
         if _SYSTEM_HEADER_PATTERN.match(stripped):
+            if state.system_capabilities is None:
+                state.system_capabilities = {}
             state.current_section = state.system_capabilities
             return True
 
