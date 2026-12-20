@@ -327,7 +327,6 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
-        r"|no spanning tree instance exists\.?"
         r"|(?:%\s*)?not (?:active|running)\.?"
         r"|port-security feature is not supported on this interface \S+"
         r"|(?:%\s*)?(?:VTP|spanning[ -]tree|port-security|EtherChannel) "
@@ -339,7 +338,6 @@ _NOTHING_TO_REPORT = {
         r"|Name\s+Interface\s+Inconsistency|VLAN\s+Name\s+Status\s+Ports"
         r"|Name\s+Blocking\s+Listening\s+Learning\s+Forwarding\s+STP Active"
         r"|(?:Flags:[^\n]*\n(?:[ \t][^\n]*\n|\n)*)?"
-        r"(?:Number of channel-groups in use:\s+0\s+Number of aggregators:\s+0\s+)?"
         r"Group\s+Port-channel\s+Protocol\s+Ports)(?:\s+[-+ ]+)?"
         r"|Name:\s+\S+|(?:VLAN|MST)\d+"
         r"|VTP statistics:|Mac Entries for Vlan \d+:(?:\s+-+)?"
@@ -362,7 +360,7 @@ _NOTHING_TO_REPORT = {
         r"(?:\s+Interface\s+User\s+Mode\s+Idle\s+Peer Address)?"
         r"|(?:Capability [Cc]odes:[^\n]*(?:\n[ \t][^\n]*)*\s+)?"
         r"Device ID\s+Local Int(?:rfce|f)\s+Hold(?:tme|-time)\s+Capability"
-        r"(?:\s+Platform)?\s+Port ID(?:\s+Total (?:cdp )?entries displayed *: *0)?"
+        r"(?:\s+Platform)?\s+Port ID"
         r"|address\s+ref clock\s+st\s+when\s+poll\s+reach\s+delay\s+offset\s+disp"
         r"(?:\s+\* sys.peer,[^\n]+)?"
         r"|(?:(?:authen|author|acct) queue=\S+\s*)+(?:permanent lists)?",

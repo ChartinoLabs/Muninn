@@ -495,15 +495,9 @@ def test_long_whitespace_is_matched_quickly(runtime: Muninn) -> None:
         ("show vtp interface", "Interface   VTP Status\n---------------------"),
         ("show vtp counters", "% VTP is not running"),
         ("show spanning-tree", "Spanning tree not active"),
-        ("show spanning-tree", "No spanning tree instance exists."),
         ("show interface Gi0/3 switchport", "Name: Gi0/3"),
         ("show vtp status", "Not running"),
         ("show vtp interface", "Not active"),
-        (
-            "show etherchannel summary",
-            "Number of channel-groups in use: 0\nNumber of aggregators: 0\n"
-            "Group  Port-channel  Protocol    Ports\n------+-------------+-----",
-        ),
         ("show debug condition", "% No conditions found"),
         ("show cdp", "% CDP is not running"),
         ("show lldp", "LLDP not active"),
@@ -514,16 +508,6 @@ def test_long_whitespace_is_matched_quickly(runtime: Muninn) -> None:
         ),
         ("show line", "Tty Typ Tx/Rx A Modem Roty AccO AccI Uses Noise Overruns Int"),
         ("show hosts", "Host Port Flags Age Type Address(es)"),
-        (
-            "show cdp neighbors",
-            "Device ID Local Intrfce Holdtme Capability Platform Port ID\n"
-            "Total cdp entries displayed : 0",
-        ),
-        (
-            "show lldp neighbors",
-            "Device ID Local Intf Hold-time Capability Port ID\n"
-            "Total entries displayed: 0",
-        ),
         (
             "show ntp associations",
             "address ref clock st when poll reach delay offset disp",
@@ -540,6 +524,37 @@ def test_ios_empty(runtime: Muninn, command: str, reply: str) -> None:
     """Treat inactive features and header-only replies as empty."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios", command, reply)
+
+
+@pytest.mark.parametrize(
+    ("command", "reply", "expected"),
+    [
+        ("show spanning-tree", "No spanning tree instance exists.", {"instances": {}}),
+        (
+            "show etherchannel summary",
+            "Number of channel-groups in use: 0\nNumber of aggregators: 0\n"
+            "Group  Port-channel  Protocol    Ports\n------+-------------+-----",
+            {"num_channel_groups": 0, "num_aggregators": 0, "port_channels": {}},
+        ),
+        (
+            "show cdp neighbors",
+            "Device ID Local Intrfce Holdtme Capability Platform Port ID\n"
+            "Total cdp entries displayed : 0",
+            {"neighbors": {}, "total_entries": 0},
+        ),
+        (
+            "show lldp neighbors",
+            "Device ID Local Intf Hold-time Capability Port ID\n"
+            "Total entries displayed: 0",
+            {"neighbors": {}, "total_entries": 0},
+        ),
+    ],
+)
+def test_ios_explicit_zero(
+    runtime: Muninn, command: str, reply: str, expected: dict[str, object]
+) -> None:
+    """Return an empty table when the CLI output reports zero entries."""
+    assert runtime.parse("ios", command, reply) == expected
 
 
 def test_iosxe_inactive_status(runtime: Muninn) -> None:
