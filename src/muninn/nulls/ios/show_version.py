@@ -59,5 +59,5 @@ class ShowVersionResultWithNulls(TypedDict):
     model_number: str | None
     motherboard_serial: str | None
     interfaces: dict[str, int] | None
-    switch_stack: list[SwitchStackEntryWithNulls] | None
+    switch_stack: dict[str, SwitchStackEntryWithNulls] | None
     config_register_next: str | None

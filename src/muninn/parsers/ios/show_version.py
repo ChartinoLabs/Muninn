@@ -68,7 +68,7 @@ class ShowVersionResult(TypedDict):
     model_number: NotRequired[str]
     motherboard_serial: NotRequired[str]
     interfaces: NotRequired[dict[str, int]]
-    switch_stack: NotRequired[list[SwitchStackEntry]]
+    switch_stack: NotRequired[dict[str, SwitchStackEntry]]
     config_register_next: NotRequired[str]
 
 
@@ -452,8 +452,6 @@ def _parse_switch_stack(lines: list[str], result: dict) -> None:
         if in_table:
             m = _SWITCH_STACK_RE.match(stripped)
             if m:
-                if "switch_stack" not in result:
-                    result["switch_stack"] = []
                 entry: SwitchStackEntry = {
                     "switch_number": int(m.group(2)),
                     "ports": int(m.group(3)),
@@ -464,7 +462,11 @@ def _parse_switch_stack(lines: list[str], result: dict) -> None:
                 }
                 if m.group(7):
                     entry["mode"] = m.group(7)
-                result["switch_stack"].append(entry)
+                stack = result.setdefault("switch_stack", {})
+                number = m.group(2)
+                if stack.setdefault(number, entry) != entry:
+                    msg = f"Conflicting rows for switch {number}"
+                    raise ValueError(msg)
             else:
                 in_table = False
 
