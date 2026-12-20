@@ -12,8 +12,8 @@ from muninn.tags import ParserTag
 class ShowMerakiConnectResult(TypedDict):
     """Schema for 'show meraki connect' parsed output."""
 
-    service_line: str
-    sections: dict[str, dict[str, str]]
+    service_line: NotRequired[str]
+    sections: NotRequired[dict[str, dict[str, str]]]
     device_registration_devices: NotRequired[dict[str, dict[str, str]]]
     device_registration_prefix: NotRequired[dict[str, str]]
 
@@ -45,7 +45,7 @@ class _MerakiAcc:
     )
 
     def __init__(self) -> None:
-        self.service_line = ""
+        self.service_line: str | None = None
         self.current: str | None = None
         self.sections: dict[str, dict[str, str]] = {}
         self.devices: dict[str, dict[str, str]] = {}
@@ -90,10 +90,11 @@ class _MerakiAcc:
         if not self.sections and not self.devices:
             msg = "No Meraki connect sections parsed"
             raise ValueError(msg)
-        out: dict[str, object] = {
-            "service_line": self.service_line,
-            "sections": self.sections,
-        }
+        out: dict[str, object] = {}
+        if self.service_line is not None:
+            out["service_line"] = self.service_line
+        if self.sections:
+            out["sections"] = self.sections
         if self.devices:
             out["device_registration_devices"] = self.devices
         if self.prefix:

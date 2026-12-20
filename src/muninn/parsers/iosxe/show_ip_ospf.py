@@ -32,7 +32,7 @@ class RedistributionSource(TypedDict):
 class DefaultRoute(TypedDict):
     """Schema for the default route the process originates."""
 
-    always: bool
+    always: NotRequired[bool]
     metric: NotRequired[int]
     metric_type: NotRequired[int]
     route_map: NotRequired[str]
@@ -53,7 +53,7 @@ class AreaEntry(TypedDict):
     no_summary: NotRequired[bool]
     default_route_cost: NotRequired[int]
     ranges: NotRequired[dict[str, AreaRange]]
-    num_interfaces: int
+    num_interfaces: NotRequired[int]
     num_loopback_interfaces: NotRequired[int]
     authentication: NotRequired[str]
     spf_last_executed: NotRequired[str]
@@ -137,7 +137,7 @@ class OspfProcessEntry(TypedDict):
     max_metric: NotRequired[MaxMetric]
     graceful_restart_helper: NotRequired[bool]
     rfc1583_compatible: NotRequired[bool]
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[str, AreaEntry]]
 
 
 class ShowIpOspfResult(TypedDict):
@@ -315,10 +315,10 @@ def _route_options(text: str) -> dict[str, int | str]:
 
 def _h_default_route(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
     options = m.group("options")
-    proc["default_route"] = {
-        "always": options.rstrip().endswith(" always"),
-        **_route_options(options),
-    }
+    route = cast(DefaultRoute, _route_options(options))
+    if options.rstrip().endswith(" always"):
+        route["always"] = True
+    proc["default_route"] = route
 
 
 def _h_max_metric(proc: OspfProcessEntry, _sp: dict, _lp: dict, m: re.Match) -> None:
@@ -688,7 +688,6 @@ def _parse_area(
     area: AreaEntry = {
         "area_type": "normal" if header.group("bb") is None else "backbone",
         "is_active": header.group("inactive") is None,
-        "num_interfaces": 0,
     }
     while idx < len(lines):
         line = lines[idx]
@@ -727,7 +726,7 @@ def _parse_process(
     lines: list[str], idx: int, _pid: str, rid: str
 ) -> tuple[OspfProcessEntry, int]:
     """Parse a single OSPF process section."""
-    proc: OspfProcessEntry = {"router_id": rid, "areas": {}}
+    proc: OspfProcessEntry = {"router_id": rid}
     spf_parts: dict[str, int] = {}
     lsa_parts: dict[str, int] = {}
 
@@ -739,7 +738,9 @@ def _parse_process(
         area_match = _AREA_HEADER.match(line)
         if area_match:
             area_id = area_match.group("bb") or area_match.group("id")
-            proc["areas"][area_id], idx = _parse_area(lines, idx + 1, area_match)
+            proc.setdefault("areas", {})[area_id], idx = _parse_area(
+                lines, idx + 1, area_match
+            )
             continue
         if m := _REDISTRIBUTION.match(line):
             idx = _parse_redistribution(lines, idx + 1, len(m.group("indent")), proc)
@@ -747,6 +748,8 @@ def _parse_process(
         _dispatch_process_line(line, proc, spf_parts, lsa_parts)
         idx += 1
 
+    if proc.get("num_areas") == 0:
+        proc.setdefault("areas", {})
     _finalize_timers(proc, spf_parts, lsa_parts)
     return proc, idx
 

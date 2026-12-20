@@ -39,7 +39,7 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process NSR entry."""
 
     router_id: str
-    nsr_status: str
+    nsr_status: NotRequired[str]
 
 
 class ShowIpOspfNsrResult(TypedDict):
@@ -78,10 +78,7 @@ def _try_process_line(
     m = _PROCESS_RE.match(line)
     if m:
         pid = m.group("pid")
-        processes[pid] = ProcessEntry(
-            router_id=m.group("router_id"),
-            nsr_status="",
-        )
+        processes[pid] = ProcessEntry(router_id=m.group("router_id"))
         return pid
 
     m = _NSR_STATUS_RE.match(line)

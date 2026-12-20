@@ -40,16 +40,16 @@ class IsisAdjacencyDetail(TypedDict):
     state: str
     holdtime: int
     circuit_id: str
-    area_addresses: list[str]
-    snpa: str
+    area_addresses: NotRequired[list[str]]
+    snpa: NotRequired[str]
     ipv6_addresses: NotRequired[list[str]]
     ipv6_global_address: NotRequired[str]
-    state_changed: str
-    format: str
-    remote_tid: list[int]
-    local_tid: list[int]
-    interface_name: str
-    neighbor_circuit_id: int
+    state_changed: NotRequired[str]
+    format: NotRequired[str]
+    remote_tid: NotRequired[list[int]]
+    local_tid: NotRequired[list[int]]
+    interface_name: NotRequired[str]
+    neighbor_circuit_id: NotRequired[int]
     adjacency_sids: NotRequired[dict[str, AdjacencySid]]
     srv6_endx_sids: NotRequired[dict[str, Srv6EndxSid]]
     adj_sync: NotRequired[str]
@@ -317,33 +317,13 @@ def _build_adjacency_detail(
     details: dict[str, Any],
 ) -> IsisAdjacencyDetail:
     """Assemble an IsisAdjacencyDetail from summary match and parsed details."""
-    entry = IsisAdjacencyDetail(
+    return IsisAdjacencyDetail(
         ip_address=neighbor_match.group("ip_address"),
         state=neighbor_match.group("state"),
         holdtime=int(neighbor_match.group("holdtime")),
         circuit_id=neighbor_match.group("circuit_id"),
-        area_addresses=details.get("area_addresses", []),
-        snpa=details.get("snpa", ""),
-        state_changed=details.get("state_changed", ""),
-        format=details.get("format", ""),
-        remote_tid=details.get("remote_tid", []),
-        local_tid=details.get("local_tid", []),
-        interface_name=details.get("interface_name", ""),
-        neighbor_circuit_id=details.get("neighbor_circuit_id", 0),
+        **details,
     )
-
-    if "ipv6_addresses" in details:
-        entry["ipv6_addresses"] = details["ipv6_addresses"]
-    if "ipv6_global_address" in details:
-        entry["ipv6_global_address"] = details["ipv6_global_address"]
-    if "adjacency_sids" in details:
-        entry["adjacency_sids"] = details["adjacency_sids"]
-    if "srv6_endx_sids" in details:
-        entry["srv6_endx_sids"] = details["srv6_endx_sids"]
-    if "adj_sync" in details:
-        entry["adj_sync"] = details["adj_sync"]
-
-    return entry
 
 
 def _insert_adjacency(

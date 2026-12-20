@@ -36,7 +36,7 @@ class IsisLspEntry(TypedDict):
 class IsisDatabaseInstance(TypedDict):
     """LSPs belonging to a single tag."""
 
-    levels: dict[str, dict[str, IsisLspEntry]]
+    levels: NotRequired[dict[str, dict[str, IsisLspEntry]]]
 
 
 class ShowIsisDatabaseResult(TypedDict):
@@ -102,6 +102,26 @@ def _build_lsp_entry(
     return lsp
 
 
+def _build_result(
+    instances: dict[str, IsisDatabaseInstance],
+    tag: str | None,
+    levels: dict[str, dict[str, IsisLspEntry]],
+) -> ShowIsisDatabaseResult:
+    """Include only printed tags and level tables."""
+    if len(instances) > 1:
+        for instance in instances.values():
+            if not instance["levels"]:
+                del instance["levels"]
+        return {"instances": instances}
+    if not levels:
+        msg = "No IS-IS LSP entries found in output"
+        raise ValueError(msg)
+
+    if tag is None:
+        return {"levels": levels}
+    return {"tag": tag, "levels": levels}
+
+
 @register(OS.CISCO_IOSXE, "show isis database")
 class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
     """Parser for 'show isis database' command on IOS-XE.
@@ -131,7 +151,7 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
             ValueError: If no LSP entries found in output.
         """
         instances: dict[str, IsisDatabaseInstance] = {}
-        tag = "null"
+        tag: str | None = None
         levels: dict[str, dict[str, IsisLspEntry]] = {}
         current_level: str | None = None
 
@@ -177,10 +197,4 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
                 )
                 levels[current_level][lsp_id] = lsp
 
-        if len(instances) > 1:
-            return {"instances": instances}
-        if not levels:
-            msg = "No IS-IS LSP entries found in output"
-            raise ValueError(msg)
-
-        return {"tag": tag, "levels": levels}
+        return _build_result(instances, tag, levels)
