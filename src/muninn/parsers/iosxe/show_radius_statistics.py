@@ -24,8 +24,8 @@ class RadiusTripleCounter(TypedDict):
 class ShowRadiusStatisticsResult(TypedDict):
     """Schema for 'show radius statistics' parsed output."""
 
-    triple_counters: dict[str, RadiusTripleCounter]
-    single_counters: dict[str, str]
+    triple_counters: NotRequired[dict[str, RadiusTripleCounter]]
+    single_counters: NotRequired[dict[str, str]]
     source_port_range: NotRequired[str]
     source_port_span: NotRequired[list[str]]
     last_source_port_identifier: NotRequired[list[str]]
@@ -141,10 +141,11 @@ class _RadiusAcc:
         if not self.triple and not self.single:
             msg = "No RADIUS statistics parsed"
             raise ValueError(msg)
-        out: dict[str, object] = {
-            "triple_counters": self.triple,
-            "single_counters": self.single,
-        }
+        out: dict[str, object] = {}
+        if self.triple:
+            out["triple_counters"] = self.triple
+        if self.single:
+            out["single_counters"] = self.single
         for key in ("source_port_range", "elapsed_since_clear"):
             if key in self.meta:
                 out[key] = self.meta[key]

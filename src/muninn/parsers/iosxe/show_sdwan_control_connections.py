@@ -95,7 +95,7 @@ def _build_entry(match: re.Match[str], *, has_org: bool) -> ControlConnectionEnt
         uptime=match.group("uptime"),
         controller_group_id=int(match.group("ctrl_group")),
     )
-    if has_org:
+    if has_org and match.group("organization").strip():
         entry["organization"] = match.group("organization").strip()
     return entry
 

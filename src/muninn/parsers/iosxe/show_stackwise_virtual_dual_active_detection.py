@@ -19,7 +19,7 @@ class DadPortStatus(TypedDict):
 class ShowStackwiseVirtualDualActiveDetectionResult(TypedDict):
     """Schema for 'show stackwise-virtual dual-active-detection' parsed output."""
 
-    switches: dict[str, dict[str, DadPortStatus]]
+    switches: NotRequired[dict[str, dict[str, DadPortStatus]]]
     recovery_reload: NotRequired[dict[str, bool]]
     in_recovery: NotRequired[bool]
 
@@ -85,10 +85,12 @@ def _dad_append_cont(
 def _parse_dad_output(output: str) -> ShowStackwiseVirtualDualActiveDetectionResult:
     switches: dict[str, dict[str, DadPortStatus]] = {}
     current_switch: str | None = None
+    table_seen = False
 
     for raw in output.splitlines():
         line = raw.rstrip()
         stripped = line.strip()
+        table_seen = table_seen or bool(_HEADER.match(stripped))
         if _dad_skip_line(stripped):
             continue
 
@@ -107,7 +109,9 @@ def _parse_dad_output(output: str) -> ShowStackwiseVirtualDualActiveDetectionRes
         msg = "No dual-active-detection data found in output"
         raise ValueError(msg)
 
-    result = ShowStackwiseVirtualDualActiveDetectionResult(switches=switches)
+    result = ShowStackwiseVirtualDualActiveDetectionResult()
+    if switches or table_seen:
+        result["switches"] = switches
     if reloads:
         result["recovery_reload"] = reloads
     if recovery is not None:

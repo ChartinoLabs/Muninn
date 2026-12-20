@@ -28,7 +28,7 @@ class ShowStackwiseVirtualDualActiveDetectionPagpResult(TypedDict):
     enabled: bool
     in_recovery: NotRequired[bool]
     recovery_reload: NotRequired[dict[str, bool]]
-    channel_groups: dict[str, dict[str, PagpPartner]]
+    channel_groups: NotRequired[dict[str, dict[str, PagpPartner]]]
 
 
 _ENABLED = re.compile(r"Pagp dual-active detection enabled:\s*(Yes|No)", re.I)
@@ -77,9 +77,9 @@ class ShowStackwiseVirtualDualActiveDetectionPagpParser(
 
         if enabled is None:
             raise ValueError("No PAgP dual-active detection status")
-        result = ShowStackwiseVirtualDualActiveDetectionPagpResult(
-            enabled=enabled, channel_groups=groups
-        )
+        result = ShowStackwiseVirtualDualActiveDetectionPagpResult(enabled=enabled)
+        if groups:
+            result["channel_groups"] = groups
         reloads, recovery = recovery_settings(output)
         if reloads:
             result["recovery_reload"] = reloads

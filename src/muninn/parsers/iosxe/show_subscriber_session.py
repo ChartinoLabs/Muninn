@@ -1,7 +1,7 @@
 """Parser for 'show subscriber session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -29,7 +29,7 @@ class ShowSubscriberSessionResult(TypedDict):
     """Schema for 'show subscriber session' parsed output."""
 
     total_sessions: int
-    sessions: dict[str, SubscriberSessionEntry]
+    sessions: NotRequired[dict[str, SubscriberSessionEntry]]
 
 
 _ROW_RE = re.compile(
@@ -84,4 +84,7 @@ class ShowSubscriberSessionParser(BaseParser[ShowSubscriberSessionResult]):
         if total is None:
             msg = "Total sessions line not found"
             raise ValueError(msg)
-        return {"total_sessions": total, "sessions": sessions}
+        result = ShowSubscriberSessionResult(total_sessions=total)
+        if sessions or total == 0:
+            result["sessions"] = sessions
+        return result

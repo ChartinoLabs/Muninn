@@ -26,7 +26,7 @@ class MstInstance(TypedDict):
     internal_cost: NotRequired[int]
     remaining_hops: NotRequired[int]
     max_hops: NotRequired[int]
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: NotRequired[dict[str, InterfaceEntry]]
 
 
 class ShowSpanningTreeMstResult(TypedDict):
@@ -53,8 +53,10 @@ def _instance(ranges: str, body: str) -> MstInstance:
         bridge_priority=priority,
         root_address=root,
         root_priority=root_priority,
-        interfaces=parse_interfaces(body.splitlines()),
     )
+    interfaces = parse_interfaces(body.splitlines())
+    if interfaces or re.search(r"(?m)^\s*Interface\s+Role\s+Sts", body):
+        entry["interfaces"] = interfaces
     if "Regional Root" in ids:
         entry["regional_root_address"], entry["regional_root_priority"] = ids[
             "Regional Root"

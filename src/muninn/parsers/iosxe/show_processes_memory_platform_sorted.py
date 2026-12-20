@@ -34,7 +34,7 @@ class ShowProcessesMemoryPlatformSortedResult(TypedDict):
     """Schema for 'show processes memory platform sorted' parsed output."""
 
     system_memory: SystemMemory
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[str, ProcessEntry]]
 
 
 # System memory header line, e.g.:
@@ -138,8 +138,7 @@ class ShowProcessesMemoryPlatformSortedParser(
                 msg = f"Missing required system memory field: {required}"
                 raise ValueError(msg)
 
-        result: dict[str, object] = {
-            "system_memory": system_memory,
-            "processes": processes,
-        }
+        result: dict[str, object] = {"system_memory": system_memory}
+        if in_table:
+            result["processes"] = processes
         return cast(ShowProcessesMemoryPlatformSortedResult, result)
