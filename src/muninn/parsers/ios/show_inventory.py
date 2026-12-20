@@ -23,6 +23,7 @@ class ShowInventoryResult(TypedDict):
     """Schema for 'show inventory' parsed output."""
 
     inventory: dict[str, InventoryItem]
+    additional_inventory: NotRequired[dict[str, dict[str, InventoryItem]]]
 
 
 class _InventoryParser:
@@ -104,6 +105,7 @@ class _InventoryParser:
             ValueError: If no inventory items found.
         """
         inventory: dict[str, InventoryItem] = {}
+        additional: dict[str, dict[str, InventoryItem]] = {}
         current_name: str | None = None
         current_descr: str | None = None
 
@@ -125,9 +127,15 @@ class _InventoryParser:
 
             pid_match = cls._PID_VID_SN_PATTERN.match(line)
             if pid_match and current_name is not None:
-                inventory[current_name] = cls._build_item(
-                    current_name, current_descr or "", pid_match
-                )
+                item = cls._build_item(current_name, current_descr or "", pid_match)
+                previous = inventory.get(current_name)
+                if (
+                    previous
+                    and (serial := previous.get("serial_number"))
+                    and serial != item.get("serial_number")
+                ):
+                    additional.setdefault(current_name, {})[serial] = previous
+                inventory[current_name] = item
                 current_name = None
                 current_descr = None
 
@@ -135,7 +143,10 @@ class _InventoryParser:
             msg = "No inventory items found in output"
             raise ValueError(msg)
 
-        return ShowInventoryResult(inventory=inventory)
+        result = ShowInventoryResult(inventory=inventory)
+        if additional:
+            result["additional_inventory"] = additional
+        return result
 
 
 @register(OS.CISCO_IOS, "show inventory")

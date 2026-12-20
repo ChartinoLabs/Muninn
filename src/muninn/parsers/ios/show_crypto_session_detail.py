@@ -82,7 +82,7 @@ class CryptoSessionEntry(TypedDict):
     peer_address: str
     peer_port: int
     session_id: NotRequired[int]
-    status: str
+    status: NotRequired[str]
     interface: NotRequired[str]
     uptime: NotRequired[str]
     session_status: NotRequired[str]
@@ -631,7 +631,6 @@ def _parse_session_block(
     entry: dict = {
         "peer_address": header.group(1),
         "peer_port": int(header.group(2)),
-        "status": "UP-ACTIVE",
     }
     for key, value in zip(("fvrf", "ivrf"), header.groups()[2:], strict=True):
         if value and value != "(none)":

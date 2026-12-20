@@ -22,7 +22,7 @@ class NetworkLsaEntry(TypedDict):
     checksum: NotRequired[str]
     length: NotRequired[int]
     network_mask: NotRequired[str]
-    attached_routers: dict[str, dict[str, object]]
+    attached_routers: NotRequired[dict[str, dict[str, object]]]
 
 
 class AreaEntry(TypedDict):
@@ -36,7 +36,7 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     process_id: int
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[str, AreaEntry]]
 
 
 class ShowIpOspfDatabaseNetworkResult(ProcessEntry):
@@ -116,7 +116,8 @@ def _parse_lsa_block(
     if not entry:
         return None
 
-    entry["attached_routers"] = attached_routers
+    if attached_routers:
+        entry["attached_routers"] = attached_routers
     return cast(NetworkLsaEntry, entry)
 
 
@@ -207,9 +208,9 @@ class ShowIpOspfDatabaseNetworkParser(
         processes: dict[str, ProcessEntry] = {}
         for router_id, pid, lines in split_processes(output):
             areas = _parse_lsa_blocks(lines)
-            processes[str(pid)] = ProcessEntry(
-                router_id=router_id, process_id=pid, areas=areas
-            )
+            processes[str(pid)] = ProcessEntry(router_id=router_id, process_id=pid)
+            if areas or any(_AREA_RE.match(line) for line in lines):
+                processes[str(pid)]["areas"] = areas
         result = ShowIpOspfDatabaseNetworkResult(**processes.pop(next(iter(processes))))
         if processes:
             result["additional_processes"] = processes

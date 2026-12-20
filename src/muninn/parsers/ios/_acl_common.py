@@ -33,7 +33,8 @@ def parse_standard_ace_body(body: str) -> AclParsedFields:
     parsed: AclParsedFields = {}
 
     source, index = _parse_address(tokens, 0, ip_version=4)
-    parsed["source"] = source
+    if source:
+        parsed["source"] = source
 
     _parse_trailing_modifiers(parsed, tokens[index:], protocol=None)
     return parsed
@@ -49,14 +50,16 @@ def parse_extended_ace_body(body: str, *, ip_version: Literal[4, 6]) -> AclParse
     index = 1
 
     source, index = _parse_address(tokens, index, ip_version=ip_version)
-    parsed["source"] = source
+    if source:
+        parsed["source"] = source
 
     source_port, index = _parse_port_spec(tokens, index)
     if source_port is not None:
         parsed["source_port"] = source_port
 
     destination, index = _parse_address(tokens, index, ip_version=ip_version)
-    parsed["destination"] = destination
+    if destination:
+        parsed["destination"] = destination
 
     destination_port, index = _parse_port_spec(tokens, index)
     if destination_port is not None:
@@ -71,7 +74,7 @@ def _parse_address(
 ) -> tuple[AddressSpec, int]:
     """Parse an ACL address specification."""
     if index >= len(tokens):
-        return {"kind": "unknown"}, index
+        return {}, index
 
     token = tokens[index]
     special_address, next_index = _parse_special_address(tokens, index, token)
@@ -157,7 +160,7 @@ def _parse_port_spec(tokens: list[str], index: int) -> tuple[PortSpec | None, in
     if index + 1 < len(tokens):
         return {"operator": operator, "ports": [tokens[index + 1]]}, index + 2
 
-    return {"operator": operator, "ports": []}, index + 1
+    return {"operator": operator}, index + 1
 
 
 def _parse_trailing_modifiers(

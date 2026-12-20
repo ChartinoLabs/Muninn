@@ -35,7 +35,7 @@ class SessionEntry(TypedDict):
     common_session_id: str
     acct_session_id: NotRequired[str]
     handle: NotRequired[str]
-    methods: dict[str, MethodEntry]
+    methods: NotRequired[dict[str, MethodEntry]]
     ipv6_address: NotRequired[str]
     additional_ipv6_addresses: NotRequired[list[str]]
     blocked_on: NotRequired[list[str]]
@@ -118,6 +118,7 @@ _METHOD_RE = re.compile(r"^\s*(\S+)\s+((?:Authc|Authz)\s+\S+|[\w-]+)\s*$")
 _SERVER_POLICIES_RE = re.compile(r"^Server Policies:\s*$")
 _RESULTANT_POLICIES_RE = re.compile(r"^Resultant Policies:\s*$")
 _METHOD_STATUS_RE = re.compile(r"^Method status list:\s*$")
+_EMPTY_METHOD_STATUS_RE = re.compile(r"^Method status list:\s*empty$", re.IGNORECASE)
 _METHOD_HEADER_RE = re.compile(r"^\s*Method\s+State\s*$")
 
 _UNKNOWN_IPV6 = "Unknown"
@@ -254,6 +255,7 @@ def _is_section_boundary(stripped: str) -> bool:
         stripped == "Local Policies:"
         or _SERVER_POLICIES_RE.match(stripped)
         or _RESULTANT_POLICIES_RE.match(stripped)
+        or _EMPTY_METHOD_STATUS_RE.match(stripped)
         or _METHOD_STATUS_RE.match(stripped)
     )
 
@@ -366,11 +368,10 @@ def _parse_sections(lines: list[str], entry: dict) -> None:
 
         if _METHOD_STATUS_RE.match(stripped) and "methods" not in entry:
             _parse_methods(lines, idx + 1, entry)
+        elif _EMPTY_METHOD_STATUS_RE.match(stripped):
+            entry.setdefault("methods", {})
 
         idx += 1
-
-    if "methods" not in entry:
-        entry["methods"] = {}
 
 
 def _parse_block(lines: list[str]) -> tuple[str, str, SessionEntry] | None:

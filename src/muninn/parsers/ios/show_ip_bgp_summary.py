@@ -85,14 +85,15 @@ class AddressFamilyEntry(TypedDict):
     local_as: str
     table_version: int
     main_routing_table_version: int
-    memory: MemoryInfo
+    memory: NotRequired[MemoryInfo]
     multipath_network_entries: NotRequired[int]
     multipath_paths: NotRequired[int]
     peak_networks: NotRequired[int]
     peak_time: NotRequired[str]
     peak_age: NotRequired[str]
     activity: NotRequired[ActivityInfo]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
+    additional_neighbors: NotRequired[dict[str, dict[str, NeighborEntry]]]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
@@ -230,7 +231,22 @@ def _session_state(state_pfxrcd: str) -> str:
     return "Established" if state_pfxrcd.isdecimal() else state_pfxrcd
 
 
-def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def _store_neighbor(
+    neighbors: dict[str, NeighborEntry],
+    entry: AddressFamilyEntry,
+    address: str,
+    row: NeighborEntry,
+) -> None:
+    """Keep the last row at its original address and index earlier peers by AS."""
+    previous = neighbors.get(address)
+    if previous and previous["remote_as"] != row["remote_as"]:
+        entry.setdefault("additional_neighbors", {}).setdefault(address, {})[
+            previous["remote_as"]
+        ] = previous
+    neighbors[address] = row
+
+
+def _parse_neighbors(lines: list[str], af_name: str, entry: AddressFamilyEntry) -> None:
     """Parse the neighbor table from lines after the header."""
     neighbors: dict[str, NeighborEntry] = {}
     pending_address: str | None = None
@@ -246,7 +262,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
         if m:
             pending_address = None
             address = m.group(1)
-            neighbors[address] = {
+            row: NeighborEntry = {
                 "version": int(m.group(2)),
                 "remote_as": m.group(3),
                 "msg_rcvd": int(m.group(4)),
@@ -258,6 +274,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
                 "state": _session_state(m.group(10)),
                 "state_pfxrcd": m.group(10),
             }
+            _store_neighbor(neighbors, entry, address, row)
             continue
 
         # Check for an address alone on a line (IPv6 or IPv4 that wraps)
@@ -270,7 +287,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
         if pending_address:
             m = _NEIGHBOR_CONTINUATION_RE.match(line)
             if m:
-                neighbors[pending_address] = {
+                wrapped: NeighborEntry = {
                     "version": int(m.group(1)),
                     "remote_as": m.group(2),
                     "msg_rcvd": int(m.group(3)),
@@ -282,10 +299,17 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
                     "state": _session_state(m.group(9)),
                     "state_pfxrcd": m.group(9),
                 }
+                _store_neighbor(neighbors, entry, pending_address, wrapped)
                 pending_address = None
                 continue
 
-    return neighbors
+    # The IOS-XE VPNv6 VRF parser consumes this table even on partial output.
+    if (
+        neighbors
+        or af_name == "VPNv6 Unicast"
+        or any(_NEIGHBOR_HEADER_RE.match(line) for line in lines)
+    ):
+        entry["neighbors"] = neighbors
 
 
 def _parse_address_family(lines: list[str], af_name: str) -> AddressFamilyEntry | None:
@@ -309,24 +333,26 @@ def _parse_address_family(lines: list[str], af_name: str) -> AddressFamilyEntry 
             continue
 
     # Must have at minimum router ID and table version
-    if router_id is None or local_as is None:
-        return None
-    if table_version is None or main_version is None:
+    if (
+        router_id is None
+        or local_as is None
+        or table_version is None
+        or main_version is None
+    ):
         return None
 
     memory = _parse_memory(lines)
     activity = _parse_activity(lines)
-    neighbors = _parse_neighbors(lines)
 
     entry: AddressFamilyEntry = {
         "router_id": router_id,
         "local_as": local_as,
         "table_version": table_version,
         "main_routing_table_version": main_version,
-        "memory": memory,
-        "neighbors": neighbors,
     }
-
+    _parse_neighbors(lines, af_name, entry)
+    if memory:
+        entry["memory"] = memory
     if activity is not None:
         entry["activity"] = activity
 

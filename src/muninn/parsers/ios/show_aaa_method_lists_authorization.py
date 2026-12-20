@@ -22,7 +22,7 @@ class PermanentListEntry(TypedDict):
 class ShowAaaMethodListsAuthorizationResult(TypedDict):
     """Schema for 'show aaa method-lists authorization' parsed output."""
 
-    author_queues: list[str]
+    author_queues: NotRequired[list[str]]
     configured: NotRequired[dict[str, dict[str, ConfiguredList]]]
     permanent_lists: NotRequired[dict[str, PermanentListEntry]]
 
@@ -100,9 +100,6 @@ class ShowAaaMethodListsAuthorizationParser(
 
         for raw_line in output.splitlines():
             line = raw_line.strip()
-            if not line:
-                continue
-
             queue_match = _AUTHOR_QUEUE_RE.match(line)
             if queue_match:
                 author_queues.append(queue_match.group("queue"))
@@ -128,7 +125,9 @@ class ShowAaaMethodListsAuthorizationParser(
             )
             raise ValueError(msg)
 
-        result: dict = {"author_queues": author_queues}
+        result: dict = {}
+        if author_queues:
+            result["author_queues"] = author_queues
         configured = configured_lists(output, "author")
         if configured:
             result["configured"] = configured

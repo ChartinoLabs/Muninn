@@ -12,7 +12,7 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 
-class BfdTimers(TypedDict):
+class BfdTimers(TypedDict, total=False):
     """BFD timer negotiated values."""
 
     tx_interval_ms: int
@@ -51,7 +51,7 @@ class LastPacket(TypedDict):
 class BfdSessionEntry(TypedDict):
     """Schema for a single BFD session on an interface."""
 
-    local_address: str
+    local_address: NotRequired[str]
     neighbor_address: str
     interface: str
     state: str
@@ -201,10 +201,7 @@ def _parse_timers(line: str, entry: dict) -> None:
         # Keep the raw MinTxInt and MinRxInt values under the legacy IOS keys.
         for pattern, name in _TIMERS:
             if m := pattern.search(line):
-                timers = entry.setdefault(
-                    "timers",
-                    BfdTimers(tx_interval_ms=0, rx_interval_ms=0, multiplier=0),
-                )
+                timers = entry.setdefault("timers", {})
                 timers[name] = int(m[1])
 
 
@@ -285,7 +282,6 @@ def _parse_session(
         entry["holdown"] = int(summary["hold"])
         entry["holdown_multiplier"] = int(summary["mult"])
     _parse_details(lines, entry)
-    entry.setdefault("local_address", summary["neighbor"])
     return cast(BfdSessionEntry, entry)
 
 

@@ -41,8 +41,8 @@ class QueueEntry(TypedDict):
 class ShowAaaMethodListsAuthenticationResult(TypedDict):
     """Schema for 'show aaa method-lists authentication' parsed output."""
 
-    queues: dict[str, QueueEntry]
-    permanent_lists: dict[str, MethodListEntry]
+    queues: NotRequired[dict[str, QueueEntry]]
+    permanent_lists: NotRequired[dict[str, MethodListEntry]]
 
 
 @dataclass
@@ -53,6 +53,7 @@ class _ParseState:
     permanent_lists: dict[str, MethodListEntry] = field(default_factory=dict)
     current_queue: str | None = None
     in_permanent: bool = False
+    saw_permanent: bool = False
     last_entry: MethodListEntry | None = None
 
 
@@ -88,6 +89,7 @@ def _try_header(raw_line: str, state: _ParseState) -> bool:
     if _PERMANENT_HEADER_RE.match(raw_line):
         state.current_queue = None
         state.in_permanent = True
+        state.saw_permanent = True
         state.last_entry = None
         return True
     return False
@@ -178,8 +180,9 @@ class ShowAaaMethodListsAuthenticationParser(
             msg = "No AAA authentication queues or permanent lists found in output"
             raise ValueError(msg)
 
-        result: dict = {
-            "queues": state.queues,
-            "permanent_lists": state.permanent_lists,
-        }
+        result: dict = {}
+        if state.queues:
+            result["queues"] = state.queues
+        if state.saw_permanent:
+            result["permanent_lists"] = state.permanent_lists
         return cast(ShowAaaMethodListsAuthenticationResult, result)
