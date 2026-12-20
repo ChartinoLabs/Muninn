@@ -29,7 +29,7 @@ class Peer(TypedDict):
 class Result(TypedDict):
     """Global SA limits and peer table."""
 
-    peers: dict[str, Peer]
+    peers: NotRequired[dict[str, Peer]]
     max_external_sas: NotRequired[int]
     current_external_active_sas: NotRequired[int]
     out_of_resource_handling: NotRequired[str]
@@ -82,7 +82,7 @@ class ShowMsdpSummaryParser(BaseParser[Result]):
     def parse(cls, output: str) -> Result:
         """Extract msdp summary data."""
         lines = [line.strip() for line in output.splitlines()]
-        result: Result = {"peers": {}}
+        result: Result = {}
         fields = labels(lines)
         if "Maximum External SA's Global" in fields:
             result["max_external_sas"] = int(fields["Maximum External SA's Global"])
@@ -96,13 +96,14 @@ class ShowMsdpSummaryParser(BaseParser[Result]):
                     "Out of Resource Handling "
                 )
             elif line and _is_address(address := line.split()[0]):
-                if address in result["peers"]:
+                peers = result.setdefault("peers", {})
+                if address in peers:
                     raise ValueError(line)
-                result["peers"][address] = _peer(line)
-        if (
-            not result["peers"]
-            and len(result) == 1
-            and "MSDP Peer Status Summary" not in lines
-        ):
+                peers[address] = _peer(line)
+        if not result and "MSDP Peer Status Summary" not in lines:
             raise ValueError("Missing MSDP summary")
+        if "MSDP Peer Status Summary" in lines or any(
+            line.startswith("Peer Address") for line in lines
+        ):
+            result.setdefault("peers", {})
         return result

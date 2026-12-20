@@ -24,7 +24,7 @@ class Restart(TypedDict):
 
     forwarding_state_hold_timer: NotRequired[str]
     neighbor_count: NotRequired[int]
-    neighbors: dict[str, Neighbor]
+    neighbors: NotRequired[dict[str, Neighbor]]
 
 
 def _neighbor(result: Restart, line: str) -> None:
@@ -39,9 +39,10 @@ def _neighbor(result: Restart, line: str) -> None:
         entry["liveness_timer"] = live
     if recovery.lower() not in {"-", "n/a", "none"}:
         entry["recovery_timer"] = recovery
-    if address in result["neighbors"]:
+    neighbors = result.setdefault("neighbors", {})
+    if address in neighbors:
         raise ValueError("Duplicate GR neighbor")
-    result["neighbors"][address] = entry
+    neighbors[address] = entry
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp graceful-restart")
@@ -53,8 +54,7 @@ class ShowMplsLdpGracefulRestartParser(BaseParser[Restart]):
     @classmethod
     def parse(cls, output: str) -> Restart:
         """Return structured mpls ldp graceful-restart data."""
-        result = Restart(neighbors={})
-        header = False
+        result = Restart()
         for raw in output.splitlines():
             line = raw.strip()
             if m := re.fullmatch(r"Forwarding State Hold timer\s*:\s*(.+)", line):
@@ -62,9 +62,11 @@ class ShowMplsLdpGracefulRestartParser(BaseParser[Restart]):
             elif m := re.fullmatch(r"GR Neighbors\s*:\s*(\d+)", line):
                 result["neighbor_count"] = int(m[1])
             elif line.startswith("Neighbor ID"):
-                header = True
+                result.setdefault("neighbors", {})
             elif re.match(rf"{IP_ADDRESS}(?=\s|$)", line):
                 _neighbor(result, line)
-        if not header and len(result) == 1 and not result["neighbors"]:
+        if result.get("neighbor_count") == 0:
+            result.setdefault("neighbors", {})
+        if not result:
             raise ValueError("No graceful restart data")
         return result

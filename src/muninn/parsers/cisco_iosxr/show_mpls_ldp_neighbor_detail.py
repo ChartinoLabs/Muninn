@@ -48,7 +48,7 @@ class LdpSessionProtection(TypedDict):
     """LDP session protection status."""
 
     enabled: bool
-    state: str
+    state: NotRequired[str]
     duration_seconds: NotRequired[int]
 
 
@@ -265,16 +265,19 @@ class _Block:
             self._feed_discovery_source(line)
 
     def _feed_discovery_source(self, line: str) -> None:
+        match = _TARGETED_RE.match(line)
+        if not match and " " in line:
+            return
         sources = self.entry.setdefault("discovery_sources", {})
         af_sources = sources.setdefault(self.sub, {})
-        if match := _TARGETED_RE.match(line):
+        if match:
             flags = set(match.group("flags").split("/"))
             af_sources.setdefault("targeted", {})[match.group("target")] = {
                 "local_address": match.group("local"),
                 "active": "active" in flags,
                 "passive": "passive" in flags,
             }
-        elif " " not in line:
+        else:
             # Only a bare interface name; unseen source formats are skipped.
             intf = canonical_interface_name(line, os=OS.CISCO_IOSXR)
             af_sources.setdefault("interfaces", []).append(intf)
@@ -287,7 +290,9 @@ class _Block:
             caps[match.group("code")] = match.group("desc")
 
     def _feed_session_protection(self, line: str) -> None:
-        if match := _SESSION_PROT_RE.match(line):
+        if line == "Disabled":
+            self.entry["session_protection"] = {"enabled": False}
+        elif match := _SESSION_PROT_RE.match(line):
             self.entry["session_protection"] = {
                 "enabled": match.group("enabled") == "Enabled",
                 "state": match.group("state"),
