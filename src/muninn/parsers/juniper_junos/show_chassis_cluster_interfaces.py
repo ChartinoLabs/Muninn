@@ -57,12 +57,12 @@ class ShowChassisClusterInterfacesResult(TypedDict):
     """
 
     control_link_status: str
-    control_interfaces: dict[str, ControlInterface]
+    control_interfaces: NotRequired[dict[str, ControlInterface]]
     fabric_link_status: str
-    fabric_interfaces: dict[str, FabricInterface]
-    redundant_ethernet_interfaces: dict[str, RedundantEthernetInterface]
-    redundant_pseudo_interfaces: dict[str, RedundantPseudoInterface]
-    monitored_interfaces: dict[str, MonitoredInterface]
+    fabric_interfaces: NotRequired[dict[str, FabricInterface]]
+    redundant_ethernet_interfaces: NotRequired[dict[str, RedundantEthernetInterface]]
+    redundant_pseudo_interfaces: NotRequired[dict[str, RedundantPseudoInterface]]
+    monitored_interfaces: NotRequired[dict[str, MonitoredInterface]]
 
 
 @register(OS.JUNIPER_JUNOS, "show chassis cluster interfaces")
@@ -106,11 +106,17 @@ class ShowChassisClusterInterfacesParser(
 
     # Section headers mapped to section keys
     _SECTION_HEADERS: ClassVar[tuple[tuple[re.Pattern[str], str], ...]] = (
-        (re.compile(r"^Control interfaces:"), "control"),
-        (re.compile(r"^Fabric interfaces:"), "fabric"),
-        (re.compile(r"^Redundant-ethernet Information:"), "reth"),
-        (re.compile(r"^Redundant-pseudo-interface Information:"), "pseudo"),
-        (re.compile(r"^Interface Monitoring:"), "monitoring"),
+        (re.compile(r"^Control interfaces:"), "control_interfaces"),
+        (re.compile(r"^Fabric interfaces:"), "fabric_interfaces"),
+        (
+            re.compile(r"^Redundant-ethernet Information:"),
+            "redundant_ethernet_interfaces",
+        ),
+        (
+            re.compile(r"^Redundant-pseudo-interface Information:"),
+            "redundant_pseudo_interfaces",
+        ),
+        (re.compile(r"^Interface Monitoring:"), "monitored_interfaces"),
     )
 
     @classmethod
@@ -136,21 +142,14 @@ class ShowChassisClusterInterfacesParser(
         """
         control_link_status = ""
         fabric_link_status = ""
-        control_interfaces: dict[str, ControlInterface] = {}
-        fabric_interfaces: dict[str, FabricInterface] = {}
-        reth_interfaces: dict[str, RedundantEthernetInterface] = {}
-        pseudo_interfaces: dict[str, RedundantPseudoInterface] = {}
-        monitored_interfaces: dict[str, MonitoredInterface] = {}
-
-        # Map section keys to their parse functions and data dicts
-        dispatch: dict[str, tuple[Callable[..., Any], dict[str, Any]]] = {
-            "control": (cls._parse_control_line, control_interfaces),
-            "fabric": (cls._parse_fabric_line, fabric_interfaces),
-            "reth": (cls._parse_reth_line, reth_interfaces),
-            "pseudo": (cls._parse_pseudo_line, pseudo_interfaces),
-            "monitoring": (cls._parse_monitoring_line, monitored_interfaces),
+        sections: dict[str, dict[str, Any]] = {}
+        dispatch: dict[str, Callable[..., Any]] = {
+            "control_interfaces": cls._parse_control_line,
+            "fabric_interfaces": cls._parse_fabric_line,
+            "redundant_ethernet_interfaces": cls._parse_reth_line,
+            "redundant_pseudo_interfaces": cls._parse_pseudo_line,
+            "monitored_interfaces": cls._parse_monitoring_line,
         }
-
         section = ""
 
         for line in output.splitlines():
@@ -170,12 +169,12 @@ class ShowChassisClusterInterfacesParser(
             new_section = cls._detect_section(stripped)
             if new_section is not None:
                 section = new_section
+                sections.setdefault(section, {})
                 continue
 
             # Dispatch to section-specific parser
             if section in dispatch:
-                handler, data = dispatch[section]
-                handler(line, data)
+                dispatch[section](line, sections[section])
 
         if not control_link_status:
             msg = "Control link status not found in output"
@@ -184,15 +183,11 @@ class ShowChassisClusterInterfacesParser(
             msg = "Fabric link status not found in output"
             raise ValueError(msg)
 
-        return ShowChassisClusterInterfacesResult(
-            control_link_status=control_link_status,
-            control_interfaces=control_interfaces,
-            fabric_link_status=fabric_link_status,
-            fabric_interfaces=fabric_interfaces,
-            redundant_ethernet_interfaces=reth_interfaces,
-            redundant_pseudo_interfaces=pseudo_interfaces,
-            monitored_interfaces=monitored_interfaces,
-        )
+        return {
+            "control_link_status": control_link_status,
+            "fabric_link_status": fabric_link_status,
+            **sections,
+        }
 
     @classmethod
     def _parse_control_line(

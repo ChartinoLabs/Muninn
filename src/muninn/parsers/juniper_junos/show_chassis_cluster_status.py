@@ -26,7 +26,7 @@ class RedundancyGroup(TypedDict):
     """Schema for a single redundancy group."""
 
     failover_count: int
-    nodes: dict[str, RedundancyGroupNode]
+    nodes: NotRequired[dict[str, RedundancyGroupNode]]
 
 
 class ShowChassisClusterStatusResult(TypedDict):
@@ -120,9 +120,11 @@ class ShowChassisClusterStatusParser(
         redundancy_groups: dict[str, RedundancyGroup] = {}
         current_group: str | None = None
 
+        has_node_table = False
         for line in output.splitlines():
             stripped = line.strip()
-            if not stripped:
+            if stripped.split()[:2] == ["Node", "Priority"]:
+                has_node_table = True
                 continue
 
             if match := cls._CLUSTER_ID.match(stripped):
@@ -133,13 +135,15 @@ class ShowChassisClusterStatusParser(
                 current_group = match.group("group")
                 redundancy_groups[current_group] = RedundancyGroup(
                     failover_count=int(match.group("failover")),
-                    nodes={},
                 )
+                if has_node_table:
+                    redundancy_groups[current_group]["nodes"] = {}
                 continue
 
             if current_group is not None and (match := cls._NODE_LINE.match(stripped)):
                 node = cls._build_node(match)
-                redundancy_groups[current_group]["nodes"][match.group("node")] = node
+                nodes = redundancy_groups[current_group].setdefault("nodes", {})
+                nodes[match.group("node")] = node
 
         if cluster_id is None:
             msg = "No cluster ID found in output"

@@ -24,7 +24,7 @@ class RoutingTableEntry(TypedDict):
     active: int
     holddown: int
     hidden: int
-    protocols: dict[str, ProtocolEntry]
+    protocols: NotRequired[dict[str, ProtocolEntry]]
 
 
 class HighwaterEntry(TypedDict):
@@ -62,8 +62,8 @@ class ShowRouteSummaryResult(TypedDict):
 
     autonomous_system: int | str
     router_id: str
-    highwater_mark: HighwaterMark
-    tables: dict[str, RoutingTableEntry]
+    highwater_mark: NotRequired[HighwaterMark]
+    tables: NotRequired[dict[str, RoutingTableEntry]]
 
 
 # --- Header patterns ---
@@ -143,13 +143,15 @@ def _parse_tables(lines: list[str]) -> dict[str, RoutingTableEntry]:
                 active=int(m.group("active")),
                 holddown=int(m.group("holddown")),
                 hidden=int(m.group("hidden")),
-                protocols={},
             )
+            if tables[current_table]["total_routes"] == 0:
+                tables[current_table]["protocols"] = {}
             continue
 
         if current_table is not None:
             if m := _PROTO_RE.match(line):
-                tables[current_table]["protocols"][m.group("proto")] = ProtocolEntry(
+                protocols = tables[current_table].setdefault("protocols", {})
+                protocols[m.group("proto")] = ProtocolEntry(
                     routes=int(m.group("routes")),
                     active=int(m.group("active")),
                 )
@@ -209,9 +211,12 @@ class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
         highwater = _parse_highwater(lines)
         tables = _parse_tables(lines)
 
-        return ShowRouteSummaryResult(
+        result = ShowRouteSummaryResult(
             autonomous_system=autonomous_system,
             router_id=router_id,
-            highwater_mark=highwater,
-            tables=tables,
         )
+        if highwater:
+            result["highwater_mark"] = highwater
+        if tables:
+            result["tables"] = tables
+        return result

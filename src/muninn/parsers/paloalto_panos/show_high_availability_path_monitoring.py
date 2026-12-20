@@ -1,7 +1,7 @@
 """Parser for 'show high-availability path-monitoring' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -31,7 +31,7 @@ class ShowHighAvailabilityPathMonitoringResult(TypedDict):
 
     total_paths_monitored: int
     hold_time_ms: int
-    paths: dict[str, PathMonitoringEntry]
+    paths: NotRequired[dict[str, PathMonitoringEntry]]
 
 
 # Total paths monitored
@@ -133,8 +133,10 @@ class ShowHighAvailabilityPathMonitoringParser(
 
         total, hold = _validate_required(total_paths, hold_time)
 
-        return {
+        result: ShowHighAvailabilityPathMonitoringResult = {
             "total_paths_monitored": total,
             "hold_time_ms": hold,
-            "paths": paths,
         }
+        if paths or total == 0:
+            result["paths"] = paths
+        return result

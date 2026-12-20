@@ -22,7 +22,7 @@ class VlanEntry(TypedDict):
     tag: int
     routing_instance: str
     description: NotRequired[str]
-    interfaces: dict[str, VlanInterfaceEntry]
+    interfaces: NotRequired[dict[str, VlanInterfaceEntry]]
 
 
 class ShowVlansResult(TypedDict):
@@ -78,9 +78,12 @@ class ShowVlansParser(BaseParser[ShowVlansResult]):
         vlans: dict[str, VlanEntry] = {}
         current_entry: VlanEntry | None = None
 
+        has_interfaces = False
         for line in output.splitlines():
             stripped = line.strip()
 
+            if stripped.startswith("Routing instance") and "Interfaces" in stripped:
+                has_interfaces = True
             if _is_skippable(stripped):
                 continue
 
@@ -89,8 +92,9 @@ class ShowVlansParser(BaseParser[ShowVlansResult]):
                 entry: VlanEntry = {
                     "tag": int(header_match.group("tag")),
                     "routing_instance": header_match.group("instance"),
-                    "interfaces": {},
                 }
+                if has_interfaces:
+                    entry["interfaces"] = {}
                 vlans[header_match.group("name")] = entry
                 current_entry = entry
                 continue
@@ -100,6 +104,8 @@ class ShowVlansParser(BaseParser[ShowVlansResult]):
                 raw_iface = iface_match.group("iface")
                 active = bool(iface_match.group("active"))
                 iface_name = canonical_interface_name(raw_iface, os=OS.JUNIPER_JUNOS)
-                current_entry["interfaces"][iface_name] = {"active": active}
+                current_entry.setdefault("interfaces", {})[iface_name] = {
+                    "active": active
+                }
 
         return {"vlans": vlans}

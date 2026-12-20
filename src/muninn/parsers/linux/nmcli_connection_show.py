@@ -13,7 +13,7 @@ class NmcliConnectionEntry(TypedDict):
     """Schema for a single NetworkManager connection entry."""
 
     uuid: str
-    type: str
+    type: NotRequired[str]
     device: NotRequired[str]
 
 
@@ -61,7 +61,9 @@ def _parse_line(
     conn_type = line[type_col:device_col].strip()
     device = line[device_col:].strip()
 
-    entry = NmcliConnectionEntry(uuid=uuid, type=conn_type)
+    entry = NmcliConnectionEntry(uuid=uuid)
+    if conn_type:
+        entry["type"] = conn_type
     if device and device != _NO_DEVICE_SENTINEL:
         entry["device"] = device
 
