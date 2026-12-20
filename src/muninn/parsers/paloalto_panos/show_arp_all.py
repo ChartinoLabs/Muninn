@@ -25,10 +25,10 @@ class ArpEntry(TypedDict):
 class ShowArpAllResult(TypedDict):
     """Schema for 'show arp all' parsed output."""
 
-    max_entries: int
-    default_timeout: int
-    total_entries: int
-    total_entries_shown: int
+    max_entries: NotRequired[int]
+    default_timeout: NotRequired[int]
+    total_entries: NotRequired[int]
+    total_entries_shown: NotRequired[int]
     entries: dict[str, ArpEntry]
 
 
@@ -132,10 +132,4 @@ class ShowArpAllParser(BaseParser[ShowArpAllResult]):
             msg = "No valid ARP entries found in output"
             raise ValueError(msg)
 
-        return ShowArpAllResult(
-            max_entries=header.get("max_entries", 0),
-            default_timeout=header.get("default_timeout", 0),
-            total_entries=header.get("total_entries", 0),
-            total_entries_shown=header.get("total_entries_shown", 0),
-            entries=entries,
-        )
+        return {**header, "entries": entries}

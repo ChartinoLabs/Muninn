@@ -31,9 +31,9 @@ class HostInfo(TypedDict):
 
     role: str
     state: str
-    active_time: int
-    slots: dict[str, SlotEntry]
-    interfaces: dict[str, InterfaceEntry]
+    active_time: NotRequired[int]
+    slots: NotRequired[dict[str, SlotEntry]]
+    interfaces: NotRequired[dict[str, InterfaceEntry]]
 
 
 class StatefulObjectStats(TypedDict):
@@ -49,24 +49,24 @@ class ShowFailoverResult(TypedDict):
     """Schema for 'show failover' parsed output on Cisco FTD."""
 
     failover_enabled: bool
-    failover_unit: str
-    lan_interface_name: str
-    lan_interface_id: str
-    lan_interface_status: str
-    reconnect_timeout: str
-    unit_poll_frequency: int
-    unit_poll_holdtime: int
-    interface_poll_frequency: int
-    interface_poll_holdtime: int
-    interface_policy: int
-    monitored_interfaces: int
-    max_monitored_interfaces: int
-    failover_replication: str
-    version_ours: str
-    version_mate: str
-    serial_ours: str
-    serial_mate: str
-    last_failover: str
+    failover_unit: NotRequired[str]
+    lan_interface_name: NotRequired[str]
+    lan_interface_id: NotRequired[str]
+    lan_interface_status: NotRequired[str]
+    reconnect_timeout: NotRequired[str]
+    unit_poll_frequency: NotRequired[int]
+    unit_poll_holdtime: NotRequired[int]
+    interface_poll_frequency: NotRequired[int]
+    interface_poll_holdtime: NotRequired[int]
+    interface_policy: NotRequired[int]
+    monitored_interfaces: NotRequired[int]
+    max_monitored_interfaces: NotRequired[int]
+    failover_replication: NotRequired[str]
+    version_ours: NotRequired[str]
+    version_mate: NotRequired[str]
+    serial_ours: NotRequired[str]
+    serial_mate: NotRequired[str]
+    last_failover: NotRequired[str]
     this_host: HostInfo
     other_host: HostInfo
     stateful_failover_stats: NotRequired[dict[str, StatefulObjectStats]]
@@ -225,9 +225,7 @@ class ShowFailoverParser(BaseParser["ShowFailoverResult"]):
 
         role = host_match.group(2)
         state = host_match.group(3).strip()
-        active_time = 0
-        slots: dict[str, SlotEntry] = {}
-        interfaces: dict[str, InterfaceEntry] = {}
+        host_info = HostInfo(role=role, state=state)
 
         idx = start_idx + 1
         while idx < len(lines):
@@ -240,22 +238,22 @@ class ShowFailoverParser(BaseParser["ShowFailoverResult"]):
                 break
 
             if m := cls._ACTIVE_TIME_RE.match(line):
-                active_time = int(m.group(1))
+                host_info["active_time"] = int(m.group(1))
             elif m := cls._SLOT_RE.match(line):
-                slots[m.group(1)] = SlotEntry(
+                host_info.setdefault("slots", {})[m.group(1)] = SlotEntry(
                     model=m.group(2),
                     hw_rev=m.group(3),
                     sw_rev=m.group(4),
                     status=m.group(5),
                 )
             elif m := cls._SLOT_SIMPLE_RE.match(line):
-                slots[m.group(1)] = SlotEntry(
+                host_info.setdefault("slots", {})[m.group(1)] = SlotEntry(
                     model=m.group(2),
                     sw_rev=m.group(3),
                     status=m.group(4),
                 )
             elif m := cls._INTERFACE_RE.match(line):
-                interfaces[m.group(1)] = InterfaceEntry(
+                host_info.setdefault("interfaces", {})[m.group(1)] = InterfaceEntry(
                     ip_address=m.group(2),
                     status=m.group(3),
                     monitored=m.group(4),
@@ -263,13 +261,6 @@ class ShowFailoverParser(BaseParser["ShowFailoverResult"]):
 
             idx += 1
 
-        host_info = HostInfo(
-            role=role,
-            state=state,
-            active_time=active_time,
-            slots=slots,
-            interfaces=interfaces,
-        )
         return host_info, idx
 
     @classmethod
@@ -347,33 +338,9 @@ class ShowFailoverParser(BaseParser["ShowFailoverResult"]):
                 stateful_stats = cls._parse_stateful_stats(lines, idx + 1)
                 break
 
-        result = ShowFailoverResult(
-            failover_enabled=bool(header.get("failover_enabled", False)),
-            failover_unit=str(header.get("failover_unit", "")),
-            lan_interface_name=str(header.get("lan_interface_name", "")),
-            lan_interface_id=str(header.get("lan_interface_id", "")),
-            lan_interface_status=str(header.get("lan_interface_status", "")),
-            reconnect_timeout=str(header.get("reconnect_timeout", "")),
-            unit_poll_frequency=cast(int, header.get("unit_poll_frequency", 0)),
-            unit_poll_holdtime=cast(int, header.get("unit_poll_holdtime", 0)),
-            interface_poll_frequency=cast(
-                int, header.get("interface_poll_frequency", 0)
-            ),
-            interface_poll_holdtime=cast(int, header.get("interface_poll_holdtime", 0)),
-            interface_policy=cast(int, header.get("interface_policy", 0)),
-            monitored_interfaces=cast(int, header.get("monitored_interfaces", 0)),
-            max_monitored_interfaces=cast(
-                int, header.get("max_monitored_interfaces", 0)
-            ),
-            failover_replication=str(header.get("failover_replication", "")),
-            version_ours=str(header.get("version_ours", "")),
-            version_mate=str(header.get("version_mate", "")),
-            serial_ours=str(header.get("serial_ours", "")),
-            serial_mate=str(header.get("serial_mate", "")),
-            last_failover=str(header.get("last_failover", "")),
-            this_host=this_host,
-            other_host=other_host,
-        )
+        result = cast(ShowFailoverResult, header)
+        result["this_host"] = this_host
+        result["other_host"] = other_host
 
         if stateful_stats:
             result["stateful_failover_stats"] = stateful_stats
