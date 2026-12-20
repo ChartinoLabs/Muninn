@@ -24,7 +24,7 @@ _COUNT_RE = re.compile(
 class ShowSpanningTreeInconsistentPortsResult(TypedDict):
     """Schema for 'show spanning-tree inconsistentports' parsed output."""
 
-    vlans: dict[str, dict[str, str]]
+    vlans: NotRequired[dict[str, dict[str, str]]]
     groups: NotRequired[dict[str, dict[str, dict[str, str]]]]
     inconsistent_count: NotRequired[int]
 
@@ -36,9 +36,10 @@ def _try_row(line: str, result: ShowSpanningTreeInconsistentPortsResult) -> bool
         return False
     vlan_id = str(int(match.group("vlan")))
     interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_IOS)
-    vlans = result["vlans"]
     if group := match.group("group"):
         vlans = result.setdefault("groups", {}).setdefault(group, {})
+    else:
+        vlans = result.setdefault("vlans", {})
     vlans.setdefault(vlan_id, {})[interface] = match.group("inconsistency").strip()
     return True
 
@@ -71,7 +72,7 @@ class ShowSpanningTreeInconsistentPortsParser(
         Raises:
             ValueError: If neither rows nor a footer are present.
         """
-        result: ShowSpanningTreeInconsistentPortsResult = {"vlans": {}}
+        result: ShowSpanningTreeInconsistentPortsResult = {}
 
         for line in output.splitlines():
             if (
@@ -88,11 +89,9 @@ class ShowSpanningTreeInconsistentPortsParser(
 
             _try_row(line, result)
 
-        if (
-            not result["vlans"]
-            and "groups" not in result
-            and "inconsistent_count" not in result
-        ):
+        if result.get("inconsistent_count") == 0 and "groups" not in result:
+            result.setdefault("vlans", {})
+        if not result:
             msg = "No inconsistent port data found"
             raise ValueError(msg)
 

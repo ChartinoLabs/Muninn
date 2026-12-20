@@ -63,7 +63,7 @@ class ShowProcessesCpuResult(TypedDict):
     load_five_min: NotRequired[int]
     time_source: NotRequired[str]
     time: NotRequired[str]
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[str, ProcessEntry]]
 
 
 def _parse_summary(lines: list[str], result: dict) -> None:
@@ -126,6 +126,12 @@ class ShowProcessesCpuParser(BaseParser["ShowProcessesCpuResult"]):
         result: dict = {}
 
         _parse_summary(lines, result)
-        result["processes"] = _parse_processes(lines)
+        processes = _parse_processes(lines)
+        if (
+            not result
+            or processes
+            or any(line.split()[:2] == ["PID", "Runtime(ms)"] for line in lines)
+        ):
+            result["processes"] = processes
 
         return cast(ShowProcessesCpuResult, result)
