@@ -1,7 +1,7 @@
 """Parser for 'show meraki migration' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,7 +13,7 @@ class ShowMerakiMigrationResult(TypedDict):
     """Schema for 'show meraki migration' parsed output."""
 
     current_booted_mode: str
-    migration_in_progress: str
+    migration_in_progress: NotRequired[str]
 
 
 _KV_RE = re.compile(r"^\s+(.+?):\s+(.+?)\s*$")
@@ -36,7 +36,7 @@ class ShowMerakiMigrationParser(BaseParser[ShowMerakiMigrationResult]):
     def parse(cls, output: str) -> ShowMerakiMigrationResult:
         """Parse 'show meraki migration' output."""
         mode = ""
-        mig = ""
+        mig = None
         for line in output.splitlines():
             if "Meraki Mode Migration" in line or set(line.strip()) <= {"-"}:
                 continue
@@ -51,7 +51,7 @@ class ShowMerakiMigrationParser(BaseParser[ShowMerakiMigrationResult]):
         if not mode:
             msg = "Meraki migration status not found"
             raise ValueError(msg)
-        return {
-            "current_booted_mode": mode,
-            "migration_in_progress": mig,
-        }
+        result = ShowMerakiMigrationResult(current_booted_mode=mode)
+        if mig is not None:
+            result["migration_in_progress"] = mig
+        return result

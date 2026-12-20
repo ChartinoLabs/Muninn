@@ -109,7 +109,7 @@ _HTTPS_FIELDS: dict[str, tuple[str, str]] = {
 class HttpServerStatus(TypedDict):
     """Schema for the plaintext HTTP server section."""
 
-    enabled: bool
+    enabled: NotRequired[bool]
     port: NotRequired[int]
     active_supplementary_listener_ports: NotRequired[list[int]]
     authentication_method: NotRequired[str]
@@ -136,7 +136,7 @@ class HttpServerStatus(TypedDict):
 class HttpSecureServerStatus(TypedDict):
     """Schema for the HTTPS (HTTP secure) server section."""
 
-    enabled: bool
+    enabled: NotRequired[bool]
     capability_present: NotRequired[bool]
     port: NotRequired[int]
     ciphersuite: NotRequired[list[str]]
@@ -153,8 +153,8 @@ class HttpSecureServerStatus(TypedDict):
 class ShowIpHttpServerStatusResult(TypedDict):
     """Schema for 'show ip http server status' parsed output."""
 
-    http_server: HttpServerStatus
-    http_secure_server: HttpSecureServerStatus
+    http_server: NotRequired[HttpServerStatus]
+    http_secure_server: NotRequired[HttpSecureServerStatus]
 
 
 _PLACEHOLDERS = {"none", "n/a", "-", ""}
@@ -339,15 +339,9 @@ class ShowIpHttpServerStatusParser(BaseParser[ShowIpHttpServerStatusResult]):
             )
             raise ValueError(msg)
 
-        # Both sub-sections must report an `enabled` field so that the
-        # Required marker on the TypedDict holds. If the device omitted one
-        # (rare on modern IOS-XE), default to False so consumers always have
-        # a known boolean.
-        http_server.setdefault("enabled", False)
-        http_secure_server.setdefault("enabled", False)
-
-        result: dict = {
-            "http_server": http_server,
-            "http_secure_server": http_secure_server,
-        }
+        result: dict = {}
+        if http_server:
+            result["http_server"] = http_server
+        if http_secure_server:
+            result["http_secure_server"] = http_secure_server
         return cast(ShowIpHttpServerStatusResult, result)

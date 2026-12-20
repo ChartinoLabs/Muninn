@@ -14,7 +14,7 @@ class RestartProcess(TypedDict):
 
     router_id: str
     helper_enabled: bool
-    strict_lsa_checking: bool
+    strict_lsa_checking: NotRequired[bool]
     restarting_neighbors: NotRequired[int]
 
 
@@ -43,8 +43,10 @@ class ShowIpv6OspfGracefulRestartParser(BaseParser[ShowIpv6OspfGracefulRestartRe
                 entry = RestartProcess(
                     router_id=header[1],
                     helper_enabled=helper[1] == "enabled",
-                    strict_lsa_checking="strict-lsa-checking enabled" in section,
                 )
+                strict = re.search(r"strict-lsa-checking (enabled|disabled)", section)
+                if strict:
+                    entry["strict_lsa_checking"] = strict[1] == "enabled"
                 count = re.search(
                     r"neighbors performing Graceful Restart is (\d+)", section
                 )

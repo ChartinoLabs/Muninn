@@ -119,7 +119,7 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     Top-level keys: tag (IS-IS instance tag) and levels containing LSP entries.
     """
 
-    tag: str
+    tag: NotRequired[str]
     levels: dict[str, dict[str, IsisLspEntry]]
 
 
@@ -387,7 +387,7 @@ class _ParseState:
     )
 
     def __init__(self) -> None:
-        self.tag: str = "null"
+        self.tag: str | None = None
         self.levels: dict[str, dict[str, IsisLspEntry]] = {}
         self.current_level: str | None = None
         self.current_lsp: IsisLspEntry | None = None
@@ -689,6 +689,8 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
             msg = "No IS-IS LSP entries found in output"
             raise ValueError(msg)
 
+        if state.tag is None:
+            return {"levels": state.levels}
         return {"tag": state.tag, "levels": state.levels}
 
     @classmethod

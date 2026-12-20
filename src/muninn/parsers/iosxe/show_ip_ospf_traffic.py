@@ -15,22 +15,22 @@ class GlobalCounters(TypedDict):
     """Global OSPF traffic counters."""
 
     last_clearing: str
-    received_total: int
-    received_checksum_errors: int
-    received_hello: int
-    received_database_desc: int
-    received_link_state_req: int
-    received_link_state_updates: int
-    received_link_state_acks: int
-    sent_total: int
-    sent_hello: int
-    sent_database_desc: int
-    sent_link_state_req: int
-    sent_link_state_updates: int
-    sent_link_state_acks: int
+    received_total: NotRequired[int]
+    received_checksum_errors: NotRequired[int]
+    received_hello: NotRequired[int]
+    received_database_desc: NotRequired[int]
+    received_link_state_req: NotRequired[int]
+    received_link_state_updates: NotRequired[int]
+    received_link_state_acks: NotRequired[int]
+    sent_total: NotRequired[int]
+    sent_hello: NotRequired[int]
+    sent_database_desc: NotRequired[int]
+    sent_link_state_req: NotRequired[int]
+    sent_link_state_updates: NotRequired[int]
+    sent_link_state_acks: NotRequired[int]
 
 
-class QueueStats(TypedDict):
+class QueueStats(TypedDict, total=False):
     """Per-queue statistics (InputQ, UpdateQ, OutputQ)."""
 
     limit: int
@@ -55,10 +55,10 @@ class QueueStats(TypedDict):
 class ProcessQueueStats(TypedDict):
     """Queue statistics for an OSPF process."""
 
-    router_id: str
-    input_queue: QueueStats
-    update_queue: QueueStats
-    output_queue: QueueStats
+    router_id: NotRequired[str]
+    input_queue: NotRequired[QueueStats]
+    update_queue: NotRequired[QueueStats]
+    output_queue: NotRequired[QueueStats]
 
 
 class InterfacePacketCounters(TypedDict):
@@ -100,7 +100,7 @@ class InterfaceLsaErrors(TypedDict):
     checksum: NotRequired[int]
 
 
-class InterfaceStats(TypedDict):
+class InterfaceStats(TypedDict, total=False):
     """Per-interface OSPF traffic statistics."""
 
     last_clearing: str
@@ -124,8 +124,8 @@ class ShowIpOspfTrafficResult(TypedDict):
     """Schema for 'show ip ospf traffic' parsed output."""
 
     global_counters: GlobalCounters
-    processes: dict[str, ProcessQueueStats]
-    interfaces: dict[str, InterfaceStats]
+    processes: NotRequired[dict[str, ProcessQueueStats]]
+    interfaces: NotRequired[dict[str, InterfaceStats]]
 
 
 # Module-level compiled regexes
@@ -235,9 +235,9 @@ def _apply_queue_line(
 
     key = _queue_label_to_key(label, queue_section)
     if key:
-        queues["input_queue"][key] = values[0]
-        queues["update_queue"][key] = values[1]
-        queues["output_queue"][key] = values[2]
+        queues.setdefault("input_queue", {})[key] = values[0]
+        queues.setdefault("update_queue", {})[key] = values[1]
+        queues.setdefault("output_queue", {})[key] = values[2]
 
     return _SECTION_LABELS.get(label, queue_section)
 
@@ -249,7 +249,7 @@ def _parse_queue_stats(
     processes: dict[str, ProcessQueueStats] = {}
     idx = start
     current_process_id: str | None = None
-    current_router_id: str = ""
+    current_router_id: str | None = None
     queues: dict[str, dict[str, int]] = {}
     queue_section: str = ""
 
@@ -267,11 +267,7 @@ def _parse_queue_stats(
         if m:
             if current_process_id is None:
                 current_process_id = m.group(1)
-            queues = {
-                "input_queue": {},
-                "update_queue": {},
-                "output_queue": {},
-            }
+            queues = {}
             idx += 1
             continue
 
@@ -288,13 +284,10 @@ def _parse_queue_stats(
 
     # Store process if collected
     if current_process_id is not None and current_process_id not in processes:
-        processes[current_process_id] = cast(
-            ProcessQueueStats,
-            {
-                "router_id": current_router_id,
-                **queues,
-            },
-        )
+        process = cast(ProcessQueueStats, queues)
+        if current_router_id is not None:
+            process["router_id"] = current_router_id
+        processes[current_process_id] = process
 
     return processes, idx
 
@@ -495,8 +488,9 @@ class ShowIpOspfTrafficParser(BaseParser[ShowIpOspfTrafficResult]):
             msg = "Missing required field: global_counters.last_clearing"
             raise ValueError(msg)
 
-        return ShowIpOspfTrafficResult(
-            global_counters=global_counters,
-            processes=processes,
-            interfaces=interfaces,
-        )
+        result = ShowIpOspfTrafficResult(global_counters=global_counters)
+        if processes:
+            result["processes"] = processes
+        if interfaces or any("Interface statistics:" in line for line in lines):
+            result["interfaces"] = interfaces
+        return result
