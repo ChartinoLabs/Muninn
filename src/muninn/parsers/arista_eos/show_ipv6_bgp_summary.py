@@ -44,7 +44,7 @@ class VrfEntry(TypedDict):
 
     router_id: str
     local_as: str
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 class ShowIpv6BgpSummaryResult(TypedDict):
@@ -166,11 +166,10 @@ def _parse_vrf_section(lines: list[str]) -> VrfEntry:
         msg = "Missing BGP router identifier or local AS number"
         raise ValueError(msg)
 
-    return {
-        "router_id": router_id,
-        "local_as": local_as,
-        "neighbors": neighbors,
-    }
+    entry = VrfEntry(router_id=router_id, local_as=local_as)
+    if split_columns is not None:
+        entry["neighbors"] = neighbors
+    return entry
 
 
 def _split_vrf_sections(output: str) -> dict[str, list[str]]:

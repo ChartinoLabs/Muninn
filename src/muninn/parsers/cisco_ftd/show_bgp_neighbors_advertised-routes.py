@@ -17,7 +17,7 @@ class RouteEntry(TypedDict):
     metric: NotRequired[int]
     local_pref: NotRequired[int]
     weight: int
-    path: str
+    path: NotRequired[str]
 
 
 class ShowBgpNeighborsAdvertisedRoutesResult(TypedDict):
@@ -26,8 +26,8 @@ class ShowBgpNeighborsAdvertisedRoutesResult(TypedDict):
     bgp_operational: bool
     table_version: NotRequired[int]
     router_id: NotRequired[str]
-    total_prefixes: int
-    routes: dict[str, RouteEntry]
+    total_prefixes: NotRequired[int]
+    routes: NotRequired[dict[str, RouteEntry]]
 
 
 # --- Header pattern ---
@@ -134,8 +134,9 @@ def _build_route_entry(
         "status_codes": status_codes,
         "next_hop": next_hop,
         "weight": int(weight_str),
-        "path": path_str,
     }
+    if path_str:
+        entry["path"] = path_str
 
     if metric_str is not None:
         entry["metric"] = int(metric_str)
@@ -281,18 +282,16 @@ class ShowBgpNeighborsAdvertisedRoutesParser(
         """Parse 'show bgp neighbors <neighbor> advertised-routes' output."""
         # Detect non-operational BGP
         if "% BGP cannot run" in output:
-            # Extract total_prefixes if present, default to 0
-            total = 0
+            result = ShowBgpNeighborsAdvertisedRoutesResult(bgp_operational=False)
             for line in output.splitlines():
-                m = _TOTAL_PREFIXES_RE.match(line.strip())
-                if m:
-                    total = int(m.group(1))
+                if _COLUMN_HEADER_RE.match(line):
+                    result["routes"] = {}
+                if match := _TOTAL_PREFIXES_RE.match(line.strip()):
+                    result["total_prefixes"] = int(match.group(1))
+                    if result["total_prefixes"] == 0:
+                        result["routes"] = {}
                     break
-            return {
-                "bgp_operational": False,
-                "total_prefixes": total,
-                "routes": {},
-            }
+            return result
 
         table_version, router_id, total_prefixes, routes = _process_lines(
             output.splitlines()

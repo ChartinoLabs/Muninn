@@ -4,7 +4,7 @@ Cisco FTD ``show bgp neighbors`` displays detailed information about each BGP
 neighbor including session state, timers, message counters, BFD/fall-over
 status, and per-address-family prefix statistics.
 
-The parser produces a result containing a ``bgp_operational`` boolean
+The parser produces a result containing an optional ``bgp_operational`` boolean
 indicating whether BGP is functioning (``False`` when the output contains
 "% BGP cannot run"), and a ``neighbors`` dict keyed by neighbor IP address
 with operational state information for each peer.
@@ -42,7 +42,7 @@ class BgpNeighborEntry(TypedDict):
 class ShowBgpNeighborsResult(TypedDict):
     """Top-level result for 'show bgp neighbors' on Cisco FTD."""
 
-    bgp_operational: bool
+    bgp_operational: NotRequired[bool]
     neighbors: dict[str, BgpNeighborEntry]
 
 
@@ -230,8 +230,6 @@ class ShowBgpNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
         Raises:
             ValueError: If no neighbor blocks are found in the output.
         """
-        bgp_operational = "% BGP cannot run" not in output
-
         blocks = _split_neighbor_blocks(output)
         if not blocks:
             msg = "No BGP neighbor data found in output"
@@ -241,7 +239,9 @@ class ShowBgpNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
         for ip, vrf, remote_as, link_type, lines in blocks:
             neighbors[ip] = _build_neighbor_entry(vrf, remote_as, link_type, lines)
 
-        return ShowBgpNeighborsResult(
-            bgp_operational=bgp_operational,
-            neighbors=neighbors,
-        )
+        result = ShowBgpNeighborsResult(neighbors=neighbors)
+        if "% BGP cannot run" in output:
+            result["bgp_operational"] = False
+        elif any(peer.get("bgp_state") == "Established" for peer in neighbors.values()):
+            result["bgp_operational"] = True
+        return result

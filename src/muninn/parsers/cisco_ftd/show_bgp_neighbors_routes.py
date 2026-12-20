@@ -26,8 +26,8 @@ class ShowBgpNeighborsRoutesResult(TypedDict):
     bgp_operational: bool
     table_version: NotRequired[int]
     router_id: NotRequired[str]
-    total_prefixes: int
-    routes: dict[str, RouteEntry]
+    total_prefixes: NotRequired[int]
+    routes: NotRequired[dict[str, RouteEntry]]
 
 
 # --- Header patterns ---
@@ -273,13 +273,12 @@ class ShowBgpNeighborsRoutesParser(BaseParser["ShowBgpNeighborsRoutesResult"]):
             _process_line(state, line)
 
         if not state.bgp_operational:
-            return {
-                "bgp_operational": False,
-                "total_prefixes": state.total_prefixes
-                if state.total_prefixes is not None
-                else 0,
-                "routes": {},
-            }
+            result = ShowBgpNeighborsRoutesResult(bgp_operational=False)
+            if state.total_prefixes is not None:
+                result["total_prefixes"] = state.total_prefixes
+            if state.in_routes_section or state.total_prefixes == 0:
+                result["routes"] = state.routes
+            return result
 
         if state.table_version is None or state.router_id is None:
             msg = "Could not parse BGP table version or router ID from output"
@@ -289,10 +288,12 @@ class ShowBgpNeighborsRoutesParser(BaseParser["ShowBgpNeighborsRoutesResult"]):
             msg = "Could not parse total number of prefixes from output"
             raise ValueError(msg)
 
-        return {
-            "bgp_operational": True,
-            "table_version": state.table_version,
-            "router_id": state.router_id,
-            "total_prefixes": state.total_prefixes,
-            "routes": state.routes,
-        }
+        result = ShowBgpNeighborsRoutesResult(
+            bgp_operational=True,
+            table_version=state.table_version,
+            router_id=state.router_id,
+            total_prefixes=state.total_prefixes,
+        )
+        if state.in_routes_section or state.total_prefixes == 0:
+            result["routes"] = state.routes
+        return result

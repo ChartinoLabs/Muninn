@@ -20,7 +20,7 @@ class AclEntry(TypedDict):
     sequence: int
     action: str
     line: str
-    parsed: AclParsedFields
+    parsed: NotRequired[AclParsedFields]
 
 
 class AccessList(TypedDict):
@@ -67,10 +67,10 @@ def _is_address_or_keyword(token: str) -> bool:
     return bool(_IPV4_ADDRESS_START_RE.match(token))
 
 
-def _parse_address(tokens: list[str], index: int) -> tuple[AddressSpec, int]:
+def _parse_address(tokens: list[str], index: int) -> tuple[AddressSpec | None, int]:
     """Parse an address specification at ``tokens[index]``."""
     if index >= len(tokens):
-        return {"kind": "unknown"}, index
+        return None, index
 
     token = tokens[index]
     if token == "any":  # nosec B105
@@ -94,13 +94,18 @@ def _parse_port_spec(tokens: list[str], index: int) -> tuple[PortSpec | None, in
     next_index = index + 1
     if operator == "range":
         ports = tokens[next_index : next_index + 2]
-        return {"operator": operator, "ports": ports}, next_index + 2
-
-    ports: list[str] = []
-    while next_index < len(tokens) and not _is_address_or_keyword(tokens[next_index]):
-        ports.append(tokens[next_index])
-        next_index += 1
-    return {"operator": operator, "ports": ports}, next_index
+        next_index += 2
+    else:
+        ports = []
+        while next_index < len(tokens) and not _is_address_or_keyword(
+            tokens[next_index]
+        ):
+            ports.append(tokens[next_index])
+            next_index += 1
+    spec: PortSpec = {"operator": operator}
+    if ports:
+        spec["ports"] = ports
+    return spec, next_index
 
 
 def _parse_trailing_modifiers(parsed: AclParsedFields, tokens: list[str]) -> None:
@@ -155,14 +160,16 @@ def _parse_ace_body(rest: str) -> AclParsedFields:
     index = 1
 
     source, index = _parse_address(tokens, index)
-    parsed["source"] = source
+    if source is not None:
+        parsed["source"] = source
 
     source_port, index = _parse_port_spec(tokens, index)
     if source_port is not None:
         parsed["source_port"] = source_port
 
     destination, index = _parse_address(tokens, index)
-    parsed["destination"] = destination
+    if destination is not None:
+        parsed["destination"] = destination
 
     destination_port, index = _parse_port_spec(tokens, index)
     if destination_port is not None:
@@ -174,12 +181,14 @@ def _parse_ace_body(rest: str) -> AclParsedFields:
 
 def _build_entry(sequence: int, action: str, rest: str) -> AclEntry:
     """Build a typed AclEntry from a raw ACE line."""
-    return {
+    entry: AclEntry = {
         "sequence": sequence,
         "action": action,
         "line": f"{action} {rest}",
-        "parsed": _parse_ace_body(rest),
     }
+    if parsed := _parse_ace_body(rest):
+        entry["parsed"] = parsed
+    return entry
 
 
 @register(OS.ARISTA_EOS, "show ip access-lists")

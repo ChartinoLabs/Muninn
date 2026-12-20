@@ -19,7 +19,7 @@ class PathEntry(TypedDict):
     local_pref: NotRequired[int]
     weight: NotRequired[int]
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteEntry(TypedDict):
@@ -34,7 +34,7 @@ class VrfEntry(TypedDict):
     router_id: str
     local_as: int
     local_as_asdot: NotRequired[str]
-    routes: dict[str, RouteEntry]
+    routes: NotRequired[dict[str, RouteEntry]]
 
 
 class ShowIpBgpResult(TypedDict):
@@ -134,8 +134,9 @@ def _build_path_entry(match: re.Match[str]) -> PathEntry:
 
     entry: PathEntry = {
         "status_codes": status,
-        "origin": origin,
     }
+    if origin:
+        entry["origin"] = origin
 
     if next_hop_raw != _HYPHEN_PLACEHOLDER:
         entry["next_hop"] = next_hop_raw
@@ -206,8 +207,9 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry | None:
     entry: VrfEntry = {
         "router_id": router_id,
         "local_as": local_as,
-        "routes": routes,
     }
+    if in_table:
+        entry["routes"] = routes
     if local_as_asdot is not None:
         entry["local_as_asdot"] = local_as_asdot
     return entry

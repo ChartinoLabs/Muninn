@@ -9,6 +9,16 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 
+class TrafficStatistics(TypedDict, total=False):
+    """Logical counters from the Traffic Statistics section."""
+
+    packets_input: int
+    bytes_input: int
+    packets_output: int
+    bytes_output: int
+    packets_dropped: int
+
+
 class InterfaceEntry(TypedDict):
     """Schema for a single FTD interface entry."""
 
@@ -27,7 +37,7 @@ class InterfaceEntry(TypedDict):
     bytes_input: NotRequired[int]
     packets_output: NotRequired[int]
     bytes_output: NotRequired[int]
-    packets_dropped: NotRequired[int]
+    traffic_statistics: NotRequired[TrafficStatistics]
     input_errors: NotRequired[int]
     output_errors: NotRequired[int]
 
@@ -233,6 +243,7 @@ def _parse_counters(lines: list[str], entry: dict) -> None:
     - Data-plane raw counters (packets input, N bytes, N no buffer)
     - Logical interface Traffic Statistics (packets input, N bytes)
     """
+    traffic: dict[str, int] = {}
     in_traffic_stats = False
 
     for line in lines:
@@ -241,12 +252,14 @@ def _parse_counters(lines: list[str], entry: dict) -> None:
             continue
 
         if in_traffic_stats:
-            if _parse_traffic_stats_line(line, entry):
+            if _parse_traffic_stats_line(line, traffic):
                 continue
             if "Control Point" in line:
                 in_traffic_stats = False
         else:
             _parse_raw_counter_line(line, entry)
+    if traffic:
+        entry["traffic_statistics"] = traffic
 
 
 def _parse_block(name: str, nameif: str, lines: list[str]) -> InterfaceEntry:

@@ -13,9 +13,9 @@ class UptimeInfo(TypedDict):
     """Schema for uptime information."""
 
     weeks: NotRequired[int]
-    days: int
-    hours: int
-    minutes: int
+    days: NotRequired[int]
+    hours: NotRequired[int]
+    minutes: NotRequired[int]
 
 
 class ShowVersionResult(TypedDict):
@@ -110,15 +110,12 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         if match := cls._UPTIME_WEEKS.search(uptime_str):
             result["weeks"] = int(match.group("weeks"))
 
-        days_match = cls._UPTIME_DAYS.search(uptime_str)
-        result["days"] = int(days_match.group("days")) if days_match else 0
-
-        hours_match = cls._UPTIME_HOURS.search(uptime_str)
-        result["hours"] = int(hours_match.group("hours")) if hours_match else 0
-
-        minutes_match = cls._UPTIME_MINUTES.search(uptime_str)
-        result["minutes"] = int(minutes_match.group("minutes")) if minutes_match else 0
-
+        if match := cls._UPTIME_DAYS.search(uptime_str):
+            result["days"] = int(match.group("days"))
+        if match := cls._UPTIME_HOURS.search(uptime_str):
+            result["hours"] = int(match.group("hours"))
+        if match := cls._UPTIME_MINUTES.search(uptime_str):
+            result["minutes"] = int(match.group("minutes"))
         return cast(UptimeInfo, result)
 
     @classmethod
