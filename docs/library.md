@@ -338,7 +338,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
 </style>
 
 <script>
-// IIFE — see previous fix for why we avoid DOMContentLoaded with
+// IIFE - see previous fix for why we avoid DOMContentLoaded with
 // MkDocs Material instant navigation.
 ;(function () {
   var versionSelect = document.getElementById("catalog-version");
@@ -621,7 +621,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
   }
 
   modalCloseBtn.addEventListener("click", closeModal);
-  // Close on Esc — <dialog> does this natively, but also handle backdrop click.
+  // Close on Esc - <dialog> does this natively, but also handle backdrop click.
   modal.addEventListener("close", function () {
     if (expandedKey !== null) {
       expandedKey = null;

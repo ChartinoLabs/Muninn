@@ -94,27 +94,60 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 # IDE autocompletion and type checking work here
 ```
 
-### Fields the Device Did Not Report
+### Handling Unreported Fields
 
-`parse()` leaves them out. `parse_with_nulls()` sets them to `None`, on every parser and on `Muninn`:
+By default, `parse()` omits any field that the CLI output from a device did not report. For example, given an IOS-XE `show ip interface` snippet for an interface with IP processing disabled:
+
+```text
+GigabitEthernet4 is administratively down, line protocol is down
+  Internet protocol processing disabled
+```
+
+Calling `parse()` (or its explicit alias `parse_without_nulls()`) returns only the fields present in the output:
 
 ```python
 from muninn.parsers.iosxe.show_ip_interface import ShowIpInterfaceParser
 
-result = ShowIpInterfaceParser.parse_with_nulls(raw_output)
-result["interfaces"]["GigabitEthernet4"]["mtu"]  # int | None
+ShowIpInterfaceParser.parse(raw_output)
+# {
+#     "interfaces": {
+#         "GigabitEthernet4": {
+#             "status": "administratively down",
+#             "line_protocol": "down",
+#             # ip_address, mtu, proxy_arp, etc. are omitted
+#         }
+#     }
+# }
 ```
 
-A few parsers also have a generated Pydantic model:
+If you prefer a fixed set of keys with `None` for unreported fields, call `parse_with_nulls()` instead (available on every parser and on `Muninn`):
+
+```python
+ShowIpInterfaceParser.parse_with_nulls(raw_output)
+# {
+#     "interfaces": {
+#         "GigabitEthernet4": {
+#             "status": "administratively down",
+#             "line_protocol": "down",
+#             "ip_address": None,
+#             "mtu": None,
+#             "proxy_arp": None,
+#             # ...remaining unreported fields set to None
+#         }
+#     }
+# }
+```
+
+Parsers also provide a generated Pydantic model with the same null behavior, plus attribute access and schema validation:
 
 ```python
 from muninn.models.iosxe.show_ip_interface import ShowIpInterfaceModel
 
 result = ShowIpInterfaceModel.parse(raw_output)
-result.interfaces["GigabitEthernet4"].mtu  # int | None
+result.interfaces["GigabitEthernet4"].mtu  # None (int | None)
 ```
 
-Only fields are filled in. Entries such as interfaces, VRFs and address families appear only if the device reported them. See [Output Strategies](docs/user-guide/output-strategies.md) for how the three compare.
+In both cases, only fields on entries present in the CLI output (such as `mtu` or `ip_address`) are set to `None`. Entries that do not appear in the CLI output (such as other interfaces, VRFs, or address families) are never added. See [Output Strategies](docs/user-guide/output-strategies.md) for a full comparison and performance trade-offs.
 
 ## Documentation
 
