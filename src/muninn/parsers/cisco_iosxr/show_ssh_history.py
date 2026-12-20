@@ -24,7 +24,7 @@ class Channel(TypedDict):
 class History(TypedDict):
     """Channels by direction, then by session and channel ID."""
 
-    incoming: dict[str, dict[str, Channel]]
+    incoming: NotRequired[dict[str, dict[str, Channel]]]
     outgoing: NotRequired[dict[str, dict[str, Channel]]]
 
 
@@ -37,8 +37,9 @@ class ShowSshHistoryParser(BaseParser[History]):
     @classmethod
     def parse(cls, output: str) -> History:
         """Read IOS-XR ssh history output."""
-        result = History(incoming={})
-        sessions = result["incoming"]
+        result = History()
+        incoming: dict[str, dict[str, Channel]] = {}
+        sessions = incoming
         header = False
         output = re.sub(
             r"(?m)^([ \t]*\d+(?:[ \t]+\S+){4}[ \t]+[\da-fA-F]*:[\da-fA-F:]+)"
@@ -52,7 +53,7 @@ class ShowSshHistoryParser(BaseParser[History]):
             elif line.strip().lower() == "outgoing sessions":
                 sessions = result.setdefault("outgoing", {})
             elif line.strip().lower() == "incoming sessions":
-                sessions = result["incoming"]
+                sessions = result.setdefault("incoming", incoming)
             elif line.strip().lower().endswith(" sessions"):
                 sessions = None
             elif header and sessions is not None and re.match(r"\s*\d+(?:\s|$)", line):
@@ -71,4 +72,7 @@ class ShowSshHistoryParser(BaseParser[History]):
                 )
         if not header:
             raise ValueError("Missing SSH history")
+        # A bare history header still reports an empty table.
+        if incoming or not result:
+            result["incoming"] = incoming
         return result
