@@ -77,8 +77,8 @@ class PortChannelMemberEntry(TypedDict):
 class PortChannelInfo(TypedDict):
     """Schema for port-channel information."""
 
-    active_members: int
-    members: dict[str, PortChannelMemberEntry]
+    active_members: NotRequired[int]
+    members: NotRequired[dict[str, PortChannelMemberEntry]]
     pf_jumbo_members: NotRequired[int]
 
 
@@ -106,11 +106,11 @@ class InterfaceEntry(TypedDict):
 
     status: str
     line_protocol: str
-    hardware: str
-    mtu: int
-    bandwidth_kbps: int
-    delay_usec: int
-    encapsulation: str
+    hardware: NotRequired[str]
+    mtu: NotRequired[int]
+    bandwidth_kbps: NotRequired[int]
+    delay_usec: NotRequired[int]
+    encapsulation: NotRequired[str]
     line_protocol_reason: NotRequired[str]
     description: NotRequired[str]
     address: NotRequired[str]
@@ -620,7 +620,7 @@ def _parse_tunnel(lines: list[str]) -> TunnelInfo:
 def _parse_port_channel(lines: list[str]) -> PortChannelInfo:
     """Parse port-channel specific lines."""
     members: dict[str, PortChannelMemberEntry] = {}
-    pc: PortChannelInfo = {"active_members": 0, "members": members}
+    pc: PortChannelInfo = {}
     for line in lines:
         m = _PC_ACTIVE_RE.match(line)
         if m:
@@ -651,6 +651,8 @@ def _parse_port_channel(lines: list[str]) -> PortChannelInfo:
             pc["active_members"] = len(members)
             continue
 
+    if members or pc.get("active_members") == 0:
+        pc["members"] = members
     return pc
 
 

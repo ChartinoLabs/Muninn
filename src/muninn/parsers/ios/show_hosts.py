@@ -59,9 +59,9 @@ class ShowHostsResult(TypedDict):
     name_lookup_view: NotRequired[str]
     default_domain: NotRequired[str]
     domain_list: NotRequired[list[str]]
-    domain_lookup_enabled: bool
-    name_servers: list[str]
-    hosts: dict[str, HostEntry]
+    domain_lookup_enabled: NotRequired[bool]
+    name_servers: NotRequired[list[str]]
+    hosts: NotRequired[dict[str, HostEntry]]
 
 
 def _parse_name_servers(raw: str) -> list[str]:
@@ -133,11 +133,7 @@ class _ParseState:
     )
 
     def __init__(self) -> None:
-        self.result: dict = {
-            "domain_lookup_enabled": False,
-            "name_servers": [],
-            "hosts": {},
-        }
+        self.result: dict = {}
         self.hosts: dict[str, HostEntry] = {}
         self.last_host: str | None = None
         self.in_codes_block = False
@@ -283,7 +279,8 @@ class ShowHostsParser(BaseParser[ShowHostsResult]):
             msg = "No 'show hosts' content recognized in output"
             raise ValueError(msg)
 
-        state.result["hosts"] = state.hosts
+        if state.in_host_table:
+            state.result["hosts"] = state.hosts
         permanent = {
             name: row for name, row in state.hosts.items() if "perm" in row["flags"]
         }

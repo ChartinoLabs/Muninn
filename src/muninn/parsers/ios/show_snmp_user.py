@@ -12,12 +12,12 @@ from muninn.tags import ParserTag
 class SnmpUserEntry(TypedDict):
     """Schema for a single SNMP user entry."""
 
-    engine_id: str
-    storage_type: str
+    engine_id: NotRequired[str]
+    storage_type: NotRequired[str]
     status: NotRequired[str]
-    authentication_protocol: str
+    authentication_protocol: NotRequired[str]
     privacy_protocol: NotRequired[str]
-    group_name: str
+    group_name: NotRequired[str]
     access_list: NotRequired[str]
 
 
@@ -134,16 +134,19 @@ def _match_field_patterns(
 
 def _build_entry(raw: dict[str, str]) -> SnmpUserEntry:
     """Build a typed SnmpUserEntry from raw parsed fields."""
-    entry: SnmpUserEntry = {
-        "engine_id": raw.get("engine_id", ""),
-        "storage_type": raw.get("storage_type", ""),
-        "authentication_protocol": raw.get("authentication_protocol", ""),
-        "group_name": raw.get("group_name", ""),
-    }
+    entry: SnmpUserEntry = {}
+    if "engine_id" in raw:
+        entry["engine_id"] = raw["engine_id"]
+    if "storage_type" in raw:
+        entry["storage_type"] = raw["storage_type"]
+    if "authentication_protocol" in raw:
+        entry["authentication_protocol"] = raw["authentication_protocol"]
+    if "group_name" in raw:
+        entry["group_name"] = raw["group_name"]
     if "status" in raw:
         entry["status"] = raw["status"]
-    privacy = raw.get("privacy_protocol", "")
-    if privacy not in _PLACEHOLDER_HYPHENS:
+    privacy = raw.get("privacy_protocol")
+    if privacy is not None and privacy not in _PLACEHOLDER_HYPHENS:
         entry["privacy_protocol"] = privacy
     if "access_list" in raw:
         acl = raw["access_list"]

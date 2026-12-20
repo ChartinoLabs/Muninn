@@ -16,11 +16,11 @@ class LinkEntry(TypedDict):
 
     type: str
     link_id: str
-    link_data: str
+    link_data: NotRequired[str]
     tos_metrics: NotRequired[int]
     mtid_count: NotRequired[int]
     mtid_metrics: NotRequired[dict[str, int]]
-    metric: int
+    metric: NotRequired[int]
 
 
 class RouterLsaEntry(TypedDict):
@@ -37,7 +37,7 @@ class RouterLsaEntry(TypedDict):
     num_links: NotRequired[int]
     area_border_router: NotRequired[bool]
     as_boundary_router: NotRequired[bool]
-    links: dict[str, LinkEntry]
+    links: NotRequired[dict[str, LinkEntry]]
 
 
 class AreaEntry(TypedDict):
@@ -51,7 +51,7 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     process_id: int
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[str, AreaEntry]]
 
 
 class ShowIpOspfDatabaseRouterResult(ProcessEntry):
@@ -176,10 +176,6 @@ def _parse_link(lines: list[str]) -> LinkEntry | None:
             fields.setdefault("mtid_metrics", {})[m[1]] = int(m[2])
     if "link_id" not in fields:
         return None
-    fields.setdefault("link_data", "")
-    fields.setdefault("metric", 0)
-    if "mtid_count" not in fields:
-        fields.setdefault("tos_metrics", 0)
     return cast(LinkEntry, fields)
 
 
@@ -193,7 +189,8 @@ def _parse_single_lsa(lines: list[str]) -> RouterLsaEntry:
         link = _parse_link(lines[start:end])
         if link:
             links[link["link_id"]] = link
-    entry["links"] = links
+    if links or entry.get("num_links") == 0:
+        entry["links"] = links
     return cast(RouterLsaEntry, entry)
 
 
@@ -252,9 +249,9 @@ class ShowIpOspfDatabaseRouterParser(
         processes: dict[str, ProcessEntry] = {}
         for router_id, pid, lines in split_processes(output):
             areas = _parse_areas(lines)
-            processes[str(pid)] = ProcessEntry(
-                router_id=router_id, process_id=pid, areas=areas
-            )
+            processes[str(pid)] = ProcessEntry(router_id=router_id, process_id=pid)
+            if areas:
+                processes[str(pid)]["areas"] = areas
         result = ShowIpOspfDatabaseRouterResult(**processes.pop(next(iter(processes))))
         if processes:
             result["additional_processes"] = processes

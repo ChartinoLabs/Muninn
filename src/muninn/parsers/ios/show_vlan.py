@@ -15,19 +15,19 @@ class VlanEntry(TypedDict):
     """Schema for a single VLAN entry."""
 
     vlan_id: int
-    name: str
-    status: str
+    name: NotRequired[str]
+    status: NotRequired[str]
     ports: list[str]
     type: NotRequired[str]
-    said: int
-    mtu: int
+    said: NotRequired[int]
+    mtu: NotRequired[int]
     parent: NotRequired[int]
     ring_no: NotRequired[int]
     bridge_no: NotRequired[int]
     stp: NotRequired[str]
     bridge_mode: NotRequired[str]
-    trans1: int
-    trans2: int
+    trans1: NotRequired[int]
+    trans2: NotRequired[int]
     are_hops: NotRequired[int]
     ste_hops: NotRequired[int]
     backup_crf: NotRequired[str]
@@ -38,7 +38,7 @@ class PrivateVlanEntry(TypedDict):
 
     primary: NotRequired[int]
     secondary: int
-    type: str
+    type: NotRequired[str]
     ports: list[str]
 
 
@@ -162,14 +162,12 @@ def _parse_vlan_line(line: str, lines: list[str], i: int) -> tuple[str, VlanEntr
 
     entry: VlanEntry = {
         "vlan_id": int(vlan_field),
-        "name": name,
-        "status": status,
         "ports": _normalize_ports(ports_str),
-        "said": 0,
-        "mtu": 0,
-        "trans1": 0,
-        "trans2": 0,
     }
+    if name:
+        entry["name"] = name
+    if status:
+        entry["status"] = status
     return vlan_field, entry, i
 
 
@@ -295,9 +293,10 @@ def _parse_private_vlan_line(
 
     entry: PrivateVlanEntry = {
         "secondary": int(sec_str),
-        "type": type_str,
         "ports": _normalize_ports(ports_str),
     }
+    if type_str:
+        entry["type"] = type_str
     if pri_str and pri_str.lower() != "none":
         entry["primary"] = int(pri_str)
 
@@ -386,7 +385,7 @@ class ShowVlanParser(BaseParser[ShowVlanResult]):
         basic_start, basic_end = sections["basic"]
         vlans = _parse_basic_table(lines[basic_start + 2 : basic_end])
 
-        # Parse extended table (always present)
+        # Parse extended table (optional)
         if "extended" in sections:
             ext_start, ext_end = sections["extended"]
             _parse_extended_table(lines[ext_start:ext_end], vlans)

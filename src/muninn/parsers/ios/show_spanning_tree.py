@@ -41,11 +41,11 @@ class InterfaceEntry(TypedDict):
 class RootIdEntry(TypedDict):
     """Schema for the Root ID section."""
 
-    priority: int
-    address: str
-    hello_time: int
-    max_age: int
-    forward_delay: int
+    priority: NotRequired[int]
+    address: NotRequired[str]
+    hello_time: NotRequired[int]
+    max_age: NotRequired[int]
+    forward_delay: NotRequired[int]
     cost: NotRequired[int]
     port_number: NotRequired[int]
     port_name: NotRequired[str]
@@ -54,14 +54,14 @@ class RootIdEntry(TypedDict):
 class BridgeIdEntry(TypedDict):
     """Schema for the Bridge ID section."""
 
-    priority: int
-    priority_base: int
-    sys_id_ext: int
-    address: str
-    hello_time: int
-    max_age: int
-    forward_delay: int
-    is_root: bool
+    priority: NotRequired[int]
+    priority_base: NotRequired[int]
+    sys_id_ext: NotRequired[int]
+    address: NotRequired[str]
+    hello_time: NotRequired[int]
+    max_age: NotRequired[int]
+    forward_delay: NotRequired[int]
+    is_root: NotRequired[bool]
     aging_time: NotRequired[int]
 
 
@@ -69,10 +69,10 @@ class InstanceEntry(TypedDict):
     """Schema for a single STP instance (VLAN or MST)."""
 
     name: str
-    protocol: str
-    root_id: RootIdEntry
-    bridge_id: BridgeIdEntry
-    interfaces: dict[str, InterfaceEntry]
+    protocol: NotRequired[str]
+    root_id: NotRequired[RootIdEntry]
+    bridge_id: NotRequired[BridgeIdEntry]
+    interfaces: NotRequired[dict[str, InterfaceEntry]]
 
 
 class ShowSpanningTreeResult(TypedDict):
@@ -128,10 +128,10 @@ def _split_instances(output: str) -> list[tuple[str, list[str]]]:
     return blocks
 
 
-def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry, bool]:
+def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry | None, bool | None]:
     """Parse Root ID section lines. Returns (root_id, is_root)."""
     root: dict = {}
-    is_root = False
+    is_root = None
 
     for line in lines:
         m = _PRIORITY_RE.match(line)
@@ -151,6 +151,9 @@ def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry, bool]:
 
         m = _PORT_RE.match(line)
         if m:
+            # A root port identifies a path to another bridge.
+            if is_root is None:
+                is_root = False
             root["port_number"] = int(m.group(1))
             root["port_name"] = canonical_interface_name(m.group(2), os=OS.CISCO_IOS)
             continue
@@ -165,12 +168,14 @@ def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry, bool]:
         if _IS_ROOT_RE.match(line):
             is_root = True
 
-    return cast(RootIdEntry, root), is_root
+    return (cast(RootIdEntry, root) if root else None), is_root
 
 
-def _parse_bridge_id(lines: list[str], is_root: bool) -> BridgeIdEntry:
+def _parse_bridge_id(lines: list[str], is_root: bool | None) -> BridgeIdEntry | None:
     """Parse Bridge ID section lines."""
-    bridge: dict = {"is_root": is_root}
+    bridge: dict = {}
+    if is_root is not None:
+        bridge["is_root"] = is_root
 
     for line in lines:
         m = _PRIORITY_EXT_RE.match(line)
@@ -196,7 +201,7 @@ def _parse_bridge_id(lines: list[str], is_root: bool) -> BridgeIdEntry:
         if m:
             bridge["aging_time"] = int(m.group(1))
 
-    return cast(BridgeIdEntry, bridge)
+    return cast(BridgeIdEntry, bridge) if bridge else None
 
 
 def parse_interfaces(
@@ -271,11 +276,11 @@ def _extract_section_lines(lines: list[str], start_marker: str) -> list[str]:
 
 def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
     """Parse a single STP instance block."""
-    protocol = ""
+    entry: InstanceEntry = {"name": name}
     for line in lines:
         m = _PROTOCOL_RE.match(line)
         if m:
-            protocol = m.group(1)
+            entry["protocol"] = m.group(1)
             break
 
     root_lines = _extract_section_lines(lines, "Root ID")
@@ -293,15 +298,13 @@ def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
         elif _SEPARATOR_RE.match(line.strip()):
             past_header = True
 
-    interfaces = parse_interfaces(intf_lines)
-
-    return {
-        "name": name,
-        "protocol": protocol,
-        "root_id": root_id,
-        "bridge_id": bridge_id,
-        "interfaces": interfaces,
-    }
+    if root_id is not None:
+        entry["root_id"] = root_id
+    if bridge_id is not None:
+        entry["bridge_id"] = bridge_id
+    if past_header or any(_HEADER_RE.match(line) for line in lines):
+        entry["interfaces"] = parse_interfaces(intf_lines)
+    return entry
 
 
 @register(OS.CISCO_IOS, "show spanning-tree")
