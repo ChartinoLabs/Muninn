@@ -163,7 +163,7 @@ class DHCalculations(TypedDict):
 class CryptoEngineEntry(TypedDict):
     """Details of a single crypto engine."""
 
-    state: str
+    state: NotRequired[str]
     capabilities: NotRequired[list[str]]
     ike_sessions: NotRequired[SessionCounters]
     ikev2_sessions: NotRequired[SessionCounters]
@@ -190,7 +190,7 @@ class ShowCryptoEliAllResult(TypedDict):
 
     hardware_encryption: str
     number_of_crypto_engines: int
-    engines: dict[str, CryptoEngineEntry]
+    engines: NotRequired[dict[str, CryptoEngineEntry]]
     dh_pregeneration: NotRequired[DHPregeneration]
 
 
@@ -372,7 +372,7 @@ def _handle_engine_summary(state: _ParseState, line: str) -> bool:
     else:
         state.current_engine = state.engines.get(summary_name)
         if state.current_engine is None:
-            state.current_engine = {"state": "Active"}
+            state.current_engine = {}
             state.engines[summary_name] = state.current_engine
     state.reset_continuation()
     return True
@@ -581,7 +581,8 @@ class ShowCryptoEliAllParser(BaseParser[ShowCryptoEliAllResult]):
                 raise ValueError(msg)
 
         engines, dh_pregen = _parse_engines(lines)
-        result["engines"] = engines
+        if engines or result["number_of_crypto_engines"] == 0:
+            result["engines"] = engines
 
         if dh_pregen is not None:
             result["dh_pregeneration"] = dh_pregen

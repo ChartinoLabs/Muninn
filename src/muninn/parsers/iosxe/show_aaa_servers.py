@@ -35,7 +35,7 @@ class RadiusServer(TypedDict):
     state: str
     dead_count: int
     quarantined: bool
-    services: dict[str, ServiceStats]
+    services: NotRequired[dict[str, ServiceStats]]
 
 
 def _services(block: str) -> dict[str, ServiceStats]:
@@ -107,8 +107,9 @@ class ShowAaaServersParser(BaseParser[ShowAaaServersResult]):
                     state=state[1],
                     dead_count=int(dead[1]),
                     quarantined=quarantine[1] == "Yes",
-                    services=_services(block),
                 )
+                if services := _services(block):
+                    servers[name]["services"] = services
         if not servers:
             msg = "No RADIUS servers found"
             raise ValueError(msg)

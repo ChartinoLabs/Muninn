@@ -16,7 +16,7 @@ class CryptoMap(TypedDict):
 
     type: str
     warning: NotRequired[str]
-    peers: list[str]
+    peers: NotRequired[list[str]]
     ikev2_profile: NotRequired[str]
     access_list_ss_dynamic: NotRequired[bool | str]
     access_list: NotRequired[str]
@@ -29,8 +29,8 @@ class CryptoMap(TypedDict):
     responder_only: NotRequired[str]
     pfs: NotRequired[str]
     mixed_mode: NotRequired[str]
-    transform_sets: dict[str, str]
-    interfaces: list[str]
+    transform_sets: NotRequired[dict[str, str]]
+    interfaces: NotRequired[list[str]]
 
 
 class ShowCryptoMapResult(TypedDict):
@@ -45,7 +45,9 @@ _TRANSFORM = re.compile(r"((?!%)\S+):\s+\{([^}]+)\}\s*,")
 
 
 def _policy(line: str, entry: CryptoMap) -> None:
-    if line.startswith("Security association lifetime:"):
+    if line == "Transform sets={":
+        entry.setdefault("transform_sets", {})
+    elif line.startswith("Security association lifetime:"):
         lifetime = _LIFETIME.fullmatch(line)
         if not lifetime:
             raise ValueError("Invalid security association lifetime")
@@ -113,13 +115,15 @@ def _fields(line: str, entry: CryptoMap) -> None:
         peer = line.removeprefix("Peer =").strip()
         if not peer:
             raise ValueError("Missing crypto map peer")
+        peers = entry.setdefault("peers", [])
         if peer.lower() not in {"none", "-", "n/a"}:
-            entry["peers"].append(peer)
+            peers.append(peer)
     elif transform := _TRANSFORM.fullmatch(line):
         name, algorithms = transform[1], transform[2].strip()
-        if not algorithms or name in entry["transform_sets"]:
+        sets = entry.setdefault("transform_sets", {})
+        if not algorithms or name in sets:
             raise ValueError("Empty or duplicate crypto transform set")
-        entry["transform_sets"][name] = algorithms
+        sets[name] = algorithms
     elif re.match(r"(?!%)\S+:\s+\{", line):
         raise ValueError("Malformed crypto transform set")
     else:
@@ -150,12 +154,12 @@ class ShowCryptoMapParser(BaseParser[ShowCryptoMapResult]):
                 )
                 if header[3] in sequences:
                     raise ValueError("Duplicate crypto map sequence")
-                entry = CryptoMap(
-                    type=header[4], peers=[], transform_sets={}, interfaces=[]
-                )
+                entry = CryptoMap(type=header[4])
                 sequences[header[3]] = entry
                 interfaces = False
             elif line.startswith("Interfaces using crypto map "):
+                if entry is not None:
+                    entry.setdefault("interfaces", [])
                 interfaces = True
             elif entry is not None:
                 if interfaces and INTERFACE_NAME_RE.fullmatch(line):
