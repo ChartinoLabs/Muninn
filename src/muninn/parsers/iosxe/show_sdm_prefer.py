@@ -73,6 +73,13 @@ def _resource(line: str, resources: dict[str, int]) -> None:
     resources[name] = int(value)
 
 
+def _programmed(line: str, current: Scale | None) -> None:
+    if not current or "resource_programmed" in current:
+        raise ValueError(f"Unmatched resource: {line}")
+    if value := line.partition(":")[2].strip():
+        current["resource_programmed"] = value
+
+
 def _rows(lines: list[str], result: ShowSdmPreferResult) -> None:
     features = result["features"]
     column = None
@@ -86,9 +93,7 @@ def _rows(lines: list[str], result: ShowSdmPreferResult) -> None:
             column = None
             result["resources"] = {}
         elif line.startswith("Resource-Programmed:"):
-            if not current or "resource_programmed" in current:
-                raise ValueError(f"Unmatched resource: {line}")
-            current["resource_programmed"] = line.partition(":")[2].strip()
+            _programmed(line, current)
         elif "resources" in result and re.match(
             r"[A-Za-z][\w-]*(?: [\w-]+)*\s{2,}", line
         ):

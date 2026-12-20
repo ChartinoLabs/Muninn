@@ -74,7 +74,7 @@ class ShowSnmpParser(BaseParser[ShowSnmpResult]):
         result: dict[str, str | int] = {}
         for line in output.splitlines():
             label, _, value = line.partition(":")
-            if label.strip() in _SETTINGS:
+            if label.strip() in _SETTINGS and value.strip():
                 result[_SETTINGS[label.strip()]] = value.strip()
             counter = re.match(
                 r"\s*(\d+) (.+?)(?: \(Maximum (?:queue|packet) size (\d+)\))?\s*$", line

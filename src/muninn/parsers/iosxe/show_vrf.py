@@ -13,7 +13,7 @@ from muninn.utils import canonical_interface_name
 class VrfEntry(TypedDict):
     """Schema for a single VRF entry."""
 
-    interfaces: list[str]
+    interfaces: NotRequired[list[str]]
     protocols: NotRequired[list[str]]
     default_rd: NotRequired[str]
 
@@ -72,13 +72,15 @@ class ShowVrfParser(BaseParser[ShowVrfResult]):
         return False
 
     @classmethod
-    def _process_vrf_match(cls, match: re.Match[str]) -> VrfEntry:
+    def _process_vrf_match(
+        cls, match: re.Match[str], *, has_interfaces: bool
+    ) -> VrfEntry:
         """Build a VrfEntry from a VRF pattern match."""
         default_rd = match.group("default_rd").strip()
         protocols = match.group("protocols")
         interface = match.group("interface")
 
-        entry: VrfEntry = {"interfaces": []}
+        entry: VrfEntry = {}
 
         if default_rd and default_rd != "<not set>":
             entry["default_rd"] = default_rd
@@ -87,9 +89,11 @@ class ShowVrfParser(BaseParser[ShowVrfResult]):
             entry["protocols"] = sorted(protocols.split(","))
 
         if interface:
-            entry["interfaces"].append(
+            entry["interfaces"] = [
                 canonical_interface_name(interface, os=OS.CISCO_IOSXE)
-            )
+            ]
+        elif has_interfaces:
+            entry["interfaces"] = []
 
         return entry
 
@@ -109,6 +113,7 @@ class ShowVrfParser(BaseParser[ShowVrfResult]):
         vrfs: dict[str, VrfEntry] = {}
         current_vrf: str | None = None
         in_ivrf_section = False
+        has_interfaces = False
 
         for line in output.splitlines():
             if cls._IVRF_HEADER_PATTERN.match(line.strip()):
@@ -118,20 +123,24 @@ class ShowVrfParser(BaseParser[ShowVrfResult]):
             if in_ivrf_section:
                 continue
 
+            if cls._HEADER_PATTERN.match(line):
+                has_interfaces = "interfaces" in line.lower()
             if cls._is_skip_line(line):
                 continue
 
             match = cls._VRF_PATTERN.match(line)
             if match:
                 name = match.group("name")
-                vrfs[name] = cls._process_vrf_match(match)
+                vrfs[name] = cls._process_vrf_match(
+                    match, has_interfaces=has_interfaces
+                )
                 current_vrf = name
                 continue
 
             cont_match = cls._CONTINUATION_PATTERN.match(line)
             if cont_match and current_vrf:
                 interface = cont_match.group("interface")
-                vrfs[current_vrf]["interfaces"].append(
+                vrfs[current_vrf].setdefault("interfaces", []).append(
                     canonical_interface_name(interface, os=OS.CISCO_IOSXE)
                 )
 

@@ -1,7 +1,7 @@
 """Parser for 'show vlan brief' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -15,9 +15,9 @@ class VlanBriefEntry(TypedDict):
     """Schema for a single VLAN entry in 'show vlan brief' output."""
 
     vlan_id: int
-    name: str
-    status: str
-    ports: list[str]
+    name: NotRequired[str]
+    status: NotRequired[str]
+    ports: NotRequired[list[str]]
 
 
 class ShowVlanBriefResult(TypedDict):
@@ -91,12 +91,13 @@ def _parse_vlan_line(
     if name and status not in _VALID_STATUSES:
         name, status, ports_str, i = _handle_wrapped_name(line, lines, i)
 
-    entry: VlanBriefEntry = {
-        "vlan_id": int(vlan_field),
-        "name": name,
-        "status": status,
-        "ports": _normalize_ports(ports_str),
-    }
+    entry = VlanBriefEntry(vlan_id=int(vlan_field))
+    if name:
+        entry["name"] = name
+    if status:
+        entry["status"] = status
+    if status or ports_str:
+        entry["ports"] = _normalize_ports(ports_str)
     return vlan_field, entry, i
 
 
@@ -106,7 +107,7 @@ def _append_continuation_ports(
     """Append wrapped port-list continuation tokens to an existing VLAN."""
     extra = _normalize_ports(stripped)
     if extra:
-        vlans[vlan_id]["ports"].extend(extra)
+        vlans[vlan_id].setdefault("ports", []).extend(extra)
 
 
 def _parse_table(lines: list[str]) -> dict[str, VlanBriefEntry]:

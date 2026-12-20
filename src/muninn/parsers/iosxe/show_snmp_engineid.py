@@ -1,7 +1,7 @@
 """Parse IOS-XE show snmp engineID."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,7 +13,7 @@ class ShowSnmpEngineidResult(TypedDict):
     """Fields reported by show snmp engineID."""
 
     local_engine_id: str
-    remote_engines: dict[str, dict[str, str]]
+    remote_engines: NotRequired[dict[str, dict[str, str]]]
 
 
 @register(OS.CISCO_IOSXE, r"show snmp engineID")
@@ -34,4 +34,7 @@ class ShowSnmpEngineidParser(BaseParser[ShowSnmpEngineidResult]):
             r"(?m)^\s*([0-9A-Fa-f]+)\s+(?:remote\s+)?(\S+)\s+(\d+)\s*$", output
         ):
             remote.setdefault(address, {})[port] = engine
-        return {"local_engine_id": local[1], "remote_engines": remote}
+        result = ShowSnmpEngineidResult(local_engine_id=local[1])
+        if remote or re.search(r"(?im)^\s*Remote\s+Engine\s+ID\b", output):
+            result["remote_engines"] = remote
+        return result
