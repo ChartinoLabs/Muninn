@@ -12,7 +12,7 @@ from muninn.tags import ParserTag
 class ShowNtpResult(TypedDict):
     """Configured names and synchronization independent of the chosen peer."""
 
-    servers: list[str]
+    servers: NotRequired[list[str]]
     leap_status: NotRequired[str]
     source_selected: NotRequired[bool]
 
@@ -26,7 +26,7 @@ class ShowNtpParser(BaseParser[ShowNtpResult]):
     @classmethod
     def parse(cls, output: str) -> ShowNtpResult:
         """Keep both sync indicators, which can disagree during transitions."""
-        result = ShowNtpResult(servers=[])
+        result = ShowNtpResult()
         in_servers = False
         for line in output.splitlines():
             line = line.strip()
@@ -34,6 +34,7 @@ class ShowNtpParser(BaseParser[ShowNtpResult]):
                 continue
             if line == "Configured NTP Servers:":
                 in_servers = True
+                result.setdefault("servers", [])
                 continue
             if in_servers and re.fullmatch(r"[\w.:%-]+", line):
                 result["servers"].append(line)
@@ -41,10 +42,10 @@ class ShowNtpParser(BaseParser[ShowNtpResult]):
             in_servers = False
             if match := re.fullmatch(r"Leap status\s*:\s*(.+)", line):
                 result["leap_status"] = match[1]
-            elif line.startswith("MS Name/IP address"):
-                result["source_selected"] = False
+            elif re.match(r"^[\^=#][+x?~-]\s", line):
+                result.setdefault("source_selected", False)
             elif re.match(r"^[\^=#]\*\s", line):
                 result["source_selected"] = True
-        if not result["servers"] and "leap_status" not in result:
+        if not result.get("servers") and "leap_status" not in result:
             raise ValueError("Missing ISE NTP configuration and tracking status")
         return result

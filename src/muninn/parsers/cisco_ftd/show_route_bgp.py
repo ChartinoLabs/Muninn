@@ -1,7 +1,7 @@
 """Parser for 'show route bgp' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -28,7 +28,7 @@ class RouteEntry(TypedDict):
 class ShowRouteBgpResult(TypedDict):
     """Schema for 'show route bgp' parsed output on Cisco FTD."""
 
-    gateway_of_last_resort: str
+    gateway_of_last_resort: NotRequired[str]
     routes: dict[str, RouteEntry]
 
 
@@ -133,7 +133,7 @@ class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
             ValueError: If no BGP routes found in output.
         """
         routes: dict[str, RouteEntry] = {}
-        gateway_of_last_resort = ""
+        result = ShowRouteBgpResult(routes=routes)
         current_route_key: str | None = None
 
         for line in output.splitlines():
@@ -143,7 +143,7 @@ class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
             # Check for gateway of last resort
             gw_match = _GATEWAY_PATTERN.match(line)
             if gw_match:
-                gateway_of_last_resort = gw_match.group("gateway")
+                result["gateway_of_last_resort"] = gw_match.group("gateway")
                 continue
 
             # Check for ECMP continuation line
@@ -159,7 +159,4 @@ class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
             msg = "No BGP routes found in output"
             raise ValueError(msg)
 
-        return ShowRouteBgpResult(
-            gateway_of_last_resort=gateway_of_last_resort,
-            routes=routes,
-        )
+        return result

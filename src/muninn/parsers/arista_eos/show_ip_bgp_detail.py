@@ -26,14 +26,14 @@ class BgpPathEntry(TypedDict):
     next_hop: str
     peer: str
     router_id: str
-    origin: str
-    metric: int
-    local_preference: int
-    igp_metric: int
-    weight: int
-    received: str
-    flags: list[str]
-    best_path: bool
+    origin: NotRequired[str]
+    metric: NotRequired[int]
+    local_preference: NotRequired[int]
+    igp_metric: NotRequired[int]
+    weight: NotRequired[int]
+    received: NotRequired[str]
+    flags: NotRequired[list[str]]
+    best_path: NotRequired[bool]
     communities: NotRequired[str]
     extended_communities: NotRequired[str]
     rx_path_id: NotRequired[str]
@@ -44,16 +44,16 @@ class BgpPathEntry(TypedDict):
 class BgpPrefixEntry(TypedDict):
     """Schema for a single BGP prefix."""
 
-    path_count: int
+    path_count: NotRequired[int]
     paths: dict[str, BgpPathEntry]
 
 
 class BgpVrfEntry(TypedDict):
     """Schema for a single VRF in the BGP detail output."""
 
-    router_id: str
-    local_as: int
-    prefixes: dict[str, BgpPrefixEntry]
+    router_id: NotRequired[str]
+    local_as: NotRequired[int]
+    prefixes: NotRequired[dict[str, BgpPrefixEntry]]
 
 
 class ShowIpBgpDetailResult(TypedDict):
@@ -142,13 +142,13 @@ class _PathAccumulator:
         self.peer: str | None = None
         self.router_id: str | None = None
         self.origin: str | None = None
-        self.metric: int = 0
-        self.local_preference: int = 0
-        self.igp_metric: int = 0
-        self.weight: int = 0
-        self.received: str = ""
-        self.flags: list[str] = []
-        self.best_path: bool = False
+        self.metric: int | None = None
+        self.local_preference: int | None = None
+        self.igp_metric: int | None = None
+        self.weight: int | None = None
+        self.received: str | None = None
+        self.flags: list[str] | None = None
+        self.best_path: bool | None = None
         self.communities: str | None = None
         self.ext_communities: str | None = None
         self.rx_path_id: str | None = None
@@ -157,12 +157,13 @@ class _PathAccumulator:
 
     def to_entry(self) -> BgpPathEntry:
         """Build a BgpPathEntry from accumulated state."""
-        entry: BgpPathEntry = {
-            "as_path": self.as_path or "",
-            "next_hop": self.next_hop or "",
-            "peer": self.peer or "",
-            "router_id": self.router_id or "",
-            "origin": self.origin or "",
+        # Only paths with an AS path and a matched next-hop line reach here.
+        fields = {
+            "as_path": self.as_path,
+            "next_hop": self.next_hop,
+            "peer": self.peer,
+            "router_id": self.router_id,
+            "origin": self.origin,
             "metric": self.metric,
             "local_preference": self.local_preference,
             "igp_metric": self.igp_metric,
@@ -170,19 +171,14 @@ class _PathAccumulator:
             "received": self.received,
             "flags": self.flags,
             "best_path": self.best_path,
-        }
-        _d = cast(dict[str, Any], entry)
-        optional: dict[str, Any] = {
             "communities": self.communities,
             "extended_communities": self.ext_communities,
             "rx_path_id": self.rx_path_id,
             "rx_safi": self.rx_safi,
         }
-        for k, v in optional.items():
-            if v is not None:
-                _d[k] = v
+        entry = cast(BgpPathEntry, {k: v for k, v in fields.items() if v is not None})
         if self.contributing_routes:
-            _d["contributing_routes"] = self.contributing_routes
+            entry["contributing_routes"] = self.contributing_routes
         return entry
 
 
@@ -198,6 +194,7 @@ def _try_parse_origin(line: str, acc: _PathAccumulator) -> bool:
     acc.weight = int(m.group("weight"))
     acc.received = m.group("received")
     acc.flags = _split_flags(m.group("flags"))
+    # The flags on a matched Origin line report whether this path is best.
     acc.best_path = "best" in acc.flags
     return True
 
@@ -405,10 +402,10 @@ class ShowIpBgpDetailParser(BaseParser["ShowIpBgpDetailResult"]):
         """
         vrfs: dict[str, BgpVrfEntry] = {}
         current_vrf: str | None = None
-        current_router_id: str = ""
-        current_local_as: int = 0
+        current_router_id: str | None = None
+        current_local_as: int | None = None
         current_prefix: str | None = None
-        current_path_count: int = 0
+        current_path_count: int | None = None
         path_lines: list[str] = []
 
         lines = output.splitlines()
@@ -429,8 +426,8 @@ class ShowIpBgpDetailParser(BaseParser["ShowIpBgpDetailResult"]):
                     path_lines,
                 )
                 current_vrf = m.group("vrf")
-                current_router_id = ""
-                current_local_as = 0
+                current_router_id = None
+                current_local_as = None
                 current_prefix = None
                 path_lines = []
                 continue
@@ -453,7 +450,7 @@ class ShowIpBgpDetailParser(BaseParser["ShowIpBgpDetailResult"]):
                     path_lines,
                 )
                 current_prefix = m.group("prefix")
-                current_path_count = 0
+                current_path_count = None
                 path_lines = []
                 continue
 
@@ -485,22 +482,20 @@ class ShowIpBgpDetailParser(BaseParser["ShowIpBgpDetailResult"]):
 def _flush_prefix(
     vrfs: dict[str, BgpVrfEntry],
     vrf_name: str | None,
-    router_id: str,
-    local_as: int,
+    router_id: str | None,
+    local_as: int | None,
     prefix: str | None,
-    path_count: int,
+    path_count: int | None,
     lines: list[str],
 ) -> None:
     """Parse accumulated prefix lines and add to the vrfs dict."""
     if not (vrf_name and prefix and lines):
         return
 
-    if vrf_name not in vrfs:
-        vrfs[vrf_name] = {
-            "router_id": router_id,
-            "local_as": local_as,
-            "prefixes": {},
-        }
+    vrf = vrfs.setdefault(vrf_name, {})
+    if router_id is not None and local_as is not None and "router_id" not in vrf:
+        vrf["router_id"] = router_id
+        vrf["local_as"] = local_as
 
     parsed = _parse_path_lines(lines)
     paths_dict: dict[str, BgpPathEntry] = {}
@@ -511,7 +506,7 @@ def _flush_prefix(
         paths_dict[key] = acc.to_entry()
 
     if paths_dict:
-        vrfs[vrf_name]["prefixes"][prefix] = {
-            "path_count": path_count,
-            "paths": paths_dict,
-        }
+        entry = BgpPrefixEntry(paths=paths_dict)
+        if path_count is not None:
+            entry["path_count"] = path_count
+        vrf.setdefault("prefixes", {})[prefix] = entry

@@ -28,19 +28,19 @@ class IPv6Entry(TypedDict):
 class Counters(TypedDict):
     """Schema for interface RX/TX counters."""
 
-    rx_packets: int
-    rx_bytes: int
-    rx_errors: int
-    rx_dropped: int
-    rx_overruns: int
-    rx_frame: int
-    tx_packets: int
-    tx_bytes: int
-    tx_errors: int
-    tx_dropped: int
-    tx_overruns: int
-    tx_carrier: int
-    tx_collisions: int
+    rx_packets: NotRequired[int]
+    rx_bytes: NotRequired[int]
+    rx_errors: NotRequired[int]
+    rx_dropped: NotRequired[int]
+    rx_overruns: NotRequired[int]
+    rx_frame: NotRequired[int]
+    tx_packets: NotRequired[int]
+    tx_bytes: NotRequired[int]
+    tx_errors: NotRequired[int]
+    tx_dropped: NotRequired[int]
+    tx_overruns: NotRequired[int]
+    tx_carrier: NotRequired[int]
+    tx_collisions: NotRequired[int]
 
 
 class InterfaceEntry(TypedDict):
@@ -49,11 +49,11 @@ class InterfaceEntry(TypedDict):
     flags: str
     mtu: int
     mac_address: NotRequired[str]
-    link_encap: str
-    tx_queue_length: int
+    link_encap: NotRequired[str]
+    tx_queue_length: NotRequired[int]
     ipv4: NotRequired[dict[str, IPv4Entry]]
     ipv6: NotRequired[dict[str, IPv6Entry]]
-    counters: Counters
+    counters: NotRequired[Counters]
     device_interrupt: NotRequired[int]
     device_memory: NotRequired[str]
 
@@ -123,25 +123,6 @@ _DEVICE_RE = re.compile(
 )
 
 
-def _new_counters() -> Counters:
-    """Return a zero-initialized Counters dict."""
-    return Counters(
-        rx_packets=0,
-        rx_bytes=0,
-        rx_errors=0,
-        rx_dropped=0,
-        rx_overruns=0,
-        rx_frame=0,
-        tx_packets=0,
-        tx_bytes=0,
-        tx_errors=0,
-        tx_dropped=0,
-        tx_overruns=0,
-        tx_carrier=0,
-        tx_collisions=0,
-    )
-
-
 def _parse_interface_block(lines: list[str]) -> tuple[str, InterfaceEntry] | None:
     """Parse a single interface block into a (name, InterfaceEntry) tuple."""
     if not lines:
@@ -152,19 +133,18 @@ def _parse_interface_block(lines: list[str]) -> tuple[str, InterfaceEntry] | Non
         return None
 
     name = header_match.group("name")
-    counters = _new_counters()
+    counters: Counters = {}
 
     entry: InterfaceEntry = {
         "flags": header_match.group("flags"),
         "mtu": int(header_match.group("mtu")),
-        "link_encap": "unknown",
-        "tx_queue_length": 0,
-        "counters": counters,
     }
 
     for line in lines[1:]:
         _parse_detail_line(line, entry, counters)
 
+    if counters:
+        entry["counters"] = counters
     return name, entry
 
 

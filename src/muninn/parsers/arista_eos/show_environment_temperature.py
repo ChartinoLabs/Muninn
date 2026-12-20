@@ -1,7 +1,7 @@
 """Parser for 'show environment temperature' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -32,7 +32,7 @@ class ShowEnvironmentTemperatureResult(TypedDict):
     ``sensors["Linecard 3"]["6"]``.
     """
 
-    system_status: str
+    system_status: NotRequired[str]
     sensors: dict[str, dict[str, TemperatureSensorEntry]]
 
 
@@ -69,7 +69,7 @@ class ShowEnvironmentTemperatureParser(
             ValueError: If no sensor data is found in the output.
         """
         sensors: dict[str, dict[str, TemperatureSensorEntry]] = {}
-        system_status = ""
+        result = ShowEnvironmentTemperatureResult(sensors=sensors)
         current_slot = ""
 
         for line in output.splitlines():
@@ -78,7 +78,7 @@ class ShowEnvironmentTemperatureParser(
                 continue
 
             if status_match := cls._SYSTEM_STATUS.match(stripped):
-                system_status = status_match.group("status").strip()
+                result["system_status"] = status_match.group("status").strip()
                 continue
 
             slot_match = cls._SLOT_HEADER.match(stripped)
@@ -105,4 +105,4 @@ class ShowEnvironmentTemperatureParser(
             msg = "No temperature sensor data found in output"
             raise ValueError(msg)
 
-        return {"system_status": system_status, "sensors": sensors}
+        return result
