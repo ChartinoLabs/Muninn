@@ -33,7 +33,7 @@ class Ospfv3ProcessEntry(TypedDict):
     """Schema for an OSPFv3 process."""
 
     router_id: str
-    areas: dict[str, dict[str, LsaTable]]
+    areas: NotRequired[dict[str, dict[str, LsaTable]]]
     as_external: NotRequired[LsaTable]
 
 
@@ -92,7 +92,7 @@ def _open_section(process: Ospfv3ProcessEntry, m: re.Match[str]) -> LsaTable:
     if area is None:
         return process.setdefault("as_external", {})
     lsa_type = m.group(1).lower().replace(" ", "_")
-    return process["areas"].setdefault(area, {}).setdefault(lsa_type, {})
+    return process.setdefault("areas", {}).setdefault(area, {}).setdefault(lsa_type, {})
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 ospf database")
@@ -133,7 +133,7 @@ class ShowIpv6OspfDatabaseParser(BaseParser[ShowIpv6OspfDatabaseResult]):
 
         for line in output.splitlines():
             if m := _PROCESS_RE.match(line):
-                process = {"router_id": m.group(1), "areas": {}}
+                process = {"router_id": m.group(1)}
                 processes[m.group(2)] = process
             elif process is None:
                 continue

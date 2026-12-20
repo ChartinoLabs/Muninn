@@ -22,7 +22,7 @@ class Route(TypedDict):
     successor_count: int
     feasible_distance: NotRequired[int]
     tag: NotRequired[int]
-    paths: dict[str, dict[str, PathMetrics]]
+    paths: NotRequired[dict[str, dict[str, PathMetrics]]]
 
 
 class AutonomousSystem(TypedDict):
@@ -51,13 +51,13 @@ class ShowIpv6EigrpTopologyParser(BaseParser[ShowIpv6EigrpTopologyResult]):
         for number, router_id, section in split_as_sections(output.splitlines()):
             routes: dict[str, Route] = {}
             for prefix, raw in parse_routes(section).items():
-                entry = Route(
-                    code=raw["code"], successor_count=raw["successor_count"], paths={}
-                )
+                entry = Route(code=raw["code"], successor_count=raw["successor_count"])
                 if "feasible_distance" in raw:
                     entry["feasible_distance"] = raw["feasible_distance"]
                 if "tag" in raw:
                     entry["tag"] = raw["tag"]
+                if raw["paths"] or not raw["successor_count"]:
+                    entry["paths"] = {}
                 for path in raw["paths"]:
                     interface = path.get("interface", "-")
                     metrics = PathMetrics()

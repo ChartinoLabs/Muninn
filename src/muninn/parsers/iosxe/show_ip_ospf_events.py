@@ -50,7 +50,7 @@ class ShowIpOspfEventsResult(TypedDict):
 
     router_id: str
     process_id: int
-    events: dict[str, EventEntry]
+    events: NotRequired[dict[str, EventEntry]]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf events")
@@ -95,11 +95,13 @@ class ShowIpOspfEventsParser(BaseParser["ShowIpOspfEventsResult"]):
             msg = "Missing required field: router_id"
             raise ValueError(msg)
 
-        return {
+        result: ShowIpOspfEventsResult = {
             "router_id": router_id,
             "process_id": process_id,
-            "events": events,
         }
+        if events:
+            result["events"] = events
+        return result
 
     @classmethod
     def _parse_event_block(cls, block: str) -> EventEntry | None:

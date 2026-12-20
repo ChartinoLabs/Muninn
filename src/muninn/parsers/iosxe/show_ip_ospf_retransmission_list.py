@@ -1,7 +1,7 @@
 """Parser for 'show ip ospf retransmission-list' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -32,7 +32,7 @@ class OspfProcessRetransmissionEntry(TypedDict):
     """Schema for a single OSPF process retransmission-list block."""
 
     router_id: str
-    neighbors: dict[str, dict[str, RetransmissionNeighborEntry]]
+    neighbors: NotRequired[dict[str, dict[str, RetransmissionNeighborEntry]]]
 
 
 class ShowIpOspfRetransmissionListResult(TypedDict):
@@ -74,7 +74,6 @@ class ShowIpOspfRetransmissionListParser(
                 router_id = process_match.group("router_id")
                 processes[current_process_id] = {
                     "router_id": router_id,
-                    "neighbors": {},
                 }
                 continue
 
@@ -89,7 +88,7 @@ class ShowIpOspfRetransmissionListParser(
                 )
                 address = neighbor_match.group("address")
 
-                neighbors = processes[current_process_id]["neighbors"]
+                neighbors = processes[current_process_id].setdefault("neighbors", {})
                 if interface not in neighbors:
                     neighbors[interface] = {}
 

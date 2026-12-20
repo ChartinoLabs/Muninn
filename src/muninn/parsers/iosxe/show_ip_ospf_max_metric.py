@@ -44,7 +44,7 @@ class TopologyEntry(TypedDict):
 
     start_time: NotRequired[str]
     time_elapsed: NotRequired[str]
-    max_metric_active: bool
+    max_metric_active: NotRequired[bool]
     condition: NotRequired[str]
     state: NotRequired[str]
     advertise_stub_links: NotRequired[bool]
@@ -58,7 +58,7 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process."""
 
     router_id: str
-    topologies: dict[str, TopologyEntry]
+    topologies: NotRequired[dict[str, TopologyEntry]]
 
 
 ShowIpOspfMaxMetricResult = dict[str, ProcessEntry]
@@ -130,7 +130,7 @@ def _finalize_process(
     if process is None or process_id is None:
         return
     if topo is not None and mtid is not None:
-        process["topologies"][mtid] = topo
+        process.setdefault("topologies", {})[mtid] = topo
     result[process_id] = cast(ProcessEntry, process)
 
 
@@ -159,7 +159,6 @@ def _parse_output(output: str) -> ShowIpOspfMaxMetricResult:
             current_process_id = process_match.group("process_id")
             current_process = {
                 "router_id": process_match.group("router_id"),
-                "topologies": {},
             }
             current_topo = None
             current_mtid = None
@@ -171,9 +170,11 @@ def _parse_output(output: str) -> ShowIpOspfMaxMetricResult:
         mtid_match = _MTID_RE.search(stripped)
         if mtid_match:
             if current_topo is not None and current_mtid is not None:
-                current_process["topologies"][current_mtid] = current_topo
+                current_process.setdefault("topologies", {})[current_mtid] = (
+                    current_topo
+                )
             current_mtid = mtid_match.group("mtid")
-            current_topo = {"max_metric_active": False}
+            current_topo = {}
             continue
 
         if current_topo is not None:

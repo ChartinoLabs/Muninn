@@ -45,7 +45,7 @@ class AreaEntry(TypedDict):
 class TopologyEntry(TypedDict):
     """Schema for a base topology within an OSPF process."""
 
-    mtid: int
+    mtid: NotRequired[int]
     topology_priority: int
     originating_max_metric: bool
     num_transit_capable_areas: int
@@ -157,13 +157,14 @@ def _finalize_process(
     entry: dict = {
         "router_id": topology["router_id"],
         "topology": {
-            "mtid": topology.get("mtid", 0),
             "topology_priority": topology["topology_priority"],
             "originating_max_metric": topology["originating_max_metric"],
             "num_transit_capable_areas": topology["num_transit_capable_areas"],
             "spf_timers": topology["spf_timers"],
         },
     }
+    if "mtid" in topology:
+        entry["topology"]["mtid"] = topology["mtid"]
     if areas:
         entry["topology"]["areas"] = areas
 

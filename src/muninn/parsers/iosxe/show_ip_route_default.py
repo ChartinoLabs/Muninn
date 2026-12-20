@@ -16,7 +16,7 @@ class ShowIpRouteDefaultResult(TypedDict):
     distance: int
     metric: int
     tag: NotRequired[int]
-    paths: list[str]
+    paths: NotRequired[list[str]]
 
 
 _SOURCE = re.compile(r'Known via "([^"]+)", distance (\d+), metric (\d+)')
@@ -42,9 +42,10 @@ class ShowIpRouteDefaultParser(BaseParser[ShowIpRouteDefaultResult]):
             "protocol": source[1],
             "distance": int(source[2]),
             "metric": int(source[3]),
-            "paths": [],
         }
-        header, _, paths = output.partition("Routing Descriptor Blocks:")
+        header, marker, paths = output.partition("Routing Descriptor Blocks:")
+        if marker:
+            route["paths"] = []
         if tag := re.search(r"(?m)^\s*Tag (\d+)", header):
             route["tag"] = int(tag[1])
         for raw in paths.splitlines():

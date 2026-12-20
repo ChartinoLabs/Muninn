@@ -29,7 +29,7 @@ class FlexAlgoLevelDefinition(TypedDict):
 class FlexAlgoDefinition(TypedDict):
     """Schema for a Flex-Algo definition with per-level details."""
 
-    levels: dict[str, FlexAlgoLevelDefinition]
+    levels: NotRequired[dict[str, FlexAlgoLevelDefinition]]
     local_priority: NotRequired[int]
     frr_disabled: NotRequired[bool]
     microloop_avoidance_disabled: NotRequired[bool]
@@ -248,9 +248,9 @@ def _parse_flex_algo_entry(
     if current_level and current_level_data:
         levels[current_level] = cast(FlexAlgoLevelDefinition, dict(current_level_data))
 
-    result: dict[str, object] = {"levels": levels}
-    result.update(entry_fields)
-    return cast(FlexAlgoDefinition, result), idx
+    if levels:
+        entry_fields["levels"] = levels
+    return cast(FlexAlgoDefinition, entry_fields), idx
 
 
 def _try_entry_field_dispatch(line: str, entry_fields: dict[str, Any]) -> bool:

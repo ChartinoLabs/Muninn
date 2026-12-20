@@ -12,7 +12,7 @@ from muninn.tags import ParserTag
 class TrafficStats(TypedDict):
     """Protocol counters grouped by section."""
 
-    groups: dict[str, dict[str, int]]
+    groups: NotRequired[dict[str, dict[str, int]]]
     last_clearing: NotRequired[str]
 
 
@@ -47,7 +47,7 @@ def _multicast(line: str, stats: TrafficStats) -> None:
         if not m:
             raise ValueError(f"Malformed sent/received counters: {part}")
         group = {"sent": int(m[2]), "received": int(m[3])}
-        stats["groups"][_counter_key(m[1])] = group
+        stats.setdefault("groups", {})[_counter_key(m[1])] = group
         if m[4]:
             _counters(m[4].strip(" ,()"), group)
 
@@ -68,18 +68,22 @@ class ShowIpTrafficParser(BaseParser[TrafficResult]):
         for raw in output.splitlines():
             line = raw.strip()
             if m := _HEADER.fullmatch(line):
-                stats = {"groups": {}}
+                stats = {}
                 protocols[m[1]] = stats
                 paired = bool(m[2])
                 group = None
             elif stats is None:
                 continue
             elif m := _SINGLE.fullmatch(line):
-                stats["groups"][_counter_key(m[1])] = {"total": int(m[2])}
+                stats.setdefault("groups", {})[_counter_key(m[1])] = {
+                    "total": int(m[2])
+                }
             elif paired and re.match(r"[\w /-]+:\s*\d+/", line):
                 _multicast(line, stats)
             elif m := _GROUP.fullmatch(line):
-                group = stats["groups"].setdefault(_counter_key(m[1]), {})
+                group = stats.setdefault("groups", {}).setdefault(
+                    _counter_key(m[1]), {}
+                )
                 _counters(m[2], group)
             elif group is not None and raw[:1].isspace() and re.match(r"\d+\s", line):
                 _counters(line, group)
@@ -87,6 +91,6 @@ class ShowIpTrafficParser(BaseParser[TrafficResult]):
                 stats["last_clearing"] = line.removeprefix(
                     "Last clearing of OSPF traffic counters "
                 )
-        if not any(section["groups"] for section in protocols.values()):
+        if not any(section.get("groups") for section in protocols.values()):
             raise ValueError("No IP traffic counters")
         return {"protocols": protocols}

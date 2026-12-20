@@ -170,10 +170,12 @@ def _parse_policy(lines: list[str], result: ShowLicenseStatusResult) -> None:
             current = categories[name] = []
         else:
             current.append(line)
-    result["policy"] = _fields(general)
-    result["policy_attributes"] = {
-        key: _requirements(rows) for key, rows in categories.items()
-    }
+    if fields := _fields(general):
+        result["policy"] = fields
+    if categories:
+        result["policy_attributes"] = {
+            key: _requirements(rows) for key, rows in categories.items()
+        }
 
 
 def _parse_section(
