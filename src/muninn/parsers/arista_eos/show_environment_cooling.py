@@ -28,7 +28,7 @@ class ShowEnvironmentCoolingResult(TypedDict):
     system_status: str
     ambient_temperature_celsius: int
     airflow: str
-    fans: dict[str, FanEntry]
+    fans: NotRequired[dict[str, FanEntry]]
 
 
 _PERCENT_OR_NA = r"\d+%|N/A"
@@ -114,6 +114,7 @@ class ShowEnvironmentCoolingParser(BaseParser[ShowEnvironmentCoolingResult]):
         result: dict[str, object] = {}
         fans: dict[str, FanEntry] = {}
 
+        has_fan_table = False
         for line in output.splitlines():
             stripped = line.strip()
             if not stripped:
@@ -122,13 +123,17 @@ class ShowEnvironmentCoolingParser(BaseParser[ShowEnvironmentCoolingResult]):
             if cls._parse_header(stripped, result):
                 continue
 
+            if stripped.split()[:2] == ["Fan", "Status"]:
+                has_fan_table = True
+                continue
             fan_pair = cls._parse_fan_line(stripped)
             if fan_pair:
                 fans[fan_pair[0]] = fan_pair[1]
 
-        result["fans"] = fans
+        if has_fan_table or fans:
+            result["fans"] = fans
 
-        required = ["system_status", "ambient_temperature_celsius", "airflow", "fans"]
+        required = ["system_status", "ambient_temperature_celsius", "airflow"]
         missing = [f for f in required if f not in result]
         if missing:
             msg = f"Missing required fields: {', '.join(missing)}"

@@ -1,7 +1,7 @@
 """Parse ISE application and patch versions."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,7 +13,7 @@ class ShowApplicationVersionIseResult(TypedDict):
     """Base version and installed patch identifiers."""
 
     version: str
-    patches: list[str]
+    patches: NotRequired[list[str]]
     patch_count: int
 
 
@@ -34,9 +34,10 @@ def parse_application(output: str) -> ShowApplicationVersionIseResult:
             section = ""
     if not version:
         raise ValueError("Missing ISE application version")
-    return ShowApplicationVersionIseResult(
-        version=version, patches=patches, patch_count=len(patches)
-    )
+    result = ShowApplicationVersionIseResult(version=version, patch_count=len(patches))
+    if patches:
+        result["patches"] = patches
+    return result
 
 
 @register(OS.CISCO_ISE, "show application version ise")

@@ -1,7 +1,7 @@
 """Parser for 'show vlan' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -15,8 +15,8 @@ class VlanEntry(TypedDict):
     """Schema for a single VLAN entry."""
 
     vlan_id: int
-    name: str
-    status: str
+    name: NotRequired[str]
+    status: NotRequired[str]
     ports: list[str]
 
 
@@ -67,10 +67,12 @@ def _parse_basic_line(line: str) -> tuple[str, VlanEntry] | None:
     ports_str = _col_field(line, _PORTS_COL)
     entry: VlanEntry = {
         "vlan_id": int(vlan_field),
-        "name": name,
-        "status": status,
         "ports": _normalize_ports(ports_str),
     }
+    if name:
+        entry["name"] = name
+    if status:
+        entry["status"] = status
     return vlan_field, entry
 
 

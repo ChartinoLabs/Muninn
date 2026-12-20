@@ -10,7 +10,7 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 
-class MlagPortsInfo(TypedDict):
+class MlagPortsInfo(TypedDict, total=False):
     """Schema for MLAG port counters."""
 
     disabled: int
@@ -142,13 +142,7 @@ class ShowMlagParser(BaseParser[ShowMlagResult]):
         result, ports = cls._extract_key_value_pairs(output)
 
         if ports:
-            result["ports"] = MlagPortsInfo(
-                disabled=ports.get("disabled", 0),
-                configured=ports.get("configured", 0),
-                inactive=ports.get("inactive", 0),
-                active_partial=ports.get("active_partial", 0),
-                active_full=ports.get("active_full", 0),
-            )
+            result["ports"] = ports
 
         cls._validate(result)
 

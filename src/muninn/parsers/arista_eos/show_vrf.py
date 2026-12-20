@@ -88,7 +88,7 @@ def _parse_state_tokens(tokens: list[str]) -> dict[str, str]:
     for token in tokens:
         cleaned = token.rstrip(",")
         if ":" in cleaned and cleaned.split(":")[0] in _STATE_PREFIXES:
-            if current_key is not None:
+            if current_key is not None and current_parts:
                 result[current_key] = " ".join(current_parts)
             prefix, _, value = cleaned.partition(":")
             current_key = "ipv4_state" if prefix == "v4" else "ipv6_state"
@@ -96,7 +96,7 @@ def _parse_state_tokens(tokens: list[str]) -> dict[str, str]:
         else:
             current_parts.append(cleaned)
 
-    if current_key is not None:
+    if current_key is not None and current_parts:
         result[current_key] = " ".join(current_parts)
 
     return result
@@ -111,7 +111,7 @@ def _build_entry(
     """Assemble a VrfEntry from accumulated raw column data."""
     entry: dict[str, object] = {}
 
-    if rd != "<not set>":
+    if rd and rd != "<not set>":
         entry["rd"] = rd
 
     entry["protocols"] = [p.strip() for p in protocols_str.split(",") if p.strip()]

@@ -44,7 +44,7 @@ class VrfEntry(TypedDict):
 
     router_id: str
     local_as: int
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[str, NeighborEntry]]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
@@ -145,7 +145,6 @@ class _ParseState:
         entry: VrfEntry = {
             "router_id": router_id,
             "local_as": local_as,
-            "neighbors": {},
         }
         self.vrfs[self.current_vrf] = entry
         self.current_entry = entry
@@ -162,6 +161,8 @@ def _consume_line(state: _ParseState, line: str) -> None:
         return
     if _NEIGHBOR_HEADER_RE.match(line):
         state.in_neighbor_table = True
+        if state.current_entry is not None:
+            state.current_entry.setdefault("neighbors", {})
         return
     if state.in_neighbor_table and state.current_entry is not None:
         if m := _NEIGHBOR_RE.match(line):

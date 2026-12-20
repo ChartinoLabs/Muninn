@@ -37,7 +37,7 @@ class ShowIpOspfDatabaseResult(TypedDict):
     router_id: str
     process_id: int
     vrf: NotRequired[str]
-    areas: dict[str, dict[str, dict[str, dict[str, LSAEntry]]]]
+    areas: NotRequired[dict[str, dict[str, dict[str, dict[str, LSAEntry]]]]]
     external_lsas: NotRequired[dict[str, dict[str, LSAEntry]]]
 
 
@@ -197,8 +197,9 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
         result = ShowIpOspfDatabaseResult(
             router_id=state.router_id,
             process_id=state.process_id,
-            areas=state.areas,
         )
+        if state.areas:
+            result["areas"] = state.areas
         if state.vrf is not None:
             result["vrf"] = state.vrf
         if state.external_lsas:

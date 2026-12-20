@@ -13,9 +13,9 @@ class RouteSourceEntry(TypedDict):
     """Schema for a single route source entry."""
 
     networks: int
-    subnets: int
-    replicates: int
-    overhead: int
+    subnets: NotRequired[int]
+    replicates: NotRequired[int]
+    overhead: NotRequired[int]
     memory_bytes: int
     external: NotRequired[int]
     internal: NotRequired[int]
@@ -99,9 +99,6 @@ class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
             return None
         return {
             "networks": int(m.group("networks")),
-            "subnets": 0,
-            "replicates": 0,
-            "overhead": 0,
             "memory_bytes": int(m.group("memory")),
         }
 

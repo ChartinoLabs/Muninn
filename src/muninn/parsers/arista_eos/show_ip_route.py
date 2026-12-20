@@ -63,13 +63,13 @@ class RouteEntry(TypedDict):
     protocol_code: str
     type: NotRequired[str]
     type_code: NotRequired[str]
-    next_hops: list[NextHopEntry]
+    next_hops: NotRequired[list[NextHopEntry]]
 
 
 class ShowIpRouteResult(TypedDict):
     """Schema for 'show ip route' parsed output on Arista EOS."""
 
-    vrf: str
+    vrf: NotRequired[str]
     gateway_of_last_resort: NotRequired[str]
     routes: dict[str, RouteEntry]
 
@@ -220,8 +220,9 @@ def _build_route_entry(
         "mask": mask,
         "protocol": protocol,
         "protocol_code": full_code,
-        "next_hops": [_parse_nexthop(rest)],
     }
+    if hop := _parse_nexthop(rest):
+        entry["next_hops"] = [hop]
 
     if type_code and type_name:
         entry["type_code"] = type_code
@@ -232,7 +233,7 @@ def _build_route_entry(
 
 def _copy_distance_to_continuation(route: RouteEntry, hop: NextHopEntry) -> None:
     """Copy admin_distance and metric from first hop to a continuation."""
-    if route["next_hops"]:
+    if "next_hops" in route:
         first = route["next_hops"][0]
         if "admin_distance" in first:
             hop["admin_distance"] = first["admin_distance"]
@@ -246,7 +247,7 @@ class _ParseState:
     __slots__ = ("vrf", "gateway", "routes", "current_route_key", "in_codes")
 
     def __init__(self) -> None:
-        self.vrf: str = "default"
+        self.vrf: str | None = None
         self.gateway: str | None = None
         self.routes: dict[str, RouteEntry] = {}
         self.current_route_key: str | None = None
@@ -307,7 +308,7 @@ def _process_continuation(line: str, state: _ParseState) -> bool:
     key = state.current_route_key
     if key and key in state.routes:
         _copy_distance_to_continuation(state.routes[key], cont_hop)
-        state.routes[key]["next_hops"].append(cont_hop)
+        state.routes[key].setdefault("next_hops", []).append(cont_hop)
     return True
 
 
@@ -345,10 +346,11 @@ def _parse_routes(output: str) -> ShowIpRouteResult:
         raise ValueError(msg)
 
     result: dict[str, object] = {
-        "vrf": state.vrf,
         "routes": state.routes,
     }
 
+    if state.vrf is not None:
+        result["vrf"] = state.vrf
     if state.gateway is not None:
         result["gateway_of_last_resort"] = state.gateway
 
