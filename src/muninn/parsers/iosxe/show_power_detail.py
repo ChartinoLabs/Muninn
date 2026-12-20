@@ -31,8 +31,8 @@ class FanTrayEntry(TypedDict):
 class SwitchPowerDetail(TypedDict):
     """Schema for power detail of a single switch."""
 
-    power_supplies: dict[str, PowerSupplyEntry]
-    fan_trays: dict[str, FanTrayEntry]
+    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
+    fan_trays: NotRequired[dict[str, FanTrayEntry]]
 
 
 class ShowPowerDetailResult(TypedDict):
@@ -121,12 +121,13 @@ def _parse_ft_row(match: re.Match[str]) -> tuple[str, FanTrayEntry]:
 def _ensure_switch(
     switches: dict[str, SwitchPowerDetail],
     switch_id: str | None,
+    headerless: SwitchPowerDetail,
 ) -> str:
     """Ensure a switch entry exists and return its ID."""
     resolved_switch_id = switch_id or "1"
     switches.setdefault(
         resolved_switch_id,
-        SwitchPowerDetail(power_supplies={}, fan_trays={}),
+        headerless if switch_id is None else SwitchPowerDetail(),
     )
     return resolved_switch_id
 
@@ -169,6 +170,7 @@ class ShowPowerDetailParser(BaseParser[ShowPowerDetailResult]):
         """
         switches: dict[str, SwitchPowerDetail] = {}
         current_switch: str | None = None
+        headerless = SwitchPowerDetail()
 
         for line in output.splitlines():
             line = line.strip()
@@ -176,17 +178,25 @@ class ShowPowerDetailParser(BaseParser[ShowPowerDetailResult]):
                 continue
 
             if m := _SWITCH_HEADER.match(line):
-                current_switch = _ensure_switch(switches, m.group("switch_id"))
+                current_switch = _ensure_switch(
+                    switches, m.group("switch_id"), headerless
+                )
                 continue
 
-            if m := _PS_ROW.match(line):
-                current_switch = _ensure_switch(switches, current_switch)
+            if line.startswith(("Supply ", "Tray ")):
+                switch = switches[current_switch] if current_switch else headerless
+                if line.startswith("Supply "):
+                    switch.setdefault("power_supplies", {})
+                else:
+                    switch.setdefault("fan_trays", {})
+            elif m := _PS_ROW.match(line):
+                current_switch = _ensure_switch(switches, current_switch, headerless)
                 name, entry = _parse_ps_row(m)
-                switches[current_switch]["power_supplies"][name] = entry
+                switches[current_switch].setdefault("power_supplies", {})[name] = entry
             elif m := _FT_ROW.match(line):
-                current_switch = _ensure_switch(switches, current_switch)
+                current_switch = _ensure_switch(switches, current_switch, headerless)
                 name, entry = _parse_ft_row(m)
-                switches[current_switch]["fan_trays"][name] = entry
+                switches[current_switch].setdefault("fan_trays", {})[name] = entry
 
         if not switches:
             msg = "No power supply or fan tray entries found in output"

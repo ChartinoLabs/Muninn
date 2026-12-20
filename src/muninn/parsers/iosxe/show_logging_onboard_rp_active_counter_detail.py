@@ -38,8 +38,8 @@ class CounterContinuousDeviceInfo(TypedDict):
 class ShowLoggingOnboardRpActiveCounterDetailResult(TypedDict):
     """Schema for 'show logging onboard rp active counter detail' parsed output."""
 
-    summary: dict[str, CounterSummaryEntry]
-    continuous: dict[str, CounterContinuousDeviceInfo]
+    summary: NotRequired[dict[str, CounterSummaryEntry]]
+    continuous: NotRequired[dict[str, CounterContinuousDeviceInfo]]
 
 
 # Section headers
@@ -186,6 +186,7 @@ class ShowLoggingOnboardRpActiveCounterDetailParser(
         Raises:
             ValueError: If no counter data is found in output.
         """
+        result = ShowLoggingOnboardRpActiveCounterDetailResult()
         summary: dict[str, CounterSummaryEntry] = {}
         continuous: dict[str, CounterContinuousDeviceInfo] = {}
 
@@ -201,9 +202,11 @@ class ShowLoggingOnboardRpActiveCounterDetailParser(
 
             # Detect section transitions
             if _SUMMARY_HEADER.match(stripped):
+                result["summary"] = summary
                 section = "summary"
                 continue
             if _CONTINUOUS_HEADER.match(stripped):
+                result["continuous"] = continuous
                 section = "continuous"
                 continue
 
@@ -218,10 +221,7 @@ class ShowLoggingOnboardRpActiveCounterDetailParser(
             msg = "No counter data found in output"
             raise ValueError(msg)
 
-        return ShowLoggingOnboardRpActiveCounterDetailResult(
-            summary=summary,
-            continuous=continuous,
-        )
+        return result
 
 
 def _process_summary_line(

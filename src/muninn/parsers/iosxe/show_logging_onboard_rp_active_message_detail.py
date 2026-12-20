@@ -14,9 +14,9 @@ class SummaryMessageEntry(TypedDict):
     """Schema for a single summary message entry."""
 
     timestamp: str
-    facility: str
-    severity: int
-    mnemonic: str
+    facility: NotRequired[str]
+    severity: NotRequired[int]
+    mnemonic: NotRequired[str]
     count: NotRequired[int]
     count_exceeded: NotRequired[bool]
     persistence_flag: NotRequired[str]
@@ -27,9 +27,9 @@ class ContinuousMessageEntry(TypedDict):
     """Schema for a single continuous message entry."""
 
     timestamp: str
-    facility: str
-    severity: int
-    mnemonic: str
+    facility: NotRequired[str]
+    severity: NotRequired[int]
+    mnemonic: NotRequired[str]
     description: str
 
 
@@ -88,10 +88,6 @@ _CONTINUOUS_UNRECOGNIZED = re.compile(
 _SEPARATOR = SEPARATOR_DASH_RE
 _COLUMN_HEADER = re.compile(r"^MM/DD/YYYY", re.IGNORECASE)
 
-_UNRECOGNIZED_FACILITY = "SYSTEM"
-_UNRECOGNIZED_MNEMONIC = "UNRECOGNIZED_MSG_ID"
-_UNRECOGNIZED_SEVERITY = 0
-
 
 def _is_skip_line(line: str) -> bool:
     """Return True for lines that should be skipped."""
@@ -136,9 +132,6 @@ def _parse_summary_line(line: str) -> SummaryMessageEntry | None:
     if match:
         return SummaryMessageEntry(
             timestamp=match.group("ts"),
-            facility=_UNRECOGNIZED_FACILITY,
-            severity=_UNRECOGNIZED_SEVERITY,
-            mnemonic=_UNRECOGNIZED_MNEMONIC,
             description=f"Unrecognized message ID {match.group('id')}",
         )
 
@@ -161,9 +154,6 @@ def _parse_continuous_line(line: str) -> ContinuousMessageEntry | None:
     if match:
         return ContinuousMessageEntry(
             timestamp=match.group("ts"),
-            facility=_UNRECOGNIZED_FACILITY,
-            severity=_UNRECOGNIZED_SEVERITY,
-            mnemonic=_UNRECOGNIZED_MNEMONIC,
             description=f"Unrecognized message ID {match.group('id')}",
         )
 

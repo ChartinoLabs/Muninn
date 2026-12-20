@@ -1,7 +1,7 @@
 """Parser for 'show platform packet-trace statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,7 +17,7 @@ class ProtocolCounters(TypedDict):
     forwarded: int
 
 
-class DirectionCounters(TypedDict):
+class DirectionCounters(TypedDict, total=False):
     """Counters for a single packet direction (PKT_DIR_IN/PKT_DIR_OUT)."""
 
     infra: ProtocolCounters
@@ -42,14 +42,14 @@ class PacketsSummary(TypedDict):
     traced: int
 
 
-class PacketsReceived(TypedDict):
+class PacketsReceived(TypedDict, total=False):
     """Packets Received section."""
 
     ingress: int
     inject: int
 
 
-class PacketsProcessed(TypedDict):
+class PacketsProcessed(TypedDict, total=False):
     """Packets Processed section."""
 
     forward: int
@@ -64,13 +64,11 @@ class ShowPlatformPacketTraceStatisticsResult(TypedDict):
     """Schema for 'show platform packet-trace statistics' output."""
 
     packets_summary: PacketsSummary
-    packets_received: PacketsReceived
-    packets_processed: PacketsProcessed
+    packets_received: NotRequired[PacketsReceived]
+    packets_processed: NotRequired[PacketsProcessed]
     pkt_dir_in: NotRequired[DirectionCounters]
     pkt_dir_out: NotRequired[DirectionCounters]
 
-
-_ZERO_COUNTERS = ProtocolCounters(dropped=0, consumed=0, forwarded=0)
 
 _PROTOCOL_NAMES = ("infra", "tcp", "udp", "ip", "ipv6", "arp")
 
@@ -106,20 +104,6 @@ _DIRECTION_ROW_RE = re.compile(
 _PACKETS_SUMMARY_RE = re.compile(r"^\s*Packets\s+Summary\s*$", re.I)
 
 
-def _build_direction_counters(
-    counters: dict[str, ProtocolCounters],
-) -> DirectionCounters:
-    """Build DirectionCounters with defaults for missing protocols."""
-    return DirectionCounters(
-        infra=counters.get("infra", _ZERO_COUNTERS),
-        tcp=counters.get("tcp", _ZERO_COUNTERS),
-        udp=counters.get("udp", _ZERO_COUNTERS),
-        ip=counters.get("ip", _ZERO_COUNTERS),
-        ipv6=counters.get("ipv6", _ZERO_COUNTERS),
-        arp=counters.get("arp", _ZERO_COUNTERS),
-    )
-
-
 def _parse_direction_block(
     lines: list[str],
     start: int,
@@ -145,7 +129,7 @@ def _parse_direction_block(
             continue
         break
 
-    return _build_direction_counters(counters)
+    return cast(DirectionCounters, counters)
 
 
 def _collect_causes(
@@ -188,20 +172,11 @@ def _match_counter(
     return None
 
 
-def _counter_or_zero(
-    counters: dict[str, int | None],
-    key: str,
-) -> int:
-    """Return a counter value, defaulting to 0 if None."""
-    value = counters.get(key)
-    return value if value is not None else 0
-
-
 def _build_summary(
-    counters: dict[str, int | None],
+    counters: dict[str, int],
 ) -> PacketsSummary:
     """Build the PacketsSummary from parsed counters."""
-    if counters["traced"] is None:
+    if "traced" not in counters:
         msg = "No 'Traced' counter found in output"
         raise ValueError(msg)
 
@@ -213,16 +188,18 @@ def _build_summary(
 
 
 def _build_processed(
-    counters: dict[str, int | None],
+    counters: dict[str, int],
     punt_causes: dict[str, CauseLeaf],
     drop_causes: dict[str, CauseLeaf],
 ) -> PacketsProcessed:
     """Build the PacketsProcessed from parsed counters and causes."""
-    processed = PacketsProcessed(
-        forward=_counter_or_zero(counters, "forward"),
-        punt=_counter_or_zero(counters, "punt"),
-        drop=_counter_or_zero(counters, "drop"),
-        consume=_counter_or_zero(counters, "consume"),
+    processed = cast(
+        PacketsProcessed,
+        {
+            name: counters[name]
+            for name in ("forward", "punt", "drop", "consume")
+            if name in counters
+        },
     )
     if punt_causes:
         processed["punt_causes"] = punt_causes
@@ -232,7 +209,7 @@ def _build_processed(
 
 
 def _build_result(
-    counters: dict[str, int | None],
+    counters: dict[str, int],
     punt_causes: dict[str, CauseLeaf],
     drop_causes: dict[str, CauseLeaf],
     pkt_dir_in: DirectionCounters | None,
@@ -241,17 +218,15 @@ def _build_result(
     """Assemble the final result dict from parsed components."""
     result = ShowPlatformPacketTraceStatisticsResult(
         packets_summary=_build_summary(counters),
-        packets_received=PacketsReceived(
-            ingress=_counter_or_zero(counters, "ingress"),
-            inject=_counter_or_zero(counters, "inject"),
-        ),
-        packets_processed=_build_processed(
-            counters,
-            punt_causes,
-            drop_causes,
-        ),
     )
-
+    received = cast(
+        PacketsReceived,
+        {name: counters[name] for name in ("ingress", "inject") if name in counters},
+    )
+    if received:
+        result["packets_received"] = received
+    if processed := _build_processed(counters, punt_causes, drop_causes):
+        result["packets_processed"] = processed
     if pkt_dir_in is not None:
         result["pkt_dir_in"] = pkt_dir_in
     if pkt_dir_out is not None:
@@ -279,7 +254,7 @@ def _handle_counter_line(
     idx: int,
     name: str,
     value: int,
-    counters: dict[str, int | None],
+    counters: dict[str, int],
     cause_map: dict[str, dict[str, CauseLeaf]],
 ) -> int:
     """Store a counter value and collect trailing causes if applicable."""
@@ -308,7 +283,7 @@ def _parse_lines(
     lines: list[str],
 ) -> ShowPlatformPacketTraceStatisticsResult:
     """Parse output lines into structured result."""
-    counters: dict[str, int | None] = {name: None for name, _ in _COUNTER_PATTERNS}
+    counters: dict[str, int] = {}
     cause_map: dict[str, dict[str, CauseLeaf]] = {}
     dir_map: dict[str, DirectionCounters] = {}
 

@@ -88,7 +88,7 @@ class ClassEntry(TypedDict):
 class PolicyMapEntry(TypedDict):
     """Schema for a single policy-map."""
 
-    classes: dict[str, ClassEntry]
+    classes: NotRequired[dict[str, ClassEntry]]
 
 
 class ShowPolicyMapResult(TypedDict):
@@ -299,17 +299,15 @@ class ShowPolicyMapParser(BaseParser[ShowPolicyMapResult]):
                 queue-limit, service-policy, shaping, WRED) in an unhandled form.
         """
         policy_maps: dict[str, dict[str, Any]] = {}
-        classes: dict[str, Any] | None = None
+        policy: dict[str, Any] | None = None
         entry: dict[str, Any] | None = None
 
         for line in output.splitlines():
             if m := _POLICY_MAP_RE.match(line):
-                classes = policy_maps.setdefault(m.group("name"), {"classes": {}})[
-                    "classes"
-                ]
+                policy = policy_maps.setdefault(m.group("name"), {})
                 entry = None
-            elif classes is not None and (m := _CLASS_RE.match(line)):
-                entry = classes.setdefault(m.group("name"), {})
+            elif policy is not None and (m := _CLASS_RE.match(line)):
+                entry = policy.setdefault("classes", {}).setdefault(m.group("name"), {})
             elif entry is not None and not any(
                 handler(line, entry) for handler in _CLASS_HANDLERS
             ):

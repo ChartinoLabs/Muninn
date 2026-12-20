@@ -26,8 +26,8 @@ class NetworkClockInterfaceRow(TypedDict):
 class ShowNetworkClocksSynchronizationResult(TypedDict):
     """Schema for 'show network-clocks synchronization' parsed output."""
 
-    settings: dict[str, str]
-    interfaces: dict[str, NetworkClockInterfaceRow]
+    settings: NotRequired[dict[str, str]]
+    interfaces: NotRequired[dict[str, NetworkClockInterfaceRow]]
 
 
 _ROW_RE = re.compile(
@@ -126,7 +126,12 @@ def _parse_network_clocks_synchronization(
     if not acc.settings and not acc.interfaces:
         msg = "No network-clocks synchronization data parsed"
         raise ValueError(msg)
-    return {"settings": acc.settings, "interfaces": acc.interfaces}
+    result: ShowNetworkClocksSynchronizationResult = {}
+    if acc.settings:
+        result["settings"] = acc.settings
+    if acc.in_table:
+        result["interfaces"] = acc.interfaces
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show network-clocks synchronization")

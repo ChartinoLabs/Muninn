@@ -72,8 +72,8 @@ class ShowMacsecStatisticsInterfaceResult(TypedDict):
     """Schema for 'show macsec statistics interface' parsed output."""
 
     interface: str
-    secy_counters: SecYCounters
-    controlled_port_counters: ControlledPortCounters
+    secy_counters: NotRequired[SecYCounters]
+    controlled_port_counters: NotRequired[ControlledPortCounters]
     transmit_sc_counters: NotRequired[TransmitSCCounters]
     transmit_sa_counters: NotRequired[dict[str, TransmitSACounters]]
     receive_sa_counters: NotRequired[dict[str, ReceiveSACounters]]
@@ -263,10 +263,11 @@ class ShowMacsecStatisticsInterfaceParser(
 
         result: ShowMacsecStatisticsInterfaceResult = {
             "interface": state.interface,
-            "secy_counters": secy,
-            "controlled_port_counters": controlled,
         }
-
+        if secy:
+            result["secy_counters"] = secy
+        if controlled:
+            result["controlled_port_counters"] = controlled
         if state.tx_sc is not None:
             result["transmit_sc_counters"] = state.tx_sc
 

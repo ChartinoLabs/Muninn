@@ -46,8 +46,8 @@ class ContinuousEntry(TypedDict):
 class ShowLoggingOnboardRpActiveEnvironmentDetailResult(TypedDict):
     """Schema for 'show logging onboard rp active environment detail' output."""
 
-    summary: dict[str, SummaryEntry]
-    continuous: dict[str, ContinuousEntry]
+    summary: NotRequired[dict[str, SummaryEntry]]
+    continuous: NotRequired[dict[str, ContinuousEntry]]
 
 
 # Section headers
@@ -178,6 +178,7 @@ class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
         Raises:
             ValueError: If no environment data is found in the output.
         """
+        result = ShowLoggingOnboardRpActiveEnvironmentDetailResult()
         summary: dict[str, SummaryEntry] = {}
         continuous: dict[str, ContinuousEntry] = {}
         current_section: str | None = None
@@ -188,10 +189,12 @@ class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
             stripped = line.strip()
 
             if _SUMMARY_HEADER.match(stripped):
+                result["summary"] = summary
                 current_section = _SECTION_SUMMARY
                 continue
 
             if _CONTINUOUS_HEADER.match(stripped):
+                result["continuous"] = continuous
                 current_section = _SECTION_CONTINUOUS
                 continue
 
@@ -211,10 +214,7 @@ class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
             msg = "No environment data found in output"
             raise ValueError(msg)
 
-        return ShowLoggingOnboardRpActiveEnvironmentDetailResult(
-            summary=summary,
-            continuous=continuous,
-        )
+        return result
 
 
 def _process_summary_line(
