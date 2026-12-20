@@ -80,7 +80,6 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
 
 
 _IOSXE_EMPTY_HEADERS = {
-    "show netconf-yang sessions": r"Number of sessions\s*:\s*0",
     "show crypto isakmp sa": r"(?:IPv[46] Crypto ISAKMP SA\s*(?:"
     r"dst\s+src\s+state\s+conn-id\s+status\s*)?)+",
     "show crypto isakmp key": r"Keyring\s+Hostname/Address\s+Preshared Key",
@@ -267,15 +266,6 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
     # Other CDP commands can return a structured disabled state.
     if command == "show cdp interface":
         return text == "% CDP is not enabled"
-    if re.fullmatch(r"show ip route(?: isis| vrf [^\s*]+)?", command):
-        return bool(
-            re.fullmatch(
-                r"(?:Routing Table: [^\n]+\s+)?(?:Codes:[^\n]*(?:\n[ \t][^\n]*)*\s+)?"
-                r"Gateway of last resort is [^\n]+"
-                r"(?:\s+[\d./]+ is (?:variably )?subnetted[^\n]*)*",
-                text,
-            )
-        )
     if command in {"show isis neighbors", "show isis database"}:
         return bool(
             re.fullmatch(
@@ -342,8 +332,6 @@ _NOTHING_TO_REPORT = {
         r"|Name:\s+\S+|(?:VLAN|MST)\d+"
         r"|VTP statistics:|Mac Entries for Vlan \d+:(?:\s+-+)?"
         r"|% No conditions found"
-        r"|(?:Routing Table: +\S+\s+)?(?:Codes: [^\n]*(?:\n[ \t][^\n]*)*\s+)?"
-        r"Gateway of last resort is not set"
         r"|(?:IP routing table name is [^\n]+\n\s*)?"
         r"(?:IP routing table maximum-paths is \d+\s+)?"
         r"Route Source\s+Networks\s+Subnets\s+Replicates\s+Overhead\s+Memory \(bytes\)"
@@ -387,7 +375,7 @@ _NOTHING_TO_REPORT = {
         r"|The process for the command is not responding or is otherwise unavailable"
         r"|(?i:(?:%\s*)?NETCONF(?:-YANG)? (?:is )?not (?:active|running)\.?)"
         r"|(?:[RCS]: Global-lock on \w+ datastore\s+)*"
-        r"(?:Number of sessions\s*:\s*0\s+)?session-id\s+transport\s+username\s+"
+        r"session-id\s+transport\s+username\s+"
         r"source-host\s+global-lock(?:\s+-+)?"
         r"|Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
         r"(?:\s+<redacted>)*"

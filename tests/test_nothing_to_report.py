@@ -247,15 +247,6 @@ def test_iosxr_unconfigured_feature_is_empty_output(
     ("command", "reply"),
     [
         (
-            "show ip route isis",
-            "Codes: L - local, C - connected\n       i - IS-IS\n\n"
-            "Gateway of last resort is not set",
-        ),
-        (
-            "show ip route vrf BLUE",
-            "Routing Table: BLUE\nGateway of last resort is not set",
-        ),
-        (
             "show ip bgp",
             "Network          Next Hop            Metric LocPrf Weight Path",
         ),
@@ -355,18 +346,6 @@ def test_iosxr_unconfigured_feature_is_empty_output(
             "show platform hardware qfp active datapath utilization summary",
             "  CPP 0:                     5 secs        1 min        5 min    "
             "   60 min",
-        ),
-        (
-            "show netconf-yang sessions",
-            "R: Global-lock on running datastore\n"
-            "C: Global-lock on candidate datastore\n"
-            "S: Global-lock on startup datastore\n"
-            "\n"
-            "Number of sessions : 0\n"
-            "\n"
-            "session-id  transport    username             source-host        "
-            "    global-lock\n"
-            "-----------------------",
         ),
         (
             "show ip sla summary",
@@ -502,10 +481,6 @@ def test_long_whitespace_is_matched_quickly(runtime: Muninn) -> None:
         ("show cdp", "% CDP is not running"),
         ("show lldp", "LLDP not active"),
         ("show aaa servers", "% No RADIUS servers configured"),
-        (
-            "show ip route vrf BLUE",
-            "Routing Table: BLUE\nGateway of last resort is not set",
-        ),
         ("show line", "Tty Typ Tx/Rx A Modem Roty AccO AccI Uses Noise Overruns Int"),
         ("show hosts", "Host Port Flags Age Type Address(es)"),
         (
@@ -524,6 +499,37 @@ def test_ios_empty(runtime: Muninn, command: str, reply: str) -> None:
     """Treat inactive features and header-only replies as empty."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios", command, reply)
+
+
+@pytest.mark.parametrize(
+    ("os_name", "command", "reply", "vrf"),
+    [
+        (
+            "ios-xe",
+            "show ip route isis",
+            "Codes: L - local, C - connected\n       i - IS-IS\n\n"
+            "Gateway of last resort is not set",
+            "default",
+        ),
+        (
+            "ios-xe",
+            "show ip route vrf BLUE",
+            "Routing Table: BLUE\nGateway of last resort is not set",
+            "BLUE",
+        ),
+        (
+            "ios",
+            "show ip route vrf BLUE",
+            "Routing Table: BLUE\nGateway of last resort is not set",
+            "BLUE",
+        ),
+    ],
+)
+def test_empty_routing_table(
+    runtime: Muninn, os_name: str, command: str, reply: str, vrf: str
+) -> None:
+    """A routing table with no routes returns an empty table."""
+    assert runtime.parse(os_name, command, reply) == {"vrf": vrf, "routes": {}}
 
 
 @pytest.mark.parametrize(
@@ -555,6 +561,26 @@ def test_ios_explicit_zero(
 ) -> None:
     """Return an empty table when the CLI output reports zero entries."""
     assert runtime.parse("ios", command, reply) == expected
+
+
+def test_netconf_zero_sessions(runtime: Muninn) -> None:
+    """A session table that reports zero sessions returns an empty table."""
+    reply = (
+        "R: Global-lock on running datastore\n"
+        "C: Global-lock on candidate datastore\n"
+        "S: Global-lock on startup datastore\n"
+        "\n"
+        "Number of sessions : 0\n"
+        "\n"
+        "session-id  transport    username             source-host        "
+        "    global-lock\n"
+        "-----------------------"
+    )
+    for text in (reply, "Number of sessions : 0"):
+        assert runtime.parse("ios-xe", "show netconf-yang sessions", text) == {
+            "session_count": 0,
+            "sessions": {},
+        }
 
 
 def test_iosxe_inactive_status(runtime: Muninn) -> None:

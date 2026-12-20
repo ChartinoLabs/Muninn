@@ -11,15 +11,6 @@ from muninn import EmptyOutputError, Muninn
     ("command", "reply"),
     [
         (
-            "show ip route isis",
-            "Codes: L - local, C - connected\n       i - IS-IS\n\n"
-            "Gateway of last resort is not set",
-        ),
-        (
-            "show ip route vrf BLUE",
-            "Routing Table: BLUE\nGateway of last resort is not set",
-        ),
-        (
             "show ip bgp",
             "Network          Next Hop            Metric LocPrf Weight Path",
         ),
