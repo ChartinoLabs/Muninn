@@ -62,7 +62,7 @@ class ShowVersionModel(MuninnModel):
     model_number: str | None = None
     motherboard_serial: str | None = None
     interfaces: dict[str, int] | None = None
-    switch_stack: list[SwitchStackEntryModel] | None = None
+    switch_stack: dict[str, SwitchStackEntryModel] | None = None
     config_register_next: str | None = None
 
     @classmethod

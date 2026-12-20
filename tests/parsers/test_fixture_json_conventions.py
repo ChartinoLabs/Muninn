@@ -89,14 +89,14 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "arista_eos/show_ip_route/001_bgp_connected_mixed/expected.json",
         "arista_eos/show_ip_route/002_ecmp_ospf_gateway/expected.json",
         # --- IOS ---
-        "ios/show_crypto_session_detail/001_basic/expected.json",
+        # EIGRP paths include redistributed successors with no address or interface.
         "ios/show_ip_eigrp_topology/001_basic/expected.json",
         "ios/show_ip_eigrp_topology/002_multiple_as/expected.json",
-        "ios/show_ip_ospf_database/001_basic/expected.json",
-        "ios/show_ip_ospf_database/002_multiple_processes/expected.json",
+        # IPv4 and IPv6 ECMP paths can share interfaces and lack next-hop addresses.
         "ios/show_ip_route/001_basic_routes/expected.json",
         "ios/show_ip_route/002_mixed_protocols/expected.json",
         "ios/show_ipv6_route/001_mixed_protocols/expected.json",
+        # Source interfaces can recur across VRFs. Log messages can repeat in order.
         "ios/show_logging/001_basic/expected.json",
         "ios/show_logging/002_with_hosts/expected.json",
         "ios/show_logging/004_multiple_source_interfaces_with_vrfs/expected.json",
@@ -104,11 +104,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_logging/006_console_alerts_esm_dropped/expected.json",
         "ios/show_logging/007_sequence_numbered_logs_with_timezone/expected.json",
         "ios/show_logging/008_console_enabled_buffer_informational/expected.json",
+        # PID 0 accounting names may repeat. Preserve the printed sort order.
         "ios/show_processes_memory/001_basic/expected.json",
         "ios/show_processes_memory_sorted/001_basic/expected.json",
         "ios/show_processes_memory_sorted/002_single_pool/expected.json",
-        "ios/show_version/001_c3750x_switch/expected.json",
         # --- IOS-XE ---
+        # Multiple BGP paths for a prefix can share a next hop.
         "iosxe/show_bgp_all/001_basic/expected.json",
         "iosxe/show_bgp_all/001_live_device/expected.json",
         "iosxe/show_bgp_all/002_multiple_rds_and_vrfs/expected.json",
@@ -123,6 +124,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_device-tracking_database/003_repeated_addresses/expected.json",
         "iosxe/show_device-tracking_database/004_vlan_summary/expected.json",
         "iosxe/show_device-tracking_database/005_dhcp_lease/expected.json",
+        # BGP paths can share next hops, even within one address family and RD.
         "iosxe/show_ip_bgp/001_basic/expected.json",
         "iosxe/show_ip_bgp/002_multipath_and_continuations/expected.json",
         "iosxe/show_ip_bgp/003_wrapped_networks/expected.json",
@@ -135,9 +137,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_bgp_all_detail/001_vpnv4_multiple_rds/expected.json",
         "iosxe/show_ip_bgp_all_detail/002_multiple_vrfs_with_no_best_path/expected.json",
         "iosxe/show_ip_bgp_regexp_^$/001_basic/expected.json",
+        # Parent and peer timers repeat with only a changing expiration reading.
         "iosxe/show_ip_eigrp_timers/001_basic/expected.json",
         "iosxe/show_ip_eigrp_timers/002_single_hello_peer/expected.json",
-        "iosxe/show_ip_ospf_database/001_multiple_processes/expected.json",
+        # ECMP paths can share interfaces and connected routes lack next-hop IPs.
         "iosxe/show_ip_route/001_live_device/expected.json",
         "iosxe/show_ip_route/001_vrf_routes/expected.json",
         "iosxe/show_ip_route/002_multi_protocol_ecmp/expected.json",
@@ -147,6 +150,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_route/006_simple_connected_with_timestamp/expected.json",
         # next_hops is a list-of-dicts; no natural unique key for ECMP entries.
         "iosxe/show_ip_route_ospf/001_basic/expected.json",
+        # IPv6 paths can share an interface or omit a next-hop address.
         "iosxe/show_ipv6_route/001_default_vrf_ecmp/expected.json",
         "iosxe/show_ipv6_route/002_vrf_with_tags/expected.json",
         "iosxe/show_ipv6_route/003_vrf1_isis_rip/expected.json",
@@ -161,6 +165,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_mpls_forwarding-table_prefix/001_no_local_label/expected.json",
         "iosxe/show_mpls_forwarding-table_prefix_algo/001_flex_algo/expected.json",
         "iosxe/show_mpls_forwarding-table_vrf/001_mvpn_wrapped/expected.json",
+        # Source interfaces can recur across VRFs. Log messages can repeat in order.
         "iosxe/show_logging/001_basic/expected.json",
         "iosxe/show_logging/001_live_device/expected.json",
         "iosxe/show_logging/002_console_enabled_persistent_enabled/expected.json",
@@ -169,20 +174,18 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # events uses list-of-dicts; no natural unique key for event log entries
         # (same event_type can repeat at the same timestamp).
         "iosxe/show_license_eventlog/001_basic/expected.json",
+        # PID 0 accounting names may repeat. Preserve the printed sort order.
         "iosxe/show_processes_memory/001_basic/expected.json",
         "iosxe/show_processes_memory/001_live_device/expected.json",
         "iosxe/show_processes_memory/003_sorted_two_pools_with_total_line/expected.json",
         "iosxe/show_processes_memory_sorted/001_live_device/expected.json",
-        "iosxe/show_stackwise-virtual_neighbors/001_basic/expected.json",
-        "iosxe/show_track/001_interface_tracking/expected.json",
-        "iosxe/show_track/002_multiple_track_types/expected.json",
-        "iosxe/show_version/001_c3850_stack/expected.json",
-        "iosxe/show_version/003_c9300_switch/expected.json",
         # entries uses list-of-dicts; no natural unique key for redundancy history
         # events (timestamps repeat heavily).
         "iosxe/show_redundancy_history_reverse/001_basic/expected.json",
-        # is_neighbors/ip_reachability/ipv6_reachability use list-of-dicts; no natural
-        # unique key (multiple parallel links to same neighbor with different metrics).
+        # Parallel IS links can repeat a neighbor. Reachability TLVs can repeat
+        # prefixes without a path ID, and locator TLVs can split one prefix
+        # and algorithm across multiple advertisements. End SID sub-TLVs have
+        # no guaranteed unique occurrence within a locator.
         "iosxe/show_isis_database_detail/001_basic/expected.json",
         "iosxe/show_isis_database_detail/002_interarea_external/expected.json",
         # --- Cisco FTD ---

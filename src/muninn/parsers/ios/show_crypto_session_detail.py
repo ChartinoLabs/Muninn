@@ -72,8 +72,8 @@ class IpsecFlowEntry(TypedDict):
     path_mtu: NotRequired[int]
     ip_mtu: NotRequired[int]
     current_outbound_spi: NotRequired[str]
-    inbound_esp_sas: NotRequired[list[IpsecSaEntry]]
-    outbound_esp_sas: NotRequired[list[IpsecSaEntry]]
+    inbound_esp_sas: NotRequired[dict[str, IpsecSaEntry]]
+    outbound_esp_sas: NotRequired[dict[str, IpsecSaEntry]]
 
 
 class CryptoSessionEntry(TypedDict):
@@ -292,7 +292,7 @@ def _parse_ipsec_sa_block(
     lines: list[str], idx: int, flow: dict, direction: str
 ) -> int:
     """Parse an ESP section up to the next flow or association header."""
-    sas: list[IpsecSaEntry] = []
+    sa: IpsecSaEntry | None = None
     while idx < len(lines):
         line = lines[idx]
         if (
@@ -303,14 +303,17 @@ def _parse_ipsec_sa_block(
             break
         if match := _SPI_RE.match(line):
             spi = _normalize_spi(match[1])
-            sas.append(IpsecSaEntry(spi=spi))
+            sa = IpsecSaEntry(spi=spi)
+            sas = flow.setdefault(f"{direction}_esp_sas", {})
+            if spi in sas:
+                msg = f"Duplicate {direction} ESP SPI {spi}"
+                raise ValueError(msg)
+            sas[spi] = sa
             if match[2]:
-                sas[-1]["spi_decimal"] = int(match[2])
-        elif sas:
-            _parse_sa_field(line, sas[-1])
+                sa["spi_decimal"] = int(match[2])
+        elif sa is not None:
+            _parse_sa_field(line, sa)
         idx += 1
-    if sas:
-        flow[f"{direction}_esp_sas"] = sas
     return idx
 
 

@@ -1,10 +1,11 @@
 """Parser for 'show ip ospf database opaque-area' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -26,11 +27,17 @@ class LsaTypeSection(TypedDict):
     lsas: dict[str, dict[str, OpaqueAreaLsaEntry]]
 
 
+class OpaqueTypeSection(TypedDict):
+    """Area tables for one opaque LSA type."""
+
+    areas: dict[str, LsaTypeSection]
+
+
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    sections: NotRequired[dict[str, list[LsaTypeSection]]]
+    sections: NotRequired[dict[str, OpaqueTypeSection]]
 
 
 class ShowIpOspfDatabaseOpaqueAreaResult(TypedDict):
@@ -83,20 +90,6 @@ def _parse_row(line: str) -> tuple[str, OpaqueAreaLsaEntry] | None:
     return None
 
 
-def _add_section_to_process(
-    processes: dict[str, ProcessEntry],
-    process_id: str,
-    section_type: str,
-    section: LsaTypeSection,
-) -> None:
-    """Attach an LSA section to the given process entry."""
-    proc = cast(dict[str, object], processes[process_id])
-    if "sections" not in proc:
-        proc["sections"] = {}
-    sections = cast(dict[str, list[LsaTypeSection]], proc["sections"])
-    sections.setdefault(section_type, []).append(section)
-
-
 def _try_data_row(
     stripped: str,
     current_section: LsaTypeSection | None,
@@ -108,7 +101,7 @@ def _try_data_row(
     if parsed is not None:
         link_id, entry = parsed
         lsas = current_section["lsas"]
-        lsas.setdefault(link_id, {})[entry["adv_router"]] = entry
+        add_lsa(lsas, link_id, entry["adv_router"], entry)
 
 
 def _parse_lines(output: str) -> dict[str, ProcessEntry]:
@@ -136,10 +129,11 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
 
         m = _SECTION_HEADER_RE.match(line)
         if m:
-            current_section = {"area": m.group(2), "lsas": {}}
-            _add_section_to_process(
-                processes, current_process_id, m.group(1).strip(), current_section
-            )
+            sections = processes[current_process_id].setdefault("sections", {})
+            section_type = m.group(1).strip()
+            area = m.group(2)
+            areas = sections.setdefault(section_type, {"areas": {}})["areas"]
+            current_section = areas.setdefault(area, {"area": area, "lsas": {}})
             in_table = False
             continue
 

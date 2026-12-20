@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -20,18 +21,28 @@ class LsaEntry(TypedDict):
     tag: NotRequired[int]
 
 
-class LsaTypeSection(TypedDict):
-    """Schema for a section of LSAs of a given type."""
+LsaTable = dict[str, dict[str, LsaEntry]]
 
-    area: NotRequired[str]
-    lsas: dict[str, dict[str, LsaEntry]]
+
+class AreaSection(TypedDict):
+    """LSAs for one area within a type."""
+
+    area: str
+    lsas: LsaTable
+
+
+class LsaTypeSection(TypedDict):
+    """Area tables and AS-wide LSAs for one LSA type."""
+
+    areas: NotRequired[dict[str, AreaSection]]
+    lsas: NotRequired[LsaTable]
 
 
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    sections: dict[str, list[LsaTypeSection]]
+    sections: dict[str, LsaTypeSection]
 
 
 class ShowIpOspfDatabaseResult(TypedDict):
@@ -129,7 +140,7 @@ class _ParserState:
         self.processes: dict[str, ProcessEntry] = {}
         self.current_process: ProcessEntry | None = None
         self.current_section_type: str | None = None
-        self.current_section: LsaTypeSection | None = None
+        self.current_lsas: LsaTable | None = None
         self.in_table: bool = False
 
     def handle_process(self, stripped: str) -> bool:
@@ -141,18 +152,26 @@ class _ParserState:
         self.processes[process_id] = process_entry
         self.current_process = process_entry
         self.current_section_type = None
-        self.current_section = None
+        self.current_lsas = None
         self.in_table = False
         return True
 
     def handle_section(self, line: str) -> bool:
         """Handle a section header line. Returns True if matched."""
-        section_result = _match_section_header(line)
-        if section_result is None or self.current_process is None:
+        match = _SECTION_HEADER_RE.match(line)
+        if match is None or self.current_process is None:
             return False
-        self.current_section_type, self.current_section = section_result
-        sections = self.current_process["sections"]
-        sections.setdefault(self.current_section_type, []).append(self.current_section)
+        section_type = _detect_section_type(match.group(1))
+        self.current_section_type = section_type
+        section = self.current_process["sections"].setdefault(section_type, {})
+        area = match.group(2)
+        if area is None:
+            self.current_lsas = section.setdefault("lsas", {})
+        else:
+            areas = section.setdefault("areas", {})
+            self.current_lsas = areas.setdefault(area, {"area": area, "lsas": {}})[
+                "lsas"
+            ]
         self.in_table = False
         return True
 
@@ -175,9 +194,7 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
             state.in_table = True
             continue
         if state.in_table and state.current_section_type is not None:
-            _process_data_row(
-                stripped, state.current_section_type, state.current_section
-            )
+            _process_data_row(stripped, state.current_section_type, state.current_lsas)
 
     return state.processes
 
@@ -239,30 +256,15 @@ def _match_process_header(
     return process_id, entry
 
 
-def _match_section_header(
-    line: str,
-) -> tuple[str, LsaTypeSection] | None:
-    """Match a section header and return (section_type, section)."""
-    m = _SECTION_HEADER_RE.match(line)
-    if not m:
-        return None
-    section_type = _detect_section_type(m.group(1))
-    section: LsaTypeSection = {"lsas": {}}
-    if m.group(2) is not None:
-        section["area"] = m.group(2)
-    return section_type, section
-
-
 def _process_data_row(
     stripped: str,
     section_type: str,
-    current_section: LsaTypeSection | None,
+    current_lsas: LsaTable | None,
 ) -> None:
     """Process a data row and add to the current section."""
-    if current_section is None:
+    if current_lsas is None:
         return
     parsed = _parse_row(stripped, section_type)
     if parsed is not None:
         link_id, entry = parsed
-        lsas = current_section["lsas"]
-        lsas.setdefault(link_id, {})[entry["adv_router"]] = entry
+        add_lsa(current_lsas, link_id, entry["adv_router"], entry)

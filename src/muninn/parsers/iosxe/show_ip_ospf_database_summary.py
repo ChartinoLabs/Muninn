@@ -5,6 +5,7 @@ from typing import ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -29,7 +30,7 @@ class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    sections: NotRequired[list[LsaTypeSection]]
+    sections: NotRequired[dict[str, LsaTypeSection]]
 
 
 class ShowIpOspfDatabaseSummaryResult(TypedDict):
@@ -80,8 +81,8 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
         m = _SECTION_HEADER_RE.match(line)
         if m:
             area = m.group(1)
-            current_section = {"area": area, "lsas": {}}
-            current_process.setdefault("sections", []).append(current_section)
+            sections = current_process.setdefault("sections", {})
+            current_section = sections.setdefault(area, {"area": area, "lsas": {}})
             in_table = False
             continue
 
@@ -100,7 +101,7 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
                     "checksum": m.group(5),
                 }
                 lsas = current_section["lsas"]
-                lsas.setdefault(link_id, {})[lsa_entry["adv_router"]] = lsa_entry
+                add_lsa(lsas, link_id, lsa_entry["adv_router"], lsa_entry)
 
     return processes
 
