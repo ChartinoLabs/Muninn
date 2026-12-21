@@ -21,14 +21,20 @@ def tables(output: str) -> list[tuple[str, list[list[str]]]]:
     """Return each table as (header line, rows split on whitespace).
 
     A table is the rows that follow a line of dashes, up to a blank line or a
-    line that is not part of the table.
+    line that is not part of the table. Its header is the run of non-blank lines
+    directly above the dashes (at most three).
     """
     lines = output.splitlines()
     found: list[tuple[str, list[list[str]]]] = []
     for index, line in enumerate(lines):
         if not _RULE_RE.match(line):
             continue
-        header = " ".join(lines[max(0, index - 3) : index])
+        above: list[str] = []
+        for previous in reversed(lines[max(0, index - 3) : index]):
+            if not previous.strip():
+                break
+            above.insert(0, previous)
+        header = " ".join(above)
         rows = []
         for row in lines[index + 1 :]:
             if not row.strip() or _RULE_RE.match(row):
