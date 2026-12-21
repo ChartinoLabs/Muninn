@@ -31,6 +31,8 @@ mn.configuration.clear_api_overrides()
 
 Tells Muninn where your local parser files live. Useful when you want one stable configuration that works across machines without hard-coding paths in application code.
 
+`Muninn` loads these paths on its first parse. Direct parser calls use them too, and read this setting, `parser_execution_mode` and `fallback_on_invalid_result` once per process.
+
 === "Environment Variable"
 
     ```bash

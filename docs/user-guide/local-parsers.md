@@ -10,15 +10,14 @@ Muninn supports loading parser modules from local project paths without modifyin
 
 ### From Configured Paths
 
-If parser paths are set via environment variable or `pyproject.toml` (see [`parser_paths`](configuration.md#parser_paths)):
+When parser paths are set via environment variable or `pyproject.toml` (see [`parser_paths`](configuration.md#parser_paths)), `Muninn` loads them on its first parse, and a direct call to a built-in parser uses them too:
 
 ```python
 import muninn
+from muninn.parsers.nxos.show_ip_ospf_neighbor import ShowIpOspfNeighborParser
 
-mn = muninn.Muninn()
-mn.load_local_parsers()  # loads from configured parser_paths
-
-result = mn.parse("nxos", "show ip ospf neighbor", raw_output)
+result = muninn.Muninn().parse("nxos", "show ip ospf neighbor", raw_output)
+result = ShowIpOspfNeighborParser.parse(raw_output)  # same parser, same result
 ```
 
 ### From Explicit Paths

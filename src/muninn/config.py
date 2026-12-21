@@ -5,11 +5,12 @@ from __future__ import annotations
 import os
 from enum import StrEnum
 from pathlib import Path
-from typing import TypeAlias, cast
+from typing import Annotated, TypeAlias, cast
 
 from pydantic import field_validator
 from pydantic_settings import (
     BaseSettings,
+    NoDecode,
     PydanticBaseSettingsSource,
     PyprojectTomlConfigSettingsSource,
     SettingsConfigDict,
@@ -44,7 +45,8 @@ class _RuntimeSettings(BaseSettings):
 
     parser_execution_mode: ExecutionMode = ExecutionMode.LOCAL_FIRST_FALLBACK
     fallback_on_invalid_result: bool = True
-    parser_paths: tuple[Path, ...] = ()
+    # NoDecode: the env var is a path list joined by os.pathsep, not JSON.
+    parser_paths: Annotated[tuple[Path, ...], NoDecode] = ()
 
     @field_validator("parser_paths", mode="before")
     @classmethod
