@@ -1,0 +1,360 @@
+{
+  "os": "cisco_viptela",
+  "command": "show system status",
+  "schema": {
+    "name": "ShowSystemStatusResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": false
+      },
+      "build": {
+        "type": "int",
+        "required": false
+      },
+      "logging_to_host": {
+        "type": "bool",
+        "required": false
+      },
+      "logging_to_disk": {
+        "type": "bool",
+        "required": false
+      },
+      "system_state": {
+        "type": "str",
+        "required": false
+      },
+      "system_state_detail": {
+        "type": "str",
+        "required": false
+      },
+      "fips_state": {
+        "type": "str",
+        "required": false
+      },
+      "last_reboot": {
+        "type": "str",
+        "required": false
+      },
+      "cpu_reported_reboot": {
+        "type": "str",
+        "required": false
+      },
+      "boot_loader_version": {
+        "type": "str",
+        "required": false
+      },
+      "uptime": {
+        "type": "str",
+        "required": false
+      },
+      "uptime_seconds": {
+        "type": "int",
+        "required": false
+      },
+      "current_time": {
+        "type": "str",
+        "required": false
+      },
+      "load_average": {
+        "type": {
+          "name": "LoadAverage",
+          "fields": {
+            "one_minute": {
+              "type": "float",
+              "required": true
+            },
+            "five_minutes": {
+              "type": "float",
+              "required": true
+            },
+            "fifteen_minutes": {
+              "type": "float",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "processes_total": {
+        "type": "int",
+        "required": false
+      },
+      "cpu_count": {
+        "type": "int",
+        "required": false
+      },
+      "cpu_user_percent": {
+        "type": "float",
+        "required": false
+      },
+      "cpu_system_percent": {
+        "type": "float",
+        "required": false
+      },
+      "cpu_idle_percent": {
+        "type": "float",
+        "required": false
+      },
+      "memory": {
+        "type": {
+          "name": "Memory",
+          "fields": {
+            "total_kb": {
+              "type": "int",
+              "required": true
+            },
+            "used_kb": {
+              "type": "int",
+              "required": true
+            },
+            "free_kb": {
+              "type": "int",
+              "required": true
+            },
+            "buffers_kb": {
+              "type": "int",
+              "required": false
+            },
+            "cache_kb": {
+              "type": "int",
+              "required": false
+            }
+          }
+        },
+        "required": false
+      },
+      "disks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "Disk",
+            "fields": {
+              "section": {
+                "type": "str",
+                "required": false
+              },
+              "filesystem": {
+                "type": "str",
+                "required": true
+              },
+              "size_mb": {
+                "type": "int",
+                "required": true
+              },
+              "used_mb": {
+                "type": "int",
+                "required": true
+              },
+              "available_mb": {
+                "type": "int",
+                "required": true
+              },
+              "use_percent": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "personality": {
+        "type": "str",
+        "required": false
+      },
+      "model_name": {
+        "type": "str",
+        "required": false
+      },
+      "services": {
+        "type": "str",
+        "required": false
+      },
+      "vmanaged": {
+        "type": "bool",
+        "required": false
+      },
+      "commit_pending": {
+        "type": "bool",
+        "required": false
+      },
+      "configuration_template": {
+        "type": "str",
+        "required": false
+      },
+      "policy_template": {
+        "type": "str",
+        "required": false
+      },
+      "policy_template_version": {
+        "type": "str",
+        "required": false
+      },
+      "chassis_serial_number": {
+        "type": "str",
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 manager capture of show system status",
+      "input": "Viptela (tm) vmanage Operating System Software\nCopyright (c) 2013-2026 by Viptela, Inc.\nController Compatibility:\nVersion: 20.15.4.1\nBuild: 128\n\n\nSystem logging to host  is disabled\nSystem logging to disk is enabled\n\nSystem state:            GREEN. All daemons up\nSystem FIPS state:       Enabled\n\nLast reboot:             Initiated by user.\nCPU-reported reboot:     Not Applicable\nBoot loader version:     Not applicable\nSystem uptime:           0 days 01 hrs 10 min 31 sec\nCurrent time:            Mon Dec 21 03:33:41 UTC 2026\n\nLoad average:            1 minute: 0.83, 5 minutes: 0.58, 15 minutes: 0.55\nProcesses:               2652 total\nCPU allocation:          10 total\nCPU states:              2.82% user,   3.30% system,   93.88% idle\nMemory usage:            32883188K total,    13142356K used,   5033516K free\n                         231736K buffers,  14475580K cache\n\nDisk usage:              Filesystem      Size   Used  Avail   Use %  Mounted on\n                         /dev/root       16146M  1700M  13559M   12%   /\nvManage storage usage:   Filesystem      Size  Used  Avail  Use%  Mounted on\n                         /dev/vdb        50088M  11958M  35554M   26%   /opt/data\n\nPersonality:             vmanage\nModel name:              vmanage\nServices:                None\nvManaged:                false\nCommit pending:          false\nConfiguration template:  None\nChassis serial number:   None\n",
+      "expected": {
+        "version": "20.15.4.1",
+        "build": 128,
+        "logging_to_host": false,
+        "logging_to_disk": true,
+        "system_state": "GREEN",
+        "system_state_detail": "All daemons up",
+        "fips_state": "Enabled",
+        "last_reboot": "Initiated by user.",
+        "cpu_reported_reboot": "Not Applicable",
+        "boot_loader_version": "Not applicable",
+        "uptime": "0 days 01 hrs 10 min 31 sec",
+        "uptime_seconds": 4231,
+        "current_time": "Mon Dec 21 03:33:41 UTC 2026",
+        "load_average": {
+          "one_minute": 0.83,
+          "five_minutes": 0.58,
+          "fifteen_minutes": 0.55
+        },
+        "processes_total": 2652,
+        "cpu_count": 10,
+        "cpu_user_percent": 2.82,
+        "cpu_system_percent": 3.3,
+        "cpu_idle_percent": 93.88,
+        "memory": {
+          "total_kb": 32883188,
+          "used_kb": 13142356,
+          "free_kb": 5033516,
+          "buffers_kb": 231736,
+          "cache_kb": 14475580
+        },
+        "disks": {
+          "/": {
+            "section": "Disk usage",
+            "filesystem": "/dev/root",
+            "size_mb": 16146,
+            "used_mb": 1700,
+            "available_mb": 13559,
+            "use_percent": 12
+          },
+          "/opt/data": {
+            "section": "vManage storage usage",
+            "filesystem": "/dev/vdb",
+            "size_mb": 50088,
+            "used_mb": 11958,
+            "available_mb": 35554,
+            "use_percent": 26
+          }
+        },
+        "personality": "vmanage",
+        "model_name": "vmanage",
+        "vmanaged": false,
+        "commit_pending": false
+      }
+    },
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show system status",
+      "input": "Viptela (tm) vsmart Operating System Software\nCopyright (c) 2013-2026 by Viptela, Inc.\nController Compatibility:\nVersion: 20.15.4.1\nBuild: 128\n\n\nSystem logging to host  is disabled\nSystem logging to disk is enabled\n\nSystem state:            GREEN. All daemons up\nSystem FIPS state:       Enabled\n\nLast reboot:             .\nCPU-reported reboot:     Not Applicable\nBoot loader version:     Not applicable\nSystem uptime:           0 days 01 hrs 16 min 29 sec\nCurrent time:            Mon Dec 21 03:33:43 UTC 2026\n\nLoad average:            1 minute: 0.01, 5 minutes: 0.02, 15 minutes: 0.00\nProcesses:               187 total\nCPU allocation:          2 total\nCPU states:              0.37% user,   1.92% system,   97.70% idle\nMemory usage:            4026552K total,    504496K used,   3229580K free\n                         9668K buffers,  282808K cache\n\nDisk usage:              Filesystem      Size   Used  Avail   Use %  Mounted on\n                         /dev/root       8059M  24M  7583M   1%   /\n\nPersonality:             vsmart\nModel name:              vsmart\nServices:                None\nvManaged:                false\nCommit pending:          false\nConfiguration template:  None\nPolicy template:         None\nPolicy template version: None\nChassis serial number:   None\n",
+      "expected": {
+        "version": "20.15.4.1",
+        "build": 128,
+        "logging_to_host": false,
+        "logging_to_disk": true,
+        "system_state": "GREEN",
+        "system_state_detail": "All daemons up",
+        "fips_state": "Enabled",
+        "cpu_reported_reboot": "Not Applicable",
+        "boot_loader_version": "Not applicable",
+        "uptime": "0 days 01 hrs 16 min 29 sec",
+        "uptime_seconds": 4589,
+        "current_time": "Mon Dec 21 03:33:43 UTC 2026",
+        "load_average": {
+          "one_minute": 0.01,
+          "five_minutes": 0.02,
+          "fifteen_minutes": 0.0
+        },
+        "processes_total": 187,
+        "cpu_count": 2,
+        "cpu_user_percent": 0.37,
+        "cpu_system_percent": 1.92,
+        "cpu_idle_percent": 97.7,
+        "memory": {
+          "total_kb": 4026552,
+          "used_kb": 504496,
+          "free_kb": 3229580,
+          "buffers_kb": 9668,
+          "cache_kb": 282808
+        },
+        "disks": {
+          "/": {
+            "section": "Disk usage",
+            "filesystem": "/dev/root",
+            "size_mb": 8059,
+            "used_mb": 24,
+            "available_mb": 7583,
+            "use_percent": 1
+          }
+        },
+        "personality": "vsmart",
+        "model_name": "vsmart",
+        "vmanaged": false,
+        "commit_pending": false
+      }
+    },
+    {
+      "name": "Lab SD-WAN 20.15 validator capture of show system status",
+      "input": "Viptela (tm) vedge Operating System Software\nCopyright (c) 2013-2026 by Viptela, Inc.\nController Compatibility:\nVersion: 20.15.4.1\nBuild: 128\n\n\nSystem logging to host  is disabled\nSystem logging to disk is enabled\n\nSystem state:            GREEN. All daemons up\nSystem FIPS state:       Enabled\n\nLast reboot:             .\nCPU-reported reboot:     Not Applicable\nBoot loader version:     Not applicable\nSystem uptime:           0 days 01 hrs 16 min 28 sec\nCurrent time:            Mon Dec 21 03:33:45 UTC 2026\n\nLoad average:            1 minute: 0.01, 5 minutes: 0.02, 15 minutes: 0.00\nProcesses:               186 total\nCPU allocation:          2 total,   linux_cpu_count control,   fp_cpu_count data,   tcpd_cpu_count tcpd\nCPU states:              0.39% user,   1.06% system,   98.55% idle\nMemory usage:            2031544K total,    507364K used,   1231000K free\n                         9892K buffers,  283288K cache\n\nDisk usage:              Filesystem      Size   Used  Avail   Use %  Mounted on\n                         /dev/root       8059M  24M  7583M   1%   /\n\nPersonality:             vedge\nModel name:              vedge-cloud\nServices:                vBond\nvManaged:                false\nCommit pending:          false\nConfiguration template:  None\nChassis serial number:   None\n",
+      "expected": {
+        "version": "20.15.4.1",
+        "build": 128,
+        "logging_to_host": false,
+        "logging_to_disk": true,
+        "system_state": "GREEN",
+        "system_state_detail": "All daemons up",
+        "fips_state": "Enabled",
+        "cpu_reported_reboot": "Not Applicable",
+        "boot_loader_version": "Not applicable",
+        "uptime": "0 days 01 hrs 16 min 28 sec",
+        "uptime_seconds": 4588,
+        "current_time": "Mon Dec 21 03:33:45 UTC 2026",
+        "load_average": {
+          "one_minute": 0.01,
+          "five_minutes": 0.02,
+          "fifteen_minutes": 0.0
+        },
+        "processes_total": 186,
+        "cpu_count": 2,
+        "cpu_user_percent": 0.39,
+        "cpu_system_percent": 1.06,
+        "cpu_idle_percent": 98.55,
+        "memory": {
+          "total_kb": 2031544,
+          "used_kb": 507364,
+          "free_kb": 1231000,
+          "buffers_kb": 9892,
+          "cache_kb": 283288
+        },
+        "disks": {
+          "/": {
+            "section": "Disk usage",
+            "filesystem": "/dev/root",
+            "size_mb": 8059,
+            "used_mb": 24,
+            "available_mb": 7583,
+            "use_percent": 1
+          }
+        },
+        "personality": "vedge",
+        "model_name": "vedge-cloud",
+        "services": "vBond",
+        "vmanaged": false,
+        "commit_pending": false
+      }
+    }
+  ]
+}
