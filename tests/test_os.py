@@ -8,6 +8,7 @@ from muninn.os import (
     CiscoIOSXE,
     CiscoISE,
     CiscoNXOS,
+    CiscoViptela,
     OperatingSystem,
     resolve_os,
 )
@@ -37,6 +38,12 @@ class TestOperatingSystem:
         assert CiscoISE.name == "cisco_ise"
         assert resolve_os(CiscoISE) is OS.CISCO_ISE
 
+    def test_cisco_viptela(self) -> None:
+        """SD-WAN controllers have their own OS; cEdges stay on IOS-XE."""
+        assert CiscoViptela.name == "cisco_viptela"
+        assert resolve_os("viptela") is OS.CISCO_VIPTELA
+        assert not set(CiscoViptela.aliases) & set(CiscoIOSXE.aliases)
+
     def test_cisco_iosxe_has_name(self) -> None:
         """CiscoIOSXE has a canonical name."""
         assert CiscoIOSXE.name == "cisco_iosxe"
@@ -56,6 +63,7 @@ class TestDisplayName:
         [
             (OS.CISCO_NXOS, "Cisco NX-OS"),
             (OS.CISCO_ISE, "Cisco ISE"),
+            (OS.CISCO_VIPTELA, "Cisco SD-WAN (Viptela OS)"),
             (OS.CISCO_ACI, "Cisco ACI"),
             (OS.CISCO_IOSXE, "Cisco IOS-XE"),
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),
