@@ -31,7 +31,7 @@ mn.configuration.clear_api_overrides()
 
 Tells Muninn where your local parser files live. Useful when you want one stable configuration that works across machines without hard-coding paths in application code.
 
-`Muninn` loads these paths on its first parse. Direct parser calls use them too, and read this setting, `parser_execution_mode` and `fallback_on_invalid_result` once per process.
+When set by environment variable or API override, `Muninn` loads these paths on its first parse and direct parser calls use them too, reading this setting, `parser_execution_mode` and `fallback_on_invalid_result` once per process. Paths set only in `pyproject.toml` need an explicit `load_local_parsers()` call, because Muninn finds that file by searching up from the working directory and would otherwise run code an untrusted checkout names.
 
 === "Environment Variable"
 

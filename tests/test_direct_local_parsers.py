@@ -50,6 +50,7 @@ def _fresh_cache() -> Iterator[None]:
 
 def _configure(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, body: str) -> None:
     # A new module name each time, since Python caches imported modules.
+    tmp_path.mkdir(exist_ok=True)
     module = tmp_path / f"local_clock_{uuid.uuid4().hex}.py"
     module.write_text(_LOCAL.format(body=body))
     monkeypatch.setenv("MUNINN_PARSER_PATHS", f"{tmp_path}{os.pathsep}{tmp_path}")
@@ -77,6 +78,23 @@ def test_failing_local_parser_falls_back(
     _configure(monkeypatch, tmp_path, 'raise ValueError("unsupported")')
     builtin = muninn_runtime.run_parser(ShowClockParser, _OUTPUT)
     assert ShowClockParser.parse(_OUTPUT) == builtin
+
+
+def test_pyproject_paths_need_explicit_load(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Paths only in pyproject.toml are not imported until load_local_parsers()."""
+    _configure(monkeypatch, tmp_path / "parsers", 'return {"source": "local"}')
+    monkeypatch.delenv("MUNINN_PARSER_PATHS")
+    (tmp_path / "pyproject.toml").write_text(
+        f'[tool.muninn]\nparser_paths = ["{tmp_path / "parsers"}"]\n'
+    )
+    monkeypatch.chdir(tmp_path)
+    assert ShowClockParser.parse(_OUTPUT) != {"source": "local"}
+    mn = Muninn()
+    assert mn.parse("iosxe", "show clock", _OUTPUT) != {"source": "local"}
+    mn.load_local_parsers()
+    assert mn.parse("iosxe", "show clock", _OUTPUT) == {"source": "local"}
 
 
 def test_no_parser_paths(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -132,6 +132,17 @@ class Configuration:
             return self._settings.parser_paths
         return cast(tuple[Path, ...], override)
 
+    def get_autoload_parser_paths(self) -> tuple[Path, ...]:
+        """Get the parser paths Muninn imports without a ``load_local_parsers()`` call.
+
+        Paths set only in pyproject.toml are left out: it is found by searching up
+        from the working directory, so an untrusted checkout could name code to run.
+        """
+        from_env = any(name.upper() == "MUNINN_PARSER_PATHS" for name in os.environ)
+        if from_env or "parser_paths" in self._overrides:
+            return self.get_parser_paths()
+        return ()
+
     def set_parser_paths(
         self, paths: list[str | Path] | tuple[str | Path, ...]
     ) -> None:

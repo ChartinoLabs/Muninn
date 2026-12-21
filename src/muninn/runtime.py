@@ -658,7 +658,7 @@ def _direct_runtime() -> MuninnRuntime | None:
     as much as a typical parse.
     """
     runtime = MuninnRuntime()
-    if not runtime.configuration.get_parser_paths():
+    if not runtime.configuration.get_autoload_parser_paths():
         return None
     runtime.reload_configuration = False
     runtime.load_builtin_parsers()
@@ -697,9 +697,8 @@ def select_directly(
     from. If the OSes the parser is registered for disagree on whether the output
     has data, the parser decides.
     """
-    if route := _local_route(parser_cls):
-        runtime = _direct_runtime()
-        assert runtime is not None  # noqa: S101 - _local_route found one
+    runtime = _direct_runtime()
+    if runtime and (route := _local_route(parser_cls)):
         return runtime._select(*route, output)
 
     commands = _registered_commands(parser_cls)
@@ -869,13 +868,13 @@ class MuninnRuntime:
         return _import_local_parsers(self.registry, overlay_paths)
 
     def load_configured_parsers(self) -> None:
-        """Use the configured ``parser_paths``, once; later calls do nothing.
+        """Use the parser paths set by env var or API, once; later calls do nothing.
 
         The parsers come from a registry shared by every runtime with the same
         paths, so a new runtime doesn't import and register them again.
         """
         if self._configured_paths is None:
-            self._configured_paths = tuple(self.configuration.get_parser_paths())
+            self._configured_paths = self.configuration.get_autoload_parser_paths()
             self.registry.set_base(self._shared_base())
 
     def _shared_base(self) -> RuntimeRegistry | None:
