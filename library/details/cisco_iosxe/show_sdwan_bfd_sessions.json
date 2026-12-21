@@ -1,0 +1,119 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan bfd sessions",
+  "schema": {
+    "name": "ShowSdwanBfdSessionsResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "BfdSession",
+                "fields": {
+                  "site_id": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "source_ip": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "destination_public_ip": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "destination_public_port": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "encapsulation": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "detect_multiplier": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "tx_interval_msec": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "transitions": {
+                    "type": "int",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN cEdge edge1 capture of show sdwan bfd sessions",
+      "input": "                                      SOURCE TLOC      REMOTE TLOC                                      DST PUBLIC                      DST PUBLIC         DETECT      TX\nSYSTEM IP        SITE ID     STATE       COLOR            COLOR            SOURCE IP                                       IP                                              PORT        ENCAP  MULTIPLIER  INTERVAL(msec  UPTIME          TRANSITIONS\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n1.1.1.12         2           up          default          default          10.10.0.21                                      10.10.0.22                                      12366       ipsec  7           1000           0:00:02:58      0\n",
+      "expected": {
+        "sessions": {
+          "1.1.1.12": {
+            "default": {
+              "default": {
+                "site_id": 2,
+                "state": "up",
+                "source_ip": "10.10.0.21",
+                "destination_public_ip": "10.10.0.22",
+                "destination_public_port": 12366,
+                "encapsulation": "ipsec",
+                "detect_multiplier": 7,
+                "tx_interval_msec": 1000,
+                "uptime": "0:00:02:58",
+                "transitions": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN cEdge edge2 capture of show sdwan bfd sessions",
+      "input": "                                      SOURCE TLOC      REMOTE TLOC                                      DST PUBLIC                      DST PUBLIC         DETECT      TX\nSYSTEM IP        SITE ID     STATE       COLOR            COLOR            SOURCE IP                                       IP                                              PORT        ENCAP  MULTIPLIER  INTERVAL(msec  UPTIME          TRANSITIONS\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n1.1.1.11         1           up          default          default          10.10.0.22                                      10.10.0.21                                      12366       ipsec  7           1000           0:00:03:20      0\n",
+      "expected": {
+        "sessions": {
+          "1.1.1.11": {
+            "default": {
+              "default": {
+                "site_id": 1,
+                "state": "up",
+                "source_ip": "10.10.0.22",
+                "destination_public_ip": "10.10.0.21",
+                "destination_public_port": 12366,
+                "encapsulation": "ipsec",
+                "detect_multiplier": 7,
+                "tx_interval_msec": 1000,
+                "uptime": "0:00:03:20",
+                "transitions": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

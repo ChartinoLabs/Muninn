@@ -1,0 +1,170 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan omp routes",
+  "schema": {
+    "name": "ShowSdwanOmpRoutesResult",
+    "fields": {
+      "vpns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "value": {
+                  "name": "OmpRoutePath",
+                  "fields": {
+                    "label": {
+                      "type": "int",
+                      "required": true
+                    },
+                    "status": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true
+                    },
+                    "attribute_type": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "tloc_ip": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "color": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "encapsulation": {
+                      "type": "str",
+                      "required": true
+                    },
+                    "tenant": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "preference": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "affinity_group_number": {
+                      "type": "int",
+                      "required": false
+                    },
+                    "region_id": {
+                      "type": "str",
+                      "required": false
+                    },
+                    "region_path": {
+                      "type": "str",
+                      "required": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN cEdge edge1 capture of show sdwan omp routes",
+      "input": "Generating output, this might take time, please wait ...\nCode:\nC   -> chosen\nI   -> installed\nRed -> redistributed\nRej -> rejected\nL   -> looped\nR   -> resolved\nS   -> stale\nExt -> extranet\nInv -> invalid\nStg -> staged\nIA  -> On-demand inactive\nU   -> TLOC unresolved\nBR-R -> Border-Router reoriginated\nTGW-R -> Transport-Gateway reoriginated\nR-TGW-R -> Reoriginated Transport-Gateway reoriginated\n\n                                                                                                                                                AFFINITY\n                                                      PATH                      ATTRIBUTE                                                       GROUP\nTENANT    VPN    PREFIX              FROM PEER        ID     LABEL    STATUS    TYPE       TLOC IP          COLOR            ENCAP  PREFERENCE  NUMBER      REGION ID   REGION PATH\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n0         1      172.16.1.0/24       0.0.0.0          65     1003     C,Red,R   installed  1.1.1.11         default          ipsec  -           None        None        -\n0         1      172.16.2.0/24       1.1.1.2          1      1003     C,I,R     installed  1.1.1.12         default          ipsec  -           None        None        -\n",
+      "expected": {
+        "vpns": {
+          "1": {
+            "172.16.1.0/24": {
+              "0.0.0.0": {
+                "65": {
+                  "label": 1003,
+                  "status": [
+                    "C",
+                    "Red",
+                    "R"
+                  ],
+                  "attribute_type": "installed",
+                  "tloc_ip": "1.1.1.11",
+                  "color": "default",
+                  "encapsulation": "ipsec",
+                  "tenant": 0
+                }
+              }
+            },
+            "172.16.2.0/24": {
+              "1.1.1.2": {
+                "1": {
+                  "label": 1003,
+                  "status": [
+                    "C",
+                    "I",
+                    "R"
+                  ],
+                  "attribute_type": "installed",
+                  "tloc_ip": "1.1.1.12",
+                  "color": "default",
+                  "encapsulation": "ipsec",
+                  "tenant": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN cEdge edge2 capture of show sdwan omp routes",
+      "input": "Generating output, this might take time, please wait ...\nCode:\nC   -> chosen\nI   -> installed\nRed -> redistributed\nRej -> rejected\nL   -> looped\nR   -> resolved\nS   -> stale\nExt -> extranet\nInv -> invalid\nStg -> staged\nIA  -> On-demand inactive\nU   -> TLOC unresolved\nBR-R -> Border-Router reoriginated\nTGW-R -> Transport-Gateway reoriginated\nR-TGW-R -> Reoriginated Transport-Gateway reoriginated\n\n                                                                                                                                                AFFINITY\n                                                      PATH                      ATTRIBUTE                                                       GROUP\nTENANT    VPN    PREFIX              FROM PEER        ID     LABEL    STATUS    TYPE       TLOC IP          COLOR            ENCAP  PREFERENCE  NUMBER      REGION ID   REGION PATH\n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n0         1      172.16.1.0/24       1.1.1.2          1      1003     C,I,R     installed  1.1.1.11         default          ipsec  -           None        None        -\n0         1      172.16.2.0/24       0.0.0.0          65     1003     C,Red,R   installed  1.1.1.12         default          ipsec  -           None        None        -\n",
+      "expected": {
+        "vpns": {
+          "1": {
+            "172.16.1.0/24": {
+              "1.1.1.2": {
+                "1": {
+                  "label": 1003,
+                  "status": [
+                    "C",
+                    "I",
+                    "R"
+                  ],
+                  "attribute_type": "installed",
+                  "tloc_ip": "1.1.1.11",
+                  "color": "default",
+                  "encapsulation": "ipsec",
+                  "tenant": 0
+                }
+              }
+            },
+            "172.16.2.0/24": {
+              "0.0.0.0": {
+                "65": {
+                  "label": 1003,
+                  "status": [
+                    "C",
+                    "Red",
+                    "R"
+                  ],
+                  "attribute_type": "installed",
+                  "tloc_ip": "1.1.1.12",
+                  "color": "default",
+                  "encapsulation": "ipsec",
+                  "tenant": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
