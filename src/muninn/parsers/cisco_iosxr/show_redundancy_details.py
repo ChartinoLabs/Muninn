@@ -1,7 +1,7 @@
 """Parse IOS-XR redundancy roles plus reload and switch-over history."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,11 @@ from muninn.parsers.cisco_iosxr.show_redundancy import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_redundancy_details import (
+        ShowRedundancyDetailsResultWithNulls,
+    )
 
 
 class ShowRedundancyDetailsResult(TypedDict):
@@ -36,7 +41,9 @@ _REASON = re.compile(r'(?P<node>Active|Standby) node reload "(?P<reason>[^"]*)"'
 
 
 @register(OS.CISCO_IOSXR, "show redundancy details")
-class ShowRedundancyDetailsParser(BaseParser[ShowRedundancyDetailsResult]):
+class ShowRedundancyDetailsParser(
+    BaseParser[ShowRedundancyDetailsResult, "ShowRedundancyDetailsResultWithNulls"]
+):
     """Read roles with the show redundancy parser, then the history lines."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.REDUNDANCY})

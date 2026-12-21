@@ -1,12 +1,17 @@
 """Parser for 'show ip mroute vrf all detail' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_mroute_vrf_all_detail import (
+        ShowIpMrouteVrfAllDetailResultWithNulls,
+    )
 
 # VRF header: "VRF:default" or "VRF:FOO"
 _VRF_RE = re.compile(r"^VRF:(?P<vrf>\S+)$")
@@ -292,7 +297,9 @@ def _flush_vrf(state: dict[str, object]) -> None:
 
 @register(OS.ARISTA_EOS, "show ip mroute vrf all detail")
 class ShowIpMrouteVrfAllDetailParser(
-    BaseParser[ShowIpMrouteVrfAllDetailResult],
+    BaseParser[
+        ShowIpMrouteVrfAllDetailResult, "ShowIpMrouteVrfAllDetailResultWithNulls"
+    ],
 ):
     """Parser for 'show ip mroute vrf all detail' on Arista EOS.
 

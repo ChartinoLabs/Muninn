@@ -1,12 +1,17 @@
 """Parser for 'show license eventlog' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_eventlog import (
+        ShowLicenseEventlogResultWithNulls,
+    )
 
 # Matches the event log header line.
 _HEADER_RE = re.compile(r"^\s*\*{4}\s*Event\s+Log\s*\*{4}\s*$")
@@ -58,7 +63,9 @@ def _parse_attributes(text: str) -> dict[str, str]:
 
 
 @register(OS.CISCO_IOSXE, "show license eventlog")
-class ShowLicenseEventlogParser(BaseParser[ShowLicenseEventlogResult]):
+class ShowLicenseEventlogParser(
+    BaseParser[ShowLicenseEventlogResult, "ShowLicenseEventlogResultWithNulls"]
+):
     """Parser for 'show license eventlog' on IOS-XE.
 
     Parses the Smart Licensing event log which contains timestamped

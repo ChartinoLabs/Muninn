@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf summary-address' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_summary_address import (
+        ShowIpOspfSummaryAddressResultWithNulls,
+    )
 
 _PROCESS_HEADER_RE = re.compile(
     rf"^\s*OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -42,7 +47,9 @@ ShowIpOspfSummaryAddressResult = dict[str, ProcessEntry]
 
 @register(OS.CISCO_IOSXE, "show ip ospf summary-address")
 class ShowIpOspfSummaryAddressParser(
-    BaseParser[ShowIpOspfSummaryAddressResult],
+    BaseParser[
+        ShowIpOspfSummaryAddressResult, "ShowIpOspfSummaryAddressResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf summary-address' on IOS-XE.
 

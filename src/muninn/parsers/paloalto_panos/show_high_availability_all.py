@@ -2,12 +2,17 @@
 
 import re
 from collections.abc import Callable, Mapping
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_high_availability_all import (
+        ShowHighAvailabilityAllResultWithNulls,
+    )
 
 
 class HAElectionOptions(TypedDict):
@@ -613,7 +618,7 @@ _PEER_SUB_HANDLERS: dict[str, "Callable[[str, _ParseState], None]"] = {
 
 @register(OS.PALOALTO_PANOS, "show high-availability all")
 class ShowHighAvailabilityAllParser(
-    BaseParser[ShowHighAvailabilityAllResult],
+    BaseParser[ShowHighAvailabilityAllResult, "ShowHighAvailabilityAllResultWithNulls"],
 ):
     """Parser for 'show high-availability all' on Palo Alto PAN-OS.
 

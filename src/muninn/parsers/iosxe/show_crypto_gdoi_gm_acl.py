@@ -1,12 +1,15 @@
 """Group-member downloaded and local GDOI ACLs."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_gdoi_gm_acl import GroupAclResultWithNulls
 
 
 class Download(TypedDict):
@@ -54,7 +57,7 @@ def _section(group: GroupAcl, section: str) -> None:
 
 @register(OS.CISCO_IOSXE, "show crypto gdoi gm acl download")
 @register(OS.CISCO_IOSXE, "show crypto gdoi gm acl local")
-class ShowCryptoGdoiGmAclParser(BaseParser[GroupAclResult]):
+class ShowCryptoGdoiGmAclParser(BaseParser[GroupAclResult, "GroupAclResultWithNulls"]):
     """Parse both filtered forms of the GM ACL display."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VPN})

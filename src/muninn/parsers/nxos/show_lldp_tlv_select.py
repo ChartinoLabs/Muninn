@@ -1,11 +1,14 @@
 """Parser for 'show lldp tlv-select' command on NX-OS."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_lldp_tlv_select import ShowLldpTlvSelectResultWithNulls
 
 
 class ShowLldpTlvSelectResult(TypedDict):
@@ -15,7 +18,9 @@ class ShowLldpTlvSelectResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show lldp tlv-select")
-class ShowLldpTlvSelectParser(BaseParser[ShowLldpTlvSelectResult]):
+class ShowLldpTlvSelectParser(
+    BaseParser[ShowLldpTlvSelectResult, "ShowLldpTlvSelectResultWithNulls"]
+):
     """Parser for 'show lldp tlv-select' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

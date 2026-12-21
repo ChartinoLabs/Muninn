@@ -1,13 +1,18 @@
 """Parser for 'show aaa method-lists accounting' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._aaa_lists import ConfiguredList, configured_lists
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_method_lists_accounting import (
+        ShowAaaMethodListsAccountingResultWithNulls,
+    )
 
 
 class PermanentListEntry(TypedDict):
@@ -61,7 +66,10 @@ def _try_parse_permanent_entry(line: str) -> tuple[str, PermanentListEntry] | No
 
 @register(OS.CISCO_IOS, "show aaa method-lists accounting")
 class ShowAaaMethodListsAccountingParser(
-    BaseParser[ShowAaaMethodListsAccountingResult]
+    BaseParser[
+        ShowAaaMethodListsAccountingResult,
+        "ShowAaaMethodListsAccountingResultWithNulls",
+    ]
 ):
     """Parser for 'show aaa method-lists accounting' command on IOS.
 

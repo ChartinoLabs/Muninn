@@ -11,13 +11,16 @@ structure when multiple AF blocks appear.
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_summary import ShowBgpSummaryResultWithNulls
 
 
 class NeighborEntry(TypedDict):
@@ -451,7 +454,9 @@ def _split_af_sections(
 @register(OS.CISCO_IOSXR, "show bgp l2vpn vpws summary")
 @register(OS.CISCO_IOSXR, "show bgp l2vpn vpls summary")
 @register(OS.CISCO_IOSXR, "show bgp summary")
-class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
+class ShowBgpSummaryParser(
+    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp summary' on Cisco IOS-XR.
 
     Parses BGP process information, speaker table, and neighbor summary

@@ -1,12 +1,17 @@
 """Parser for 'show router interface' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_router_interface import (
+        ShowRouterInterfaceResultWithNulls,
+    )
 
 
 class InterfaceEntry(TypedDict):
@@ -25,7 +30,9 @@ ShowRouterInterfaceResult = dict[str, InterfaceEntry]
 
 
 @register(OS.NOKIA_SROS, "show router interface")
-class ShowRouterInterfaceParser(BaseParser[ShowRouterInterfaceResult]):
+class ShowRouterInterfaceParser(
+    BaseParser[ShowRouterInterfaceResult, "ShowRouterInterfaceResultWithNulls"]
+):
     """Parser for 'show router interface' command on Nokia SR OS.
 
     Parses the interface table output, returning a dict keyed by

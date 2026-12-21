@@ -1,12 +1,15 @@
 """Parser for 'show route bgp' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_route_bgp import ShowRouteBgpResultWithNulls
 
 
 class NextHopEntry(TypedDict):
@@ -110,7 +113,7 @@ def _handle_route(line: str, routes: dict[str, RouteEntry]) -> str | None:
 @register(
     OS.CISCO_FTD, r"show route bgp\s*(?P<asn>\d*)", doc_template="show route bgp <asn>"
 )
-class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
+class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult, "ShowRouteBgpResultWithNulls"]):
     """Parser for 'show route bgp' on Cisco FTD.
 
     Parses BGP routes including ECMP paths with admin distance,

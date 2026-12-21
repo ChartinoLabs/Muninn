@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf fast-reroute' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_fast_reroute import (
+        ShowIpOspfFastRerouteResultWithNulls,
+    )
 
 # Header line: OSPF Router with ID (X.X.X.X) (Process ID N)
 _PROCESS_HEADER_RE = re.compile(
@@ -111,7 +116,7 @@ def _finalize_process(
 
 @register(OS.CISCO_IOSXE, "show ip ospf fast-reroute")
 class ShowIpOspfFastRerouteParser(
-    BaseParser[ShowIpOspfFastRerouteResult],
+    BaseParser[ShowIpOspfFastRerouteResult, "ShowIpOspfFastRerouteResultWithNulls"],
 ):
     """Parser for 'show ip ospf fast-reroute' on IOS-XE.
 

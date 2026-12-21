@@ -2,12 +2,17 @@
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_chassis_cluster_interfaces import (
+        ShowChassisClusterInterfacesResultWithNulls,
+    )
 
 
 class ControlInterface(TypedDict):
@@ -67,7 +72,10 @@ class ShowChassisClusterInterfacesResult(TypedDict):
 
 @register(OS.JUNIPER_JUNOS, "show chassis cluster interfaces")
 class ShowChassisClusterInterfacesParser(
-    BaseParser[ShowChassisClusterInterfacesResult],
+    BaseParser[
+        ShowChassisClusterInterfacesResult,
+        "ShowChassisClusterInterfacesResultWithNulls",
+    ],
 ):
     """Parser for 'show chassis cluster interfaces' on Juniper Junos.
 

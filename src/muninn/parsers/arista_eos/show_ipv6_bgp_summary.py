@@ -16,12 +16,17 @@ The parsed result is keyed by VRF name so the schema covers all forms.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ipv6_bgp_summary import (
+        ShowIpv6BgpSummaryResultWithNulls,
+    )
 
 
 class NeighborEntry(TypedDict):
@@ -201,7 +206,9 @@ def _split_vrf_sections(output: str) -> dict[str, list[str]]:
 
 
 @register(OS.ARISTA_EOS, "show ipv6 bgp summary")
-class ShowIpv6BgpSummaryParser(BaseParser[ShowIpv6BgpSummaryResult]):
+class ShowIpv6BgpSummaryParser(
+    BaseParser[ShowIpv6BgpSummaryResult, "ShowIpv6BgpSummaryResultWithNulls"]
+):
     """Parser for 'show ipv6 bgp summary' command on Arista EOS.
 
     Parses the per-VRF BGP router identifier, local AS, and IPv6 neighbor

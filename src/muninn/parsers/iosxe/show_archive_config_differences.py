@@ -1,11 +1,16 @@
 """Summarize IOS-XE contextual configuration differences without storing config."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_archive_config_differences import (
+        ShowArchiveConfigDifferencesResultWithNulls,
+    )
 
 
 class ShowArchiveConfigDifferencesResult(TypedDict):
@@ -17,7 +22,10 @@ class ShowArchiveConfigDifferencesResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show archive config differences")
 class ShowArchiveConfigDifferencesParser(
-    BaseParser[ShowArchiveConfigDifferencesResult]
+    BaseParser[
+        ShowArchiveConfigDifferencesResult,
+        "ShowArchiveConfigDifferencesResultWithNulls",
+    ]
 ):
     """Count signed lines, including repeated changes in different contexts."""
 

@@ -2,12 +2,15 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_macdb_summary import ShowMacdbSummaryResultWithNulls
 
 
 class ClientCounter(TypedDict):
@@ -134,7 +137,9 @@ class _ParseState:
 
 
 @register(OS.CISCO_IOSXE, "show macdb summary")
-class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
+class ShowMacdbSummaryParser(
+    BaseParser[ShowMacdbSummaryResult, "ShowMacdbSummaryResultWithNulls"]
+):
     """Parser for 'show macdb summary' command on IOS-XE.
 
     Parses MACDB summary statistics including client operation counters,

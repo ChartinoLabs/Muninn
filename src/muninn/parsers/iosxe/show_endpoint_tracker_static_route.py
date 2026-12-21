@@ -1,12 +1,17 @@
 """Parser for 'show endpoint-tracker static-route' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_endpoint_tracker_static_route import (
+        ShowEndpointTrackerStaticRouteResultWithNulls,
+    )
 
 
 class EndpointTrackerStaticRouteRow(TypedDict):
@@ -44,7 +49,10 @@ def _parse_static_route_row(line: str) -> EndpointTrackerStaticRouteRow | None:
 
 @register(OS.CISCO_IOSXE, "show endpoint-tracker static-route")
 class ShowEndpointTrackerStaticRouteParser(
-    BaseParser[ShowEndpointTrackerStaticRouteResult]
+    BaseParser[
+        ShowEndpointTrackerStaticRouteResult,
+        "ShowEndpointTrackerStaticRouteResultWithNulls",
+    ]
 ):
     """Parser for 'show endpoint-tracker static-route' command."""
 

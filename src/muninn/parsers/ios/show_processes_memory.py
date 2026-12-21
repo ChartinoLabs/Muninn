@@ -1,12 +1,17 @@
 """Parser for 'show processes memory' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_processes_memory import (
+        ShowProcessesMemoryResultWithNulls,
+    )
 
 
 class PoolSummary(TypedDict):
@@ -120,7 +125,9 @@ def _parse_process_lines(
 @register(OS.CISCO_IOS, "show processes memory sorted")
 @register(OS.CISCO_IOSXE, "show processes memory")
 @register(OS.CISCO_IOSXE, "show processes memory sorted")
-class ShowProcessesMemoryParser(BaseParser["ShowProcessesMemoryResult"]):
+class ShowProcessesMemoryParser(
+    BaseParser["ShowProcessesMemoryResult", "ShowProcessesMemoryResultWithNulls"]
+):
     """Parser for 'show processes memory' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

@@ -1,13 +1,18 @@
 """Parse IPsec associations and details on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_crypto_ipsec_sa_detail import (
+        ShowCryptoIpsecSaDetailResultWithNulls,
+    )
 
 
 class EspAssociation(TypedDict):
@@ -190,7 +195,9 @@ def _interface_fields(lines: list[str], iface: str) -> dict[str, str]:
 @register(OS.CISCO_IOSXE, "show crypto ipsec sa")
 @register(OS.CISCO_IOSXE, "show crypto ipsec sa detail")
 @register(OS.CISCO_IOS, "show crypto ipsec sa detail")
-class ShowCryptoIpsecSaDetailParser(BaseParser[ShowCryptoIpsecSaDetailResult]):
+class ShowCryptoIpsecSaDetailParser(
+    BaseParser[ShowCryptoIpsecSaDetailResult, "ShowCryptoIpsecSaDetailResultWithNulls"]
+):
     """Parser for 'show crypto ipsec sa detail' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

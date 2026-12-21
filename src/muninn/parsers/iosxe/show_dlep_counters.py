@@ -1,12 +1,15 @@
 """Parser for 'show dlep counters' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dlep_counters import ShowDlepCountersResultWithNulls
 
 
 class DlepHeaderInfo(TypedDict):
@@ -164,7 +167,9 @@ def _parse_dlep_counter_block(text: str, name: str) -> DlepCounterSection:
 
 
 @register(OS.CISCO_IOSXE, "show dlep counters")
-class ShowDlepCountersParser(BaseParser[ShowDlepCountersResult]):
+class ShowDlepCountersParser(
+    BaseParser[ShowDlepCountersResult, "ShowDlepCountersResultWithNulls"]
+):
     """Parser for 'show dlep counters' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

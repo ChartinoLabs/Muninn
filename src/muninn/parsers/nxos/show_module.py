@@ -1,13 +1,16 @@
 """Parser for 'show module' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_module import ShowModuleResultWithNulls
 
 
 class ModuleEntry(TypedDict):
@@ -329,7 +332,7 @@ def _process_header(
 
 @register(OS.CISCO_ACI, "show module")
 @register(OS.CISCO_NXOS, "show module")
-class ShowModuleParser(BaseParser[ShowModuleResult]):
+class ShowModuleParser(BaseParser[ShowModuleResult, "ShowModuleResultWithNulls"]):
     """Parser for 'show module' command.
 
     Example output:

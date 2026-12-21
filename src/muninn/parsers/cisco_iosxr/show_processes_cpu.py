@@ -1,12 +1,17 @@
 """Parser for 'show processes cpu' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_processes_cpu import (
+        ShowProcessesCpuResultWithNulls,
+    )
 
 
 class ProcessCpuEntry(TypedDict):
@@ -35,7 +40,9 @@ class ShowProcessesCpuResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show processes cpu")
-class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
+class ShowProcessesCpuParser(
+    BaseParser[ShowProcessesCpuResult, "ShowProcessesCpuResultWithNulls"]
+):
     """Parser for 'show processes cpu' command on Cisco IOS-XR.
 
     Parses the CPU utilization summary line and per-process CPU usage table.

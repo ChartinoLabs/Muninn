@@ -1,13 +1,18 @@
 """Parser for 'show macsec mka summary' on IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._macsec import add_role, session_rows
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_macsec_mka_summary import (
+        MacsecMkaSummaryResultWithNulls,
+    )
 
 
 class SummaryFields(TypedDict):
@@ -74,7 +79,9 @@ def _sessions(output: str) -> dict[str, dict[str, MacsecMkaSessionEntry]]:
 
 
 @register(OS.CISCO_IOSXR, "show macsec mka summary")
-class ShowMacsecMkaSummaryParser(BaseParser[MacsecMkaSummaryResult]):
+class ShowMacsecMkaSummaryParser(
+    BaseParser[MacsecMkaSummaryResult, "MacsecMkaSummaryResultWithNulls"]
+):
     """Parse MKA summary tables with and without active fallback."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,7 +1,7 @@
 """Parser for 'show errdisable recovery' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_errdisable_recovery import (
+        ShowErrdisableRecoveryResultWithNulls,
+    )
 
 _REASON_HEADER_RE = re.compile(
     r"^\s*ErrDisable Reason\s+Timer Status\s*$",
@@ -84,7 +89,9 @@ def _try_pending_row(line: str, pending: dict[str, PendingInterface]) -> bool:
 
 @register(OS.CISCO_IOSXE, "show errdisable recovery")
 @register(OS.CISCO_IOS, "show errdisable recovery")
-class ShowErrdisableRecoveryParser(BaseParser[ShowErrdisableRecoveryResult]):
+class ShowErrdisableRecoveryParser(
+    BaseParser[ShowErrdisableRecoveryResult, "ShowErrdisableRecoveryResultWithNulls"]
+):
     """Parser for 'show errdisable recovery' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,13 +1,16 @@
 """Parser for 'show arp' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_arp import ShowArpResultWithNulls
 
 
 class ArpEntry(TypedDict):
@@ -25,7 +28,7 @@ class ShowArpResult(TypedDict):
 
 
 @register(OS.CISCO_FTD, "show arp")
-class ShowArpParser(BaseParser[ShowArpResult]):
+class ShowArpParser(BaseParser[ShowArpResult, "ShowArpResultWithNulls"]):
     """Parser for 'show arp' command on Cisco FTD.
 
     Parses ARP table entries showing IP to MAC address mappings

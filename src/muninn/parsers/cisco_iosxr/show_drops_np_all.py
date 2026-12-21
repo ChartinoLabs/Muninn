@@ -1,12 +1,15 @@
 """Parser for 'show drops np all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_drops_np_all import ShowDropsNpAllResultWithNulls
 
 
 class DropCounter(TypedDict):
@@ -31,7 +34,9 @@ class ShowDropsNpAllResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show drops np all")
-class ShowDropsNpAllParser(BaseParser[ShowDropsNpAllResult]):
+class ShowDropsNpAllParser(
+    BaseParser[ShowDropsNpAllResult, "ShowDropsNpAllResultWithNulls"]
+):
     """Parser for 'show drops np all' command on Cisco IOS-XR.
 
     Parses per-node, per-NP packet drop counters from network processors.

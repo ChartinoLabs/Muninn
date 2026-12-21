@@ -1,7 +1,7 @@
 """Parse IOS-XR show segment-routing traffic-eng policy."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.parsers.cisco_iosxr._mpls import IP_ADDRESS, IPV6_ADDRESS, binding_s
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_segment_routing_traffic_eng_policy import (
+        ShowSegmentRoutingTrafficEngPolicyResultWithNulls,
+    )
 
 
 class Candidate(TypedDict, total=False):
@@ -168,7 +173,9 @@ def _field(policy: Policy, path: Candidate | None, line: str) -> Candidate | Non
         "show segment-routing traffic-eng policy color <color> endpoint ipv6 <endpoint>"
     ),
 )
-class ShowSegmentRoutingTrafficEngPolicyParser(BaseParser[Policies]):
+class ShowSegmentRoutingTrafficEngPolicyParser(
+    BaseParser[Policies, "ShowSegmentRoutingTrafficEngPolicyResultWithNulls"]
+):
     """Parse segment-routing traffic-eng policy output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

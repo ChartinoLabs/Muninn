@@ -2,13 +2,16 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_standby_all import ShowStandbyAllResultWithNulls
 
 
 class PreemptionDelay(TypedDict):
@@ -288,7 +291,9 @@ def _split_sections(output: str) -> list[tuple[str, str, int | None, list[str]]]
 
 
 @register(OS.CISCO_IOSXE, "show standby all")
-class ShowStandbyAllParser(BaseParser[ShowStandbyAllResult]):
+class ShowStandbyAllParser(
+    BaseParser[ShowStandbyAllResult, "ShowStandbyAllResultWithNulls"]
+):
     """Parser for 'show standby all' command.
 
     Example output:

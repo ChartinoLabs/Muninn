@@ -1,12 +1,15 @@
 """Parser for 'show users wide' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_users_wide import ShowUsersWideResultWithNulls
 
 # IOS emits the full wide header; IOS-XE often emits only ``Line  User``
 # because the Host(s)/Idle/Location columns are dropped when those values
@@ -65,7 +68,9 @@ def _build_entry(match: re.Match[str]) -> tuple[str, str, UserWideEntry]:
 
 @register(OS.CISCO_IOSXE, "show users wide")
 @register(OS.CISCO_IOS, "show users wide")
-class ShowUsersWideParser(BaseParser[ShowUsersWideResult]):
+class ShowUsersWideParser(
+    BaseParser[ShowUsersWideResult, "ShowUsersWideResultWithNulls"]
+):
     """Parser for 'show users wide' on Cisco IOS and IOS-XE.
 
     Parses the user session table showing line, user, and (when present)

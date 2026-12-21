@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_interfaces_accounting import (
+        ShowInterfacesAccountingResultWithNulls,
+    )
 
 
 class Counters(TypedDict):
@@ -57,7 +62,11 @@ def _counter_row(line: str) -> bool:
     r"show interfaces(?: (?P<interface>[a-zA-Z-]+ ?\d\S*))? accounting",
     doc_template="show interfaces [<interface>] accounting",
 )
-class ShowInterfacesAccountingParser(BaseParser[ShowInterfacesAccountingResult]):
+class ShowInterfacesAccountingParser(
+    BaseParser[
+        ShowInterfacesAccountingResult, "ShowInterfacesAccountingResultWithNulls"
+    ]
+):
     """Parse show interfaces accounting."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

@@ -1,13 +1,18 @@
 """Parser for 'show ip bgp neighbors advertised-routes' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_bgp_neighbors_advertised_routes import (
+        ShowIpBgpNeighborsAdvertisedRoutesResultWithNulls,
+    )
 
 
 class RoutePath(TypedDict):
@@ -152,7 +157,10 @@ def _parse_table(
 )
 @register(OS.CISCO_IOS, "show ip bgp neighbors advertised-routes")
 class ShowIpBgpNeighborsAdvertisedRoutesParser(
-    BaseParser["ShowIpBgpNeighborsAdvertisedRoutesResult"],
+    BaseParser[
+        "ShowIpBgpNeighborsAdvertisedRoutesResult",
+        "ShowIpBgpNeighborsAdvertisedRoutesResultWithNulls",
+    ],
 ):
     """Parser for 'show ip bgp neighbors advertised-routes' on IOS and IOS-XE."""
 

@@ -1,7 +1,7 @@
 """IOS XR tunnel forwarding paths."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,6 +13,13 @@ from muninn.parsers.cisco_iosxr._forwarding import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_forwarding_tunnels import (
+        ShowMplsForwardingTunnelDetailResultWithNulls,
+        ShowMplsForwardingTunnelsDetailResultWithNulls,
+        ShowMplsForwardingTunnelsResultWithNulls,
+    )
 
 
 class Tunnel(TypedDict):
@@ -56,7 +63,9 @@ def _tunnels(output: str) -> dict[str, TunnelDetail]:
 
 
 @register(OS.CISCO_IOSXR, "show mpls forwarding tunnels")
-class ShowMplsForwardingTunnelsParser(BaseParser[dict[str, Tunnel]]):
+class ShowMplsForwardingTunnelsParser(
+    BaseParser[dict[str, Tunnel], "ShowMplsForwardingTunnelsResultWithNulls"]
+):
     """Parse tunnel forwarding paths."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
@@ -71,7 +80,11 @@ class ShowMplsForwardingTunnelsParser(BaseParser[dict[str, Tunnel]]):
 
 
 @register(OS.CISCO_IOSXR, "show mpls forwarding tunnels detail")
-class ShowMplsForwardingTunnelsDetailParser(BaseParser[dict[str, TunnelDetail]]):
+class ShowMplsForwardingTunnelsDetailParser(
+    BaseParser[
+        dict[str, TunnelDetail], "ShowMplsForwardingTunnelsDetailResultWithNulls"
+    ]
+):
     """Parse tunnel forwarding details."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
@@ -83,7 +96,9 @@ class ShowMplsForwardingTunnelsDetailParser(BaseParser[dict[str, TunnelDetail]])
 
 
 @register(OS.CISCO_IOSXR, r"show mpls forwarding tunnels (?P<tunnel>\d+) detail")
-class ShowMplsForwardingTunnelDetailParser(BaseParser[dict[str, TunnelDetail]]):
+class ShowMplsForwardingTunnelDetailParser(
+    BaseParser[dict[str, TunnelDetail], "ShowMplsForwardingTunnelDetailResultWithNulls"]
+):
     """Read the egress encapsulation sizes for a numbered tunnel."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

@@ -1,13 +1,16 @@
 """Parse IOS-XR show isis [instance <instance>] protocol."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_protocol import ResultWithNulls
 
 
 class Level(TypedDict, total=False):
@@ -169,7 +172,7 @@ def _topologies(router: Router, lines: list[str]) -> None:
     r"show isis(?: instance (?P<instance>\S+))? protocol",
     doc_template="show isis [instance <instance>] protocol",
 )
-class ShowIsisProtocolParser(BaseParser[Result]):
+class ShowIsisProtocolParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show isis [instance <instance>] protocol."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

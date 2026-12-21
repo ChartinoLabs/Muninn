@@ -2,7 +2,7 @@
 
 import re
 from ipaddress import ip_address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import labels, present
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_msdp_summary import ResultWithNulls
 
 
 class Peer(TypedDict):
@@ -73,7 +76,7 @@ def _peer(line: str) -> Peer:
     r"show msdp(?: vrf (?P<vrf_name>\S+))? summary",
     doc_template="show msdp [vrf <vrf-name>] summary",
 )
-class ShowMsdpSummaryParser(BaseParser[Result]):
+class ShowMsdpSummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show msdp summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show adjacency detail' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_adjacency_detail import AdjacencyResultWithNulls
 
 
 class AdjacencyDetail(TypedDict):
@@ -77,7 +80,9 @@ def _validate(entry: AdjacencyDetail) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show adjacency detail")
-class ShowAdjacencyDetailParser(BaseParser[AdjacencyResult]):
+class ShowAdjacencyDetailParser(
+    BaseParser[AdjacencyResult, "AdjacencyResultWithNulls"]
+):
     """Parse detailed adjacencies."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

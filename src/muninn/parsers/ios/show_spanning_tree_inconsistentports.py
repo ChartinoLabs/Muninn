@@ -1,7 +1,7 @@
 """Parser for 'show spanning-tree inconsistentports' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree_inconsistentports import (
+        ShowSpanningTreeInconsistentPortsResultWithNulls,
+    )
 
 _HEADER_RE = re.compile(r"^\s*Name\s+Interface\s+Inconsistency\s*$", re.IGNORECASE)
 _ROW_RE = re.compile(
@@ -47,7 +52,10 @@ def _try_row(line: str, result: ShowSpanningTreeInconsistentPortsResult) -> bool
 @register(OS.CISCO_IOSXE, "show spanning-tree inconsistentports")
 @register(OS.CISCO_IOS, "show spanning-tree inconsistentports")
 class ShowSpanningTreeInconsistentPortsParser(
-    BaseParser[ShowSpanningTreeInconsistentPortsResult]
+    BaseParser[
+        ShowSpanningTreeInconsistentPortsResult,
+        "ShowSpanningTreeInconsistentPortsResultWithNulls",
+    ]
 ):
     """Parser for 'show spanning-tree inconsistentports' on IOS and IOS-XE."""
 

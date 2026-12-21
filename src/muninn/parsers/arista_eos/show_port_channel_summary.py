@@ -1,13 +1,18 @@
 """Parser for 'show port-channel summary' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_port_channel_summary import (
+        ShowPortChannelSummaryResultWithNulls,
+    )
 
 
 class PortChannelMember(TypedDict):
@@ -40,7 +45,9 @@ _PO_STATUS_MAP: dict[str, str] = {
 
 
 @register(OS.ARISTA_EOS, "show port-channel summary")
-class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
+class ShowPortChannelSummaryParser(
+    BaseParser[ShowPortChannelSummaryResult, "ShowPortChannelSummaryResultWithNulls"]
+):
     """Parser for 'show port-channel summary' command on Arista EOS.
 
     Parses port-channel summary including member interfaces and their flags.

@@ -1,12 +1,15 @@
 """Parse IOS-XE 'show ip cef summary' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_cef_summary import CefSummaryWithNulls
 
 
 class CefTable(TypedDict):
@@ -28,7 +31,7 @@ class CefSummary(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ip cef summary")
-class ShowIpCefSummaryParser(BaseParser[CefSummary]):
+class ShowIpCefSummaryParser(BaseParser[CefSummary, "CefSummaryWithNulls"]):
     """Parse the IPv4 CEF summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

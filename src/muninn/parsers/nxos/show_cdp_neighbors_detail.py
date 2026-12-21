@@ -3,13 +3,18 @@
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_cdp_neighbors_detail import (
+        ShowCdpNeighborsDetailResultWithNulls,
+    )
 
 OptionalStringField = Literal[
     "system_name",
@@ -114,7 +119,7 @@ class _ParseState:
 
 @register(OS.CISCO_NXOS, "show cdp neighbors detail")
 class ShowCdpNeighborsDetailParser(
-    BaseParser[ShowCdpNeighborsDetailResult],
+    BaseParser[ShowCdpNeighborsDetailResult, "ShowCdpNeighborsDetailResultWithNulls"],
 ):
     """Parser for 'show cdp neighbors detail' command on NX-OS.
 

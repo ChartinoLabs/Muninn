@@ -1,12 +1,17 @@
 """Parser for 'show router bgp summary family' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_router_bgp_summary_family import (
+        ShowRouterBgpSummaryFamilyResultWithNulls,
+    )
 
 
 class BgpNeighborEntry(TypedDict):
@@ -44,7 +49,9 @@ class ShowRouterBgpSummaryFamilyResult(TypedDict):
 
 @register(OS.NOKIA_SROS, "show router bgp summary family")
 class ShowRouterBgpSummaryFamilyParser(
-    BaseParser[ShowRouterBgpSummaryFamilyResult],
+    BaseParser[
+        ShowRouterBgpSummaryFamilyResult, "ShowRouterBgpSummaryFamilyResultWithNulls"
+    ],
 ):
     """Parser for 'show router bgp summary family' on Nokia SR OS.
 

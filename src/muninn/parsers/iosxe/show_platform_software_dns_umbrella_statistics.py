@@ -1,12 +1,17 @@
 """Parser for 'show platform software dns-umbrella statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_dns_umbrella_statistics import (
+        ShowPlatformSoftwareDnsUmbrellaStatisticsResultWithNulls,
+    )
 
 
 class UmbrellaStatistics(TypedDict):
@@ -52,7 +57,10 @@ _COUNTER_LINE = re.compile(r"^\s*(?P<label>.+?)\s*:\s*(?P<value>\d+)\s*$")
 
 @register(OS.CISCO_IOSXE, "show platform software dns-umbrella statistics")
 class ShowPlatformSoftwareDnsUmbrellaStatisticsParser(
-    BaseParser[ShowPlatformSoftwareDnsUmbrellaStatisticsResult]
+    BaseParser[
+        ShowPlatformSoftwareDnsUmbrellaStatisticsResult,
+        "ShowPlatformSoftwareDnsUmbrellaStatisticsResultWithNulls",
+    ]
 ):
     """Parser for 'show platform software dns-umbrella statistics' command.
 

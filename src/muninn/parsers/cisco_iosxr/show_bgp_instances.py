@@ -1,12 +1,17 @@
 """Parse IOS-XR `show bgp instances`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_instances import (
+        ShowBgpInstancesResultWithNulls,
+    )
 
 
 class BgpInstance(TypedDict):
@@ -21,7 +26,9 @@ ShowBgpInstancesResult = dict[str, BgpInstance]
 
 
 @register(OS.CISCO_IOSXR, "show bgp instances")
-class ShowBgpInstancesParser(BaseParser[ShowBgpInstancesResult]):
+class ShowBgpInstancesParser(
+    BaseParser[ShowBgpInstancesResult, "ShowBgpInstancesResultWithNulls"]
+):
     """Parse address families and VRF counts by instance name."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

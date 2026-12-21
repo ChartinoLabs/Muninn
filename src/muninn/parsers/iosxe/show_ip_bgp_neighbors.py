@@ -1,12 +1,17 @@
 """Parser for 'show ip bgp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_bgp_neighbors import (
+        ShowIpBgpNeighborsResultWithNulls,
+    )
 
 
 class MessageStats(TypedDict, total=False):
@@ -513,7 +518,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")
 @register(OS.CISCO_IOS, "show ip bgp vpnv4 all neighbors")
-class ShowIpBgpNeighborsParser(BaseParser["ShowIpBgpNeighborsResult"]):
+class ShowIpBgpNeighborsParser(
+    BaseParser["ShowIpBgpNeighborsResult", "ShowIpBgpNeighborsResultWithNulls"]
+):
     """Parser for 'show ip bgp neighbors' on IOS-XE.
 
     Example output:

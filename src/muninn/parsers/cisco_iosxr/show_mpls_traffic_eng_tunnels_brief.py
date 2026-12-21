@@ -1,12 +1,17 @@
 """Parse IOS-XR show mpls traffic-eng tunnels brief."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_traffic_eng_tunnels_brief import (
+        ShowMplsTrafficEngTunnelsBriefResultWithNulls,
+    )
 
 
 class Summary(TypedDict):
@@ -21,7 +26,10 @@ ShowMplsTrafficEngTunnelsBriefResult = dict[str, dict[str, Summary]]
 
 @register(OS.CISCO_IOSXR, "show mpls traffic-eng tunnels brief")
 class ShowMplsTrafficEngTunnelsBriefParser(
-    BaseParser[ShowMplsTrafficEngTunnelsBriefResult]
+    BaseParser[
+        ShowMplsTrafficEngTunnelsBriefResult,
+        "ShowMplsTrafficEngTunnelsBriefResultWithNulls",
+    ]
 ):
     """Parse tunnel status and state by name and destination."""
 

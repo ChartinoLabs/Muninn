@@ -1,7 +1,7 @@
 """Parse IOS-XR show bgp [<afi> <safi>] nexthops."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._routing_fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_all_all_nexthops import ResultWithNulls
 
 
 class Processing(TypedDict, total=False):
@@ -155,7 +158,7 @@ def _rows(family: Family, lines: list[str]) -> None:
     r"show bgp(?: (?P<afi>all) (?P<safi>all))? nexthops",
     doc_template="show bgp [<afi> <safi>] nexthops",
 )
-class ShowBgpAllAllNexthopsParser(BaseParser[Result]):
+class ShowBgpAllAllNexthopsParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show bgp [<afi> <safi>] nexthops."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.BGP})

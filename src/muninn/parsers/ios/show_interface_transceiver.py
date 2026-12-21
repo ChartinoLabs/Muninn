@@ -1,13 +1,18 @@
 """Parser for 'show interfaces transceiver' command on IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_interface_transceiver import (
+        ShowInterfaceTransceiverResultWithNulls,
+    )
 
 
 class Reading(TypedDict):
@@ -232,7 +237,9 @@ def _parse_preamble(lines: list[str], interfaces: dict[str, TransceiverEntry]) -
 )
 @register(OS.CISCO_IOS, "show interfaces transceiver")
 class ShowInterfaceTransceiverParser(
-    BaseParser[ShowInterfaceTransceiverResult],
+    BaseParser[
+        ShowInterfaceTransceiverResult, "ShowInterfaceTransceiverResultWithNulls"
+    ],
 ):
     """Parser for 'show interfaces transceiver' on IOS and IOS-XE.
 

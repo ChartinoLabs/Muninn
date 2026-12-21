@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -19,6 +19,11 @@ from muninn.parsers.iosxe.show_mpls_ldp_neighbor import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mpls_ldp_neighbor_detail import (
+        ShowMplsLdpNeighborDetailResultWithNulls,
+    )
 
 
 class LdpPassword(TypedDict):
@@ -266,7 +271,11 @@ class _Block:
 
 @register(OS.CISCO_IOSXE, "show mpls ldp neighbor detail")
 @register(OS.CISCO_IOSXE, r"show mpls ldp neighbor vrf (?P<vrf>\S+) detail")
-class ShowMplsLdpNeighborDetailParser(BaseParser["ShowMplsLdpNeighborDetailResult"]):
+class ShowMplsLdpNeighborDetailParser(
+    BaseParser[
+        "ShowMplsLdpNeighborDetailResult", "ShowMplsLdpNeighborDetailResultWithNulls"
+    ]
+):
     """Parser for 'show mpls ldp neighbor detail' on IOS-XE.
 
     Parses each LDP session block into a dict keyed by peer LDP identifier.

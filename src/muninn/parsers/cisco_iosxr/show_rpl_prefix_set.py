@@ -2,12 +2,15 @@
 
 import re
 from ipaddress import ip_interface
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rpl_prefix_set import PrefixSetsWithNulls
 
 
 class PrefixSets(TypedDict):
@@ -24,7 +27,7 @@ _PREFIX = re.compile(r"[\da-fA-F:.]+(?:/\d+)?(?:\s+(?:ge|le|eq)\s+\d+)*,?")
     r"show rpl prefix-set(?: (?P<name>\S+))?",
     doc_template="show rpl prefix-set [<name>]",
 )
-class ShowRplPrefixSetParser(BaseParser[PrefixSets]):
+class ShowRplPrefixSetParser(BaseParser[PrefixSets, "PrefixSetsWithNulls"]):
     """Parse show rpl prefix-set."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

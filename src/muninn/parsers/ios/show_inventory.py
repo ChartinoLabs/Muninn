@@ -1,12 +1,15 @@
 """Parser for 'show inventory' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_inventory import ShowInventoryResultWithNulls
 
 
 class InventoryItem(TypedDict):
@@ -152,13 +155,17 @@ class _InventoryParser:
 @register(OS.CISCO_IOS, "show inventory")
 @register(OS.CISCO_IOSXE, "show inventory")
 @register(OS.CISCO_NXOS, "show inventory")
-class ShowInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
+class ShowInventoryParser(
+    _InventoryParser, BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
     """Parse IOS, IOS XE and NX-OS inventory."""
 
 
 @register(OS.CISCO_ISE, "show inventory")
 @register(OS.CISCO_ACI, "show inventory")
-class ShowAciInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
+class ShowAciInventoryParser(
+    _InventoryParser, BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
     """ACI and ISE pad location labels and descriptions inside their quotes."""
 
     _TRIM_PADDING = True

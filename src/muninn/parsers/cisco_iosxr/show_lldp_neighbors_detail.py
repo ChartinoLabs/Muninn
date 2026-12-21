@@ -9,7 +9,7 @@ Output is keyed by canonical local interface name.
 """
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,6 +17,11 @@ from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp_neighbors_detail import (
+        ShowLldpNeighborsDetailResultWithNulls,
+    )
 
 
 class LldpNeighborDetailEntry(TypedDict):
@@ -399,7 +404,9 @@ def read_neighbors(
 
 
 @register(OS.CISCO_IOSXR, "show lldp neighbors detail")
-class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
+class ShowLldpNeighborsDetailParser(
+    BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"]
+):
     """Parser for 'show lldp neighbors detail' on Cisco IOS-XR.
 
     Parses detailed LLDP neighbor information including chassis ID,

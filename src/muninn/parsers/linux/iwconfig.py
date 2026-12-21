@@ -1,12 +1,15 @@
 """Parser for 'iwconfig' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.iwconfig import IwconfigResultWithNulls
 
 
 class WirelessInterfaceEntry(TypedDict):
@@ -197,7 +200,7 @@ def _parse_interface_block(name: str, block: str) -> WirelessInterfaceEntry | No
 
 
 @register(OS.LINUX, "iwconfig")
-class IwconfigParser(BaseParser[IwconfigResult]):
+class IwconfigParser(BaseParser[IwconfigResult, "IwconfigResultWithNulls"]):
     """Parser for 'iwconfig' command on Linux.
 
     Parses wireless interface configuration including ESSID, mode,

@@ -1,12 +1,15 @@
 """Parser for 'show policy-map' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_policy_map import ShowPolicyMapResultWithNulls
 
 
 class PoliceEntry(TypedDict):
@@ -270,7 +273,9 @@ _CLASS_HANDLERS = (_try_police, _try_shape, _try_wred, _try_priority, _try_simpl
     r"(?!(?:interface|control-plane|multipoint|session|target|type|apn)$)\S+)",
     doc_template="show policy-map <policy-name>",
 )
-class ShowPolicyMapParser(BaseParser[ShowPolicyMapResult]):
+class ShowPolicyMapParser(
+    BaseParser[ShowPolicyMapResult, "ShowPolicyMapResultWithNulls"]
+):
     """Parser for 'show policy-map [<policy-name>]' on IOS-XE.
 
     Example output:

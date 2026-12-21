@@ -1,7 +1,7 @@
 """Operational signals in IOS-XR private bridge-domain detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.parsers.cisco_iosxr import show_l2vpn_bridge_domain_detail as detail
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_bridge_domain_private import (
+        ShowL2vpnBridgeDomainPrivateResultWithNulls,
+    )
 
 
 class Circuit(TypedDict):
@@ -105,7 +110,10 @@ def _parse_domain(state: str, lines: list[str]) -> Domain:
     r"no-statistics location (?P<location>\S+)",
 )
 class ShowL2vpnBridgeDomainPrivateParser(
-    BaseParser[ShowL2vpnBridgeDomainPrivateResult]
+    BaseParser[
+        ShowL2vpnBridgeDomainPrivateResult,
+        "ShowL2vpnBridgeDomainPrivateResultWithNulls",
+    ]
 ):
     """Read private fields only in the corresponding service block."""
 

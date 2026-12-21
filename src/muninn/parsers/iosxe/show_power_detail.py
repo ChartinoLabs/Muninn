@@ -1,12 +1,15 @@
 """Parser for 'show power' and 'show power detail' commands on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_power_detail import ShowPowerDetailResultWithNulls
 
 
 class PowerSupplyEntry(TypedDict):
@@ -134,7 +137,9 @@ def _ensure_switch(
 
 @register(OS.CISCO_IOSXE, "show power")
 @register(OS.CISCO_IOSXE, "show power detail")
-class ShowPowerDetailParser(BaseParser[ShowPowerDetailResult]):
+class ShowPowerDetailParser(
+    BaseParser[ShowPowerDetailResult, "ShowPowerDetailResultWithNulls"]
+):
     """Parser for 'show power' and 'show power detail' commands.
 
     Example output::

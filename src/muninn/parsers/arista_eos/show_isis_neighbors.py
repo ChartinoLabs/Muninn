@@ -1,13 +1,18 @@
 """Parser for 'show isis neighbors' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_isis_neighbors import (
+        ShowIsisNeighborsResultWithNulls,
+    )
 
 
 class IsisNeighborEntry(TypedDict):
@@ -51,7 +56,9 @@ _NEIGHBOR_PATTERN = re.compile(
 
 
 @register(OS.ARISTA_EOS, "show isis neighbors")
-class ShowIsisNeighborsParser(BaseParser[ShowIsisNeighborsResult]):
+class ShowIsisNeighborsParser(
+    BaseParser[ShowIsisNeighborsResult, "ShowIsisNeighborsResultWithNulls"]
+):
     """Parser for 'show isis neighbors' command on Arista EOS.
 
     Parses IS-IS neighbor adjacencies including instance, system ID,

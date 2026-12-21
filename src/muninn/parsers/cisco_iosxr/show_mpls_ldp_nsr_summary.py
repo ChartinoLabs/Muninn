@@ -1,12 +1,15 @@
 """Parse IOS-XR show mpls ldp nsr summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_nsr_summary import SummaryWithNulls
 
 
 class Summary(TypedDict, total=False):
@@ -19,7 +22,7 @@ class Summary(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp nsr summary")
-class ShowMplsLdpNsrSummaryParser(BaseParser[Summary]):
+class ShowMplsLdpNsrSummaryParser(BaseParser[Summary, "SummaryWithNulls"]):
     """Parse mpls ldp nsr summary output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

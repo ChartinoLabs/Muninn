@@ -1,13 +1,16 @@
 """IOS XR MPLS forwarding table, including ECMP and wrapped VPN aggregates."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._forwarding import PREFIX_ROW, TE_ROW, interface
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_forwarding import ForwardingResultWithNulls
 
 
 class ForwardingResult(TypedDict, total=False):
@@ -22,7 +25,9 @@ _AGG = re.compile(r"^\d+\s+Aggregate\s+(\S+): Per-VRF Aggr\[V\]\s+(\S+)\s+\d+\s*
 
 
 @register(OS.CISCO_IOSXR, "show mpls forwarding")
-class ShowMplsForwardingParser(BaseParser[ForwardingResult]):
+class ShowMplsForwardingParser(
+    BaseParser[ForwardingResult, "ForwardingResultWithNulls"]
+):
     """Read all next hops, including rows with a blank local label."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

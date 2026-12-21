@@ -1,12 +1,15 @@
 """Parser for 'show hostname' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_hostname import ShowHostnameResultWithNulls
 
 
 class ShowHostnameResult(TypedDict):
@@ -17,7 +20,7 @@ class ShowHostnameResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show hostname")
-class ShowHostnameParser(BaseParser[ShowHostnameResult]):
+class ShowHostnameParser(BaseParser[ShowHostnameResult, "ShowHostnameResultWithNulls"]):
     """Parser for 'show hostname' command on Arista EOS.
 
     Parses the device hostname and optional FQDN.

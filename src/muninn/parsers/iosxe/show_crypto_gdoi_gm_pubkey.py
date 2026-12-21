@@ -1,12 +1,15 @@
 """GDOI public key origins, without the public keys themselves."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_gdoi_gm_pubkey import GroupKeysResultWithNulls
 
 
 class KeyOrigins(TypedDict):
@@ -22,7 +25,9 @@ class GroupKeysResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto gdoi gm pubkey")
-class ShowCryptoGdoiGmPubkeyParser(BaseParser[GroupKeysResult]):
+class ShowCryptoGdoiGmPubkeyParser(
+    BaseParser[GroupKeysResult, "GroupKeysResultWithNulls"]
+):
     """Collect the distinct sources for each group, ignoring key data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VPN})

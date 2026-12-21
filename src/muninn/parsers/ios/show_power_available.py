@@ -1,12 +1,15 @@
 """Parser for 'show power available' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_power_available import ShowPowerAvailableResultWithNulls
 
 
 class PowerSummaryEntry(TypedDict):
@@ -75,7 +78,9 @@ def _is_skip_line(line: str) -> bool:
 
 
 @register(OS.CISCO_IOS, "show power available")
-class ShowPowerAvailableParser(BaseParser[ShowPowerAvailableResult]):
+class ShowPowerAvailableParser(
+    BaseParser[ShowPowerAvailableResult, "ShowPowerAvailableResultWithNulls"]
+):
     """Parser for 'show power available' command.
 
     Example output:

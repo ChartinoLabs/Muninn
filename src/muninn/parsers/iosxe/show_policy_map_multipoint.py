@@ -1,12 +1,17 @@
 """Parser for 'show policy-map multipoint' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_policy_map_multipoint import (
+        ShowPolicyMapMultipointResultWithNulls,
+    )
 
 
 class RateEntry(TypedDict):
@@ -111,7 +116,9 @@ _QOS_SET_PATTERN = re.compile(r"^\s*QoS\s+Set\s*$")
 
 
 @register(OS.CISCO_IOSXE, "show policy-map multipoint")
-class ShowPolicyMapMultipointParser(BaseParser[ShowPolicyMapMultipointResult]):
+class ShowPolicyMapMultipointParser(
+    BaseParser[ShowPolicyMapMultipointResult, "ShowPolicyMapMultipointResultWithNulls"]
+):
     """Parser for 'show policy-map multipoint' command.
 
     Example output:

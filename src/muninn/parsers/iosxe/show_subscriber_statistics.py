@@ -1,12 +1,17 @@
 """Parser for 'show subscriber statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_subscriber_statistics import (
+        ShowSubscriberStatisticsResultWithNulls,
+    )
 
 
 class ShowSubscriberStatisticsResult(TypedDict):
@@ -47,7 +52,11 @@ def _parse_subscriber_statistics_line(
 
 
 @register(OS.CISCO_IOSXE, "show subscriber statistics")
-class ShowSubscriberStatisticsParser(BaseParser[ShowSubscriberStatisticsResult]):
+class ShowSubscriberStatisticsParser(
+    BaseParser[
+        ShowSubscriberStatisticsResult, "ShowSubscriberStatisticsResultWithNulls"
+    ]
+):
     """Parser for 'show subscriber statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

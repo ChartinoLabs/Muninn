@@ -1,12 +1,15 @@
 """Parser for 'show aliases' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aliases import ShowAliasesResultWithNulls
 
 
 class AliasEntry(TypedDict):
@@ -40,7 +43,7 @@ def _normalize_mode(raw_mode: str) -> str:
 
 
 @register(OS.CISCO_IOS, "show aliases")
-class ShowAliasesParser(BaseParser["ShowAliasesResult"]):
+class ShowAliasesParser(BaseParser["ShowAliasesResult", "ShowAliasesResultWithNulls"]):
     """Parser for 'show aliases' on IOS.
 
     Example output::

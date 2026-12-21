@@ -1,6 +1,6 @@
 """Parsers for 'show route ipv6' commands on Cisco IOS-XR."""
 
-from typing import ClassVar, cast
+from typing import TYPE_CHECKING, ClassVar, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -14,6 +14,12 @@ from muninn.parsers.cisco_iosxr._show_route_common import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_route_ipv6 import (
+        ShowRouteDetailResultWithNulls,
+        ShowRouteResultWithNulls,
+    )
 
 # Loose IPv6 address (incl. IPv4-mapped "::ffff:10.0.0.1"); requires a colon.
 _IPV6_ADDRESS = r"[0-9A-Fa-f]*:[0-9A-Fa-f:.]*"
@@ -30,7 +36,7 @@ _ENTRY_RE = entry_re(_IPV6_ADDRESS)
     r"show route vrf (?P<vrf>(?!all\b)\S+) ipv6",
     doc_template="show route vrf <vrf> ipv6",
 )
-class ShowRouteIpv6Parser(BaseParser[ShowRouteResult]):
+class ShowRouteIpv6Parser(BaseParser[ShowRouteResult, "ShowRouteResultWithNulls"]):
     """Parser for 'show route [vrf <vrf>] ipv6 [local-srv6]' on Cisco IOS-XR.
 
     Parses the IPv6 routing table keyed by prefix, including ECMP and FRR
@@ -62,7 +68,9 @@ class ShowRouteIpv6Parser(BaseParser[ShowRouteResult]):
     r"(?: detail)?",
     doc_template="show route [vrf <vrf>] ipv6 <prefix> [detail]",
 )
-class ShowRouteIpv6DetailParser(BaseParser[ShowRouteDetailResult]):
+class ShowRouteIpv6DetailParser(
+    BaseParser[ShowRouteDetailResult, "ShowRouteDetailResultWithNulls"]
+):
     """Parser for 'show route [vrf <vrf>] ipv6 <prefix> [detail]' on IOS-XR.
 
     Parses ``Routing entry for`` blocks: source protocol, distance, metric,

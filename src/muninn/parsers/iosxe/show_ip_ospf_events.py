@@ -1,13 +1,16 @@
 """Parser for 'show ip ospf events' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_events import ShowIpOspfEventsResultWithNulls
 
 _HEADER_RE = re.compile(
     r"OSPF Router with ID \((" + IPV4_ADDRESS + r")\)"
@@ -54,7 +57,9 @@ class ShowIpOspfEventsResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf events")
-class ShowIpOspfEventsParser(BaseParser["ShowIpOspfEventsResult"]):
+class ShowIpOspfEventsParser(
+    BaseParser["ShowIpOspfEventsResult", "ShowIpOspfEventsResultWithNulls"]
+):
     """Parser for 'show ip ospf events' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.OSPF})

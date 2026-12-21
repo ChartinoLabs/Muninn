@@ -1,7 +1,7 @@
 """Parse IOS-XR show mpls label table detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._mpls import IP_ADDRESS, IP_PREFIX
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_label_table_detail import (
+        ShowMplsLabelTableDetailResultWithNulls,
+    )
 
 
 class Owner(TypedDict):
@@ -72,7 +77,9 @@ def _owner(owners: dict[str, Owner], data: str) -> Owner:
 
 
 @register(OS.CISCO_IOSXR, "show mpls label table detail")
-class ShowMplsLabelTableDetailParser(BaseParser[Tables]):
+class ShowMplsLabelTableDetailParser(
+    BaseParser[Tables, "ShowMplsLabelTableDetailResultWithNulls"]
+):
     """Parse mpls label table detail output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

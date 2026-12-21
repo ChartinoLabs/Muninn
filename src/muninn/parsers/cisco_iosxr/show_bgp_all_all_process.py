@@ -1,12 +1,17 @@
 """Parse IOS-XR `show bgp all all process`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_all_all_process import (
+        ShowBgpAllAllProcessResultWithNulls,
+    )
 
 
 class FamilySettings(TypedDict):
@@ -88,7 +93,9 @@ def _parse_flags(header: str, result: ShowBgpAllAllProcessResult) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show bgp all all process")
-class ShowBgpAllAllProcessParser(BaseParser[ShowBgpAllAllProcessResult]):
+class ShowBgpAllAllProcessParser(
+    BaseParser[ShowBgpAllAllProcessResult, "ShowBgpAllAllProcessResultWithNulls"]
+):
     """Parse BGP process settings and per-family limits and distances."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_logging_onboard_rp_active_clilog_detail import (
+        ShowLoggingOnboardRpActiveClilogDetailResultWithNulls,
+    )
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -73,7 +78,10 @@ _NO_DATA_RE = re.compile(r"^\s*No\s+(summary|continuous)\s+data", re.IGNORECASE)
 
 @register(OS.CISCO_IOSXE, "show logging onboard rp active clilog detail")
 class ShowLoggingOnboardRpActiveClilogDetailParser(
-    BaseParser["ShowLoggingOnboardRpActiveClilogDetailResult"],
+    BaseParser[
+        "ShowLoggingOnboardRpActiveClilogDetailResult",
+        "ShowLoggingOnboardRpActiveClilogDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show logging onboard rp active clilog detail' on IOS-XE.
 

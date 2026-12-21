@@ -1,7 +1,7 @@
 """Parse IOS-XE show license all output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -15,6 +15,9 @@ from .show_license_status import (
 )
 from .show_license_udi import ShowLicenseUdiParser, ShowLicenseUdiResult
 from .show_license_usage import License, ShowLicenseUsageParser
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_all import ShowLicenseAllResultWithNulls
 
 
 class Authorization(TypedDict):
@@ -119,7 +122,9 @@ def _status(text: str) -> ShowLicenseAllResult:
 
 
 @register(OS.CISCO_IOSXE, r"show license all")
-class ShowLicenseAllParser(BaseParser[ShowLicenseAllResult]):
+class ShowLicenseAllParser(
+    BaseParser[ShowLicenseAllResult, "ShowLicenseAllResultWithNulls"]
+):
     """Parse license all data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

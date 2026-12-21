@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip igmp interface."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_igmp_interface import (
+        ShowIpIgmpInterfaceResultWithNulls,
+    )
 
 
 class StateLimit(TypedDict):
@@ -168,7 +173,9 @@ def _memberships(entry: Interface, line: str) -> None:
 @register(OS.CISCO_IOSXE, "show ip igmp interface")
 @register(OS.CISCO_IOSXE, rf"show ip igmp interface (?P<interface>{INTERFACE_NAME})")
 @register(OS.CISCO_IOSXE, r"show ip igmp vrf (?P<vrf>\S+) interface")
-class ShowIpIgmpInterfaceParser(BaseParser[ShowIpIgmpInterfaceResult]):
+class ShowIpIgmpInterfaceParser(
+    BaseParser[ShowIpIgmpInterfaceResult, "ShowIpIgmpInterfaceResultWithNulls"]
+):
     """Parse show ip igmp interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

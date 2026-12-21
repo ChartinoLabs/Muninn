@@ -1,13 +1,18 @@
 """Parser for 'show ipv4 vrf all interface brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv4_vrf_all_interface_brief import (
+        ShowIpv4VrfAllInterfaceBriefResultWithNulls,
+    )
 
 
 class Ipv4VrfInterfaceBriefEntry(TypedDict):
@@ -29,7 +34,10 @@ class ShowIpv4VrfAllInterfaceBriefResult(TypedDict):
 
 @register(OS.CISCO_IOSXR, "show ipv4 vrf all interface brief")
 class ShowIpv4VrfAllInterfaceBriefParser(
-    BaseParser[ShowIpv4VrfAllInterfaceBriefResult],
+    BaseParser[
+        ShowIpv4VrfAllInterfaceBriefResult,
+        "ShowIpv4VrfAllInterfaceBriefResultWithNulls",
+    ],
 ):
     """Parser for 'show ipv4 vrf all interface brief' command on Cisco IOS-XR.
 

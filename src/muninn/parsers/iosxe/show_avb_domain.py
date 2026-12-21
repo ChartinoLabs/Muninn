@@ -1,13 +1,16 @@
 """Parser for 'show avb domain' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_avb_domain import ShowAvbDomainResultWithNulls
 
 
 class AvbClassSummary(TypedDict):
@@ -226,7 +229,9 @@ def _extract_summaries(lines: list[str]) -> dict[str, Any]:
 
 
 @register(OS.CISCO_IOSXE, "show avb domain")
-class ShowAvbDomainParser(BaseParser[ShowAvbDomainResult]):
+class ShowAvbDomainParser(
+    BaseParser[ShowAvbDomainResult, "ShowAvbDomainResultWithNulls"]
+):
     """Parser for 'show avb domain' command.
 
     Parses Audio Video Bridging (AVB) domain status including

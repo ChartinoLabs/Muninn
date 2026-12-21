@@ -1,12 +1,17 @@
 """Parse IOS-XE show ipv6 eigrp topology."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_ip_eigrp_topology import parse_routes, split_as_sections
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_eigrp_topology import (
+        ShowIpv6EigrpTopologyResultWithNulls,
+    )
 
 
 class PathMetrics(TypedDict):
@@ -39,7 +44,9 @@ class ShowIpv6EigrpTopologyResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show ipv6 eigrp topology")
-class ShowIpv6EigrpTopologyParser(BaseParser[ShowIpv6EigrpTopologyResult]):
+class ShowIpv6EigrpTopologyParser(
+    BaseParser[ShowIpv6EigrpTopologyResult, "ShowIpv6EigrpTopologyResultWithNulls"]
+):
     """Parse show ipv6 eigrp topology."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.EIGRP})

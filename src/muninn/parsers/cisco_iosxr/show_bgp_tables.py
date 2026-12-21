@@ -2,13 +2,20 @@
 
 import re
 from collections.abc import Callable, Mapping
-from typing import ClassVar, NotRequired, TypedDict, TypeVar
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_bgp_l2vpn_evpn import split_rd_sections
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_tables import (
+        UnicastResultWithNulls,
+        VplsResultWithNulls,
+        VpnResultWithNulls,
+    )
 
 
 class VplsPath(TypedDict):
@@ -146,7 +153,7 @@ def _path_order(row: Mapping[str, object]) -> tuple[str, ...]:
 
 
 @register(OS.CISCO_IOSXR, "show bgp l2vpn vpls")
-class ShowBgpL2vpnVplsParser(BaseParser["VplsResult"]):
+class ShowBgpL2vpnVplsParser(BaseParser["VplsResult", "VplsResultWithNulls"]):
     """Parse the label view, including imported routes under the local RD."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
@@ -173,7 +180,7 @@ class ShowBgpL2vpnVplsParser(BaseParser["VplsResult"]):
 @register(OS.CISCO_IOSXR, "show bgp vpnv4 unicast")
 @register(OS.CISCO_IOSXR, "show bgp vpnv6 unicast")
 @register(OS.CISCO_IOSXR, "show bgp instance all vrf default vpnv4 unicast")
-class ShowBgpVpnUnicastParser(BaseParser["VpnResult"]):
+class ShowBgpVpnUnicastParser(BaseParser["VpnResult", "VpnResultWithNulls"]):
     """Parse VPNv4 or VPNv6 unicast routes in every route distinguisher.
 
     Each RD block keeps the VRF it is the default for, when the header names one.
@@ -214,7 +221,9 @@ class ShowBgpVpnUnicastParser(BaseParser["VpnResult"]):
     r"show bgp vrf (?P<vrf>(?!all )\S+) ipv4 unicast",
     doc_template="show bgp vrf <vrf> ipv4 unicast",
 )
-class ShowBgpVrfIpv4UnicastParser(BaseParser["UnicastResult"]):
+class ShowBgpVrfIpv4UnicastParser(
+    BaseParser["UnicastResult", "UnicastResultWithNulls"]
+):
     """Parse IPv4 unicast routes in one named VRF.
 
     Also registered for 'show bgp vpnv4 unicast vrf <vrf>', which prints the
@@ -237,7 +246,9 @@ _COLUMNS = re.compile(r"^\s*Network\s+Next Hop\s+Metric\s+LocPrf\s+Weight\s+Path
 
 
 @register(OS.CISCO_IOSXR, "show bgp instance all vrf default ipv4 unicast")
-class ShowBgpInstanceAllVrfDefaultIpv4UnicastParser(BaseParser["UnicastResult"]):
+class ShowBgpInstanceAllVrfDefaultIpv4UnicastParser(
+    BaseParser["UnicastResult", "UnicastResultWithNulls"]
+):
     """Parse IPv4 unicast routes of the default VRF in every BGP instance.
 
     The default VRF's table has no Route Distinguisher block: its routes

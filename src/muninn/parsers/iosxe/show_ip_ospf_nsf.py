@@ -1,12 +1,15 @@
 """Parser for 'show ip ospf nsf' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_nsf import ShowIpOspfNsfResultWithNulls
 
 _PROCESS_RE = re.compile(r'^\s*Routing Process "ospf (?P<pid>\d+)"')
 _IETF_NSF_RE = re.compile(r"^\s*IETF NSF helper support (?P<state>\S+)")
@@ -131,7 +134,9 @@ def _parse_processes(output: str) -> dict[str, NsfProcessEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf nsf")
-class ShowIpOspfNsfParser(BaseParser[ShowIpOspfNsfResult]):
+class ShowIpOspfNsfParser(
+    BaseParser[ShowIpOspfNsfResult, "ShowIpOspfNsfResultWithNulls"]
+):
     """Parser for 'show ip ospf nsf' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,7 +1,7 @@
 """Parse IOS-XR `show igmp summary`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import XR_INTERFACE, interface, labels, present
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_igmp_summary import ResultWithNulls
 
 
 class Groups(TypedDict, total=False):
@@ -68,7 +71,7 @@ def _limits(result: Result, lines: list[str]) -> None:
     r"show igmp(?: vrf (?P<vrf_name>\S+))? summary",
     doc_template="show igmp [vrf <vrf-name>] summary",
 )
-class ShowIgmpSummaryParser(BaseParser[Result]):
+class ShowIgmpSummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show igmp summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

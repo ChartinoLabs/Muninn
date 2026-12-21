@@ -1,12 +1,17 @@
 """Parser for 'show isis database summary' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_database_summary import (
+        ShowIsisDatabaseSummaryResultWithNulls,
+    )
 
 
 class LspCounts(TypedDict):
@@ -157,7 +162,11 @@ def _try_topology_row(stripped: str, topo: TopologyCounts) -> bool:
 
 
 @register(OS.CISCO_IOSXR, "show isis database summary")
-class ShowIsisDatabaseSummaryParser(BaseParser["ShowIsisDatabaseSummaryResult"]):
+class ShowIsisDatabaseSummaryParser(
+    BaseParser[
+        "ShowIsisDatabaseSummaryResult", "ShowIsisDatabaseSummaryResultWithNulls"
+    ]
+):
     """Parser for 'show isis database summary' command on IOS-XR.
 
     Parses IS-IS link-state database summary information including fragment

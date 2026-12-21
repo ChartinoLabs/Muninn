@@ -1,12 +1,17 @@
 """Parser for 'show ip sla responder' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_sla_responder import (
+        ShowIpSlaResponderResultWithNulls,
+    )
 
 
 class PermanentResponder(TypedDict):
@@ -57,7 +62,9 @@ class ShowIpSlaResponderResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ip sla responder")
-class ShowIpSlaResponderParser(BaseParser[ShowIpSlaResponderResult]):
+class ShowIpSlaResponderParser(
+    BaseParser[ShowIpSlaResponderResult, "ShowIpSlaResponderResultWithNulls"]
+):
     """Parser for 'show ip sla responder' command on IOS-XE.
 
     Parses the IP SLA responder global status output. The command reports

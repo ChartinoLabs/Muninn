@@ -1,12 +1,17 @@
 """Parser for 'show ip helper-address' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_helper_address import (
+        ShowIpHelperAddressResultWithNulls,
+    )
 
 
 class HelperAddressEntry(TypedDict):
@@ -35,7 +40,9 @@ def _is_enabled(state: str) -> bool:
 
 
 @register(OS.ARISTA_EOS, "show ip helper-address")
-class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
+class ShowIpHelperAddressParser(
+    BaseParser[ShowIpHelperAddressResult, "ShowIpHelperAddressResultWithNulls"]
+):
     """Parser for 'show ip helper-address' command on Arista EOS.
 
     Parses DHCP relay configuration and per-interface helper addresses.

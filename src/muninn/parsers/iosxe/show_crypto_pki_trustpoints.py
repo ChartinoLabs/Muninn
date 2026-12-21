@@ -1,12 +1,17 @@
 """Parser for 'show crypto pki trustpoints' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_trustpoints import (
+        ShowCryptoPkiTrustpointsResultWithNulls,
+    )
 
 # Module-level compiled regexes
 _TRUSTPOINT_HEADER_RE = re.compile(r"^Trustpoint\s+(.+?)\s*:\s*$")
@@ -104,7 +109,9 @@ def _try_detail_line(
 
 @register(OS.CISCO_IOSXE, "show crypto pki trustpoints")
 class ShowCryptoPkiTrustpointsParser(
-    BaseParser["ShowCryptoPkiTrustpointsResult"],
+    BaseParser[
+        "ShowCryptoPkiTrustpointsResult", "ShowCryptoPkiTrustpointsResultWithNulls"
+    ],
 ):
     """Parser for 'show crypto pki trustpoints' on IOS-XE."""
 

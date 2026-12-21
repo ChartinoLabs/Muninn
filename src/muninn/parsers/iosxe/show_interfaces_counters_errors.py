@@ -1,6 +1,6 @@
 """Parse IOS-XE 'show interfaces counters errors' output."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_interfaces_counters_errors import (
+        ShowInterfacesCountersErrorsResultWithNulls,
+    )
 
 _COLUMNS = {
     "Align-Err": "align_err",
@@ -40,7 +45,10 @@ class ShowInterfacesCountersErrorsResult(TypedDict):
     doc_template="show interfaces [<interface>] counters errors",
 )
 class ShowInterfacesCountersErrorsParser(
-    BaseParser[ShowInterfacesCountersErrorsResult]
+    BaseParser[
+        ShowInterfacesCountersErrorsResult,
+        "ShowInterfacesCountersErrorsResultWithNulls",
+    ]
 ):
     """Parse 'show interfaces counters errors'."""
 

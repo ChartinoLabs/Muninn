@@ -1,12 +1,17 @@
 """Parser for 'show crypto pki counters' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_counters import (
+        ShowCryptoPkiCountersResultWithNulls,
+    )
 
 _COUNTER_RE = re.compile(
     r"^\s*(?P<label>[A-Za-z][A-Za-z \-]+[A-Za-z]):\s*(?P<value>\d+)\s*$"
@@ -46,7 +51,9 @@ class ShowCryptoPkiCountersResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto pki counters")
-class ShowCryptoPkiCountersParser(BaseParser[ShowCryptoPkiCountersResult]):
+class ShowCryptoPkiCountersParser(
+    BaseParser[ShowCryptoPkiCountersResult, "ShowCryptoPkiCountersResultWithNulls"]
+):
     """Parser for 'show crypto pki counters' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

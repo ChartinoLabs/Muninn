@@ -1,12 +1,17 @@
 """Parser for 'show lldp neighbors' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_lldp_neighbors import (
+        ShowLldpNeighborsResultWithNulls,
+    )
 
 
 class LldpNeighborEntry(TypedDict):
@@ -53,7 +58,9 @@ _NEIGHBOR_PATTERN = re.compile(
 
 
 @register(OS.JUNIPER_JUNOS, "show lldp neighbors")
-class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
+class ShowLldpNeighborsParser(
+    BaseParser[ShowLldpNeighborsResult, "ShowLldpNeighborsResultWithNulls"]
+):
     """Parser for 'show lldp neighbors' command on Juniper Junos."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

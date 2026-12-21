@@ -1,13 +1,16 @@
 """Parser for 'show interfaces' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_interfaces import ShowInterfacesResultWithNulls
 
 
 class LogicalInterfaceEntry(TypedDict):
@@ -62,7 +65,9 @@ class ShowInterfacesResult(TypedDict):
 
 
 @register(OS.JUNIPER_JUNOS, "show interfaces")
-class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
+class ShowInterfacesParser(
+    BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
+):
     """Parser for 'show interfaces' command on Juniper Junos.
 
     Parses physical interfaces and their logical units, including status,

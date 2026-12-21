@@ -1,12 +1,15 @@
 """Parser for 'show redundancy' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_redundancy import ShowRedundancyResultWithNulls
 
 
 class ProcessorEntry(TypedDict):
@@ -252,7 +255,9 @@ def _parse_processor_section(
 
 
 @register(OS.CISCO_IOSXE, "show redundancy")
-class ShowRedundancyParser(BaseParser[ShowRedundancyResult]):
+class ShowRedundancyParser(
+    BaseParser[ShowRedundancyResult, "ShowRedundancyResultWithNulls"]
+):
     """Parser for 'show redundancy' command.
 
     Example output:

@@ -7,13 +7,18 @@ when the terminal width is insufficient for all columns.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_bridge_domain_brief import (
+        ShowL2vpnBridgeDomainBriefResultWithNulls,
+    )
 
 
 class BridgeDomainEntry(TypedDict):
@@ -65,7 +70,9 @@ _BD_CONTINUATION_RE = re.compile(
     r"show l2vpn bridge-domain brief location (?P<location>\S+)",
 )
 class ShowL2vpnBridgeDomainBriefParser(
-    BaseParser["ShowL2vpnBridgeDomainBriefResult"],
+    BaseParser[
+        "ShowL2vpnBridgeDomainBriefResult", "ShowL2vpnBridgeDomainBriefResultWithNulls"
+    ],
 ):
     """Parser for 'show l2vpn bridge-domain brief' on IOS-XR.
 

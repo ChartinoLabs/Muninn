@@ -1,12 +1,15 @@
 """Parser for 'show stack-power' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stack_power import ShowStackPowerResultWithNulls
 
 
 class SwitchPowerEntry(TypedDict):
@@ -88,7 +91,9 @@ def _is_skip_line(line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show stack-power")
-class ShowStackPowerParser(BaseParser[ShowStackPowerResult]):
+class ShowStackPowerParser(
+    BaseParser[ShowStackPowerResult, "ShowStackPowerResultWithNulls"]
+):
     """Parser for 'show stack-power' command.
 
     Example output:

@@ -1,7 +1,7 @@
 """Parse IOS-XR show rsvp session detail."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._mpls import IP_ADDRESS, IP_PREFIX
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rsvp_session_detail import (
+        ShowRsvpSessionDetailResultWithNulls,
+    )
 
 
 class FlowSpec(TypedDict):
@@ -174,7 +179,9 @@ def _counts(session: Session, line: str) -> None:
         "show rsvp session destination <destination> detail dst-port <tunnel-id>"
     ),
 )
-class ShowRsvpSessionDetailParser(BaseParser[Sessions]):
+class ShowRsvpSessionDetailParser(
+    BaseParser[Sessions, "ShowRsvpSessionDetailResultWithNulls"]
+):
     """Parse rsvp session detail output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

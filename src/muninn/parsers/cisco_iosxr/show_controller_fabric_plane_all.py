@@ -1,12 +1,17 @@
 """Parser for 'show controller fabric plane all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controller_fabric_plane_all import (
+        ShowControllerFabricPlaneAllResultWithNulls,
+    )
 
 
 class FabricPlaneEntry(TypedDict):
@@ -23,7 +28,10 @@ ShowControllerFabricPlaneAllResult = dict[str, FabricPlaneEntry]
 
 @register(OS.CISCO_IOSXR, "show controller fabric plane all")
 class ShowControllerFabricPlaneAllParser(
-    BaseParser[ShowControllerFabricPlaneAllResult],
+    BaseParser[
+        ShowControllerFabricPlaneAllResult,
+        "ShowControllerFabricPlaneAllResultWithNulls",
+    ],
 ):
     """Parser for 'show controller fabric plane all' command.
 

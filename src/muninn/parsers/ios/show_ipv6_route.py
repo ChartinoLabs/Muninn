@@ -1,13 +1,16 @@
 """Parser for 'show ipv6 route' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ipv6_route import ShowIpv6RouteResultWithNulls
 
 # Header: "IPv6 Routing Table - {vrf} - {count} entries"
 _HEADER_RE = re.compile(r"^IPv6 Routing Table\s*-\s*(\S+)\s*-\s*(\d+)\s+entries\s*$")
@@ -135,7 +138,9 @@ def _parse_route_line(line: str) -> RouteEntry | None:
 @register(OS.CISCO_IOSXE, "show ipv6 route")
 @register(OS.CISCO_IOSXE, "show ipv6 route bgp")
 @register(OS.CISCO_IOSXE, "show ipv6 route ospf")
-class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
+class ShowIpv6RouteParser(
+    BaseParser[ShowIpv6RouteResult, "ShowIpv6RouteResultWithNulls"]
+):
     """Parser for 'show ipv6 route' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

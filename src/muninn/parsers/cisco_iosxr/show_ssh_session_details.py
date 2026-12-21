@@ -1,12 +1,15 @@
 """Parse IOS-XR show ssh session details."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ssh_session_details import SessionsWithNulls
 
 
 class Algorithms(TypedDict):
@@ -29,7 +32,7 @@ class Sessions(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show ssh session details")
-class ShowSshSessionDetailsParser(BaseParser[Sessions]):
+class ShowSshSessionDetailsParser(BaseParser[Sessions, "SessionsWithNulls"]):
     """Parse show ssh session details."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

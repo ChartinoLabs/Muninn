@@ -1,7 +1,7 @@
 """Parser for 'show access-list' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,6 +13,9 @@ from muninn.parsers.ios._acl_common import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_access_list import ShowAccessListResultWithNulls
 
 
 class AccessListEntry(TypedDict):
@@ -98,7 +101,9 @@ def _parse_ace_body(full_line: str, acl_type: str) -> AclParsedFields:
 @register(OS.CISCO_IOS, r"show access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, "show access-list")
-class ShowAccessListParser(BaseParser[ShowAccessListResult]):
+class ShowAccessListParser(
+    BaseParser[ShowAccessListResult, "ShowAccessListResultWithNulls"]
+):
     """Parser for 'show access-list' command.
 
     Example output:

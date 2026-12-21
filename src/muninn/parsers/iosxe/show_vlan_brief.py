@@ -1,7 +1,7 @@
 """Parser for 'show vlan brief' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vlan_brief import ShowVlanBriefResultWithNulls
 
 
 class VlanBriefEntry(TypedDict):
@@ -148,7 +151,9 @@ def _parse_table(lines: list[str]) -> dict[str, VlanBriefEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show vlan brief")
-class ShowVlanBriefParser(BaseParser[ShowVlanBriefResult]):
+class ShowVlanBriefParser(
+    BaseParser[ShowVlanBriefResult, "ShowVlanBriefResultWithNulls"]
+):
     """Parser for 'show vlan brief' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

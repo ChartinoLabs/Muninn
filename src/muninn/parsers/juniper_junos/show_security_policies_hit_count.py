@@ -1,12 +1,17 @@
 """Parser for 'show security policies hit-count' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_security_policies_hit_count import (
+        ShowSecurityPoliciesHitCountResultWithNulls,
+    )
 
 
 class PolicyHitCount(TypedDict):
@@ -38,7 +43,10 @@ class ShowSecurityPoliciesHitCountResult(TypedDict):
 
 @register(OS.JUNIPER_JUNOS, "show security policies hit-count")
 class ShowSecurityPoliciesHitCountParser(
-    BaseParser[ShowSecurityPoliciesHitCountResult],
+    BaseParser[
+        ShowSecurityPoliciesHitCountResult,
+        "ShowSecurityPoliciesHitCountResultWithNulls",
+    ],
 ):
     """Parser for 'show security policies hit-count' on Juniper Junos.
 

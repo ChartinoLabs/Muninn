@@ -10,7 +10,7 @@ with an ``address_families`` key containing a ``"default"`` entry (since
 no explicit Address Family header is present in this output).
 """
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -21,11 +21,18 @@ from muninn.parsers.cisco_iosxr.show_bgp_summary import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_all_evpn_summary import (
+        ShowBgpSummaryResultWithNulls,
+    )
+
 __all__ = ["ShowBgpAllEvpnSummaryParser"]
 
 
 @register(OS.CISCO_IOSXR, "show bgp all evpn summary")
-class ShowBgpAllEvpnSummaryParser(BaseParser["ShowBgpSummaryResult"]):
+class ShowBgpAllEvpnSummaryParser(
+    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp all evpn summary' on Cisco IOS-XR.
 
     Parses BGP process information, speaker table, and neighbor summary

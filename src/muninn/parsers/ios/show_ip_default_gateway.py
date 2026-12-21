@@ -1,13 +1,18 @@
 """Parser for 'show ip default-gateway' command on Cisco IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_default_gateway import (
+        ShowIpDefaultGatewayResultWithNulls,
+    )
 
 _DEFAULT_GATEWAY_RE = re.compile(rf"^(?P<default_gateway>{IPV4_ADDRESS})$")
 
@@ -19,7 +24,9 @@ class ShowIpDefaultGatewayResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, "show ip default-gateway")
-class ShowIpDefaultGatewayParser(BaseParser[ShowIpDefaultGatewayResult]):
+class ShowIpDefaultGatewayParser(
+    BaseParser[ShowIpDefaultGatewayResult, "ShowIpDefaultGatewayResultWithNulls"]
+):
     """Parser for 'show ip default-gateway' command on Cisco IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

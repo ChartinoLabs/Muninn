@@ -1,7 +1,7 @@
 """Filtered IOS XR IPv4 RIB views."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -14,6 +14,14 @@ from muninn.parsers.cisco_iosxr._show_route_common import (
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_route_ipv4_filtered import (
+        ShowRouteVrfAllIpv4BgpResultWithNulls,
+        ShowRouteVrfDefaultIpv4ConnectedResultWithNulls,
+        ShowRouteVrfDefaultIpv4SummaryResultWithNulls,
+        ShowRouteVrfIpv4StaticResultWithNulls,
+    )
 
 _ROUTE = route_line_re(IPV4_ADDRESS)
 
@@ -29,7 +37,9 @@ BgpRoutes = dict[str, dict[str, dict[str, dict[str, BgpPath]]]]
 
 
 @register(OS.CISCO_IOSXR, "show route vrf all ipv4 bgp")
-class ShowRouteVrfAllIpv4BgpParser(BaseParser[BgpRoutes]):
+class ShowRouteVrfAllIpv4BgpParser(
+    BaseParser[BgpRoutes, "ShowRouteVrfAllIpv4BgpResultWithNulls"]
+):
     """Scope recursive BGP paths by destination VRF, prefix, lookup VRF and hop."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -74,7 +84,11 @@ class ConnectedRoute(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show route vrf default ipv4 connected")
-class ShowRouteVrfDefaultIpv4ConnectedParser(BaseParser[dict[str, ConnectedRoute]]):
+class ShowRouteVrfDefaultIpv4ConnectedParser(
+    BaseParser[
+        dict[str, ConnectedRoute], "ShowRouteVrfDefaultIpv4ConnectedResultWithNulls"
+    ]
+):
     """Connected routes by prefix."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -107,7 +121,9 @@ class RouteCounts(TypedDict):
     r"(?: (?P<safi>unicast|multicast))?)? summary",
     doc_template="show route [vrf <vrf>] [<family> [<safi>]] summary",
 )
-class ShowRouteVrfDefaultIpv4SummaryParser(BaseParser[dict[str, RouteCounts]]):
+class ShowRouteVrfDefaultIpv4SummaryParser(
+    BaseParser[dict[str, RouteCounts], "ShowRouteVrfDefaultIpv4SummaryResultWithNulls"]
+):
     """Summarize each source including multi-word source names."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -164,7 +180,9 @@ class StaticRoute(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) ipv4 static")
-class ShowRouteVrfIpv4StaticParser(BaseParser[dict[str, StaticRoute]]):
+class ShowRouteVrfIpv4StaticParser(
+    BaseParser[dict[str, StaticRoute], "ShowRouteVrfIpv4StaticResultWithNulls"]
+):
     """Parse active static targets within a VRF."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

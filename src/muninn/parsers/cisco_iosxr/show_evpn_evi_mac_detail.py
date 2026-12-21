@@ -1,7 +1,7 @@
 """Parse IOS-XR 'show evpn evi mac detail'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, TypeVar
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import MAC_ADDRESS_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_evi_mac_detail import (
+        ShowEvpnEviMacDetailResultWithNulls,
+    )
 
 
 class MacEntry(TypedDict):
@@ -82,7 +87,9 @@ def add_mac(
 
 @register(OS.CISCO_IOSXR, r"show evpn evi vpn-id (?P<vpn_id>\d+) mac detail")
 @register(OS.CISCO_IOSXR, "show evpn evi mac detail")
-class ShowEvpnEviMacDetailParser(BaseParser[MacTable]):
+class ShowEvpnEviMacDetailParser(
+    BaseParser[MacTable, "ShowEvpnEviMacDetailResultWithNulls"]
+):
     """Parse evpn evi mac detail output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

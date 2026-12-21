@@ -1,13 +1,18 @@
 """Parser for 'show ldp neighbor' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ldp_neighbor import (
+        ShowLdpNeighborResultWithNulls,
+    )
 
 
 class LdpNeighborEntry(TypedDict):
@@ -50,7 +55,9 @@ _PROMPT_PATTERN = re.compile(r"^\{.+\}\s*$")
 
 
 @register(OS.JUNIPER_JUNOS, "show ldp neighbor")
-class ShowLdpNeighborParser(BaseParser[ShowLdpNeighborResult]):
+class ShowLdpNeighborParser(
+    BaseParser[ShowLdpNeighborResult, "ShowLdpNeighborResultWithNulls"]
+):
     """Parser for 'show ldp neighbor' command on Juniper Junos.
 
     Parses LDP neighbor information from the neighbor table.

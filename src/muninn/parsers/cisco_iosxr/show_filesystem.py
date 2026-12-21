@@ -1,12 +1,15 @@
 """Parser for 'show filesystem location all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_filesystem import ShowFilesystemResultWithNulls
 
 
 class FileSystem(TypedDict):
@@ -37,7 +40,9 @@ _ROW_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show filesystem location all")
-class ShowFilesystemParser(BaseParser[ShowFilesystemResult]):
+class ShowFilesystemParser(
+    BaseParser[ShowFilesystemResult, "ShowFilesystemResultWithNulls"]
+):
     """Parser for 'show filesystem location all' on Cisco IOS-XR.
 
     Returns each node's file systems keyed by prefix (``harddisk:``,

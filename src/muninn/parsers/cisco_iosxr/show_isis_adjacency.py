@@ -1,13 +1,18 @@
 """Parser for 'show isis adjacency' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_adjacency import (
+        ShowIsisAdjacencyResultWithNulls,
+    )
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -299,7 +304,10 @@ def _add_details(entry: IsisAdjacencyEntry, pending: dict) -> None:
 )
 @register(OS.CISCO_IOSXR, "show isis adjacency detail")
 @register(OS.CISCO_IOSXR, "show isis adjacency")
-class ShowIsisAdjacencyParser(_IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyResult]):
+class ShowIsisAdjacencyParser(
+    _IsisAdjacencyTable,
+    BaseParser[ShowIsisAdjacencyResult, "ShowIsisAdjacencyResultWithNulls"],
+):
     """Parse the full table."""
 
     @classmethod
@@ -314,7 +322,8 @@ class ShowIsisAdjacencyParser(_IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyR
     r"(?P<interface>\S+/\S+|Bundle-Ether\d+|Loopback\d+|\d+) detail",
 )
 class ShowIsisAdjacencyInterfaceDetailParser(
-    _IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyResult]
+    _IsisAdjacencyTable,
+    BaseParser[ShowIsisAdjacencyResult, "ShowIsisAdjacencyResultWithNulls"],
 ):
     """Preserve the starred addresses on the selected link."""
 

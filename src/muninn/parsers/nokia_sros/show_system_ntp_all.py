@@ -1,12 +1,17 @@
 """Parser for 'show system ntp all' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_system_ntp_all import (
+        ShowSystemNtpAllResultWithNulls,
+    )
 
 
 class NtpAssociationEntry(TypedDict):
@@ -44,7 +49,9 @@ class ShowSystemNtpAllResult(TypedDict):
 
 
 @register(OS.NOKIA_SROS, "show system ntp all")
-class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
+class ShowSystemNtpAllParser(
+    BaseParser[ShowSystemNtpAllResult, "ShowSystemNtpAllResultWithNulls"]
+):
     """Parser for 'show system ntp all' command on Nokia SR OS.
 
     Parses the NTP status section and active associations table,

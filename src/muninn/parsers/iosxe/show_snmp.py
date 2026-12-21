@@ -1,12 +1,15 @@
 """Parse IOS-XE show snmp."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_snmp import ShowSnmpResultWithNulls
 
 _SETTINGS = {
     "Contact": "contact",
@@ -63,7 +66,7 @@ class ShowSnmpResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show snmp")
-class ShowSnmpParser(BaseParser[ShowSnmpResult]):
+class ShowSnmpParser(BaseParser[ShowSnmpResult, "ShowSnmpResultWithNulls"]):
     """Parse show snmp."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})

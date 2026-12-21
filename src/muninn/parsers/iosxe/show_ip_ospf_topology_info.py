@@ -1,12 +1,17 @@
 """Parser for 'show ip ospf topology-info' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_topology_info import (
+        ShowIpOspfTopologyInfoResultWithNulls,
+    )
 
 _PROCESS_RE = re.compile(r"OSPF Router with ID \((\S+)\) \(Process ID (\d+)\)")
 _MTID_RE = re.compile(r"Base Topology \(MTID (\d+)\)")
@@ -173,7 +178,7 @@ def _finalize_process(
 
 @register(OS.CISCO_IOSXE, "show ip ospf topology-info")
 class ShowIpOspfTopologyInfoParser(
-    BaseParser[ShowIpOspfTopologyInfoResult],
+    BaseParser[ShowIpOspfTopologyInfoResult, "ShowIpOspfTopologyInfoResultWithNulls"],
 ):
     """Parser for 'show ip ospf topology-info' on IOS-XE."""
 

@@ -1,12 +1,15 @@
 """Parse ISE configuration and operational backup history."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_backup_history import ShowBackupHistoryResultWithNulls
 
 
 class Backup(TypedDict):
@@ -30,7 +33,9 @@ class ShowBackupHistoryResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show backup history")
-class ShowBackupHistoryParser(BaseParser[ShowBackupHistoryResult]):
+class ShowBackupHistoryParser(
+    BaseParser[ShowBackupHistoryResult, "ShowBackupHistoryResultWithNulls"]
+):
     """Read the chronological history printed by the ISE admin CLI."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

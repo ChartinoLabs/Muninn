@@ -1,12 +1,17 @@
 """Parser for 'show bgp neighbor' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_bgp_neighbor import (
+        ShowBgpNeighborResultWithNulls,
+    )
 
 
 class TablePrefixes(TypedDict):
@@ -607,7 +612,9 @@ def _parse_peer_block(lines: list[str]) -> BgpNeighborEntry | None:
 
 
 @register(OS.JUNIPER_JUNOS, "show bgp neighbor")
-class ShowBgpNeighborParser(BaseParser["ShowBgpNeighborResult"]):
+class ShowBgpNeighborParser(
+    BaseParser["ShowBgpNeighborResult", "ShowBgpNeighborResultWithNulls"]
+):
     """Parser for 'show bgp neighbor' command on Juniper Junos.
 
     Parses detailed BGP neighbor information including session state,

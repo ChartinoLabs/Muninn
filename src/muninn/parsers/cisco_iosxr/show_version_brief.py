@@ -1,7 +1,7 @@
 """Parser for 'show version brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from .show_version import VersionFields, VersionInfo
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_version_brief import (
+        ShowVersionBriefResultWithNulls,
+    )
 
 
 class StorageDevice(TypedDict):
@@ -27,7 +32,9 @@ class ShowVersionBriefResult(VersionInfo):
 
 
 @register(OS.CISCO_IOSXR, "show version brief")
-class ShowVersionBriefParser(BaseParser[ShowVersionBriefResult]):
+class ShowVersionBriefParser(
+    BaseParser[ShowVersionBriefResult, "ShowVersionBriefResultWithNulls"]
+):
     """Parser for 'show version brief' command on Cisco IOS-XR.
 
     Parses the abbreviated version output containing software version,

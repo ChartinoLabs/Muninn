@@ -1,12 +1,17 @@
 """Parser for 'show environment cooling' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_environment_cooling import (
+        ShowEnvironmentCoolingResultWithNulls,
+    )
 
 
 class FanEntry(TypedDict):
@@ -36,7 +41,9 @@ _FAN_STATUS = r"Ok|Not Inserted|Failed|Unknown"
 
 
 @register(OS.ARISTA_EOS, "show environment cooling")
-class ShowEnvironmentCoolingParser(BaseParser[ShowEnvironmentCoolingResult]):
+class ShowEnvironmentCoolingParser(
+    BaseParser[ShowEnvironmentCoolingResult, "ShowEnvironmentCoolingResultWithNulls"]
+):
     """Parser for 'show environment cooling' command on Arista EOS.
 
     Parses system cooling status, ambient temperature, airflow direction,

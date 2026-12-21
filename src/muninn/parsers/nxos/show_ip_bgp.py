@@ -1,12 +1,15 @@
 """Parser for 'show ip bgp' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_bgp import ShowIpBgpResultWithNulls
 
 
 class PathEntry(TypedDict):
@@ -430,7 +433,7 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
 
 @register(OS.CISCO_NXOS, "show bgp vrf all all")
 @register(OS.CISCO_NXOS, "show ip bgp")
-class ShowIpBgpParser(BaseParser["ShowIpBgpResult"]):
+class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):
     """Parser for 'show ip bgp' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

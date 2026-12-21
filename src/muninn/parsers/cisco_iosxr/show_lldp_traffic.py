@@ -1,11 +1,16 @@
 """Parse IOS-XR `show lldp traffic`."""
 
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp_traffic import (
+        ShowLldpTrafficResultWithNulls,
+    )
 
 
 class ShowLldpTrafficResult(TypedDict, total=False):
@@ -29,7 +34,9 @@ class ShowLldpTrafficResult(TypedDict, total=False):
     r"show lldp traffic(?: interface (?P<interface>[a-zA-Z-]+ ?\d\S*))?",
     doc_template="show lldp traffic [interface <interface>]",
 )
-class ShowLldpTrafficParser(BaseParser[ShowLldpTrafficResult]):
+class ShowLldpTrafficParser(
+    BaseParser[ShowLldpTrafficResult, "ShowLldpTrafficResultWithNulls"]
+):
     """Parse show lldp traffic."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

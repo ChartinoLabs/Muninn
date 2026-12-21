@@ -1,13 +1,18 @@
 """Parser for 'show port-channel summary' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_port_channel_summary import (
+        ShowPortChannelSummaryResultWithNulls,
+    )
 
 
 class PortChannelMember(TypedDict):
@@ -49,7 +54,9 @@ _MEMBER_STATUS_MAP: dict[str, str] = {
 
 
 @register(OS.CISCO_NXOS, "show port-channel summary")
-class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
+class ShowPortChannelSummaryParser(
+    BaseParser[ShowPortChannelSummaryResult, "ShowPortChannelSummaryResultWithNulls"]
+):
     """Parser for 'show port-channel summary' command on NX-OS.
 
     Parses port-channel summary including member interfaces and their status.

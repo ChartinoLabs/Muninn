@@ -1,12 +1,17 @@
 """Parser for 'show configuration commit list' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_configuration_commit_list import (
+        ShowConfigurationCommitListResultWithNulls,
+    )
 
 
 class CommitEntry(TypedDict):
@@ -26,7 +31,9 @@ ShowConfigurationCommitListResult = dict[str, CommitEntry]
 
 @register(OS.CISCO_IOSXR, "show configuration commit list")
 class ShowConfigurationCommitListParser(
-    BaseParser[ShowConfigurationCommitListResult],
+    BaseParser[
+        ShowConfigurationCommitListResult, "ShowConfigurationCommitListResultWithNulls"
+    ],
 ):
     """Parser for 'show configuration commit list' on Cisco IOS-XR.
 

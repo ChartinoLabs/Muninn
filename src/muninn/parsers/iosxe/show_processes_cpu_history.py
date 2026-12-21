@@ -1,12 +1,17 @@
 """Parser for 'show processes cpu history' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_processes_cpu_history import (
+        ShowProcessesCpuHistoryResultWithNulls,
+    )
 
 # Section label patterns to identify chart type
 _SECTION_LABEL_RE = re.compile(r"CPU% per (second|minute|hour)")
@@ -235,7 +240,9 @@ def _split_into_sections(lines: list[str]) -> list[list[str]]:
 
 @register(OS.CISCO_IOSXE, "show processes cpu history")
 class ShowProcessesCpuHistoryParser(
-    BaseParser["ShowProcessesCpuHistoryResult"],
+    BaseParser[
+        "ShowProcessesCpuHistoryResult", "ShowProcessesCpuHistoryResultWithNulls"
+    ],
 ):
     """Parser for 'show processes cpu history' on IOS-XE."""
 

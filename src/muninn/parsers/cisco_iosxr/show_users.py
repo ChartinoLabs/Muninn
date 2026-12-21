@@ -1,12 +1,15 @@
 """Parser for 'show users' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_users import ShowUsersResultWithNulls
 
 
 class UserSession(TypedDict):
@@ -30,7 +33,7 @@ class ShowUsersResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show users")
-class ShowUsersParser(BaseParser[ShowUsersResult]):
+class ShowUsersParser(BaseParser[ShowUsersResult, "ShowUsersResultWithNulls"]):
     """Parser for 'show users' on Cisco IOS-XR.
 
     Parses the session table keyed by line (``con0``, ``vty0``, ...). The

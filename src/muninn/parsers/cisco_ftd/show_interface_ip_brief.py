@@ -1,13 +1,18 @@
 """Parser for 'show interface ip brief' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_interface_ip_brief import (
+        ShowInterfaceIpBriefResultWithNulls,
+    )
 
 
 class InterfaceBriefEntry(TypedDict):
@@ -27,7 +32,9 @@ class ShowInterfaceIpBriefResult(TypedDict):
 
 
 @register(OS.CISCO_FTD, "show interface ip brief")
-class ShowInterfaceIpBriefParser(BaseParser[ShowInterfaceIpBriefResult]):
+class ShowInterfaceIpBriefParser(
+    BaseParser[ShowInterfaceIpBriefResult, "ShowInterfaceIpBriefResultWithNulls"]
+):
     """Parser for 'show interface ip brief' command.
 
     Parses interface IP addressing and status information on Cisco FTD.

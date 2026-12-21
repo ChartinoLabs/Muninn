@@ -1,12 +1,15 @@
 """Parser for 'show esmc detail' command on IOS-XE."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_esmc_detail import ShowEsmcDetailResultWithNulls
 
 
 class EsmcInterfaceDetail(TypedDict):
@@ -103,7 +106,9 @@ def _parse_esmc_detail(output: str) -> ShowEsmcDetailResult:
 
 
 @register(OS.CISCO_IOSXE, "show esmc detail")
-class ShowEsmcDetailParser(BaseParser[ShowEsmcDetailResult]):
+class ShowEsmcDetailParser(
+    BaseParser[ShowEsmcDetailResult, "ShowEsmcDetailResultWithNulls"]
+):
     """Parser for 'show esmc detail' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

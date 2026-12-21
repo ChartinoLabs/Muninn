@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf database' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_ospf_database import (
+        ShowIpOspfDatabaseResultWithNulls,
+    )
 
 # --- LSA type name mapping from section headers ---
 _LSA_TYPE_MAP: dict[str, str] = {
@@ -231,7 +236,9 @@ def _parse_database(
 
 
 @register(OS.CISCO_NXOS, "show ip ospf database")
-class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
+class ShowIpOspfDatabaseParser(
+    BaseParser[ShowIpOspfDatabaseResult, "ShowIpOspfDatabaseResultWithNulls"]
+):
     """Parser for 'show ip ospf database' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

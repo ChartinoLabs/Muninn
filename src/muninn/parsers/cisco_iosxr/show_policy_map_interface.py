@@ -2,13 +2,18 @@
 
 import re
 from collections.abc import Mapping
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_policy_map_interface import (
+        ShowPolicyMapInterfaceResultWithNulls,
+    )
 
 
 class Traffic(TypedDict):
@@ -153,7 +158,9 @@ def _start_class(policy: Policy | None, name: str) -> ClassStats:
     r"(?: (?P<direction>input|output))?",
     doc_template="show policy-map interface <interface> [<direction>]",
 )
-class ShowPolicyMapInterfaceParser(BaseParser[ShowPolicyMapInterfaceResult]):
+class ShowPolicyMapInterfaceParser(
+    BaseParser[ShowPolicyMapInterfaceResult, "ShowPolicyMapInterfaceResultWithNulls"]
+):
     """Parse show policy-map interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.QOS})

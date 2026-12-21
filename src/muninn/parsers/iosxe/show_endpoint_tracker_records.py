@@ -1,12 +1,17 @@
 """Parser for 'show endpoint-tracker records' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_endpoint_tracker_records import (
+        ShowEndpointTrackerRecordsResultWithNulls,
+    )
 
 # CLI prints these in numeric/type columns when a tracker-group row has no value.
 _NA_LIKE_PLACEHOLDERS: frozenset[str] = frozenset({"NA", "N/A", "n/a"})
@@ -55,7 +60,11 @@ def _row_from_record_parts(parts: list[str]) -> EndpointTrackerRecordRow:
 
 
 @register(OS.CISCO_IOSXE, "show endpoint-tracker records")
-class ShowEndpointTrackerRecordsParser(BaseParser[ShowEndpointTrackerRecordsResult]):
+class ShowEndpointTrackerRecordsParser(
+    BaseParser[
+        ShowEndpointTrackerRecordsResult, "ShowEndpointTrackerRecordsResultWithNulls"
+    ]
+):
     """Parser for 'show endpoint-tracker records' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})

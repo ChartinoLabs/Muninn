@@ -1,12 +1,15 @@
 """Parser for 'show bootvar' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bootvar import ShowBootvarResultWithNulls
 
 
 class BootvarEntry(TypedDict):
@@ -123,7 +126,7 @@ def _process_line(
 
 @register(OS.CISCO_IOS, "show bootvar")
 @register(OS.CISCO_IOSXE, "show bootvar")
-class ShowBootvarParser(BaseParser[ShowBootvarResult]):
+class ShowBootvarParser(BaseParser[ShowBootvarResult, "ShowBootvarResultWithNulls"]):
     """Parser for 'show bootvar' command.
 
     Displays the BOOT, CONFIG_FILE, and BOOTLDR environment variables

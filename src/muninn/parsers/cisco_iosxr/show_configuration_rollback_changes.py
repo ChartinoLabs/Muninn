@@ -1,12 +1,17 @@
 """Parser for 'show configuration rollback changes last' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_configuration_rollback_changes import (
+        ShowConfigurationRollbackChangesResultWithNulls,
+    )
 
 
 class SectionChanges(TypedDict):
@@ -35,7 +40,10 @@ class ShowConfigurationRollbackChangesResult(TypedDict):
     r"show configuration rollback changes last (?P<count>\d+)",
 )
 class ShowConfigurationRollbackChangesParser(
-    BaseParser["ShowConfigurationRollbackChangesResult"],
+    BaseParser[
+        "ShowConfigurationRollbackChangesResult",
+        "ShowConfigurationRollbackChangesResultWithNulls",
+    ],
 ):
     """Parser for 'show configuration rollback changes last' on IOS-XR.
 

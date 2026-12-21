@@ -10,12 +10,17 @@ neighbor" from "VRF not present".
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_neighbors_advertised_routes import (
+        ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls,
+    )
 
 # ---------------------------------------------------------------------------
 # Origin code at the end of the AS path
@@ -210,7 +215,10 @@ def _split_vrf_sections(
     r"show bgp vrf all neighbors (?P<neighbor>\S+) advertised-routes",
 )
 class ShowBgpVrfAllNeighborsAdvertisedRoutesParser(
-    BaseParser["ShowBgpVrfAllNeighborsAdvertisedRoutesResult"],
+    BaseParser[
+        "ShowBgpVrfAllNeighborsAdvertisedRoutesResult",
+        "ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls",
+    ],
 ):
     """Parser for 'show bgp vrf all neighbors advertised-routes' on IOS-XR.
 

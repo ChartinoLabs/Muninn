@@ -1,7 +1,7 @@
 """Parser for 'show interfaces' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_interfaces import ShowInterfacesResultWithNulls
 
 
 class InterfaceCounters(TypedDict):
@@ -127,7 +130,9 @@ _UNKNOWN_SENTINEL = "Unknown"
 @register(OS.CISCO_IOSXR, r"show interfaces tunnel-te (?P<tunnel>\d+) detail")
 @register(OS.CISCO_IOSXR, "show interfaces detail")
 @register(OS.CISCO_IOSXR, "show interfaces")
-class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
+class ShowInterfacesParser(
+    BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
+):
     """Parser for 'show interfaces' command on Cisco IOS-XR.
 
     Parses detailed interface information including state, hardware,

@@ -1,7 +1,7 @@
 """Parse IOS-XE show license usage output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import CpuLoad, cpu_load, read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_usage import ShowLicenseUsageResultWithNulls
 
 
 class License(TypedDict):
@@ -68,7 +71,9 @@ def _header(lines: list[str]) -> ShowLicenseUsageResult:
 
 
 @register(OS.CISCO_IOSXE, r"show license usage")
-class ShowLicenseUsageParser(BaseParser[ShowLicenseUsageResult]):
+class ShowLicenseUsageParser(
+    BaseParser[ShowLicenseUsageResult, "ShowLicenseUsageResultWithNulls"]
+):
     """Parse license usage data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

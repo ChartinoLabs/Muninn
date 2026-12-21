@@ -1,13 +1,18 @@
 """Parser for 'show ipv6 access-lists' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._acl_common import AclParsedFields, parse_extended_ace_body
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ipv6_access_lists import (
+        ShowIpv6AccessListsResultWithNulls,
+    )
 
 
 class Ipv6AccessListEntry(TypedDict):
@@ -105,7 +110,9 @@ def _parse_ace_line(line: str) -> Ipv6AccessListEntry | None:
     doc_template="show ipv6 access-list [<name>]",
 )
 @register(OS.CISCO_IOS, "show ipv6 access-lists")
-class ShowIpv6AccessListsParser(BaseParser[ShowIpv6AccessListsResult]):
+class ShowIpv6AccessListsParser(
+    BaseParser[ShowIpv6AccessListsResult, "ShowIpv6AccessListsResultWithNulls"]
+):
     """Parser for 'show ipv6 access-lists' command.
 
     Example output:

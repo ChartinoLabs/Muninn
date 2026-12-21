@@ -1,13 +1,18 @@
 """Parse IOS-XR `show controllers optics`."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_optics import (
+        ShowControllersOpticsResultWithNulls,
+    )
 
 
 class Limits(TypedDict, total=False):
@@ -189,7 +194,9 @@ def _alarm_counts(line: str, result: ShowControllersOpticsResult) -> None:
 
 
 @register(OS.CISCO_IOSXR, r"show controllers optics (?P<port>\d+(?:/\d+)+)")
-class ShowControllersOpticsParser(BaseParser[ShowControllersOpticsResult]):
+class ShowControllersOpticsParser(
+    BaseParser[ShowControllersOpticsResult, "ShowControllersOpticsResultWithNulls"]
+):
     """Parse show controllers optics."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

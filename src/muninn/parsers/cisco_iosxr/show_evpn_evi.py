@@ -1,12 +1,15 @@
 """Parser for 'show evpn evi' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_evi import ShowEvpnEviResultWithNulls
 
 
 class EvpnEviEntry(TypedDict):
@@ -41,7 +44,7 @@ _EVI_ENTRY_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show evpn evi")
-class ShowEvpnEviParser(BaseParser["ShowEvpnEviResult"]):
+class ShowEvpnEviParser(BaseParser["ShowEvpnEviResult", "ShowEvpnEviResultWithNulls"]):
     """Parser for 'show evpn evi' command on IOS-XR.
 
     Parses the EVPN EVI summary table showing VPN-IDs, encapsulation

@@ -1,12 +1,17 @@
 """Parser for 'show ip igmp snooping groups count' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_igmp_snooping_groups_count import (
+        ShowIpIgmpSnoopingGroupsCountResultWithNulls,
+    )
 
 
 class IgmpGroupsCount(TypedDict):
@@ -23,7 +28,10 @@ class ShowIpIgmpSnoopingGroupsCountResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show ip igmp snooping groups count")
 class ShowIpIgmpSnoopingGroupsCountParser(
-    BaseParser[ShowIpIgmpSnoopingGroupsCountResult]
+    BaseParser[
+        ShowIpIgmpSnoopingGroupsCountResult,
+        "ShowIpIgmpSnoopingGroupsCountResultWithNulls",
+    ]
 ):
     """Parser for 'show ip igmp snooping groups count' command."""
 

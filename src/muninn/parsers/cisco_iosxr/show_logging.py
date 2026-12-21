@@ -1,12 +1,15 @@
 """Parser for 'show logging' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_logging import ShowLoggingResultWithNulls
 
 
 class LogEntry(TypedDict):
@@ -51,7 +54,7 @@ class ShowLoggingResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show logging")
-class ShowLoggingParser(BaseParser[ShowLoggingResult]):
+class ShowLoggingParser(BaseParser[ShowLoggingResult, "ShowLoggingResultWithNulls"]):
     """Parser for 'show logging' command on Cisco IOS-XR.
 
     Parses logging configuration (console, monitor, trap, buffer levels)

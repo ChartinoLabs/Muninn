@@ -1,6 +1,6 @@
 """Parse IOS-XR `show mrib route summary`."""
 
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,6 +8,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import ROUTES, blocks, counters
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mrib_route_summary import ResultWithNulls
 
 
 class Counts(TypedDict, total=False):
@@ -39,7 +42,7 @@ _FIELDS = {
     r"show mrib(?: vrf (?P<vrf_name>\S+))?(?: (?P<af>ipv4|ipv6))? route summary",
     doc_template="show mrib [vrf <vrf-name>] [<af>] route summary",
 )
-class ShowMribRouteSummaryParser(BaseParser[Result]):
+class ShowMribRouteSummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show mrib route summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

@@ -1,12 +1,15 @@
 """Parser for 'ip route show' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.ip_route_show import IpRouteShowResultWithNulls
 
 
 class NextHopEntry(TypedDict):
@@ -132,7 +135,7 @@ def _parse_route_line(line: str) -> tuple[str, str, NextHopEntry] | None:
 
 
 @register(OS.LINUX, "ip route show")
-class IpRouteShowParser(BaseParser[IpRouteShowResult]):
+class IpRouteShowParser(BaseParser[IpRouteShowResult, "IpRouteShowResultWithNulls"]):
     """Parser for 'ip route show' command on Linux.
 
     Parses the kernel routing table into a dict-of-dicts keyed by

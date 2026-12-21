@@ -1,12 +1,15 @@
 """Parse ISE listening sockets grouped by process name and transport."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_ports import ShowPortsResultWithNulls
 
 
 class ShowPortsResult(TypedDict):
@@ -16,7 +19,7 @@ class ShowPortsResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show ports")
-class ShowPortsParser(BaseParser[ShowPortsResult]):
+class ShowPortsParser(BaseParser[ShowPortsResult, "ShowPortsResultWithNulls"]):
     """Combine workers of the same name without losing their sockets."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CONNECTIVITY})

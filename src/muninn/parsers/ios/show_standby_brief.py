@@ -1,13 +1,16 @@
 """Parser for 'show standby brief' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_standby_brief import ShowStandbyBriefResultWithNulls
 
 # Header line that marks the start of tabular data
 _HEADER_RE = re.compile(
@@ -142,7 +145,9 @@ def _parse_data_lines(lines: list[str]) -> dict[str, HsrpInterfaceBriefEntry]:
 
 @register(OS.CISCO_IOS, "show standby brief")
 @register(OS.CISCO_IOSXE, "show standby brief")
-class ShowStandbyBriefParser(BaseParser[ShowStandbyBriefResult]):
+class ShowStandbyBriefParser(
+    BaseParser[ShowStandbyBriefResult, "ShowStandbyBriefResultWithNulls"]
+):
     """Parser for 'show standby brief' on IOS/IOS-XE.
 
     Parses the HSRP group summary table showing interface, group number,

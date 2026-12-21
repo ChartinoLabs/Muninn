@@ -1,13 +1,16 @@
 """Parser for 'show ip ospf nsr' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_nsr import ShowIpOspfNsrResultWithNulls
 
 _RP_ROLE_RE = re.compile(r"^(?P<role>Active RP|Standby RP)\s*$")
 _MODE_RE = re.compile(r"^\s+Operating in (?P<mode>\S+) mode\s*$")
@@ -89,7 +92,9 @@ def _try_process_line(
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf nsr")
-class ShowIpOspfNsrParser(BaseParser[ShowIpOspfNsrResult]):
+class ShowIpOspfNsrParser(
+    BaseParser[ShowIpOspfNsrResult, "ShowIpOspfNsrResultWithNulls"]
+):
     """Parser for 'show ip ospf nsr' on IOS-XE.
 
     Parses OSPF NSR (Non-Stop Routing) status including RP role,

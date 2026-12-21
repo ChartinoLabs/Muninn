@@ -1,7 +1,7 @@
 """Parse IOS-XR `show mrib route`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import XR_INTERFACE, blocks, interface, labels, present
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mrib_route import ResultWithNulls
 
 
 class PathState(TypedDict):
@@ -159,7 +162,7 @@ def _route(match: re.Match[str], lines: list[str]) -> Route:
     r"show mrib(?: vrf (?P<vrf_name>\S+))?(?: (?P<af>ipv4|ipv6))? route",
     doc_template="show mrib [vrf <vrf-name>] [<af>] route",
 )
-class ShowMribRouteParser(BaseParser[Result]):
+class ShowMribRouteParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show mrib route."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

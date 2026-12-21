@@ -1,12 +1,15 @@
 """Parser for 'show hosts' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_hosts import ShowHostsResultWithNulls
 
 _VIEW_RE = re.compile(r"^Name lookup view:\s*(?P<view>.+?)\s*$")
 _DEFAULT_DOMAIN_RE = re.compile(r"^Default domain is\s+(?P<domain>\S+)\s*$")
@@ -228,7 +231,7 @@ def _try_host_row(
 
 
 @register(OS.CISCO_IOS, "show hosts")
-class ShowHostsParser(BaseParser[ShowHostsResult]):
+class ShowHostsParser(BaseParser[ShowHostsResult, "ShowHostsResultWithNulls"]):
     r"""Parser for 'show hosts' command on IOS.
 
     Extracts DNS resolver configuration (view name, default domain, name

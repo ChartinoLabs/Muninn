@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_hsrp_detail import ShowHsrpDetailResultWithNulls
 
 
 class HsrpStateChangeEntry(TypedDict):
@@ -266,7 +269,9 @@ def _validate(result: dict) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show hsrp detail")
-class ShowHsrpDetailParser(BaseParser[ShowHsrpDetailResult]):
+class ShowHsrpDetailParser(
+    BaseParser[ShowHsrpDetailResult, "ShowHsrpDetailResultWithNulls"]
+):
     """Parser for 'show hsrp detail' command on Cisco IOS-XR.
 
     Returns a dict keyed by canonical interface name, then ``ipv4_groups`` /

@@ -1,7 +1,7 @@
 """IOS-XR route summaries across address families."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,11 @@ from muninn.parsers.cisco_iosxr.show_route_ipv4_filtered import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_route_afi_all_safi_all_summary import (
+        RouteSummaryResultWithNulls,
+    )
 
 
 class RouteSummaryResult(TypedDict):
@@ -46,7 +51,9 @@ def _parse_tables(output: str, vrf: str | None) -> RouteSummaryResult:
 
 
 @register(OS.CISCO_IOSXR, "show route afi-all safi-all summary")
-class ShowRouteAllSummaryParser(BaseParser[RouteSummaryResult]):
+class ShowRouteAllSummaryParser(
+    BaseParser[RouteSummaryResult, "RouteSummaryResultWithNulls"]
+):
     """Parse address family tables in the default VRF."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.VRF})
@@ -58,7 +65,9 @@ class ShowRouteAllSummaryParser(BaseParser[RouteSummaryResult]):
 
 
 @register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) afi-all safi-all summary")
-class ShowRouteVrfAllSummaryParser(BaseParser[RouteSummaryResult]):
+class ShowRouteVrfAllSummaryParser(
+    BaseParser[RouteSummaryResult, "RouteSummaryResultWithNulls"]
+):
     """Read VRF names from the command echo or section titles."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.VRF})

@@ -1,12 +1,15 @@
 """Parser for 'show call-home' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_call_home import ShowCallHomeResultWithNulls
 
 _Section = Literal["settings", "alert_groups", "profiles"]
 
@@ -267,7 +270,7 @@ def _maybe_record_profile(
 
 @register(OS.CISCO_IOS, "show call-home")
 @register(OS.CISCO_IOSXE, "show call-home")
-class ShowCallHomeParser(BaseParser[ShowCallHomeResult]):
+class ShowCallHomeParser(BaseParser[ShowCallHomeResult, "ShowCallHomeResultWithNulls"]):
     """Parser for ``show call-home`` output.
 
     Parses three sections: current settings (flat key-value pairs with an

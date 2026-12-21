@@ -1,12 +1,17 @@
 """Parser for 'show environment temperature' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_environment_temperature import (
+        ShowEnvironmentTemperatureResultWithNulls,
+    )
 
 
 class TemperatureSensorEntry(TypedDict):
@@ -133,7 +138,9 @@ def _extract_field(
 @register(OS.CISCO_IOSXE, "show env temperature")
 @register(OS.CISCO_IOS, "show environment temperature")
 class ShowEnvironmentTemperatureParser(
-    BaseParser[ShowEnvironmentTemperatureResult],
+    BaseParser[
+        ShowEnvironmentTemperatureResult, "ShowEnvironmentTemperatureResultWithNulls"
+    ],
 ):
     """Parser for 'show environment temperature' command.
 

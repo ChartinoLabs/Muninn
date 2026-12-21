@@ -1,7 +1,7 @@
 """Parse IOS-XR show isis [instance <instance>] lsp-log."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.patterns import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_lsp_log import ResultWithNulls
 
 
 class Event(TypedDict):
@@ -42,7 +45,7 @@ def _event(line: str) -> Event:
     r"show isis(?: instance (?P<instance>\S+))? lsp-log",
     doc_template="show isis [instance <instance>] lsp-log",
 )
-class ShowIsisLspLogParser(BaseParser[Result]):
+class ShowIsisLspLogParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show isis [instance <instance>] lsp-log."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

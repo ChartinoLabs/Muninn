@@ -1,7 +1,7 @@
 """Parser for 'show rpl route-policy <name> detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,11 @@ from muninn.parsers.cisco_iosxr.show_rpl_route_policy import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rpl_route_policy_detail import (
+        ShowRplRoutePolicyDetailResultWithNulls,
+    )
 
 
 class RplSet(TypedDict):
@@ -39,7 +44,11 @@ def _set_type(kind: str, subtype: str | None) -> str:
 
 
 @register(OS.CISCO_IOSXR, r"show rpl route-policy (?P<policy>\S+) detail")
-class ShowRplRoutePolicyDetailParser(BaseParser[ShowRplRoutePolicyDetailResult]):
+class ShowRplRoutePolicyDetailParser(
+    BaseParser[
+        ShowRplRoutePolicyDetailResult, "ShowRplRoutePolicyDetailResultWithNulls"
+    ]
+):
     """Parser for 'show rpl route-policy <name> detail' on Cisco IOS-XR.
 
     The detail view prints the policy together with every policy it applies

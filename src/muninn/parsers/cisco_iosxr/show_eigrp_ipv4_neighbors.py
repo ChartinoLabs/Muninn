@@ -1,7 +1,7 @@
 """Parse IOS-XR show eigrp [<process>] ipv4 [vrf <vrf>] neighbors [<detail>]."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.patterns import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_eigrp_ipv4_neighbors import ResultWithNulls
 
 
 class Neighbor(TypedDict):
@@ -58,7 +61,7 @@ def _detail(line: str, neighbor: Neighbor) -> None:
     ),
     doc_template="show eigrp [<process>] ipv4 [vrf <vrf>] neighbors [<detail>]",
 )
-class ShowEigrpIpv4NeighborsParser(BaseParser[Result]):
+class ShowEigrpIpv4NeighborsParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show eigrp [<process>] ipv4 [vrf <vrf>] neighbors [<detail>]."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

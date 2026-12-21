@@ -1,13 +1,16 @@
 """Parser for 'show udld neighbor' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_udld_neighbor import ShowUdldNeighborResultWithNulls
 
 
 class UdldNeighborEntry(TypedDict):
@@ -29,7 +32,9 @@ class ShowUdldNeighborResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show udld neighbors")
 @register(OS.CISCO_IOSXE, "show udld neighbor")
-class ShowUdldNeighborParser(BaseParser[ShowUdldNeighborResult]):
+class ShowUdldNeighborParser(
+    BaseParser[ShowUdldNeighborResult, "ShowUdldNeighborResultWithNulls"]
+):
     """Parser for 'show udld neighbor' command on IOS-XE.
 
     Parses UDLD neighbor information showing connected devices and their

@@ -1,6 +1,6 @@
 """IOS-XE VRF and IS-IS views of the IPv4 routing table."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.parsers.ios.show_ip_route import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_route_scoped import ScopedRoutesWithNulls
 
 
 class Route(TypedDict):
@@ -31,7 +34,7 @@ class ScopedRoutes(TypedDict):
 
 @register(OS.CISCO_IOSXE, r"show ip route vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, "show ip route isis")
-class ShowIpRouteScopedParser(BaseParser[ScopedRoutes]):
+class ShowIpRouteScopedParser(BaseParser[ScopedRoutes, "ScopedRoutesWithNulls"]):
     """Reuse the IOS route grammar and index paths without relying on ECMP order."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

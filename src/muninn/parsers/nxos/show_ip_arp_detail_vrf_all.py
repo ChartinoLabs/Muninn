@@ -1,7 +1,7 @@
 """Parser for 'show ip arp detail vrf all' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_arp_detail_vrf_all import (
+        ShowIpArpDetailVrfAllResultWithNulls,
+    )
 
 
 class ArpDetailEntry(TypedDict):
@@ -72,7 +77,9 @@ def _build_entry(match: re.Match[str]) -> ArpDetailEntry:
 
 
 @register(OS.CISCO_NXOS, "show ip arp detail vrf all")
-class ShowIpArpDetailVrfAllParser(BaseParser[ShowIpArpDetailVrfAllResult]):
+class ShowIpArpDetailVrfAllParser(
+    BaseParser[ShowIpArpDetailVrfAllResult, "ShowIpArpDetailVrfAllResultWithNulls"]
+):
     """Parser for 'show ip arp detail vrf all' command on NX-OS.
 
     Example output:

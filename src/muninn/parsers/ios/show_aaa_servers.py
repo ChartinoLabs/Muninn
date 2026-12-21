@@ -1,12 +1,15 @@
 """IOS RADIUS server status."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_servers import ShowAaaServersResultWithNulls
 
 
 class ServiceErrors(TypedDict):
@@ -70,7 +73,9 @@ def _parse_server(header: re.Match[str], body: str) -> RadiusServer:
 
 
 @register(OS.CISCO_IOS, "show aaa servers")
-class ShowAaaServersParser(BaseParser[ShowAaaServersResult]):
+class ShowAaaServersParser(
+    BaseParser[ShowAaaServersResult, "ShowAaaServersResultWithNulls"]
+):
     """Parse IOS AAA server summaries."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.AAA})

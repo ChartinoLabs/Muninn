@@ -1,13 +1,16 @@
 """Parser for 'show vpc' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vpc import ShowVpcResultWithNulls
 
 
 class PeerLinkEntry(TypedDict):
@@ -201,7 +204,7 @@ def _parse_members(lines: str) -> dict[str, VpcMember]:
 
 @register(OS.CISCO_ACI, "show vpc")
 @register(OS.CISCO_NXOS, "show vpc")
-class ShowVpcParser(BaseParser["ShowVpcResult"]):
+class ShowVpcParser(BaseParser["ShowVpcResult", "ShowVpcResultWithNulls"]):
     """Parser for 'show vpc' command on NX-OS.
 
     Parses vPC domain status, peer-link information, and vPC member ports.

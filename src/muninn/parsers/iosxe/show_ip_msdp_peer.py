@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip msdp peer."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_msdp_peer import ShowIpMsdpPeerResultWithNulls
 
 
 class Peer(TypedDict, total=False):
@@ -146,7 +149,9 @@ def _messages(peer: Peer, key: str, value: str) -> None:
 
 @register(OS.CISCO_IOSXE, "show ip msdp peer")
 @register(OS.CISCO_IOSXE, r"show ip msdp vrf (?P<vrf>\S+) peer")
-class ShowIpMsdpPeerParser(BaseParser[ShowIpMsdpPeerResult]):
+class ShowIpMsdpPeerParser(
+    BaseParser[ShowIpMsdpPeerResult, "ShowIpMsdpPeerResultWithNulls"]
+):
     """Parse show ip msdp peer."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

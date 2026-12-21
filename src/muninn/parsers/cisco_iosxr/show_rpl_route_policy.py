@@ -1,12 +1,17 @@
 """Parser for 'show rpl route-policy' command on Cisco IOS-XR."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rpl_route_policy import (
+        ShowRplRoutePolicyResultWithNulls,
+    )
 
 
 class RoutePolicy(TypedDict):
@@ -99,7 +104,9 @@ def _record(policy: dict[str, Any], statement: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show rpl route-policy")
-class ShowRplRoutePolicyParser(BaseParser[ShowRplRoutePolicyResult]):
+class ShowRplRoutePolicyParser(
+    BaseParser[ShowRplRoutePolicyResult, "ShowRplRoutePolicyResultWithNulls"]
+):
     """Parser for 'show rpl route-policy' on Cisco IOS-XR.
 
     Example output:

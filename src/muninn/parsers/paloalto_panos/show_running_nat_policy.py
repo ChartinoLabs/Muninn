@@ -1,12 +1,17 @@
 """Parser for 'show running nat-policy' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_running_nat_policy import (
+        ShowRunningNatPolicyResultWithNulls,
+    )
 
 
 class NatPolicyEntry(TypedDict):
@@ -98,7 +103,9 @@ def _parse_value(key: str, raw_value: str) -> str | bool:
 
 
 @register(OS.PALOALTO_PANOS, "show running nat-policy")
-class ShowRunningNatPolicyParser(BaseParser[ShowRunningNatPolicyResult]):
+class ShowRunningNatPolicyParser(
+    BaseParser[ShowRunningNatPolicyResult, "ShowRunningNatPolicyResultWithNulls"]
+):
     """Parser for 'show running nat-policy' command on Palo Alto PAN-OS.
 
     Parses NAT policy rules into a dict-of-dicts keyed by rule name.

@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show bfd neighbors' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bfd_neighbors import BfdResultWithNulls
 
 
 class BfdNeighbor(TypedDict):
@@ -47,7 +50,7 @@ def _session(line: str) -> tuple[str, str, BfdNeighbor]:
 
 
 @register(OS.CISCO_IOSXE, "show bfd neighbors")
-class ShowBfdNeighborsParser(BaseParser[BfdResult]):
+class ShowBfdNeighborsParser(BaseParser[BfdResult, "BfdResultWithNulls"]):
     """Parse BFD session summaries."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BFD, ParserTag.ROUTING})

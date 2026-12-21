@@ -1,13 +1,16 @@
 """Parser for 'show dot1x all' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_dot1x_all import ShowDot1xAllResultWithNulls
 
 
 class Dot1xClientEntry(TypedDict):
@@ -314,7 +317,7 @@ def _parse_interface_block(raw_name: str, block: str) -> Dot1xInterfaceEntry:
 
 @register(OS.CISCO_IOSXE, "show dot1x all details")
 @register(OS.CISCO_IOS, "show dot1x all")
-class ShowDot1xAllParser(BaseParser[ShowDot1xAllResult]):
+class ShowDot1xAllParser(BaseParser[ShowDot1xAllResult, "ShowDot1xAllResultWithNulls"]):
     """Parser for 'show dot1x all' on IOS.
 
     Parses global dot1x system settings and per-interface dot1x

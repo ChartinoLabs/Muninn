@@ -1,13 +1,16 @@
 """Parser for 'show ip sla summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_sla_summary import ShowIpSlaSummaryResultWithNulls
 
 # Status markers prefixed on the ID column.
 _STATE_BY_MARKER: dict[str, str] = {
@@ -157,7 +160,9 @@ def _row_from_match(match: re.Match[str]) -> tuple[str, IpSlaOperation]:
 
 
 @register(OS.CISCO_IOSXE, "show ip sla summary")
-class ShowIpSlaSummaryParser(BaseParser[ShowIpSlaSummaryResult]):
+class ShowIpSlaSummaryParser(
+    BaseParser[ShowIpSlaSummaryResult, "ShowIpSlaSummaryResultWithNulls"]
+):
     """Parser for 'show ip sla summary' on IOS-XE.
 
     Produces a mapping of IP SLA operation ID to the latest summary row

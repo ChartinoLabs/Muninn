@@ -1,12 +1,17 @@
 """Parser for 'show bgp summary' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_bgp_summary import (
+        ShowBgpSummaryResultWithNulls,
+    )
 
 
 class RibPrefixEntry(TypedDict):
@@ -201,7 +206,9 @@ def _parse_peers(lines: list[str]) -> dict[str, PeerEntry]:
 
 
 @register(OS.JUNIPER_JUNOS, "show bgp summary")
-class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
+class ShowBgpSummaryParser(
+    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp summary' command on Juniper Junos.
 
     Parses threading mode, group/peer counts, routing table summaries,

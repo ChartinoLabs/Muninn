@@ -9,12 +9,17 @@ statistics for deleted entries.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lpts_pifib_hardware_police_location import (
+        ShowLptsPifibHardwarePoliceLocationResultWithNulls,
+    )
 
 
 class FlowTypeEntry(TypedDict):
@@ -122,7 +127,10 @@ def _parse_statistics_line(
     r"show lpts pifib hardware police location (?P<location>\S+)",
 )
 class ShowLptsPifibHardwarePoliceLocationParser(
-    BaseParser["ShowLptsPifibHardwarePoliceLocationResult"],
+    BaseParser[
+        "ShowLptsPifibHardwarePoliceLocationResult",
+        "ShowLptsPifibHardwarePoliceLocationResultWithNulls",
+    ],
 ):
     """Parser for 'show lpts pifib hardware police location' on IOS-XR.
 

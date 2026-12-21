@@ -1,7 +1,7 @@
 """Parser for 'show ip route' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_route import ShowIpRouteResultWithNulls
 
 
 class NextHop(TypedDict):
@@ -251,7 +254,7 @@ def _process_nexthop(
 
 @register(OS.CISCO_ACI, "show ip route")
 @register(OS.CISCO_NXOS, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Parser for 'show ip route' command on NX-OS.
 
     Parses the IPv4 routing table including VRF context, multiple

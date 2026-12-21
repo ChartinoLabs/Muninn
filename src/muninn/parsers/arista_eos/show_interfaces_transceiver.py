@@ -1,13 +1,18 @@
 """Parser for 'show interfaces transceiver' command on Arista EOS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_interfaces_transceiver import (
+        ShowInterfacesTransceiverResultWithNulls,
+    )
 
 
 class TransceiverEntry(TypedDict):
@@ -76,7 +81,9 @@ def _parse_float(value: str) -> float | None:
 
 @register(OS.ARISTA_EOS, "show interfaces transceiver")
 class ShowInterfacesTransceiverParser(
-    BaseParser[ShowInterfacesTransceiverResult],
+    BaseParser[
+        ShowInterfacesTransceiverResult, "ShowInterfacesTransceiverResultWithNulls"
+    ],
 ):
     """Parser for 'show interfaces transceiver' on Arista EOS.
 

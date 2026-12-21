@@ -1,12 +1,17 @@
 """Parser for 'show ipv6 mld snooping address count' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_mld_snooping_address_count import (
+        ShowIpv6MldSnoopingAddressCountResultWithNulls,
+    )
 
 
 class MldGroupsCount(TypedDict):
@@ -23,7 +28,10 @@ class ShowIpv6MldSnoopingAddressCountResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show ipv6 mld snooping address count")
 class ShowIpv6MldSnoopingAddressCountParser(
-    BaseParser[ShowIpv6MldSnoopingAddressCountResult]
+    BaseParser[
+        ShowIpv6MldSnoopingAddressCountResult,
+        "ShowIpv6MldSnoopingAddressCountResultWithNulls",
+    ]
 ):
     """Parser for 'show ipv6 mld snooping address count' command."""
 

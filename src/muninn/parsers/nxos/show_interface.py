@@ -1,13 +1,16 @@
 """Parser for 'show interface' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface import ShowInterfaceResultWithNulls
 
 
 class RxCountersEntry(TypedDict):
@@ -521,7 +524,9 @@ def _parse_block(lines: list[str]) -> InterfaceEntry | None:
 
 @register(OS.CISCO_ACI, "show interface")
 @register(OS.CISCO_NXOS, "show interface")
-class ShowInterfaceParser(BaseParser[ShowInterfaceResult]):
+class ShowInterfaceParser(
+    BaseParser[ShowInterfaceResult, "ShowInterfaceResultWithNulls"]
+):
     """Parser for 'show interface' command on NX-OS.
 
     Parses detailed interface information including status, hardware,

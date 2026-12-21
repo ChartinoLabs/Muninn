@@ -1,12 +1,15 @@
 """Parser for 'show vlan access-map' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vlan_access_map import ShowVlanAccessMapResultWithNulls
 
 
 class AccessMapMatch(TypedDict):
@@ -48,7 +51,9 @@ def _parse_access_map_line(line: str, state: dict[str, str | None]) -> None:
 
 
 @register(OS.CISCO_NXOS, "show vlan access-map")
-class ShowVlanAccessMapParser(BaseParser[ShowVlanAccessMapResult]):
+class ShowVlanAccessMapParser(
+    BaseParser[ShowVlanAccessMapResult, "ShowVlanAccessMapResultWithNulls"]
+):
     """Parser for 'show vlan access-map' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

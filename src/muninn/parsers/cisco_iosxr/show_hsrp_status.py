@@ -1,11 +1,14 @@
 """Parse IOS-XR show hsrp status."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_hsrp_status import StatusWithNulls
 
 
 class Status(TypedDict, total=False):
@@ -21,7 +24,7 @@ class Status(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, "show hsrp status")
-class ShowHsrpStatusParser(BaseParser[Status]):
+class ShowHsrpStatusParser(BaseParser[Status, "StatusWithNulls"]):
     """Parse show hsrp status."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})

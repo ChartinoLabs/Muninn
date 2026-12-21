@@ -1,12 +1,15 @@
 """Parser for 'show lag' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_lag import ShowLagResultWithNulls
 
 
 class LagEntry(TypedDict, total=False):
@@ -25,7 +28,7 @@ ShowLagResult = dict[str, LagEntry]
 
 
 @register(OS.NOKIA_SROS, "show lag")
-class ShowLagParser(BaseParser[ShowLagResult]):
+class ShowLagParser(BaseParser[ShowLagResult, "ShowLagResultWithNulls"]):
     """Parser for 'show lag' command on Nokia SR OS.
 
     Parses the tabular LAG summary output, returning a dict keyed

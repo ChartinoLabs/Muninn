@@ -1,7 +1,7 @@
 """Parser for 'show lldp neighbors detail' command on IOS/IOS-XE."""
 
 import re
-from typing import Any, ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_lldp_neighbors_detail import (
+        ShowLldpNeighborsDetailResultWithNulls,
+    )
 
 _NOT_ADVERTISED = "- not advertised"
 
@@ -303,7 +308,7 @@ def _add_link_fields(
 @register(OS.CISCO_IOS, "show lldp neighbors detail")
 @register(OS.CISCO_IOSXE, "show lldp neighbors detail")
 class ShowLldpNeighborsDetailParser(
-    BaseParser[ShowLldpNeighborsDetailResult],
+    BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"],
 ):
     """Parser for 'show lldp neighbors detail' command on IOS/IOS-XE.
 

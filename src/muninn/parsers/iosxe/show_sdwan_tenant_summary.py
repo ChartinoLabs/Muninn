@@ -1,12 +1,17 @@
 """Parser for 'show sdwan tenant-summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_tenant_summary import (
+        ShowSdwanTenantSummaryResultWithNulls,
+    )
 
 
 class SdwanTenantRow(TypedDict):
@@ -93,7 +98,9 @@ def _parse_sdwan_tenant_summary(output: str) -> ShowSdwanTenantSummaryResult:
 
 
 @register(OS.CISCO_IOSXE, "show sdwan tenant-summary")
-class ShowSdwanTenantSummaryParser(BaseParser[ShowSdwanTenantSummaryResult]):
+class ShowSdwanTenantSummaryParser(
+    BaseParser[ShowSdwanTenantSummaryResult, "ShowSdwanTenantSummaryResultWithNulls"]
+):
     """Parser for 'show sdwan tenant-summary' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SDWAN})

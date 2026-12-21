@@ -1,12 +1,17 @@
 """Parser for 'show l2vpn api-statistics all' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_api_statistics_all import (
+        ShowL2vpnApiStatisticsAllResultWithNulls,
+    )
 
 
 class ApiCallSummary(TypedDict):
@@ -55,7 +60,11 @@ def _call_summary(match: re.Match[str], mode: str) -> ApiCallSummary:
 
 
 @register(OS.CISCO_IOSXR, "show l2vpn api-statistics all")
-class ShowL2vpnApiStatisticsAllParser(BaseParser[ShowL2vpnApiStatisticsAllResult]):
+class ShowL2vpnApiStatisticsAllParser(
+    BaseParser[
+        ShowL2vpnApiStatisticsAllResult, "ShowL2vpnApiStatisticsAllResultWithNulls"
+    ]
+):
     """Parser for 'show l2vpn api-statistics all' on Cisco IOS-XR.
 
     Example output:

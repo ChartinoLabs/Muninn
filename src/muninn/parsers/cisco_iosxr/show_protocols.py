@@ -2,7 +2,7 @@
 
 import re
 from ipaddress import ip_address, ip_interface
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_protocols import ProtocolsWithNulls
 
 
 class Family(TypedDict, total=False):
@@ -234,7 +237,7 @@ def _process(protocol: str, process: str, body: str, table: RoutingTable) -> Non
     r"show protocols(?: (?P<protocol>bgp|ospf))?",
     doc_template="show protocols [<protocol>]",
 )
-class ShowProtocolsParser(BaseParser[Protocols]):
+class ShowProtocolsParser(BaseParser[Protocols, "ProtocolsWithNulls"]):
     """Parse show protocols."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

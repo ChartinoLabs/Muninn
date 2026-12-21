@@ -1,7 +1,7 @@
 """Parser for 'show ip interface brief' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_interface_brief import (
+        ShowIpInterfaceBriefResultWithNulls,
+    )
 
 
 class InterfaceBriefEntry(TypedDict):
@@ -37,7 +42,9 @@ class ShowIpInterfaceBriefResult(TypedDict):
 
 @register(OS.CISCO_ACI, "show ip interface brief")
 @register(OS.CISCO_NXOS, "show ip interface brief")
-class ShowIpInterfaceBriefParser(BaseParser[ShowIpInterfaceBriefResult]):
+class ShowIpInterfaceBriefParser(
+    BaseParser[ShowIpInterfaceBriefResult, "ShowIpInterfaceBriefResultWithNulls"]
+):
     """Parser for 'show ip interface brief' command on NX-OS.
 
     Parses interface IP addressing and status information organized by VRF.

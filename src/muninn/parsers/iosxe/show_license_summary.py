@@ -1,12 +1,17 @@
 """Parser for 'show license summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_summary import (
+        ShowLicenseSummaryResultWithNulls,
+    )
 
 
 class AccountInformation(TypedDict):
@@ -151,7 +156,9 @@ def _parse_license_usage(
 
 
 @register(OS.CISCO_IOSXE, "show license summary")
-class ShowLicenseSummaryParser(BaseParser[ShowLicenseSummaryResult]):
+class ShowLicenseSummaryParser(
+    BaseParser[ShowLicenseSummaryResult, "ShowLicenseSummaryResultWithNulls"]
+):
     """Parser for 'show license summary' on IOS-XE.
 
     Parses optional Smart Licensing account information and the per-license

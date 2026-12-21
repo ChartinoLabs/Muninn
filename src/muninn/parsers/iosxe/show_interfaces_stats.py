@@ -1,13 +1,18 @@
 """Parser for 'show interfaces stats' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_interfaces_stats import (
+        ShowInterfacesStatsResultWithNulls,
+    )
 
 # Matches an interface line that introduces a new block, e.g.:
 #   GigabitEthernet0/0
@@ -68,7 +73,9 @@ def _normalize_path_name(raw: str) -> str:
 
 
 @register(OS.CISCO_IOSXE, "show interfaces stats")
-class ShowInterfacesStatsParser(BaseParser[ShowInterfacesStatsResult]):
+class ShowInterfacesStatsParser(
+    BaseParser[ShowInterfacesStatsResult, "ShowInterfacesStatsResultWithNulls"]
+):
     """Parser for 'show interfaces stats' on IOS-XE.
 
     The command emits per-interface blocks showing packet and character

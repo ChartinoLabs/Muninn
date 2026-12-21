@@ -1,12 +1,17 @@
 """Parse IOS XR show memory summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_memory_summary import (
+        ShowMemorySummaryResultWithNulls,
+    )
 
 
 class MemoryPool(TypedDict):
@@ -25,7 +30,9 @@ class Memory(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, r"show memory summary")
-class ShowMemorySummaryParser(BaseParser[dict[str, Memory]]):
+class ShowMemorySummaryParser(
+    BaseParser[dict[str, Memory], "ShowMemorySummaryResultWithNulls"]
+):
     """Read physical, application and shared pools by node."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})

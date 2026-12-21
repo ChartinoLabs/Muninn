@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_vrf_all_all_neighbors import (
+        ShowBgpVrfAllAllNeighborsResultWithNulls,
+    )
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -671,7 +676,9 @@ def _split_neighbor_blocks(
 
 @register(OS.CISCO_NXOS, "show bgp vrf all all neighbors")
 class ShowBgpVrfAllAllNeighborsParser(
-    BaseParser["ShowBgpVrfAllAllNeighborsResult"],
+    BaseParser[
+        "ShowBgpVrfAllAllNeighborsResult", "ShowBgpVrfAllAllNeighborsResultWithNulls"
+    ],
 ):
     """Parser for 'show bgp vrf all all neighbors' on NX-OS.
 

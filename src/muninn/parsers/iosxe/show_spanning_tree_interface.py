@@ -1,13 +1,18 @@
 """Parse the IOS-XE interface view of MST and PVST."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_interfaces
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_spanning_tree_interface import (
+        ShowSpanningTreeInterfaceResultWithNulls,
+    )
 
 
 class ShowSpanningTreeInterfaceResult(TypedDict):
@@ -17,7 +22,11 @@ class ShowSpanningTreeInterfaceResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show spanning-tree interface (?P<interface>\S+)")
-class ShowSpanningTreeInterfaceParser(BaseParser[ShowSpanningTreeInterfaceResult]):
+class ShowSpanningTreeInterfaceParser(
+    BaseParser[
+        ShowSpanningTreeInterfaceResult, "ShowSpanningTreeInterfaceResultWithNulls"
+    ]
+):
     """The instance column replaces the port column in the regular table."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.STP})

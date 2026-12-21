@@ -1,13 +1,16 @@
 """Parser for 'show ipv6 interface' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_interface import ShowIpv6InterfaceResultWithNulls
 
 
 class GlobalUnicastAddress(TypedDict):
@@ -133,7 +136,9 @@ _STR_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 interface")
-class ShowIpv6InterfaceParser(BaseParser[ShowIpv6InterfaceResult]):
+class ShowIpv6InterfaceParser(
+    BaseParser[ShowIpv6InterfaceResult, "ShowIpv6InterfaceResultWithNulls"]
+):
     """Parser for 'show ipv6 interface' on IOS-XE.
 
     Parses per-interface IPv6 addressing, joined multicast groups, ICMP

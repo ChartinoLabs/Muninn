@@ -1,13 +1,18 @@
 """Parser for 'show isis neighbors detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_neighbors_detail import (
+        ShowIsisNeighborsDetailResultWithNulls,
+    )
 
 
 class IsisNeighborDetailEntry(TypedDict):
@@ -80,7 +85,11 @@ def _parse_topology_list(raw: str) -> list[str]:
 
 
 @register(OS.CISCO_IOSXR, "show isis neighbors detail")
-class ShowIsisNeighborsDetailParser(BaseParser["ShowIsisNeighborsDetailResult"]):
+class ShowIsisNeighborsDetailParser(
+    BaseParser[
+        "ShowIsisNeighborsDetailResult", "ShowIsisNeighborsDetailResultWithNulls"
+    ]
+):
     """Parser for 'show isis neighbors detail' command on IOS-XR.
 
     Parses detailed IS-IS neighbor adjacency information including area

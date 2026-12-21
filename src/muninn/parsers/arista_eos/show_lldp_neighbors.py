@@ -1,13 +1,18 @@
 """Parser for 'show lldp neighbors' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_lldp_neighbors import (
+        ShowLldpNeighborsResultWithNulls,
+    )
 
 
 class LldpNeighborEntry(TypedDict):
@@ -60,7 +65,9 @@ _INTERFACE_PORT_ID_PATTERN = re.compile(
 
 
 @register(OS.ARISTA_EOS, "show lldp neighbors")
-class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
+class ShowLldpNeighborsParser(
+    BaseParser[ShowLldpNeighborsResult, "ShowLldpNeighborsResultWithNulls"]
+):
     """Parser for 'show lldp neighbors' command on Arista EOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

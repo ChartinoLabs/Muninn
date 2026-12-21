@@ -2,12 +2,17 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_method_lists_authentication import (
+        ShowAaaMethodListsAuthenticationResultWithNulls,
+    )
 
 _QUEUE_HEADER_RE = re.compile(r"^authen\s+queue=(?P<queue>\S+)\s*$")
 _PERMANENT_HEADER_RE = re.compile(r"^permanent\s+lists\s*$", re.IGNORECASE)
@@ -135,7 +140,10 @@ def _try_continuation(stripped: str, state: _ParseState) -> None:
 
 @register(OS.CISCO_IOS, "show aaa method-lists authentication")
 class ShowAaaMethodListsAuthenticationParser(
-    BaseParser[ShowAaaMethodListsAuthenticationResult]
+    BaseParser[
+        ShowAaaMethodListsAuthenticationResult,
+        "ShowAaaMethodListsAuthenticationResultWithNulls",
+    ]
 ):
     """Parser for 'show aaa method-lists authentication' on IOS.
 

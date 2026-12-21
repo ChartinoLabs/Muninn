@@ -1,12 +1,15 @@
 """Parser for 'show processes cpu' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_processes_cpu import ShowProcessesCpuResultWithNulls
 
 
 class ProcessEntry(TypedDict):
@@ -32,7 +35,9 @@ class ShowProcessesCpuResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show processes cpu")
-class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
+class ShowProcessesCpuParser(
+    BaseParser[ShowProcessesCpuResult, "ShowProcessesCpuResultWithNulls"]
+):
     """Parser for 'show processes cpu' command on NX-OS.
 
     Example output:

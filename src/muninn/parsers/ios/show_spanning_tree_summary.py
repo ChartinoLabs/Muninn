@@ -1,13 +1,18 @@
 """Parser for 'show spanning-tree summary' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree_summary import (
+        ShowSpanningTreeSummaryResultWithNulls,
+    )
 
 _MODE_RE = re.compile(
     r"^Switch is in (?P<mode>\S+) mode(?:\s+\(.+\))?\s*$", re.IGNORECASE
@@ -286,7 +291,9 @@ def _process_line(line: str, result: dict) -> None:
 
 @register(OS.CISCO_IOS, "show spanning-tree summary")
 @register(OS.CISCO_IOSXE, "show spanning-tree summary")
-class ShowSpanningTreeSummaryParser(BaseParser[ShowSpanningTreeSummaryResult]):
+class ShowSpanningTreeSummaryParser(
+    BaseParser[ShowSpanningTreeSummaryResult, "ShowSpanningTreeSummaryResultWithNulls"]
+):
     """Parser for 'show spanning-tree summary' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

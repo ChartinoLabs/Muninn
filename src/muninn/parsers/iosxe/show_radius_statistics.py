@@ -1,12 +1,17 @@
 """Parser for 'show radius statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_radius_statistics import (
+        ShowRadiusStatisticsResultWithNulls,
+    )
 
 
 class RadiusTripleCounter(TypedDict):
@@ -166,7 +171,9 @@ def _parse_radius_statistics(output: str) -> ShowRadiusStatisticsResult:
 
 
 @register(OS.CISCO_IOSXE, "show radius statistics")
-class ShowRadiusStatisticsParser(BaseParser[ShowRadiusStatisticsResult]):
+class ShowRadiusStatisticsParser(
+    BaseParser[ShowRadiusStatisticsResult, "ShowRadiusStatisticsResultWithNulls"]
+):
     """Parser for 'show radius statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.AAA})

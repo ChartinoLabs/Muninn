@@ -1,12 +1,15 @@
 """Parser for 'dir' commands on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.dir import DirResultWithNulls
 
 
 class FileEntry(TypedDict):
@@ -62,7 +65,7 @@ def _build_file_entry(match: re.Match[str], name: str) -> FileEntry:
 @register(OS.CISCO_IOS, r"dir (?P<filesystem>\S+)")
 @register(OS.CISCO_IOSXE, "dir")
 @register(OS.CISCO_IOSXE, r"dir (?P<filesystem>\S+)")
-class DirParser(BaseParser[DirResult]):
+class DirParser(BaseParser[DirResult, "DirResultWithNulls"]):
     """Parser for 'dir' command output on Cisco IOS and IOS-XE.
 
     Example output:

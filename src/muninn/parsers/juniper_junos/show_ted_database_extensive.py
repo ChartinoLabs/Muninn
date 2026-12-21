@@ -1,13 +1,18 @@
 """Parser for 'show ted database extensive' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_PREFIX
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ted_database_extensive import (
+        ShowTedDatabaseExtensiveResultWithNulls,
+    )
 
 # Sentinel for unknown node type (displayed as "---" by Junos)
 _UNKNOWN_TYPE = "---"
@@ -624,7 +629,9 @@ def _parse_node(
 
 @register(OS.JUNIPER_JUNOS, "show ted database extensive")
 class ShowTedDatabaseExtensiveParser(
-    BaseParser[ShowTedDatabaseExtensiveResult],
+    BaseParser[
+        ShowTedDatabaseExtensiveResult, "ShowTedDatabaseExtensiveResultWithNulls"
+    ],
 ):
     """Parser for 'show ted database extensive' command on Juniper Junos.
 

@@ -1,12 +1,17 @@
 """Parser for 'show l2vpn capability' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_capability import (
+        ShowL2vpnCapabilityResultWithNulls,
+    )
 
 
 class CapabilityEntry(TypedDict):
@@ -193,7 +198,9 @@ def _process_kv_line(state: _ParserState, line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXR, "show l2vpn capability")
-class ShowL2vpnCapabilityParser(BaseParser["ShowL2vpnCapabilityResult"]):
+class ShowL2vpnCapabilityParser(
+    BaseParser["ShowL2vpnCapabilityResult", "ShowL2vpnCapabilityResultWithNulls"]
+):
     """Parser for 'show l2vpn capability' command on IOS-XR.
 
     Parses L2VPN system and per-node capabilities including numeric limits,

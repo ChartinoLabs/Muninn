@@ -5,12 +5,15 @@ details with running state, CPLD/firmware versions, and timing information.
 """
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_platform_diag import ShowPlatformDiagResultWithNulls
 
 # --- TypedDict schema ---
 
@@ -208,7 +211,9 @@ def _clean_subslots(slots: dict[str, SlotEntry]) -> None:
 
 @register(OS.CISCO_IOSXE, "show platform diag")
 @register(OS.CISCO_IOS, "show platform diag")
-class ShowPlatformDiagParser(BaseParser[ShowPlatformDiagResult]):
+class ShowPlatformDiagParser(
+    BaseParser[ShowPlatformDiagResult, "ShowPlatformDiagResultWithNulls"]
+):
     """Parser for 'show platform diag' on IOS and IOS-XE.
 
     Example output::

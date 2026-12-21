@@ -1,12 +1,17 @@
 """Parser for 'show bgp neighbors <ip> routes' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_bgp_neighbors_routes import (
+        ShowBgpNeighborsRoutesResultWithNulls,
+    )
 
 
 class RouteEntry(TypedDict):
@@ -259,7 +264,9 @@ def _process_line(state: _ParseState, line: str) -> None:
 
 
 @register(OS.CISCO_FTD, r"show bgp neighbors (?P<neighbor_ip>\S+) routes")
-class ShowBgpNeighborsRoutesParser(BaseParser["ShowBgpNeighborsRoutesResult"]):
+class ShowBgpNeighborsRoutesParser(
+    BaseParser["ShowBgpNeighborsRoutesResult", "ShowBgpNeighborsRoutesResultWithNulls"]
+):
     """Parser for 'show bgp neighbors <ip> routes' on Cisco FTD."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP})

@@ -1,12 +1,15 @@
 """Parser for 'show privilege' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_privilege import ShowPrivilegeResultWithNulls
 
 
 class ShowPrivilegeResult(TypedDict):
@@ -16,7 +19,9 @@ class ShowPrivilegeResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show privilege")
-class ShowPrivilegeParser(BaseParser[ShowPrivilegeResult]):
+class ShowPrivilegeParser(
+    BaseParser[ShowPrivilegeResult, "ShowPrivilegeResultWithNulls"]
+):
     """Parser for 'show privilege' command.
 
     Example output:

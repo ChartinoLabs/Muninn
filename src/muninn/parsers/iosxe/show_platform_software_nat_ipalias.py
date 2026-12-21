@@ -1,13 +1,18 @@
 """Parser for 'show platform software nat ipalias' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_nat_ipalias import (
+        ShowPlatformSoftwareNatIpaliasResultWithNulls,
+    )
 
 
 class IpAliasEntry(TypedDict):
@@ -31,7 +36,10 @@ _HEADER = re.compile(r"^IP\s+Address\s+Table\s+ID", re.IGNORECASE)
 
 @register(OS.CISCO_IOSXE, "show platform software nat ipalias")
 class ShowPlatformSoftwareNatIpaliasParser(
-    BaseParser[ShowPlatformSoftwareNatIpaliasResult],
+    BaseParser[
+        ShowPlatformSoftwareNatIpaliasResult,
+        "ShowPlatformSoftwareNatIpaliasResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software nat ipalias' command.
 

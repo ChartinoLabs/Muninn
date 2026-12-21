@@ -1,7 +1,7 @@
 """Parser for 'show vlan' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,12 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vlan import (
+        AciVlanResultWithNulls,
+        ShowVlanResultWithNulls,
+    )
 
 
 class PrivateVlanInfo(TypedDict):
@@ -344,7 +350,7 @@ def _parse_tables(output: str) -> ShowVlanResult:
 
 
 @register(OS.CISCO_NXOS, "show vlan")
-class ShowVlanParser(BaseParser[ShowVlanResult]):
+class ShowVlanParser(BaseParser[ShowVlanResult, "ShowVlanResultWithNulls"]):
     """Parse NX-OS VLAN tables."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -375,7 +381,7 @@ class AciVlanResult(ShowVlanResult):
 
 
 @register(OS.CISCO_ACI, "show vlan")
-class ShowAciVlanParser(BaseParser[AciVlanResult]):
+class ShowAciVlanParser(BaseParser[AciVlanResult, "AciVlanResultWithNulls"]):
     """Group repeated tenant names without overwriting individual VLAN rows."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

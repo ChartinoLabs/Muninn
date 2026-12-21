@@ -1,13 +1,16 @@
 """Parser for 'show ppp all' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ppp_all import ShowPppAllResultWithNulls
 
 
 class PppAllRow(TypedDict):
@@ -36,7 +39,7 @@ def _split_ppp_columns(line: str) -> list[str] | None:
 
 
 @register(OS.CISCO_IOSXE, "show ppp all")
-class ShowPppAllParser(BaseParser[ShowPppAllResult]):
+class ShowPppAllParser(BaseParser[ShowPppAllResult, "ShowPppAllResultWithNulls"]):
     """Parser for 'show ppp all' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

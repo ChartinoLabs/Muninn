@@ -1,13 +1,18 @@
 """Parser for 'show interface hardware' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, TypeAlias, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypeAlias, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_interface_hardware import (
+        ShowInterfaceHardwareResultWithNulls,
+    )
 
 
 class InterfaceHardwareEntry(TypedDict):
@@ -24,7 +29,9 @@ ShowInterfaceHardwareResult: TypeAlias = dict[str, InterfaceHardwareEntry]
 
 
 @register(OS.PALOALTO_PANOS, "show interface hardware")
-class ShowInterfaceHardwareParser(BaseParser[ShowInterfaceHardwareResult]):
+class ShowInterfaceHardwareParser(
+    BaseParser[ShowInterfaceHardwareResult, "ShowInterfaceHardwareResultWithNulls"]
+):
     """Parser for 'show interface hardware' command on Palo Alto PAN-OS.
 
     Parses the tabular output listing physical and logical interfaces

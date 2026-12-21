@@ -8,12 +8,17 @@ name change.
 
 import re
 from collections.abc import Mapping
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_api_statistics import (
+        ShowL2vpnApiStatisticsResultWithNulls,
+    )
 
 
 class CallDetailEntry(TypedDict):
@@ -334,7 +339,7 @@ def _parse_details(lines: list[str]) -> dict[str, CallDetailEntry]:
 
 @register(OS.CISCO_IOSXR, _CMD_PATTERN)
 class ShowL2vpnApiStatisticsParser(
-    BaseParser["ShowL2vpnApiStatisticsResult"],
+    BaseParser["ShowL2vpnApiStatisticsResult", "ShowL2vpnApiStatisticsResultWithNulls"],
 ):
     """Parser for 'show l2vpn api-statistics' on Cisco IOS-XR.
 

@@ -1,7 +1,7 @@
 """Parser for 'show access-lists' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,6 +13,9 @@ from muninn.parsers.ios._acl_common import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_access_lists import ShowAccessListsResultWithNulls
 
 
 class AccessListEntry(TypedDict):
@@ -156,7 +159,9 @@ def _try_header(
 @register(OS.CISCO_IOSXE, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOSXE, "show ip access-lists")
 @register(OS.CISCO_IOSXE, "show access-lists")
-class ShowAccessListsParser(BaseParser[ShowAccessListsResult]):
+class ShowAccessListsParser(
+    BaseParser[ShowAccessListsResult, "ShowAccessListsResultWithNulls"]
+):
     """Parser for 'show access-lists' on IOS-XE.
 
     Handles both Extended/Standard IP access lists and IPv6 access lists

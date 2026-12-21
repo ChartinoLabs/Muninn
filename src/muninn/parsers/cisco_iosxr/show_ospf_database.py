@@ -1,13 +1,18 @@
 """IOS-XR OSPF link state database."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_database import (
+        ShowOspfDatabaseResultWithNulls,
+    )
 
 
 class Lsa(TypedDict):
@@ -75,7 +80,9 @@ def _add_lsa(table: LsaTable, kind: str, line: str) -> None:
     r"show ospf(?: (?P<process_id>\S+))? database",
     doc_template="show ospf [<process-id>] database",
 )
-class ShowOspfDatabaseParser(BaseParser[ShowOspfDatabaseResult]):
+class ShowOspfDatabaseParser(
+    BaseParser[ShowOspfDatabaseResult, "ShowOspfDatabaseResultWithNulls"]
+):
     """Parse OSPF database summaries."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

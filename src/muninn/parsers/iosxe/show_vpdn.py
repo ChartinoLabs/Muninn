@@ -1,13 +1,16 @@
 """Parser for 'show vpdn' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vpdn import ShowVpdnResultWithNulls
 
 
 class VpdnTunnelEntry(TypedDict):
@@ -120,7 +123,7 @@ def _build_session_entry(match: re.Match[str]) -> tuple[str, VpdnSessionEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show vpdn")
-class ShowVpdnParser(BaseParser[ShowVpdnResult]):
+class ShowVpdnParser(BaseParser[ShowVpdnResult, "ShowVpdnResultWithNulls"]):
     """Parser for 'show vpdn' command.
 
     Parses L2TP tunnel and session information from VPDN output.

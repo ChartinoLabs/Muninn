@@ -1,7 +1,7 @@
 """Parse IOS-XR show rip [vrf <vrf>] interface."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,6 +12,9 @@ from muninn.patterns import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rip_interface import ResultWithNulls
 
 
 class Peer(TypedDict, total=False):
@@ -78,7 +81,7 @@ def _peer(peer: Peer, line: str) -> None:
     r"show rip(?: vrf (?P<vrf>\S+))? interface",
     doc_template="show rip [vrf <vrf>] interface",
 )
-class ShowRipInterfaceParser(BaseParser[Result]):
+class ShowRipInterfaceParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show rip [vrf <vrf>] interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

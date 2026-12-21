@@ -1,7 +1,7 @@
 """Parser for 'show ip arp' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_arp import ShowIpArpResultWithNulls
 
 
 class ArpEntry(TypedDict):
@@ -27,7 +30,7 @@ class ShowIpArpResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show ip arp")
-class ShowIpArpParser(BaseParser[ShowIpArpResult]):
+class ShowIpArpParser(BaseParser[ShowIpArpResult, "ShowIpArpResultWithNulls"]):
     """Parser for 'show ip arp' command on Arista EOS.
 
     Parses ARP table entries showing IP to MAC address mappings.

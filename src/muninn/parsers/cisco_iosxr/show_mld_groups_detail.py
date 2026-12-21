@@ -2,7 +2,7 @@
 
 import re
 from ipaddress import IPv6Address
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, interface, labels, present, unfold
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mld_groups_detail import ResultWithNulls
 
 
 class Source(TypedDict, total=False):
@@ -96,7 +99,7 @@ def _group(lines: list[str], fields: dict[str, str]) -> Group:
     r"show mld(?: vrf (?P<vrf_name>\S+))? groups(?: (?P<group>[\da-fA-F:]+))? detail",
     doc_template="show mld [vrf <vrf-name>] groups [<group>] detail",
 )
-class ShowMldGroupsDetailParser(BaseParser[Result]):
+class ShowMldGroupsDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show mld groups detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

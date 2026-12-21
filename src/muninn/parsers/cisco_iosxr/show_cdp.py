@@ -1,12 +1,15 @@
 """Parse Cisco IOS-XR `show cdp`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cdp import ShowCdpResultWithNulls
 
 
 class ShowCdpResult(TypedDict):
@@ -18,7 +21,7 @@ class ShowCdpResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show cdp")
-class ShowCdpParser(BaseParser[ShowCdpResult]):
+class ShowCdpParser(BaseParser[ShowCdpResult, "ShowCdpResultWithNulls"]):
     """Read show cdp on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CDP})

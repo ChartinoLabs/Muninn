@@ -2,13 +2,16 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_macsec_summary import ShowMacsecSummaryResultWithNulls
 
 
 class MacsecSummaryInterface(TypedDict):
@@ -42,7 +45,9 @@ class ShowMacsecSummaryResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show macsec summary")
-class ShowMacsecSummaryParser(BaseParser[ShowMacsecSummaryResult]):
+class ShowMacsecSummaryParser(
+    BaseParser[ShowMacsecSummaryResult, "ShowMacsecSummaryResultWithNulls"]
+):
     """Parser for 'show macsec summary' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

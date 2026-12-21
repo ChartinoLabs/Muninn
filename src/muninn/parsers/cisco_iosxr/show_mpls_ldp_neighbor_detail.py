@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,11 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._mpls import IP_ADDRESS, IPV6_ADDRESS
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_neighbor_detail import (
+        ShowMplsLdpNeighborDetailResultWithNulls,
+    )
 
 
 class LdpTcpConnection(TypedDict):
@@ -322,7 +327,11 @@ class _Block:
     rf"(?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*|{IP_ADDRESS}) detail",
     doc_template="show mpls ldp neighbor <interface> detail",
 )
-class ShowMplsLdpNeighborDetailParser(BaseParser["ShowMplsLdpNeighborDetailResult"]):
+class ShowMplsLdpNeighborDetailParser(
+    BaseParser[
+        "ShowMplsLdpNeighborDetailResult", "ShowMplsLdpNeighborDetailResultWithNulls"
+    ]
+):
     """Parse IOS-XR LDP neighbor sessions with or without detail.
 
     Parses each LDP session block into a dict keyed by peer LDP identifier,

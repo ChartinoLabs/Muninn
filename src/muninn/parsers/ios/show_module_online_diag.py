@@ -1,13 +1,18 @@
 """Parser for 'show module online diag' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_module_online_diag import (
+        ShowModuleOnlineDiagResultWithNulls,
+    )
 
 
 class OnlineDiagEntry(TypedDict):
@@ -30,7 +35,9 @@ _SEPARATOR = SEPARATOR_DASH_SPACE_RE
 
 
 @register(OS.CISCO_IOS, "show module online diag")
-class ShowModuleOnlineDiagParser(BaseParser[ShowModuleOnlineDiagResult]):
+class ShowModuleOnlineDiagParser(
+    BaseParser[ShowModuleOnlineDiagResult, "ShowModuleOnlineDiagResultWithNulls"]
+):
     """Parser for 'show module online diag' command.
 
     Example output:

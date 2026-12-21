@@ -1,12 +1,17 @@
 """Parse the IPv4 management interface on ACI switches."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_interface_mgmt0 import (
+        ShowIpInterfaceMgmtResultWithNulls,
+    )
 
 
 class ShowIpInterfaceMgmtResult(TypedDict):
@@ -56,7 +61,9 @@ def _parse_policy(line: str, result: dict[str, object]) -> None:
 
 
 @register(OS.CISCO_ACI, "show ip interface mgmt0")
-class ShowIpInterfaceMgmtParser(BaseParser[ShowIpInterfaceMgmtResult]):
+class ShowIpInterfaceMgmtParser(
+    BaseParser[ShowIpInterfaceMgmtResult, "ShowIpInterfaceMgmtResultWithNulls"]
+):
     """Read mgmt0 policy without collecting addresses, handles or statistics."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

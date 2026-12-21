@@ -1,13 +1,18 @@
 """Parser for 'show ip bgp detail' command on Arista EOS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_bgp_detail import (
+        ShowIpBgpDetailResultWithNulls,
+    )
 
 
 class ContributingRoute(TypedDict):
@@ -378,7 +383,9 @@ def _build_path_key(acc: _PathAccumulator, used: set[str]) -> str:
 
 
 @register(OS.ARISTA_EOS, "show ip bgp detail")
-class ShowIpBgpDetailParser(BaseParser["ShowIpBgpDetailResult"]):
+class ShowIpBgpDetailParser(
+    BaseParser["ShowIpBgpDetailResult", "ShowIpBgpDetailResultWithNulls"]
+):
     """Parser for 'show ip bgp detail' command on Arista EOS.
 
     Parses BGP routing table detail output including paths, AS paths,

@@ -1,13 +1,18 @@
 """Parser for 'show stackwise-virtual' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stackwise_virtual import (
+        ShowStackwiseVirtualResultWithNulls,
+    )
 
 
 class SVLLink(TypedDict):
@@ -162,7 +167,9 @@ def _validate_domain(domain: int | None) -> int:
 
 
 @register(OS.CISCO_IOSXE, "show stackwise-virtual")
-class ShowStackwiseVirtualParser(BaseParser[ShowStackwiseVirtualResult]):
+class ShowStackwiseVirtualParser(
+    BaseParser[ShowStackwiseVirtualResult, "ShowStackwiseVirtualResultWithNulls"]
+):
     """Parser for 'show stackwise-virtual' command.
 
     Example output::

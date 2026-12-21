@@ -1,7 +1,7 @@
 """Parse IOS-XR show pce ipv4 peer."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pce_ipv4_peer import (
+        ShowPceIpv4PeerResultWithNulls,
+    )
 
 
 class Peer(TypedDict, total=False):
@@ -20,7 +25,9 @@ class Peer(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, "show pce ipv4 peer")
-class ShowPceIpv4PeerParser(BaseParser[dict[str, Peer]]):
+class ShowPceIpv4PeerParser(
+    BaseParser[dict[str, Peer], "ShowPceIpv4PeerResultWithNulls"]
+):
     """Parse pce ipv4 peer output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

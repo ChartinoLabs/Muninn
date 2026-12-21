@@ -1,12 +1,17 @@
 """Parser for 'admin show environment fan' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.admin_show_environment_fan import (
+        AdminShowEnvironmentFanResultWithNulls,
+    )
 
 
 class FanEntry(TypedDict):
@@ -27,7 +32,9 @@ AdminShowEnvironmentFanResult = dict[str, FanTrayEntry]
 
 
 @register(OS.CISCO_IOSXR, "admin show environment fan")
-class AdminShowEnvironmentFanParser(BaseParser[AdminShowEnvironmentFanResult]):
+class AdminShowEnvironmentFanParser(
+    BaseParser[AdminShowEnvironmentFanResult, "AdminShowEnvironmentFanResultWithNulls"]
+):
     """Parser for 'admin show environment fan' command on Cisco IOS-XR.
 
     Parses fan tray locations, FRU types, and individual fan RPM readings

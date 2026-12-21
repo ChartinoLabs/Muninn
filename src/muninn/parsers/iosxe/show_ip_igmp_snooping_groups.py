@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip igmp snooping groups."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.patterns import INTERFACE_NAME_RE, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_igmp_snooping_groups import (
+        ShowIpIgmpSnoopingGroupsResultWithNulls,
+    )
 
 
 class Group(TypedDict):
@@ -45,7 +50,11 @@ def _group(kind: str, columns: str, blank_version: bool) -> Group:
 
 @register(OS.CISCO_IOSXE, "show ip igmp snooping groups")
 @register(OS.CISCO_IOSXE, r"show ip igmp vrf (?P<vrf>\S+) snooping groups")
-class ShowIpIgmpSnoopingGroupsParser(BaseParser[ShowIpIgmpSnoopingGroupsResult]):
+class ShowIpIgmpSnoopingGroupsParser(
+    BaseParser[
+        ShowIpIgmpSnoopingGroupsResult, "ShowIpIgmpSnoopingGroupsResultWithNulls"
+    ]
+):
     """Parse show ip igmp snooping groups."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

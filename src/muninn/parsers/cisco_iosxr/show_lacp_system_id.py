@@ -1,12 +1,17 @@
 """Parse IOS-XR `show lacp system-id`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lacp_system_id import (
+        ShowLacpSystemIdResultWithNulls,
+    )
 
 
 class ShowLacpSystemIdResult(TypedDict):
@@ -17,7 +22,9 @@ class ShowLacpSystemIdResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show lacp system-id")
-class ShowLacpSystemIdParser(BaseParser[ShowLacpSystemIdResult]):
+class ShowLacpSystemIdParser(
+    BaseParser[ShowLacpSystemIdResult, "ShowLacpSystemIdResultWithNulls"]
+):
     """Parse show lacp system-id."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LAG})

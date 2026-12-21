@@ -1,7 +1,7 @@
 """Parse IOS-XR 'show evpn internal-label'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from .show_evpn_ethernet_segment import ESI_RE
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_internal_label import (
+        ShowEvpnInternalLabelResultWithNulls,
+    )
 
 
 class Path(TypedDict):
@@ -49,7 +54,9 @@ def _add_label(rows: Labels, line: str, encap: bool) -> Label:
 
 
 @register(OS.CISCO_IOSXR, "show evpn internal-label")
-class ShowEvpnInternalLabelParser(BaseParser[Labels]):
+class ShowEvpnInternalLabelParser(
+    BaseParser[Labels, "ShowEvpnInternalLabelResultWithNulls"]
+):
     """Parse evpn internal-label output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

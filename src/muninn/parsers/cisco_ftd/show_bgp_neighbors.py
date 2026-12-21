@@ -11,12 +11,17 @@ with operational state information for each peer.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_bgp_neighbors import (
+        ShowBgpNeighborsResultWithNulls,
+    )
 
 __all__ = ["ShowBgpNeighborsParser"]
 
@@ -208,7 +213,9 @@ def _build_neighbor_entry(
 
 
 @register(OS.CISCO_FTD, "show bgp neighbors")
-class ShowBgpNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
+class ShowBgpNeighborsParser(
+    BaseParser[ShowBgpNeighborsResult, "ShowBgpNeighborsResultWithNulls"]
+):
     """Parser for 'show bgp neighbors' on Cisco FTD.
 
     Parses detailed BGP neighbor information including session state,

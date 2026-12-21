@@ -1,7 +1,7 @@
 """Parse IOS-XR show mpls ldp discovery."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,6 +12,9 @@ from muninn.utils import canonical_interface_name
 
 from ._ldp import parse_vrf
 from ._mpls import IP_ADDRESS
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_discovery import DiscoveryWithNulls
 
 
 class Failure(TypedDict):
@@ -165,7 +168,7 @@ def _target(result: Discovery, pending: str | None, line: str) -> Source:
     r"show mpls ldp(?: vrf (?P<vrf>\S+))? discovery detail",
     doc_template="show mpls ldp [vrf <vrf>] discovery detail",
 )
-class ShowMplsLdpDiscoveryParser(BaseParser[Discovery]):
+class ShowMplsLdpDiscoveryParser(BaseParser[Discovery, "DiscoveryWithNulls"]):
     """Parse mpls ldp discovery output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf database summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_summary import (
+        ShowIpOspfDatabaseSummaryResultWithNulls,
+    )
 
 
 class LsaEntry(TypedDict):
@@ -108,7 +113,9 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
 
 @register(OS.CISCO_IOSXE, "show ip ospf database summary")
 class ShowIpOspfDatabaseSummaryParser(
-    BaseParser["ShowIpOspfDatabaseSummaryResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseSummaryResult", "ShowIpOspfDatabaseSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf database summary' on IOS-XE."""
 

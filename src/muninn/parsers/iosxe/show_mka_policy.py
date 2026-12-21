@@ -1,13 +1,16 @@
 """Parser for 'show mka policy' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mka_policy import ShowMkaPolicyResultWithNulls
 
 
 class MkaPolicyEntry(TypedDict):
@@ -212,7 +215,9 @@ class _Acc:
 
 
 @register(OS.CISCO_IOSXE, "show mka policy")
-class ShowMkaPolicyParser(BaseParser[ShowMkaPolicyResult]):
+class ShowMkaPolicyParser(
+    BaseParser[ShowMkaPolicyResult, "ShowMkaPolicyResultWithNulls"]
+):
     """Parser for 'show mka policy' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MACSEC})

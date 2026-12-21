@@ -1,12 +1,15 @@
 """Discover IOS-XE relative VTY numbers from the filtered terminal table."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_line import ShowLineParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vty_lines import ShowVtyLinesResultWithNulls
 
 
 class VtyLine(TypedDict):
@@ -22,7 +25,7 @@ class ShowVtyLinesResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show line | include VTY")
-class ShowVtyLinesParser(BaseParser[ShowVtyLinesResult]):
+class ShowVtyLinesParser(BaseParser[ShowVtyLinesResult, "ShowVtyLinesResultWithNulls"]):
     """VTYs are numbered from zero after the physical terminals."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

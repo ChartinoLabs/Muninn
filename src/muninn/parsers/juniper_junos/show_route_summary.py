@@ -1,12 +1,17 @@
 """Parser for 'show route summary' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_route_summary import (
+        ShowRouteSummaryResultWithNulls,
+    )
 
 
 class ProtocolEntry(TypedDict):
@@ -160,7 +165,9 @@ def _parse_tables(lines: list[str]) -> dict[str, RoutingTableEntry]:
 
 
 @register(OS.JUNIPER_JUNOS, "show route summary")
-class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
+class ShowRouteSummaryParser(
+    BaseParser["ShowRouteSummaryResult", "ShowRouteSummaryResultWithNulls"]
+):
     """Parser for 'show route summary' command on Juniper Junos.
 
     Parses AS number, router ID, highwater marks, and per-routing-table

@@ -1,12 +1,17 @@
 """Parser for 'show rpl route-policy brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rpl_route_policy_brief import (
+        ShowRplRoutePolicyBriefResultWithNulls,
+    )
 
 
 class ShowRplRoutePolicyBriefResult(TypedDict):
@@ -27,7 +32,9 @@ _SKIP_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show rpl route-policy brief")
-class ShowRplRoutePolicyBriefParser(BaseParser[ShowRplRoutePolicyBriefResult]):
+class ShowRplRoutePolicyBriefParser(
+    BaseParser[ShowRplRoutePolicyBriefResult, "ShowRplRoutePolicyBriefResultWithNulls"]
+):
     """Parser for 'show rpl route-policy brief' on Cisco IOS-XR.
 
     Example output:

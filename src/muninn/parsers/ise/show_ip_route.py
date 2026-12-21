@@ -1,12 +1,15 @@
 """Parse the ISE destination, gateway and interface table."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_ip_route import ShowIpRouteResultWithNulls
 
 
 class Route(TypedDict):
@@ -22,7 +25,7 @@ class ShowIpRouteResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Read all paths and collapse repeated identical rows."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

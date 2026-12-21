@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_process_vrf_all import (
+        ShowBgpProcessVrfAllResultWithNulls,
+    )
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -533,7 +538,9 @@ def _split_into_sections(
 
 
 @register(OS.CISCO_NXOS, "show bgp process vrf all")
-class ShowBgpProcessVrfAllParser(BaseParser["ShowBgpProcessVrfAllResult"]):
+class ShowBgpProcessVrfAllParser(
+    BaseParser["ShowBgpProcessVrfAllResult", "ShowBgpProcessVrfAllResultWithNulls"]
+):
     """Parser for 'show bgp process vrf all' on NX-OS.
 
     Parses BGP process information, attribute statistics, and per-VRF

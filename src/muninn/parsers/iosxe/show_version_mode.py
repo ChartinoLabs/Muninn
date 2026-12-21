@@ -1,12 +1,15 @@
 """IOS-XE package inventories from show version <mode>."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_version_mode import ShowVersionModeResultWithNulls
 
 
 class PackageEntry(TypedDict):
@@ -61,7 +64,9 @@ def _parse_package(block: list[str]) -> tuple[str, str, PackageEntry]:
     r"show version (?P<mode>installed|running)",
     doc_template="show version <mode>",
 )
-class ShowVersionModeParser(BaseParser[ShowVersionModeResult]):
+class ShowVersionModeParser(
+    BaseParser[ShowVersionModeResult, "ShowVersionModeResultWithNulls"]
+):
     """Parse software packages by processor or slot and role."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

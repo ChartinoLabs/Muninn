@@ -1,13 +1,18 @@
 """Parser for 'show spanning-tree root' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree_root import (
+        ShowSpanningTreeRootResultWithNulls,
+    )
 
 # --- Column header pattern ---
 _HEADER_RE = re.compile(r"^Vlan\s+Root\s+ID\s+Cost\s+Time\s+Age\s+Dly\s+Root\s+Port")
@@ -47,7 +52,9 @@ ShowSpanningTreeRootResult = dict[str, VlanRootEntry]
 
 
 @register(OS.CISCO_IOS, "show spanning-tree root")
-class ShowSpanningTreeRootParser(BaseParser[ShowSpanningTreeRootResult]):
+class ShowSpanningTreeRootParser(
+    BaseParser[ShowSpanningTreeRootResult, "ShowSpanningTreeRootResultWithNulls"]
+):
     """Parser for 'show spanning-tree root' on IOS.
 
     Example output::

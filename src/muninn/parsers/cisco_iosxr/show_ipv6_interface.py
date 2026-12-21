@@ -2,13 +2,18 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv6_interface import (
+        ShowIpv6InterfaceResultWithNulls,
+    )
 
 
 class Address(TypedDict):
@@ -204,7 +209,9 @@ def _lines(output: str) -> Iterator[str]:
     r"show ipv6(?: vrf (?P<vrf>\S+))? interface(?: (?P<interface>[a-zA-Z-]+ ?\d\S*))?",
     doc_template="show ipv6 [vrf <vrf>] interface [<interface>]",
 )
-class ShowIpv6InterfaceParser(BaseParser[ShowIpv6InterfaceResult]):
+class ShowIpv6InterfaceParser(
+    BaseParser[ShowIpv6InterfaceResult, "ShowIpv6InterfaceResultWithNulls"]
+):
     """Parse show ipv6 interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

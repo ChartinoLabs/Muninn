@@ -1,12 +1,15 @@
 """Parse IOS-XR 'show l2vpn xconnect brief'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_brief import SummaryWithNulls
 
 
 class Counts(TypedDict):
@@ -55,7 +58,7 @@ def _section_row(section: Section, raw: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show l2vpn xconnect brief")
-class ShowL2vpnXconnectBriefParser(BaseParser[Summary]):
+class ShowL2vpnXconnectBriefParser(BaseParser[Summary, "SummaryWithNulls"]):
     """Parse l2vpn xconnect brief output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

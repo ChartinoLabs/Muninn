@@ -1,13 +1,18 @@
 """Parser for 'show interface status' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_status import (
+        ShowInterfaceStatusResultWithNulls,
+    )
 
 
 class InterfaceStatusEntry(TypedDict):
@@ -38,7 +43,9 @@ class ShowInterfaceStatusResult(TypedDict):
 
 @register(OS.CISCO_ACI, "show interface status")
 @register(OS.CISCO_NXOS, "show interface status")
-class ShowInterfaceStatusParser(BaseParser[ShowInterfaceStatusResult]):
+class ShowInterfaceStatusParser(
+    BaseParser[ShowInterfaceStatusResult, "ShowInterfaceStatusResultWithNulls"]
+):
     """Parser for 'show interface status' command on NX-OS.
 
     Parses interface status including description, VLAN, duplex, speed, and type.

@@ -1,12 +1,15 @@
 """Parser for 'show context location all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_context import ShowContextResultWithNulls
 
 
 class CoreContext(TypedDict):
@@ -82,7 +85,7 @@ def _record(context: CoreContext, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show context location all")
-class ShowContextParser(BaseParser[ShowContextResult]):
+class ShowContextParser(BaseParser[ShowContextResult, "ShowContextResultWithNulls"]):
     """Parser for 'show context location all' on Cisco IOS-XR.
 
     Returns every node the output lists, each with the core dumps it keeps

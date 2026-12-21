@@ -1,6 +1,6 @@
 """Parse IOS-XR `show pim rpf summary`."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,6 +8,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, labels, present
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_rpf_summary import ResultWithNulls
 
 
 class Table(TypedDict, total=False):
@@ -64,7 +67,7 @@ def _settings(output: str) -> Result:
     r"show pim(?: vrf (?P<vrf_name>\S+))?(?: (?P<af>ipv4|ipv6))? rpf summary",
     doc_template="show pim [vrf <vrf-name>] [<af>] rpf summary",
 )
-class ShowPimRpfSummaryParser(BaseParser[Result]):
+class ShowPimRpfSummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show pim rpf summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

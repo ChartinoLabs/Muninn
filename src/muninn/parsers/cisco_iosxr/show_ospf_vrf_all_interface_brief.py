@@ -1,7 +1,7 @@
 """Parser for 'show ospf vrf all interface brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import IPV4_PREFIX
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_vrf_all_interface_brief import (
+        ShowOspfVrfAllInterfaceBriefResultWithNulls,
+    )
 
 _DEFAULT_PROCESS_ID = "default"
 
@@ -65,7 +70,10 @@ _INTERFACE_PATTERN = re.compile(
     doc_template="show ospf [<process-id>] [vrf <vrf>] interface brief",
 )
 class ShowOspfVrfAllInterfaceBriefParser(
-    BaseParser["ShowOspfVrfAllInterfaceBriefResult"],
+    BaseParser[
+        "ShowOspfVrfAllInterfaceBriefResult",
+        "ShowOspfVrfAllInterfaceBriefResultWithNulls",
+    ],
 ):
     """Parser for 'show ospf vrf all interface brief' on IOS-XR.
 

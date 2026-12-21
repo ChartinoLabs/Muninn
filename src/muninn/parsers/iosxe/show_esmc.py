@@ -1,13 +1,16 @@
 """Parser for 'show esmc' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_esmc import ShowEsmcResultWithNulls
 
 
 class EsmcAdminConfig(TypedDict):
@@ -134,7 +137,7 @@ def _parse_interface_section(lines: list[str]) -> EsmcInterfaceEntry:
 
 
 @register(OS.CISCO_IOSXE, "show esmc")
-class ShowEsmcParser(BaseParser[ShowEsmcResult]):
+class ShowEsmcParser(BaseParser[ShowEsmcResult, "ShowEsmcResultWithNulls"]):
     """Parser for 'show esmc' command.
 
     Parses Ethernet Synchronization Messaging Channel (ESMC) status

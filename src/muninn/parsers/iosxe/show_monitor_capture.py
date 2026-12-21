@@ -1,7 +1,7 @@
 """Parse IOS-XE show monitor capture output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._fields import CpuLoad, cpu_load, read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_monitor_capture import (
+        ShowMonitorCaptureResultWithNulls,
+    )
 
 
 class Capture(TypedDict):
@@ -113,7 +118,9 @@ def _capture(lines: list[str]) -> Capture:
 
 @register(OS.CISCO_IOSXE, r"show monitor capture (?P<name>\S+)")
 @register(OS.CISCO_IOSXE, "show monitor capture")
-class ShowMonitorCaptureParser(BaseParser[ShowMonitorCaptureResult]):
+class ShowMonitorCaptureParser(
+    BaseParser[ShowMonitorCaptureResult, "ShowMonitorCaptureResultWithNulls"]
+):
     """Parse monitor capture data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

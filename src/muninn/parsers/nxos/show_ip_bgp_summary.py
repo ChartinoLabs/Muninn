@@ -5,12 +5,15 @@ format, so a single parser handles both.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_bgp_summary import ShowIpBgpSummaryResultWithNulls
 
 
 class BracketEntries(TypedDict):
@@ -382,7 +385,9 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
 
 @register(OS.CISCO_NXOS, "show ip bgp summary")
 @register(OS.CISCO_NXOS, "show bgp l2vpn evpn summary")
-class ShowIpBgpSummaryParser(BaseParser["ShowIpBgpSummaryResult"]):
+class ShowIpBgpSummaryParser(
+    BaseParser["ShowIpBgpSummaryResult", "ShowIpBgpSummaryResultWithNulls"]
+):
     """Parser for 'show ip bgp summary' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

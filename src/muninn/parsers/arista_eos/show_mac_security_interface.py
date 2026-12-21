@@ -1,13 +1,18 @@
 """Parser for 'show mac security interface' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_mac_security_interface import (
+        ShowMacSecurityInterfaceResultWithNulls,
+    )
 
 _CONTROLLED_PORT_TRUE = "True"
 
@@ -22,7 +27,9 @@ class MacSecurityInterfaceEntry(TypedDict):
 
 @register(OS.ARISTA_EOS, "show mac security interface")
 class ShowMacSecurityInterfaceParser(
-    BaseParser[dict[str, MacSecurityInterfaceEntry]],
+    BaseParser[
+        dict[str, MacSecurityInterfaceEntry], "ShowMacSecurityInterfaceResultWithNulls"
+    ],
 ):
     """Parser for 'show mac security interface' command on Arista EOS.
 

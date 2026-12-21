@@ -1,12 +1,15 @@
 """Parse IOS-XE 'show key chain' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_key_chain import KeyChainResultWithNulls
 
 
 class Lifetime(TypedDict):
@@ -96,7 +99,7 @@ def _tcp_field(line: str, key: Key) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show key chain")
-class ShowKeyChainParser(BaseParser[KeyChainResult]):
+class ShowKeyChainParser(BaseParser[KeyChainResult, "KeyChainResultWithNulls"]):
     """Parse key chains, including MacSEC and TCP chains."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

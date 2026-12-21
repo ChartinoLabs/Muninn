@@ -1,7 +1,7 @@
 """Parse IOS-XR show ptp foreign-masters brief."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ptp_foreign_masters_brief import MastersWithNulls
 
 
 class Master(TypedDict):
@@ -27,7 +30,7 @@ class Masters(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show ptp foreign-masters brief")
-class ShowPtpForeignMastersBriefParser(BaseParser[Masters]):
+class ShowPtpForeignMastersBriefParser(BaseParser[Masters, "MastersWithNulls"]):
     """Parse show ptp foreign-masters brief."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

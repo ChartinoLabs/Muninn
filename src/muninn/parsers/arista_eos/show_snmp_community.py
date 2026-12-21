@@ -1,12 +1,17 @@
 """Parser for 'show snmp community' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_snmp_community import (
+        ShowSnmpCommunityResultWithNulls,
+    )
 
 
 class SnmpCommunityEntry(TypedDict):
@@ -19,7 +24,9 @@ class SnmpCommunityEntry(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show snmp community")
-class ShowSnmpCommunityParser(BaseParser[dict[str, SnmpCommunityEntry]]):
+class ShowSnmpCommunityParser(
+    BaseParser[dict[str, SnmpCommunityEntry], "ShowSnmpCommunityResultWithNulls"]
+):
     """Parser for 'show snmp community' command on Arista EOS.
 
     Returns a dict-of-dicts keyed by community name. Each entry contains

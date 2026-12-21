@@ -2,13 +2,18 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_transceiver_details import (
+        ShowInterfaceTransceiverDetailsResultWithNulls,
+    )
 
 
 class DiagnosticReading(TypedDict):
@@ -320,7 +325,10 @@ def _process_line(stripped: str, state: _ParseState) -> None:
 
 @register(OS.CISCO_NXOS, "show interface transceiver details")
 class ShowInterfaceTransceiverDetailsParser(
-    BaseParser[ShowInterfaceTransceiverDetailsResult],
+    BaseParser[
+        ShowInterfaceTransceiverDetailsResult,
+        "ShowInterfaceTransceiverDetailsResultWithNulls",
+    ],
 ):
     """Parser for 'show interface transceiver details' on NX-OS.
 

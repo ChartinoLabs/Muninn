@@ -1,12 +1,17 @@
 """Parser for 'show bgp vrf all ipv4 unicast detail' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_vrf_all_ipv4_unicast_detail import (
+        ShowBgpVrfAllIpv4UnicastDetailResultWithNulls,
+    )
 
 
 class PathEntry(TypedDict):
@@ -371,7 +376,10 @@ def _handle_network_line(line: str, state: _ParserState) -> bool:
 
 @register(OS.CISCO_NXOS, "show bgp vrf all ipv4 unicast detail")
 class ShowBgpVrfAllIpv4UnicastDetailParser(
-    BaseParser["ShowBgpVrfAllIpv4UnicastDetailResult"],
+    BaseParser[
+        "ShowBgpVrfAllIpv4UnicastDetailResult",
+        "ShowBgpVrfAllIpv4UnicastDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show bgp vrf all ipv4 unicast detail' on NX-OS.
 

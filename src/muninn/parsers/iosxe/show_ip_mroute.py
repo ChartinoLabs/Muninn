@@ -1,13 +1,16 @@
 """Parser for 'show ip mroute' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_mroute import ShowIpMrouteResultWithNulls
 
 # (*, 239.1.1.1), 00:05:14/stopped, RP 192.168.19.1, flags: SPF
 # (50.50.50.2, 239.0.0.13), 00:00:39/00:02:20, flags:
@@ -231,7 +234,7 @@ def _parse_body_line(line: str, entry: dict[str, object], state: dict) -> None:
     OS.CISCO_IOSXE,
     r"show ip mroute vrf (?P<vrf>\S+) (?P<group>\d+\.\d+\.\d+\.\d+)",
 )
-class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult]):
+class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult, "ShowIpMrouteResultWithNulls"]):
     """Parser for 'show ip mroute' on IOS-XE.
 
     Parses IP multicast routing table entries with group/source

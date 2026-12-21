@@ -1,7 +1,7 @@
 """IOS-XR OSPFv3 neighbor tables."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospfv3_neighbor import (
+        ShowOspfv3NeighborResultWithNulls,
+    )
 
 
 class Neighbor(TypedDict):
@@ -66,7 +71,9 @@ def _add_neighbor(process: Process, line: str) -> Neighbor:
     r"show ospfv3(?: (?P<process_id>\S+))?(?: vrf (?P<vrf>\S+))? neighbor",
     doc_template="show ospfv3 [<process-id>] [vrf <vrf>] neighbor",
 )
-class ShowOspfv3NeighborParser(BaseParser[ShowOspfv3NeighborResult]):
+class ShowOspfv3NeighborParser(
+    BaseParser[ShowOspfv3NeighborResult, "ShowOspfv3NeighborResultWithNulls"]
+):
     """Parse IOS-XR OSPFv3 neighbor sections."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -8,7 +8,7 @@ logic and register it under the additional command name.
 scoped to one VRF, so it is registered on this parser as well.
 """
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,13 +22,18 @@ from muninn.parsers.ios.show_ip_bgp_summary import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bgp_all_summary import ShowIpBgpSummaryResultWithNulls
+
 __all__ = ["ShowBgpAllSummaryParser"]
 
 
 @register(OS.CISCO_IOSXE, "show bgp all summary")
 @register(OS.CISCO_IOSXE, "show ip bgp all summary")
 @register(OS.CISCO_IOSXE, r"show bgp vrf (?P<vrf>\S+) all summary")
-class ShowBgpAllSummaryParser(BaseParser["ShowIpBgpSummaryResult"]):
+class ShowBgpAllSummaryParser(
+    BaseParser["ShowIpBgpSummaryResult", "ShowIpBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp all summary' command on IOS-XE.
 
     Example output::

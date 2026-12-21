@@ -1,12 +1,17 @@
 """Parser for 'show hw-module fpd' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_hw_module_fpd import (
+        ShowHwModuleFpdResultWithNulls,
+    )
 
 
 class FpdDevice(TypedDict):
@@ -38,7 +43,9 @@ _NA_SENTINELS = frozenset({"", "N/A", "-"})
 
 
 @register(OS.CISCO_IOSXR, "show hw-module fpd")
-class ShowHwModuleFpdParser(BaseParser[ShowHwModuleFpdResult]):
+class ShowHwModuleFpdParser(
+    BaseParser[ShowHwModuleFpdResult, "ShowHwModuleFpdResultWithNulls"]
+):
     """Parser for 'show hw-module fpd' on 64-bit Cisco IOS-XR.
 
     Parses the field-programmable device (FPD) table: for each card location

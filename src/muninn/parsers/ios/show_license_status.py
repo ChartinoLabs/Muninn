@@ -2,12 +2,15 @@
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_license_status import ShowLicenseStatusResultWithNulls
 
 # --- Section header constants ---
 _SECTION_LICENSE_TYPE = "license type supported"
@@ -243,7 +246,9 @@ def _dispatch_section(section: str, lines: list[str], idx: int, result: dict) ->
 
 
 @register(OS.CISCO_IOS, "show license status")
-class ShowLicenseStatusParser(BaseParser["ShowLicenseStatusResult"]):
+class ShowLicenseStatusParser(
+    BaseParser["ShowLicenseStatusResult", "ShowLicenseStatusResultWithNulls"]
+):
     """Parser for 'show license status' on IOS.
 
     Parses license type support, license operations, call-home operations,

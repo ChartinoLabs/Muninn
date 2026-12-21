@@ -1,12 +1,15 @@
 """Smart Licensing status on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_status import ShowLicenseStatusResultWithNulls
 
 
 class TrustCode(TypedDict):
@@ -221,7 +224,9 @@ def _is_section_data(section: str, line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show license status")
-class ShowLicenseStatusParser(BaseParser[ShowLicenseStatusResult]):
+class ShowLicenseStatusParser(
+    BaseParser[ShowLicenseStatusResult, "ShowLicenseStatusResultWithNulls"]
+):
     """Parse policy and registration reports."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

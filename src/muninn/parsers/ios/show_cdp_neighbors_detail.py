@@ -1,7 +1,7 @@
 """Parser for 'show cdp neighbors detail' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,11 @@ from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_cdp_neighbors_detail import (
+        ShowCdpNeighborsDetailResultWithNulls,
+    )
 
 
 class CdpNeighborDetailEntry(TypedDict):
@@ -37,7 +42,9 @@ class ShowCdpNeighborsDetailResult(TypedDict):
 
 @register(OS.CISCO_IOS, "show cdp neighbors detail")
 @register(OS.CISCO_IOSXE, "show cdp neighbors detail")
-class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
+class ShowCdpNeighborsDetailParser(
+    BaseParser[ShowCdpNeighborsDetailResult, "ShowCdpNeighborsDetailResultWithNulls"]
+):
     """Parser for 'show cdp neighbors detail' on IOS/IOS-XE.
 
     Parses detailed CDP neighbor information including software version,

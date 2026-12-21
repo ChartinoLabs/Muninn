@@ -14,12 +14,17 @@ as continuation lines with status codes but no repeated network field.
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_l2vpn_evpn import (
+        ShowBgpL2vpnEvpnResultWithNulls,
+    )
 
 __all__ = ["ShowBgpL2vpnEvpnParser"]
 
@@ -557,7 +562,9 @@ def _apply_optional_fields(
 
 
 @register(OS.CISCO_IOSXR, "show bgp l2vpn evpn")
-class ShowBgpL2vpnEvpnParser(BaseParser["ShowBgpL2vpnEvpnResult"]):
+class ShowBgpL2vpnEvpnParser(
+    BaseParser["ShowBgpL2vpnEvpnResult", "ShowBgpL2vpnEvpnResultWithNulls"]
+):
     """Parser for 'show bgp l2vpn evpn' on Cisco IOS-XR.
 
     Parses the L2VPN EVPN BGP routing table including BGP process header

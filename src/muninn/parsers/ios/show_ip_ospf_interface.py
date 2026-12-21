@@ -1,13 +1,18 @@
 """Parser for 'show ip ospf interface' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_ospf_interface import (
+        ShowIpOspfInterfaceResultWithNulls,
+    )
 
 
 class TopologyEntry(TypedDict):
@@ -542,7 +547,9 @@ def _parse_block(lines: list[str]) -> OspfInterfaceEntry | None:
 
 @register(OS.CISCO_IOS, "show ip ospf interface")
 @register(OS.CISCO_IOSXE, "show ip ospf interface")
-class ShowIpOspfInterfaceParser(BaseParser[ShowIpOspfInterfaceResult]):
+class ShowIpOspfInterfaceParser(
+    BaseParser[ShowIpOspfInterfaceResult, "ShowIpOspfInterfaceResultWithNulls"]
+):
     """Parser for 'show ip ospf interface' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

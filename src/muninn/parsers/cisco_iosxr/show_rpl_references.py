@@ -1,12 +1,17 @@
 """Parser for 'show rpl <policy or set> <name> references' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rpl_references import (
+        ShowRplReferencesResultWithNulls,
+    )
 
 
 class ReferenceCounts(TypedDict):
@@ -56,7 +61,9 @@ _TIMESTAMP_RE = re.compile(
     r" (?P<name>\S+) references",
     doc_template="show rpl <kind> <name> references",
 )
-class ShowRplReferencesParser(BaseParser["ShowRplReferencesResult"]):
+class ShowRplReferencesParser(
+    BaseParser["ShowRplReferencesResult", "ShowRplReferencesResultWithNulls"]
+):
     """Parse which route policies reference an RPL policy or set.
 
     The reply with no references at all is treated as empty output by the runtime.

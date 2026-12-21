@@ -2,13 +2,18 @@
 
 import re
 from ipaddress import ip_address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_ethernet_segment import (
+        ShowEvpnEthernetSegmentResultWithNulls,
+    )
 
 ESI_RE = re.compile(r"(?:[a-fA-F0-9]{4}\.){4}[a-fA-F0-9]{4}")
 
@@ -43,7 +48,9 @@ def segment_row(line: str) -> tuple[str, Segment] | None:
 
 
 @register(OS.CISCO_IOSXR, "show evpn ethernet-segment")
-class ShowEvpnEthernetSegmentParser(BaseParser[dict[str, Segment]]):
+class ShowEvpnEthernetSegmentParser(
+    BaseParser[dict[str, Segment], "ShowEvpnEthernetSegmentResultWithNulls"]
+):
     """Parse evpn ethernet-segment output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

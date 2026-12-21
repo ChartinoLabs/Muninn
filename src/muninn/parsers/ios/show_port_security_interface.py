@@ -1,12 +1,17 @@
 """Parser for 'show port-security interface <interface>' on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_port_security_interface import (
+        ShowPortSecurityInterfaceResultWithNulls,
+    )
 
 
 class ShowPortSecurityInterfaceResult(TypedDict):
@@ -111,7 +116,9 @@ def _parse_kv_line(line: str, result: dict[str, str | int]) -> None:
 )
 @register(OS.CISCO_IOS, r"show port-security interface (?P<interface>\S+)")
 class ShowPortSecurityInterfaceParser(
-    BaseParser[ShowPortSecurityInterfaceResult],
+    BaseParser[
+        ShowPortSecurityInterfaceResult, "ShowPortSecurityInterfaceResultWithNulls"
+    ],
 ):
     """Parser for 'show port-security interface <interface>' on IOS and IOS-XE.
 

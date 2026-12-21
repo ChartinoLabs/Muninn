@@ -1,7 +1,7 @@
 """Parser for 'show bfd neighbors' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bfd_neighbors import ShowBfdNeighborsResultWithNulls
 
 
 class BfdNeighborEntry(TypedDict):
@@ -53,7 +56,9 @@ _DATA_LINE_RE = re.compile(
 
 
 @register(OS.CISCO_NXOS, "show bfd neighbors")
-class ShowBfdNeighborsParser(BaseParser["ShowBfdNeighborsResult"]):
+class ShowBfdNeighborsParser(
+    BaseParser["ShowBfdNeighborsResult", "ShowBfdNeighborsResultWithNulls"]
+):
     """Parser for 'show bfd neighbors' command on NX-OS.
 
     Parses BFD neighbor session information from tabular output.

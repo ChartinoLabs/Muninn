@@ -1,12 +1,17 @@
 """Parse Cisco IOS-XR `show isis topology summary`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_topology_summary import (
+        ShowIsisTopologySummaryResultWithNulls,
+    )
 
 
 class NodeCounts(TypedDict):
@@ -25,7 +30,9 @@ class ShowIsisTopologySummaryResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show isis topology summary")
-class ShowIsisTopologySummaryParser(BaseParser[ShowIsisTopologySummaryResult]):
+class ShowIsisTopologySummaryParser(
+    BaseParser[ShowIsisTopologySummaryResult, "ShowIsisTopologySummaryResultWithNulls"]
+):
     """Read show isis topology summary on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ISIS})

@@ -1,12 +1,15 @@
 """Parser for 'show inventory' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_inventory import ShowInventoryResultWithNulls
 
 
 class InventoryItem(TypedDict):
@@ -31,7 +34,9 @@ _NA_SENTINELS = frozenset({"N/A", "n/a", "NA", ""})
 
 @register(OS.CISCO_IOSXR, "show inventory")
 @register(OS.CISCO_IOSXR, "show inventory raw")
-class ShowInventoryParser(BaseParser[dict[str, InventoryItem]]):
+class ShowInventoryParser(
+    BaseParser[dict[str, InventoryItem], "ShowInventoryResultWithNulls"]
+):
     """Parser for 'show inventory' command on Cisco IOS-XR.
 
     Produces a dict keyed by inventory item NAME. Each value contains

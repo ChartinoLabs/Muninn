@@ -2,13 +2,18 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_ospf_database import (
+        ShowIpOspfDatabaseResultWithNulls,
+    )
 
 
 class LSAEntry(TypedDict):
@@ -69,7 +74,9 @@ class _ParseState:
 
 
 @register(OS.ARISTA_EOS, "show ip ospf database")
-class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
+class ShowIpOspfDatabaseParser(
+    BaseParser[ShowIpOspfDatabaseResult, "ShowIpOspfDatabaseResultWithNulls"]
+):
     """Parser for 'show ip ospf database' command on Arista EOS.
 
     Parses OSPF LSDB summary into a nested dict structure keyed by

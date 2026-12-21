@@ -7,12 +7,17 @@ backup PW/interface statistics.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_summary import (
+        ShowL2vpnXconnectSummaryResultWithNulls,
+    )
 
 
 class XconnectStates(TypedDict):
@@ -145,7 +150,9 @@ def _parse_backup_section(lines: list[str], start_idx: int) -> dict[str, int]:
     r"show l2vpn xconnect summary location (?P<location>\S+)",
 )
 class ShowL2vpnXconnectSummaryParser(
-    BaseParser["ShowL2vpnXconnectSummaryResult"],
+    BaseParser[
+        "ShowL2vpnXconnectSummaryResult", "ShowL2vpnXconnectSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show l2vpn xconnect summary location' on IOS-XR.
 

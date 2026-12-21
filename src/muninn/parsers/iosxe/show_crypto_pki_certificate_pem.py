@@ -1,12 +1,17 @@
 """Parser for 'show crypto pki certificate pem' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_certificate_pem import (
+        ShowCryptoPkiCertificatePemResultWithNulls,
+    )
 
 # Trustpoint section header: ``------Trustpoint: <name>------``
 _TRUSTPOINT_RE = re.compile(r"^-{2,}Trustpoint:\s*(?P<name>.+?)-{2,}$")
@@ -116,7 +121,9 @@ def _process_pem_line(state: _ParseState, stripped: str) -> None:
 
 @register(OS.CISCO_IOSXE, "show crypto pki certificate pem")
 class ShowCryptoPkiCertificatePemParser(
-    BaseParser[ShowCryptoPkiCertificatePemResult],
+    BaseParser[
+        ShowCryptoPkiCertificatePemResult, "ShowCryptoPkiCertificatePemResultWithNulls"
+    ],
 ):
     """Parser for 'show crypto pki certificate pem' on IOS-XE.
 

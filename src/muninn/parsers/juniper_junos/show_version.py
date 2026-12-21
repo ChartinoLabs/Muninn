@@ -1,12 +1,15 @@
 """Parser for 'show version' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_version import ShowVersionResultWithNulls
 
 
 class SoftwarePackage(TypedDict):
@@ -30,7 +33,7 @@ class ShowVersionResult(TypedDict):
 
 
 @register(OS.JUNIPER_JUNOS, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
+class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNulls"]):
     """Parser for 'show version' command on Juniper Junos.
 
     Parses system version, model, hostname, and installed software packages.

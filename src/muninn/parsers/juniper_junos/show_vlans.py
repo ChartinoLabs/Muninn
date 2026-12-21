@@ -1,13 +1,16 @@
 """Parser for 'show vlans' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_vlans import ShowVlansResultWithNulls
 
 
 class VlanInterfaceEntry(TypedDict):
@@ -52,7 +55,7 @@ def _is_skippable(stripped: str) -> bool:
 
 
 @register(OS.JUNIPER_JUNOS, "show vlans")
-class ShowVlansParser(BaseParser[ShowVlansResult]):
+class ShowVlansParser(BaseParser[ShowVlansResult, "ShowVlansResultWithNulls"]):
     """Parser for 'show vlans' command on Juniper Junos.
 
     Parses VLAN name, tag (ID), routing instance, and member interfaces

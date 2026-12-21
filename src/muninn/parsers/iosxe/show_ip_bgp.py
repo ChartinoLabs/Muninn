@@ -1,13 +1,16 @@
 """Parser for 'show ip bgp' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_bgp import ShowIpBgpResultWithNulls
 
 
 class PathEntry(TypedDict):
@@ -392,7 +395,7 @@ def _parse_routes(
 
 @register(OS.CISCO_IOSXE, "show ip bgp")
 @register(OS.CISCO_IOSXE, r"show ip bgp regexp (?P<pattern>.*)")
-class ShowIpBgpParser(BaseParser["ShowIpBgpResult"]):
+class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):
     """Parser for 'show ip bgp' command on IOS-XE.
 
     Example output:

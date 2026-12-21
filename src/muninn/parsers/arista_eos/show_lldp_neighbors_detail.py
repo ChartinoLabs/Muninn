@@ -1,13 +1,18 @@
 """Parser for 'show lldp neighbors detail' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_lldp_neighbors_detail import (
+        ShowLldpNeighborsDetailResultWithNulls,
+    )
 
 
 class LldpNeighborDetailEntry(TypedDict):
@@ -168,7 +173,7 @@ def _try_match_special_fields(
 
 @register(OS.ARISTA_EOS, "show lldp neighbors detail")
 class ShowLldpNeighborsDetailParser(
-    BaseParser[ShowLldpNeighborsDetailResult],
+    BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"],
 ):
     """Parser for 'show lldp neighbors detail' command on Arista EOS.
 

@@ -1,12 +1,17 @@
 """Parser for 'show lacp interfaces' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_lacp_interfaces import (
+        ShowLacpInterfacesResultWithNulls,
+    )
 
 
 class LacpRoleEntry(TypedDict):
@@ -54,7 +59,9 @@ class ShowLacpInterfacesResult(TypedDict):
 
 
 @register(OS.JUNIPER_JUNOS, "show lacp interfaces")
-class ShowLacpInterfacesParser(BaseParser[ShowLacpInterfacesResult]):
+class ShowLacpInterfacesParser(
+    BaseParser[ShowLacpInterfacesResult, "ShowLacpInterfacesResultWithNulls"]
+):
     """Parser for 'show lacp interfaces' command on Juniper Junos.
 
     Parses LACP state (Actor/Partner) and protocol information for each

@@ -16,7 +16,7 @@ the same pattern (regex matchers, speaker/neighbor table extraction).
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -27,6 +27,11 @@ from muninn.parsers.cisco_iosxr.show_bgp_summary import (
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_summary import (
+        ShowBgpVrfSummaryResultWithNulls,
+    )
 
 
 class ProcessEntry(TypedDict):
@@ -298,7 +303,9 @@ def _build_result(
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv4 unicast summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv6 unicast summary")
-class ShowBgpVrfSummaryParser(BaseParser["ShowBgpVrfSummaryResult"]):
+class ShowBgpVrfSummaryParser(
+    BaseParser["ShowBgpVrfSummaryResult", "ShowBgpVrfSummaryResultWithNulls"]
+):
     """Parser for 'show bgp vrf <vrf> [ipv4|ipv6 unicast] summary' on IOS-XR.
 
     Parses single-VRF BGP summary information including VRF state, route

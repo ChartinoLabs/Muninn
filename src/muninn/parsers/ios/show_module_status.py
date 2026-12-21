@@ -1,12 +1,15 @@
 """Parser for 'show module status' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_module_status import ShowModuleStatusResultWithNulls
 
 
 class ModuleStatusEntry(TypedDict):
@@ -164,7 +167,9 @@ def _parse_status_section(lines: list[str]) -> dict[str, ModuleStatusEntry]:
 
 
 @register(OS.CISCO_IOS, "show module status")
-class ShowModuleStatusParser(BaseParser[ShowModuleStatusResult]):
+class ShowModuleStatusParser(
+    BaseParser[ShowModuleStatusResult, "ShowModuleStatusResultWithNulls"]
+):
     """Parser for 'show module status' command.
 
     Example output:

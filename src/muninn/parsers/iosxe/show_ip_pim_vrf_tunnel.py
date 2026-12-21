@@ -1,12 +1,17 @@
 """Parse IOS-XE show ip pim vrf tunnel."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_pim_vrf_tunnel import (
+        ShowIpPimVrfTunnelResultWithNulls,
+    )
 
 
 class Tunnel(TypedDict):
@@ -23,7 +28,9 @@ class ShowIpPimVrfTunnelResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) tunnel")
-class ShowIpPimVrfTunnelParser(BaseParser[ShowIpPimVrfTunnelResult]):
+class ShowIpPimVrfTunnelParser(
+    BaseParser[ShowIpPimVrfTunnelResult, "ShowIpPimVrfTunnelResultWithNulls"]
+):
     """Parse show ip pim vrf tunnel."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

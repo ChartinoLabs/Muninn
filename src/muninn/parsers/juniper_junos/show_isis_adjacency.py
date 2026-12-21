@@ -1,12 +1,17 @@
 """Parser for 'show isis adjacency' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_isis_adjacency import (
+        ShowIsisAdjacencyResultWithNulls,
+    )
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -51,7 +56,9 @@ _PROMPT_PATTERN = re.compile(r"^\{.+\}\s*$")
 
 
 @register(OS.JUNIPER_JUNOS, "show isis adjacency")
-class ShowIsisAdjacencyParser(BaseParser[ShowIsisAdjacencyResult]):
+class ShowIsisAdjacencyParser(
+    BaseParser[ShowIsisAdjacencyResult, "ShowIsisAdjacencyResultWithNulls"]
+):
     """Parser for 'show isis adjacency' command on Juniper Junos.
 
     Parses IS-IS adjacency information from the adjacency table.

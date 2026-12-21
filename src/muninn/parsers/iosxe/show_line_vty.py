@@ -1,12 +1,15 @@
 """Parse IOS-XE virtual terminal settings."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_line_vty import ShowLineVtyResultWithNulls
 
 
 class ShowLineVtyResult(TypedDict, total=False):
@@ -26,7 +29,7 @@ _TIMEOUTS = re.compile(r"Timeouts:\s+Idle EXEC\s+Idle Session[^\n]*\n\s*(\S+)\s+
 
 
 @register(OS.CISCO_IOSXE, r"show line vty (?P<line>\d+)")
-class ShowLineVtyParser(BaseParser[ShowLineVtyResult]):
+class ShowLineVtyParser(BaseParser[ShowLineVtyResult, "ShowLineVtyResultWithNulls"]):
     """Read settings without retaining the active session's terminal state."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

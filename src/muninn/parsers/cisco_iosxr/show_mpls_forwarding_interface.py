@@ -1,13 +1,18 @@
 """Parser for 'show mpls forwarding interface <interface>' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_forwarding_interface import (
+        ShowMplsForwardingInterfaceResultWithNulls,
+    )
 
 
 class MplsForwardingEntry(TypedDict):
@@ -42,7 +47,10 @@ _ENTRY_LINE = re.compile(
     r"show mpls forwarding interface (?P<interface>\S+)",
 )
 class ShowMplsForwardingInterfaceParser(
-    BaseParser["ShowMplsForwardingInterfaceResult"],
+    BaseParser[
+        "ShowMplsForwardingInterfaceResult",
+        "ShowMplsForwardingInterfaceResultWithNulls",
+    ],
 ):
     """Parser for 'show mpls forwarding interface <intf>' on IOS-XR.
 

@@ -5,12 +5,17 @@ state, shared memory utilization, and per-resource hardware status.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_resource_detail import (
+        ShowL2vpnForwardingResourceDetailResultWithNulls,
+    )
 
 
 class SharedMemoryResource(TypedDict):
@@ -71,7 +76,10 @@ _HARDWARE_RESOURCE_RE = re.compile(
     r"show l2vpn forwarding resource detail location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingResourceDetailParser(
-    BaseParser["ShowL2vpnForwardingResourceDetailResult"],
+    BaseParser[
+        "ShowL2vpnForwardingResourceDetailResult",
+        "ShowL2vpnForwardingResourceDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show l2vpn forwarding resource detail location' on IOS-XR.
 

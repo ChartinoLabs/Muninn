@@ -1,13 +1,18 @@
 """Parser for 'show platform software dpidb index' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_dpidb_index import (
+        ShowPlatformSoftwareDpidbIndexResultWithNulls,
+    )
 
 
 class DpidbEntry(TypedDict):
@@ -32,7 +37,10 @@ _ENTRY_PATTERN = re.compile(
 
 @register(OS.CISCO_IOSXE, "show platform software dpidb index")
 class ShowPlatformSoftwareDpidbIndexParser(
-    BaseParser[ShowPlatformSoftwareDpidbIndexResult]
+    BaseParser[
+        ShowPlatformSoftwareDpidbIndexResult,
+        "ShowPlatformSoftwareDpidbIndexResultWithNulls",
+    ]
 ):
     """Parser for 'show platform software dpidb index' command.
 

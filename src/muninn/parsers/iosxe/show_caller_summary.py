@@ -1,12 +1,15 @@
 """Parser for 'show caller summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_caller_summary import ShowCallerSummaryResultWithNulls
 
 
 class ShowCallerSummaryResult(TypedDict, total=False):
@@ -82,7 +85,9 @@ def _match_line(line: str, result: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show caller summary")
-class ShowCallerSummaryParser(BaseParser[ShowCallerSummaryResult]):
+class ShowCallerSummaryParser(
+    BaseParser[ShowCallerSummaryResult, "ShowCallerSummaryResultWithNulls"]
+):
     """Parser for 'show caller summary' command.
 
     Parses call count statistics from the summary output.

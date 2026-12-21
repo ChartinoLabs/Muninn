@@ -1,12 +1,15 @@
 """Parser for 'show meraki connect' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_meraki_connect import ShowMerakiConnectResultWithNulls
 
 
 class ShowMerakiConnectResult(TypedDict):
@@ -110,7 +113,9 @@ def _parse_meraki_connect(output: str) -> ShowMerakiConnectResult:
 
 
 @register(OS.CISCO_IOSXE, "show meraki connect")
-class ShowMerakiConnectParser(BaseParser[ShowMerakiConnectResult]):
+class ShowMerakiConnectParser(
+    BaseParser[ShowMerakiConnectResult, "ShowMerakiConnectResultWithNulls"]
+):
     """Parser for 'show meraki connect' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})

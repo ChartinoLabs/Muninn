@@ -1,6 +1,6 @@
 """Parse IOS-XE show ptp clock output."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,6 +8,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ptp_clock import ShowPtpClockResultWithNulls
 
 
 class ShowPtpClockResult(TypedDict):
@@ -59,7 +62,7 @@ _TEXT = {
 
 
 @register(OS.CISCO_IOSXE, r"show ptp clock")
-class ShowPtpClockParser(BaseParser[ShowPtpClockResult]):
+class ShowPtpClockParser(BaseParser[ShowPtpClockResult, "ShowPtpClockResultWithNulls"]):
     """Parse ptp clock data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

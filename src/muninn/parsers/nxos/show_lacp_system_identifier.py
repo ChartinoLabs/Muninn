@@ -1,12 +1,17 @@
 """Parser for 'show lacp system-identifier' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_lacp_system_identifier import (
+        ShowLacpSystemIdentifierResultWithNulls,
+    )
 
 
 class ShowLacpSystemIdentifierResult(TypedDict):
@@ -17,7 +22,11 @@ class ShowLacpSystemIdentifierResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show lacp system-identifier")
-class ShowLacpSystemIdentifierParser(BaseParser[ShowLacpSystemIdentifierResult]):
+class ShowLacpSystemIdentifierParser(
+    BaseParser[
+        ShowLacpSystemIdentifierResult, "ShowLacpSystemIdentifierResultWithNulls"
+    ]
+):
     """Parser for 'show lacp system-identifier' command.
 
     Example output:

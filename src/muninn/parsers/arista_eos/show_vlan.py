@@ -1,7 +1,7 @@
 """Parser for 'show vlan' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_vlan import ShowVlanResultWithNulls
 
 
 class VlanEntry(TypedDict):
@@ -101,7 +104,7 @@ def _parse_basic_table(lines: list[str]) -> dict[str, VlanEntry]:
 
 
 @register(OS.ARISTA_EOS, "show vlan")
-class ShowVlanParser(BaseParser[ShowVlanResult]):
+class ShowVlanParser(BaseParser[ShowVlanResult, "ShowVlanResultWithNulls"]):
     """Parser for 'show vlan' command on Arista EOS.
 
     Parses the VLAN table into a wrapper dict containing ``vlans`` keyed by

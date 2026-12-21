@@ -1,12 +1,17 @@
 """Parser for 'show redundancy summary' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_redundancy_summary import (
+        ShowRedundancySummaryResultWithNulls,
+    )
 
 
 class RedundancyPairEntry(TypedDict):
@@ -62,7 +67,9 @@ _NO_ROLE_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show redundancy summary")
-class ShowRedundancySummaryParser(BaseParser[ShowRedundancySummaryResult]):
+class ShowRedundancySummaryParser(
+    BaseParser[ShowRedundancySummaryResult, "ShowRedundancySummaryResultWithNulls"]
+):
     """Parser for 'show redundancy summary' command on Cisco IOS-XR.
 
     Parses active/standby node pairs, roles, and readiness status

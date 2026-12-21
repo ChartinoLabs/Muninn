@@ -1,7 +1,7 @@
 """Parse IOS-XR `show pim interface detail`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._multicast import XR_INTERFACE, blocks, interface, labels, present, unfold
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_interface_detail import ResultWithNulls
 
 
 class Detail(TypedDict):
@@ -100,7 +103,7 @@ def _detail(match: re.Match[str], lines: list[str]) -> Detail:
     r"show pim(?: vrf (?P<vrf_name>\S+))?(?: (?P<af>ipv4|ipv6))? interface detail",
     doc_template="show pim [vrf <vrf-name>] [<af>] interface detail",
 )
-class ShowPimInterfaceDetailParser(BaseParser[Result]):
+class ShowPimInterfaceDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show pim interface detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

@@ -1,12 +1,15 @@
 """Parse IOS-XR show rib tables summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rib_tables_summary import ResultWithNulls
 
 
 class Counts(TypedDict, total=False):
@@ -23,7 +26,7 @@ class Result(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show rib tables summary")
-class ShowRibTablesSummaryParser(BaseParser[Result]):
+class ShowRibTablesSummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show rib tables summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

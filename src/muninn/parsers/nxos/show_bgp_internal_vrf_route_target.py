@@ -1,12 +1,17 @@
 """Parse NX-OS BGP route-target references by community type and target."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_internal_vrf_route_target import (
+        ShowBgpInternalVrfRouteTargetResultWithNulls,
+    )
 
 
 class Member(TypedDict):
@@ -82,7 +87,10 @@ def _family(count: int) -> AddressFamily:
 
 @register(OS.CISCO_NXOS, r"show bgp internal vrf (?P<vrf>\S+) route-target")
 class ShowBgpInternalVrfRouteTargetParser(
-    BaseParser[ShowBgpInternalVrfRouteTargetResult]
+    BaseParser[
+        ShowBgpInternalVrfRouteTargetResult,
+        "ShowBgpInternalVrfRouteTargetResultWithNulls",
+    ]
 ):
     """Parse both directions of each extended community."""
 

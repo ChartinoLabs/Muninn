@@ -1,13 +1,18 @@
 """Parser for 'show vrf all detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_vrf_all_detail import (
+        ShowVrfAllDetailResultWithNulls,
+    )
 
 
 class VrfAddressFamily(TypedDict):
@@ -34,7 +39,9 @@ ShowVrfAllDetailResult = dict[str, VrfEntry]
 
 
 @register(OS.CISCO_IOSXR, "show vrf all detail")
-class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
+class ShowVrfAllDetailParser(
+    BaseParser[ShowVrfAllDetailResult, "ShowVrfAllDetailResultWithNulls"]
+):
     """Parser for 'show vrf all detail' command on Cisco IOS-XR.
 
     Returns a dict-of-dicts keyed by VRF name. Each entry contains

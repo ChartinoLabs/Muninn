@@ -1,12 +1,17 @@
 """Parser for 'show pfe statistics traffic' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_pfe_statistics_traffic import (
+        ShowPfeStatisticsTrafficResultWithNulls,
+    )
 
 
 class TrafficStats(TypedDict):
@@ -229,7 +234,9 @@ def _parse_label_value_section(
 
 @register(OS.JUNIPER_JUNOS, "show pfe statistics traffic")
 class ShowPfeStatisticsTrafficParser(
-    BaseParser[ShowPfeStatisticsTrafficResult],
+    BaseParser[
+        ShowPfeStatisticsTrafficResult, "ShowPfeStatisticsTrafficResultWithNulls"
+    ],
 ):
     """Parser for 'show pfe statistics traffic' on Juniper Junos.
 

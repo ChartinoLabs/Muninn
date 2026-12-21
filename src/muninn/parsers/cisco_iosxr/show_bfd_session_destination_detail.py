@@ -1,7 +1,7 @@
 """Parse IOS-XR show bfd [<afi>] session destination <ip-address> detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,6 +10,11 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._routing_fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bfd_session_destination_detail import (
+        ResultWithNulls,
+    )
 
 
 class Parameters(TypedDict, total=False):
@@ -203,7 +208,7 @@ def _details(session: Session, lines: list[str]) -> None:
     ),
     doc_template="show bfd [<afi>] session destination <ip-address> detail",
 )
-class ShowBfdSessionDestinationDetailParser(BaseParser[Result]):
+class ShowBfdSessionDestinationDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show bfd [<afi>] session destination <ip-address> detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.BFD})

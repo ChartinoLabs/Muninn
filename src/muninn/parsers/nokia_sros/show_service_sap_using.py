@@ -1,12 +1,17 @@
 """Parser for 'show service sap-using' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_service_sap_using import (
+        ShowServiceSapUsingResultWithNulls,
+    )
 
 _NULL_VALUES = frozenset({"none"})
 
@@ -28,7 +33,9 @@ ShowServiceSapUsingResult = dict[str, SapEntry]
 
 
 @register(OS.NOKIA_SROS, "show service sap-using")
-class ShowServiceSapUsingParser(BaseParser[ShowServiceSapUsingResult]):
+class ShowServiceSapUsingParser(
+    BaseParser[ShowServiceSapUsingResult, "ShowServiceSapUsingResultWithNulls"]
+):
     """Parser for 'show service sap-using' command on Nokia SR OS.
 
     Parses the tabular SAP summary output, returning a dict keyed

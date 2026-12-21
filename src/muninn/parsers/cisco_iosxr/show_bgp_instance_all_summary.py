@@ -14,13 +14,18 @@ multiple ``Address Family:`` sections.  Within each AF section, an optional
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_instance_all_summary import (
+        ShowBgpInstanceAllSummaryResultWithNulls,
+    )
 
 
 class NeighborEntry(TypedDict):
@@ -469,7 +474,9 @@ def _parse_instance_block(lines: list[str]) -> InstanceEntry:
 
 @register(OS.CISCO_IOSXR, "show bgp instance all summary")
 class ShowBgpInstanceAllSummaryParser(
-    BaseParser["ShowBgpInstanceAllSummaryResult"],
+    BaseParser[
+        "ShowBgpInstanceAllSummaryResult", "ShowBgpInstanceAllSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show bgp instance all summary' on Cisco IOS-XR.
 

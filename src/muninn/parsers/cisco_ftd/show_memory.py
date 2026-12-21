@@ -1,12 +1,15 @@
 """Parser for 'show memory' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_memory import ShowMemoryResultWithNulls
 
 
 class ShowMemoryResult(TypedDict):
@@ -20,7 +23,7 @@ class ShowMemoryResult(TypedDict):
 
 
 @register(OS.CISCO_FTD, "show memory")
-class ShowMemoryParser(BaseParser[ShowMemoryResult]):
+class ShowMemoryParser(BaseParser[ShowMemoryResult, "ShowMemoryResultWithNulls"]):
     """Parser for 'show memory' command on Cisco FTD.
 
     Parses memory utilization output showing free, used, and total

@@ -1,12 +1,15 @@
 """Parser for 'show clock' command on IOS-XE, IOS, and NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_clock import ShowClockResultWithNulls
 
 
 class ShowClockResult(TypedDict):
@@ -23,7 +26,7 @@ class ShowClockResult(TypedDict):
 @register(OS.CISCO_NXOS, "show clock")
 @register(OS.CISCO_IOS, "show clock")
 @register(OS.CISCO_IOSXE, "show clock")
-class ShowClockParser(BaseParser[ShowClockResult]):
+class ShowClockParser(BaseParser[ShowClockResult, "ShowClockResultWithNulls"]):
     """Parser for 'show clock' command.
 
     Parses the system clock output into structured components.

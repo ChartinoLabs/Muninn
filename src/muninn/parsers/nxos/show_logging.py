@@ -1,12 +1,15 @@
 """NX-OS logging configuration, excluding event history."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_logging import ShowLoggingResultWithNulls
 
 
 class Destination(TypedDict):
@@ -69,7 +72,7 @@ def _destination(result: ShowLoggingResult, dest: re.Match[str]) -> None:
 
 
 @register(OS.CISCO_NXOS, "show logging")
-class ShowLoggingParser(BaseParser[ShowLoggingResult]):
+class ShowLoggingParser(BaseParser[ShowLoggingResult, "ShowLoggingResultWithNulls"]):
     """Parse the settings before the severity legend and messages."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LOGGING})

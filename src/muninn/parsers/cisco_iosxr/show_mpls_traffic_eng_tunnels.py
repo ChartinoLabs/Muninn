@@ -1,12 +1,17 @@
 """Parse IOS-XR show mpls traffic-eng tunnels."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_traffic_eng_tunnels import (
+        ShowMplsTrafficEngTunnelsResultWithNulls,
+    )
 
 
 class Tunnel(TypedDict, total=False):
@@ -166,7 +171,10 @@ class _MplsTrafficEngTunnelsTable:
 @register(OS.CISCO_IOSXR, r"show mpls traffic-eng tunnels (?P<tunnel>\d+)")
 @register(OS.CISCO_IOSXR, "show mpls traffic-eng tunnels")
 class ShowMplsTrafficEngTunnelsParser(
-    _MplsTrafficEngTunnelsTable, BaseParser[ShowMplsTrafficEngTunnelsResult]
+    _MplsTrafficEngTunnelsTable,
+    BaseParser[
+        ShowMplsTrafficEngTunnelsResult, "ShowMplsTrafficEngTunnelsResultWithNulls"
+    ],
 ):
     """Parse the full table."""
 
@@ -178,7 +186,10 @@ class ShowMplsTrafficEngTunnelsParser(
 
 @register(OS.CISCO_IOSXR, r"show mpls traffic-eng tunnel (?P<tunnel>\d+)")
 class ShowMplsTrafficEngTunnelParser(
-    _MplsTrafficEngTunnelsTable, BaseParser[ShowMplsTrafficEngTunnelsResult]
+    _MplsTrafficEngTunnelsTable,
+    BaseParser[
+        ShowMplsTrafficEngTunnelsResult, "ShowMplsTrafficEngTunnelsResultWithNulls"
+    ],
 ):
     """Read additional path-selection constraints on a numbered tunnel."""
 

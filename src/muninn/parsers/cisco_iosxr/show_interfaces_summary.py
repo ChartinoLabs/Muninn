@@ -1,12 +1,17 @@
 """Parser for 'show interfaces summary' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_interfaces_summary import (
+        ShowInterfacesSummaryResultWithNulls,
+    )
 
 
 class InterfaceTypeSummaryEntry(TypedDict):
@@ -30,7 +35,9 @@ class ShowInterfacesSummaryResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show interfaces summary")
-class ShowInterfacesSummaryParser(BaseParser[ShowInterfacesSummaryResult]):
+class ShowInterfacesSummaryParser(
+    BaseParser[ShowInterfacesSummaryResult, "ShowInterfacesSummaryResultWithNulls"]
+):
     """Parser for 'show interfaces summary' command on Cisco IOS-XR.
 
     Parses the tabular interface type summary into structured counts

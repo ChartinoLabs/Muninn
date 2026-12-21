@@ -1,13 +1,18 @@
 """Parser for 'show subscriber lite-session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_subscriber_lite_session import (
+        ShowSubscriberLiteSessionResultWithNulls,
+    )
 
 
 class SubscriberLiteSessionEntry(TypedDict):
@@ -50,7 +55,11 @@ def _parse_lite_row(line: str) -> SubscriberLiteSessionEntry | None:
 
 
 @register(OS.CISCO_IOSXE, "show subscriber lite-session")
-class ShowSubscriberLiteSessionParser(BaseParser[ShowSubscriberLiteSessionResult]):
+class ShowSubscriberLiteSessionParser(
+    BaseParser[
+        ShowSubscriberLiteSessionResult, "ShowSubscriberLiteSessionResultWithNulls"
+    ]
+):
     """Parser for 'show subscriber lite-session' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

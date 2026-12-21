@@ -1,12 +1,15 @@
 """Parser for 'show processes' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_processes import ShowProcessesResultWithNulls
 
 
 class ProcessEntry(TypedDict):
@@ -38,7 +41,9 @@ _NOT_RUNNING_PATTERN = re.compile(
 
 
 @register(OS.CISCO_NXOS, "show processes")
-class ShowProcessesParser(BaseParser[ShowProcessesResult]):
+class ShowProcessesParser(
+    BaseParser[ShowProcessesResult, "ShowProcessesResultWithNulls"]
+):
     """Parser for 'show processes' command.
 
     Example output:

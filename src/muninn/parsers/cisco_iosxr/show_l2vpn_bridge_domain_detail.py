@@ -9,7 +9,7 @@ L2 settings (MAC learning, flooding, snooping, ...).
 
 import re
 from collections.abc import Callable, Iterator
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,6 +17,11 @@ from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_bridge_domain_detail import (
+        ShowL2vpnBridgeDomainDetailResultWithNulls,
+    )
 
 
 class FloodingSettings(TypedDict):
@@ -911,7 +916,10 @@ def _handle_line(line: str, st: _State) -> None:
 @register(OS.CISCO_IOSXR, r"show l2vpn bridge-domain detail location (?P<location>\S+)")
 @register(OS.CISCO_IOSXR, "show l2vpn bridge-domain detail")
 class ShowL2vpnBridgeDomainDetailParser(
-    BaseParser["ShowL2vpnBridgeDomainDetailResult"],
+    BaseParser[
+        "ShowL2vpnBridgeDomainDetailResult",
+        "ShowL2vpnBridgeDomainDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show l2vpn bridge-domain detail' on IOS-XR."""
 

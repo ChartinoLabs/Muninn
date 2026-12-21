@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show ip cef' output."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.patterns import INTERFACE_NAME_RE, IPV4_ADDRESS_RE, IPV4_PREFIX_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_cef import CefResultWithNulls
 
 
 class CefResult(TypedDict):
@@ -44,7 +47,7 @@ def _add_path(paths: dict[str, list[str]], row: str) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip cef")
-class ShowIpCefParser(BaseParser[CefResult]):
+class ShowIpCefParser(BaseParser[CefResult, "CefResultWithNulls"]):
     """Parse the IPv4 CEF forwarding table."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

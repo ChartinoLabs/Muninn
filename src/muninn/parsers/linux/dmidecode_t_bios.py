@@ -1,12 +1,15 @@
 """Parser for 'dmidecode -t bios' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.dmidecode_t_bios import DmidecodeBiosResultWithNulls
 
 
 class DmidecodeBiosResult(TypedDict):
@@ -106,7 +109,9 @@ def _set_field(result: dict[str, object], key: str, value: str) -> None:
 
 
 @register(OS.LINUX, "dmidecode -t bios")
-class DmidecodeBiosParser(BaseParser[DmidecodeBiosResult]):
+class DmidecodeBiosParser(
+    BaseParser[DmidecodeBiosResult, "DmidecodeBiosResultWithNulls"]
+):
     """Parser for 'dmidecode -t bios' command.
 
     Parses BIOS information from dmidecode output including vendor,

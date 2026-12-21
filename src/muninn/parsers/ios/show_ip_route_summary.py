@@ -1,12 +1,15 @@
 """Parser for 'show ip route summary' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_route_summary import ShowIpRouteSummaryResultWithNulls
 
 
 class RoutingTableInfo(TypedDict):
@@ -247,7 +250,9 @@ def _attach_ospf_subdetail(
 
 @register(OS.CISCO_IOS, "show ip route summary")
 @register(OS.CISCO_IOSXE, "show ip route summary")
-class ShowIpRouteSummaryParser(BaseParser["ShowIpRouteSummaryResult"]):
+class ShowIpRouteSummaryParser(
+    BaseParser["ShowIpRouteSummaryResult", "ShowIpRouteSummaryResultWithNulls"]
+):
     """Parser for 'show ip route summary' command.
 
     Example output:
