@@ -650,12 +650,57 @@ def _registered_commands(
     ]
 
 
-def parse_directly(parser_cls: type[BaseParser[Any, Any]], output: str) -> object:
-    """Run one parser for a direct call, with the exceptions ``Muninn`` raises.
+@functools.cache
+def _direct_runtime() -> MuninnRuntime | None:
+    """Return the runtime direct calls use for local parsers, None if none are set.
 
-    The call doesn't say which OS the output came from. If the OSes the parser is
-    registered for disagree on whether the output has data, the parser decides.
+    The configuration is read once per process: reading it costs about 60 times
+    as much as a typical parse.
     """
+    runtime = MuninnRuntime()
+    if not runtime.configuration.get_autoload_parser_paths():
+        return None
+    runtime.reload_configuration = False
+    runtime.load_builtin_parsers()
+    return runtime
+
+
+@functools.cache
+def _local_route(parser_cls: type[BaseParser[Any, Any]]) -> tuple[OS, str] | None:
+    """Return the first registration a local parser also handles, if any."""
+    runtime = _direct_runtime()
+    if runtime is None:
+        return None
+    runtime.load_configured_parsers()
+    order = _source_order_for_mode(runtime.configuration.get_execution_mode())
+    # ponytail: looks up pattern registrations by their doc template, so a local
+    # override of a pattern command whose template doesn't match its own regex is
+    # missed; compare registrations directly if that comes up.
+    for os, command in _registered_commands(parser_cls):
+        try:
+            candidates = runtime.registry.get_parser_candidates(os, command, order)
+        except ParserNotFoundError:
+            continue
+        if any(candidate.source == "local" for candidate in candidates):
+            return os, command
+    return None
+
+
+def select_directly(
+    parser_cls: type[BaseParser[Any, Any]], output: str
+) -> tuple[type[BaseParser[Any, Any]], object]:
+    """Run a direct call the way ``Muninn`` would, and say which parser answered.
+
+    When a configured local parser handles one of the parser's commands, the call
+    goes through ``Muninn``'s selection, with its execution mode and fallback.
+    Otherwise only this parser runs. The call doesn't say which OS the output came
+    from. If the OSes the parser is registered for disagree on whether the output
+    has data, the parser decides.
+    """
+    runtime = _direct_runtime()
+    if runtime and (route := _local_route(parser_cls)):
+        return runtime._select(*route, output)
+
     commands = _registered_commands(parser_cls)
     errors = [output_error(os, command, output) for os, command in commands]
     known = next((error for error in errors if error), None)
@@ -671,12 +716,17 @@ def parse_directly(parser_cls: type[BaseParser[Any, Any]], output: str) -> objec
     except Exception as exc:
         msg = f"{name} raised {type(exc).__name__}: {exc}"
         raise known or ParseError(os.value.name, command, msg) from exc
-    if result is None or (
-        _is_invalid_result(result) and Configuration().get_fallback_on_invalid_result()
-    ):
+    if result is None or (_is_invalid_result(result) and _fallback_on_invalid()):
         msg = f"{name} returned an invalid result ({result!r})"
         raise known or ParseError(os.value.name, command, msg)
-    return result
+    return parser_cls, result
+
+
+@functools.cache
+def _fallback_on_invalid() -> bool:
+    runtime = _direct_runtime()
+    configuration = runtime.configuration if runtime else Configuration()
+    return configuration.get_fallback_on_invalid_result()
 
 
 def _is_invalid_result(result: object) -> bool:
@@ -743,6 +793,39 @@ def _shared_builtin_registry() -> tuple[RuntimeRegistry, tuple[str, ...]]:
         return _builtin_registry
 
 
+def _import_local_parsers(
+    registry: RuntimeRegistry,
+    paths: list[str | Path] | tuple[str | Path, ...],
+) -> list[str]:
+    """Import the modules under each path and register their parsers as local."""
+    imported_modules: list[str] = []
+    for path in paths:
+        resolved_path = Path(path).expanduser().resolve()
+        if not resolved_path.exists() or not resolved_path.is_dir():
+            msg = f"Parser path does not exist or is not a directory: {resolved_path}"
+            raise ValueError(msg)
+
+        path_str = str(resolved_path)
+        if path_str not in sys.path:
+            sys.path.insert(0, path_str)
+
+        for module_info in pkgutil.walk_packages([path_str]):
+            module = importlib.import_module(module_info.name)
+            _register_module_parsers(registry, module, source="local")
+            imported_modules.append(module_info.name)
+    return imported_modules
+
+
+@functools.cache
+def _shared_local_registry(
+    paths: tuple[Path, ...], builtins: RuntimeRegistry | None
+) -> RuntimeRegistry:
+    """Return the configured local parsers, registered once per process."""
+    registry = RuntimeRegistry(base=builtins)
+    _import_local_parsers(registry, paths)
+    return registry
+
+
 class MuninnRuntime:
     """Runtime with its own configuration and parser registry.
 
@@ -758,8 +841,10 @@ class MuninnRuntime:
         """Create a runtime with its own configuration and registry."""
         self.configuration = configuration or Configuration()
         self.registry = RuntimeRegistry()
+        self.reload_configuration = True
         self._autoload_builtins = autoload_builtins
         self._builtins_loaded = False
+        self._configured_paths: tuple[Path, ...] | None = None
 
     def load_builtin_parsers(self) -> list[str]:
         """Make the built-in parsers available to this runtime.
@@ -767,9 +852,9 @@ class MuninnRuntime:
         The first call in a process imports and registers them; later calls,
         from this or any other runtime, reuse that registry.
         """
-        builtin_registry, imported_modules = _shared_builtin_registry()
-        self.registry.set_base(builtin_registry)
+        imported_modules = _shared_builtin_registry()[1]
         self._builtins_loaded = True
+        self.registry.set_base(self._shared_base())
         return list(imported_modules)
 
     def load_local_parsers(
@@ -780,26 +865,23 @@ class MuninnRuntime:
         overlay_paths = (
             self.configuration.get_parser_paths() if paths is None else paths
         )
-        imported_modules: list[str] = []
+        return _import_local_parsers(self.registry, overlay_paths)
 
-        for path in overlay_paths:
-            resolved_path = Path(path).expanduser().resolve()
-            if not resolved_path.exists() or not resolved_path.is_dir():
-                msg = (
-                    f"Parser path does not exist or is not a directory: {resolved_path}"
-                )
-                raise ValueError(msg)
+    def load_configured_parsers(self) -> None:
+        """Use the parser paths set by env var or API, once; later calls do nothing.
 
-            path_str = str(resolved_path)
-            if path_str not in sys.path:
-                sys.path.insert(0, path_str)
+        The parsers come from a registry shared by every runtime with the same
+        paths, so a new runtime doesn't import and register them again.
+        """
+        if self._configured_paths is None:
+            self._configured_paths = self.configuration.get_autoload_parser_paths()
+            self.registry.set_base(self._shared_base())
 
-            for module_info in pkgutil.walk_packages([path_str]):
-                module = importlib.import_module(module_info.name)
-                _register_module_parsers(self.registry, module, source="local")
-                imported_modules.append(module_info.name)
-
-        return imported_modules
+    def _shared_base(self) -> RuntimeRegistry | None:
+        builtins = _shared_builtin_registry()[0] if self._builtins_loaded else None
+        if not self._configured_paths:
+            return builtins
+        return _shared_local_registry(self._configured_paths, builtins)
 
     def _prepare_parse_candidates(
         self,
@@ -811,7 +893,9 @@ class MuninnRuntime:
         if self._autoload_builtins and not self._builtins_loaded:
             self.load_builtin_parsers()
 
-        self.configuration.reload()
+        if self.reload_configuration:
+            self.configuration.reload()
+        self.load_configured_parsers()
         execution_mode = self.configuration.get_execution_mode()
         source_order = _source_order_for_mode(execution_mode)
         candidates = self.registry.get_parser_candidates(

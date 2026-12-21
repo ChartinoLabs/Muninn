@@ -39,9 +39,9 @@ def _checked(parse: Callable[..., Any]) -> Callable[..., Any]:
     def checked(cls: "type[BaseParser[Any, Any]]", output: str) -> object:
         if _running.get() or "_muninn_registrations" not in vars(cls):
             return parse(cls, output)
-        from muninn.runtime import parse_directly
+        from muninn.runtime import select_directly
 
-        return parse_directly(cls, output)
+        return select_directly(cls, output)[1]
 
     return checked
 
@@ -110,7 +110,12 @@ class BaseParser(ABC, Generic[T_co, Nulls_co]):
         Returns:
             The result of ``parse`` with every field of its schema present.
         """
-        return fill_nulls(cls.parse(output), cls.result_schema())
+        if _running.get() or "_muninn_registrations" not in vars(cls):
+            return fill_nulls(cls.parse(output), cls.result_schema())
+        from muninn.runtime import select_directly
+
+        parser, result = select_directly(cls, output)
+        return fill_nulls(result, parser.result_schema())
 
     @classmethod
     def result_schema(cls) -> Any:  # noqa: ANN401

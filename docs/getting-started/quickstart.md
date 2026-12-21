@@ -74,6 +74,8 @@ print(result["timezone"])
 # UTC
 ```
 
+A direct call follows the same [local parser](../user-guide/local-parsers.md) overrides and fallback as `Muninn`.
+
 ## Handling Unreported Fields
 
 By default, `parse()` omits any field absent from the CLI output. You can call `parse_without_nulls()` to make that behavior explicit, or `parse_with_nulls()` to include unreported fields as `None`. Importing the parser directly gives you typed results for both:
