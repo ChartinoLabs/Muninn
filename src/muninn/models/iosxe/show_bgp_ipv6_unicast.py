@@ -28,7 +28,7 @@ class PathEntryModel(MuninnModel):
     locprf: int | None = None
     weight: int
     as_path: str | None = None
-    origin: str
+    origin: str | None = None
 
 
 class RouteEntryModel(MuninnModel):
@@ -48,7 +48,7 @@ class RdEntryModel(MuninnModel):
     af_private_import_to_af: str | None = None
     pfx_count: int | None = None
     pfx_limit: int | None = None
-    routes: dict[str, RouteEntryModel]
+    routes: dict[str, RouteEntryModel] | None = None
 
 
 class AddressFamilyEntryModel(MuninnModel):

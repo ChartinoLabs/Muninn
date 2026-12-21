@@ -23,7 +23,7 @@ class ShowArchiveModel(MuninnModel):
     max_archive_count: int | None = None
     current_count: int | None = None
     next_filename: str | None = None
-    entries: dict[str, ArchiveEntryModel]
+    entries: dict[str, ArchiveEntryModel] | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

@@ -23,7 +23,7 @@ class PathEntry(TypedDict):
     locprf: NotRequired[int]
     weight: int
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteEntry(TypedDict):
@@ -52,7 +52,7 @@ class RdEntry(TypedDict):
     af_private_import_to_af: NotRequired[str]
     pfx_count: NotRequired[int]
     pfx_limit: NotRequired[int]
-    routes: dict[str, RouteEntry]
+    routes: NotRequired[dict[str, RouteEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -209,8 +209,9 @@ def _build_path_entry(
         "status_codes": status_codes,
         "next_hop": next_hop,
         "weight": weight,
-        "origin": origin,
     }
+    if origin:
+        entry["origin"] = origin
     if path_type:
         entry["path_type"] = path_type
     if as_path:
@@ -418,15 +419,15 @@ def _handle_rd_line(stripped: str, sec: _AfSectionState) -> bool:
     m = _RD_RE.match(stripped)
     if not m:
         return False
-    _finalize_rd(sec.current_rd, sec.routes, sec.rd_entries)
+    _finalize_rd(sec)
     sec.current_rd = m.group("rd")
-    rd_entry: RdEntry = {"rd": sec.current_rd, "routes": {}}
+    rd_entry: RdEntry = {"rd": sec.current_rd}
     if m.group("vrf"):
         rd_entry["default_vrf"] = m.group("vrf")
     if m.group("vrf_rid"):
         rd_entry["vrf_router_id"] = m.group("vrf_rid")
     sec.rd_entries[sec.current_rd] = rd_entry
-    sec.routes = rd_entry["routes"]
+    sec.routes = {}
     sec.route_state = _RouteState()
     return True
 
@@ -492,7 +493,7 @@ def _process_af_line(line: str, stripped: str, sec: _AfSectionState) -> None:
 
 def _build_af_result(sec: _AfSectionState) -> AddressFamilyEntry:
     """Finalize and return the address family entry from accumulated state."""
-    _finalize_rd(sec.current_rd, sec.routes, sec.rd_entries)
+    _finalize_rd(sec)
 
     if sec.rd_entries:
         sec.af_entry["route_distinguishers"] = sec.rd_entries
@@ -524,14 +525,10 @@ def _parse_af_section(lines: list[str], start: int) -> tuple[AddressFamilyEntry,
     return _build_af_result(sec), idx
 
 
-def _finalize_rd(
-    current_rd: str | None,
-    routes: dict[str, RouteEntry],
-    rd_entries: dict[str, RdEntry],
-) -> None:
-    """Store the current routes into their RD entry if applicable."""
-    if current_rd and current_rd in rd_entries:
-        rd_entries[current_rd]["routes"] = routes
+def _finalize_rd(sec: _AfSectionState) -> None:
+    """A route distinguisher can report policies without a route table."""
+    if sec.current_rd and sec.cols is not None:
+        sec.rd_entries[sec.current_rd]["routes"] = sec.routes
 
 
 @register(OS.CISCO_IOSXE, "show bgp all")

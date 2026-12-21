@@ -29,7 +29,7 @@ class ShowArchiveResult(TypedDict):
     max_archive_count: NotRequired[int]
     current_count: NotRequired[int]
     next_filename: NotRequired[str]
-    entries: dict[str, ArchiveEntry]
+    entries: NotRequired[dict[str, ArchiveEntry]]
 
 
 # Regex patterns
@@ -83,7 +83,7 @@ def _try_parse_entry(stripped: str, result: ShowArchiveResult) -> bool:
     }
     if is_most_recent:
         entry["most_recent"] = True
-    result["entries"][str(number)] = entry
+    result.setdefault("entries", {})[str(number)] = entry
     return True
 
 
@@ -107,7 +107,7 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult, "ShowArchiveResultWithNull
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        result: ShowArchiveResult = {"entries": {}}
+        result: ShowArchiveResult = {}
         found_content = False
 
         for line in output.splitlines():
@@ -116,6 +116,7 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult, "ShowArchiveResultWithNull
                 continue
 
             if stripped.startswith("Archive #"):
+                result.setdefault("entries", {})
                 found_content = True
                 continue
 
@@ -133,4 +134,6 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult, "ShowArchiveResultWithNull
             msg = "No archive data found in output"
             raise ValueError(msg)
 
+        if result.get("current_count") == 0:
+            result.setdefault("entries", {})
         return result
