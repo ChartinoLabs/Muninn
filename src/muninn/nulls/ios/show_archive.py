@@ -20,4 +20,4 @@ class ShowArchiveResultWithNulls(TypedDict):
     max_archive_count: int | None
     current_count: int | None
     next_filename: str | None
-    entries: dict[str, ArchiveEntryWithNulls]
+    entries: dict[str, ArchiveEntryWithNulls] | None

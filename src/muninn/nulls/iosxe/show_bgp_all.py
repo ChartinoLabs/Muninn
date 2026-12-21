@@ -25,7 +25,7 @@ class PathEntryWithNulls(TypedDict):
     locprf: int | None
     weight: int
     as_path: str | None
-    origin: str
+    origin: str | None
 
 
 class RouteEntryWithNulls(TypedDict):
@@ -45,7 +45,7 @@ class RdEntryWithNulls(TypedDict):
     af_private_import_to_af: str | None
     pfx_count: int | None
     pfx_limit: int | None
-    routes: dict[str, RouteEntryWithNulls]
+    routes: dict[str, RouteEntryWithNulls] | None
 
 
 class AddressFamilyEntryWithNulls(TypedDict):

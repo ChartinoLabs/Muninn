@@ -21,7 +21,7 @@ class CdpNeighborEntryModel(MuninnModel):
 class ShowCdpNeighborsModel(MuninnModel):
     """Schema for 'show cdp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, CdpNeighborEntryModel]]
+    neighbors: dict[str, dict[str, dict[str, CdpNeighborEntryModel]]]
     total_entries: int | None = None
 
     @classmethod

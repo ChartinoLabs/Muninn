@@ -25,7 +25,7 @@ class CdpNeighborEntry(TypedDict):
 class ShowCdpNeighborsResult(TypedDict):
     """Schema for 'show cdp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, CdpNeighborEntry]]
+    neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]]
     total_entries: NotRequired[int]
 
 
@@ -175,14 +175,14 @@ class ShowCdpNeighborsParser(
     @classmethod
     def _add_neighbor(
         cls,
-        neighbors: dict[str, dict[str, CdpNeighborEntry]],
+        neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]],
         local_intf: str,
         device_id: str,
         entry: CdpNeighborEntry,
     ) -> None:
         if local_intf not in neighbors:
             neighbors[local_intf] = {}
-        neighbors[local_intf][device_id] = entry
+        neighbors[local_intf].setdefault(device_id, {})[entry["port_id"]] = entry
 
     @classmethod
     def parse(cls, output: str) -> ShowCdpNeighborsResult:
@@ -192,7 +192,7 @@ class ShowCdpNeighborsParser(
             output: Raw CLI output from command.
 
         Returns:
-            Parsed CDP neighbors keyed by local interface, then device_id.
+            Parsed CDP neighbors keyed by local interface, device ID and port ID.
             Empty when the device lists no neighbors.
 
         Raises:
@@ -201,7 +201,7 @@ class ShowCdpNeighborsParser(
         lines = output.splitlines()
         start_idx = cls._find_data_start(lines)
 
-        neighbors: dict[str, dict[str, CdpNeighborEntry]] = {}
+        neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]] = {}
         total_entries: int | None = None
         pending_device_id: str | None = None
 

@@ -18,5 +18,5 @@ class CdpNeighborEntryWithNulls(TypedDict):
 class ShowCdpNeighborsResultWithNulls(TypedDict):
     """Schema for 'show cdp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, CdpNeighborEntryWithNulls]]
+    neighbors: dict[str, dict[str, dict[str, CdpNeighborEntryWithNulls]]]
     total_entries: int | None
