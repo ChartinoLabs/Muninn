@@ -1,0 +1,44 @@
+{
+  "os": "cisco_viptela",
+  "command": "show aaa users last-login",
+  "schema": {
+    "name": "ShowAaaUsersLastLoginResult",
+    "fields": {
+      "users": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "LastLogin",
+            "fields": {
+              "last_login": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show aaa users last-login",
+      "input": "NAME        LAST LOGIN\n---------------------------------\nadmin       2026-12-21T03:33:41\nciscotacro  never\nciscotacrw  never\n",
+      "expected": {
+        "users": {
+          "admin": {
+            "last_login": "2026-12-21T03:33:41"
+          },
+          "ciscotacro": {
+            "last_login": "never"
+          },
+          "ciscotacrw": {
+            "last_login": "never"
+          }
+        }
+      }
+    }
+  ]
+}

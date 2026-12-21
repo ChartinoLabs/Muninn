@@ -1,0 +1,61 @@
+{
+  "os": "cisco_viptela",
+  "command": "show orchestrator valid-vedges",
+  "schema": {
+    "name": "ShowOrchestratorValidVedgesResult",
+    "fields": {
+      "vedges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ValidVedge",
+            "fields": {
+              "serial_number": {
+                "type": "str",
+                "required": false
+              },
+              "validity": {
+                "type": "str",
+                "required": false
+              },
+              "org": {
+                "type": "str",
+                "required": false
+              },
+              "hardware_installed_serial_number": {
+                "type": "str",
+                "required": false
+              },
+              "subject_serial_number": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 validator capture of show orchestrator valid-vedges",
+      "input": "orchestrator valid-vedges C8K-95DC7FC6-19CE-4577-A3FC-E16EDE6B7984\n serial-number                    E3D3A5F14491F0B6\n validity                         valid\n org                              huginn-lab\n hardware-installed-serial-number N/A\n subject-serial-number            N/A\norchestrator valid-vedges C8K-D4B78100-0D7A-47AE-AC93-E9E8B818A980\n serial-number                    F95737457A59EFBF\n validity                         valid\n org                              huginn-lab\n hardware-installed-serial-number N/A\n subject-serial-number            N/A\n",
+      "expected": {
+        "vedges": {
+          "C8K-95DC7FC6-19CE-4577-A3FC-E16EDE6B7984": {
+            "serial_number": "E3D3A5F14491F0B6",
+            "validity": "valid",
+            "org": "huginn-lab"
+          },
+          "C8K-D4B78100-0D7A-47AE-AC93-E9E8B818A980": {
+            "serial_number": "F95737457A59EFBF",
+            "validity": "valid",
+            "org": "huginn-lab"
+          }
+        }
+      }
+    }
+  ]
+}

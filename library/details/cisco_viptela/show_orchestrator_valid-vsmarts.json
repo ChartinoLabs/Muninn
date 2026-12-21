@@ -1,0 +1,41 @@
+{
+  "os": "cisco_viptela",
+  "command": "show orchestrator valid-vsmarts",
+  "schema": {
+    "name": "ShowOrchestratorValidVsmartsResult",
+    "fields": {
+      "vsmarts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "ValidVsmart",
+            "fields": {
+              "org": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 validator capture of show orchestrator valid-vsmarts",
+      "input": "SERIAL NUMBER     ORG\n------------------------------\n1F3A83C6D4202E1D  huginn-lab\n8BB4520BBBCEF962  huginn-lab\n",
+      "expected": {
+        "vsmarts": {
+          "1F3A83C6D4202E1D": {
+            "org": "huginn-lab"
+          },
+          "8BB4520BBBCEF962": {
+            "org": "huginn-lab"
+          }
+        }
+      }
+    }
+  ]
+}

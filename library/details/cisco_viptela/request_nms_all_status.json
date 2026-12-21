@@ -1,0 +1,141 @@
+{
+  "os": "cisco_viptela",
+  "command": "request nms all status",
+  "schema": {
+    "name": "RequestNmsAllStatusResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "NmsService",
+            "fields": {
+              "enabled": {
+                "type": "bool",
+                "required": true
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "pid": {
+                "type": "int",
+                "required": false
+              },
+              "running_seconds": {
+                "type": "int",
+                "required": false
+              },
+              "native_metrics_status": {
+                "type": "str",
+                "required": false
+              },
+              "server_load_metrics_status": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 manager console capture of request nms all status",
+      "input": "NMS service proxy\n\tEnabled: true\n\tStatus: running PID:27053 for 4702s\nNMS service proxy rate limit\n\tEnabled: true\n\tStatus: running PID:27326 for 4699s\nNMS application server\n\tEnabled: true\n\tStatus: running PID:26864 for 4703s\nNMS configuration database\n\tEnabled: true\n\tStatus: running PID:23623 for 4731s\n\tNative metrics status: ENABLED\n\tServer-load metrics status: ENABLED\nNMS coordination server\n\tEnabled: true\n\tStatus: running PID:25820 for 4710s\nNMS messaging server\n\tEnabled: true\n\tStatus: running PID:28673 for 4679s\nNMS statistics database\n\tEnabled: false\n\tStatus: not running\nNMS data collection agent\n\tEnabled: true\n\tStatus: running PID:27019 for 4707s\nNMS CloudAgent v2\n\tEnabled: true\n\tStatus: running PID:25780 for 4712s\nNMS cloud agent\n\tEnabled: true\n\tStatus:  running PID:22979 for 4740s\nNMS SDAVC server\n\tEnabled: false\n\tStatus: not running\nNMS SDAVC gateway\n\tEnabled: false\n\tStatus: not running\nvManage Device Data Collector\n\tEnabled: true\n\tStatus: running PID:25610 for 4726s\nNMS OLAP database\n\tEnabled: true\n\tStatus: running PID:27662 for 4698s\nvManage Reporting\n\tEnabled: true\n\tStatus: running PID:25721 for 4713s\n",
+      "expected": {
+        "services": {
+          "NMS service proxy": {
+            "enabled": true,
+            "status": "running",
+            "pid": 27053,
+            "running_seconds": 4702
+          },
+          "NMS service proxy rate limit": {
+            "enabled": true,
+            "status": "running",
+            "pid": 27326,
+            "running_seconds": 4699
+          },
+          "NMS application server": {
+            "enabled": true,
+            "status": "running",
+            "pid": 26864,
+            "running_seconds": 4703
+          },
+          "NMS configuration database": {
+            "enabled": true,
+            "status": "running",
+            "pid": 23623,
+            "running_seconds": 4731,
+            "native_metrics_status": "ENABLED",
+            "server_load_metrics_status": "ENABLED"
+          },
+          "NMS coordination server": {
+            "enabled": true,
+            "status": "running",
+            "pid": 25820,
+            "running_seconds": 4710
+          },
+          "NMS messaging server": {
+            "enabled": true,
+            "status": "running",
+            "pid": 28673,
+            "running_seconds": 4679
+          },
+          "NMS statistics database": {
+            "enabled": false,
+            "status": "not running"
+          },
+          "NMS data collection agent": {
+            "enabled": true,
+            "status": "running",
+            "pid": 27019,
+            "running_seconds": 4707
+          },
+          "NMS CloudAgent v2": {
+            "enabled": true,
+            "status": "running",
+            "pid": 25780,
+            "running_seconds": 4712
+          },
+          "NMS cloud agent": {
+            "enabled": true,
+            "status": "running",
+            "pid": 22979,
+            "running_seconds": 4740
+          },
+          "NMS SDAVC server": {
+            "enabled": false,
+            "status": "not running"
+          },
+          "NMS SDAVC gateway": {
+            "enabled": false,
+            "status": "not running"
+          },
+          "vManage Device Data Collector": {
+            "enabled": true,
+            "status": "running",
+            "pid": 25610,
+            "running_seconds": 4726
+          },
+          "NMS OLAP database": {
+            "enabled": true,
+            "status": "running",
+            "pid": 27662,
+            "running_seconds": 4698
+          },
+          "vManage Reporting": {
+            "enabled": true,
+            "status": "running",
+            "pid": 25721,
+            "running_seconds": 4713
+          }
+        }
+      }
+    }
+  ]
+}

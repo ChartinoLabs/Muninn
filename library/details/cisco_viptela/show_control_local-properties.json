@@ -1,0 +1,406 @@
+{
+  "os": "cisco_viptela",
+  "command": "show control local-properties",
+  "schema": {
+    "name": "ShowControlLocalPropertiesResult",
+    "fields": {
+      "personality": {
+        "type": "str",
+        "required": false
+      },
+      "sp_organization_name": {
+        "type": "str",
+        "required": false
+      },
+      "organization_name": {
+        "type": "str",
+        "required": false
+      },
+      "root_ca_chain_status": {
+        "type": "str",
+        "required": false
+      },
+      "root_ca_crl_status": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_status": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_validity": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_not_valid_before": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_not_valid_after": {
+        "type": "str",
+        "required": false
+      },
+      "dns_name": {
+        "type": "str",
+        "required": false
+      },
+      "site_id": {
+        "type": "int",
+        "required": false
+      },
+      "domain_id": {
+        "type": "int",
+        "required": false
+      },
+      "protocol": {
+        "type": "str",
+        "required": false
+      },
+      "tls_port": {
+        "type": "int",
+        "required": false
+      },
+      "system_ip": {
+        "type": "str",
+        "required": false
+      },
+      "chassis_number": {
+        "type": "str",
+        "required": false
+      },
+      "serial_number": {
+        "type": "str",
+        "required": false
+      },
+      "subject_serial_number": {
+        "type": "str",
+        "required": false
+      },
+      "cloud_hosted": {
+        "type": "bool",
+        "required": false
+      },
+      "token": {
+        "type": "str",
+        "required": false
+      },
+      "retry_interval": {
+        "type": "str",
+        "required": false
+      },
+      "no_activity_exp_interval": {
+        "type": "str",
+        "required": false
+      },
+      "dns_cache_ttl": {
+        "type": "str",
+        "required": false
+      },
+      "port_hopped": {
+        "type": "bool",
+        "required": false
+      },
+      "time_since_last_port_hop": {
+        "type": "str",
+        "required": false
+      },
+      "cdb_locked": {
+        "type": "bool",
+        "required": false
+      },
+      "mrf_management_region": {
+        "type": "bool",
+        "required": false
+      },
+      "region_id_set": {
+        "type": "str",
+        "required": false
+      },
+      "number_vbond_peers": {
+        "type": "int",
+        "required": false
+      },
+      "vbond_peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "VbondPeer",
+            "fields": {
+              "ip": {
+                "type": "str",
+                "required": true
+              },
+              "port": {
+                "type": "int",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      },
+      "number_active_wan_interfaces": {
+        "type": "int",
+        "required": false
+      },
+      "wan_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "WanInterface",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true
+              },
+              "public_ipv4": {
+                "type": "str",
+                "required": true
+              },
+              "public_port": {
+                "type": "int",
+                "required": true
+              },
+              "private_ipv4": {
+                "type": "str",
+                "required": true
+              },
+              "private_ipv6": {
+                "type": "str",
+                "required": true
+              },
+              "private_port": {
+                "type": "int",
+                "required": true
+              },
+              "vsmart_connections": {
+                "type": "int",
+                "required": true
+              },
+              "vmanage_connections": {
+                "type": "int",
+                "required": true
+              },
+              "color": {
+                "type": "str",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              },
+              "last_connection": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 manager capture of show control local-properties",
+      "input": "personality                       vmanage\nsp-organization-name              huginn-lab\norganization-name                 huginn-lab\nroot-ca-chain-status              Installed\nroot-ca-crl-status                Not-Installed\n\ncertificate-status                Installed\ncertificate-validity              Valid\ncertificate-not-valid-before      Dec 21 02:35:47 2026 GMT\ncertificate-not-valid-after       Dec 20 02:35:47 2028 GMT\n\ndns-name                          10.10.0.13\nsite-id                           100\ndomain-id                         0\nprotocol                          dtls\ntls-port                          23456\nsystem-ip                         1.1.1.1\nchassis-num/unique-id             a2377280-2e5b-4a4a-a9ec-ca682030d1c4\nserial-num                        8BB4520BBBCEF962\nsubject-serial-num                N/A\ncloud-hosted                      no\ntoken                             -NA-\nretry-interval                    0:00:00:18\nno-activity-exp-interval          0:00:00:20\ndns-cache-ttl                     0:00:00:00\nport-hopped                       FALSE\ntime-since-last-port-hop          0:00:00:00\ncdb-locked                        false\nmrf-management-region             no\nnumber-vbond-peers                1\n\nINDEX   IP                                      PORT\n-----------------------------------------------------\n0       10.10.0.13                              12346\n\nnumber-active-wan-interfaces      8\n\n                                PUBLIC          PUBLIC PRIVATE         PRIVATE                                 PRIVATE                               LAST\nINSTANCE             INTERFACE  IPv4            PORT   IPv4            IPv6                                    PORT    VS/VM  COLOR            STATE CONNECTION\n---------------------------------------------------------------------------------------------------------------------------------------------------------------\n0        eth0       10.10.0.11      12346  10.10.0.11      ::                                      12346     1/0   default           up     0:00:00:05\n1        eth0       10.10.0.11      12446  10.10.0.11      ::                                      12446     0/0   default           up     0:00:00:05\n2        eth0       10.10.0.11      12546  10.10.0.11      ::                                      12546     0/0   default           up     0:00:00:05\n3        eth0       10.10.0.11      12646  10.10.0.11      ::                                      12646     0/0   default           up     0:00:00:05\n4        eth0       10.10.0.11      12746  10.10.0.11      ::                                      12746     0/0   default           up     0:00:00:05\n5        eth0       10.10.0.11      12846  10.10.0.11      ::                                      12846     0/0   default           up     0:00:00:05\n6        eth0       10.10.0.11      12946  10.10.0.11      ::                                      12946     0/0   default           up     0:00:00:05\n7        eth0       10.10.0.11      13046  10.10.0.11      ::                                      13046     0/0   default           up     0:00:00:05\n",
+      "expected": {
+        "personality": "vmanage",
+        "sp_organization_name": "huginn-lab",
+        "organization_name": "huginn-lab",
+        "root_ca_chain_status": "Installed",
+        "root_ca_crl_status": "Not-Installed",
+        "certificate_status": "Installed",
+        "certificate_validity": "Valid",
+        "certificate_not_valid_before": "Dec 21 02:35:47 2026 GMT",
+        "certificate_not_valid_after": "Dec 20 02:35:47 2028 GMT",
+        "dns_name": "10.10.0.13",
+        "site_id": 100,
+        "domain_id": 0,
+        "protocol": "dtls",
+        "tls_port": 23456,
+        "system_ip": "1.1.1.1",
+        "chassis_number": "a2377280-2e5b-4a4a-a9ec-ca682030d1c4",
+        "serial_number": "8BB4520BBBCEF962",
+        "cloud_hosted": false,
+        "retry_interval": "0:00:00:18",
+        "no_activity_exp_interval": "0:00:00:20",
+        "dns_cache_ttl": "0:00:00:00",
+        "port_hopped": false,
+        "time_since_last_port_hop": "0:00:00:00",
+        "cdb_locked": false,
+        "mrf_management_region": false,
+        "number_vbond_peers": 1,
+        "number_active_wan_interfaces": 8,
+        "wan_interfaces": {
+          "0": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12346,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12346,
+            "vsmart_connections": 1,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "1": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12446,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12446,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "2": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12546,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12546,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "3": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12646,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12646,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "4": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12746,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12746,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "5": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12846,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12846,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "6": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 12946,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 12946,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          },
+          "7": {
+            "interface": "eth0",
+            "public_ipv4": "10.10.0.11",
+            "public_port": 13046,
+            "private_ipv4": "10.10.0.11",
+            "private_ipv6": "::",
+            "private_port": 13046,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:05"
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show control local-properties",
+      "input": "personality                       vsmart\nsp-organization-name              huginn-lab\norganization-name                 huginn-lab\nroot-ca-chain-status              Installed\nroot-ca-crl-status                Not-Installed\n\ncertificate-status                Installed\ncertificate-validity              Valid\ncertificate-not-valid-before      Dec 21 02:31:28 2026 GMT\ncertificate-not-valid-after       Dec 20 02:31:28 2028 GMT\n\ndns-name                          10.10.0.13\nsite-id                           100\ndomain-id                         1\nprotocol                          dtls\ntls-port                          23456\nsystem-ip                         1.1.1.2\nchassis-num/unique-id             969623a1-2220-4eae-818b-93d7cf4b1f35\nserial-num                        1F3A83C6D4202E1D\nsubject-serial-num                N/A\ntoken                             -NA-\nretry-interval                    0:00:00:15\nno-activity-exp-interval          0:00:00:20\ndns-cache-ttl                     0:00:00:00\nport-hopped                       FALSE\ntime-since-last-port-hop          0:00:00:00\ncdb-locked                        false\nregion-id-set                     N/A\nmrf-management-region             no\nnumber-vbond-peers                1\n\nINDEX   IP                                      PORT\n-----------------------------------------------------\n0       10.10.0.13                              12346\n\nnumber-active-wan-interfaces      2\n\n                                PUBLIC          PUBLIC PRIVATE         PRIVATE                                 PRIVATE                               LAST\nINSTANCE             INTERFACE  IPv4            PORT   IPv4            IPv6                                    PORT    VS/VM  COLOR            STATE CONNECTION\n---------------------------------------------------------------------------------------------------------------------------------------------------------------\n0        eth1       10.10.0.12      12346  10.10.0.12      ::                                      12346     0/1   default           up     0:00:00:09\n1        eth1       10.10.0.12      12446  10.10.0.12      ::                                      12446     0/0   default           up     0:00:00:09\n",
+      "expected": {
+        "personality": "vsmart",
+        "sp_organization_name": "huginn-lab",
+        "organization_name": "huginn-lab",
+        "root_ca_chain_status": "Installed",
+        "root_ca_crl_status": "Not-Installed",
+        "certificate_status": "Installed",
+        "certificate_validity": "Valid",
+        "certificate_not_valid_before": "Dec 21 02:31:28 2026 GMT",
+        "certificate_not_valid_after": "Dec 20 02:31:28 2028 GMT",
+        "dns_name": "10.10.0.13",
+        "site_id": 100,
+        "domain_id": 1,
+        "protocol": "dtls",
+        "tls_port": 23456,
+        "system_ip": "1.1.1.2",
+        "chassis_number": "969623a1-2220-4eae-818b-93d7cf4b1f35",
+        "serial_number": "1F3A83C6D4202E1D",
+        "retry_interval": "0:00:00:15",
+        "no_activity_exp_interval": "0:00:00:20",
+        "dns_cache_ttl": "0:00:00:00",
+        "port_hopped": false,
+        "time_since_last_port_hop": "0:00:00:00",
+        "cdb_locked": false,
+        "mrf_management_region": false,
+        "number_vbond_peers": 1,
+        "number_active_wan_interfaces": 2,
+        "wan_interfaces": {
+          "0": {
+            "interface": "eth1",
+            "public_ipv4": "10.10.0.12",
+            "public_port": 12346,
+            "private_ipv4": "10.10.0.12",
+            "private_ipv6": "::",
+            "private_port": 12346,
+            "vsmart_connections": 0,
+            "vmanage_connections": 1,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:09"
+          },
+          "1": {
+            "interface": "eth1",
+            "public_ipv4": "10.10.0.12",
+            "public_port": 12446,
+            "private_ipv4": "10.10.0.12",
+            "private_ipv6": "::",
+            "private_port": 12446,
+            "vsmart_connections": 0,
+            "vmanage_connections": 0,
+            "color": "default",
+            "state": "up",
+            "last_connection": "0:00:00:09"
+          }
+        }
+      }
+    }
+  ]
+}

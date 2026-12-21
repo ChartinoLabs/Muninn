@@ -1,0 +1,133 @@
+{
+  "os": "cisco_viptela",
+  "command": "show orchestrator local-properties",
+  "schema": {
+    "name": "ShowOrchestratorLocalPropertiesResult",
+    "fields": {
+      "personality": {
+        "type": "str",
+        "required": false
+      },
+      "sp_organization_name": {
+        "type": "str",
+        "required": false
+      },
+      "organization_name": {
+        "type": "str",
+        "required": false
+      },
+      "system_ip": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_status": {
+        "type": "str",
+        "required": false
+      },
+      "root_ca_chain_status": {
+        "type": "str",
+        "required": false
+      },
+      "root_ca_crl_status": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_validity": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_not_valid_before": {
+        "type": "str",
+        "required": false
+      },
+      "certificate_not_valid_after": {
+        "type": "str",
+        "required": false
+      },
+      "chassis_number": {
+        "type": "str",
+        "required": false
+      },
+      "serial_number": {
+        "type": "str",
+        "required": false
+      },
+      "number_active_wan_interfaces": {
+        "type": "int",
+        "required": false
+      },
+      "protocol": {
+        "type": "str",
+        "required": false
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "OrchestratorInstance",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true
+              },
+              "port": {
+                "type": "int",
+                "required": true
+              },
+              "vsmarts": {
+                "type": "int",
+                "required": true
+              },
+              "vmanages": {
+                "type": "int",
+                "required": true
+              },
+              "state": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 validator capture of show orchestrator local-properties",
+      "input": "personality                  vbond\nsp-organization-name         huginn-lab\norganization-name            huginn-lab\nsystem-ip                    1.1.1.3\ncertificate-status           Installed\nroot-ca-chain-status         Installed\nroot-ca-crl-status           Not-Installed\n\ncertificate-validity         Valid\ncertificate-not-valid-before Dec 21 02:31:28 2026 GMT\ncertificate-not-valid-after  Dec 20 02:31:28 2028 GMT\nchassis-num/unique-id        ff9f32a5-d273-460d-b40d-501564030690\nserial-num                   EAD54BFB366EC62C\nnumber-active-wan-interfaces 2\nprotocol                     dtls\n\nINSTANCE INDEX  PORT  VSMARTS  VMANAGES  STATE\n----------------------------------------------\n0        0      12346 2        8         up\n1        0      12346 2        8         up\n",
+      "expected": {
+        "personality": "vbond",
+        "sp_organization_name": "huginn-lab",
+        "organization_name": "huginn-lab",
+        "system_ip": "1.1.1.3",
+        "certificate_status": "Installed",
+        "root_ca_chain_status": "Installed",
+        "root_ca_crl_status": "Not-Installed",
+        "certificate_validity": "Valid",
+        "certificate_not_valid_after": "Dec 20 02:31:28 2028 GMT",
+        "chassis_number": "ff9f32a5-d273-460d-b40d-501564030690",
+        "serial_number": "EAD54BFB366EC62C",
+        "protocol": "dtls",
+        "instances": {
+          "0": {
+            "index": 0,
+            "port": 12346,
+            "vsmarts": 2,
+            "vmanages": 8,
+            "state": "up"
+          },
+          "1": {
+            "index": 0,
+            "port": 12346,
+            "vsmarts": 2,
+            "vmanages": 8,
+            "state": "up"
+          }
+        }
+      }
+    }
+  ]
+}

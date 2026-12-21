@@ -1,0 +1,327 @@
+{
+  "os": "cisco_viptela",
+  "command": "show control connections",
+  "schema": {
+    "name": "ShowControlConnectionsResult",
+    "fields": {
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "ControlConnection",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "configured_system_ip": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "site_id": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "domain_id": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "private_ip": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "private_port": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "public_ip": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "public_port": {
+                    "type": "int",
+                    "required": true
+                  },
+                  "organization": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "remote_color": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 manager capture of show control connections",
+      "input": "                                   PEER                                                                        PEER                                          PEER\n      PEER    PEER PEER            CONFIGURED        SITE       DOMAIN PEER                                    PRIV  PEER                                    PUB\nINDEX TYPE    PROT SYSTEM IP       SYSTEM IP       ID         ID     PRIVATE IP                              PORT  PUBLIC IP                               PORT  ORGANIZATION            REMOTE COLOR     STATE UPTIME\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n0     vsmart  dtls 1.1.1.2         1.1.1.2         100        1      10.10.0.12                              12346 10.10.0.12                              12346 huginn-lab                default         up     0:00:55:36\n0     vbond   dtls 1.1.1.3         1.1.1.3         0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n1     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n2     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n3     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n4     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n5     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n6     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n7     vbond   dtls 0.0.0.0         -               0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:55:37\n",
+      "expected": {
+        "connections": {
+          "0": {
+            "vsmart": {
+              "1.1.1.2": {
+                "protocol": "dtls",
+                "site_id": 100,
+                "domain_id": 1,
+                "private_ip": "10.10.0.12",
+                "private_port": 12346,
+                "public_ip": "10.10.0.12",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:36",
+                "configured_system_ip": "1.1.1.2"
+              }
+            },
+            "vbond": {
+              "1.1.1.3": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37",
+                "configured_system_ip": "1.1.1.3"
+              }
+            }
+          },
+          "1": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          },
+          "2": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          },
+          "3": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          },
+          "4": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          },
+          "5": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          },
+          "6": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          },
+          "7": {
+            "vbond": {
+              "0.0.0.0": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:37"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show control connections",
+      "input": "                                                                                             PEER                                          PEER\n      PEER    PEER PEER            SITE       DOMAIN PEER                                    PRIV  PEER                                    PUB\nINDEX TYPE    PROT SYSTEM IP       ID         ID     PRIVATE IP                              PORT  PUBLIC IP                               PORT  ORGANIZATION            REMOTE COLOR     STATE UPTIME\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n0     vedge   dtls 1.1.1.12        2          1      10.10.0.22                              12366 10.10.0.22                              12366 huginn-lab                default         up     0:00:02:43\n0     vbond   dtls 1.1.1.3         0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:56:55\n0     vmanage dtls 1.1.1.1         100        0      10.10.0.11                              12346 10.10.0.11                              12346 huginn-lab                default         up     0:00:55:38\n1     vedge   dtls 1.1.1.11        1          1      10.10.0.21                              12366 10.10.0.21                              12366 huginn-lab                default         up     0:00:03:14\n1     vbond   dtls 1.1.1.3         0          0      10.10.0.13                              12346 10.10.0.13                              12346 huginn-lab                default         up     0:00:56:55\n",
+      "expected": {
+        "connections": {
+          "0": {
+            "vedge": {
+              "1.1.1.12": {
+                "protocol": "dtls",
+                "site_id": 2,
+                "domain_id": 1,
+                "private_ip": "10.10.0.22",
+                "private_port": 12366,
+                "public_ip": "10.10.0.22",
+                "public_port": 12366,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:02:43"
+              }
+            },
+            "vbond": {
+              "1.1.1.3": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:56:55"
+              }
+            },
+            "vmanage": {
+              "1.1.1.1": {
+                "protocol": "dtls",
+                "site_id": 100,
+                "domain_id": 0,
+                "private_ip": "10.10.0.11",
+                "private_port": 12346,
+                "public_ip": "10.10.0.11",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:55:38"
+              }
+            }
+          },
+          "1": {
+            "vedge": {
+              "1.1.1.11": {
+                "protocol": "dtls",
+                "site_id": 1,
+                "domain_id": 1,
+                "private_ip": "10.10.0.21",
+                "private_port": 12366,
+                "public_ip": "10.10.0.21",
+                "public_port": 12366,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:03:14"
+              }
+            },
+            "vbond": {
+              "1.1.1.3": {
+                "protocol": "dtls",
+                "site_id": 0,
+                "domain_id": 0,
+                "private_ip": "10.10.0.13",
+                "private_port": 12346,
+                "public_ip": "10.10.0.13",
+                "public_port": 12346,
+                "organization": "huginn-lab",
+                "remote_color": "default",
+                "state": "up",
+                "uptime": "0:00:56:55"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "os": "cisco_viptela",
+  "command": "show aaa users",
+  "schema": {
+    "name": "ShowAaaUsersResult",
+    "fields": {
+      "users": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "AaaUser",
+            "fields": {
+              "groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true
+              },
+              "auth_type": {
+                "type": "str",
+                "required": true
+              },
+              "status": {
+                "type": "str",
+                "required": true
+              },
+              "last_login": {
+                "type": "str",
+                "required": true
+              },
+              "password_expiry": {
+                "type": "str",
+                "required": true
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show aaa users",
+      "input": "                      AUTH                                   PASSWD\nNAME        GROUPS    TYPE      STATUS  LAST LOGIN           EXPIRY\n---------------------------------------------------------------------\nadmin       netadmin  password  active  2026-12-21T03:33:41  never\nciscotacro  operator  token     active  never                never\nciscotacrw  netadmin  token     active  never                never\n",
+      "expected": {
+        "users": {
+          "admin": {
+            "groups": [
+              "netadmin"
+            ],
+            "auth_type": "password",
+            "status": "active",
+            "last_login": "2026-12-21T03:33:41",
+            "password_expiry": "never"
+          },
+          "ciscotacro": {
+            "groups": [
+              "operator"
+            ],
+            "auth_type": "token",
+            "status": "active",
+            "last_login": "never",
+            "password_expiry": "never"
+          },
+          "ciscotacrw": {
+            "groups": [
+              "netadmin"
+            ],
+            "auth_type": "token",
+            "status": "active",
+            "last_login": "never",
+            "password_expiry": "never"
+          }
+        }
+      }
+    }
+  ]
+}

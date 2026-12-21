@@ -1,0 +1,239 @@
+{
+  "os": "cisco_viptela",
+  "command": "show ip route",
+  "schema": {
+    "name": "ShowIpRouteResult",
+    "fields": {
+      "vpns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "value": {
+                "name": "Route",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": true
+                  },
+                  "protocol_sub_type": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "next_hop": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "next_hop_vpn": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "tloc_ip": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "color": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "encap": {
+                    "type": "str",
+                    "required": false
+                  },
+                  "status": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 manager capture of show ip route",
+      "input": "Codes Proto-sub-type:\n  IA -> ospf-intra-area, IE -> ospf-inter-area,\n  E1 -> ospf-external1, E2 -> ospf-external2,\n  N1 -> ospf-nssa-external1, N2 -> ospf-nssa-external2,\n  e -> bgp-external, i -> bgp-internal\nCodes Status flags:\n  F -> fib, S -> selected, I -> inactive,\n  B -> blackhole, R -> recursive, L -> import\n\n                                            PROTOCOL  NEXTHOP     NEXTHOP          NEXTHOP\nVPN    PREFIX              PROTOCOL         SUB TYPE  IF NAME     ADDR             VPN      TLOC IP          COLOR            ENCAP  STATUS\n---------------------------------------------------------------------------------------------------------------------------------------------\n0      1.1.1.1/32          connected        -         system      -                -        -                -                -      F,S\n0      10.10.0.0/24        connected        -         eth0        -                -        -                -                -      F,S\n0      169.254.1.0/24      connected        -         cbr-vmanage -                -        -                -                -      F,S\n512    0.0.0.0/0           static           -         eth1        192.168.255.1    -        -                -                -      F,S\n512    192.168.255.0/24    connected        -         eth1        -                -        -                -                -      F,S\n",
+      "expected": {
+        "vpns": {
+          "0": {
+            "1.1.1.1/32": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "system"
+              }
+            },
+            "10.10.0.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth0"
+              }
+            },
+            "169.254.1.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "cbr-vmanage"
+              }
+            }
+          },
+          "512": {
+            "0.0.0.0/0": {
+              "1": {
+                "protocol": "static",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth1",
+                "next_hop": "192.168.255.1"
+              }
+            },
+            "192.168.255.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show ip route",
+      "input": "Codes Proto-sub-type:\n  IA -> ospf-intra-area, IE -> ospf-inter-area,\n  E1 -> ospf-external1, E2 -> ospf-external2,\n  N1 -> ospf-nssa-external1, N2 -> ospf-nssa-external2,\n  e -> bgp-external, i -> bgp-internal\nCodes Status flags:\n  F -> fib, S -> selected, I -> inactive,\n  B -> blackhole, R -> recursive, L -> import\n\n                                            PROTOCOL  NEXTHOP     NEXTHOP          NEXTHOP\nVPN    PREFIX              PROTOCOL         SUB TYPE  IF NAME     ADDR             VPN      TLOC IP          COLOR            ENCAP  STATUS\n---------------------------------------------------------------------------------------------------------------------------------------------\n0      1.1.1.2/32          connected        -         system      -                -        -                -                -      F,S\n0      10.10.0.0/24        connected        -         eth1        -                -        -                -                -      F,S\n512    0.0.0.0/0           static           -         eth0        192.168.255.1    -        -                -                -      F,S\n512    192.168.255.0/24    connected        -         eth0        -                -        -                -                -      F,S\n",
+      "expected": {
+        "vpns": {
+          "0": {
+            "1.1.1.2/32": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "system"
+              }
+            },
+            "10.10.0.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth1"
+              }
+            }
+          },
+          "512": {
+            "0.0.0.0/0": {
+              "1": {
+                "protocol": "static",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth0",
+                "next_hop": "192.168.255.1"
+              }
+            },
+            "192.168.255.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth0"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN 20.15 validator capture of show ip route",
+      "input": "Codes Proto-sub-type:\n  IA -> ospf-intra-area, IE -> ospf-inter-area,\n  E1 -> ospf-external1, E2 -> ospf-external2,\n  N1 -> ospf-nssa-external1, N2 -> ospf-nssa-external2,\n  e -> bgp-external, i -> bgp-internal\nCodes Status flags:\n  F -> fib, S -> selected, I -> inactive,\n  B -> blackhole, R -> recursive, L -> import\n\n                                            PROTOCOL  NEXTHOP     NEXTHOP          NEXTHOP\nVPN    PREFIX              PROTOCOL         SUB TYPE  IF NAME     ADDR             VPN      TLOC IP          COLOR            ENCAP  STATUS\n---------------------------------------------------------------------------------------------------------------------------------------------\n0      1.1.1.3/32          connected        -         system      -                -        -                -                -      F,S\n0      10.10.0.0/24        connected        -         ge0/0       -                -        -                -                -      F,S\n512    0.0.0.0/0           static           -         eth0        192.168.255.1    -        -                -                -      F,S\n512    192.168.255.0/24    connected        -         eth0        -                -        -                -                -      F,S\n",
+      "expected": {
+        "vpns": {
+          "0": {
+            "1.1.1.3/32": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "system"
+              }
+            },
+            "10.10.0.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "ge0/0"
+              }
+            }
+          },
+          "512": {
+            "0.0.0.0/0": {
+              "1": {
+                "protocol": "static",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth0",
+                "next_hop": "192.168.255.1"
+              }
+            },
+            "192.168.255.0/24": {
+              "1": {
+                "protocol": "connected",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "interface": "eth0"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

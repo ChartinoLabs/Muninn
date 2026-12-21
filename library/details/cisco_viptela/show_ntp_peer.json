@@ -1,0 +1,82 @@
+{
+  "os": "cisco_viptela",
+  "command": "show ntp peer",
+  "schema": {
+    "name": "ShowNtpPeerResult",
+    "fields": {
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "value": {
+            "name": "NtpPeer",
+            "fields": {
+              "remote": {
+                "type": "str",
+                "required": true
+              },
+              "refid": {
+                "type": "str",
+                "required": false
+              },
+              "stratum": {
+                "type": "int",
+                "required": false
+              },
+              "type": {
+                "type": "str",
+                "required": false
+              },
+              "when": {
+                "type": "str",
+                "required": false
+              },
+              "poll": {
+                "type": "int",
+                "required": false
+              },
+              "reach": {
+                "type": "int",
+                "required": false
+              },
+              "delay": {
+                "type": "float",
+                "required": false
+              },
+              "offset": {
+                "type": "float",
+                "required": false
+              },
+              "jitter": {
+                "type": "float",
+                "required": false
+              }
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lab SD-WAN 20.15 controller capture of show ntp peer",
+      "input": "ntp peer 1\n remote 192.168.255.1\n refid  .INIT.\n st     16\n type   u\n when   -\n poll   1024\n reach  0\n delay  0.000\n offset +0.000\n jitter 0.000\n",
+      "expected": {
+        "peers": {
+          "1": {
+            "remote": "192.168.255.1",
+            "refid": ".INIT.",
+            "stratum": 16,
+            "type": "u",
+            "poll": 1024,
+            "reach": 0,
+            "delay": 0.0,
+            "offset": 0.0,
+            "jitter": 0.0
+          }
+        }
+      }
+    }
+  ]
+}
