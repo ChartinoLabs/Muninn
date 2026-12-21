@@ -33,12 +33,6 @@ class AutonomousSystemEntryWithNulls(TypedDict):
     routes: dict[str, TopologyEntryWithNulls]
 
 
-class TopologyResultWithNulls(TypedDict):
-    """Schema for 'show ip eigrp topology' parsed output without VRFs."""
-
-    autonomous_systems: dict[str, AutonomousSystemEntryWithNulls]
-
-
 class VrfRouteWithNulls(TypedDict):
     """Paths for a VRF route keyed by next hop."""
 
@@ -65,12 +59,8 @@ class VrfTopologyWithNulls(TypedDict):
     autonomous_systems: dict[str, VrfSystemWithNulls]
 
 
-class VrfTopologyResultWithNulls(TypedDict):
-    """Topology tables grouped by VRF name."""
+class ShowIpEigrpTopologyResultWithNulls(TypedDict):
+    """Topology sections grouped by whether they name a VRF."""
 
-    vrfs: dict[str, VrfTopologyWithNulls]
-
-
-ShowIpEigrpTopologyResultWithNulls = (
-    TopologyResultWithNulls | VrfTopologyResultWithNulls
-)
+    autonomous_systems: dict[str, AutonomousSystemEntryWithNulls] | None
+    vrfs: dict[str, VrfTopologyWithNulls] | None

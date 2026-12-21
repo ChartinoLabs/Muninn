@@ -70,16 +70,11 @@ class VrfTopology(TypedDict):
     autonomous_systems: dict[str, VrfSystem]
 
 
-class VrfTopologyResult(TypedDict):
-    """Topology tables grouped by VRF name."""
+class ShowIpEigrpTopologyResult(TypedDict):
+    """Topology sections grouped by whether they name a VRF."""
 
-    vrfs: dict[str, VrfTopology]
-
-
-class TopologyResult(TypedDict):
-    """Schema for 'show ip eigrp topology' parsed output without VRFs."""
-
-    autonomous_systems: dict[str, AutonomousSystemEntry]
+    autonomous_systems: NotRequired[dict[str, AutonomousSystemEntry]]
+    vrfs: NotRequired[dict[str, VrfTopology]]
 
 
 # Header line identifying AS and router ID
@@ -248,7 +243,7 @@ def _parse_section(
 @register(OS.CISCO_IOSXE, "show ip eigrp topology")
 @register(OS.CISCO_IOS, "show ip eigrp topology")
 class ShowIpEigrpTopologyParser(
-    BaseParser[TopologyResult | VrfTopologyResult, "ShowIpEigrpTopologyResultWithNulls"]
+    BaseParser[ShowIpEigrpTopologyResult, "ShowIpEigrpTopologyResultWithNulls"]
 ):
     """Parser for 'show ip eigrp topology' command.
 
@@ -266,7 +261,7 @@ class ShowIpEigrpTopologyParser(
     )
 
     @classmethod
-    def parse(cls, output: str) -> TopologyResult | VrfTopologyResult:
+    def parse(cls, output: str) -> ShowIpEigrpTopologyResult:
         """Parse 'show ip eigrp topology' output.
 
         Args:
@@ -282,14 +277,13 @@ class ShowIpEigrpTopologyParser(
         vrfs: dict[str, VrfTopology] = {}
         for header, lines in _sections(output.splitlines()):
             _parse_section(header, lines, autonomous_systems, vrfs)
-        if vrfs:
-            if autonomous_systems:
-                msg = "Mixed scoped and unscoped EIGRP sections"
-                raise ValueError(msg)
-            return VrfTopologyResult(vrfs=vrfs)
 
-        if not autonomous_systems:
+        result: ShowIpEigrpTopologyResult = {}
+        if autonomous_systems:
+            result["autonomous_systems"] = autonomous_systems
+        if vrfs:
+            result["vrfs"] = vrfs
+        if not result:
             msg = "No EIGRP topology data found in output"
             raise ValueError(msg)
-
-        return {"autonomous_systems": autonomous_systems}
+        return result
