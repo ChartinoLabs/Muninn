@@ -1,0 +1,125 @@
+{
+  "os": "cisco_ise",
+  "command": "show memory",
+  "schema": {
+    "name": "ShowMemoryResult",
+    "fields": {
+      "total_memory_kb": {
+        "type": "int",
+        "required": false
+      },
+      "free_memory_kb": {
+        "type": "int",
+        "required": false
+      },
+      "cached_kb": {
+        "type": "int",
+        "required": false
+      },
+      "swap_cached_kb": {
+        "type": "int",
+        "required": false
+      },
+      "memory": {
+        "type": {
+          "name": "MemoryRow",
+          "fields": {
+            "total_kb": {
+              "type": "int",
+              "required": true
+            },
+            "used_kb": {
+              "type": "int",
+              "required": true
+            },
+            "free_kb": {
+              "type": "int",
+              "required": true
+            },
+            "shared_kb": {
+              "type": "int",
+              "required": true
+            },
+            "buff_cache_kb": {
+              "type": "int",
+              "required": true
+            },
+            "available_kb": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      },
+      "swap": {
+        "type": {
+          "name": "SwapRow",
+          "fields": {
+            "total_kb": {
+              "type": "int",
+              "required": true
+            },
+            "used_kb": {
+              "type": "int",
+              "required": true
+            },
+            "free_kb": {
+              "type": "int",
+              "required": true
+            }
+          }
+        },
+        "required": false
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ISE admin CLI capture of show memory from a clean lab VM",
+      "input": "memory total memory:       32639148 kB\n       free memory:        11711244 kB\n       cached:          2877100 kB\n       swap-cached:         5036 kB\n\n       output of free command:\n                     total        used        free      shared  buff/cache   available\n       Mem:       32639148    17771692    11711228     1668716     3156228    12733880\n       Swap:       8192328       91260     8101068\n",
+      "expected": {
+        "total_memory_kb": 32639148,
+        "free_memory_kb": 11711244,
+        "cached_kb": 2877100,
+        "swap_cached_kb": 5036,
+        "memory": {
+          "total_kb": 32639148,
+          "used_kb": 17771692,
+          "free_kb": 11711228,
+          "shared_kb": 1668716,
+          "buff_cache_kb": 3156228,
+          "available_kb": 12733880
+        },
+        "swap": {
+          "total_kb": 8192328,
+          "used_kb": 91260,
+          "free_kb": 8101068
+        }
+      }
+    },
+    {
+      "name": "ISE admin CLI capture of show memory from a clean lab VM",
+      "input": "memory total memory:       32639148 kB\n       free memory:         5103380 kB\n       cached:          4485536 kB\n       swap-cached:         1836 kB\n\n       output of free command:\n                     total        used        free      shared  buff/cache   available\n       Mem:       32639148    19586128     5103372     2820380     7949648     9767776\n       Swap:       8192328        6448     8185880\n",
+      "expected": {
+        "total_memory_kb": 32639148,
+        "free_memory_kb": 5103380,
+        "cached_kb": 4485536,
+        "swap_cached_kb": 1836,
+        "memory": {
+          "total_kb": 32639148,
+          "used_kb": 19586128,
+          "free_kb": 5103372,
+          "shared_kb": 2820380,
+          "buff_cache_kb": 7949648,
+          "available_kb": 9767776
+        },
+        "swap": {
+          "total_kb": 8192328,
+          "used_kb": 6448,
+          "free_kb": 8185880
+        }
+      }
+    }
+  ]
+}
