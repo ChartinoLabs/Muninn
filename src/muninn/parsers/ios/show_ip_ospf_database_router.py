@@ -59,17 +59,16 @@ class AreaEntry(TypedDict):
 
 
 class ProcessEntry(TypedDict):
-    """Schema for 'show ip ospf database router' parsed output."""
+    """Router LSAs for one OSPF process."""
 
     router_id: str
-    process_id: int
     areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
-class ShowIpOspfDatabaseRouterResult(ProcessEntry):
-    """First process and any further processes keyed by ID."""
+class ShowIpOspfDatabaseRouterResult(TypedDict):
+    """OSPF processes keyed by process ID."""
 
-    additional_processes: NotRequired[dict[OspfProcessId, ProcessEntry]]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 _AREA_HEADER_RE = re.compile(
@@ -126,14 +125,6 @@ def _normalize_link_type(raw_type: str) -> str:
     if normalized is not None:
         return normalized
     return raw_type.lower().replace(" ", "_")
-
-
-def _normalize_area(area: str) -> str:
-    """Normalize area to dotted notation. '0' -> '0.0.0.0'."""
-    if "." in area:
-        return area
-    num = int(area)
-    return f"{(num >> 24) & 0xFF}.{(num >> 16) & 0xFF}.{(num >> 8) & 0xFF}.{num & 0xFF}"
 
 
 def _split_lsa_blocks(lines: list[str]) -> list[list[str]]:
@@ -219,7 +210,7 @@ def _split_area_sections(
         if m:
             if current_area is not None:
                 sections.append((current_area, area_lines))
-            current_area = _normalize_area(m.group(1))
+            current_area = m.group(1)
             area_lines = []
         elif current_area is not None:
             area_lines.append(line)
@@ -262,11 +253,8 @@ class ShowIpOspfDatabaseRouterParser(
         """Parse 'show ip ospf database router' output."""
         processes: dict[str, ProcessEntry] = {}
         for router_id, pid, lines in split_processes(output):
-            areas = _parse_areas(lines)
-            processes[str(pid)] = ProcessEntry(router_id=router_id, process_id=pid)
-            if areas:
-                processes[str(pid)]["areas"] = areas
-        result = ShowIpOspfDatabaseRouterResult(**processes.pop(next(iter(processes))))
-        if processes:
-            result["additional_processes"] = processes
-        return result
+            process = ProcessEntry(router_id=router_id)
+            if areas := _parse_areas(lines):
+                process["areas"] = areas
+            processes[str(pid)] = process
+        return ShowIpOspfDatabaseRouterResult(processes=processes)
