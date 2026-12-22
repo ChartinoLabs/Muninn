@@ -1,17 +1,21 @@
 """Parser for 'show system ntp all' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_system_ntp_all import (
         ShowSystemNtpAllResultWithNulls,
     )
+
+
+NtpPeer = Annotated[str, SchemaDoc("NTP peer address.")]
 
 
 class NtpAssociationEntry(TypedDict):
@@ -45,7 +49,7 @@ class ShowSystemNtpAllResult(TypedDict):
     """Schema for 'show system ntp all' parsed output."""
 
     status: NtpStatusSection
-    associations: NotRequired[dict[str, NtpAssociationEntry]]
+    associations: NotRequired[dict[NtpPeer, NtpAssociationEntry]]
 
 
 @register(OS.NOKIA_SROS, "show system ntp all")

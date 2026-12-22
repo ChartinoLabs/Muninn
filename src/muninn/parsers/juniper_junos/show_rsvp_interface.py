@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -44,7 +45,7 @@ class ShowRsvpInterfaceResult(TypedDict):
     Top-level dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, RsvpInterfaceEntry]
+    interfaces: dict[InterfaceName, RsvpInterfaceEntry]
 
 
 _BW_MULTIPLIERS: dict[str, float] = {

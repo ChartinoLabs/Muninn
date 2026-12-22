@@ -1,15 +1,20 @@
 """Parser for 'ifconfig' command on Linux."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.linux.ifconfig import IfconfigResultWithNulls
+
+
+IPv4Address = Annotated[str, SchemaDoc("IPv4 address assigned to the interface.")]
+IPv6Address = Annotated[str, SchemaDoc("IPv6 address assigned to the interface.")]
 
 
 class IPv4Entry(TypedDict):
@@ -54,14 +59,14 @@ class InterfaceEntry(TypedDict):
     mac_address: NotRequired[str]
     link_encap: NotRequired[str]
     tx_queue_length: NotRequired[int]
-    ipv4: NotRequired[dict[str, IPv4Entry]]
-    ipv6: NotRequired[dict[str, IPv6Entry]]
+    ipv4: NotRequired[dict[IPv4Address, IPv4Entry]]
+    ipv6: NotRequired[dict[IPv6Address, IPv6Entry]]
     counters: NotRequired[Counters]
     device_interrupt: NotRequired[int]
     device_memory: NotRequired[str]
 
 
-IfconfigResult = dict[str, InterfaceEntry]
+IfconfigResult = dict[InterfaceName, InterfaceEntry]
 
 # Modern ifconfig format (iproute2-style):
 # eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500

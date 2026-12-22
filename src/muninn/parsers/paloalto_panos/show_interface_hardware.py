@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -25,7 +26,7 @@ class InterfaceHardwareEntry(TypedDict):
     mac_address: str
 
 
-ShowInterfaceHardwareResult: TypeAlias = dict[str, InterfaceHardwareEntry]
+ShowInterfaceHardwareResult: TypeAlias = dict[InterfaceName, InterfaceHardwareEntry]
 
 
 @register(OS.PALOALTO_PANOS, "show interface hardware")

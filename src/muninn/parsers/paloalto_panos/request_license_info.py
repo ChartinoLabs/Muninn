@@ -1,17 +1,21 @@
 """Parser for 'request license info' command on Palo Alto PAN-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.paloalto_panos.request_license_info import (
         RequestLicenseInfoResultWithNulls,
     )
+
+
+FeatureName = Annotated[str, SchemaDoc("Licensed feature name.")]
 
 
 class LicenseEntry(TypedDict):
@@ -29,7 +33,7 @@ class LicenseEntry(TypedDict):
 class RequestLicenseInfoResult(TypedDict):
     """Schema for 'request license info' parsed output."""
 
-    licenses: dict[str, LicenseEntry]
+    licenses: dict[FeatureName, LicenseEntry]
     current_date: NotRequired[str]
 
 

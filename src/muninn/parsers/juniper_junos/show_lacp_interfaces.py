@@ -1,17 +1,22 @@
 """Parser for 'show lacp interfaces' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_lacp_interfaces import (
         ShowLacpInterfacesResultWithNulls,
     )
+
+
+AggregateName = Annotated[str, SchemaDoc("Aggregated interface name.")]
+MemberName = Annotated[str, SchemaDoc("Member interface name.")]
 
 
 class LacpRoleEntry(TypedDict):
@@ -55,7 +60,7 @@ class ShowLacpInterfacesResult(TypedDict):
     Dict-of-dicts keyed by aggregated interface, then by member interface.
     """
 
-    aggregated_interfaces: dict[str, dict[str, MemberInterfaceEntry]]
+    aggregated_interfaces: dict[AggregateName, dict[MemberName, MemberInterfaceEntry]]
 
 
 @register(OS.JUNIPER_JUNOS, "show lacp interfaces")

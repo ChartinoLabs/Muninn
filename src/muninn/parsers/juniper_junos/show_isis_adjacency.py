@@ -1,17 +1,22 @@
 """Parser for 'show isis adjacency' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_isis_adjacency import (
         ShowIsisAdjacencyResultWithNulls,
     )
+
+
+SystemId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
+Level = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -35,7 +40,7 @@ class ShowIsisAdjacencyResult(TypedDict):
     Top-level dict-of-dicts keyed by interface, then system, then level.
     """
 
-    adjacencies: dict[str, dict[str, dict[str, IsisAdjacencyEntry]]]
+    adjacencies: dict[LocalInterface, dict[SystemId, dict[Level, IsisAdjacencyEntry]]]
 
 
 # Junos 'show isis adjacency' output format:

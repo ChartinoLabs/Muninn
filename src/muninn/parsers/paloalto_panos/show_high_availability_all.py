@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -140,7 +141,7 @@ class HALinkMonitoring(TypedDict):
     enabled: NotRequired[bool]
     failure_condition: NotRequired[str]
     group_link: NotRequired[HAGroupLink]
-    interfaces: NotRequired[dict[str, str]]
+    interfaces: NotRequired[dict[InterfaceName, str]]
 
 
 class HAPathMonitoring(TypedDict):

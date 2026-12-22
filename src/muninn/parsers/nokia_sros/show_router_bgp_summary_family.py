@@ -1,17 +1,23 @@
 """Parser for 'show router bgp summary family' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_router_bgp_summary_family import (
         ShowRouterBgpSummaryFamilyResultWithNulls,
     )
+
+
+BgpCounter = Annotated[
+    str, SchemaDoc("BGP counter name in lowercase with words separated by underscores.")
+]
 
 
 class BgpNeighborEntry(TypedDict):
@@ -43,8 +49,8 @@ class ShowRouterBgpSummaryFamilyResult(TypedDict):
     total_vpn_peers: NotRequired[int]
     total_bgp_paths: NotRequired[int]
     total_path_memory: NotRequired[int]
-    counters: NotRequired[dict[str, int]]
-    neighbors: dict[str, BgpNeighborEntry]
+    counters: NotRequired[dict[BgpCounter, int]]
+    neighbors: dict[NeighborAddress, BgpNeighborEntry]
 
 
 @register(OS.NOKIA_SROS, "show router bgp summary family")

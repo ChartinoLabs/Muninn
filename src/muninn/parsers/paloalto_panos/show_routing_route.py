@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ class RoutingRouteEntry(TypedDict):
     next_as: NotRequired[str]
 
 
-ShowRoutingRouteResult = dict[str, RoutingRouteEntry]
+ShowRoutingRouteResult = dict[Prefix, RoutingRouteEntry]
 
 
 # Virtual router name line, e.g. "VIRTUAL ROUTER: VR_HANDOFF (id 3)"

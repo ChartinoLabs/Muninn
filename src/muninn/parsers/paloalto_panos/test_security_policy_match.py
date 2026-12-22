@@ -1,17 +1,21 @@
 """Parser for 'test security-policy-match' command on Palo Alto PAN-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.paloalto_panos.test_security_policy_match import (
         TestSecurityPolicyMatchResultWithNulls,
     )
+
+
+RuleName = Annotated[str, SchemaDoc("Security policy rule name.")]
 
 
 class SecurityPolicyMatchEntry(TypedDict):
@@ -35,7 +39,7 @@ class SecurityPolicyMatchEntry(TypedDict):
     destination_region: NotRequired[str]
 
 
-SecurityPolicyMatchResult = dict[str, SecurityPolicyMatchEntry]
+SecurityPolicyMatchResult = dict[RuleName, SecurityPolicyMatchEntry]
 
 
 # Maps PAN-OS field names to TypedDict keys

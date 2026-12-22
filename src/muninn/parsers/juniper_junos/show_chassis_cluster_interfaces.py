@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -62,12 +63,16 @@ class ShowChassisClusterInterfacesResult(TypedDict):
     """
 
     control_link_status: str
-    control_interfaces: NotRequired[dict[str, ControlInterface]]
+    control_interfaces: NotRequired[dict[InterfaceName, ControlInterface]]
     fabric_link_status: str
-    fabric_interfaces: NotRequired[dict[str, FabricInterface]]
-    redundant_ethernet_interfaces: NotRequired[dict[str, RedundantEthernetInterface]]
-    redundant_pseudo_interfaces: NotRequired[dict[str, RedundantPseudoInterface]]
-    monitored_interfaces: NotRequired[dict[str, MonitoredInterface]]
+    fabric_interfaces: NotRequired[dict[InterfaceName, FabricInterface]]
+    redundant_ethernet_interfaces: NotRequired[
+        dict[InterfaceName, RedundantEthernetInterface]
+    ]
+    redundant_pseudo_interfaces: NotRequired[
+        dict[InterfaceName, RedundantPseudoInterface]
+    ]
+    monitored_interfaces: NotRequired[dict[InterfaceName, MonitoredInterface]]
 
 
 @register(OS.JUNIPER_JUNOS, "show chassis cluster interfaces")

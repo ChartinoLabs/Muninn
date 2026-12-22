@@ -1,17 +1,21 @@
 """Parser for 'show chassis hardware' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_chassis_hardware import (
         ShowChassisHardwareResultWithNulls,
     )
+
+
+ComponentName = Annotated[str, SchemaDoc("Hardware component name.")]
 
 
 class HardwareItem(TypedDict):
@@ -21,10 +25,10 @@ class HardwareItem(TypedDict):
     part_number: NotRequired[str]
     serial_number: NotRequired[str]
     description: NotRequired[str]
-    children: NotRequired[dict[str, "HardwareItem"]]
+    children: NotRequired[dict[ComponentName, "HardwareItem"]]
 
 
-ShowChassisHardwareResult = dict[str, HardwareItem]
+ShowChassisHardwareResult = dict[ComponentName, HardwareItem]
 
 
 @register(OS.JUNIPER_JUNOS, "show chassis hardware")

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -22,7 +23,7 @@ class VrfEntry(TypedDict):
 class IpVrfShowResult(TypedDict):
     """Top-level schema for 'ip vrf show' output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 _VRF_LINE_RE = re.compile(r"^(?P<name>\S+)\s+(?P<table_id>\d+)\s*$")

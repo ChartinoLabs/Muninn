@@ -1,11 +1,12 @@
 """Parser for 'dmidecode -t memory' command on Linux."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -63,6 +64,10 @@ _DEVICE_STRING_FIELDS: tuple[tuple[str, str], ...] = (
 )
 
 
+ArrayLocation = Annotated[str, SchemaDoc("Physical memory array location.")]
+DeviceLocator = Annotated[str, SchemaDoc("Memory device locator.")]
+
+
 class PhysicalMemoryArray(TypedDict):
     """Schema for a Physical Memory Array section."""
 
@@ -98,8 +103,8 @@ class MemoryDevice(TypedDict):
 class DmidecodeMemoryResult(TypedDict):
     """Schema for 'dmidecode -t memory' parsed output."""
 
-    physical_memory_arrays: NotRequired[dict[str, PhysicalMemoryArray]]
-    memory_devices: NotRequired[dict[str, MemoryDevice]]
+    physical_memory_arrays: NotRequired[dict[ArrayLocation, PhysicalMemoryArray]]
+    memory_devices: NotRequired[dict[DeviceLocator, MemoryDevice]]
 
 
 def _parse_kv_pairs(lines: list[str]) -> dict[str, str]:

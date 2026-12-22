@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -51,7 +52,7 @@ class PhysicalInterfaceEntry(TypedDict):
     input_rate_pps: NotRequired[int]
     output_rate_bps: NotRequired[int]
     output_rate_pps: NotRequired[int]
-    logical_interfaces: NotRequired[dict[str, LogicalInterfaceEntry]]
+    logical_interfaces: NotRequired[dict[InterfaceName, LogicalInterfaceEntry]]
 
 
 class ShowInterfacesResult(TypedDict):
@@ -61,7 +62,7 @@ class ShowInterfacesResult(TypedDict):
     from Juniper Junos devices.
     """
 
-    interfaces: dict[str, PhysicalInterfaceEntry]
+    interfaces: dict[InterfaceName, PhysicalInterfaceEntry]
 
 
 @register(OS.JUNIPER_JUNOS, "show interfaces")

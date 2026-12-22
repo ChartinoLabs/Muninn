@@ -1,11 +1,12 @@
 """Parser for 'dmidecode -t processor' command on Linux."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -21,6 +22,9 @@ _SKIP_VALUES = frozenset(
         "Not Provided",
     }
 )
+
+
+SocketDesignation = Annotated[str, SchemaDoc("Processor socket designation.")]
 
 
 class ProcessorEntry(TypedDict):
@@ -51,7 +55,7 @@ class ProcessorEntry(TypedDict):
     characteristics: NotRequired[list[str]]
 
 
-DmidecodeProcessorResult = dict[str, ProcessorEntry]
+DmidecodeProcessorResult = dict[SocketDesignation, ProcessorEntry]
 
 # Matches the "Handle" line that starts each processor block.
 _HANDLE_RE = re.compile(r"^Handle\s+0x[0-9A-Fa-f]+,\s+DMI type\s+4")

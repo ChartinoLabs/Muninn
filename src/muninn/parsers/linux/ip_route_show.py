@@ -1,15 +1,21 @@
 """Parser for 'ip route show' command on Linux."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.linux.ip_route_show import IpRouteShowResultWithNulls
+
+
+RouteDestination = Annotated[
+    str, SchemaDoc("Destination IP address, prefix or `default`.")
+]
 
 
 class NextHopEntry(TypedDict):
@@ -32,7 +38,7 @@ class RouteEntry(TypedDict):
     next_hops: list[NextHopEntry]
 
 
-IpRouteShowResult = dict[str, RouteEntry]
+IpRouteShowResult = dict[RouteDestination, RouteEntry]
 
 
 # Route line pattern. Handles optional route type prefix (unreachable, blackhole,

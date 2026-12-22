@@ -1,17 +1,24 @@
 """Parser for 'show route summary' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_route_summary import (
         ShowRouteSummaryResultWithNulls,
     )
+
+
+RouteSource = Annotated[
+    str, SchemaDoc("Routing protocol or route source, such as `BGP` or `Direct`.")
+]
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class ProtocolEntry(TypedDict):
@@ -29,7 +36,7 @@ class RoutingTableEntry(TypedDict):
     active: int
     holddown: int
     hidden: int
-    protocols: NotRequired[dict[str, ProtocolEntry]]
+    protocols: NotRequired[dict[RouteSource, ProtocolEntry]]
 
 
 class HighwaterEntry(TypedDict):
@@ -68,7 +75,7 @@ class ShowRouteSummaryResult(TypedDict):
     autonomous_system: int | str
     router_id: str
     highwater_mark: NotRequired[HighwaterMark]
-    tables: NotRequired[dict[str, RoutingTableEntry]]
+    tables: NotRequired[dict[TableName, RoutingTableEntry]]
 
 
 # --- Header patterns ---
