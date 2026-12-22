@@ -48,3 +48,4 @@ class ParserTag(StrEnum):
     VRF = "VRF"
     VTP = "VTP"
     VXLAN = "VXLAN"
+    WIRELESS = "Wireless"

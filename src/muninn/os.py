@@ -52,6 +52,18 @@ class CiscoISE(OperatingSystem):
     aliases = ("ise", "cisco_ise")
 
 
+class CiscoViptela(OperatingSystem):
+    """Cisco Catalyst SD-WAN controllers and vEdge routers (Viptela OS CLI).
+
+    Manager, Controller and Validator, which run the Viptela CLI. cEdge routers
+    run IOS-XE in controller mode and use the IOS-XE parsers.
+    """
+
+    name = "cisco_viptela"
+    display_name = "Cisco SD-WAN (Viptela OS)"
+    aliases = ("viptela", "cisco_viptela")
+
+
 class CiscoIOSXE(OperatingSystem):
     """Cisco IOS-XE (Catalyst switches, ISR/ASR routers)."""
 
@@ -139,6 +151,7 @@ class OS(Enum):
     CISCO_NXOS = CiscoNXOS
     CISCO_ACI = CiscoACI
     CISCO_ISE = CiscoISE
+    CISCO_VIPTELA = CiscoViptela
     CISCO_IOSXE = CiscoIOSXE
     CISCO_IOSXR = CiscoIOSXR
     CISCO_IOS = CiscoIOS
