@@ -1,17 +1,20 @@
 """Parser for 'show bgp vrf all ipv4 unicast detail' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_bgp_vrf_all_ipv4_unicast_detail import (
         ShowBgpVrfAllIpv4UnicastDetailResultWithNulls,
     )
+
+PathNumber = Annotated[str, SchemaDoc("Path number within the prefix, starting at 1.")]
 
 
 class PathEntry(TypedDict):
@@ -38,7 +41,7 @@ class PrefixEntry(TypedDict):
     """Schema for a single BGP prefix."""
 
     version: NotRequired[int]
-    paths: dict[str, PathEntry]
+    paths: dict[PathNumber, PathEntry]
 
 
 class VrfEntry(TypedDict):
@@ -46,13 +49,13 @@ class VrfEntry(TypedDict):
 
     router_id: NotRequired[str]
     local_as: NotRequired[int]
-    prefixes: NotRequired[dict[str, PrefixEntry]]
+    prefixes: NotRequired[dict[Prefix, PrefixEntry]]
 
 
 class ShowBgpVrfAllIpv4UnicastDetailResult(TypedDict):
     """Schema for 'show bgp vrf all ipv4 unicast detail' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # --- Compiled regex patterns ---

@@ -1,11 +1,12 @@
 """Parser for 'show interface switchport' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,11 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_interface_switchport import (
         ShowInterfaceSwitchportResultWithNulls,
     )
+
+PrivateVlanSetting = Annotated[
+    str,
+    SchemaDoc("Administrative private VLAN setting, such as `trunk_encapsulation`."),
+]
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -35,14 +41,14 @@ class SwitchportEntry(TypedDict):
     trunk_native_vlan_name: NotRequired[str]
     voice_vlan: NotRequired[int]
     extended_trust_state: NotRequired[str]
-    admin_private_vlan: NotRequired[dict[str, str]]
+    admin_private_vlan: NotRequired[dict[PrivateVlanSetting, str]]
     operational_private_vlan: NotRequired[str]
 
 
 class ShowInterfaceSwitchportResult(TypedDict):
     """Schema for 'show interface switchport' parsed output."""
 
-    interfaces: dict[str, SwitchportEntry]
+    interfaces: dict[InterfaceName, SwitchportEntry]
 
 
 # ---------------------------------------------------------------------------

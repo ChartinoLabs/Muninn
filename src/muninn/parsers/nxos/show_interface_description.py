@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,7 +27,7 @@ class InterfaceDescriptionEntry(TypedDict):
 class ShowInterfaceDescriptionResult(TypedDict):
     """Schema for 'show interface description' parsed output."""
 
-    interfaces: dict[str, InterfaceDescriptionEntry]
+    interfaces: dict[InterfaceName, InterfaceDescriptionEntry]
 
 
 # Header for sections with Type and Speed columns (physical ports)

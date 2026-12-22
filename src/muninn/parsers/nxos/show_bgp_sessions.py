@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -45,7 +46,7 @@ class VrfEntry(TypedDict):
     peers: NotRequired[int]
     established_peers: NotRequired[int]
     router_id: NotRequired[str]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowBgpSessionsResult(TypedDict):
@@ -54,7 +55,7 @@ class ShowBgpSessionsResult(TypedDict):
     total_peers: int
     total_established_peers: int
     local_as: int
-    vrfs: NotRequired[dict[str, VrfEntry]]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
 
 
 # --- Compiled regex patterns ---

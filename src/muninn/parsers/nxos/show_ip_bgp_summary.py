@@ -5,11 +5,12 @@ format, so a single parser handles both.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -53,7 +54,9 @@ class NeighborEntry(TypedDict):
     in_queue: int
     out_queue: int
     up_down: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -67,19 +70,19 @@ class AddressFamilyEntry(TypedDict):
     memory: NotRequired[MemoryInfo]
     dampening: NotRequired[DampeningInfo]
     received_paths: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
     """Schema for 'show ip bgp summary' parsed output on NX-OS."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # --- Section header ---

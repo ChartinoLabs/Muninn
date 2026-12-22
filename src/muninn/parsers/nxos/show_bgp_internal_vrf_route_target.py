@@ -1,17 +1,32 @@
 """Parse NX-OS BGP route-target references by community type and target."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_bgp_internal_vrf_route_target import (
         ShowBgpInternalVrfRouteTargetResultWithNulls,
     )
+
+ContextName = Annotated[
+    str,
+    SchemaDoc(
+        "Name of the VRF, VNI or global context that references the route target."
+    ),
+]
+FamilyId = Annotated[
+    str, SchemaDoc("BGP address family identifier, such as `BGP_AF_IPv4_UNICAST`.")
+]
+CommunityType = Annotated[
+    str, SchemaDoc("Extended community type, such as `RT` or `EVI-RT EC`.")
+]
+TargetValue = Annotated[str, SchemaDoc("Route target value, such as `65001:900`.")]
 
 
 class Member(TypedDict):
@@ -24,7 +39,7 @@ class AddressFamily(TypedDict):
     """References for one BGP address family."""
 
     refcount: int
-    members: NotRequired[dict[str, Member]]
+    members: NotRequired[dict[ContextName, Member]]
 
 
 class RouteTarget(TypedDict):
@@ -32,8 +47,8 @@ class RouteTarget(TypedDict):
 
     import_refcount: int
     export_refcount: int
-    imports: NotRequired[dict[str, AddressFamily]]
-    exports: NotRequired[dict[str, AddressFamily]]
+    imports: NotRequired[dict[FamilyId, AddressFamily]]
+    exports: NotRequired[dict[FamilyId, AddressFamily]]
 
 
 class ShowBgpInternalVrfRouteTargetResult(TypedDict):
@@ -41,7 +56,7 @@ class ShowBgpInternalVrfRouteTargetResult(TypedDict):
 
     import_walks: int
     prefixes_processed: int
-    route_targets: dict[str, dict[str, RouteTarget]]
+    route_targets: dict[CommunityType, dict[TargetValue, RouteTarget]]
 
 
 _HEADER = re.compile(r"Import walks/prefixes processed:\s*(\d+)/(\d+)")

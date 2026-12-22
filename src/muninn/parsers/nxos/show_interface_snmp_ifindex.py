@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -24,7 +25,7 @@ class InterfaceSnmpIfindexEntry(TypedDict):
 class ShowInterfaceSnmpIfindexResult(TypedDict):
     """Schema for 'show interface snmp-ifindex' parsed output."""
 
-    interfaces: dict[str, InterfaceSnmpIfindexEntry]
+    interfaces: dict[InterfaceName, InterfaceSnmpIfindexEntry]
 
 
 @register(OS.CISCO_NXOS, "show interface snmp-ifindex")

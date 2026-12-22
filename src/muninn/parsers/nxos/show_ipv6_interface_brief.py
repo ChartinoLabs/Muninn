@@ -1,11 +1,12 @@
 """Parser for 'show ipv6 interface brief' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,10 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_ipv6_interface_brief import (
         ShowIPv6InterfaceBriefResultWithNulls,
     )
+
+GlobalAddress = Annotated[
+    str, SchemaDoc("Global IPv6 address assigned to the interface.")
+]
 
 
 class IPv6AddressEntry(TypedDict):
@@ -31,7 +36,7 @@ class IPv6GlobalAddressInfo(TypedDict):
 class IPv6InterfaceBriefEntry(TypedDict):
     """Schema for a single IPv6 interface brief entry."""
 
-    ipv6_addresses: dict[str, IPv6GlobalAddressInfo]
+    ipv6_addresses: dict[GlobalAddress, IPv6GlobalAddressInfo]
     protocol_status: str
     link_status: str
     admin_status: str
@@ -42,13 +47,13 @@ class VrfEntry(TypedDict):
     """Schema for a VRF entry."""
 
     vrf_id: int
-    interfaces: dict[str, IPv6InterfaceBriefEntry]
+    interfaces: dict[InterfaceName, IPv6InterfaceBriefEntry]
 
 
 class ShowIPv6InterfaceBriefResult(TypedDict):
     """Schema for 'show ipv6 interface brief' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 _VRF_PATTERN = re.compile(

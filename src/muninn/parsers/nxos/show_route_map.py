@@ -2,15 +2,19 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_route_map import ShowRouteMapResultWithNulls
+
+SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
+RouteMapName = Annotated[str, SchemaDoc("Route map name.")]
 
 
 class RouteMapSequenceEntry(TypedDict):
@@ -25,13 +29,13 @@ class RouteMapSequenceEntry(TypedDict):
 class RouteMapEntry(TypedDict):
     """Schema for a single route-map with all its sequences."""
 
-    sequences: dict[str, RouteMapSequenceEntry]
+    sequences: dict[SequenceNumber, RouteMapSequenceEntry]
 
 
 class ShowRouteMapResult(TypedDict):
     """Schema for 'show route-map' parsed output."""
 
-    route_maps: dict[str, RouteMapEntry]
+    route_maps: dict[RouteMapName, RouteMapEntry]
 
 
 _HEADER_PATTERN = re.compile(

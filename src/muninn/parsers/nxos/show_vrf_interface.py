@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -24,7 +25,7 @@ class VrfInterfaceEntry(TypedDict):
 class ShowVrfInterfaceResult(TypedDict):
     """Schema for 'show vrf interface' parsed output."""
 
-    interfaces: dict[str, VrfInterfaceEntry]
+    interfaces: dict[InterfaceName, VrfInterfaceEntry]
 
 
 @register(OS.CISCO_NXOS, "show vrf interface")

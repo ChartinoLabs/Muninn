@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, Prefix, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -51,19 +52,19 @@ class FlapEntry(TypedDict):
 class AddressFamilyEntry(TypedDict):
     """Schema for a single address family."""
 
-    networks: dict[str, list[FlapEntry]]
+    networks: dict[Prefix, list[FlapEntry]]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ShowBgpAllDampeningFlapStatisticsResult(TypedDict):
     """Schema for 'show bgp all dampening flap-statistics' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # Mapping of single-character status codes to human-readable labels

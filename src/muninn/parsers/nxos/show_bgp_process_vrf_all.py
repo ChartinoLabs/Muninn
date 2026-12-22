@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -84,7 +85,7 @@ class VrfEntry(TypedDict, total=False):
     established_peers: int
     vrf_rd: str
     vrf_evpn_rd: NotRequired[str]
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ProcessInfo(TypedDict, total=False):
@@ -107,7 +108,7 @@ class ShowBgpProcessVrfAllResult(TypedDict, total=False):
 
     process: ProcessInfo
     attributes: AttributesInfo
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # ---------------------------------------------------------------------------

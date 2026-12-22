@@ -1,20 +1,25 @@
 """Parser for 'show lldp tlv-select' command on NX-OS."""
 
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_lldp_tlv_select import ShowLldpTlvSelectResultWithNulls
 
+TlvName = Annotated[
+    str, SchemaDoc("LLDP TLV name in lowercase with underscores in place of hyphens.")
+]
+
 
 class ShowLldpTlvSelectResult(TypedDict):
     """Schema for 'show lldp tlv-select' parsed output."""
 
-    suppress_tlv_advertisement: dict[str, bool]
+    suppress_tlv_advertisement: dict[TlvName, bool]
 
 
 @register(OS.CISCO_NXOS, "show lldp tlv-select")

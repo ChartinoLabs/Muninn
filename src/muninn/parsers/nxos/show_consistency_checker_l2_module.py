@@ -1,17 +1,20 @@
 """Parse Layer 2 consistency checker results on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_consistency_checker_l2_module import (
         ShowConsistencyCheckerL2ModuleResultWithNulls,
     )
+
+CheckName = Annotated[str, SchemaDoc("Consistency check name.")]
 
 
 class Check(TypedDict):
@@ -23,7 +26,7 @@ class Check(TypedDict):
 class ShowConsistencyCheckerL2ModuleResult(TypedDict):
     """Named results and ordered diagnostics, including repeated errors."""
 
-    checks: dict[str, Check]
+    checks: dict[CheckName, Check]
     diagnostics: NotRequired[list[str]]
 
 

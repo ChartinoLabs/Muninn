@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -39,7 +40,7 @@ class SpanningTreeRootEntry(TypedDict):
 class ShowSpanningTreeRootResult(TypedDict):
     """Schema for 'show spanning-tree root' parsed output."""
 
-    vlans: dict[str, SpanningTreeRootEntry]
+    vlans: dict[VlanId, SpanningTreeRootEntry]
 
 
 # VLAN0001             1 1211.a111.1111       0    2   20  10  This bridge is root

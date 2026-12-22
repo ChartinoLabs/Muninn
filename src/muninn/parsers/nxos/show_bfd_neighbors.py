@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -36,7 +37,7 @@ class ShowBfdNeighborsResult(TypedDict):
     are represented as separate entries.
     """
 
-    neighbors: dict[str, dict[str, BfdNeighborEntry]]
+    neighbors: dict[NeighborAddress, dict[LocalInterface, BfdNeighborEntry]]
     total_entries: NotRequired[int]
 
 

@@ -1,12 +1,13 @@
 """Parser for 'show ip arp detail vrf all' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_ip_arp_detail_vrf_all import (
         ShowIpArpDetailVrfAllResultWithNulls,
     )
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpDetailEntry(TypedDict):
@@ -30,7 +33,7 @@ class ArpDetailEntry(TypedDict):
 class ShowIpArpDetailVrfAllResult(TypedDict):
     """Schema for 'show ip arp detail vrf all' parsed output."""
 
-    arp_entries: dict[str, ArpDetailEntry]
+    arp_entries: dict[ArpAddress, ArpDetailEntry]
 
 
 _ARP_DETAIL_PATTERN = re.compile(

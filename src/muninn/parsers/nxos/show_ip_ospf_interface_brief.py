@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,7 +32,7 @@ class OspfInterfaceBriefEntry(TypedDict):
 class ShowIpOspfInterfaceBriefResult(TypedDict):
     """Schema for 'show ip ospf interface brief' parsed output."""
 
-    interfaces: dict[str, OspfInterfaceBriefEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceBriefEntry]
 
 
 # --- Process ID / VRF header line ---

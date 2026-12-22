@@ -1,15 +1,18 @@
 """Parser for 'show processes cpu' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_processes_cpu import ShowProcessesCpuResultWithNulls
+
+ProcessKey = Annotated[str, SchemaDoc("Process ID and name separated by a slash.")]
 
 
 class ProcessEntry(TypedDict):
@@ -17,7 +20,7 @@ class ProcessEntry(TypedDict):
 
     runtime_ms: int
     invoked: int
-    usecs: int
+    usecs: Annotated[int, SchemaDoc("Average CPU time per invocation in microseconds.")]
     five_sec: float
     one_min: float
     five_min: float
@@ -31,7 +34,7 @@ class ShowProcessesCpuResult(TypedDict):
     cpu_utilization_one_min: int
     cpu_utilization_five_min: int
     interrupt_percentage: int
-    processes: NotRequired[dict[str, ProcessEntry]]
+    processes: NotRequired[dict[ProcessKey, ProcessEntry]]
 
 
 @register(OS.CISCO_NXOS, "show processes cpu")
