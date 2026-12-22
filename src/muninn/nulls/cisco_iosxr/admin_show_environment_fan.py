@@ -18,7 +18,12 @@ class FanTrayEntryWithNulls(TypedDict):
     """Schema for a single fan tray (FRU) in the environment fan output."""
 
     fru_type: str
-    fans: dict[Annotated[str, SchemaDoc(text="Fan name.")], FanEntryWithNulls]
+    fans: dict[
+        Annotated[
+            str, SchemaDoc(text="Fan name from the column heading, such as `FAN_0`.")
+        ],
+        FanEntryWithNulls,
+    ]
 
 
 AdminShowEnvironmentFanResultWithNulls = dict[

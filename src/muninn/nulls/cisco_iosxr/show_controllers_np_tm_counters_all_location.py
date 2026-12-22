@@ -17,14 +17,14 @@ class TmCountersWithNulls(TypedDict):
 
 
 class ShowControllersNpTmCountersResultWithNulls(TypedDict):
-    """Traffic managers keyed as ``NP<n> TM<n>``."""
+    """Traffic managers keyed as ``NP <n> TM <n>``."""
 
     node: str | None
     tms: dict[
         Annotated[
             str,
             SchemaDoc(
-                text="Network processor and traffic manager numbers, such as `NP0 TM0`."
+                text="Network processor and traffic manager numbers, such as `NP 0 TM 0`."
             ),
         ],
         TmCountersWithNulls,
