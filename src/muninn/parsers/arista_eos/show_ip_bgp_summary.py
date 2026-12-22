@@ -15,18 +15,21 @@ Both layouts are parsed into the same VRF-keyed structure.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_bgp_summary import (
         ShowIpBgpSummaryResultWithNulls,
     )
+
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class NeighborEntry(TypedDict):
@@ -49,7 +52,7 @@ class VrfEntry(TypedDict):
 
     router_id: str
     local_as: int
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
@@ -60,7 +63,7 @@ class ShowIpBgpSummaryResult(TypedDict):
     ``"default"``.
     """
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfKey, VrfEntry]
 
 
 _VRF_BANNER_RE = re.compile(

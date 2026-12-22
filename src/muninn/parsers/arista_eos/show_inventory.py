@@ -1,16 +1,21 @@
 """Parser for 'show inventory' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import ModuleNumber, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_inventory import ShowInventoryResultWithNulls
+
+PowerSupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
+PortType = Annotated[str, SchemaDoc("Port type, such as `Management` or `Switched`.")]
+PortNumber = Annotated[str, SchemaDoc("Port number.")]
 
 
 class SystemInfo(TypedDict):
@@ -71,10 +76,10 @@ class ShowInventoryResult(TypedDict):
 
     system: SystemInfo
     totals: NotRequired[InventoryTotals]
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
-    fan_modules: NotRequired[dict[str, FanModuleEntry]]
-    ports: NotRequired[dict[str, PortSummaryEntry]]
-    transceivers: NotRequired[dict[str, TransceiverEntry]]
+    power_supplies: NotRequired[dict[PowerSupplyNumber, PowerSupplyEntry]]
+    fan_modules: NotRequired[dict[ModuleNumber, FanModuleEntry]]
+    ports: NotRequired[dict[PortType, PortSummaryEntry]]
+    transceivers: NotRequired[dict[PortNumber, TransceiverEntry]]
 
 
 # Sentinel values that should be treated as absent.

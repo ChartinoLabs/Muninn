@@ -1,17 +1,25 @@
 """Parser for 'show route summary' command on Cisco FTD."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_ftd.show_route_summary import (
         ShowRouteSummaryResultWithNulls,
     )
+
+RouteSource = Annotated[
+    str,
+    SchemaDoc(
+        "Route source including the AS number when shown, or `Total` for all sources."
+    ),
+]
 
 
 class RouteSourceEntry(TypedDict):
@@ -31,7 +39,7 @@ class ShowRouteSummaryResult(TypedDict):
     """Schema for 'show route summary' parsed output on Cisco FTD."""
 
     maximum_paths: int
-    route_sources: dict[str, RouteSourceEntry]
+    route_sources: dict[RouteSource, RouteSourceEntry]
 
 
 # --- Compiled regex patterns ---

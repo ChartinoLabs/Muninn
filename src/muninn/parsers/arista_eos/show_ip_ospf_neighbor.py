@@ -1,12 +1,13 @@
 """Parser for 'show ip ospf neighbor' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_ospf_neighbor import (
         ShowIpOspfNeighborResultWithNulls,
     )
+
+RouterId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
 
 
 class OspfNeighborEntry(TypedDict):
@@ -36,7 +39,7 @@ class ShowIpOspfNeighborResult(TypedDict):
     different interfaces.
     """
 
-    vrfs: dict[str, dict[str, dict[str, OspfNeighborEntry]]]
+    vrfs: dict[VrfName, dict[LocalInterface, dict[RouterId, OspfNeighborEntry]]]
 
 
 # Neighbor table row pattern.  Arista EOS emits two layouts: one with an

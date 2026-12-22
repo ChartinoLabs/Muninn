@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,7 +31,7 @@ class VrfEntry(TypedDict):
     interfaces: list[str]
 
 
-ShowVrfResult = dict[str, VrfEntry]
+ShowVrfResult = dict[VrfName, VrfEntry]
 
 
 class _ColumnLayout(NamedTuple):

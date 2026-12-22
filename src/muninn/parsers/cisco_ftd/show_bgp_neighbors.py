@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -48,7 +49,7 @@ class ShowBgpNeighborsResult(TypedDict):
     """Top-level result for 'show bgp neighbors' on Cisco FTD."""
 
     bgp_operational: NotRequired[bool]
-    neighbors: dict[str, BgpNeighborEntry]
+    neighbors: dict[NeighborAddress, BgpNeighborEntry]
 
 
 # ---------------------------------------------------------------------------

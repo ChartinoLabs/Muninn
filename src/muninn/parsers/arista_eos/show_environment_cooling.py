@@ -1,17 +1,20 @@
 """Parser for 'show environment cooling' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_environment_cooling import (
         ShowEnvironmentCoolingResultWithNulls,
     )
+
+FanLocation = Annotated[str, SchemaDoc("Fan location or empty power supply bay label.")]
 
 
 class FanEntry(TypedDict):
@@ -33,7 +36,7 @@ class ShowEnvironmentCoolingResult(TypedDict):
     system_status: str
     ambient_temperature_celsius: int
     airflow: str
-    fans: NotRequired[dict[str, FanEntry]]
+    fans: NotRequired[dict[FanLocation, FanEntry]]
 
 
 _PERCENT_OR_NA = r"\d+%|N/A"

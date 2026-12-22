@@ -1,17 +1,20 @@
 """Parser for 'show snmp community' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_snmp_community import (
         ShowSnmpCommunityResultWithNulls,
     )
+
+CommunityName = Annotated[str, SchemaDoc("SNMP community name.")]
 
 
 class SnmpCommunityEntry(TypedDict):
@@ -25,7 +28,9 @@ class SnmpCommunityEntry(TypedDict):
 
 @register(OS.ARISTA_EOS, "show snmp community")
 class ShowSnmpCommunityParser(
-    BaseParser[dict[str, SnmpCommunityEntry], "ShowSnmpCommunityResultWithNulls"]
+    BaseParser[
+        dict[CommunityName, SnmpCommunityEntry], "ShowSnmpCommunityResultWithNulls"
+    ]
 ):
     """Parser for 'show snmp community' command on Arista EOS.
 
@@ -65,7 +70,7 @@ class ShowSnmpCommunityParser(
         return False
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, SnmpCommunityEntry]:
+    def parse(cls, output: str) -> dict[CommunityName, SnmpCommunityEntry]:
         """Parse 'show snmp community' output on Arista EOS.
 
         Args:

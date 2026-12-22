@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -27,7 +28,8 @@ class MkaCountersEntry(TypedDict):
 @register(OS.ARISTA_EOS, "show mac security mka counters")
 class ShowMacSecurityMkaCountersParser(
     BaseParser[
-        dict[str, MkaCountersEntry], "ShowMacSecurityMkaCountersResultWithNulls"
+        dict[InterfaceName, MkaCountersEntry],
+        "ShowMacSecurityMkaCountersResultWithNulls",
     ],
 ):
     """Parser for 'show mac security mka counters' on Arista EOS.
@@ -47,7 +49,7 @@ class ShowMacSecurityMkaCountersParser(
     )
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, MkaCountersEntry]:
+    def parse(cls, output: str) -> dict[InterfaceName, MkaCountersEntry]:
         """Parse 'show mac security mka counters' output on Arista EOS.
 
         Args:

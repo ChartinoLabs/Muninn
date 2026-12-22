@@ -1,15 +1,18 @@
 """Parser for 'show cpu core' command on Cisco FTD."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_ftd.show_cpu_core import ShowCpuCoreResultWithNulls
+
+CoreId = Annotated[str, SchemaDoc("CPU core number.")]
 
 
 class CoreEntry(TypedDict):
@@ -20,7 +23,7 @@ class CoreEntry(TypedDict):
     five_minutes_pct: float
 
 
-ShowCpuCoreResult = dict[str, CoreEntry]
+ShowCpuCoreResult = dict[CoreId, CoreEntry]
 
 
 @register(OS.CISCO_FTD, "show cpu core")

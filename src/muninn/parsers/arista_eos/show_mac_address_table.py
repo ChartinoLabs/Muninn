@@ -1,12 +1,13 @@
 """Parser for 'show mac address-table' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_mac_address_table import (
         ShowMacAddressTableResultWithNulls,
     )
+
+MacAddress = Annotated[str, SchemaDoc("MAC address in lowercase.")]
 
 
 class MacTableRow(TypedDict):
@@ -39,7 +42,7 @@ class ShowMacAddressTableResult(TypedDict):
     ``kind`` distinguishing them — matching the IOS / IOS-XE sibling parser.
     """
 
-    mac_table: dict[str, dict[str, MacTableRow]]
+    mac_table: dict[VlanId, dict[MacAddress, MacTableRow]]
     total_unicast_mac_addresses: NotRequired[int]
     total_multicast_mac_addresses: NotRequired[int]
 

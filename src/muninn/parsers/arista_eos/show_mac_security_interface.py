@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -28,7 +29,8 @@ class MacSecurityInterfaceEntry(TypedDict):
 @register(OS.ARISTA_EOS, "show mac security interface")
 class ShowMacSecurityInterfaceParser(
     BaseParser[
-        dict[str, MacSecurityInterfaceEntry], "ShowMacSecurityInterfaceResultWithNulls"
+        dict[InterfaceName, MacSecurityInterfaceEntry],
+        "ShowMacSecurityInterfaceResultWithNulls",
     ],
 ):
     """Parser for 'show mac security interface' command on Arista EOS.
@@ -70,7 +72,7 @@ class ShowMacSecurityInterfaceParser(
         return []
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, MacSecurityInterfaceEntry]:
+    def parse(cls, output: str) -> dict[InterfaceName, MacSecurityInterfaceEntry]:
         """Parse 'show mac security interface' output on Arista EOS.
 
         Args:

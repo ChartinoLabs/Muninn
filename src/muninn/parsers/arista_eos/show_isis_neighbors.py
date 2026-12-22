@@ -1,11 +1,12 @@
 """Parser for 'show isis neighbors' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,9 @@ if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_isis_neighbors import (
         ShowIsisNeighborsResultWithNulls,
     )
+
+InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
+SystemId = Annotated[str, SchemaDoc("IS-IS system ID.")]
 
 
 class IsisNeighborEntry(TypedDict):
@@ -32,7 +36,7 @@ class ShowIsisNeighborsResult(TypedDict):
     Keyed by instance -> system_id -> interface.
     """
 
-    instances: dict[str, dict[str, dict[str, IsisNeighborEntry]]]
+    instances: dict[InstanceId, dict[SystemId, dict[LocalInterface, IsisNeighborEntry]]]
 
 
 _SKIP_PATTERN = re.compile(

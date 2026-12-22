@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -42,7 +43,7 @@ class TransceiverEntry(TypedDict):
 class ShowInterfacesTransceiverDetailResult(TypedDict):
     """Schema for 'show interfaces transceiver detail' parsed output."""
 
-    interfaces: dict[str, TransceiverEntry]
+    interfaces: dict[InterfaceName, TransceiverEntry]
 
 
 # Section names as they appear in the CLI output, mapped to field prefixes.

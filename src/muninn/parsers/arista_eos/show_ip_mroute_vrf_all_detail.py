@@ -1,17 +1,24 @@
 """Parser for 'show ip mroute vrf all detail' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_mroute_vrf_all_detail import (
         ShowIpMrouteVrfAllDetailResultWithNulls,
     )
+
+SourceAddress = Annotated[
+    str, SchemaDoc("Multicast source address or `*` for any source.")
+]
+GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
+
 
 # VRF header: "VRF:default" or "VRF:FOO"
 _VRF_RE = re.compile(r"^VRF:(?P<vrf>\S+)$")
@@ -81,25 +88,25 @@ class SourceEntry(TypedDict):
     rp: NotRequired[str]
     rpf_route: NotRequired[RpfRouteInfo]
     outgoing_interfaces: NotRequired[list[str]]
-    interfaces_not_in_oil: NotRequired[dict[str, NotInOilEntry]]
+    interfaces_not_in_oil: NotRequired[dict[InterfaceName, NotInOilEntry]]
 
 
 class GroupEntry(TypedDict):
     """Schema for a multicast group."""
 
-    sources: dict[str, SourceEntry]
+    sources: dict[SourceAddress, SourceEntry]
 
 
 class VrfEntry(TypedDict):
     """Schema for a VRF's multicast routing table."""
 
-    groups: dict[str, GroupEntry]
+    groups: dict[GroupAddress, GroupEntry]
 
 
 class ShowIpMrouteVrfAllDetailResult(TypedDict):
     """Schema for 'show ip mroute vrf all detail' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 def _try_parse_scalar_field(line: str, result: dict[str, object]) -> bool:

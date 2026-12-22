@@ -1,11 +1,12 @@
 """Parser for 'show mac security participants detail' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,10 @@ if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_mac_security_participants_detail import (
         ShowMacSecurityParticipantsDetailResultWithNulls,
     )
+
+ConnectivityAssociationKeyName = Annotated[
+    str, SchemaDoc("Connectivity association key name (CKN).")
+]
 
 
 class MacsecParticipantEntry(TypedDict):
@@ -37,7 +42,9 @@ class ShowMacSecurityParticipantsDetailResult(TypedDict):
     Top-level keys are interface names, each containing a dict of CKN entries.
     """
 
-    interfaces: dict[str, dict[str, MacsecParticipantEntry]]
+    interfaces: dict[
+        InterfaceName, dict[ConnectivityAssociationKeyName, MacsecParticipantEntry]
+    ]
 
 
 @register(OS.ARISTA_EOS, "show mac security participants detail")

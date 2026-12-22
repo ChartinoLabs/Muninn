@@ -1,17 +1,22 @@
 """Parser for 'show bgp neighbors <ip> routes' command on Cisco FTD."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_ftd.show_bgp_neighbors_routes import (
         ShowBgpNeighborsRoutesResultWithNulls,
     )
+
+BgpNetwork = Annotated[
+    str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
+]
 
 
 class RouteEntry(TypedDict):
@@ -32,7 +37,7 @@ class ShowBgpNeighborsRoutesResult(TypedDict):
     table_version: NotRequired[int]
     router_id: NotRequired[str]
     total_prefixes: NotRequired[int]
-    routes: NotRequired[dict[str, RouteEntry]]
+    routes: NotRequired[dict[BgpNetwork, RouteEntry]]
 
 
 # --- Header patterns ---
