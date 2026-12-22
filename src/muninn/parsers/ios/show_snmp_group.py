@@ -1,15 +1,22 @@
 """Parser for 'show snmp group' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_snmp_group import ShowSnmpGroupResultWithNulls
+
+
+GroupName = Annotated[str, SchemaDoc("SNMP group name.")]
+SecurityModel = Annotated[
+    str, SchemaDoc("SNMP security model including the security level when shown.")
+]
 
 
 class SnmpGroupEntry(TypedDict):
@@ -29,7 +36,7 @@ class SnmpGroupEntry(TypedDict):
 class ShowSnmpGroupResult(TypedDict):
     """Schema for 'show snmp group' parsed output."""
 
-    groups: dict[str, dict[str, SnmpGroupEntry]]
+    groups: dict[GroupName, dict[SecurityModel, SnmpGroupEntry]]
 
 
 _SEPARATOR_PATTERN = re.compile(r"^\s*$")

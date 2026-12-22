@@ -1,12 +1,13 @@
 """Parser for 'show spanning-tree summary' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -63,6 +64,9 @@ _FEATURE_LABEL_MAP: dict[str, str] = {
 }
 
 
+MstInstance = Annotated[str, SchemaDoc("MST instance name, such as `MST0`.")]
+
+
 class StpDefaults(TypedDict):
     """Schema for global STP feature defaults."""
 
@@ -110,8 +114,8 @@ class ShowSpanningTreeSummaryResult(TypedDict):
     root_bridge_for: list[str]
     defaults: NotRequired[StpDefaults]
     pathcost_method: NotRequired[str]
-    vlans: NotRequired[dict[str, VlanCounts]]
-    mst_instances: NotRequired[dict[str, VlanCounts]]
+    vlans: NotRequired[dict[VlanId, VlanCounts]]
+    mst_instances: NotRequired[dict[MstInstance, VlanCounts]]
     summary: NotRequired[VlanSummary]
 
 

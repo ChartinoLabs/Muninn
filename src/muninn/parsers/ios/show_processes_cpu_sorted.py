@@ -1,11 +1,12 @@
 """Parser for 'show processes cpu sorted' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -44,13 +45,16 @@ _PROCESS_RE = re.compile(
 )
 
 
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
+
+
 class ProcessEntry(TypedDict):
     """Schema for a single process entry."""
 
     pid: int
     runtime_ms: int
     invoked: int
-    usecs: int
+    usecs: Annotated[int, SchemaDoc("Average CPU time per invocation in microseconds.")]
     cpu_five_sec: float
     cpu_one_min: float
     cpu_five_min: float
@@ -72,7 +76,7 @@ class ShowProcessesCpuSortedResult(TypedDict):
     load_five_min: NotRequired[int]
     time_source: NotRequired[str]
     time: NotRequired[str]
-    processes: NotRequired[dict[str, ProcessEntry]]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 def _parse_summary(lines: list[str], result: dict) -> None:

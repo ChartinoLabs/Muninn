@@ -1,16 +1,23 @@
 """Parser for 'show isis neighbors' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_isis_neighbors import ShowIsisNeighborsResultWithNulls
+
+
+AdjacencyType = Annotated[
+    str, SchemaDoc("IS-IS adjacency type, either `L1`, `L2` or `L1L2`.")
+]
+SystemId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -25,19 +32,19 @@ class IsisAdjacencyEntry(TypedDict):
 class IsisInterfaceEntry(TypedDict):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
-    adjacencies: dict[str, IsisAdjacencyEntry]
+    adjacencies: dict[AdjacencyType, IsisAdjacencyEntry]
 
 
 class IsisNeighborEntry(TypedDict):
     """Schema for an IS-IS neighbor, keyed by interface."""
 
-    interfaces: dict[str, IsisInterfaceEntry]
+    interfaces: dict[LocalInterface, IsisInterfaceEntry]
 
 
 class ShowIsisNeighborsResult(TypedDict):
     """Schema for 'show isis neighbors' parsed output on IOS."""
 
-    neighbors: dict[str, IsisNeighborEntry]
+    neighbors: dict[SystemId, IsisNeighborEntry]
 
 
 _NEIGHBOR_ROW_PATTERN = re.compile(

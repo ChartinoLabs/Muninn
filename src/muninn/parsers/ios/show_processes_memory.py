@@ -1,17 +1,21 @@
 """Parser for 'show processes memory' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_processes_memory import (
         ShowProcessesMemoryResultWithNulls,
     )
+
+
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class PoolSummary(TypedDict):
@@ -46,7 +50,7 @@ class ShowProcessesMemoryResult(TypedDict):
     io_pool: NotRequired[PoolSummary]
     reserve_p_pool: NotRequired[PoolSummary]
     lsmpi_io_pool: NotRequired[PoolSummary]
-    processes: NotRequired[dict[str, list[ProcessEntry]]]
+    processes: NotRequired[dict[ProcessId, list[ProcessEntry]]]
 
 
 # Pool summary line: "Processor Pool Total: X Used: Y Free: Z"

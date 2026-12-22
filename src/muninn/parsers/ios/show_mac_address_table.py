@@ -1,11 +1,20 @@
 """Parser for 'show mac address-table' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Final, Literal, NotRequired, TypedDict
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    Final,
+    Literal,
+    NotRequired,
+    TypedDict,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -102,6 +111,12 @@ _SPECIAL_PORTS = frozenset(
 )
 
 
+VlanSegment = Annotated[
+    str, SchemaDoc("VLAN ID, `all` for all VLANs or `none` when no VLAN is listed.")
+]
+MacAddress = Annotated[str, SchemaDoc("MAC address in lowercase.")]
+
+
 class MacEntry(TypedDict):
     """Schema for a single MAC address table entry."""
 
@@ -139,7 +154,7 @@ class MacTableRow(TypedDict, total=False):
 class ShowMacAddressTableResult(TypedDict, total=False):
     """Schema for 'show mac address-table' parsed output."""
 
-    mac_table: dict[str, dict[str, MacTableRow]]
+    mac_table: dict[VlanSegment, dict[MacAddress, MacTableRow]]
     total_mac_addresses: int
 
 

@@ -6,18 +6,24 @@ Handles two fundamentally different output formats:
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_platform import ShowPlatformResultWithNulls
 
 # --- TypedDict schema ---
+
+
+SubslotNumber = Annotated[str, SchemaDoc("Subslot number within the slot.")]
+SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
+SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
 
 
 class SubslotEntry(TypedDict):
@@ -36,7 +42,7 @@ class SlotEntry(TypedDict):
     insert_time: NotRequired[str]
     cpld_version: NotRequired[str]
     firmware_version: NotRequired[str]
-    subslots: NotRequired[dict[str, SubslotEntry]]
+    subslots: NotRequired[dict[SubslotNumber, SubslotEntry]]
 
 
 class SwitchEntry(TypedDict):
@@ -63,15 +69,15 @@ class StackInfo(TypedDict):
 
     mac_address: NotRequired[str]
     mac_persistency_wait_time: NotRequired[str]
-    members: dict[str, StackMemberEntry]
+    members: dict[SwitchNumber, StackMemberEntry]
 
 
 class ShowPlatformResult(TypedDict):
     """Schema for 'show platform' parsed output."""
 
     chassis_type: NotRequired[str]
-    slots: NotRequired[dict[str, SlotEntry]]
-    switches: NotRequired[dict[str, SwitchEntry]]
+    slots: NotRequired[dict[SlotId, SlotEntry]]
+    switches: NotRequired[dict[SwitchNumber, SwitchEntry]]
     stack: NotRequired[StackInfo]
 
 

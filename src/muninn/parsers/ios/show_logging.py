@@ -1,15 +1,19 @@
 """Parser for 'show logging' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_logging import ShowLoggingResultWithNulls
+
+
+LoggingHost = Annotated[str, SchemaDoc("Syslog server address or hostname.")]
 
 
 class SyslogEntry(TypedDict):
@@ -75,7 +79,7 @@ class TrapLoggingEntry(TypedDict):
     enabled: NotRequired[bool]
     level: NotRequired[str]
     message_lines_logged: NotRequired[int]
-    hosts: NotRequired[dict[str, TrapHostEntry]]
+    hosts: NotRequired[dict[LoggingHost, TrapHostEntry]]
 
 
 class SourceInterfaceEntry(TypedDict):

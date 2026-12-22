@@ -1,16 +1,20 @@
 """Parser for 'show vtp status' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_vtp_status import ShowVtpStatusResultWithNulls
+
+
+FeatureName = Annotated[str, SchemaDoc("VTP feature name from the section heading.")]
 
 
 class ShowVtpStatusResult(TypedDict):
@@ -22,7 +26,7 @@ class ShowVtpStatusResult(TypedDict):
 
     vtp_version_running: int
     operating_mode: str
-    additional_operating_modes: NotRequired[dict[str, str]]
+    additional_operating_modes: NotRequired[dict[FeatureName, str]]
     max_vlans: int
     existing_vlans: int
     configuration_revision: NotRequired[int]

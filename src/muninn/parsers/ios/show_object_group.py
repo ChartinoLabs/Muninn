@@ -2,15 +2,22 @@
 
 import ipaddress
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_object_group import ShowObjectGroupResultWithNulls
+
+
+HostAddress = Annotated[str, SchemaDoc("Host address or hostname.")]
+RangeStart = Annotated[str, SchemaDoc("First IP address in the range.")]
+GroupName = Annotated[str, SchemaDoc("Object group name.")]
+Protocol = Annotated[str, SchemaDoc("Protocol name or number.")]
 
 
 class RangeEnd(TypedDict):
@@ -26,19 +33,19 @@ class ObjectGroup(TypedDict, total=False):
     description: str
     # --- Network / V6-Network ---
     any: bool
-    hosts: dict[str, dict]
-    ranges: dict[str, RangeEnd]
-    nested_groups: dict[str, dict]
-    ipv4_networks: dict[str, dict]
-    ipv6_prefixes: dict[str, dict]
+    hosts: dict[HostAddress, dict]
+    ranges: dict[RangeStart, RangeEnd]
+    nested_groups: dict[GroupName, dict]
+    ipv4_networks: dict[Prefix, dict]
+    ipv6_prefixes: dict[Prefix, dict]
     # --- Service / V6-Service ---
-    protocols: dict[str, object]
+    protocols: dict[Protocol, object]
 
 
 class ShowObjectGroupResult(TypedDict):
     """Schema for 'show object-group' parsed output."""
 
-    object_groups: dict[str, ObjectGroup]
+    object_groups: dict[GroupName, ObjectGroup]
 
 
 # Header pattern: "<type> object group <name>"

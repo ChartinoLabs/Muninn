@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -56,7 +57,7 @@ class VlanMacCount(TypedDict):
 class ShowMacAddressTableCountResult(TypedDict):
     """Schema for 'show mac address-table count' parsed output."""
 
-    vlans: dict[str, VlanMacCount]
+    vlans: dict[VlanId, VlanMacCount]
     total_mac_address_space_available: NotRequired[int]
 
 

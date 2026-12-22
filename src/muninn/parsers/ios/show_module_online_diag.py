@@ -1,18 +1,22 @@
 """Parser for 'show module online diag' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_module_online_diag import (
         ShowModuleOnlineDiagResultWithNulls,
     )
+
+
+ModuleNumber = Annotated[str, SchemaDoc("Module number.")]
 
 
 class OnlineDiagEntry(TypedDict):
@@ -24,7 +28,7 @@ class OnlineDiagEntry(TypedDict):
 class ShowModuleOnlineDiagResult(TypedDict):
     """Schema for 'show module online diag' parsed output."""
 
-    modules: dict[str, OnlineDiagEntry]
+    modules: dict[ModuleNumber, OnlineDiagEntry]
 
 
 _ROW_PATTERN = re.compile(r"^\s*(?P<mod>\d+)\s+(?P<status>\S+)\s*$")

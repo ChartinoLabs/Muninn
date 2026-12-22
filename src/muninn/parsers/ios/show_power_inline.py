@@ -1,11 +1,12 @@
 """Parser for 'show power inline' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,9 @@ if TYPE_CHECKING:
 
 # Null-equivalent values for device and class fields
 _NULL_VALUES = frozenset({"n/a", "none", ""})
+
+
+ModuleNumber = Annotated[str, SchemaDoc("Module number.")]
 
 
 class ModuleEntry(TypedDict):
@@ -42,8 +46,8 @@ class ShowPowerInlineResult(TypedDict):
     watts_available: NotRequired[float]
     watts_used: NotRequired[float]
     watts_remaining: NotRequired[float]
-    modules: NotRequired[dict[str, ModuleEntry]]
-    interfaces: NotRequired[dict[str, InterfaceEntry]]
+    modules: NotRequired[dict[ModuleNumber, ModuleEntry]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 # Module header line: "1          1550.0      147.0      1403.0"

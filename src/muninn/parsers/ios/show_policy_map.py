@@ -2,15 +2,20 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_policy_map import ShowPolicyMapResultWithNulls
+
+
+ClassName = Annotated[str, SchemaDoc("Class map name.")]
+PolicyName = Annotated[str, SchemaDoc("Policy map name.")]
 
 
 class PoliceEntry(TypedDict):
@@ -74,13 +79,13 @@ class ClassEntry(TypedDict):
 class PolicyMapEntry(TypedDict):
     """Schema for a single policy-map."""
 
-    classes: dict[str, ClassEntry]
+    classes: dict[ClassName, ClassEntry]
 
 
 class ShowPolicyMapResult(TypedDict):
     """Schema for 'show policy-map' parsed output."""
 
-    policy_maps: dict[str, PolicyMapEntry]
+    policy_maps: dict[PolicyName, PolicyMapEntry]
 
 
 # Regex patterns

@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -28,7 +29,7 @@ class ShowIpv6NeighborsResult(TypedDict):
     Keyed by IPv6 address, then by canonical interface name.
     """
 
-    neighbors: dict[str, dict[str, Ipv6NeighborEntry]]
+    neighbors: dict[NeighborAddress, dict[LocalInterface, Ipv6NeighborEntry]]
 
 
 _MISSING_VALUE = "-"

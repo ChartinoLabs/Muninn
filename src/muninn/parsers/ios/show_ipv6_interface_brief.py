@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -35,7 +36,7 @@ class Ipv6InterfaceBriefEntry(TypedDict):
 class ShowIpv6InterfaceBriefResult(TypedDict):
     """Schema for 'show ipv6 interface brief' parsed output."""
 
-    interfaces: dict[str, Ipv6InterfaceBriefEntry]
+    interfaces: dict[InterfaceName, Ipv6InterfaceBriefEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 interface brief")

@@ -5,17 +5,22 @@ details with running state, CPLD/firmware versions, and timing information.
 """
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_platform_diag import ShowPlatformDiagResultWithNulls
 
 # --- TypedDict schema ---
+
+
+SubslotNumber = Annotated[str, SchemaDoc("Subslot number within the slot.")]
+SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
 
 
 class SubslotEntry(TypedDict):
@@ -42,14 +47,14 @@ class SlotEntry(TypedDict):
     packet_ready_signal_time: NotRequired[str]
     cpld_version: NotRequired[str]
     firmware_version: NotRequired[str]
-    subslots: NotRequired[dict[str, SubslotEntry]]
+    subslots: NotRequired[dict[SubslotNumber, SubslotEntry]]
 
 
 class ShowPlatformDiagResult(TypedDict):
     """Schema for 'show platform diag' parsed output."""
 
     chassis_type: NotRequired[str]
-    slots: dict[str, SlotEntry]
+    slots: dict[SlotId, SlotEntry]
 
 
 # --- Regex patterns ---

@@ -1,11 +1,12 @@
 """Parser for 'show users wide' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -36,10 +37,16 @@ _ROW_SLIM_RE = re.compile(
 )
 
 
+LineType = Annotated[str, SchemaDoc("Terminal line type, such as `con` or `vty`.")]
+LineId = Annotated[str, SchemaDoc("Line identifier within the line type.")]
+
+
 class UserWideEntry(TypedDict):
     """Schema for a single line entry from 'show users wide'."""
 
-    active: bool
+    active: Annotated[
+        bool, SchemaDoc("Whether an asterisk marks this as the current session.")
+    ]
     user: NotRequired[str]
     host: NotRequired[str]
     idle: NotRequired[str]
@@ -49,7 +56,7 @@ class UserWideEntry(TypedDict):
 class ShowUsersWideResult(TypedDict):
     """Schema for 'show users wide' parsed output."""
 
-    lines: dict[str, dict[str, UserWideEntry]]
+    lines: dict[LineType, dict[LineId, UserWideEntry]]
 
 
 _OPTIONAL_FIELDS = ("user", "host", "idle", "location")

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -48,7 +49,7 @@ class VlanRootEntry(TypedDict):
     root_port: NotRequired[str]
 
 
-ShowSpanningTreeRootResult = dict[str, VlanRootEntry]
+ShowSpanningTreeRootResult = dict[VlanId, VlanRootEntry]
 
 
 @register(OS.CISCO_IOS, "show spanning-tree root")
