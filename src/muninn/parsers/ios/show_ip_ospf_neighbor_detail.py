@@ -1,11 +1,12 @@
 """Parser for 'show ip ospf neighbor detail' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_ospf_neighbor_detail import (
         ShowIpOspfNeighborDetailResultWithNulls,
     )
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
 
 
 class RetransmissionStats(TypedDict):
@@ -53,7 +56,7 @@ class InterfaceNeighborEntry(TypedDict):
 class ShowIpOspfNeighborDetailResult(TypedDict):
     """Schema for 'show ip ospf neighbor detail' parsed output."""
 
-    neighbors: dict[str, dict[str, InterfaceNeighborEntry]]
+    neighbors: dict[NeighborId, dict[LocalInterface, InterfaceNeighborEntry]]
 
 
 # --- Neighbor header ---

@@ -2,17 +2,21 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_aaa_method_lists_authentication import (
         ShowAaaMethodListsAuthenticationResultWithNulls,
     )
+
+MethodListName = Annotated[str, SchemaDoc("AAA method list name.")]
+QueueName = Annotated[str, SchemaDoc("AAA queue name.")]
 
 _QUEUE_HEADER_RE = re.compile(r"^authen\s+queue=(?P<queue>\S+)\s*$")
 _PERMANENT_HEADER_RE = re.compile(r"^permanent\s+lists\s*$", re.IGNORECASE)
@@ -40,14 +44,14 @@ class QueueEntry(TypedDict):
     The ``lists`` map is keyed by method-list name within the queue.
     """
 
-    lists: dict[str, MethodListEntry]
+    lists: dict[MethodListName, MethodListEntry]
 
 
 class ShowAaaMethodListsAuthenticationResult(TypedDict):
     """Schema for 'show aaa method-lists authentication' parsed output."""
 
-    queues: NotRequired[dict[str, QueueEntry]]
-    permanent_lists: NotRequired[dict[str, MethodListEntry]]
+    queues: NotRequired[dict[QueueName, QueueEntry]]
+    permanent_lists: NotRequired[dict[MethodListName, MethodListEntry]]
 
 
 @dataclass

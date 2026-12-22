@@ -2,11 +2,12 @@
 
 import re
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,14 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_eigrp_topology import (
         ShowIpEigrpTopologyResultWithNulls,
     )
+
+PathSource = Annotated[
+    str,
+    SchemaDoc(
+        "Next-hop address or route origin, such as `Connected` or `+Redistributed`."
+    ),
+]
+AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class PathEntry(TypedDict):
@@ -43,7 +52,7 @@ class TopologyEntry(RouteFields):
 class VrfRoute(RouteFields):
     """Paths for a VRF route keyed by next hop."""
 
-    paths: dict[str, PathEntry]
+    paths: dict[PathSource, PathEntry]
 
 
 class AutonomousSystemEntry(TypedDict):
@@ -51,14 +60,14 @@ class AutonomousSystemEntry(TypedDict):
 
     as_number: int
     router_id: str
-    routes: dict[str, TopologyEntry]
+    routes: dict[Prefix, TopologyEntry]
 
 
 class VrfSystem(TypedDict):
     """One autonomous system in a VRF."""
 
     router_id: str
-    routes: dict[str, VrfRoute]
+    routes: dict[Prefix, VrfRoute]
     virtual_router: NotRequired[str]
     topology: NotRequired[str]
     topology_id: NotRequired[int]
@@ -67,14 +76,14 @@ class VrfSystem(TypedDict):
 class VrfTopology(TypedDict):
     """Autonomous systems in one VRF."""
 
-    autonomous_systems: dict[str, VrfSystem]
+    autonomous_systems: dict[AsNumber, VrfSystem]
 
 
 class ShowIpEigrpTopologyResult(TypedDict):
     """Topology sections grouped by whether they name a VRF."""
 
-    autonomous_systems: NotRequired[dict[str, AutonomousSystemEntry]]
-    vrfs: NotRequired[dict[str, VrfTopology]]
+    autonomous_systems: NotRequired[dict[AsNumber, AutonomousSystemEntry]]
+    vrfs: NotRequired[dict[VrfName, VrfTopology]]
 
 
 # Header line identifying AS and router ID

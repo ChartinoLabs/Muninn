@@ -1,16 +1,19 @@
 """Parser for 'show ip dhcp binding' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_dhcp_binding import ShowIpDhcpBindingResultWithNulls
+
+BindingAddress = Annotated[str, SchemaDoc("IPv4 address assigned to the DHCP client.")]
 
 
 class DhcpBindingEntry(TypedDict):
@@ -31,7 +34,7 @@ class ShowIpDhcpBindingResult(TypedDict):
     """
 
     vrf: NotRequired[str]
-    bindings: dict[str, DhcpBindingEntry]
+    bindings: dict[BindingAddress, DhcpBindingEntry]
 
 
 @register(OS.CISCO_IOS, "show ip dhcp binding")

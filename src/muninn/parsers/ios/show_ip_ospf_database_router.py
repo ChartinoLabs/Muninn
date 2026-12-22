@@ -2,18 +2,27 @@
 
 import re
 from itertools import pairwise
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_ospf_database_router import (
         ShowIpOspfDatabaseRouterResultWithNulls,
     )
+
+TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
+LinkId = Annotated[
+    str,
+    SchemaDoc("Neighbor's router ID, designated router's address or subnet number."),
+]
+AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class LinkEntry(TypedDict):
@@ -24,7 +33,7 @@ class LinkEntry(TypedDict):
     link_data: NotRequired[str]
     tos_metrics: NotRequired[int]
     mtid_count: NotRequired[int]
-    mtid_metrics: NotRequired[dict[str, int]]
+    mtid_metrics: NotRequired[dict[TopologyId, int]]
     metric: NotRequired[int]
 
 
@@ -42,13 +51,13 @@ class RouterLsaEntry(TypedDict):
     num_links: NotRequired[int]
     area_border_router: NotRequired[bool]
     as_boundary_router: NotRequired[bool]
-    links: NotRequired[dict[str, LinkEntry]]
+    links: NotRequired[dict[LinkId, LinkEntry]]
 
 
 class AreaEntry(TypedDict):
     """Router LSAs within a single OSPF area."""
 
-    routers: dict[str, RouterLsaEntry]
+    routers: dict[AdvertisingRouter, RouterLsaEntry]
 
 
 class ProcessEntry(TypedDict):
@@ -56,13 +65,13 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     process_id: int
-    areas: NotRequired[dict[str, AreaEntry]]
+    areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
 class ShowIpOspfDatabaseRouterResult(ProcessEntry):
     """First process and any further processes keyed by ID."""
 
-    additional_processes: NotRequired[dict[str, ProcessEntry]]
+    additional_processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 _AREA_HEADER_RE = re.compile(

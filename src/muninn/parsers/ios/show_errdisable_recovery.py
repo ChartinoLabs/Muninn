@@ -1,12 +1,13 @@
 """Parser for 'show errdisable recovery' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,10 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_errdisable_recovery import (
         ShowErrdisableRecoveryResultWithNulls,
     )
+
+Reason = Annotated[
+    str, SchemaDoc("Reason for putting a port in the error-disabled state.")
+]
 
 _REASON_HEADER_RE = re.compile(
     r"^\s*ErrDisable Reason\s+Timer Status\s*$",
@@ -50,9 +55,9 @@ class PendingInterface(TypedDict):
 class ShowErrdisableRecoveryResult(TypedDict):
     """Schema for 'show errdisable recovery' parsed output."""
 
-    reasons: NotRequired[dict[str, bool]]
+    reasons: NotRequired[dict[Reason, bool]]
     timer_interval_seconds: NotRequired[int]
-    pending_interfaces: NotRequired[dict[str, PendingInterface]]
+    pending_interfaces: NotRequired[dict[InterfaceName, PendingInterface]]
 
 
 def _try_reason_row(line: str, reasons: dict[str, bool]) -> bool:

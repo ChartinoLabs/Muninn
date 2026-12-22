@@ -1,18 +1,22 @@
 """Parser for 'show ipv6 access-lists' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._acl_common import AclParsedFields, parse_extended_ace_body
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_ipv6_access_lists import (
         ShowIpv6AccessListsResultWithNulls,
     )
+
+SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
+AccessListName = Annotated[str, SchemaDoc("Access list name.")]
 
 
 class Ipv6AccessListEntry(TypedDict):
@@ -28,7 +32,7 @@ class Ipv6AccessListEntry(TypedDict):
 class Ipv6AccessList(TypedDict):
     """Schema for a single IPv6 access list."""
 
-    entries: dict[str, Ipv6AccessListEntry]
+    entries: dict[SequenceNumber, Ipv6AccessListEntry]
     role_based: NotRequired[bool]
     per_user: NotRequired[bool]
 
@@ -36,7 +40,7 @@ class Ipv6AccessList(TypedDict):
 class ShowIpv6AccessListsResult(TypedDict):
     """Schema for 'show ipv6 access-lists' parsed output."""
 
-    access_lists: dict[str, Ipv6AccessList]
+    access_lists: dict[AccessListName, Ipv6AccessList]
 
 
 # Header: "IPv6 access list <name>" optionally followed by "(per-user)"

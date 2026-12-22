@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -60,7 +61,7 @@ class OspfInterfaceBriefEntry(TypedDict):
 class ShowIpOspfInterfaceBriefResult(TypedDict):
     """Schema for 'show ip ospf interface brief' parsed output."""
 
-    interfaces: dict[str, OspfInterfaceBriefEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceBriefEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf interface brief")

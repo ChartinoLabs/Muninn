@@ -1,11 +1,12 @@
 """Parser for 'show interfaces transceiver' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,12 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_interface_transceiver import (
         ShowInterfaceTransceiverResultWithNulls,
     )
+
+Measurement = Annotated[str, SchemaDoc("Transceiver measurement name.")]
+LaneNumber = Annotated[
+    str, SchemaDoc("Lane number as printed, including leading zeros.")
+]
+IdpromField = Annotated[str, SchemaDoc("Field label in the transceiver IDPROM.")]
 
 
 class Reading(TypedDict):
@@ -32,9 +39,9 @@ class Diagnostics(TypedDict):
     subslot: int
     port: int
     state: str
-    module: NotRequired[dict[str, Reading]]
-    lanes: NotRequired[dict[str, dict[str, Reading]]]
-    idprom: NotRequired[dict[str, str]]
+    module: NotRequired[dict[Measurement, Reading]]
+    lanes: NotRequired[dict[LaneNumber, dict[Measurement, Reading]]]
+    idprom: NotRequired[dict[IdpromField, str]]
 
 
 class TransceiverEntry(TypedDict):
@@ -53,7 +60,7 @@ class TransceiverEntry(TypedDict):
 class ShowInterfaceTransceiverResult(TypedDict):
     """Schema for 'show interfaces transceiver' parsed output."""
 
-    interfaces: dict[str, TransceiverEntry]
+    interfaces: dict[InterfaceName, TransceiverEntry]
 
 
 _NUMBER = r"[+-]?\d+(?:\.\d+)?"

@@ -1,15 +1,21 @@
 """Parser for 'show inventory' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_inventory import ShowInventoryResultWithNulls
+
+ComponentName = Annotated[str, SchemaDoc("Inventory component name.")]
+SerialNumber = Annotated[
+    str, SchemaDoc("Serial number of another component with the same name.")
+]
 
 
 class InventoryItem(TypedDict):
@@ -25,8 +31,10 @@ class InventoryItem(TypedDict):
 class ShowInventoryResult(TypedDict):
     """Schema for 'show inventory' parsed output."""
 
-    inventory: dict[str, InventoryItem]
-    additional_inventory: NotRequired[dict[str, dict[str, InventoryItem]]]
+    inventory: dict[ComponentName, InventoryItem]
+    additional_inventory: NotRequired[
+        dict[ComponentName, dict[SerialNumber, InventoryItem]]
+    ]
 
 
 class _InventoryParser:

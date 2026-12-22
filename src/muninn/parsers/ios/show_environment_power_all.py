@@ -1,12 +1,13 @@
 """Parser for 'show environment power all' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,13 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_environment_power_all import (
         ShowEnvironmentPowerAllResultWithNulls,
     )
+
+SensorName = Annotated[str, SchemaDoc("Sensor name.")]
+SupplyId = Annotated[
+    str,
+    SchemaDoc("Power supply number or switch number and slot letter, such as `1A`."),
+]
+SourceName = Annotated[str, SchemaDoc("Power source label or interface name.")]
 
 
 class SensorReading(TypedDict):
@@ -31,7 +39,7 @@ class PowerSupplyEntry(TypedDict):
     status: str
     sys_pwr: NotRequired[str]
     poe_pwr: NotRequired[str]
-    sensors: NotRequired[dict[str, SensorReading]]
+    sensors: NotRequired[dict[SensorName, SensorReading]]
     watts: NotRequired[int]
 
 
@@ -46,10 +54,10 @@ class PowerSource(TypedDict):
 class ShowEnvironmentPowerAllResult(TypedDict):
     """Schema for 'show environment power all' parsed output."""
 
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
+    power_supplies: NotRequired[dict[SupplyId, PowerSupplyEntry]]
     switch: NotRequired[str]
     available_poe_watts: NotRequired[int]
-    power_sources: NotRequired[dict[str, PowerSource]]
+    power_sources: NotRequired[dict[SourceName, PowerSource]]
 
 
 _ROW_PATTERN = re.compile(

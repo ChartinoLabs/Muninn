@@ -1,11 +1,23 @@
 """Shared helpers for IOS ACL parser line parsing."""
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
-AddressSpec = dict[str, object]
-PortSpec = dict[str, object]
-AclParsedFields = dict[str, object]
+from muninn.schema import SchemaDoc
+
+AddressField = Annotated[
+    str, SchemaDoc("Address attribute, such as `kind` or `wildcard`.")
+]
+PortField = Annotated[
+    str, SchemaDoc("Port clause field, either `operator` or `ports`.")
+]
+AccessListField = Annotated[
+    str, SchemaDoc("Parsed access list entry field, such as `source` or `protocol`.")
+]
+
+AddressSpec = dict[AddressField, object]
+PortSpec = dict[PortField, object]
+AclParsedFields = dict[AccessListField, object]
 
 _PORT_OPERATORS = frozenset({"eq", "neq", "lt", "gt", "range"})
 _TCP_FLAGS = frozenset({"established"})

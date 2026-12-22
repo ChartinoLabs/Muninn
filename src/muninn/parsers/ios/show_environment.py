@@ -1,15 +1,19 @@
 """Parser for 'show environment' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_environment import ShowEnvironmentResultWithNulls
+
+SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
+SensorName = Annotated[str, SchemaDoc("Sensor name.")]
 
 
 class ThresholdEntry(TypedDict):
@@ -36,7 +40,7 @@ class ShowEnvironmentResult(TypedDict):
     critical_alarms: int
     major_alarms: NotRequired[int]
     minor_alarms: NotRequired[int]
-    sensors: dict[str, dict[str, SensorEntry]]
+    sensors: dict[SlotId, dict[SensorName, SensorEntry]]
 
 
 _ALARM_PATTERN = re.compile(r"Number of (\w+) alarms:\s+(\d+)", re.IGNORECASE)
