@@ -1,18 +1,21 @@
 """Parser for 'show processes memory platform sorted' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_processes_memory_platform_sorted import (
         ShowProcessesMemoryPlatformSortedResultWithNulls,
     )
+
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class SystemMemory(TypedDict):
@@ -39,7 +42,7 @@ class ShowProcessesMemoryPlatformSortedResult(TypedDict):
     """Schema for 'show processes memory platform sorted' parsed output."""
 
     system_memory: SystemMemory
-    processes: NotRequired[dict[str, ProcessEntry]]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 # System memory header line, e.g.:

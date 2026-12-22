@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -33,7 +34,7 @@ class InterfaceEntry(TypedDict):
 class ShowPowerInlineUpoePlusResult(TypedDict):
     """Schema for 'show power inline upoe-plus' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 def _normalize_null(value: str) -> str | None:

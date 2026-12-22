@@ -2,15 +2,20 @@
 
 import re
 from enum import IntEnum
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ppp_statistics import ShowPppStatisticsResultWithNulls
+
+StatisticType = Annotated[str, SchemaDoc("PPP statistic type number.")]
+CounterType = Annotated[str, SchemaDoc("PPP MIB counter type number.")]
+ReasonType = Annotated[str, SchemaDoc("PPP disconnect reason number.")]
 
 
 class _PppSection(IntEnum):
@@ -50,9 +55,9 @@ class PppDisconnectRow(TypedDict):
 class ShowPppStatisticsResult(TypedDict):
     """Schema for 'show ppp statistics' parsed output."""
 
-    statistics: NotRequired[dict[str, PppStatisticRow]]
-    mib_counters: NotRequired[dict[str, PppMibCounterRow]]
-    disconnect_reasons: NotRequired[dict[str, PppDisconnectRow]]
+    statistics: NotRequired[dict[StatisticType, PppStatisticRow]]
+    mib_counters: NotRequired[dict[CounterType, PppMibCounterRow]]
+    disconnect_reasons: NotRequired[dict[ReasonType, PppDisconnectRow]]
 
 
 _TWO_VALUE_ROW = re.compile(

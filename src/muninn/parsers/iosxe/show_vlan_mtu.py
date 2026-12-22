@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -37,7 +38,7 @@ class VlanMtuEntry(TypedDict):
 class ShowVlanMtuResult(TypedDict):
     """Schema for 'show vlan mtu' parsed output."""
 
-    vlans: dict[str, VlanMtuEntry]
+    vlans: dict[VlanId, VlanMtuEntry]
 
 
 def _build_entry(match: re.Match[str]) -> tuple[str, VlanMtuEntry]:

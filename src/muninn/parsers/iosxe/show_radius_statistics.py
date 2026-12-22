@@ -1,17 +1,20 @@
 """Parser for 'show radius statistics' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_radius_statistics import (
         ShowRadiusStatisticsResultWithNulls,
     )
+
+CounterLabel = Annotated[str, SchemaDoc("RADIUS counter label.")]
 
 
 class RadiusTripleCounter(TypedDict):
@@ -29,8 +32,8 @@ class RadiusTripleCounter(TypedDict):
 class ShowRadiusStatisticsResult(TypedDict):
     """Schema for 'show radius statistics' parsed output."""
 
-    triple_counters: NotRequired[dict[str, RadiusTripleCounter]]
-    single_counters: NotRequired[dict[str, str]]
+    triple_counters: NotRequired[dict[CounterLabel, RadiusTripleCounter]]
+    single_counters: NotRequired[dict[CounterLabel, str]]
     source_port_range: NotRequired[str]
     source_port_span: NotRequired[list[str]]
     last_source_port_identifier: NotRequired[list[str]]

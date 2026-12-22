@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
 class ShowStackwiseVirtualBandwidthResult(TypedDict):
     """Schema for 'show stackwise-virtual bandwidth' parsed output."""
 
-    bandwidth: dict[str, str]
+    bandwidth: dict[SwitchNumber, str]
 
 
 _ROW = re.compile(r"^(?P<sw>\d+)\s+(?P<bw>\S+)\s*$")

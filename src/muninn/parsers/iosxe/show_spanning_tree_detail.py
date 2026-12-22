@@ -2,11 +2,12 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,10 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_spanning_tree_detail import (
         ShowSpanningTreeDetailResultWithNulls,
     )
+
+InstanceName = Annotated[
+    str, SchemaDoc("Spanning tree instance name including the VLAN or MST prefix.")
+]
 
 # --- Per-instance regex patterns ---
 
@@ -263,13 +268,13 @@ class InstanceEntry(TypedDict):
     topology_change_from: NotRequired[str]
     times: NotRequired[StpTimes]
     timers: NotRequired[StpTimers]
-    ports: NotRequired[dict[str, PortEntry]]
+    ports: NotRequired[dict[InterfaceName, PortEntry]]
 
 
 class ShowSpanningTreeDetailResult(TypedDict):
     """Schema for 'show spanning-tree detail' parsed output."""
 
-    instances: dict[str, InstanceEntry]
+    instances: dict[InstanceName, InstanceEntry]
 
 
 def _split_instance_blocks(output: str) -> list[tuple[str, str, list[str]]]:

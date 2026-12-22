@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -38,7 +39,7 @@ class OmpPeerEntry(TypedDict):
 class ShowSdwanOmpPeersResult(TypedDict):
     """Schema for 'show sdwan omp peers' parsed output."""
 
-    peers: dict[str, OmpPeerEntry]
+    peers: dict[NeighborAddress, OmpPeerEntry]
 
 
 @register(OS.CISCO_IOSXE, "show sdwan omp peers")

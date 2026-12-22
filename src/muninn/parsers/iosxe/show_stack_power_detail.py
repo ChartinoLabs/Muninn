@@ -2,17 +2,21 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_stack_power_detail import (
         ShowStackPowerDetailResultWithNulls,
     )
+
+PowerPort = Annotated[str, SchemaDoc("StackPower port number.")]
+PowerStackName = Annotated[str, SchemaDoc("Power stack name.")]
 
 
 class SwitchPowerDetail(TypedDict):
@@ -24,8 +28,8 @@ class SwitchPowerDetail(TypedDict):
     low_port_priority_value: int
     high_port_priority_value: int
     switch_priority_value: int
-    port_status: NotRequired[dict[str, str]]
-    neighbor_on_port: NotRequired[dict[str, str]]
+    port_status: NotRequired[dict[PowerPort, str]]
+    neighbor_on_port: NotRequired[dict[PowerPort, str]]
 
 
 class PowerStackDetailEntry(TypedDict):
@@ -47,7 +51,7 @@ class PowerStackDetailEntry(TypedDict):
 class ShowStackPowerDetailResult(TypedDict):
     """Schema for 'show stack-power detail' parsed output."""
 
-    power_stacks: dict[str, PowerStackDetailEntry]
+    power_stacks: dict[PowerStackName, PowerStackDetailEntry]
 
 
 _SUMMARY_ROW = re.compile(

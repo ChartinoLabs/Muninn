@@ -2,16 +2,23 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_vrrp import ShowVrrpResultWithNulls
+
+TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
+VrrpFamily = Annotated[
+    str, SchemaDoc("Address family or `IPv4` when the group heading omits it.")
+]
+VrrpGroup = Annotated[str, SchemaDoc("VRRP group number.")]
 
 
 class TrackObjectEntry(TypedDict):
@@ -39,7 +46,7 @@ class VrrpGroupEntry(TypedDict):
     master_down_interval_secs: NotRequired[float]
     master_down_expires_secs: NotRequired[float]
     master_advertisement_expires_msec: NotRequired[int]
-    track_objects: NotRequired[dict[str, TrackObjectEntry]]
+    track_objects: NotRequired[dict[TrackId, TrackObjectEntry]]
     address_family: NotRequired[str]
     description: NotRequired[str]
     flags: NotRequired[str]
@@ -52,19 +59,19 @@ class VrrpGroupEntry(TypedDict):
 class VrrpGroupContainer(TypedDict):
     """Schema for VRRP address families under a group."""
 
-    address_families: dict[str, VrrpGroupEntry]
+    address_families: dict[VrrpFamily, VrrpGroupEntry]
 
 
 class VrrpInterfaceEntry(TypedDict):
     """Schema for VRRP groups under an interface."""
 
-    groups: dict[str, VrrpGroupContainer]
+    groups: dict[VrrpGroup, VrrpGroupContainer]
 
 
 class ShowVrrpResult(TypedDict):
     """Schema for 'show vrrp' parsed output."""
 
-    interfaces: dict[str, VrrpInterfaceEntry]
+    interfaces: dict[InterfaceName, VrrpInterfaceEntry]
 
 
 # Header: "GigabitEthernet3.420 - Group 10" or with address family

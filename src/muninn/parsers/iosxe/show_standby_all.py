@@ -2,16 +2,19 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_standby_all import ShowStandbyAllResultWithNulls
+
+HsrpGroup = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class PreemptionDelay(TypedDict):
@@ -56,13 +59,13 @@ class HsrpGroupEntry(TypedDict):
 class HsrpInterfaceEntry(TypedDict):
     """Schema for HSRP groups under a single interface."""
 
-    groups: dict[str, HsrpGroupEntry]
+    groups: dict[HsrpGroup, HsrpGroupEntry]
 
 
 class ShowStandbyAllResult(TypedDict):
     """Schema for 'show standby all' parsed output."""
 
-    interfaces: dict[str, HsrpInterfaceEntry]
+    interfaces: dict[InterfaceName, HsrpInterfaceEntry]
 
 
 _SECTION_HEADER_RE = re.compile(

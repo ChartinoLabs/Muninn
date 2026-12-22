@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypeAlias, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -25,7 +26,7 @@ class InterfaceDelay(TypedDict):
     delay: DelayInfo
 
 
-ShowStandbyDelayResult: TypeAlias = dict[str, InterfaceDelay]
+ShowStandbyDelayResult: TypeAlias = dict[InterfaceName, InterfaceDelay]
 
 
 @register(OS.CISCO_IOSXE, "show standby delay")

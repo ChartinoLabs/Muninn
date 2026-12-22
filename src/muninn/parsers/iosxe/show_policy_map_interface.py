@@ -1,11 +1,12 @@
 """Parser for 'show policy-map interface' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,15 @@ if TYPE_CHECKING:
         InterfaceEntryWithNulls,
         ShowPolicyMapInterfaceResultWithNulls,
     )
+
+QosField = Annotated[
+    str, SchemaDoc("QoS field to set, such as `dscp` or `ip precedence`.")
+]
+QosOperand = Annotated[
+    str, SchemaDoc("Value to set or source field for a table lookup.")
+]
+ClassMapName = Annotated[str, SchemaDoc("Class map name.")]
+PolicyMapName = Annotated[str, SchemaDoc("Policy map name.")]
 
 
 class PoliceEntry(TypedDict):
@@ -94,27 +104,27 @@ class ClassMapEntry(TypedDict):
     police: NotRequired[PoliceEntry]
     queueing: NotRequired[QueueingEntry]
     shape: NotRequired[ShapeEntry]
-    qos_set: NotRequired[dict[str, dict[str, QosSetLeaf]]]
+    qos_set: NotRequired[dict[QosField, dict[QosOperand, QosSetLeaf]]]
     priority: NotRequired[PriorityEntry]
     child_policy: NotRequired[str]
-    child_classes: NotRequired[dict[str, "ClassMapEntry"]]
+    child_classes: NotRequired[dict[ClassMapName, "ClassMapEntry"]]
 
 
 class ServicePolicyEntry(TypedDict):
     """Schema for a service-policy attached to an interface."""
 
     direction: str
-    classes: NotRequired[dict[str, ClassMapEntry]]
+    classes: NotRequired[dict[ClassMapName, ClassMapEntry]]
 
 
 class InterfaceEntry(TypedDict):
     """Schema for an interface with service-policies."""
 
-    service_policies: dict[str, ServicePolicyEntry]
+    service_policies: dict[PolicyMapName, ServicePolicyEntry]
 
 
 # Top-level result: interface name -> InterfaceEntry
-ShowPolicyMapInterfaceResult = dict[str, InterfaceEntry]
+ShowPolicyMapInterfaceResult = dict[InterfaceName, InterfaceEntry]
 
 
 # -- Compiled regex patterns --

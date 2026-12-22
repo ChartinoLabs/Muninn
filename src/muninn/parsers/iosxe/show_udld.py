@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,7 +31,7 @@ class UdldPort(TypedDict, total=False):
 class ShowUdldResult(TypedDict):
     """UDLD ports by local name."""
 
-    interfaces: dict[str, UdldPort]
+    interfaces: dict[InterfaceName, UdldPort]
 
 
 def _port(fields: dict[str, str]) -> UdldPort:

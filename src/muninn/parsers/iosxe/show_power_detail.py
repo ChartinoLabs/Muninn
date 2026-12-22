@@ -1,15 +1,22 @@
 """Parser for 'show power' and 'show power detail' commands on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_power_detail import ShowPowerDetailResultWithNulls
+
+SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
+FanTrayLabel = Annotated[str, SchemaDoc("Fan tray label, such as `FT1`.")]
+PowerSwitch = Annotated[
+    str, SchemaDoc("Switch number or `1` when no switch heading is shown.")
+]
 
 
 class PowerSupplyEntry(TypedDict):
@@ -34,14 +41,14 @@ class FanTrayEntry(TypedDict):
 class SwitchPowerDetail(TypedDict):
     """Schema for power detail of a single switch."""
 
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
-    fan_trays: NotRequired[dict[str, FanTrayEntry]]
+    power_supplies: NotRequired[dict[SupplyLabel, PowerSupplyEntry]]
+    fan_trays: NotRequired[dict[FanTrayLabel, FanTrayEntry]]
 
 
 class ShowPowerDetailResult(TypedDict):
     """Schema for 'show power' and 'show power detail' parsed output."""
 
-    switches: dict[str, SwitchPowerDetail]
+    switches: dict[PowerSwitch, SwitchPowerDetail]
 
 
 _COMMAND_LINE = re.compile(r"^show power(?: detail)?$", re.IGNORECASE)

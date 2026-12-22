@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ class ShowSwitchResult(TypedDict):
     """Schema for 'show switch' parsed output."""
 
     stack_mac_address: str
-    switches: dict[str, SwitchEntry]
+    switches: dict[SwitchNumber, SwitchEntry]
     mac_persistency_wait_time: NotRequired[str]
 
 

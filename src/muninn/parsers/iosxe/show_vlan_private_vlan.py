@@ -1,12 +1,13 @@
 """Parse IOS-XE 'show vlan private-vlan' output."""
 
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_vlan_private_vlan import (
         ShowVlanPrivateVlanResultWithNulls,
     )
+
+SecondaryVlanId = Annotated[str, SchemaDoc("Secondary VLAN ID.")]
 
 
 class SecondaryVlan(TypedDict):
@@ -26,7 +29,7 @@ class SecondaryVlan(TypedDict):
 class ShowVlanPrivateVlanResult(TypedDict):
     """Parsed vlan private-vlan data."""
 
-    primary_vlans: dict[str, dict[str, SecondaryVlan]]
+    primary_vlans: dict[VlanId, dict[SecondaryVlanId, SecondaryVlan]]
 
 
 @register(OS.CISCO_IOSXE, "show vlan private-vlan")

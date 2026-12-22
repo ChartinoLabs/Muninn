@@ -1,23 +1,34 @@
 """Parse IOS-XE show snmp group."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_snmp_group import SnmpGroupEntry, parse_snmp_group_block
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_snmp_group import ShowSnmpGroupResultWithNulls
 
+GroupName = Annotated[str, SchemaDoc("SNMP group name.")]
+SecurityModel = Annotated[
+    str, SchemaDoc("SNMP security model including the security level when shown.")
+]
+ContextName = Annotated[
+    str, SchemaDoc("SNMP context name or `<default>` when none is specified.")
+]
+
 
 class ShowSnmpGroupResult(TypedDict):
     """Fields reported by show snmp group."""
 
-    groups: NotRequired[dict[str, dict[str, dict[str, SnmpGroupEntry]]]]
-    community_groups: NotRequired[dict[str, int]]
+    groups: NotRequired[
+        dict[GroupName, dict[SecurityModel, dict[ContextName, SnmpGroupEntry]]]
+    ]
+    community_groups: NotRequired[dict[SecurityModel, int]]
 
 
 @register(OS.CISCO_IOSXE, r"show snmp group")

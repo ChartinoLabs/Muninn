@@ -1,17 +1,22 @@
 """Parser for 'show policy-map multipoint' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_policy_map_multipoint import (
         ShowPolicyMapMultipointResultWithNulls,
     )
+
+DscpValue = Annotated[str, SchemaDoc("DSCP value, such as `af43`.")]
+ClassMapName = Annotated[str, SchemaDoc("Class map name.")]
+PolicyMapName = Annotated[str, SchemaDoc("Policy map name.")]
 
 
 class RateEntry(TypedDict):
@@ -31,7 +36,7 @@ class MarkerEntry(TypedDict):
 class QosSetEntry(TypedDict):
     """QoS set configuration keyed by set type (e.g., dscp)."""
 
-    dscp: NotRequired[dict[str, MarkerEntry]]
+    dscp: NotRequired[dict[DscpValue, MarkerEntry]]
 
 
 class ClassMapEntry(TypedDict):
@@ -48,13 +53,13 @@ class ClassMapEntry(TypedDict):
 class PolicyMapEntry(TypedDict):
     """Schema for a policy-map keyed by class-map name."""
 
-    class_map: NotRequired[dict[str, ClassMapEntry]]
+    class_map: NotRequired[dict[ClassMapName, ClassMapEntry]]
 
 
 class ServicePolicyDirection(TypedDict):
     """Schema for a service-policy direction (input/output)."""
 
-    policy_name: dict[str, PolicyMapEntry]
+    policy_name: dict[PolicyMapName, PolicyMapEntry]
 
 
 class ServicePolicyEntry(TypedDict):
@@ -73,7 +78,7 @@ class PeerEntry(TypedDict):
 class ShowPolicyMapMultipointResult(TypedDict):
     """Schema for 'show policy-map multipoint' parsed output."""
 
-    interfaces: dict[str, dict[str, PeerEntry]]
+    interfaces: dict[InterfaceName, dict[NeighborAddress, PeerEntry]]
 
 
 # Interface line: "Interface Tunnel1 <--> 21.50.50.122"

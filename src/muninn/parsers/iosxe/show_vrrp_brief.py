@@ -1,16 +1,19 @@
 """Parser for 'show vrrp brief' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_vrrp_brief import ShowVrrpBriefResultWithNulls
+
+VrrpGroup = Annotated[str, SchemaDoc("VRRP group number.")]
 
 
 class VrrpBriefEntry(TypedDict):
@@ -30,13 +33,13 @@ class VrrpBriefEntry(TypedDict):
 class VrrpInterfaceEntry(TypedDict):
     """Schema for VRRP groups under a single interface."""
 
-    groups: dict[str, VrrpBriefEntry]
+    groups: dict[VrrpGroup, VrrpBriefEntry]
 
 
 class ShowVrrpBriefResult(TypedDict):
     """Schema for 'show vrrp brief' parsed output."""
 
-    interfaces: dict[str, VrrpInterfaceEntry]
+    interfaces: dict[InterfaceName, VrrpInterfaceEntry]
 
 
 def _parse_owner(value: str) -> bool:

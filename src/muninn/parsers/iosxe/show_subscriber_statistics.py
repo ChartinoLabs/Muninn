@@ -1,11 +1,12 @@
 """Parser for 'show subscriber statistics' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -13,12 +14,15 @@ if TYPE_CHECKING:
         ShowSubscriberStatisticsResultWithNulls,
     )
 
+MetricLabel = Annotated[str, SchemaDoc("Subscriber statistic label.")]
+SectionHeading = Annotated[str, SchemaDoc("Section heading for the mean call rate.")]
+
 
 class ShowSubscriberStatisticsResult(TypedDict):
     """Schema for 'show subscriber statistics' parsed output."""
 
-    metrics: NotRequired[dict[str, str]]
-    call_rates: NotRequired[dict[str, str]]
+    metrics: NotRequired[dict[MetricLabel, str]]
+    call_rates: NotRequired[dict[SectionHeading, str]]
 
 
 _SKIP_KEY_RE = re.compile(

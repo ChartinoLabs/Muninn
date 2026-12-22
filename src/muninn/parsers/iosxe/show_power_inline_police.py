@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, ModuleNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -41,8 +42,8 @@ class InterfacePoliceEntry(TypedDict):
 class ShowPowerInlinePoliceResult(TypedDict):
     """Schema for 'show power inline police' parsed output."""
 
-    modules: NotRequired[dict[str, ModuleEntry]]
-    interfaces: dict[str, InterfacePoliceEntry]
+    modules: NotRequired[dict[ModuleNumber, ModuleEntry]]
+    interfaces: dict[InterfaceName, InterfacePoliceEntry]
 
 
 # Module data line: "1           857.0        0.0       857.0"

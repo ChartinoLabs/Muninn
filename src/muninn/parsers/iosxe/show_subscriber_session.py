@@ -1,11 +1,12 @@
 """Parser for 'show subscriber session' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_subscriber_session import (
         ShowSubscriberSessionResultWithNulls,
     )
+
+SessionId = Annotated[str, SchemaDoc("Unique subscriber session ID.")]
 
 
 class SubscriberSessionEntry(TypedDict):
@@ -34,7 +37,7 @@ class ShowSubscriberSessionResult(TypedDict):
     """Schema for 'show subscriber session' parsed output."""
 
     total_sessions: int
-    sessions: NotRequired[dict[str, SubscriberSessionEntry]]
+    sessions: NotRequired[dict[SessionId, SubscriberSessionEntry]]
 
 
 _ROW_RE = re.compile(
