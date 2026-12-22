@@ -1,12 +1,12 @@
 """Parser for 'show bgp all dampening flap-statistics' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import AddressFamily, Prefix, VrfName
+from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,45 +14,44 @@ if TYPE_CHECKING:
         ShowBgpAllDampeningFlapStatisticsResultWithNulls,
     )
 
-# --- VRF/AF section header ---
-_VRF_AF_RE = re.compile(
-    r"^BGP routing table information for VRF (\S+),\s*address family (.+?)\s*$"
-)
-
-# --- Column header line ---
-_COLUMN_HEADER_RE = re.compile(r"^\s*Network\s+Peer\s+Flaps\s+Duration\s+Reuse\s+Path")
-
-# --- Route line: status codes (2 chars), path type (1 char), then network ---
-# NX-OS format: positions [0:2] = status codes, position [2] = path type,
-# position [3:] starts with the network prefix.
-_ROUTE_LINE_RE = re.compile(
-    r"^(?P<status>[dsx*h ]{1,2})"
-    r"(?P<pathtype>[ei])"
-    r"(?P<network>\S+)"
-    r"\s+(?P<peer>\S+)"
-    r"\s+(?P<flaps>\d+)"
-    r"\s+(?P<duration>\S+)"
-    r"\s+(?P<reuse>\S+)"
-    r"\s+(?P<path>.+?)\s*$"
-)
+RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
+Network = Annotated[str, SchemaDoc("Network prefix or EVPN or Link-State NLRI.")]
 
 
-class FlapEntry(TypedDict):
-    """Schema for a single flap-statistics entry."""
+class FlapStatistics(TypedDict):
+    """Statistics printed even when the network and peer columns are blank."""
 
-    status: NotRequired[str]
-    path_type: NotRequired[str]
-    peer: str
     flaps: int
     duration: str
-    reuse: str
-    path: str
+    reuse_time: NotRequired[str]
+    current_penalty: int
+    suppress_limit: int
+    reuse_limit: int
 
 
-class AddressFamilyEntry(TypedDict):
-    """Schema for a single address family."""
+class FlapEntry(FlapStatistics):
+    """A path to a network."""
 
-    networks: dict[Prefix, list[FlapEntry]]
+    status: str
+    best: bool
+    path_type: str
+    peer: str
+
+
+class FlapTable(TypedDict):
+    """Statistics for one address family or route distinguisher."""
+
+    dampening_enabled: NotRequired[bool]
+    history_paths: NotRequired[int]
+    dampened_paths: NotRequired[int]
+    networks: NotRequired[dict[Network, list[FlapEntry]]]
+    unkeyed_rows: NotRequired[list[FlapStatistics]]
+
+
+class AddressFamilyEntry(FlapTable):
+    """A family with a direct table or tables by route distinguisher."""
+
+    route_distinguishers: NotRequired[dict[RouteDistinguisher, FlapTable]]
 
 
 class VrfEntry(TypedDict):
@@ -67,8 +66,20 @@ class ShowBgpAllDampeningFlapStatisticsResult(TypedDict):
     vrfs: dict[VrfName, VrfEntry]
 
 
-# Mapping of single-character status codes to human-readable labels
-_STATUS_MAP: dict[str, str] = {
+_HEADER = re.compile(r"^Flap Statistics for VRF (\S+),\s+address family (.+):$")
+_SUMMARY = re.compile(
+    r"^Dampening (configured|not configured), (\d+) history paths, "
+    r"(\d+) dampened paths$"
+)
+_RD = re.compile(r"^Route Distinguisher:\s+(\S+)$")
+_COLUMNS = re.compile(r"^Network\s+Peer\s+Flaps\s+Duration\s+ReuseTime")
+_ROW = re.compile(
+    r"^(?:(?P<status>[dsxh*])(?P<best>[ >])(?P<type>[ei])\s+"
+    r"(?P<network>\S+)\s+(?P<peer>\S+)\s+)?"
+    r"(?P<flaps>\d+)\s+(?P<duration>\S+)\s+(?:(?P<reuse>\S+)\s+)?"
+    r"(?P<penalty>\d+)/(?P<suppress>\d+)/(?P<limit>\d+)$"
+)
+_STATUS_MAP = {
     "d": "dampened",
     "s": "suppressed",
     "x": "deleted",
@@ -76,49 +87,31 @@ _STATUS_MAP: dict[str, str] = {
     "*": "valid",
 }
 
-# Mapping of single-character path-type codes to labels
-_PATH_TYPE_MAP: dict[str, str] = {
-    "e": "external",
-    "i": "internal",
-}
 
-
-def _parse_flap_entry(match: re.Match[str]) -> tuple[str, FlapEntry]:
-    """Build a FlapEntry from a regex match and return (network, entry)."""
-    network = match.group("network")
-    entry: FlapEntry = {
-        "peer": match.group("peer"),
-        "flaps": int(match.group("flaps")),
-        "duration": match.group("duration"),
-        "reuse": match.group("reuse"),
-        "path": match.group("path"),
+def _add_row(table: FlapTable, match: re.Match[str]) -> None:
+    stats: FlapStatistics = {
+        "flaps": int(match["flaps"]),
+        "duration": match["duration"],
+        "current_penalty": int(match["penalty"]),
+        "suppress_limit": int(match["suppress"]),
+        "reuse_limit": int(match["limit"]),
     }
+    if match["reuse"]:
+        stats["reuse_time"] = match["reuse"]
 
-    status_char = match.group("status").strip()
-    if status_char and status_char in _STATUS_MAP:
-        entry["status"] = _STATUS_MAP[status_char]
+    # The last Link-State row can contain only statistics.
+    if not match["network"]:
+        table.setdefault("unkeyed_rows", []).append(stats)
+        return
 
-    pathtype_char = match.group("pathtype").strip()
-    if pathtype_char and pathtype_char in _PATH_TYPE_MAP:
-        entry["path_type"] = _PATH_TYPE_MAP[pathtype_char]
-
-    return network, entry
-
-
-def _parse_section(
-    lines: list[str],
-) -> dict[str, list[FlapEntry]]:
-    """Parse flap-statistics entries from a single VRF/AF section."""
-    networks: dict[str, list[FlapEntry]] = {}
-
-    for line in lines:
-        match = _ROUTE_LINE_RE.match(line)
-        if not match:
-            continue
-        network, entry = _parse_flap_entry(match)
-        networks.setdefault(network, []).append(entry)
-
-    return networks
+    entry: FlapEntry = {
+        **stats,
+        "status": _STATUS_MAP[match["status"]],
+        "best": match["best"] == ">",
+        "path_type": "external" if match["type"] == "e" else "internal",
+        "peer": match["peer"],
+    }
+    table.setdefault("networks", {}).setdefault(match["network"], []).append(entry)
 
 
 @register(OS.CISCO_NXOS, "show bgp all dampening flap-statistics")
@@ -134,61 +127,35 @@ class ShowBgpAllDampeningFlapStatisticsParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowBgpAllDampeningFlapStatisticsResult:
-        """Parse 'show bgp all dampening flap-statistics' output.
-
-        Args:
-            output: Raw CLI output string.
-
-        Returns:
-            Parsed flap-statistics data keyed by VRF, address family,
-            and network prefix.
-
-        Raises:
-            ValueError: If no flap-statistics entries are found.
-        """
-        lines = output.splitlines()
+        """Parse each heading and its table, including explicitly empty tables."""
         vrfs: dict[str, VrfEntry] = {}
-
-        # Split into VRF/AF sections
-        current_vrf: str | None = None
-        current_af: str | None = None
-        current_lines: list[str] = []
-
-        for line in lines:
-            m = _VRF_AF_RE.match(line)
-            if m:
-                # Flush previous section
-                if current_vrf is not None:
-                    _flush_section(vrfs, current_vrf, current_af or "", current_lines)
-                current_vrf = m.group(1)
-                current_af = m.group(2)
-                current_lines = []
-            else:
-                current_lines.append(line)
-
-        # Flush final section
-        if current_vrf is not None:
-            _flush_section(vrfs, current_vrf, current_af or "", current_lines)
+        family: AddressFamilyEntry | None = None
+        table: FlapTable | None = None
+        summary = None
+        for raw in output.splitlines():
+            line = raw.strip()
+            if header := _HEADER.match(line):
+                vrf = vrfs.setdefault(header[1], {"address_families": {}})
+                family = vrf["address_families"].setdefault(header[2], {})
+                table = family
+                summary = None
+            elif family is not None and (dist := _RD.match(line)):
+                rd = dist[1]
+                table = family.setdefault("route_distinguishers", {}).setdefault(rd, {})
+            elif match := _SUMMARY.match(line):
+                # The summary precedes the optional route distinguisher.
+                summary = match
+            elif table is not None and _COLUMNS.match(line):
+                table.setdefault("networks", {})
+                if summary:
+                    table["dampening_enabled"] = summary[1] == "configured"
+                    table["history_paths"] = int(summary[2])
+                    table["dampened_paths"] = int(summary[3])
+            elif table is not None and (row := _ROW.match(line)):
+                _add_row(table, row)
 
         if not vrfs:
             msg = "No BGP dampening flap-statistics entries found in output"
             raise ValueError(msg)
 
         return {"vrfs": vrfs}
-
-
-def _flush_section(
-    vrfs: dict[str, VrfEntry],
-    vrf_name: str,
-    af_name: str,
-    lines: list[str],
-) -> None:
-    """Parse a section and merge results into the vrfs dict."""
-    networks = _parse_section(lines)
-    if not networks:
-        return
-
-    if vrf_name not in vrfs:
-        vrfs[vrf_name] = {"address_families": {}}
-
-    vrfs[vrf_name]["address_families"][af_name] = {"networks": networks}

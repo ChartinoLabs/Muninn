@@ -9,24 +9,72 @@ from muninn.schema import SchemaDoc
 
 
 class FlapEntryWithNulls(TypedDict):
-    """Schema for a single flap-statistics entry."""
+    """A path to a network."""
 
-    status: str | None
-    path_type: str | None
-    peer: str
     flaps: int
     duration: str
-    reuse: str
-    path: str
+    reuse_time: str | None
+    current_penalty: int
+    suppress_limit: int
+    reuse_limit: int
+    status: str
+    best: bool
+    path_type: str
+    peer: str
+
+
+class FlapStatisticsWithNulls(TypedDict):
+    """Statistics printed even when the network and peer columns are blank."""
+
+    flaps: int
+    duration: str
+    reuse_time: str | None
+    current_penalty: int
+    suppress_limit: int
+    reuse_limit: int
+
+
+class FlapTableWithNulls(TypedDict):
+    """Statistics for one address family or route distinguisher."""
+
+    dampening_enabled: bool | None
+    history_paths: int | None
+    dampened_paths: int | None
+    networks: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Network prefix or EVPN or Link-State NLRI.")
+            ],
+            list[FlapEntryWithNulls],
+        ]
+        | None
+    )
+    unkeyed_rows: list[FlapStatisticsWithNulls] | None
 
 
 class AddressFamilyEntryWithNulls(TypedDict):
-    """Schema for a single address family."""
+    """A family with a direct table or tables by route distinguisher."""
 
-    networks: dict[
-        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
-        list[FlapEntryWithNulls],
-    ]
+    dampening_enabled: bool | None
+    history_paths: int | None
+    dampened_paths: int | None
+    networks: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Network prefix or EVPN or Link-State NLRI.")
+            ],
+            list[FlapEntryWithNulls],
+        ]
+        | None
+    )
+    unkeyed_rows: list[FlapStatisticsWithNulls] | None
+    route_distinguishers: (
+        dict[
+            Annotated[str, SchemaDoc(text="BGP route distinguisher.")],
+            FlapTableWithNulls,
+        ]
+        | None
+    )
 
 
 class VrfEntryWithNulls(TypedDict):

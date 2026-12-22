@@ -13,24 +13,69 @@ from muninn.schema import SchemaDoc
 
 
 class FlapEntryModel(MuninnModel):
-    """Schema for a single flap-statistics entry."""
+    """A path to a network."""
 
-    status: str | None = None
-    path_type: str | None = None
-    peer: str
     flaps: int
     duration: str
-    reuse: str
-    path: str
+    reuse_time: str | None = None
+    current_penalty: int
+    suppress_limit: int
+    reuse_limit: int
+    status: str
+    best: bool
+    path_type: str
+    peer: str
+
+
+class FlapStatisticsModel(MuninnModel):
+    """Statistics printed even when the network and peer columns are blank."""
+
+    flaps: int
+    duration: str
+    reuse_time: str | None = None
+    current_penalty: int
+    suppress_limit: int
+    reuse_limit: int
+
+
+class FlapTableModel(MuninnModel):
+    """Statistics for one address family or route distinguisher."""
+
+    dampening_enabled: bool | None = None
+    history_paths: int | None = None
+    dampened_paths: int | None = None
+    networks: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Network prefix or EVPN or Link-State NLRI.")
+            ],
+            list[FlapEntryModel],
+        ]
+        | None
+    ) = None
+    unkeyed_rows: list[FlapStatisticsModel] | None = None
 
 
 class AddressFamilyEntryModel(MuninnModel):
-    """Schema for a single address family."""
+    """A family with a direct table or tables by route distinguisher."""
 
-    networks: dict[
-        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
-        list[FlapEntryModel],
-    ]
+    dampening_enabled: bool | None = None
+    history_paths: int | None = None
+    dampened_paths: int | None = None
+    networks: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Network prefix or EVPN or Link-State NLRI.")
+            ],
+            list[FlapEntryModel],
+        ]
+        | None
+    ) = None
+    unkeyed_rows: list[FlapStatisticsModel] | None = None
+    route_distinguishers: (
+        dict[Annotated[str, SchemaDoc(text="BGP route distinguisher.")], FlapTableModel]
+        | None
+    ) = None
 
 
 class VrfEntryModel(MuninnModel):
