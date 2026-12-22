@@ -137,7 +137,7 @@ def test_multiple_sessions_per_interface() -> None:
 )
 def test_mka_detail_command_forms(command: str) -> None:
     """Every form of the command prints the same layout."""
-    path = _FIXTURES / "show_mka_sessions_detail/003_primary_and_fallback"
+    path = _FIXTURES / "show_mka_sessions_detail/003_primary_and_fallback_key"
     data = Muninn().parse("ios-xe", command, (path / "input.txt").read_text())
     assert data == json.loads((path / "expected.json").read_text())
 
@@ -145,21 +145,33 @@ def test_mka_detail_command_forms(command: str) -> None:
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        ("CAK Name (CKN)........... FA11BAC0", "CAK Name (CKN)........... C30003"),
-        ("CAK Name (CKN)........... FA11BAC0", "CAK Name (CKN)..........."),
+        ("CAK Name (CKN)........... 20", "CAK Name (CKN)........... 10"),
+        ("CAK Name (CKN)........... 20", "CAK Name (CKN)..........."),
         ("Interface Name........... TwentyFiveGigE1/0/5", ""),
         ("\n\n\nMKA Detailed Status for MKA Session", ""),
-        ("0200.5e20.0b03/040a", ""),
+        ("ecdd.240f.d805/040a", ""),
         ("FIRST-SAK (0)", "FIRST-SAK"),
     ],
 )
 def test_mka_detail_never_drops_data(old: str, new: str) -> None:
     """Sessions, peers and keys that cannot be told apart or read must fail."""
-    path = _FIXTURES / "show_mka_sessions_detail/003_primary_and_fallback/input.txt"
+    path = _FIXTURES / "show_mka_sessions_detail/003_primary_and_fallback_key/input.txt"
     reply = path.read_text()
     assert old in reply
     with pytest.raises(ParseError):
         Muninn().parse("ios-xe", "show mka sessions detail", reply.replace(old, new, 1))
+
+
+def test_mka_detail_two_interfaces() -> None:
+    """Sessions with the same CKN on different interfaces are kept apart."""
+    path = _FIXTURES / "show_mka_sessions_detail/001_rekeyed_subinterface/input.txt"
+    reply = path.read_text()
+    second = reply.replace("GigabitEthernet0/0/1.101", "GigabitEthernet0/0/1.102")
+    data = Muninn().parse("ios-xe", "show mka sessions detail", reply + second)
+    assert {name: list(keys) for name, keys in data["sessions"].items()} == {
+        "GigabitEthernet0/0/1.101": ["01"],
+        "GigabitEthernet0/0/1.102": ["01"],
+    }
 
 
 def test_pagp_multiple_groups() -> None:
