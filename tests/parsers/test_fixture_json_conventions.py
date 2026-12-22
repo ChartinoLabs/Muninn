@@ -272,6 +272,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # (RFC 2439 section 4.4.3). The final Link-State row also lacks a key.
         "nxos/show_bgp_all_dampening_flap-statistics/001_route_distinguishers/expected.json",
         "nxos/show_bgp_all_dampening_flap-statistics/002_best_paths/expected.json",
+        # Both paths for 10.13.13.0/22 share the same next hop and source.
+        "nxos/show_bgp_vrf_all_ipv4_unicast_detail/002_multiple_paths/expected.json",
         # Both BGP commands report paths that can share a next hop and AS path.
         "nxos/show_bgp_vrf_all_all/001_basic/expected.json",
         "nxos/show_bgp_vrf_all_all/002_evpn/expected.json",

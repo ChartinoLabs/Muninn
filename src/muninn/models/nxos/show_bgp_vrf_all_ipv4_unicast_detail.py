@@ -36,9 +36,8 @@ class PrefixEntryModel(MuninnModel):
     """Schema for a single BGP prefix."""
 
     version: int | None = None
-    paths: dict[
-        Annotated[str, SchemaDoc(text="Path number within the prefix, starting at 1.")],
-        PathEntryModel,
+    paths: Annotated[
+        list[PathEntryModel], SchemaDoc(text="BGP paths in printed order.")
     ]
 
 

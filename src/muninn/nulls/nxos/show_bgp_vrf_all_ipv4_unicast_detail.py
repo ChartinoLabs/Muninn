@@ -32,9 +32,8 @@ class PrefixEntryWithNulls(TypedDict):
     """Schema for a single BGP prefix."""
 
     version: int | None
-    paths: dict[
-        Annotated[str, SchemaDoc(text="Path number within the prefix, starting at 1.")],
-        PathEntryWithNulls,
+    paths: Annotated[
+        list[PathEntryWithNulls], SchemaDoc(text="BGP paths in printed order.")
     ]
 
 
