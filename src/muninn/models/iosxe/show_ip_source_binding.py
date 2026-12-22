@@ -33,7 +33,7 @@ class SourceBindingInterfaceModel(MuninnModel):
 
 
 class ShowIpSourceBindingModel(MuninnModel):
-    """Parsed 'show ip source binding' output."""
+    """Parsed IP source or DHCP snooping bindings."""
 
     total_bindings: int
     interfaces: (
