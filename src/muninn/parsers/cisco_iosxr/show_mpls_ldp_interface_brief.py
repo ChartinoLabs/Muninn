@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,16 +27,18 @@ class LdpInterface(TypedDict):
 
 @register(OS.CISCO_IOSXR, "show mpls ldp interface brief")
 class ShowMplsLdpInterfaceBriefParser(
-    BaseParser[dict[str, LdpInterface], "ShowMplsLdpInterfaceBriefResultWithNulls"]
+    BaseParser[
+        dict[InterfaceName, LdpInterface], "ShowMplsLdpInterfaceBriefResultWithNulls"
+    ]
 ):
     """Parse the LDP interface inventory."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, LdpInterface]:
+    def parse(cls, output: str) -> dict[InterfaceName, LdpInterface]:
         """Key by interface, which belongs to a single VRF."""
-        result: dict[str, LdpInterface] = {}
+        result: dict[InterfaceName, LdpInterface] = {}
         for line in output.splitlines():
             if m := re.fullmatch(
                 r"(\S+)\s+(\S+)\s+([YN])\s+([YN])\s+(\d+)\s+.+", line.strip()

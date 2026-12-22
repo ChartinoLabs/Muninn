@@ -1,23 +1,26 @@
 """IOS XR LDP settings."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_ldp_parameters import LdpParametersWithNulls
+
+LdpFamily = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
 
 
 class LdpParameters(TypedDict, total=False):
     """LDP protocol configuration, with timers in seconds."""
 
     router_id: str
-    null_label: dict[str, str]
-    transport_address: dict[str, str]
+    null_label: dict[LdpFamily, str]
+    transport_address: dict[LdpFamily, str]
     hold_time: int
     keepalive_interval: int
     initial_backoff: int

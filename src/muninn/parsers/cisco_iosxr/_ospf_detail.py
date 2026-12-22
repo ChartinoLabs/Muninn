@@ -1,13 +1,18 @@
 """OSPF and OSPFv3 adjacency details."""
 
 import re
-from typing import NotRequired, TypedDict
+from typing import Annotated, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.patterns import IPV4_ADDRESS
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.utils import canonical_interface_name
 
 from ._ospf import fields, insert, logical_lines, sections
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Neighbor(TypedDict, total=False):
@@ -83,14 +88,14 @@ _NEIGHBOR = {
 class Process(TypedDict):
     """Neighbors by interface and router ID."""
 
-    neighbors: dict[str, dict[str, Neighbor]]
+    neighbors: dict[LocalInterface, dict[NeighborId, Neighbor]]
     total_neighbor_count: NotRequired[int]
 
 
 class Neighbors(TypedDict):
     """VRFs by name, then process ID."""
 
-    vrfs: dict[str, dict[str, Process]]
+    vrfs: dict[VrfKey, dict[ProcessId, Process]]
 
 
 def _neighbor(process: Process, header: re.Match[str], body: list[str]) -> None:

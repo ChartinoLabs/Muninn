@@ -1,17 +1,21 @@
 """Parser for 'show ntp associations' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ntp_associations import (
         ShowNtpAssociationsResultWithNulls,
     )
+
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
+PeerAddress = Annotated[str, SchemaDoc("NTP peer address.")]
 
 # Tally names come from the legend the device prints under the table, kept in
 # the device's own wording.  Current IOS-XR prints
@@ -87,7 +91,7 @@ class ShowNtpAssociationsResult(TypedDict):
     since the same address may be configured in more than one VRF.
     """
 
-    vrfs: dict[str, dict[str, NtpPeerEntry]]
+    vrfs: dict[VrfKey, dict[PeerAddress, NtpPeerEntry]]
 
 
 def _parse_legend(output: str) -> dict[str, str]:

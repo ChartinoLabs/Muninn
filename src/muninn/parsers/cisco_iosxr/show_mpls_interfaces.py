@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -24,7 +25,7 @@ class MplsInterfaceEntry(TypedDict):
     enabled: bool
 
 
-ShowMplsInterfacesResult = dict[str, MplsInterfaceEntry]
+ShowMplsInterfacesResult = dict[InterfaceName, MplsInterfaceEntry]
 
 # Matches a data line in the MPLS interfaces table.
 # Example:

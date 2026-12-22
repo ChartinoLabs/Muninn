@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 from ._multicast import ROUTES, blocks, counters
@@ -23,7 +24,7 @@ class Counts(TypedDict, total=False):
 class Result(TypedDict):
     """Individual or aggregate VRF totals."""
 
-    vrfs: NotRequired[dict[str, Counts]]
+    vrfs: NotRequired[dict[VrfName, Counts]]
     vrf_count: NotRequired[int]
     all_vrfs: NotRequired[Counts]
 

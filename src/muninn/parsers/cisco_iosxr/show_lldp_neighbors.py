@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,7 +31,7 @@ class ShowLldpNeighborsResult(TypedDict):
     Keyed by local interface name (canonical form), then device ID.
     """
 
-    neighbors: dict[str, dict[str, LldpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, LldpNeighborEntry]]
     total_entries: NotRequired[int]
 
 

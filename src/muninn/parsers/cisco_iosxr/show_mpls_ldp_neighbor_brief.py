@@ -1,17 +1,22 @@
 """Parser for 'show mpls ldp neighbor brief' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_ldp_neighbor_brief import (
         ShowMplsLdpNeighborBriefResultWithNulls,
     )
+
+PeerId = Annotated[
+    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
+]
 
 
 class LdpNeighborDiscovery(TypedDict):
@@ -46,7 +51,7 @@ class LdpNeighborEntry(TypedDict):
     labels: LdpNeighborLabels
 
 
-ShowMplsLdpNeighborBriefResult = dict[str, LdpNeighborEntry]
+ShowMplsLdpNeighborBriefResult = dict[PeerId, LdpNeighborEntry]
 
 
 # Peer line pattern:

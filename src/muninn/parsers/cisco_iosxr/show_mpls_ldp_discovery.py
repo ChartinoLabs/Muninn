@@ -1,12 +1,13 @@
 """Parse IOS-XR show mpls ldp discovery."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +16,15 @@ from ._mpls import IP_ADDRESS
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_ldp_discovery import DiscoveryWithNulls
+
+FailureTime = Annotated[
+    str, SchemaDoc("Date and time of the session connection failure.")
+]
+PeerId = Annotated[
+    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
+]
+SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
+TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
 
 
 class Failure(TypedDict):
@@ -35,7 +45,7 @@ class Peer(TypedDict, total=False):
     expires_in_seconds: float
     established: str
     age: str
-    failures: dict[str, Failure]
+    failures: dict[FailureTime, Failure]
 
 
 class Source(TypedDict):
@@ -50,15 +60,15 @@ class Source(TypedDict):
     hello_due_in: NotRequired[str]
     quick_start: NotRequired[str]
     mode: NotRequired[str]
-    peers: NotRequired[dict[str, Peer]]
+    peers: NotRequired[dict[PeerId, Peer]]
 
 
 class Discovery(TypedDict):
     """Local identifier and discovery sources."""
 
     local_ldp_id: str
-    vrfs: NotRequired[dict[str, dict[str, Source]]]
-    targeted_hellos: NotRequired[dict[str, dict[str, Source]]]
+    vrfs: NotRequired[dict[VrfName, dict[InterfaceName, Source]]]
+    targeted_hellos: NotRequired[dict[SourceAddress, dict[TargetAddress, Source]]]
 
 
 _INTERFACE = re.compile(rf"({INTERFACE_NAME})(?: \((0x[\da-fA-F]+)\))? : (.+)")

@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -41,21 +42,21 @@ class Peer(TypedDict):
     """Remote mLACP ports."""
 
     iccp_group: int
-    ports: dict[str, Member]
+    ports: dict[InterfaceName, Member]
 
 
 class Bundle(TypedDict):
     """Bundle ports by owner."""
 
     iccp_group: NotRequired[int]
-    local: NotRequired[dict[str, Member]]
-    peers: NotRequired[dict[str, Peer]]
+    local: NotRequired[dict[InterfaceName, Member]]
+    peers: NotRequired[dict[NeighborAddress, Peer]]
 
 
 class ShowLacpResult(TypedDict):
     """LACP by bundle."""
 
-    bundles: dict[str, Bundle]
+    bundles: dict[InterfaceName, Bundle]
 
 
 def _info(fields: list[str], *, remote: bool) -> PortInfo:

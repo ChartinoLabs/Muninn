@@ -1,16 +1,21 @@
 """Parse IOS-XR `show msdp sa-cache`."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._multicast import ADDRESS, blocks, present, unfold
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_msdp_sa_cache import ResultWithNulls
+
+RpAddress = Annotated[str, SchemaDoc("Rendezvous point's IP address.")]
+GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
+SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
 
 
 class Advertisement(TypedDict):
@@ -30,13 +35,13 @@ class Advertisement(TypedDict):
 class Source(TypedDict):
     """Independent advertisements for the same source and group."""
 
-    rps: dict[str, Advertisement]
+    rps: dict[RpAddress, Advertisement]
 
 
 class Result(TypedDict):
     """Cache by group and source."""
 
-    groups: dict[str, dict[str, Source]]
+    groups: dict[GroupAddress, dict[SourceAddress, Source]]
 
 
 _HEADER = (

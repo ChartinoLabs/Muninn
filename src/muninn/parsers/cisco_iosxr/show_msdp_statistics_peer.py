@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, VrfName
 from muninn.tags import ParserTag
 
 from ._multicast import ADDRESS, blocks
@@ -41,7 +42,7 @@ class Peer(TypedDict):
 class Result(TypedDict):
     """Peer statistics by VRF."""
 
-    vrfs: dict[str, dict[str, Peer]]
+    vrfs: dict[VrfName, dict[NeighborAddress, Peer]]
 
 
 _PEER = rf"Peer ({ADDRESS})\s*:\s+AS is ([^,]+), State is ([^,]+), (\d+) active SAs"
