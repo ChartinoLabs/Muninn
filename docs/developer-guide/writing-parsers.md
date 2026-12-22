@@ -78,6 +78,24 @@ class ShowClockResult(TypedDict):
     year: str
 ```
 
+#### Dictionary Keys
+
+Describe every dictionary key with `SchemaDoc`, or use a ready-made key type from `muninn.schema` when one fits:
+
+```python
+from typing import Annotated, TypedDict
+
+from muninn.schema import SchemaDoc, VrfName
+
+NeighborAddress = Annotated[str, SchemaDoc("IP address of the BGP neighbor.")]
+
+
+class ShowIpBgpSummaryResult(TypedDict):
+    vrfs: dict[VrfName, dict[NeighborAddress, BgpNeighborEntry]]
+```
+
+The test suite fails for a new parser with an undescribed key. Existing parsers that still have one are listed in `tests/undocumented_keys.json`; remove a parser from that list when you describe its keys.
+
 #### Primary Schema and Generated Types
 
 The `TypedDict` in the parser's module is the primary schema and single source of truth for that parser. Because `parse()` (and `parse_without_nulls()`) omits unreported keys using `NotRequired[...]`, while `parse_with_nulls()` always includes those keys as `... | None`, Python type checkers need a separate `TypedDict` to accurately type `parse_with_nulls()`. Both that null-filled `TypedDict` and the Pydantic model are generated automatically from the primary schema and committed to the repository:

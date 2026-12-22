@@ -20,10 +20,11 @@ import tempfile
 import typing
 from pathlib import Path
 from types import ModuleType, UnionType
-from typing import Any, Literal, Union
+from typing import Annotated, Any, Literal, NotRequired, Required, Union
 
 from muninn.nulls import required_fields
 from muninn.parser import BaseParser
+from muninn.schema import SchemaDoc
 
 PACKAGE_DIR = Path(__file__).resolve().parent.parent / "src" / "muninn"
 PYPROJECT = str(PACKAGE_DIR.parent.parent / "pyproject.toml")
@@ -33,6 +34,8 @@ PARSER_MODULES = tuple(
     for info in pkgutil.walk_packages([str(PACKAGE_DIR / "parsers")], "muninn.parsers.")
     if not info.ispkg and not info.name.rpartition(".")[2].startswith("_")
 )
+
+_SCHEMA_DOC_IMPORT = "from muninn.schema import SchemaDoc"
 
 
 class ModelsWriter:
@@ -58,6 +61,10 @@ class ModelsWriter:
         if typing.is_typeddict(hint):
             self._add_model(hint)
             return f"{hint.__name__}{self.suffix}"
+        if origin is Annotated:
+            self.typing_imports.add("Annotated")
+            docs = [repr(item) for item in args[1:] if isinstance(item, SchemaDoc)]
+            return f"Annotated[{', '.join([self._type_name(args[0]), *docs])}]"
         if hint is Any:
             self.typing_imports.add("Any")
             return "Any"
@@ -75,9 +82,15 @@ class ModelsWriter:
         raise TypeError(f"{self.parser_module.__name__}: cannot convert {hint}")
 
     def _field(self, name: str, hint: Any, required: bool) -> str:  # noqa: ANN401
-        type_name = self._type_name(hint if required else hint | None)
+        if typing.get_origin(hint) in (NotRequired, Required):
+            (hint,) = typing.get_args(hint)
+        if not required and typing.get_origin(hint) is Annotated:
+            hint = Annotated[hint.__origin__ | None, *hint.__metadata__]
+        elif not required:
+            hint |= None
+        type_name = self._type_name(hint)
         if (self.started.keys() - self.finished) & self._typeddict_names(hint):
-            type_name = f'"{type_name}"'  # recursive, so not defined yet
+            type_name = repr(type_name)  # recursive, so not defined yet
         return f"    {name}: {type_name}" + ("" if required else self.default)
 
     def _typeddict_names(self, hint: Any) -> set[str]:  # noqa: ANN401
@@ -99,7 +112,9 @@ class ModelsWriter:
         required = required_fields(schema)
         fields = [
             self._field(field, hint, field in required)
-            for field, hint in typing.get_type_hints(schema).items()
+            for field, hint in typing.get_type_hints(
+                schema, include_extras=True
+            ).items()
         ]
         self.classes.append(
             f'class {name}({self.base}):\n    """{schema.__doc__}"""\n\n'
@@ -117,7 +132,7 @@ class ModelsWriter:
             f'        """Parse CLI output with ``{parser.__name__}``."""\n'
             f"        return cls.model_validate({parser.__name__}.parse(output))"
         )
-        result = parser.result_schema()
+        result = _result_type(parser)
         if typing.is_typeddict(result):
             self._add_model(result, name, parse_method)
             return
@@ -154,6 +169,8 @@ class ModelsWriter:
             imports.append(f"from pydantic import {names}\n")
         if "(MuninnModel)" in body:
             imports.append("from muninn.models import MuninnModel")
+        if "SchemaDoc(" in body:
+            imports.append(_SCHEMA_DOC_IMPORT)
         names = ", ".join(sorted(parser.__name__ for parser in parsers))
         imports.append(f"from {self.parser_module.__name__} import {names}")
         return "\n".join(imports)
@@ -170,7 +187,7 @@ class NullsWriter(ModelsWriter):
 
     def _add_result(self, parser: type[BaseParser[Any]]) -> None:
         """Add the type the parser names as its second type argument."""
-        result = parser.result_schema()
+        result = _result_type(parser)
         if typing.is_typeddict(result):
             self._add_model(result)
             return
@@ -183,7 +200,13 @@ class NullsWriter(ModelsWriter):
         del parsers  # the parser module imports this one
         if "(TypedDict)" in body:
             self.typing_imports.add("TypedDict")
-        return _typing_import(self.typing_imports)
+        imports = _typing_import(self.typing_imports)
+        return f"{imports}\n\n{_SCHEMA_DOC_IMPORT}" if "SchemaDoc(" in body else imports
+
+
+def _result_type(parser: type[BaseParser[Any]]) -> Any:  # noqa: ANN401
+    """Return the type ``parse`` declares, with its descriptions."""
+    return typing.get_type_hints(parser.parse, include_extras=True)["return"]
 
 
 def _typing_import(names: set[str]) -> str:
