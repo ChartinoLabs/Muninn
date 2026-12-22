@@ -1,10 +1,10 @@
 """Parser for 'show ip dhcp snooping binding' command on IOS-XE."""
 
-import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._ip_binding import ENTRY_PATTERN, TOTAL_PATTERN
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
@@ -45,7 +45,6 @@ class ShowIpDhcpSnoopingBindingResult(TypedDict):
     interfaces: NotRequired[dict[InterfaceName, DhcpSnoopingInterface]]
 
 
-@register(OS.CISCO_IOSXE, "show ip source binding")
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping binding")
 @register(OS.CISCO_IOS, "show ip dhcp snooping binding")
 class ShowIpDhcpSnoopingBindingParser(
@@ -60,14 +59,6 @@ class ShowIpDhcpSnoopingBindingParser(
             ParserTag.DHCP,
             ParserTag.SWITCHING,
         }
-    )
-
-    _ENTRY_PATTERN = re.compile(
-        r"^(?P<mac>\S+)\s+(?P<ip>\S+)\s+(?P<lease>\d+|infinite)\s+(?P<type>\S+)\s+"
-        r"(?P<vlan>\d+)\s+(?P<interface>\S+)$"
-    )
-    _TOTAL_PATTERN = re.compile(
-        r"^Total\s+number\s+of\s+bindings:\s+(?P<count>\d+)$", re.I
     )
 
     @staticmethod
@@ -92,13 +83,13 @@ class ShowIpDhcpSnoopingBindingParser(
 
         for line in output.splitlines():
             line = line.strip()
-            total_match = cls._TOTAL_PATTERN.match(line)
+            total_match = TOTAL_PATTERN.match(line)
             if total_match:
                 saw_total = True
                 result["total_bindings"] = int(total_match.group("count"))
                 continue
 
-            entry_match = cls._ENTRY_PATTERN.match(line)
+            entry_match = ENTRY_PATTERN.match(line)
             if entry_match:
                 interfaces = result.setdefault("interfaces", {})
                 interface = cls._normalize_interface(entry_match.group("interface"))
