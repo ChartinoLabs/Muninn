@@ -23,13 +23,19 @@ class EigrpNeighborEntryModel(MuninnModel):
     sequence_number: int
 
 
-class EigrpProcessEntryModel(MuninnModel):
-    """Schema for a single EIGRP process with its neighbors."""
+class EigrpVrfEntryModel(MuninnModel):
+    """Neighbors in one VRF of an EIGRP process."""
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
         EigrpNeighborEntryModel,
     ]
+
+
+class EigrpProcessEntryModel(MuninnModel):
+    """VRFs reported for a single EIGRP process."""
+
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], EigrpVrfEntryModel]
 
 
 class ShowIpEigrpNeighborsModel(MuninnModel):

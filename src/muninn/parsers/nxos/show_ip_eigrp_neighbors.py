@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import NeighborAddress, SchemaDoc
+from muninn.schema import NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,10 +31,16 @@ class EigrpNeighborEntry(TypedDict):
     sequence_number: int
 
 
-class EigrpProcessEntry(TypedDict):
-    """Schema for a single EIGRP process with its neighbors."""
+class EigrpVrfEntry(TypedDict):
+    """Neighbors in one VRF of an EIGRP process."""
 
     neighbors: dict[NeighborAddress, EigrpNeighborEntry]
+
+
+class EigrpProcessEntry(TypedDict):
+    """VRFs reported for a single EIGRP process."""
+
+    vrfs: dict[VrfName, EigrpVrfEntry]
 
 
 class ShowIpEigrpNeighborsResult(TypedDict):
@@ -80,21 +86,22 @@ class ShowIpEigrpNeighborsParser(
     def parse(cls, output: str) -> ShowIpEigrpNeighborsResult:
         """Parse 'show ip eigrp neighbors' output."""
         processes: dict[str, EigrpProcessEntry] = {}
-        current_as: str | None = None
+        current_vrf: EigrpVrfEntry | None = None
 
         for line in output.splitlines():
             line = line.strip()
 
             m = _PROCESS_HEADER_RE.match(line)
             if m:
-                current_as = m.group("as_num")
-                if current_as not in processes:
-                    processes[current_as] = {"neighbors": {}}
+                process = processes.setdefault(m.group("as_num"), {"vrfs": {}})
+                current_vrf = process["vrfs"].setdefault(
+                    m.group("vrf"), {"neighbors": {}}
+                )
                 continue
 
             m = _NEIGHBOR_RE.match(line)
             if m:
-                if current_as is None:
+                if current_vrf is None:
                     msg = "Neighbor line found before process header"
                     raise ValueError(msg)
 
@@ -112,7 +119,7 @@ class ShowIpEigrpNeighborsParser(
                     "queue_count": int(m.group("q_cnt")),
                     "sequence_number": int(m.group("seq_num")),
                 }
-                processes[current_as]["neighbors"][address] = entry
+                current_vrf["neighbors"][address] = entry
                 continue
 
         return {"processes": processes}
