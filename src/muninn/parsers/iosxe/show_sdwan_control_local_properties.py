@@ -1,13 +1,21 @@
 """Parser for 'show sdwan control local-properties' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_control_local_properties import (
+        ShowSdwanControlLocalPropertiesResultWithNulls,
+    )
+
+VbondIndex = Annotated[str, SchemaDoc("vBond peer index.")]
 
 
 class VbondPeer(TypedDict):
@@ -43,7 +51,7 @@ class ShowSdwanControlLocalPropertiesResult(TypedDict):
     """Schema for 'show sdwan control local-properties' parsed output.
 
     Field names are the device's, with "-" and "/" replaced by "_". Values the
-    device prints as N/A or "No certificate installed" are left out.
+    device prints as N/A, Not Applicable or "No certificate installed" are left out.
     """
 
     personality: NotRequired[str]
@@ -82,9 +90,9 @@ class ShowSdwanControlLocalPropertiesResult(TypedDict):
     mrf_migration_mode: NotRequired[str]
     mrf_management_region: NotRequired[str]
     number_vbond_peers: NotRequired[int]
-    vbond_peers: NotRequired[dict[str, VbondPeer]]
+    vbond_peers: NotRequired[dict[VbondIndex, VbondPeer]]
     number_active_wan_interfaces: NotRequired[int]
-    wan_interfaces: NotRequired[dict[str, WanInterface]]
+    wan_interfaces: NotRequired[dict[InterfaceName, WanInterface]]
 
 
 _FIELD_RE = re.compile(r"^(?P<key>[a-z][a-z0-9/-]*)\s+(?P<value>\S.*?)\s*$")
@@ -105,7 +113,7 @@ _INTEGERS = {
     "number_vbond_peers",
     "number_active_wan_interfaces",
 }
-_ABSENT = {"N/A", "No certificate installed"}
+_ABSENT = {"-", "--", "N/A", "Not Applicable", "No certificate installed"}
 
 
 def _wan(match: re.Match[str]) -> WanInterface:
@@ -133,9 +141,30 @@ def _wan(match: re.Match[str]) -> WanInterface:
     return entry
 
 
+def _add_property(result: dict[str, object], match: re.Match[str]) -> None:
+    key = re.sub(r"[-/]", "_", match["key"])
+    value = match["value"]
+    if (
+        key not in ShowSdwanControlLocalPropertiesResult.__annotations__
+        or value in _ABSENT
+    ):
+        return
+    if key in _INTEGERS:
+        if value.isdigit():
+            result[key] = int(value)
+    elif key == "port_hopped":
+        if value.upper() in {"TRUE", "FALSE"}:
+            result[key] = value.upper() == "TRUE"
+    else:
+        result[key] = value
+
+
 @register(OS.CISCO_IOSXE, "show sdwan control local-properties")
 class ShowSdwanControlLocalPropertiesParser(
-    BaseParser[ShowSdwanControlLocalPropertiesResult]
+    BaseParser[
+        ShowSdwanControlLocalPropertiesResult,
+        "ShowSdwanControlLocalPropertiesResultWithNulls",
+    ]
 ):
     """Parser for 'show sdwan control local-properties' command.
 
@@ -156,7 +185,6 @@ class ShowSdwanControlLocalPropertiesParser(
     def parse(cls, output: str) -> ShowSdwanControlLocalPropertiesResult:
         """Parse 'show sdwan control local-properties' output."""
         result: dict[str, object] = {}
-        known = ShowSdwanControlLocalPropertiesResult.__annotations__
         for raw in output.splitlines():
             line = raw.strip()
             if match := _VBOND_RE.match(line):
@@ -170,16 +198,11 @@ class ShowSdwanControlLocalPropertiesParser(
                 )
                 wans[match["interface"]] = _wan(match)
             elif match := _FIELD_RE.match(line):
-                key = re.sub(r"[-/]", "_", match["key"])
-                value = match["value"]
-                if key not in known or value in _ABSENT:
-                    continue
-                if key in _INTEGERS and value.isdigit():
-                    result[key] = int(value)
-                elif key == "port_hopped":
-                    result[key] = value.upper() == "TRUE"
-                else:
-                    result[key] = value
+                _add_property(result, match)
+        if result.get("number_vbond_peers") == 0:
+            result.setdefault("vbond_peers", {})
+        if result.get("number_active_wan_interfaces") == 0:
+            result.setdefault("wan_interfaces", {})
         if not result:
             msg = "No SD-WAN local properties parsed"
             raise ValueError(msg)

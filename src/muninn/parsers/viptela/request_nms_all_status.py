@@ -1,19 +1,27 @@
 """Parse ``request nms all status`` on a Cisco SD-WAN Manager."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.request_nms_all_status import (
+        RequestNmsAllStatusResultWithNulls,
+    )
+
+ServiceName = Annotated[str, SchemaDoc("Manager service name.")]
 
 
 class NmsService(TypedDict):
     """One Manager (NMS) service."""
 
-    enabled: bool
-    status: str
+    enabled: NotRequired[bool]
+    status: NotRequired[str]
     pid: NotRequired[int]
     running_seconds: NotRequired[int]
     native_metrics_status: NotRequired[str]
@@ -23,7 +31,7 @@ class NmsService(TypedDict):
 class RequestNmsAllStatusResult(TypedDict):
     """Manager services keyed by name."""
 
-    services: dict[str, NmsService]
+    services: dict[ServiceName, NmsService]
 
 
 _STATUS_RE = re.compile(
@@ -32,7 +40,9 @@ _STATUS_RE = re.compile(
 
 
 @register(OS.CISCO_VIPTELA, "request nms all status")
-class RequestNmsAllStatusParser(BaseParser[RequestNmsAllStatusResult]):
+class RequestNmsAllStatusParser(
+    BaseParser[RequestNmsAllStatusResult, "RequestNmsAllStatusResultWithNulls"]
+):
     """Read whether each Manager service is enabled and running, with PID and age.
 
     ``request nms all status`` only reports; it changes nothing.
@@ -53,7 +63,7 @@ class RequestNmsAllStatusParser(BaseParser[RequestNmsAllStatusResult]):
             if current is None or not match:
                 continue
             key, value = match[1], match[2]
-            if key == "Enabled":
+            if key == "Enabled" and value.lower() in {"true", "false"}:
                 current["enabled"] = value.lower() == "true"
             elif key == "Status" and (status := _STATUS_RE.match(value)):
                 current["status"] = status["status"]
@@ -65,9 +75,7 @@ class RequestNmsAllStatusParser(BaseParser[RequestNmsAllStatusResult]):
             elif key == "Server-load metrics status":
                 current["server_load_metrics_status"] = value
         services = {
-            name: cast("NmsService", fields)
-            for name, fields in found.items()
-            if "enabled" in fields and "status" in fields
+            name: cast("NmsService", fields) for name, fields in found.items() if fields
         }
         if not services:
             raise ValueError("No NMS services in the output")

@@ -1,12 +1,15 @@
 """Parse ISE memory usage from show memory."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_memory import ShowMemoryResultWithNulls
 
 
 class MemoryRow(TypedDict):
@@ -52,7 +55,7 @@ _SWAP_RE = re.compile(r"^\s*Swap:\s+(?P<total>\d+)\s+(?P<used>\d+)\s+(?P<free>\d
 
 
 @register(OS.CISCO_ISE, "show memory")
-class ShowMemoryParser(BaseParser[ShowMemoryResult]):
+class ShowMemoryParser(BaseParser[ShowMemoryResult, "ShowMemoryResultWithNulls"]):
     """Read total, free, cached and swap-cached memory and the free command rows."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

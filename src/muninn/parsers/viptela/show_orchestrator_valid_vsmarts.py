@@ -1,12 +1,20 @@
 """Parse ``show orchestrator valid-vsmarts`` on a Cisco SD-WAN Validator."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.viptela._common import tables
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_orchestrator_valid_vsmarts import (
+        ShowOrchestratorValidVsmartsResultWithNulls,
+    )
+
+SerialNumber = Annotated[str, SchemaDoc("Controller certificate serial number.")]
 
 
 class ValidVsmart(TypedDict):
@@ -18,12 +26,15 @@ class ValidVsmart(TypedDict):
 class ShowOrchestratorValidVsmartsResult(TypedDict):
     """Certificate serial numbers the Validator accepts for controllers."""
 
-    vsmarts: dict[str, ValidVsmart]
+    vsmarts: dict[SerialNumber, ValidVsmart]
 
 
 @register(OS.CISCO_VIPTELA, "show orchestrator valid-vsmarts")
 class ShowOrchestratorValidVsmartsParser(
-    BaseParser[ShowOrchestratorValidVsmartsResult]
+    BaseParser[
+        ShowOrchestratorValidVsmartsResult,
+        "ShowOrchestratorValidVsmartsResultWithNulls",
+    ]
 ):
     """Read each authorized controller serial number and its organization."""
 

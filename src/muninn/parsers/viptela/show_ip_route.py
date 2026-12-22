@@ -1,12 +1,18 @@
 """Parse ``show ip route`` on Cisco SD-WAN controllers (Viptela OS)."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.viptela._common import EMPTY, tables
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_ip_route import ShowIpRouteResultWithNulls
+
+VpnId = Annotated[str, SchemaDoc("VPN ID.")]
 
 
 class Route(TypedDict):
@@ -24,9 +30,9 @@ class Route(TypedDict):
 
 
 class ShowIpRouteResult(TypedDict):
-    """Routes by VPN, then prefix, then route number (1, 2, ... in table order)."""
+    """Routes by VPN, then prefix, then paths in table order."""
 
-    vpns: dict[str, dict[str, dict[str, Route]]]
+    vpns: dict[VpnId, dict[Prefix, list[Route]]]
 
 
 _OPTIONAL = (
@@ -42,7 +48,7 @@ _OPTIONAL = (
 
 @register(OS.CISCO_VIPTELA, r"show ip route vpn (?P<vpn>\d+)")
 @register(OS.CISCO_VIPTELA, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Read every route: protocol, interface, next hop, TLOC and status flags.
 
     Also registered for ``show ip route vpn <vpn>``, which prints the same
@@ -54,7 +60,7 @@ class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
     @classmethod
     def parse(cls, output: str) -> ShowIpRouteResult:
         """Read the 11-column table; ``-`` means the column does not apply."""
-        vpns: dict[str, dict[str, dict[str, Route]]] = {}
+        vpns: dict[str, dict[str, list[Route]]] = {}
         for header, rows in tables(output):
             if "PREFIX" not in header or "PROTOCOL" not in header:
                 continue
@@ -65,8 +71,8 @@ class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
                 for name, value in zip(_OPTIONAL, row[3:10], strict=True):
                     if value not in EMPTY:
                         route[name] = value  # type: ignore[literal-required]
-                routes = vpns.setdefault(row[0], {}).setdefault(row[1], {})
-                routes[str(len(routes) + 1)] = route
+                routes = vpns.setdefault(row[0], {}).setdefault(row[1], [])
+                routes.append(route)
         if not vpns:
             raise ValueError("No routes in the output")
         return ShowIpRouteResult(vpns=vpns)

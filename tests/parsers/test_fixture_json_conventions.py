@@ -313,6 +313,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "paloalto_panos/show_routing_route/001_vr_handoff_mixed_routes/expected.json",
         "paloalto_panos/show_routing_route/002_host_and_internal_routes/expected.json",
         "paloalto_panos/show_routing_route/003_bgp_and_ospf_routes/expected.json",
+        # --- Viptela ---
+        # Connected paths lack a next-hop address and paths can share an interface.
+        "viptela/show_ip_route/001_lab_manager/expected.json",
+        "viptela/show_ip_route/002_lab_controller/expected.json",
+        "viptela/show_ip_route/003_lab_validator/expected.json",
+        "viptela/show_ip_route_vpn_0/001_lab_validator/expected.json",
     }
 )
 

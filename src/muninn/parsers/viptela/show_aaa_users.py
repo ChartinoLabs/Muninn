@@ -1,12 +1,18 @@
 """Parse ``show aaa users`` on Cisco SD-WAN controllers (Viptela OS)."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.viptela._common import tables
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_aaa_users import ShowAaaUsersResultWithNulls
+
+UserName = Annotated[str, SchemaDoc("Local user name.")]
 
 
 class AaaUser(TypedDict):
@@ -22,11 +28,11 @@ class AaaUser(TypedDict):
 class ShowAaaUsersResult(TypedDict):
     """Local user accounts keyed by name."""
 
-    users: dict[str, AaaUser]
+    users: dict[UserName, AaaUser]
 
 
 @register(OS.CISCO_VIPTELA, "show aaa users")
-class ShowAaaUsersParser(BaseParser[ShowAaaUsersResult]):
+class ShowAaaUsersParser(BaseParser[ShowAaaUsersResult, "ShowAaaUsersResultWithNulls"]):
     """Read each user's groups, authentication type, status and last login."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

@@ -1,12 +1,18 @@
 """Parse ``show ntp peer`` on Cisco SD-WAN controllers (Viptela OS)."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_ntp_peer import ShowNtpPeerResultWithNulls
+
+PeerIndex = Annotated[str, SchemaDoc("NTP peer index.")]
 
 
 class NtpPeer(TypedDict):
@@ -27,7 +33,7 @@ class NtpPeer(TypedDict):
 class ShowNtpPeerResult(TypedDict):
     """NTP associations keyed by their index."""
 
-    peers: dict[str, NtpPeer]
+    peers: dict[PeerIndex, NtpPeer]
 
 
 _CONVERT: dict[str, tuple[str, type]] = {
@@ -53,7 +59,7 @@ def _peer(fields: dict[str, str]) -> NtpPeer:
 
 
 @register(OS.CISCO_VIPTELA, "show ntp peer")
-class ShowNtpPeerParser(BaseParser[ShowNtpPeerResult]):
+class ShowNtpPeerParser(BaseParser[ShowNtpPeerResult, "ShowNtpPeerResultWithNulls"]):
     """Read each peer's address, reference, stratum, reach and timing.
 
     ``reach`` is the octal reachability register, kept as its integer value

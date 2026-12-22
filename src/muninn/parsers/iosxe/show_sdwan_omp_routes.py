@@ -1,13 +1,25 @@
 """Parser for 'show sdwan omp routes' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_omp_routes import (
+        ShowSdwanOmpRoutesResultWithNulls,
+    )
+
+VpnId = Annotated[str, SchemaDoc("VPN ID.")]
+FromPeer = Annotated[
+    str, SchemaDoc("Originating peer IP address, or 0.0.0.0 for local routes.")
+]
+PathId = Annotated[str, SchemaDoc("OMP path ID.")]
 
 
 class OmpRoutePath(TypedDict):
@@ -33,7 +45,7 @@ class ShowSdwanOmpRoutesResult(TypedDict):
     a locally originated route) and the path ID.
     """
 
-    vpns: dict[str, dict[str, dict[str, dict[str, OmpRoutePath]]]]
+    vpns: dict[VpnId, dict[Prefix, dict[FromPeer, dict[PathId, OmpRoutePath]]]]
 
 
 _ROW_RE = re.compile(
@@ -68,7 +80,9 @@ def _path(match: re.Match[str]) -> OmpRoutePath:
 
 
 @register(OS.CISCO_IOSXE, "show sdwan omp routes")
-class ShowSdwanOmpRoutesParser(BaseParser[ShowSdwanOmpRoutesResult]):
+class ShowSdwanOmpRoutesParser(
+    BaseParser[ShowSdwanOmpRoutesResult, "ShowSdwanOmpRoutesResultWithNulls"]
+):
     """Parser for 'show sdwan omp routes' command.
 
     Example output:
