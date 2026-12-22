@@ -19,7 +19,27 @@ def test_vrrp_keeps_both_address_families(runtime: Muninn, command: str) -> None
     result = runtime.parse("iosxe", command, (case / "input.txt").read_text())
 
     expected = json.loads((case / "expected.json").read_text())
-    families = expected["interfaces"]["Vlan33"]["groups"]["10"]["address_families"]
-    for entry in families.values():
-        entry["state_duration_secs"] = pytest.approx(entry["state_duration_secs"])
     assert result == expected
+
+
+@pytest.mark.parametrize("command", ["show vrrp all", "show vrrp detail"])
+def test_vrrp_configured_priority(runtime: Muninn, command: str) -> None:
+    """The long form of Configured reports the same priority as cfgd."""
+    case = Path(__file__).parent / "iosxe/show_vrrp_all/001_basic"
+    output = (case / "input.txt").read_text().replace("(cfgd 110)", "(Configured 110)")
+    assert runtime.parse("iosxe", command, output) == json.loads(
+        (case / "expected.json").read_text()
+    )
+
+
+def test_vrrp_numeric_state_change_reason(runtime: Muninn) -> None:
+    """Keep the numeric reason printed after a colon in show vrrp all."""
+    case = Path(__file__).parent / "iosxe/show_vrrp_detail/002_init_state"
+    output = (
+        (case / "input.txt")
+        .read_text()
+        .replace("State change reason is VRRP_INIT", "State change reason:7")
+    )
+    result = runtime.parse("iosxe", "show vrrp all", output)
+    group = result["interfaces"]["GigabitEthernet0/0/2.150"]["groups"]["2"]
+    assert group["address_families"]["IPv4"]["state_change_reason"] == "7"
