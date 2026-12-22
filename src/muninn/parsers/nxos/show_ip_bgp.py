@@ -180,6 +180,14 @@ def _is_route_line(line: str) -> bool:
     return line[0] in _STATUS_CHARS and line[2] in _PATH_TYPE_CHARS
 
 
+def _looks_like_route(line: str) -> bool:
+    """Exclude legends and headings that also match the status columns."""
+    if _is_route_line(line) and line[:3].strip() and not line[1:3].isalpha():
+        return True
+    # Also catch prefixes with unreadable flags and indented next hops.
+    return bool(re.match(r"^(?:.{3}[0-9a-fA-F:.]+/\d+|\s+[0-9a-fA-F]*[.:])", line))
+
+
 def _build_path_entry(
     status_codes: str,
     path_type: str,
@@ -340,9 +348,19 @@ def _handle_route_line(
     cols: tuple[int, int, int, int, int],
     target: dict[str, RouteEntry],
     state: _RouteState,
+    *,
+    check_rows: bool,
 ) -> None:
     """Process a single BGP route line, updating state and target."""
     status, ptype, network, path_entry = _parse_route_line(line, cols)
+
+    if check_rows and (
+        (state.awaiting_data and network)
+        or (path_entry is None and not re.fullmatch(r"\S+/\d+", line[3:].strip()))
+        or (not network and not state.current_network)
+    ):
+        msg = f"Unreadable BGP route row: {line}"
+        raise ValueError(msg)
 
     if network:
         state.current_network = network
@@ -366,6 +384,8 @@ def _handle_route_line(
 def _parse_routes(
     lines: list[str],
     cols: tuple[int, int, int, int, int],
+    *,
+    check_rows: bool,
 ) -> tuple[dict[str, RouteEntry], dict[str, RouteDistinguisherEntry]]:
     """Parse all route entries from section lines.
 
@@ -373,29 +393,38 @@ def _parse_routes(
     """
     direct_routes: dict[str, RouteEntry] = {}
     rd_entries: dict[str, RouteDistinguisherEntry] = {}
-    current_rd: str | None = None
+    target = direct_routes
     state = _RouteState()
 
     for line in lines:
         m = _RD_RE.match(line)
         if m:
-            current_rd = _handle_rd_line(m, rd_entries)
+            rd = _handle_rd_line(m, rd_entries)
+            target = rd_entries[rd]["routes"]
             continue
 
-        if current_rd is not None:
-            target = rd_entries[current_rd]["routes"]
-        else:
-            target = direct_routes
-
-        # Tab/space-indented continuation (aggregate extra paths)
-        if line and line[0] in ("\t", " ") and not _is_route_line(line):
-            path_entry = _parse_continuation_line(line, cols)
-            if path_entry and state.current_network:
-                _add_path_to_routes(target, state.current_network, path_entry)
+        if check_rows and not _looks_like_route(line):
             continue
 
         if _is_route_line(line):
-            _handle_route_line(line, cols, target, state)
+            _handle_route_line(line, cols, target, state, check_rows=check_rows)
+            continue
+
+        # Tab/space-indented continuation (aggregate extra paths)
+        if line.startswith(("\t", " ")):
+            path_entry = _parse_continuation_line(line, cols)
+            if path_entry and state.current_network:
+                if check_rows and state.awaiting_data:
+                    _apply_pending_state(path_entry, state)
+                _add_path_to_routes(target, state.current_network, path_entry)
+                continue
+        if check_rows:
+            msg = f"Unreadable BGP route row: {line}"
+            raise ValueError(msg)
+
+    if check_rows and state.awaiting_data:
+        msg = f"Unreadable BGP route without path: {state.current_network}"
+        raise ValueError(msg)
 
     return (direct_routes, rd_entries)
 
@@ -411,15 +440,18 @@ def _parse_section_header(
     return None
 
 
-def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
+def _parse_section(lines: list[str], *, check_rows: bool) -> AddressFamilyEntry | None:
     """Parse a single VRF/AF section."""
     header = _parse_section_header(lines)
     cols = _find_column_positions(lines)
     if header is None or cols is None:
+        if check_rows and any(map(_looks_like_route, lines)):
+            msg = "Unreadable BGP route table header"
+            raise ValueError(msg)
         return None
 
     table_version, router_id = header
-    direct_routes, rd_entries = _parse_routes(lines, cols)
+    direct_routes, rd_entries = _parse_routes(lines, cols, check_rows=check_rows)
 
     entry: AddressFamilyEntry = {
         "table_version": table_version,
@@ -434,7 +466,33 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
     return entry
 
 
-@register(OS.CISCO_NXOS, "show bgp vrf all all")
+def _parse_table(output: str, *, check_rows: bool) -> ShowIpBgpResult:
+    raw_lines = output.splitlines()
+    lines = _strip_noise(raw_lines)
+
+    if check_rows:
+        for line in lines:
+            if _VRF_AF_RE.match(line):
+                break
+            if _looks_like_route(line):
+                msg = f"BGP route before VRF heading: {line}"
+                raise ValueError(msg)
+
+    sections = _split_sections(lines)
+    vrfs: dict[str, VrfEntry] = {}
+
+    for vrf_name, af_name, section_lines in sections:
+        parsed = _parse_section(section_lines, check_rows=check_rows)
+        if parsed is None:
+            continue
+
+        if vrf_name not in vrfs:
+            vrfs[vrf_name] = {"address_families": {}}
+        vrfs[vrf_name]["address_families"][af_name] = parsed
+
+    return {"vrfs": vrfs}
+
+
 @register(OS.CISCO_NXOS, "show ip bgp")
 class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):
     """Parser for 'show ip bgp' on NX-OS."""
@@ -444,19 +502,16 @@ class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"])
     @classmethod
     def parse(cls, output: str) -> ShowIpBgpResult:
         """Parse 'show ip bgp' output."""
-        raw_lines = output.splitlines()
-        lines = _strip_noise(raw_lines)
+        return _parse_table(output, check_rows=True)
 
-        sections = _split_sections(lines)
-        vrfs: dict[str, VrfEntry] = {}
 
-        for vrf_name, af_name, section_lines in sections:
-            parsed = _parse_section(section_lines)
-            if parsed is None:
-                continue
+@register(OS.CISCO_NXOS, "show bgp vrf all all")
+class ShowBgpVrfAllAllParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):
+    """The all-family command also prints non-IP rows such as EVPN routes."""
 
-            if vrf_name not in vrfs:
-                vrfs[vrf_name] = {"address_families": {}}
-            vrfs[vrf_name]["address_families"][af_name] = parsed
+    tags = ShowIpBgpParser.tags
 
-        return {"vrfs": vrfs}
+    @classmethod
+    def parse(cls, output: str) -> ShowIpBgpResult:
+        """Keep the existing handling of other address families."""
+        return _parse_table(output, check_rows=False)
