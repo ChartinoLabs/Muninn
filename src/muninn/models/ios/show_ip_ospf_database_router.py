@@ -64,10 +64,9 @@ class AreaEntryModel(MuninnModel):
 
 
 class ProcessEntryModel(MuninnModel):
-    """Schema for 'show ip ospf database router' parsed output."""
+    """Router LSAs for one OSPF process."""
 
     router_id: str
-    process_id: int
     areas: (
         dict[
             Annotated[
@@ -80,26 +79,12 @@ class ProcessEntryModel(MuninnModel):
 
 
 class ShowIpOspfDatabaseRouterModel(MuninnModel):
-    """First process and any further processes keyed by ID."""
+    """OSPF processes keyed by process ID."""
 
-    router_id: str
-    process_id: int
-    areas: (
-        dict[
-            Annotated[
-                str, SchemaDoc(text="OSPF area ID, as a number or dotted decimal.")
-            ],
-            AreaEntryModel,
-        ]
-        | None
-    ) = None
-    additional_processes: (
-        dict[
-            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
-            ProcessEntryModel,
-        ]
-        | None
-    ) = None
+    processes: dict[
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
+    ]
 
     @classmethod
     def parse(cls, output: str) -> Self:
