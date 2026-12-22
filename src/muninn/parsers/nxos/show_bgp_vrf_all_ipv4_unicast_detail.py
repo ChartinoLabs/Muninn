@@ -14,8 +14,6 @@ if TYPE_CHECKING:
         ShowBgpVrfAllIpv4UnicastDetailResultWithNulls,
     )
 
-PathNumber = Annotated[str, SchemaDoc("Path number within the prefix, starting at 1.")]
-
 
 class PathEntry(TypedDict):
     """Schema for a single BGP path within a prefix."""
@@ -41,7 +39,7 @@ class PrefixEntry(TypedDict):
     """Schema for a single BGP prefix."""
 
     version: NotRequired[int]
-    paths: dict[PathNumber, PathEntry]
+    paths: Annotated[list[PathEntry], SchemaDoc("BGP paths in printed order.")]
 
 
 class VrfEntry(TypedDict):
@@ -437,17 +435,20 @@ class ShowBgpVrfAllIpv4UnicastDetailParser(
         return {"vrfs": state.vrfs}
 
 
-def _apply_path_summary(lines: list[str], paths: dict[str, PathEntry]) -> None:
+def _apply_path_summary(lines: list[str], paths: list[PathEntry]) -> None:
     """Use the printed best-path ordinal only for a complete set of paths."""
     for line in lines:
         summary = _PATH_SUMMARY_RE.match(line)
         if (
-            summary
-            and summary[1] == str(len(paths))
-            and (summary[2] == "0" or summary[2] in paths)
+            not summary
+            or summary[1] != str(len(paths))
+            or len(summary[2]) > len(summary[1])
         ):
-            for index, path in paths.items():
-                path.setdefault("best_path", index == summary[2])
+            continue
+        best = int(summary[2])
+        if best <= len(paths) and str(best) == summary[2]:
+            for index, path in enumerate(paths, start=1):
+                path.setdefault("best_path", index == best)
             return
 
 
@@ -468,15 +469,11 @@ def _flush_prefix(
         if local_as is not None:
             vrfs[vrf_name]["local_as"] = local_as
 
-    paths: dict[str, PathEntry] = {}
-    path_blocks = _split_path_blocks(lines)
-    path_index = 1
-
-    for block in path_blocks:
+    paths = []
+    for block in _split_path_blocks(lines):
         entry = _parse_path_block(block)
         if entry is not None:
-            paths[str(path_index)] = entry
-            path_index += 1
+            paths.append(entry)
 
     if paths:
         _apply_path_summary(lines, paths)
