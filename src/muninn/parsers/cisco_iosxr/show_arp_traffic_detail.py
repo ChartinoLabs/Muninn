@@ -2,17 +2,20 @@
 
 import re
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_arp_traffic_detail import (
         ShowArpTrafficDetailResultWithNulls,
     )
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class Statistics(TypedDict, total=False):
@@ -47,7 +50,7 @@ class Statistics(TypedDict, total=False):
 class ShowArpTrafficDetailResult(TypedDict):
     """ARP statistics by location."""
 
-    nodes: dict[str, Statistics]
+    nodes: dict[NodeLocation, Statistics]
 
 
 _CACHE = {"Dynamic", "Alias", "Interface", "Standby", "Static", "DHCP"}

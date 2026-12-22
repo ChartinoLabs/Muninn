@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -43,7 +44,7 @@ class ShowBgpAllAllProcessResult(TypedDict):
     stale_path_timeout: NotRequired[int]
     rib_purge_timeout: NotRequired[int]
     update_delay: NotRequired[int]
-    address_families: NotRequired[dict[str, FamilySettings]]
+    address_families: NotRequired[dict[AddressFamily, FamilySettings]]
 
 
 def _enabled(line: str, prefix: str) -> bool | None:

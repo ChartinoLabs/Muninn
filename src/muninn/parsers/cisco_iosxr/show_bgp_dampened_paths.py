@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._routing_fields import read_fields
 from muninn.registry import register
+from muninn.schema import NeighborAddress, Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -38,7 +39,7 @@ class Result(TypedDict):
     sync_group_versions: NotRequired[str]
     dampening: NotRequired[str]
     scan_interval_seconds: NotRequired[int]
-    networks: dict[str, dict[str, Path]]
+    networks: dict[Prefix, dict[NeighborAddress, Path]]
 
 
 _FIELDS = {

@@ -1,17 +1,23 @@
 """Parse IOS-XR show bgp [vrf <vrf>] nexthops <ip-address>."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._routing_fields import read_fields
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_nexthops import ResultWithNulls
+
+SummaryVrf = Annotated[
+    str, SchemaDoc("VRF name or `default` when no VRF heading is shown.")
+]
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 
 
 class Nexthop(TypedDict, total=False):
@@ -52,7 +58,7 @@ class Nexthop(TypedDict, total=False):
 class Result(TypedDict):
     """Next hops by VRF and address."""
 
-    vrfs: dict[str, dict[str, Nexthop]]
+    vrfs: dict[SummaryVrf, dict[NextHopAddress, Nexthop]]
 
 
 _FIELDS = {

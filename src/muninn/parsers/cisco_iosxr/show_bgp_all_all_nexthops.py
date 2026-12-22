@@ -1,17 +1,27 @@
 """Parse IOS-XR show bgp [<afi> <safi>] nexthops."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc
 from muninn.tags import ParserTag
 
 from ._routing_fields import read_fields
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_all_all_nexthops import ResultWithNulls
+
+ProcessingSection = Annotated[
+    str,
+    SchemaDoc(
+        "Processing statistic, either `total`, `maximum` or `last_notification`."
+    ),
+]
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+TableId = Annotated[str, SchemaDoc("Routing table ID in hexadecimal.")]
 
 
 class Processing(TypedDict, total=False):
@@ -37,7 +47,7 @@ class Hop(TypedDict):
 class Family(TypedDict):
     """Per-family gateway and next hop table."""
 
-    processing: NotRequired[dict[str, Processing]]
+    processing: NotRequired[dict[ProcessingSection, Processing]]
     gateway_address_family: NotRequired[str]
     table_id: NotRequired[str]
     nexthop_count: NotRequired[int]
@@ -49,13 +59,13 @@ class Family(TypedDict):
     epe_label_version: NotRequired[int]
     epe_downloaded_version: NotRequired[int]
     epe_standby_version: NotRequired[int]
-    nexthops: NotRequired[dict[str, dict[str, Hop]]]
+    nexthops: NotRequired[dict[NextHopAddress, dict[TableId, Hop]]]
 
 
 class Result(TypedDict):
     """Next hop data by address family."""
 
-    address_families: dict[str, Family]
+    address_families: dict[AddressFamily, Family]
 
 
 _FIELDS = {

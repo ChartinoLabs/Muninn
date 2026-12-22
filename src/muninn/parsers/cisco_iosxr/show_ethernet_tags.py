@@ -6,6 +6,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,7 +32,7 @@ class Tags(TypedDict):
 class ShowEthernetTagsResult(TypedDict):
     """Tagging by interface."""
 
-    interfaces: dict[str, Tags]
+    interfaces: dict[InterfaceName, Tags]
 
 
 @register(

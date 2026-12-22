@@ -11,6 +11,7 @@ from muninn.parsers.cisco_iosxr.show_bgp_neighbors import (
     _split_neighbor_blocks,
 )
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,7 +19,7 @@ if TYPE_CHECKING:
         ShowBgpVrfAllNeighborsResultWithNulls,
     )
 
-ShowBgpVrfAllNeighborsResult = dict[str, ShowBgpNeighborsResult]
+ShowBgpVrfAllNeighborsResult = dict[VrfName, ShowBgpNeighborsResult]
 
 
 @register(OS.CISCO_IOSXR, "show bgp vrf all neighbors")

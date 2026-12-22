@@ -137,3 +137,29 @@ def test_disabled_offload(runtime: Muninn) -> None:
     text = _capture("show_bfd_sessions").replace("No    n/a", "Disabled    n/a", 1)
     sessions = runtime.parse("ios-xr", "show bfd sessions", text)
     assert next(iter(sessions.values()))["hardware_offload"] is False
+
+
+def test_nexthop_without_vrf(runtime: Muninn) -> None:
+    """A missing VRF heading puts the next hop in the default VRF."""
+    text = _capture("show_bgp_nexthops_10.4.16.16").replace("  VRF: default\n", "")
+    result = runtime.parse("ios-xr", "show bgp nexthops 10.4.16.16", text)
+    assert "10.4.16.16" in result["vrfs"]["default"]
+
+
+def test_advertised_routes_without_vrf(runtime: Muninn) -> None:
+    """Use the default VRF when the route distinguisher omits the VRF name."""
+    text = _capture("show_bgp_vrf_all_neighbors_advertised_routes").replace(
+        " (default for vrf VRF_NAME:9196)", ""
+    )
+    result = runtime.parse(
+        "ios-xr", "show bgp vrf all neighbors 10.244.28.102 advertised-routes", text
+    )
+    assert "0.0.0.0/0" in result["vrfs"]["default"]["prefixes"]
+
+
+def test_proxy_binding_without_vrf(runtime: Muninn) -> None:
+    """Keep a proxy binding with a blank VRF column."""
+    text = _capture("show_dhcp_ipv4_proxy_binding").replace("DHCP-VRF", "")
+    result = runtime.parse("ios-xr", "show dhcp ipv4 proxy binding", text)
+    interfaces = result["vrfs"]["default"]["interfaces"]
+    assert "58ac.7881.ab02" in interfaces["GigabitEthernet0/0/0/0.2002"]

@@ -1,15 +1,20 @@
 """Parser for 'show drops np all' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_drops_np_all import ShowDropsNpAllResultWithNulls
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
+NpNumber = Annotated[str, SchemaDoc("Network processor number.")]
 
 
 class DropCounter(TypedDict):
@@ -21,7 +26,7 @@ class DropCounter(TypedDict):
 class NpDrops(TypedDict):
     """Schema for drops on a single Network Processor."""
 
-    counters: dict[str, DropCounter]
+    counters: dict[CounterName, DropCounter]
 
 
 class ShowDropsNpAllResult(TypedDict):
@@ -30,7 +35,7 @@ class ShowDropsNpAllResult(TypedDict):
     Keyed by node location, then by NP index (as string).
     """
 
-    nodes: dict[str, dict[str, NpDrops]]
+    nodes: dict[NodeLocation, dict[NpNumber, NpDrops]]
 
 
 @register(OS.CISCO_IOSXR, "show drops np all")

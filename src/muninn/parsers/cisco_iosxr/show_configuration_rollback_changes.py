@@ -1,17 +1,25 @@
 """Parser for 'show configuration rollback changes last' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_configuration_rollback_changes import (
         ShowConfigurationRollbackChangesResultWithNulls,
     )
+
+SectionPath = Annotated[
+    str,
+    SchemaDoc(
+        "Configuration section names separated by slashes or `/` for the top level."
+    ),
+]
 
 
 class SectionChanges(TypedDict):
@@ -32,7 +40,7 @@ class ShowConfigurationRollbackChangesResult(TypedDict):
     """
 
     ios_xr_version: str
-    sections: NotRequired[dict[str, SectionChanges]]
+    sections: NotRequired[dict[SectionPath, SectionChanges]]
 
 
 @register(

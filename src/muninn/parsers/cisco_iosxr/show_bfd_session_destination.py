@@ -1,17 +1,20 @@
 """Parse IOS-XR show bfd [<afi>] session destination <ip-address>."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bfd_session_destination import ResultWithNulls
+
+Destination = Annotated[str, SchemaDoc("Destination IP address.")]
 
 
 class Session(TypedDict):
@@ -27,7 +30,7 @@ class Session(TypedDict):
 class Result(TypedDict):
     """Sessions by destination and interface."""
 
-    destinations: dict[str, dict[str, Session]]
+    destinations: dict[Destination, dict[InterfaceName, Session]]
 
 
 def _session(fields: list[str], continuation: list[str]) -> Session:

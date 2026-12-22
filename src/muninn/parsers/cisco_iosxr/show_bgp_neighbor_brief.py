@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -23,7 +24,7 @@ class BriefPeer(TypedDict):
     state: str
 
 
-ShowBgpNeighborBriefResult = dict[str, BriefPeer]
+ShowBgpNeighborBriefResult = dict[NeighborAddress, BriefPeer]
 
 _ROW = re.compile(
     r"^([\da-fA-F:.]+)\s+\d+\s+([\d.]+)[ \t]+(?:(.+)[ \t]+)?"

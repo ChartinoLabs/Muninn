@@ -1,17 +1,22 @@
 """Parser for 'admin show environment power' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.admin_show_environment_power import (
         AdminShowEnvironmentPowerResultWithNulls,
     )
+
+SupplyLocation = Annotated[str, SchemaDoc("Power supply location.")]
+PowerGroup = Annotated[str, SchemaDoc("Power group number.")]
+ConsumerLocation = Annotated[str, SchemaDoc("Location of the component drawing power.")]
 
 
 class PowerSupplyEntry(TypedDict):
@@ -61,9 +66,9 @@ class AdminShowEnvironmentPowerResult(TypedDict):
     """Schema for 'admin show environment power' parsed output."""
 
     chassis_summary: NotRequired[ChassisPowerSummary]
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
-    power_group_totals: NotRequired[dict[str, PowerGroupTotals]]
-    power_consumers: NotRequired[dict[str, PowerConsumerEntry]]
+    power_supplies: NotRequired[dict[SupplyLocation, PowerSupplyEntry]]
+    power_group_totals: NotRequired[dict[PowerGroup, PowerGroupTotals]]
+    power_consumers: NotRequired[dict[ConsumerLocation, PowerConsumerEntry]]
 
 
 @register(OS.CISCO_IOSXR, "admin show environment power")

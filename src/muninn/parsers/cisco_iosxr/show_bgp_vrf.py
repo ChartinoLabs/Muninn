@@ -15,15 +15,19 @@ network field.
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_vrf import ShowBgpVrfResultWithNulls
+
+RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
+
 
 __all__ = ["ShowBgpVrfParser"]
 
@@ -82,7 +86,7 @@ class ShowBgpVrfResult(TypedDict):
     main_routing_table_version: int
     nsr_initial_initsync_version: NotRequired[str]
     nsr_issu_sync_group_versions: NotRequired[str]
-    route_distinguishers: NotRequired[dict[str, RouteDistinguisherEntry]]
+    route_distinguishers: NotRequired[dict[RouteDistinguisher, RouteDistinguisherEntry]]
     total_prefixes: NotRequired[int]
     total_paths: NotRequired[int]
 

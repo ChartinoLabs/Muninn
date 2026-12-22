@@ -1,12 +1,13 @@
 """Parser for 'show bfd sessions' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bfd_sessions import (
         ShowBfdSessionsResultWithNulls,
     )
+
+DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
 class BfdSessionEntry(TypedDict):
@@ -85,7 +88,9 @@ def _apply_timer(entry: BfdSessionEntry, match: re.Match[str], prefix: str) -> N
 @register(OS.CISCO_IOSXR, "show bfd sessions")
 @register(OS.CISCO_IOSXR, "show bfd session")
 class ShowBfdSessionsParser(
-    BaseParser["dict[str, BfdSessionEntry]", "ShowBfdSessionsResultWithNulls"]
+    BaseParser[
+        "dict[DestinationIPv4, BfdSessionEntry]", "ShowBfdSessionsResultWithNulls"
+    ]
 ):
     """Parser for 'show bfd sessions' command on IOS-XR.
 
@@ -96,7 +101,7 @@ class ShowBfdSessionsParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BFD})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, BfdSessionEntry]:
+    def parse(cls, output: str) -> dict[DestinationIPv4, BfdSessionEntry]:
         """Parse 'show bfd sessions' output.
 
         Args:
@@ -108,7 +113,7 @@ class ShowBfdSessionsParser(
         Raises:
             ValueError: If no BFD sessions found in output.
         """
-        sessions: dict[str, BfdSessionEntry] = {}
+        sessions: dict[DestinationIPv4, BfdSessionEntry] = {}
         pending_dest: str | None = None
         pending_entry: BfdSessionEntry | None = None
 
@@ -130,7 +135,7 @@ class ShowBfdSessionsParser(
     def _process_line(
         cls,
         line: str,
-        sessions: dict[str, BfdSessionEntry],
+        sessions: dict[DestinationIPv4, BfdSessionEntry],
         pending_dest: str | None,
         pending_entry: BfdSessionEntry | None,
     ) -> tuple[str | None, BfdSessionEntry | None]:

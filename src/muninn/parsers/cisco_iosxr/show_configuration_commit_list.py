@@ -1,17 +1,20 @@
 """Parser for 'show configuration commit list' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_configuration_commit_list import (
         ShowConfigurationCommitListResultWithNulls,
     )
+
+CommitId = Annotated[str, SchemaDoc("Commit ID from the Label/ID column.")]
 
 
 class CommitEntry(TypedDict):
@@ -26,7 +29,7 @@ class CommitEntry(TypedDict):
 
 
 # Dict-of-dicts keyed by commit ID (Label/ID column).
-ShowConfigurationCommitListResult = dict[str, CommitEntry]
+ShowConfigurationCommitListResult = dict[CommitId, CommitEntry]
 
 
 @register(OS.CISCO_IOSXR, "show configuration commit list")

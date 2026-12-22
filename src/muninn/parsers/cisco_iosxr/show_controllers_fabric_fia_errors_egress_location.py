@@ -1,17 +1,20 @@
 """Parser for 'show controllers fabric fia errors egress location' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_controllers_fabric_fia_errors_egress_location import (  # noqa: E501
         ShowControllersFabricFiaErrorsEgressLocationResultWithNulls,
     )
+
+FiaLabel = Annotated[str, SchemaDoc("FIA instance label, such as `FIA-0`.")]
 
 
 class FiaErrorCounters(TypedDict):
@@ -24,7 +27,7 @@ class FiaErrorCounters(TypedDict):
 
 
 # Top-level result keyed by FIA instance name (e.g. 'FIA-0').
-ShowControllersFabricFiaErrorsEgressLocationResult = dict[str, FiaErrorCounters]
+ShowControllersFabricFiaErrorsEgressLocationResult = dict[FiaLabel, FiaErrorCounters]
 
 # Compiled patterns for matching FIA block structure and counter lines.
 _FIA_HEADER = re.compile(r"^\*+\s+(?P<fia>FIA-\d+)\s+\*+$")

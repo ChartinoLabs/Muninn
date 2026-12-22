@@ -1,17 +1,21 @@
 """Parser for 'admin show environment fan' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.admin_show_environment_fan import (
         AdminShowEnvironmentFanResultWithNulls,
     )
+
+FanName = Annotated[str, SchemaDoc("Fan name.")]
+FanLocation = Annotated[str, SchemaDoc("Fan tray or power module location.")]
 
 
 class FanEntry(TypedDict):
@@ -24,11 +28,11 @@ class FanTrayEntry(TypedDict):
     """Schema for a single fan tray (FRU) in the environment fan output."""
 
     fru_type: str
-    fans: dict[str, FanEntry]
+    fans: dict[FanName, FanEntry]
 
 
 # Dict keyed by location (e.g. '0/FT0', '0/PM0').
-AdminShowEnvironmentFanResult = dict[str, FanTrayEntry]
+AdminShowEnvironmentFanResult = dict[FanLocation, FanTrayEntry]
 
 
 @register(OS.CISCO_IOSXR, "admin show environment fan")
