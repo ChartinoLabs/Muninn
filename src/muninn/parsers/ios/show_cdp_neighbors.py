@@ -6,15 +6,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import DeviceId, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_cdp_neighbors import ShowCdpNeighborsResultWithNulls
 
-LocalInterface = Annotated[str, SchemaDoc("Local interface the neighbor is seen on.")]
-DeviceId = Annotated[str, SchemaDoc("Neighbor's device ID, usually its hostname.")]
 PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 

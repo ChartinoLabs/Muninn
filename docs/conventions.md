@@ -136,10 +136,8 @@ Annotated keys make nested dictionaries self-documenting (preferred):
 ```python
 from typing import Annotated, TypedDict
 
-from muninn.schema import SchemaDoc
+from muninn.schema import DeviceId, LocalInterface, SchemaDoc
 
-LocalInterface = Annotated[str, SchemaDoc("Local interface the neighbor is seen on.")]
-DeviceId = Annotated[str, SchemaDoc("Neighbor's device ID, usually its hostname.")]
 PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 
@@ -154,15 +152,7 @@ class ShowCdpNeighborsResult(TypedDict):
     neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]]
 ```
 
-For identifiers that mean the same in every parser, `muninn.schema` has ready-made key types such as `InterfaceName` and `VrfName`:
-
-```python
-from muninn.schema import InterfaceName
-
-
-class ShowInterfacesResult(TypedDict):
-    interfaces: dict[InterfaceName, InterfaceEntry]
-```
+`muninn.schema` has ready-made key types for identifiers that mean the same in every parser, such as `LocalInterface`, `DeviceId`, and `VrfName`. Declare your own, like `PortId` above, when none of them fits.
 
 ??? info "Why"
 
