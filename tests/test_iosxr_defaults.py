@@ -30,8 +30,8 @@ def test_missing_offload_line(runtime: Muninn) -> None:
     """A missing hardware row gives no offload status."""
     lines = _capture("show_bfd_sessions").splitlines()
     sessions = runtime.parse("ios-xr", "show bfd sessions", "\n".join(lines[:-1]))
-    assert "hardware_offload" not in list(sessions.values())[-1]
-    assert next(iter(sessions.values()))["hardware_offload"] is False
+    assert "hardware_offload" not in sessions["Fo0/2/1/1"]["10.100.100.129"]
+    assert sessions["Fo0/0/1/0"]["10.100.100.141"]["hardware_offload"] is False
 
 
 def test_missing_family_sections(runtime: Muninn) -> None:
@@ -136,7 +136,7 @@ def test_disabled_offload(runtime: Muninn) -> None:
     """An explicit disabled state still reports false."""
     text = _capture("show_bfd_sessions").replace("No    n/a", "Disabled    n/a", 1)
     sessions = runtime.parse("ios-xr", "show bfd sessions", text)
-    assert next(iter(sessions.values()))["hardware_offload"] is False
+    assert sessions["Fo0/0/1/0"]["10.100.100.141"]["hardware_offload"] is False
 
 
 @pytest.mark.parametrize(
