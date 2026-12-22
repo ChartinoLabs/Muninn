@@ -47,6 +47,7 @@ class EspAssociation(TypedDict):
 class Selector(TypedDict):
     """Traffic selected by a local and remote identity."""
 
+    protected_vrf: NotRequired[str]
     replay_window_size: NotRequired[int]
     peer: NotRequired[str]
     port: NotRequired[int]
@@ -75,7 +76,6 @@ class InterfaceEntry(TypedDict):
 
     crypto_map: NotRequired[str]
     local_address: NotRequired[str]
-    protected_vrf: NotRequired[str]
     selectors: NotRequired[SelectorTable]
 
 
@@ -139,7 +139,9 @@ def _esp_replay(line: str, sa: EspAssociation) -> None:
 
 
 def _selector_field(line: str, selector: Selector) -> None:
-    if match := re.fullmatch(r"current_peer (\S+) port (\d+)", line):
+    if (match := re.fullmatch(r"protected vrf:\s*(.+)", line)) and match[1] != "(none)":
+        selector["protected_vrf"] = match[1]
+    elif match := re.fullmatch(r"current_peer (\S+) port (\d+)", line):
         selector["peer"] = match[1]
         selector["port"] = int(match[2])
     elif match := re.fullmatch(r"([^,]+), flags=\{(.*)\}", line):
@@ -232,16 +234,10 @@ def _parse_interface(lines: list[str], entry: InterfaceEntry) -> None:
             entry["local_address"] = match[2]
         elif line.startswith("protected vrf:"):
             starts.append(i)
-            vrf = line.removeprefix("protected vrf:").strip()
-            if vrf and vrf != "(none)":
-                if entry.get("protected_vrf", vrf) != vrf:
-                    msg = "Conflicting protected VRFs"
-                    raise ValueError(msg)
-                entry["protected_vrf"] = vrf
 
     table = entry.get("selectors", {})
     for start, end in zip(starts, [*starts[1:], len(lines)], strict=False):
-        _parse_selector(lines[start + 1 : end], table)
+        _parse_selector(lines[start:end], table)
     if table:
         entry["selectors"] = table
 
