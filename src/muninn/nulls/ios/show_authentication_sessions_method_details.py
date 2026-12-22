@@ -38,8 +38,9 @@ class SessionEntryWithNulls(TypedDict):
         ]
         | None
     )
-    ipv6_address: str | None
-    additional_ipv6_addresses: list[str] | None
+    ipv6_addresses: Annotated[
+        list[str] | None, SchemaDoc(text="IPv6 addresses in printed order.")
+    ]
     blocked_on: list[str] | None
     session_timeout_source: str | None
     acct_update_source: str | None

@@ -44,8 +44,9 @@ class SessionEntryModel(MuninnModel):
         ]
         | None
     ) = None
-    ipv6_address: str | None = None
-    additional_ipv6_addresses: list[str] | None = None
+    ipv6_addresses: Annotated[
+        list[str] | None, SchemaDoc(text="IPv6 addresses in printed order.")
+    ] = None
     blocked_on: list[str] | None = None
     session_timeout_source: str | None = None
     acct_update_source: str | None = None

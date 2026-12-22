@@ -45,8 +45,9 @@ class SessionEntry(TypedDict):
     acct_session_id: NotRequired[str]
     handle: NotRequired[str]
     methods: NotRequired[dict[MethodName, MethodEntry]]
-    ipv6_address: NotRequired[str]
-    additional_ipv6_addresses: NotRequired[list[str]]
+    ipv6_addresses: NotRequired[
+        Annotated[list[str], SchemaDoc("IPv6 addresses in printed order.")]
+    ]
     blocked_on: NotRequired[list[str]]
     session_timeout_source: NotRequired[str]
     acct_update_source: NotRequired[str]
@@ -140,9 +141,9 @@ def _store_interface(m: re.Match[str], entry: dict) -> None:
     entry["interface"] = canonical_interface_name(m.group(1), os=OS.CISCO_IOS)
 
 
-def _store_ipv6(m: re.Match[str], entry: dict) -> None:
-    if m.group(1) != _UNKNOWN_IPV6:
-        entry["ipv6_address"] = m.group(1)
+def _store_ipv6(line: str, entry: dict) -> None:
+    if (address := _IPV6_RE.match(line)) and address[1] != _UNKNOWN_IPV6:
+        entry.setdefault("ipv6_addresses", []).append(address[1])
 
 
 def _store_device_name(m: re.Match[str], entry: dict) -> None:
@@ -180,7 +181,6 @@ _SESSION_FIELD_DISPATCH: list[
     (_INTERFACE_RE, _store_interface),
     (_IIF_ID_RE, _store_str("iif_id")),
     (_MAC_RE, _store_str("mac_address")),
-    (_IPV6_RE, _store_ipv6),
     (_IPV4_RE, _store_str("ipv4_address")),
     (_USER_RE, _store_str("user_name")),
     (_DEVICE_TYPE_RE, _store_str("device_type")),
@@ -229,10 +229,11 @@ def _parse_extra_fields(lines: list[str], entry: dict) -> None:
     for raw in lines:
         line = raw.strip()
         if reading_ipv6 and re.fullmatch(r"[\da-fA-F]*:[\da-fA-F:]+", line):
-            entry.setdefault("additional_ipv6_addresses", []).append(line)
+            entry.setdefault("ipv6_addresses", []).append(line)
             continue
         if line.startswith(("IPv6 Address:", "IPv4 Address:")):
             reading_ipv6 = line.startswith("IPv6")
+            _store_ipv6(line, entry)
         if timer := _SHORT_TIMER.fullmatch(line):
             key = timer[1].lower()
             entry[f"{key}_timeout_seconds"] = int(timer[2])
