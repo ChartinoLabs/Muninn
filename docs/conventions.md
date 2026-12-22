@@ -129,7 +129,7 @@ When an entry repeats its key, the dictionary key and the inner field value must
 
 ## Rule 4: Keys Are Documented in the Schema
 
-Annotate dictionary keys in the parser's `TypedDict` with `SchemaDoc` so readers can tell what each key represents. New parsers must do this, and existing parsers are being updated over time. Other fields only need a description when the field name alone is ambiguous.
+Annotate dictionary keys in the parser's `TypedDict` with `SchemaDoc` so readers can tell what each key represents. The test suite fails for a parser with an undescribed key. Other fields only need a description when the field name alone is ambiguous.
 
 Annotated keys make nested dictionaries self-documenting (preferred):
 
@@ -157,7 +157,7 @@ from typing import Annotated
 
 from muninn.schema import SchemaDoc
 
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
+RouteMapName = Annotated[str, SchemaDoc("Route map name.")]
 ```
 
 ??? info "Why"
