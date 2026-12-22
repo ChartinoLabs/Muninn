@@ -22,7 +22,6 @@ DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 class BfdSessionEntry(TypedDict):
     """Schema for a single BFD session entry."""
 
-    interface: Annotated[str, SchemaDoc("Expanded interface name.")]
     state: str
     echo_detect_time_ms: NotRequired[int]
     echo_interval_ms: NotRequired[int]
@@ -96,7 +95,7 @@ class ShowBfdSessionsParser(
     """Parser for 'show bfd sessions' command on IOS-XR.
 
     Parses BFD session information including timers, state, and
-    hardware offload status. Sessions are keyed by the printed
+    hardware offload status. Sessions are keyed by the expanded
     interface name and then by destination address.
     """
 
@@ -120,7 +119,9 @@ class ShowBfdSessionsParser(
 
         for line in output.splitlines():
             if match := _SESSION_LINE_PATTERN.match(line):
-                interface = match.group("interface")
+                interface = canonical_interface_name(
+                    match.group("interface"), os=OS.CISCO_IOSXR
+                )
                 destination = match.group("dest_addr")
                 pending_entry = cls._build_session(match)
                 sessions.setdefault(interface, {})[destination] = pending_entry
@@ -135,17 +136,9 @@ class ShowBfdSessionsParser(
         return sessions
 
     @staticmethod
-    def _build_session(
-        match: re.Match[str],
-    ) -> BfdSessionEntry:
+    def _build_session(match: re.Match[str]) -> BfdSessionEntry:
         """Build a BFD session entry from a regex match on the first line."""
-        interface_raw = match.group("interface")
-        interface = canonical_interface_name(interface_raw, os=OS.CISCO_IOSXR)
-
-        entry = BfdSessionEntry(
-            interface=interface,
-            state=match.group("state").upper(),
-        )
+        entry = BfdSessionEntry(state=match.group("state").upper())
         for prefix in ("echo", "async"):
             _apply_timer(entry, match, prefix)
         return entry
