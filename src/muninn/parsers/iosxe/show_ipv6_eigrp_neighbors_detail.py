@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 NeighborAs = Annotated[
-    str, SchemaDoc("EIGRP autonomous system number or `0` when no heading is shown.")
+    str, SchemaDoc("EIGRP autonomous system number from the neighbor heading.")
 ]
 
 
@@ -167,7 +167,7 @@ class ShowIpv6EigrpNeighborsDetailParser(
             Parsed neighbor data keyed by AS number then neighbor address.
 
         Raises:
-            ValueError: If no neighbors found in output.
+            ValueError: If a neighbor precedes its AS heading or no neighbors are found.
         """
         neighbors = _parse_neighbors(output)
 
@@ -210,8 +210,8 @@ def _parse_neighbors(
         match = _ROW_RE.match(stripped)
         if match:
             if current_as is None:
-                current_as = "0"
-                _ensure_as_bucket(neighbors, current_as)
+                msg = "EIGRP neighbor row before AS heading"
+                raise ValueError(msg)
             current_entry = _build_entry(match)
             neighbors[current_as][match.group("address")] = current_entry
             continue

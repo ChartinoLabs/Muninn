@@ -36,9 +36,7 @@ class ShowIpv6EigrpNeighborsDetailResultWithNulls(TypedDict):
     neighbors: dict[
         Annotated[
             str,
-            SchemaDoc(
-                text="EIGRP autonomous system number or `0` when no heading is shown."
-            ),
+            SchemaDoc(text="EIGRP autonomous system number from the neighbor heading."),
         ],
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
