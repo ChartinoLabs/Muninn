@@ -36,10 +36,9 @@ class AreaEntryWithNulls(TypedDict):
 
 
 class ProcessEntryWithNulls(TypedDict):
-    """Schema for 'show ip ospf database network' parsed output."""
+    """Network LSAs for one OSPF process."""
 
     router_id: str
-    process_id: int
     areas: (
         dict[
             Annotated[
@@ -52,23 +51,9 @@ class ProcessEntryWithNulls(TypedDict):
 
 
 class ShowIpOspfDatabaseNetworkResultWithNulls(TypedDict):
-    """First process and any further processes keyed by ID."""
+    """Network LSAs keyed by OSPF process ID."""
 
-    router_id: str
-    process_id: int
-    areas: (
-        dict[
-            Annotated[
-                str, SchemaDoc(text="OSPF area ID, as a number or dotted decimal.")
-            ],
-            AreaEntryWithNulls,
-        ]
-        | None
-    )
-    additional_processes: (
-        dict[
-            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
-            ProcessEntryWithNulls,
-        ]
-        | None
-    )
+    processes: dict[
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
+    ]
