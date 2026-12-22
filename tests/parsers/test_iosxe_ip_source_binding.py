@@ -1,8 +1,10 @@
 """Exercise IP source binding identity and leases."""
 
+from pathlib import Path
+
 import pytest
 
-from muninn import ParseError
+from muninn import Muninn, ParseError
 from muninn.parsers.iosxe.show_ip_source_binding import ShowIpSourceBindingParser
 
 
@@ -30,4 +32,25 @@ def test_no_source_bindings() -> None:
     """Keep the printed zero without inventing an interface."""
     assert ShowIpSourceBindingParser.parse("Total number of bindings: 0") == {
         "total_bindings": 0
+    }
+
+
+@pytest.mark.parametrize("platform", ["ios", "ios-xe"])
+def test_snooping_binding_leases(platform: str) -> None:
+    """Preserve infinite dynamic leases and numeric static leases."""
+    capture = (
+        Path(__file__).parent
+        / "iosxe/show_ip_dhcp_snooping_binding/011_iol_final/input.txt"
+    )
+    output = (
+        capture.read_text()
+        .replace("86396", "infinite")
+        .replace("86375       dhcp-snooping", "86375       static")
+    )
+    result = Muninn().parse(platform, "show ip dhcp snooping binding", output)
+    assert result["interfaces"]["Ethernet0/3"]["vlans"]["10"] == {
+        "02:00:00:00:00:12": {
+            "192.0.2.12": {"type": "dhcp-snooping", "lease": "infinite"}
+        },
+        "02:00:00:00:00:11": {"192.0.2.11": {"type": "static", "lease": 86375}},
     }

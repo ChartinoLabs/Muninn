@@ -31,7 +31,7 @@ class SourceBindingInterfaceWithNulls(TypedDict):
 
 
 class ShowIpSourceBindingResultWithNulls(TypedDict):
-    """Parsed 'show ip source binding' output."""
+    """Parsed IP source or DHCP snooping bindings."""
 
     total_bindings: int
     interfaces: (

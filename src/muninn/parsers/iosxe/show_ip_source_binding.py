@@ -1,4 +1,4 @@
-"""Parser for 'show ip source binding' on IOS-XE."""
+"""Parser for IP source and DHCP snooping bindings on IOS and IOS-XE."""
 
 from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
@@ -33,12 +33,14 @@ class SourceBindingInterface(TypedDict):
 
 
 class ShowIpSourceBindingResult(TypedDict):
-    """Parsed 'show ip source binding' output."""
+    """Parsed IP source or DHCP snooping bindings."""
 
     total_bindings: int
     interfaces: NotRequired[dict[InterfaceName, SourceBindingInterface]]
 
 
+@register(OS.CISCO_IOS, "show ip dhcp snooping binding")
+@register(OS.CISCO_IOSXE, "show ip dhcp snooping binding")
 @register(OS.CISCO_IOSXE, "show ip source binding")
 class ShowIpSourceBindingParser(
     BaseParser[ShowIpSourceBindingResult, "ShowIpSourceBindingResultWithNulls"]
