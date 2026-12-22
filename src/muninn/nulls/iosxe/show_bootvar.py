@@ -15,6 +15,7 @@ class BootvarEntryWithNulls(TypedDict):
     config_file: str | None
     bootldr: str | None
     configuration_register: str | None
+    next_reload_configuration_register: str | None
 
 
 class ShowBootvarResultWithNulls(TypedDict):

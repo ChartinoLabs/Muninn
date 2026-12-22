@@ -8,14 +8,23 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
-class RekeyPeerWithNulls(TypedDict):
-    """Distinct states, including overlapping associations during rekey."""
+class RekeyConnectionWithNulls(TypedDict):
+    """One rekey security association."""
 
-    statuses: list[str]
+    status: Annotated[str, SchemaDoc(text="Status of the rekey security association.")]
+
+
+class RekeyPeerWithNulls(TypedDict):
+    """Rekey associations for one source and destination pair."""
+
+    connections: dict[
+        Annotated[str, SchemaDoc(text="GDOI rekey connection ID.")],
+        RekeyConnectionWithNulls,
+    ]
 
 
 class RekeyResultWithNulls(TypedDict):
-    """Source address to destination address to observed states."""
+    """Rekey associations grouped by source and destination address."""
 
     peers: dict[
         Annotated[str, SchemaDoc(text="Source IP address.")],

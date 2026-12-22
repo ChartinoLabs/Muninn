@@ -22,11 +22,12 @@ class LastPacketWithNulls(TypedDict):
 
     version: int
     diagnostic: int
-    state_bit: str
+    state_bit: str | None
+    i_hear_you_bit: int | None
     demand_bit: int
     poll_bit: int
     final_bit: int
-    c_bit: int
+    c_bit: int | None
     multiplier: int
     length: int
     my_discriminator: int

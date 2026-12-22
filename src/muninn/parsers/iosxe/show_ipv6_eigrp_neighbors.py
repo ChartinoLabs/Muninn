@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._eigrp import unwrap_neighbors
 from muninn.registry import register
 from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
@@ -82,13 +83,7 @@ class ShowIpv6EigrpNeighborsParser(
         """
         neighbors: dict[str, dict[str, Ipv6EigrpNeighborEntry]] = {}
 
-        # IOS-XE also prints the link-local address below the timer columns.
-        output = re.sub(
-            r"(?m)^[ \t]*\d+[ \t]+Link-local address:([^\n]+)\n\s*([\da-fA-F:]+)\s*$",
-            r"\2 \1",
-            output,
-        )
-        for line in output.splitlines():
+        for line in unwrap_neighbors(output).splitlines():
             line = line.strip()
             if not line:
                 continue
@@ -117,8 +112,6 @@ class ShowIpv6EigrpNeighborsParser(
                 sequence_number=int(match.group("seq_num")),
             )
 
-            # Keep the legacy single-line result compatible. Wrapped rows
-            # do not need a router-assigned handle to identify the peer.
             if match.group("handle") is not None:
                 entry["handle"] = int(match.group("handle"))
             neighbors[interface][address] = entry

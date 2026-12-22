@@ -24,11 +24,12 @@ class LastPacketModel(MuninnModel):
 
     version: int
     diagnostic: int
-    state_bit: str
+    state_bit: str | None = None
+    i_hear_you_bit: int | None = None
     demand_bit: int
     poll_bit: int
     final_bit: int
-    c_bit: int
+    c_bit: int | None = None
     multiplier: int
     length: int
     my_discriminator: int

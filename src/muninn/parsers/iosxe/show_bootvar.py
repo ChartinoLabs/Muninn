@@ -24,6 +24,7 @@ class BootvarEntry(TypedDict):
     config_file: NotRequired[str]
     bootldr: NotRequired[str]
     configuration_register: NotRequired[str]
+    next_reload_configuration_register: NotRequired[str]
 
 
 class ShowBootvarResult(TypedDict):
@@ -54,7 +55,8 @@ _BOOTLDR_VAR = re.compile(
 )
 
 _CONFIG_REG = re.compile(
-    r"^(?P<standby>Standby\s+)?Configuration\s+register\s+is\s+(?P<value>\S+)",
+    r"^(?P<standby>Standby\s+)?Configuration\s+register\s+is\s+(?P<value>\S+)"
+    r"(?:\s+\(will be (?P<next_register>\S+) at next reload\))?",
     re.IGNORECASE,
 )
 
@@ -126,6 +128,8 @@ def _process_line(
                 entry = _ensure_entry(switches, key)
                 _d = cast(dict[str, Any], entry)
                 _d[field] = value
+                if pattern is _CONFIG_REG and match["next_register"]:
+                    entry["next_reload_configuration_register"] = match["next_register"]
             return
 
 

@@ -1,0 +1,158 @@
+{
+    "route_maps": {
+        "RM-T2-POLICY-OUT": {
+            "15": {
+                "action": "permit",
+                "sequence": 15,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-MGMT-LOCAL"
+                ],
+                "set_clauses": [
+                    "community 1441794"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "25": {
+                "action": "permit",
+                "sequence": 25,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-CP-UNICAST-LOCAL"
+                ],
+                "set_clauses": [
+                    "community 1441994"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "35": {
+                "action": "permit",
+                "sequence": 35,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-MSMR-ANYCAST"
+                ],
+                "set_clauses": [
+                    "community 1442092"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "45": {
+                "action": "permit",
+                "sequence": 45,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-MSDP-ANYCAST"
+                ],
+                "set_clauses": [
+                    "community 1442122"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "1005": {
+                "action": "permit",
+                "sequence": 1005,
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            }
+        },
+        "RM-T1-POLICY-MAINT-OUT": {
+            "10": {
+                "action": "permit",
+                "sequence": 10,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-MGMT-LOCAL"
+                ],
+                "set_clauses": [
+                    "as-path prepend 1.1 1.1",
+                    "community 720897"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "20": {
+                "action": "permit",
+                "sequence": 20,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-CP-UNICAST-LOCAL"
+                ],
+                "set_clauses": [
+                    "as-path prepend 1.1 1.1",
+                    "community 720997"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "30": {
+                "action": "permit",
+                "sequence": 30,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-MSMR-ANYCAST"
+                ],
+                "set_clauses": [
+                    "as-path prepend 1.1 1.1",
+                    "community 721096"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "40": {
+                "action": "permit",
+                "sequence": 40,
+                "match_clauses": [
+                    "ip address prefix-lists: PL-MSDP-ANYCAST"
+                ],
+                "set_clauses": [
+                    "as-path prepend 1.1 1.1",
+                    "community 721116"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "50": {
+                "action": "permit",
+                "sequence": 50,
+                "set_clauses": [
+                    "as-path prepend 10 10 10"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "1000": {
+                "action": "permit",
+                "sequence": 1000,
+                "set_clauses": [
+                    "as-path prepend 1.1 1.1"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            }
+        },
+        "RM-T2-POLICY-IN": {
+            "15": {
+                "action": "permit",
+                "sequence": 15,
+                "match_clauses": [
+                    "community (community-list filter): 2"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "25": {
+                "action": "deny",
+                "sequence": 25,
+                "match_clauses": [
+                    "as-path (as-path filter): 2"
+                ],
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            },
+            "1005": {
+                "action": "permit",
+                "sequence": 1005,
+                "policy_routing_packets": 0,
+                "policy_routing_bytes": 0
+            }
+        }
+    }
+}

@@ -13,14 +13,15 @@ class RedundancyPairEntryWithNulls(TypedDict):
 
     A pair represents either node-level (Active/Standby) or process-group-level
     (Primary/Backup) redundancy. Standby fields are absent when the device
-    reports `N/A` for the standby/backup node.
+    reports `N/A` for the standby/backup node. Readiness is absent when
+    the row ends at `N/A`.
     """
 
     active_node: str
     active_role: str
     standby_node: str | None
     standby_role: str | None
-    ready_status: str
+    ready_status: str | None
     nsr_status: str | None
 
 

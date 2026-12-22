@@ -17,6 +17,7 @@ class BootvarEntryModel(MuninnModel):
     config_file: str | None = None
     bootldr: str | None = None
     configuration_register: str | None = None
+    next_reload_configuration_register: str | None = None
 
 
 class ShowBootvarModel(MuninnModel):

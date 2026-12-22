@@ -76,24 +76,24 @@ _NEXT_HOP_WITH_SOURCE_RE = re.compile(
 _NEXT_HOP_BARE_RE = re.compile(r"^\s*(?P<nh>(?:\d{1,3}\.){3}\d{1,3})\s*$")
 _ORIGIN_RE = re.compile(
     r"^\s*Origin\s+(?P<origin>\S+),"
-    r"(?:\s*(?:metric\s+(?P<metric>\d+)|MED\s+not\s+set),?)?"
+    r"(?:\s*(?:(?:metric|MED)\s+(?P<metric>\d+)|MED\s+not\s+set),?)?"
     r"\s*localpref\s+(?P<localpref>\d+),"
     r"\s*weight\s+(?P<weight>\d+)"
 )
 _COMMUNITY_RE = re.compile(r"^\s*Community:\s+(?P<communities>.+?)\s*$")
 _EXT_COMMUNITY_RE = re.compile(
-    r"^\s*Extended Community:\s+(?P<ext_communities>.+?)\s*$"
+    r"^\s*(?:Extended Community|Extcommunity):\s+(?P<ext_communities>.+?)\s*$"
 )
 _ORIGINATOR_RE = re.compile(r"^\s*Originator:\s+(?P<originator>\S+)")
 _CLUSTER_LIST_RE = re.compile(r"^\s*Cluster list:\s+(?P<cluster_list>.+?)\s*$")
 _PEER_ID_RE = re.compile(r".*,\s+from\s+(?P<peer_id>\S+)")
 _PATH_SUMMARY_RE = re.compile(r"^\s*Paths:\s*\((\d+) available, best #(\d+)\)")
-_BEST_PATH_RE = re.compile(r"best.*path", re.IGNORECASE)
+_BEST_PATH_RE = re.compile(r"\bis best path\b", re.IGNORECASE)
 _MULTIPATH_RE = re.compile(r"multipath", re.IGNORECASE)
 _PATH_STATUS_RE = re.compile(r"^\s*Path type:\s+(?P<status>.+?),")
 _PATH_TYPE_LINE_RE = re.compile(r"^\s*Path type:")
-_AS_PATH_RE = re.compile(r"^\s*AS-Path:\s+(?P<as_path>.+?)\s*$")
-_AS_PATH_NONE_RE = re.compile(r"^\s*AS-Path:\s+NONE\s*$")
+_AS_PATH_RE = re.compile(r"^\s*AS-Path:\s+(?P<as_path>.+?)(?:, path .*)?\s*$")
+_AS_PATH_NONE_RE = re.compile(r"^\s*AS-Path:\s+NONE(?:, path .*)?\s*$")
 
 _NOISE_PREFIXES = ("Load for ", "Time source ")
 
@@ -441,7 +441,11 @@ def _apply_path_summary(lines: list[str], paths: dict[str, PathEntry]) -> None:
     """Use the printed best-path ordinal only for a complete set of paths."""
     for line in lines:
         summary = _PATH_SUMMARY_RE.match(line)
-        if summary and summary[1] == str(len(paths)) and summary[2] in paths:
+        if (
+            summary
+            and summary[1] == str(len(paths))
+            and (summary[2] == "0" or summary[2] in paths)
+        ):
             for index, path in paths.items():
                 path.setdefault("best_path", index == summary[2])
             return
