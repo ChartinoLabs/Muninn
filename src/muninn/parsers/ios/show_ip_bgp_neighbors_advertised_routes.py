@@ -61,30 +61,41 @@ _RD_RE = re.compile(
     r"Route Distinguisher: (\S+) \(default for vrf (\S+)\)"
     rf" VRF Router ID ({IPV4_ADDRESS})"
 )
-_PREFIX_RE = re.compile(rf"({IPV4_ADDRESS}(?:/\d+)?)")
+_PREFIX_RE = re.compile(rf"\s*({IPV4_ADDRESS}(?:/\d+)?)(?=\s|$)")
 
 
-def _parse_path(status: str, line: str, header: str) -> RoutePath:
+def _match_prefix(line: str, network_col: int) -> re.Match[str] | None:
+    """Read the first network token, distinguishing broken rows from CLI noise."""
+    prefix = _PREFIX_RE.match(line, network_col)
+    if not prefix and re.fullmatch(
+        r"[*>sdhirSmbfxactLVIN ]+", line[:network_col].strip()
+    ):
+        msg = f"Invalid advertised route: {line}"
+        raise ValueError(msg)
+    return prefix
+
+
+def _parse_path(status: str, line: str, header: str, hop_start: int) -> RoutePath:
     # The numeric columns are right-aligned, even on continuation lines.
-    hop_start = header.index("Next")
     metric = header.index("Metric")
     pref = header.index("LocPrf")
     weight = header.index("Weight")
-    path = header.index("Path")
     # Wide metrics extend left of the Metric heading into the next-hop column.
     hop = line[hop_start:metric].strip()
     if len(parts := hop.split()) == 2:
         hop = parts[0]
         metric = line.rindex(parts[1], hop_start, metric)
-    tail = line[path:].strip()
-    if not re.fullmatch(IPV4_ADDRESS, hop):
+    # The AS path can start before the Path heading.
+    fields = line[weight:].split(maxsplit=1)
+    tail = fields[1] if len(fields) == 2 else ""
+    if not fields or not re.fullmatch(IPV4_ADDRESS, hop):
         msg = f"Invalid advertised route: {line}"
         raise ValueError(msg)
     origin = tail[-1:] if tail.endswith(("i", "e", "?")) else ""
     entry = RoutePath(
         status_codes=status,
         next_hop=hop,
-        weight=int(line[weight:path]),
+        weight=int(fields[0]),
     )
     if origin:
         entry["origin"] = origin
@@ -101,7 +112,6 @@ def _parse_table(
     header: str, lines: list[str], result: ShowIpBgpNeighborsAdvertisedRoutesResult
 ) -> None:
     network_col = header.index("Network")
-    hop_col = header.index("Next")
     pending: tuple[str, str] | None = None
     for raw in lines:
         line = raw.strip()
@@ -114,23 +124,23 @@ def _parse_table(
                 raise ValueError(msg)
             result.update(route_distinguisher=rd[1], vrf=rd[2], vrf_router_id=rd[3])
             continue
-        prefix = _PREFIX_RE.fullmatch(
-            raw[network_col:].strip()
-        ) or _PREFIX_RE.fullmatch(raw[network_col:hop_col].strip())
-        if prefix:
+        status = raw[:network_col].strip()
+        if pending and not status and re.match(IPV4_ADDRESS, line):
+            status, network = pending
+            pending = None
+            hop_start = network_col
+        elif prefix := _match_prefix(raw, network_col):
             if pending:
                 msg = "Missing next hop for wrapped prefix"
                 raise ValueError(msg)
-            status, network = raw[:network_col].strip(), prefix[1]
-            if raw[network_col:].strip() == network:
+            network = prefix[1]
+            hop_start = prefix.end()
+            if not raw[hop_start:].strip():
                 pending = status, network
                 continue
-        elif pending and not raw[:hop_col].strip() and re.match(IPV4_ADDRESS, line):
-            status, network = pending
-            pending = None
         else:
             continue
-        path = _parse_path(status, raw, header)
+        path = _parse_path(status, raw, header, hop_start)
         result["routes"].setdefault(network, []).append(path)
     if pending:
         msg = "Incomplete advertised routes table"
