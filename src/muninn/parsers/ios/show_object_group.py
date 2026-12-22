@@ -2,7 +2,7 @@
 
 import ipaddress
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -20,10 +20,29 @@ GroupName = Annotated[str, SchemaDoc("Object group name.")]
 Protocol = Annotated[str, SchemaDoc("Protocol name or number.")]
 
 
+Port = Annotated[str, SchemaDoc("Port name or number.")]
+IcmpType = Annotated[str, SchemaDoc("ICMP type name or number.")]
+
+
+class Match(TypedDict):
+    """Empty marker for a match with no additional details."""
+
+
 class RangeEnd(TypedDict):
-    """End of a host range line."""
+    """End of an address or port range."""
 
     end: str
+
+
+class ProtocolMatches(TypedDict, total=False):
+    """Service matches for one protocol."""
+
+    all: Match
+    eq: dict[Port, Match]
+    lt: dict[Port, Match]
+    gt: dict[Port, Match]
+    range: dict[Port, RangeEnd | Match]
+    types: dict[IcmpType, Match]
 
 
 class ObjectGroup(TypedDict, total=False):
@@ -39,7 +58,7 @@ class ObjectGroup(TypedDict, total=False):
     ipv4_networks: list[Prefix]
     ipv6_prefixes: list[Prefix]
     # --- Service / V6-Service ---
-    protocols: dict[Protocol, object]
+    protocols: dict[Protocol, ProtocolMatches]
 
 
 class ShowObjectGroupResult(TypedDict):
@@ -136,17 +155,11 @@ def _merge_icmp_service_line(group: ObjectGroup, line: str) -> bool:
     if not m:
         return False
     icmp = group.setdefault("protocols", {}).setdefault("icmp", {})
-    if not isinstance(icmp, dict):
-        return True
-    icmp_typed = cast(dict[str, object], icmp)
     icmp_type = m.group("icmp_type")
     if icmp_type:
-        types_raw = icmp_typed.setdefault("types", {})
-        if isinstance(types_raw, dict):
-            types_dict = cast(dict[str, object], types_raw)
-            types_dict[str(icmp_type)] = {}
+        icmp.setdefault("types", {})[str(icmp_type)] = {}
     else:
-        icmp_typed["all"] = {}
+        icmp["all"] = {}
     return True
 
 
@@ -163,26 +176,16 @@ def _merge_protocol_port_line(group: ObjectGroup, line: str) -> None:
 
     protos = group.setdefault("protocols", {})
     proto_node = protos.setdefault(protocol, {})
-    if not isinstance(proto_node, dict):
-        return
-    pnode = cast(dict[str, object], proto_node)
 
-    if match_type == "range" and port1 and port2:
-        rmap_raw = pnode.setdefault("range", {})
-        if not isinstance(rmap_raw, dict):
-            return
-        rmap = cast(dict[str, object], rmap_raw)
-        rmap[str(port1)] = RangeEnd(end=str(port2))
-        return
-    if match_type and port1:
-        mmap_raw = pnode.setdefault(match_type, {})
-        if not isinstance(mmap_raw, dict):
-            return
-        mmap = cast(dict[str, object], mmap_raw)
-        mmap[str(port1)] = {}
-        return
-
-    pnode["all"] = {}
+    if match_type == "range" and port1:
+        proto_node.setdefault("range", {})[str(port1)] = (
+            RangeEnd(end=str(port2)) if port2 else {}
+        )
+    elif match_type and port1:
+        operator = cast(Literal["eq", "lt", "gt"], match_type)
+        proto_node.setdefault(operator, {})[str(port1)] = {}
+    else:
+        proto_node["all"] = {}
 
 
 def _merge_service_into_group(group: ObjectGroup, line: str) -> None:

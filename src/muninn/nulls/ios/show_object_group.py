@@ -9,9 +9,44 @@ from muninn.schema import SchemaDoc
 
 
 class RangeEndWithNulls(TypedDict):
-    """End of a host range line."""
+    """End of an address or port range."""
 
     end: str
+
+
+class MatchWithNulls(TypedDict):
+    """Empty marker for a match with no additional details."""
+
+
+class ProtocolMatchesWithNulls(TypedDict):
+    """Service matches for one protocol."""
+
+    all: MatchWithNulls | None
+    eq: (
+        dict[Annotated[str, SchemaDoc(text="Port name or number.")], MatchWithNulls]
+        | None
+    )
+    lt: (
+        dict[Annotated[str, SchemaDoc(text="Port name or number.")], MatchWithNulls]
+        | None
+    )
+    gt: (
+        dict[Annotated[str, SchemaDoc(text="Port name or number.")], MatchWithNulls]
+        | None
+    )
+    range: (
+        dict[
+            Annotated[str, SchemaDoc(text="Port name or number.")],
+            RangeEndWithNulls | MatchWithNulls,
+        ]
+        | None
+    )
+    types: (
+        dict[
+            Annotated[str, SchemaDoc(text="ICMP type name or number.")], MatchWithNulls
+        ]
+        | None
+    )
 
 
 class ObjectGroupWithNulls(TypedDict):
@@ -42,7 +77,11 @@ class ObjectGroupWithNulls(TypedDict):
         | None
     )
     protocols: (
-        dict[Annotated[str, SchemaDoc(text="Protocol name or number.")], object] | None
+        dict[
+            Annotated[str, SchemaDoc(text="Protocol name or number.")],
+            ProtocolMatchesWithNulls,
+        ]
+        | None
     )
 
 

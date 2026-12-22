@@ -12,6 +12,12 @@ from muninn.parsers.iosxe.show_ip_verify_source import ShowIpVerifySourceParser
 from muninn.schema import SchemaDoc
 
 
+class SourceBindingModel(MuninnModel):
+    """MAC address or filter action reported for a source."""
+
+    mac_address: str | None = None
+
+
 class SourceFilterModel(MuninnModel):
     """Interface filter with MAC addresses by VLAN and IP."""
 
@@ -27,10 +33,7 @@ class SourceFilterModel(MuninnModel):
                         text="Source IPv4 address or filter action, such as `deny-all`."
                     ),
                 ],
-                dict[
-                    Annotated[str, SchemaDoc(text="The literal key `mac_address`.")],
-                    str,
-                ],
+                SourceBindingModel,
             ],
         ]
         | None

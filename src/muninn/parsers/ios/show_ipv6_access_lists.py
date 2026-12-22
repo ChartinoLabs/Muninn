@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._acl_common import AclParsedFields, parse_extended_ace_body
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIpv6AccessListsResultWithNulls,
     )
 
-SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 AccessListName = Annotated[str, SchemaDoc("Access list name.")]
 
 

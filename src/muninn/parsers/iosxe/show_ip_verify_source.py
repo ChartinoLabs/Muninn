@@ -19,7 +19,12 @@ if TYPE_CHECKING:
 SourceFilterKey = Annotated[
     str, SchemaDoc("Source IPv4 address or filter action, such as `deny-all`.")
 ]
-FilterField = Annotated[str, SchemaDoc("The literal key `mac_address`.")]
+
+
+class SourceBinding(TypedDict):
+    """MAC address or filter action reported for a source."""
+
+    mac_address: NotRequired[str]
 
 
 class SourceFilter(TypedDict):
@@ -27,7 +32,7 @@ class SourceFilter(TypedDict):
 
     filter_type: str
     filter_mode: str
-    vlans: NotRequired[dict[VlanId, dict[SourceFilterKey, dict[FilterField, str]]]]
+    vlans: NotRequired[dict[VlanId, dict[SourceFilterKey, SourceBinding]]]
 
 
 ShowIpVerifySourceResult = dict[InterfaceName, SourceFilter]

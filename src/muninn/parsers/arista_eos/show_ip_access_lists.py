@@ -1,12 +1,21 @@
 """Parser for 'show ip access-lists' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,9 +23,53 @@ if TYPE_CHECKING:
         ShowIpAccessListsResultWithNulls,
     )
 
-AddressSpec = dict[str, object]
-PortSpec = dict[str, object]
-AclParsedFields = dict[str, object]
+AccessListName = Annotated[str, SchemaDoc("Access list name.")]
+TcpFlag = Annotated[str, SchemaDoc("TCP flag name, such as `established`.")]
+
+
+class AddressSpec(TypedDict):
+    """Source or destination address in an access list entry."""
+
+    kind: str
+    value: NotRequired[str]
+
+
+class PortSpec(TypedDict):
+    """Port comparison with port names or numbers in command order."""
+
+    operator: str
+    ports: NotRequired[list[str]]
+
+
+class TtlSpec(TypedDict):
+    """Time-to-live match with an optional comparison operator."""
+
+    operator: NotRequired[str]
+    value: int
+
+
+class TcpFlags(TypedDict):
+    """TCP flags matched by the entry."""
+
+    flags: dict[TcpFlag, Literal["include"]]
+
+
+class AclParsedFields(TypedDict, total=False):
+    """Match criteria and modifiers parsed from an access list entry."""
+
+    protocol: str
+    source: AddressSpec
+    source_port: PortSpec
+    destination: AddressSpec
+    destination_port: PortSpec
+    log: bool
+    ttl: TtlSpec
+    tcp_flags: TcpFlags
+    extra: Annotated[
+        list[str], SchemaDoc("Unrecognized trailing tokens in command order.")
+    ]
+    fragments: bool
+    tracked: bool
 
 
 class AclEntry(TypedDict):
@@ -31,7 +84,7 @@ class AclEntry(TypedDict):
 class AccessList(TypedDict):
     """Schema for a single IP access list."""
 
-    entries: dict[str, AclEntry]
+    entries: dict[SequenceNumber, AclEntry]
     readonly: NotRequired[bool]
     statistics_per_entry: NotRequired[bool]
 
@@ -39,7 +92,7 @@ class AccessList(TypedDict):
 class ShowIpAccessListsResult(TypedDict):
     """Schema for 'show ip access-lists' parsed output on Arista EOS."""
 
-    access_lists: dict[str, AccessList]
+    access_lists: dict[AccessListName, AccessList]
 
 
 _ACL_HEADER = re.compile(
@@ -58,6 +111,7 @@ _PORT_OPERATORS = frozenset({"eq", "neq", "lt", "gt", "range"})
 
 _TCP_FLAG_TOKENS = frozenset({"ack", "fin", "psh", "rst", "syn", "urg", "established"})
 
+_BooleanOption = Literal["fragments", "log", "tracked"]
 _BOOLEAN_OPTIONS = frozenset({"fragments", "log", "tracked"})
 
 _ADDRESS_KEYWORDS = frozenset({"any", "host"})
@@ -115,14 +169,14 @@ def _parse_port_spec(tokens: list[str], index: int) -> tuple[PortSpec | None, in
 
 def _parse_trailing_modifiers(parsed: AclParsedFields, tokens: list[str]) -> None:
     """Parse trailing ACE modifiers (booleans, TCP flags, ttl) in place."""
-    tcp_flags: dict[str, str] = {}
+    tcp_flags: dict[TcpFlag, Literal["include"]] = {}
     extras: list[str] = []
     index = 0
 
     while index < len(tokens):
         token = tokens[index]
         if token in _BOOLEAN_OPTIONS:
-            parsed[token] = True
+            parsed[cast(_BooleanOption, token)] = True
             index += 1
             continue
         if token in _TCP_FLAG_TOKENS:
@@ -222,7 +276,7 @@ class ShowIpAccessListsParser(
         Raises:
             ValueError: If no access lists found.
         """
-        access_lists: dict[str, AccessList] = {}
+        access_lists: dict[AccessListName, AccessList] = {}
         current_acl: AccessList | None = None
 
         for line in output.splitlines():

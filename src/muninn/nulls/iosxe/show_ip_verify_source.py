@@ -8,6 +8,12 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class SourceBindingWithNulls(TypedDict):
+    """MAC address or filter action reported for a source."""
+
+    mac_address: str | None
+
+
 class SourceFilterWithNulls(TypedDict):
     """Interface filter with MAC addresses by VLAN and IP."""
 
@@ -23,10 +29,7 @@ class SourceFilterWithNulls(TypedDict):
                         text="Source IPv4 address or filter action, such as `deny-all`."
                     ),
                 ],
-                dict[
-                    Annotated[str, SchemaDoc(text="The literal key `mac_address`.")],
-                    str,
-                ],
+                SourceBindingWithNulls,
             ],
         ]
         | None
