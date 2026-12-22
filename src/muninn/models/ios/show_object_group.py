@@ -22,9 +22,9 @@ class ObjectGroupModel(MuninnModel):
     group_type: str | None = None
     description: str | None = None
     any: bool | None = None
-    hosts: (
-        dict[Annotated[str, SchemaDoc(text="Host address or hostname.")], dict] | None
-    ) = None
+    hosts: list[Annotated[str, SchemaDoc(text="Host address or hostname.")]] | None = (
+        None
+    )
     ranges: (
         dict[
             Annotated[str, SchemaDoc(text="First IP address in the range.")],
@@ -32,24 +32,18 @@ class ObjectGroupModel(MuninnModel):
         ]
         | None
     ) = None
-    nested_groups: (
-        dict[Annotated[str, SchemaDoc(text="Object group name.")], dict] | None
-    ) = None
+    nested_groups: list[Annotated[str, SchemaDoc(text="Object group name.")]] | None = (
+        None
+    )
     ipv4_networks: (
-        dict[
-            Annotated[
-                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
-            ],
-            dict,
+        list[
+            Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")]
         ]
         | None
     ) = None
     ipv6_prefixes: (
-        dict[
-            Annotated[
-                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
-            ],
-            dict,
+        list[
+            Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")]
         ]
         | None
     ) = None

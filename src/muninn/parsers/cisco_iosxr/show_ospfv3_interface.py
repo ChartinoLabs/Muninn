@@ -7,10 +7,11 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_ospf_interface import (
     FloodStatsEntry,
-    NeighborEntry,
+    ProcessId,
 )
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -47,7 +48,7 @@ class Interface(TypedDict):
     flood_stats: NotRequired[FloodStatsEntry]
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[list[str]]
     suppress_hello_count: NotRequired[int]
     reference_count: NotRequired[int]
 
@@ -55,13 +56,13 @@ class Interface(TypedDict):
 class Process(TypedDict):
     """Interfaces in one process."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 class ShowOspfv3InterfaceResult(TypedDict):
     """OSPFv3 interfaces by process ID."""
 
-    processes: dict[str, Process]
+    processes: dict[ProcessId, Process]
 
 
 _HEADER = re.compile(
@@ -125,7 +126,7 @@ def _detail(entry: Interface, line: str) -> None:
         entry["neighbor_count"] = int(m[1])
         entry["adjacent_neighbor_count"] = int(m[2])
     elif m := re.fullmatch(rf"Adjacent with neighbor ({IPV4_ADDRESS})", line):
-        entry.setdefault("neighbors", {})[m[1]] = {}
+        entry.setdefault("neighbors", []).append(m[1])
     elif m := re.fullmatch(r"Suppress hello for (\d+) neighbor\(s\)", line):
         entry["suppress_hello_count"] = int(m[1])
     elif m := re.fullmatch(r"Reference count is (\d+)", line):

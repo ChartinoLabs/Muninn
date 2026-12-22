@@ -21,14 +21,11 @@ class AccessMapMatchModel(MuninnModel):
 class ShowVlanAccessMapModel(MuninnModel):
     """Schema for 'show vlan access-map' parsed output."""
 
-    access_map_id: dict[
+    access_maps: dict[
         Annotated[str, SchemaDoc(text="VLAN access map name.")],
         dict[
-            Annotated[str, SchemaDoc(text="The literal key `access_map_sequence`.")],
-            dict[
-                Annotated[str, SchemaDoc(text="Entry sequence number.")],
-                AccessMapMatchModel,
-            ],
+            Annotated[str, SchemaDoc(text="Entry sequence number.")],
+            AccessMapMatchModel,
         ],
     ]
 

@@ -2,12 +2,13 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -17,16 +18,15 @@ if TYPE_CHECKING:
     )
 
 
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
+
+
 class LabelStackEntry(TypedDict):
     """Segment-routing label stack for an interface."""
 
     primary_label: int
     backup_label: int
     srte_label: int
-
-
-class NeighborEntry(TypedDict):
-    """Adjacent OSPF neighbor on an interface (keyed by router ID)."""
 
 
 class AuthenticationEntry(TypedDict):
@@ -105,7 +105,7 @@ class OspfInterfaceEntry(TypedDict):
     ls_ack_list: NotRequired[LsAckListEntry]
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[list[str]]
     suppress_hello_count: NotRequired[int]
     authentication: NotRequired[AuthenticationEntry]
     multi_area_interface_count: NotRequired[int]
@@ -117,7 +117,7 @@ class OspfInterfaceEntry(TypedDict):
 class OspfProcessEntry(TypedDict):
     """Schema for interfaces within an OSPF process."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 class ShowOspfInterfaceResult(TypedDict):
@@ -126,7 +126,7 @@ class ShowOspfInterfaceResult(TypedDict):
     Keyed by OSPF process ID, then canonical interface name.
     """
 
-    processes: dict[str, OspfProcessEntry]
+    processes: dict[ProcessId, OspfProcessEntry]
 
 
 _INTERFACE_RE = re.compile(
@@ -256,7 +256,7 @@ def _flag(key: str) -> _Handler:
 
 
 def _neighbor(entry: dict, m: re.Match[str]) -> None:
-    entry.setdefault("neighbors", {})[m.group(1)] = {}
+    entry.setdefault("neighbors", []).append(m.group(1))
 
 
 def _ttl(entry: dict, m: re.Match[str]) -> None:
@@ -434,7 +434,7 @@ class ShowOspfInterfaceParser(
             elif blocks:
                 cls._apply_line(stripped, blocks[-1][1])
 
-        processes: dict[str, OspfProcessEntry] = {}
+        processes: dict[ProcessId, OspfProcessEntry] = {}
         for name, entry in blocks:
             process_id = entry.pop("_process_id", None)
             if process_id is None or "ip_address" not in entry:

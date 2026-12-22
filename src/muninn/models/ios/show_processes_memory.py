@@ -31,17 +31,17 @@ class ProcessEntryModel(MuninnModel):
 
 
 class ShowProcessesMemoryModel(MuninnModel):
-    """Schema for 'show processes memory' parsed output.
+    """Schema for 'show processes memory' parsed output."""
 
-    Top-level keys include dynamically named pool summaries
-    (e.g., processor_pool, io_pool, reserve_p_pool, lsmpi_io_pool)
-    and a processes dict keyed by PID string.
-    """
-
-    processor_pool: PoolSummaryModel | None = None
-    io_pool: PoolSummaryModel | None = None
-    reserve_p_pool: PoolSummaryModel | None = None
-    lsmpi_io_pool: PoolSummaryModel | None = None
+    pools: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Memory pool name as printed before `Pool Total`.")
+            ],
+            PoolSummaryModel,
+        ]
+        | None
+    ) = None
     processes: (
         dict[Annotated[str, SchemaDoc(text="Process ID.")], list[ProcessEntryModel]]
         | None
