@@ -1,17 +1,21 @@
 """Parser for 'show running security-policy' command on Palo Alto PAN-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.paloalto_panos.show_running_security_policy import (
         ShowRunningSecurityPolicyResultWithNulls,
     )
+
+
+RuleName = Annotated[str, SchemaDoc("Security policy rule name.")]
 
 
 class SecurityPolicyRuleResult(TypedDict):
@@ -32,7 +36,7 @@ class SecurityPolicyRuleResult(TypedDict):
     rule_type: NotRequired[str]
 
 
-ShowRunningSecurityPolicyResult = dict[str, SecurityPolicyRuleResult]
+ShowRunningSecurityPolicyResult = dict[RuleName, SecurityPolicyRuleResult]
 
 # Matches a rule header: quoted or unquoted name followed by '{'
 _RULE_HEADER = re.compile(r'^"?(?P<name>[^"{}]+?)"?\s*\{')

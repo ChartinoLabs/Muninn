@@ -1,11 +1,12 @@
 """Parser for 'show service sdp-using' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,6 +15,11 @@ if TYPE_CHECKING:
     )
 
 _NULL_VALUES = frozenset({"none"})
+
+
+SdpBindingId = Annotated[
+    str, SchemaDoc("SDP ID and virtual circuit ID separated by a colon.")
+]
 
 
 class SdpBindingEntry(TypedDict):
@@ -29,7 +35,7 @@ class SdpBindingEntry(TypedDict):
 
 
 # Top-level result is a dict keyed by SDP binding ID (e.g. "1000:20001")
-ShowServiceSdpUsingResult = dict[str, SdpBindingEntry]
+ShowServiceSdpUsingResult = dict[SdpBindingId, SdpBindingEntry]
 
 
 @register(OS.NOKIA_SROS, "show service sdp-using")

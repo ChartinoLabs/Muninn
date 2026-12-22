@@ -1,15 +1,19 @@
 """Parser for 'ip address show' command on Linux."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.linux.ip_address_show import IpAddressShowResultWithNulls
+
+
+InterfaceAddress = Annotated[str, SchemaDoc("Local interface IP address.")]
 
 
 class AddressEntry(TypedDict):
@@ -42,10 +46,10 @@ class InterfaceEntry(TypedDict):
     mac_address: NotRequired[str]
     broadcast_mac: NotRequired[str]
     altname: NotRequired[str]
-    addresses: NotRequired[dict[str, AddressEntry]]
+    addresses: NotRequired[dict[InterfaceAddress, AddressEntry]]
 
 
-IpAddressShowResult = dict[str, InterfaceEntry]
+IpAddressShowResult = dict[InterfaceName, InterfaceEntry]
 
 
 # Pattern for the interface header line:

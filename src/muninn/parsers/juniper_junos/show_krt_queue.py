@@ -1,15 +1,19 @@
 """Parser for 'show krt queue' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_krt_queue import ShowKrtQueueResultWithNulls
+
+
+QueueName = Annotated[str, SchemaDoc("Kernel routing table queue name.")]
 
 
 class KrtQueueEntry(TypedDict):
@@ -24,7 +28,7 @@ class ShowKrtQueueResult(TypedDict):
     Dict keyed by queue name, each containing the queued count.
     """
 
-    queues: dict[str, KrtQueueEntry]
+    queues: dict[QueueName, KrtQueueEntry]
 
 
 @register(OS.JUNIPER_JUNOS, "show krt queue")

@@ -1,15 +1,19 @@
 """Parser for 'show route' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_route import ShowRouteResultWithNulls
+
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class NextHopEntry(TypedDict):
@@ -53,11 +57,11 @@ class RoutingTableEntry(TypedDict):
     active_routes: int
     holddown: int
     hidden: int
-    prefixes: NotRequired[dict[str, PrefixEntry]]
+    prefixes: NotRequired[dict[Prefix, PrefixEntry]]
 
 
 # Top-level result keyed by routing table name (e.g. 'inet.0').
-ShowRouteResult = dict[str, RoutingTableEntry]
+ShowRouteResult = dict[TableName, RoutingTableEntry]
 
 
 # --- Compiled patterns ---

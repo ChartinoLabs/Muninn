@@ -14,6 +14,7 @@ from typing import (
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -46,7 +47,7 @@ class InterfaceLogicalEntry(TypedDict):
     address: NotRequired[str]
 
 
-ShowInterfaceLogicalResult: TypeAlias = dict[str, InterfaceLogicalEntry]
+ShowInterfaceLogicalResult: TypeAlias = dict[InterfaceName, InterfaceLogicalEntry]
 
 
 # Lines to skip during parsing.

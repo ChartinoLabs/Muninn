@@ -1,17 +1,21 @@
 """Parser for 'show ppm transmissions protocol bfd detail' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_ppm_transmissions_protocol_bfd_detail import (
         ShowPpmTransmissionsProtocolBfdDetailResultWithNulls,
     )
+
+
+Destination = Annotated[str, SchemaDoc("Destination IP address.")]
 
 
 class PpmBfdTransmissionEntry(TypedDict):
@@ -29,7 +33,7 @@ class PpmBfdTransmissionEntry(TypedDict):
 @register(OS.JUNIPER_JUNOS, "show ppm transmissions protocol bfd detail")
 class ShowPpmTransmissionsProtocolBfdDetailParser(
     BaseParser[
-        dict[str, PpmBfdTransmissionEntry],
+        dict[Destination, PpmBfdTransmissionEntry],
         "ShowPpmTransmissionsProtocolBfdDetailResultWithNulls",
     ],
 ):
@@ -82,7 +86,7 @@ class ShowPpmTransmissionsProtocolBfdDetailParser(
             result[dest] = cast(PpmBfdTransmissionEntry, entry)
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, PpmBfdTransmissionEntry]:
+    def parse(cls, output: str) -> dict[Destination, PpmBfdTransmissionEntry]:
         """Parse 'show ppm transmissions protocol bfd detail' output.
 
         Args:

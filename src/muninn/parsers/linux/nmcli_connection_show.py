@@ -1,17 +1,21 @@
 """Parser for 'nmcli connection show' command on Linux."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.linux.nmcli_connection_show import (
         NmcliConnectionShowResultWithNulls,
     )
+
+
+ConnectionName = Annotated[str, SchemaDoc("NetworkManager connection name.")]
 
 
 class NmcliConnectionEntry(TypedDict):
@@ -22,7 +26,7 @@ class NmcliConnectionEntry(TypedDict):
     device: NotRequired[str]
 
 
-NmcliConnectionShowResult = dict[str, NmcliConnectionEntry]
+NmcliConnectionShowResult = dict[ConnectionName, NmcliConnectionEntry]
 
 # The header line defines column positions; data lines are fixed-width.
 _HEADER_RE = re.compile(r"^NAME\s+UUID\s+TYPE\s+DEVICE")

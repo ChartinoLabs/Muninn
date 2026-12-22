@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -37,7 +38,7 @@ class ShowLdpNeighborResult(TypedDict):
     Top-level dict-of-dicts keyed by neighbor address.
     """
 
-    neighbors: dict[str, LdpNeighborEntry]
+    neighbors: dict[NeighborAddress, LdpNeighborEntry]
 
 
 # Junos 'show ldp neighbor' output format:

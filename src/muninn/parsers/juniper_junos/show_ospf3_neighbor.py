@@ -1,18 +1,22 @@
 """Parser for 'show ospf3 neighbor' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_ospf3_neighbor import (
         ShowOspf3NeighborResultWithNulls,
     )
+
+
+RouterId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
 
 
 class Ospf3NeighborEntry(TypedDict):
@@ -43,7 +47,7 @@ class ShowOspf3NeighborResult(TypedDict):
     Top-level dict-of-dicts keyed by neighbor router ID.
     """
 
-    neighbors: dict[str, Ospf3NeighborEntry]
+    neighbors: dict[RouterId, Ospf3NeighborEntry]
 
 
 # Junos 'show ospf3 neighbor' output format:

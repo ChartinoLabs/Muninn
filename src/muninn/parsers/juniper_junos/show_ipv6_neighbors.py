@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -32,7 +33,7 @@ class ShowIpv6NeighborsResult(TypedDict):
     Neighbor entries are keyed by IPv6 address.
     """
 
-    ipv6_neighbors: dict[str, Ipv6NeighborEntry]
+    ipv6_neighbors: dict[NeighborAddress, Ipv6NeighborEntry]
     total_entries: NotRequired[int]
 
 

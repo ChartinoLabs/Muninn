@@ -1,11 +1,12 @@
 """Parser for 'show chassis cluster status' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,6 +16,10 @@ if TYPE_CHECKING:
 
 # Sentinel values that mean "no data" in chassis cluster output.
 _NO_VALUE_SENTINELS = frozenset({"n/a", "N/A", "none", "None", "NONE"})
+
+
+ClusterNode = Annotated[str, SchemaDoc("Chassis cluster node name.")]
+GroupNumber = Annotated[str, SchemaDoc("Redundancy group number.")]
 
 
 class RedundancyGroupNode(TypedDict):
@@ -31,7 +36,7 @@ class RedundancyGroup(TypedDict):
     """Schema for a single redundancy group."""
 
     failover_count: int
-    nodes: NotRequired[dict[str, RedundancyGroupNode]]
+    nodes: NotRequired[dict[ClusterNode, RedundancyGroupNode]]
 
 
 class ShowChassisClusterStatusResult(TypedDict):
@@ -42,7 +47,7 @@ class ShowChassisClusterStatusResult(TypedDict):
     """
 
     cluster_id: int
-    redundancy_groups: dict[str, RedundancyGroup]
+    redundancy_groups: dict[GroupNumber, RedundancyGroup]
 
 
 @register(OS.JUNIPER_JUNOS, "show chassis cluster status")

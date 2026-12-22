@@ -1,15 +1,19 @@
 """Parser for 'show lag' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_lag import ShowLagResultWithNulls
+
+
+LagId = Annotated[str, SchemaDoc("Link aggregation group ID.")]
 
 
 class LagEntry(TypedDict, total=False):
@@ -24,7 +28,7 @@ class LagEntry(TypedDict, total=False):
 
 
 # Top-level result is a dict keyed by LAG ID
-ShowLagResult = dict[str, LagEntry]
+ShowLagResult = dict[LagId, LagEntry]
 
 
 @register(OS.NOKIA_SROS, "show lag")

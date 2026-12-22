@@ -1,18 +1,22 @@
 """Parser for 'show router arp dynamic' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_router_arp_dynamic import (
         ShowRouterArpDynamicResultWithNulls,
     )
+
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpDynamicEntry(TypedDict):
@@ -25,7 +29,7 @@ class ArpDynamicEntry(TypedDict):
 
 
 # Top-level result is a dict keyed by IP address
-ShowRouterArpDynamicResult = dict[str, ArpDynamicEntry]
+ShowRouterArpDynamicResult = dict[ArpAddress, ArpDynamicEntry]
 
 
 @register(OS.NOKIA_SROS, "show router arp dynamic")

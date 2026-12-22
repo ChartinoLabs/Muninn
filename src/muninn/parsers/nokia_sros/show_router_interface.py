@@ -1,17 +1,23 @@
 """Parser for 'show router interface' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_router_interface import (
         ShowRouterInterfaceResultWithNulls,
     )
+
+
+AddressWithPrefix = Annotated[
+    str, SchemaDoc("Interface IP address with its prefix length.")
+]
 
 
 class InterfaceEntry(TypedDict):
@@ -22,11 +28,11 @@ class InterfaceEntry(TypedDict):
     oper_state_v6: str
     mode: str
     port_sap_id: str
-    ip_addresses: NotRequired[dict[str, str]]
+    ip_addresses: NotRequired[dict[AddressWithPrefix, str]]
 
 
 # Top-level result is a dict keyed by interface name
-ShowRouterInterfaceResult = dict[str, InterfaceEntry]
+ShowRouterInterfaceResult = dict[InterfaceName, InterfaceEntry]
 
 
 @register(OS.NOKIA_SROS, "show router interface")

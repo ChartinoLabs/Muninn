@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -31,7 +32,7 @@ class LinkEntry(TypedDict):
     altname: NotRequired[str]
 
 
-IpLinkShowResult = dict[str, LinkEntry]
+IpLinkShowResult = dict[InterfaceName, LinkEntry]
 
 
 # Pattern for the interface header line:

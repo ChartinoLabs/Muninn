@@ -1,17 +1,21 @@
 """Parser for 'show bgp summary' command on Juniper Junos."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_bgp_summary import (
         ShowBgpSummaryResultWithNulls,
     )
+
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class RibPrefixEntry(TypedDict):
@@ -44,7 +48,7 @@ class PeerEntry(TypedDict):
     flaps: int
     last_up_down: str
     state: str
-    ribs: NotRequired[dict[str, RibPrefixEntry]]
+    ribs: NotRequired[dict[TableName, RibPrefixEntry]]
 
 
 class ShowBgpSummaryResult(TypedDict):
@@ -58,8 +62,8 @@ class ShowBgpSummaryResult(TypedDict):
     groups: int
     peers: int
     down_peers: int
-    tables: NotRequired[dict[str, TableEntry]]
-    neighbors: NotRequired[dict[str, PeerEntry]]
+    tables: NotRequired[dict[TableName, TableEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, PeerEntry]]
 
 
 # --- Header patterns ---

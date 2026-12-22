@@ -1,11 +1,12 @@
 """Parser for 'show service sap-using' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,6 +15,11 @@ if TYPE_CHECKING:
     )
 
 _NULL_VALUES = frozenset({"none"})
+
+
+SapId = Annotated[
+    str, SchemaDoc("Port or LAG ID with the encapsulation ID when shown.")
+]
 
 
 class SapEntry(TypedDict):
@@ -29,7 +35,7 @@ class SapEntry(TypedDict):
 
 
 # Top-level result is a dict keyed by SAP ID (PortId)
-ShowServiceSapUsingResult = dict[str, SapEntry]
+ShowServiceSapUsingResult = dict[SapId, SapEntry]
 
 
 @register(OS.NOKIA_SROS, "show service sap-using")
