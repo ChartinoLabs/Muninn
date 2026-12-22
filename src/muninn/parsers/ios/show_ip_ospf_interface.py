@@ -1,11 +1,12 @@
 """Parser for 'show ip ospf interface' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,9 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_ospf_interface import (
         ShowIpOspfInterfaceResultWithNulls,
     )
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
+TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
 
 
 class TopologyEntry(TypedDict):
@@ -109,14 +113,14 @@ class OspfInterfaceEntry(TypedDict):
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
     suppress_hello_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
-    topology: NotRequired[dict[str, TopologyEntry]]
+    neighbors: NotRequired[dict[NeighborId, NeighborEntry]]
+    topology: NotRequired[dict[TopologyId, TopologyEntry]]
 
 
 class ShowIpOspfInterfaceResult(TypedDict):
     """Schema for 'show ip ospf interface' parsed output."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 # --- Header / block splitting ---

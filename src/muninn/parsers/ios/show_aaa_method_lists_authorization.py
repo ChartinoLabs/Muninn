@@ -1,18 +1,25 @@
 """Parser for 'show aaa method-lists authorization' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._aaa_lists import ConfiguredList, configured_lists
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_aaa_method_lists_authorization import (
         ShowAaaMethodListsAuthorizationResultWithNulls,
     )
+
+QueueSection = Annotated[
+    str,
+    SchemaDoc("AAA queue name with a suffix such as `:2` for repeated sections."),
+]
+MethodListName = Annotated[str, SchemaDoc("AAA method list name.")]
 
 
 class PermanentListEntry(TypedDict):
@@ -28,8 +35,8 @@ class ShowAaaMethodListsAuthorizationResult(TypedDict):
     """Schema for 'show aaa method-lists authorization' parsed output."""
 
     author_queues: NotRequired[list[str]]
-    configured: NotRequired[dict[str, dict[str, ConfiguredList]]]
-    permanent_lists: NotRequired[dict[str, PermanentListEntry]]
+    configured: NotRequired[dict[QueueSection, dict[MethodListName, ConfiguredList]]]
+    permanent_lists: NotRequired[dict[MethodListName, PermanentListEntry]]
 
 
 _AUTHOR_QUEUE_RE = re.compile(r"^author queue=(?P<queue>\S+)\s*$")

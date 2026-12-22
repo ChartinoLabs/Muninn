@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -81,7 +82,7 @@ class PortChannelInfo(TypedDict):
     """Schema for port-channel information."""
 
     active_members: NotRequired[int]
-    members: NotRequired[dict[str, PortChannelMemberEntry]]
+    members: NotRequired[dict[InterfaceName, PortChannelMemberEntry]]
     pf_jumbo_members: NotRequired[int]
 
 
@@ -165,7 +166,7 @@ class InterfaceEntry(TypedDict):
 class ShowInterfacesResult(TypedDict):
     """Schema for 'show interfaces' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # --- Status line ---

@@ -1,11 +1,12 @@
 """Parser for 'show interfaces switchport' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,11 @@ if TYPE_CHECKING:
         ShowInterfacesSwitchportResultWithNulls,
         SwitchportEntryWithNulls,
     )
+
+PrivateVlanSetting = Annotated[
+    str,
+    SchemaDoc("Administrative private VLAN setting, such as `trunk_encapsulation`."),
+]
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -49,13 +55,13 @@ class SwitchportEntry(TypedDict):
     unknown_multicast_blocked: NotRequired[str]
     appliance_trust: NotRequired[str]
     operational_private_vlan: NotRequired[str]
-    admin_private_vlan: NotRequired[dict[str, str]]
+    admin_private_vlan: NotRequired[dict[PrivateVlanSetting, str]]
 
 
 class ShowInterfacesSwitchportResult(TypedDict):
     """Schema for 'show interfaces switchport' parsed output."""
 
-    interfaces: dict[str, SwitchportEntry]
+    interfaces: dict[InterfaceName, SwitchportEntry]
 
 
 # ---------------------------------------------------------------------------

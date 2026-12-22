@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -40,7 +41,7 @@ class InterfaceLinkEntry(TypedDict):
 class ShowInterfaceLinkResult(TypedDict):
     """Schema for 'show interface link' parsed output."""
 
-    interfaces: dict[str, InterfaceLinkEntry]
+    interfaces: dict[InterfaceName, InterfaceLinkEntry]
 
 
 def _find_header(lines: list[str]) -> tuple[int, str]:

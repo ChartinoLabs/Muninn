@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -113,7 +114,7 @@ class ShowIpRouteResult(TypedDict):
 
     vrf: str
     gateway_of_last_resort: NotRequired[GatewayOfLastResortEntry]
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 # --- Regex patterns ---
@@ -628,7 +629,7 @@ class ShowIpRouteVrfResult(TypedDict):
     """A single routing table indexed by canonical destination prefix."""
 
     vrf: str
-    routes: dict[str, VrfRoute]
+    routes: dict[Prefix, VrfRoute]
     gateway_of_last_resort: NotRequired[GatewayOfLastResortEntry]
 
 

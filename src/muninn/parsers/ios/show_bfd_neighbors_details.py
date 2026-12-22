@@ -8,6 +8,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -104,7 +105,7 @@ class ShowBfdNeighborsDetailsResult(TypedDict):
     Keyed by neighbor address, then by interface name.
     """
 
-    neighbors: dict[str, dict[str, BfdSessionEntry]]
+    neighbors: dict[NeighborAddress, dict[LocalInterface, BfdSessionEntry]]
 
 
 _SUMMARY = re.compile(

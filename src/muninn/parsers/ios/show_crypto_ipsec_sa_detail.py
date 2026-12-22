@@ -1,11 +1,12 @@
 """Parse IPsec associations and details on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,19 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_crypto_ipsec_sa_detail import (
         ShowCryptoIpsecSaDetailResultWithNulls,
     )
+
+CounterName = Annotated[str, SchemaDoc("IPsec packet or error counter name.")]
+Spi = Annotated[str, SchemaDoc("ESP security parameter index in hexadecimal.")]
+LocalIdentity = Annotated[
+    str, SchemaDoc("Local traffic selector in address/mask/protocol/port order.")
+]
+RemoteIdentity = Annotated[
+    str, SchemaDoc("Remote traffic selector in address/mask/protocol/port order.")
+]
+FieldLabel = Annotated[
+    str,
+    SchemaDoc("Text before the first colon on an IPsec detail line or `interface`."),
+]
 
 
 class EspAssociation(TypedDict):
@@ -40,7 +54,7 @@ class Selector(TypedDict):
     port: NotRequired[int]
     action: NotRequired[str]
     flags: NotRequired[str]
-    counters: NotRequired[dict[str, int]]
+    counters: NotRequired[dict[CounterName, int]]
     local_crypto_endpt: NotRequired[str]
     remote_crypto_endpt: NotRequired[str]
     plaintext_mtu: NotRequired[int]
@@ -51,18 +65,18 @@ class Selector(TypedDict):
     pfs: NotRequired[str]
     dh_group: NotRequired[str]
     pqc_key_exchange: NotRequired[str]
-    inbound_esp_sas: NotRequired[dict[str, EspAssociation]]
-    outbound_esp_sas: NotRequired[dict[str, EspAssociation]]
+    inbound_esp_sas: NotRequired[dict[Spi, EspAssociation]]
+    outbound_esp_sas: NotRequired[dict[Spi, EspAssociation]]
 
 
-SelectorTable = dict[str, dict[str, Selector]]
+SelectorTable = dict[LocalIdentity, dict[RemoteIdentity, Selector]]
 
 
 class ShowCryptoIpsecSaDetailResult(TypedDict):
     """Legacy interface fields and complete per-interface traffic selectors."""
 
-    interfaces: dict[str, dict[str, str]]
-    selectors: NotRequired[dict[str, SelectorTable]]
+    interfaces: dict[InterfaceName, dict[FieldLabel, str]]
+    selectors: NotRequired[dict[InterfaceName, SelectorTable]]
 
 
 _SYSLOG = re.compile(r"%[\w-]+-\d-[\w-]+:")

@@ -1,11 +1,12 @@
 """Parse crypto sessions and session details on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,15 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_crypto_session_detail import (
         ShowCryptoSessionDetailResultWithNulls,
     )
+
+LocalAddress = Annotated[str, SchemaDoc("Local IKE endpoint's IP address.")]
+LocalPort = Annotated[str, SchemaDoc("Local IKE port number.")]
+RemoteAddress = Annotated[str, SchemaDoc("Remote IKE endpoint's IP address.")]
+RemotePort = Annotated[str, SchemaDoc("Remote IKE port number.")]
+CounterName = Annotated[str, SchemaDoc("IPsec packet or error counter name.")]
+Spi = Annotated[str, SchemaDoc("ESP security parameter index in hexadecimal.")]
+FlowRule = Annotated[str, SchemaDoc("Access rule defining the IPsec flow.")]
+PeerAddress = Annotated[str, SchemaDoc("Crypto peer's IP address.")]
 
 
 class IkeSaEntry(TypedDict):
@@ -30,7 +40,9 @@ class IkeSaEntry(TypedDict):
     lifetime: NotRequired[str]
 
 
-IkeSaTree = dict[str, dict[str, dict[str, dict[str, IkeSaEntry]]]]
+IkeSaTree = dict[
+    LocalAddress, dict[LocalPort, dict[RemoteAddress, dict[RemotePort, IkeSaEntry]]]
+]
 
 
 class IpsecSaEntry(TypedDict):
@@ -64,7 +76,7 @@ class IpsecFlowEntry(TypedDict):
     origin: NotRequired[str]
     inbound: NotRequired[FlowTraffic]
     outbound: NotRequired[FlowTraffic]
-    counters: NotRequired[dict[str, int]]
+    counters: NotRequired[dict[CounterName, int]]
     ip_mtu_idb: NotRequired[str]
     pkts_encaps: NotRequired[int]
     pkts_encrypt: NotRequired[int]
@@ -77,8 +89,8 @@ class IpsecFlowEntry(TypedDict):
     path_mtu: NotRequired[int]
     ip_mtu: NotRequired[int]
     current_outbound_spi: NotRequired[str]
-    inbound_esp_sas: NotRequired[dict[str, IpsecSaEntry]]
-    outbound_esp_sas: NotRequired[dict[str, IpsecSaEntry]]
+    inbound_esp_sas: NotRequired[dict[Spi, IpsecSaEntry]]
+    outbound_esp_sas: NotRequired[dict[Spi, IpsecSaEntry]]
 
 
 class CryptoSessionEntry(TypedDict):
@@ -102,13 +114,13 @@ class CryptoSessionEntry(TypedDict):
     profile: NotRequired[str]
     ivrf: NotRequired[str]
     ike_sa: NotRequired[IkeSaTree]
-    ipsec_flow: NotRequired[dict[str, IpsecFlowEntry]]
+    ipsec_flow: NotRequired[dict[FlowRule, IpsecFlowEntry]]
 
 
 class ShowCryptoSessionDetailResult(TypedDict):
     """Schema for 'show crypto session detail' parsed output."""
 
-    sessions: dict[str, CryptoSessionEntry]
+    sessions: dict[PeerAddress, CryptoSessionEntry]
 
 
 # --- Regex patterns ---

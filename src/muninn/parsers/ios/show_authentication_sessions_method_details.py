@@ -2,12 +2,13 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +16,9 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_authentication_sessions_method_details import (
         ShowAuthenticationSessionsMethodDetailsResultWithNulls,
     )
+
+MethodName = Annotated[str, SchemaDoc("Authentication method name.")]
+CommonSessionId = Annotated[str, SchemaDoc("Common session ID.")]
 
 
 class MethodEntry(TypedDict):
@@ -40,7 +44,7 @@ class SessionEntry(TypedDict):
     common_session_id: str
     acct_session_id: NotRequired[str]
     handle: NotRequired[str]
-    methods: NotRequired[dict[str, MethodEntry]]
+    methods: NotRequired[dict[MethodName, MethodEntry]]
     ipv6_address: NotRequired[str]
     additional_ipv6_addresses: NotRequired[list[str]]
     blocked_on: NotRequired[list[str]]
@@ -77,7 +81,9 @@ class SessionEntry(TypedDict):
     resultant_policy_sgt: NotRequired[int]
 
 
-ShowAuthenticationSessionsMethodDetailsResult = dict[str, dict[str, SessionEntry]]
+ShowAuthenticationSessionsMethodDetailsResult = dict[
+    InterfaceName, dict[CommonSessionId, SessionEntry]
+]
 
 
 # --- Session block separator ---

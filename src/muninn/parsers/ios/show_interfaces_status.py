@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -67,7 +68,7 @@ class InterfaceStatusEntry(TypedDict):
 class ShowInterfacesStatusResult(TypedDict):
     """Schema for 'show interfaces status' parsed output on IOS."""
 
-    interfaces: dict[str, InterfaceStatusEntry]
+    interfaces: dict[InterfaceName, InterfaceStatusEntry]
 
 
 def _is_continuation_line(line: str) -> bool:

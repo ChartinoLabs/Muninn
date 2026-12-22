@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -68,7 +69,7 @@ class CdpInterfaceEntry(TypedDict):
 class ShowCdpInterfaceResult(TypedDict):
     """Schema for 'show cdp interface' parsed output."""
 
-    interfaces: dict[str, CdpInterfaceEntry]
+    interfaces: dict[InterfaceName, CdpInterfaceEntry]
     cdp_enabled_interfaces: NotRequired[int]
     interfaces_up: NotRequired[int]
     interfaces_down: NotRequired[int]

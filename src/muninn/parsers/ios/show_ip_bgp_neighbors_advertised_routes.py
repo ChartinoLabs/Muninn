@@ -1,18 +1,24 @@
 """Parser for 'show ip bgp neighbors advertised-routes' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_bgp_neighbors_advertised_routes import (
         ShowIpBgpNeighborsAdvertisedRoutesResultWithNulls,
     )
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
+Network = Annotated[
+    str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
+]
 
 
 class RoutePath(TypedDict):
@@ -30,7 +36,7 @@ class RoutePath(TypedDict):
 class RouteEntry(RoutePath):
     """First advertisement and further paths keyed by next hop."""
 
-    additional_paths: NotRequired[dict[str, RoutePath]]
+    additional_paths: NotRequired[dict[NextHopAddress, RoutePath]]
 
 
 class ShowIpBgpNeighborsAdvertisedRoutesResult(TypedDict):
@@ -38,7 +44,7 @@ class ShowIpBgpNeighborsAdvertisedRoutesResult(TypedDict):
 
     local_router_id: str
     table_version: int
-    routes: NotRequired[dict[str, RouteEntry]]
+    routes: NotRequired[dict[Network, RouteEntry]]
     total_prefixes: NotRequired[int]
     route_distinguisher: NotRequired[str]
     vrf: NotRequired[str]
