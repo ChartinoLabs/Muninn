@@ -1,17 +1,20 @@
 """Parse IOS-XE show flow exporter output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._fields import read_fields
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_flow_exporter import ShowFlowExporterResultWithNulls
+
+ExporterName = Annotated[str, SchemaDoc("Flow exporter name.")]
 
 
 class Exporter(TypedDict):
@@ -33,7 +36,7 @@ class Exporter(TypedDict):
 class ShowFlowExporterResult(TypedDict):
     """Exporters by name."""
 
-    exporters: dict[str, Exporter]
+    exporters: dict[ExporterName, Exporter]
 
 
 _LABELS: dict[str, str] = {

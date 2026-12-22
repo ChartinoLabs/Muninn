@@ -1,15 +1,21 @@
 """Parse IOS-XE show aaa servers."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_aaa_servers import ShowAaaServersResultWithNulls
+
+ServiceLabel = Annotated[
+    str, SchemaDoc("RADIUS service label, such as `Authen`, `Author` or `Account`.")
+]
+ServerName = Annotated[str, SchemaDoc("RADIUS server name from the hostname field.")]
 
 
 class ServiceStats(TypedDict):
@@ -38,7 +44,7 @@ class RadiusServer(TypedDict):
     state: str
     dead_count: int
     quarantined: bool
-    services: NotRequired[dict[str, ServiceStats]]
+    services: NotRequired[dict[ServiceLabel, ServiceStats]]
 
 
 def _services(block: str) -> dict[str, ServiceStats]:
@@ -81,7 +87,7 @@ def _services(block: str) -> dict[str, ServiceStats]:
 class ShowAaaServersResult(TypedDict):
     """Fields reported by show aaa servers."""
 
-    servers: dict[str, RadiusServer]
+    servers: dict[ServerName, RadiusServer]
 
 
 @register(OS.CISCO_IOSXE, r"show aaa servers")

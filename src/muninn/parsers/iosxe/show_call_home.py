@@ -1,15 +1,32 @@
 """Parser for 'show call-home' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_call_home import ShowCallHomeResultWithNulls
+
+MailServerIndex = Annotated[str, SchemaDoc("Mail server index.")]
+SnapshotIndex = Annotated[str, SchemaDoc("Snapshot command index.")]
+AlertGroupName = Annotated[
+    str,
+    SchemaDoc("Alert group keyword in lowercase with words separated by underscores."),
+]
+ProfileName = Annotated[str, SchemaDoc("Call Home profile name.")]
 
 _Section = Literal["settings", "alert_groups", "profiles"]
 
@@ -55,8 +72,8 @@ class CallHomeSettings(TypedDict, total=False):
     syslog_throttling: str
     rate_limit: str
     snapshot_command: str
-    mail_servers: dict[str, MailServer]
-    snapshot_commands: dict[str, str]
+    mail_servers: dict[MailServerIndex, MailServer]
+    snapshot_commands: dict[SnapshotIndex, str]
 
 
 class AlertGroup(TypedDict):
@@ -76,8 +93,8 @@ class ShowCallHomeResult(TypedDict, total=False):
     """Schema for 'show call-home' parsed output."""
 
     settings: CallHomeSettings
-    alert_groups: dict[str, AlertGroup]
-    profiles: dict[str, Profile]
+    alert_groups: dict[AlertGroupName, AlertGroup]
+    profiles: dict[ProfileName, Profile]
 
 
 _SimpleSettingsKey = Literal[

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -45,7 +46,7 @@ class ShowAvbDomainResult(TypedDict):
 
     class_a: AvbClassSummary
     class_b: AvbClassSummary
-    interfaces: NotRequired[dict[str, AvbInterfaceEntry]]
+    interfaces: NotRequired[dict[InterfaceName, AvbInterfaceEntry]]
 
 
 # -- Summary section patterns --

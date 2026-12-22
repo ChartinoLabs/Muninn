@@ -7,6 +7,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.ios.show_ip_bgp_summary import NeighborEntry
 from muninn.parsers.iosxe.show_bgp_all_summary import ShowBgpAllSummaryParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -26,7 +27,7 @@ class VpnSummary(TypedDict):
 
     router_id: str
     local_as: str
-    neighbors: dict[str, Peer]
+    neighbors: dict[NeighborAddress, Peer]
 
 
 @register(OS.CISCO_IOSXE, r"show bgp vpnv6 unicast vrf (?P<vrf>[^\s*]+) summary")

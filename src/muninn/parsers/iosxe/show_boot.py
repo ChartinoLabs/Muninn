@@ -1,15 +1,18 @@
 """Parser for 'show boot' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_boot import ShowBootResultWithNulls
+
+BootSwitch = Annotated[str, SchemaDoc("Switch number, `active` or `standby`.")]
 
 
 class BootEntry(TypedDict):
@@ -44,7 +47,7 @@ class ShowBootResult(TypedDict):
     supervisor.
     """
 
-    switches: dict[str, BootEntry]
+    switches: dict[BootSwitch, BootEntry]
 
 
 # -- Converters --

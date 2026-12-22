@@ -35,7 +35,7 @@ class ShowBgpVpnv6UnicastVrfSummaryModel(MuninnModel):
 
     router_id: str
     local_as: str
-    neighbors: dict[str, PeerModel]
+    neighbors: dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], PeerModel]
 
     @classmethod
     def parse(cls, output: str) -> Self:

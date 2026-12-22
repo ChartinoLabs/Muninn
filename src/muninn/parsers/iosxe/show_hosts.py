@@ -1,14 +1,17 @@
 """Parse the IOS-XE DNS cache displayed by 'show hosts'."""
 
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_hosts import ShowHostsResultWithNulls
+
+DnsName = Annotated[str, SchemaDoc("Hostname or reverse DNS lookup name.")]
 
 
 class HostEntry(TypedDict):
@@ -25,7 +28,7 @@ class ShowHostsResult(TypedDict):
 
     default_domain: NotRequired[str]
     name_servers: NotRequired[list[str]]
-    hosts: dict[str, HostEntry]
+    hosts: dict[DnsName, HostEntry]
 
 
 def _add_record(hosts: dict[str, HostEntry], line: str) -> None:

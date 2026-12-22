@@ -1,15 +1,20 @@
 """Parser for 'show bootvar' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_bootvar import ShowBootvarResultWithNulls
+
+SupervisorRole = Annotated[
+    str, SchemaDoc("Supervisor role, either `active` or `standby`.")
+]
 
 
 class BootvarEntry(TypedDict):
@@ -28,7 +33,7 @@ class ShowBootvarResult(TypedDict):
     "standby" for the standby supervisor.
     """
 
-    switches: dict[str, BootvarEntry]
+    switches: dict[SupervisorRole, BootvarEntry]
 
 
 # -- Patterns --

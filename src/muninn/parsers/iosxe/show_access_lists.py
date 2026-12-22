@@ -1,7 +1,7 @@
 """Parser for 'show access-lists' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,10 +12,14 @@ from muninn.parsers.ios._acl_common import (
     parse_standard_ace_body,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_access_lists import ShowAccessListsResultWithNulls
+
+SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
+AccessListName = Annotated[str, SchemaDoc("Access list name or number.")]
 
 
 class AccessListEntry(TypedDict):
@@ -32,13 +36,13 @@ class AccessList(TypedDict):
     """Schema for a single access list."""
 
     type: str
-    entries: dict[str, AccessListEntry]
+    entries: dict[SequenceNumber, AccessListEntry]
 
 
 class ShowAccessListsResult(TypedDict):
     """Schema for 'show access-lists' parsed output."""
 
-    access_lists: dict[str, AccessList]
+    access_lists: dict[AccessListName, AccessList]
 
 
 # Extended/Standard IP ACL header

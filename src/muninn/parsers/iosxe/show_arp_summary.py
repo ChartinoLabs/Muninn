@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -44,7 +45,7 @@ class ShowArpSummaryResult(TypedDict):
     application_alias_entries: NotRequired[int]
     application_timer_entries: NotRequired[int]
     learn_arp: NotRequired[LearnArpLimits]
-    interface_entry_counts: NotRequired[dict[str, int]]
+    interface_entry_counts: NotRequired[dict[InterfaceName, int]]
 
 
 # Patterns for the "Total number of <kind> ARP entries: <N>." lines.

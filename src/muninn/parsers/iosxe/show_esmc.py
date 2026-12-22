@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -42,7 +43,7 @@ class EsmcInterfaceEntry(TypedDict):
 class ShowEsmcResult(TypedDict):
     """Schema for 'show esmc' parsed output."""
 
-    interfaces: dict[str, EsmcInterfaceEntry]
+    interfaces: dict[InterfaceName, EsmcInterfaceEntry]
 
 
 _INTERFACE_RE = re.compile(r"^Interface\s*:\s*(?P<interface>\S+)", re.IGNORECASE)

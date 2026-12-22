@@ -1,17 +1,27 @@
 """Parser for 'show environment status' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_environment_status import (
         ShowEnvironmentStatusResultWithNulls,
     )
+
+FanIndex = Annotated[
+    str, SchemaDoc("Fan position in the list of fan states, starting at 0.")
+]
+SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
+TrayLabel = Annotated[
+    str, SchemaDoc("Fan tray or module label, such as `FT1` or `FM0`.")
+]
+SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 
 
 class PowerSupplyFanEntry(TypedDict):
@@ -27,27 +37,27 @@ class PowerSupplyEntry(TypedDict):
     type: NotRequired[str]
     capacity_watts: NotRequired[int]
     status: str
-    fans: NotRequired[dict[str, PowerSupplyFanEntry]]
+    fans: NotRequired[dict[FanIndex, PowerSupplyFanEntry]]
 
 
 class FanTrayEntry(TypedDict):
     """Schema for a single fan tray entry."""
 
     status: str
-    fans: NotRequired[dict[str, PowerSupplyFanEntry]]
+    fans: NotRequired[dict[FanIndex, PowerSupplyFanEntry]]
 
 
 class SwitchEnvironment(TypedDict):
     """Schema for environment status of a single switch."""
 
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
-    fan_trays: NotRequired[dict[str, FanTrayEntry]]
+    power_supplies: NotRequired[dict[SupplyLabel, PowerSupplyEntry]]
+    fan_trays: NotRequired[dict[TrayLabel, FanTrayEntry]]
 
 
 class ShowEnvironmentStatusResult(TypedDict):
     """Schema for 'show environment status' parsed output."""
 
-    switches: dict[str, SwitchEnvironment]
+    switches: dict[SwitchNumber, SwitchEnvironment]
 
 
 _SWITCH_HEADER = re.compile(r"^Switch:(?P<num>\d+)\s*$")

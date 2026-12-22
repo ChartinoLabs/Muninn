@@ -32,13 +32,17 @@ class AccessListModel(MuninnModel):
     """Schema for a single access list."""
 
     type: str
-    entries: dict[str, AccessListEntryModel]
+    entries: dict[
+        Annotated[str, SchemaDoc(text="Entry sequence number.")], AccessListEntryModel
+    ]
 
 
 class ShowAccessListsModel(MuninnModel):
     """Schema for 'show access-lists' parsed output."""
 
-    access_lists: dict[str, AccessListModel]
+    access_lists: dict[
+        Annotated[str, SchemaDoc(text="Access list name or number.")], AccessListModel
+    ]
 
     @classmethod
     def parse(cls, output: str) -> Self:

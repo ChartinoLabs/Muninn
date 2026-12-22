@@ -1,17 +1,22 @@
 """Parse IOS-XE show env fan output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from .show_environment_all import FanPsEntry
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_env_fan import ShowEnvFanResultWithNulls
+
+FanNumber = Annotated[str, SchemaDoc("Fan number.")]
+SupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
+SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 
 
 class Fan(TypedDict):
@@ -25,14 +30,14 @@ class Fan(TypedDict):
 class Switch(TypedDict):
     """Fans on one switch."""
 
-    fans: dict[str, Fan]
-    fan_power_supplies: NotRequired[dict[str, FanPsEntry]]
+    fans: dict[FanNumber, Fan]
+    fan_power_supplies: NotRequired[dict[SupplyNumber, FanPsEntry]]
 
 
 class ShowEnvFanResult(TypedDict):
     """Fans by stack member."""
 
-    switches: dict[str, Switch]
+    switches: dict[SwitchNumber, Switch]
 
 
 def _fan_row(line: str) -> tuple[str, str, Fan]:

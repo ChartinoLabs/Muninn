@@ -1,12 +1,13 @@
 """Parse IOS-XE 'show interfaces counters errors' output."""
 
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,10 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_interfaces_counters_errors import (
         ShowInterfacesCountersErrorsResultWithNulls,
     )
+
+ErrorCounter = Annotated[
+    str, SchemaDoc("Error counter name, such as `fcs_err` or `out_discards`.")
+]
 
 _COLUMNS = {
     "Align-Err": "align_err",
@@ -36,7 +41,7 @@ _COLUMNS = {
 class ShowInterfacesCountersErrorsResult(TypedDict):
     """Parsed interfaces counters errors data."""
 
-    interfaces: dict[str, dict[str, int]]
+    interfaces: dict[InterfaceName, dict[ErrorCounter, int]]
 
 
 @register(

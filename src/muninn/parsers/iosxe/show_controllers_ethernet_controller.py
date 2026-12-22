@@ -1,11 +1,12 @@
 """Parser for 'show controllers ethernet-controller' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,10 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_controllers_ethernet_controller import (
         ShowControllersEthernetControllerResultWithNulls,
     )
+
+CounterLabel = Annotated[
+    str, SchemaDoc("Counter label with a suffix such as `(2)` for repeated labels.")
+]
 
 
 class ControllerEthernetCounterEntry(TypedDict):
@@ -28,8 +33,8 @@ class ControllerEthernetStatistics(TypedDict):
     later keys are suffixed `` (2)``, `` (3)``, ...
     """
 
-    transmit: dict[str, ControllerEthernetCounterEntry]
-    receive: dict[str, ControllerEthernetCounterEntry]
+    transmit: dict[CounterLabel, ControllerEthernetCounterEntry]
+    receive: dict[CounterLabel, ControllerEthernetCounterEntry]
 
 
 class ControllerEthernetInterfaceEntry(TypedDict):
@@ -40,7 +45,9 @@ class ControllerEthernetInterfaceEntry(TypedDict):
 
 
 # Top-level schema is a mapping of canonical interface name to entry.
-ShowControllersEthernetControllerResult = dict[str, ControllerEthernetInterfaceEntry]
+ShowControllersEthernetControllerResult = dict[
+    InterfaceName, ControllerEthernetInterfaceEntry
+]
 
 
 # Header line identifying each interface block:

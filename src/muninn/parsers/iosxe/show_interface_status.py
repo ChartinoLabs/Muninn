@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,7 +31,7 @@ class InterfaceStatusEntry(TypedDict):
 class ShowInterfaceStatusResult(TypedDict):
     """Schema for 'show interface status' parsed output."""
 
-    interfaces: dict[str, InterfaceStatusEntry]
+    interfaces: dict[InterfaceName, InterfaceStatusEntry]
 
 
 @register(OS.CISCO_IOSXE, "show interface status")

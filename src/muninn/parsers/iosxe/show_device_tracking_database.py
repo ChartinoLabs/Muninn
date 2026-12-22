@@ -1,12 +1,13 @@
 """Parse IOS-XE show device-tracking database output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,10 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_device_tracking_database import (
         ShowDeviceTrackingDatabaseResultWithNulls,
     )
+
+BindingCode = Annotated[str, SchemaDoc("Binding source code from the legend.")]
+PreferenceFlag = Annotated[str, SchemaDoc("Preference level flag in hexadecimal.")]
+BindingAddress = Annotated[str, SchemaDoc("Tracked IP address or prefix.")]
 
 
 class Binding(TypedDict):
@@ -31,13 +36,13 @@ class Binding(TypedDict):
 class ShowDeviceTrackingDatabaseResult(TypedDict):
     """Table totals and ordered observations by VLAN and address."""
 
-    codes: NotRequired[dict[str, str]]
-    preference_flags: NotRequired[dict[str, str]]
+    codes: NotRequired[dict[BindingCode, str]]
+    preference_flags: NotRequired[dict[PreferenceFlag, str]]
     entries: NotRequired[int]
     dynamic: NotRequired[int]
     limit: NotRequired[int]
     vlan: NotRequired[int]
-    vlans: dict[str, dict[str, list[Binding]]]
+    vlans: dict[VlanId, dict[BindingAddress, list[Binding]]]
 
 
 _TABLE = re.compile(r"Binding Table has (\d+) entries, (\d+) dynamic \(limit (\d+)\)")

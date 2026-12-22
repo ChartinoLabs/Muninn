@@ -1,29 +1,40 @@
 """Parser for 'show dlep neighbor' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_dlep_neighbor import ShowDlepNeighborResultWithNulls
+
+NeighborSid = Annotated[str, SchemaDoc("Neighbor ID from the SID field.")]
+NeighborField = Annotated[
+    str,
+    SchemaDoc(
+        "Neighbor field name or metric label, such as `remote_mac` or `RLQ RX Metric`."
+    ),
+]
 
 
 class DlepNeighborBlock(TypedDict):
     """DLEP neighbors for one interface."""
 
     interface: str
-    local_ip: NotRequired[str]
-    neighbors: dict[str, dict[str, str]]
+    local_ip: NotRequired[
+        Annotated[str, SchemaDoc("Local IP address and port separated by a colon.")]
+    ]
+    neighbors: dict[NeighborSid, dict[NeighborField, str]]
 
 
 class ShowDlepNeighborResult(TypedDict):
     """Schema for 'show dlep neighbor' parsed output."""
 
-    blocks: dict[str, DlepNeighborBlock]
+    blocks: dict[LocalInterface, DlepNeighborBlock]
 
 
 _IF_RE = re.compile(

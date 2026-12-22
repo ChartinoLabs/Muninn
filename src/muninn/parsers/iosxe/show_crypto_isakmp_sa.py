@@ -1,17 +1,26 @@
 """Parser for 'show crypto isakmp sa' command on Cisco IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_isakmp_sa import (
         ShowCryptoIsakmpSaResultWithNulls,
     )
+
+FirstEndpoint = Annotated[
+    str, SchemaDoc("First peer IP address in lexicographic order.")
+]
+SecondEndpoint = Annotated[
+    str, SchemaDoc("Second peer IP address in lexicographic order.")
+]
+ConnectionId = Annotated[str, SchemaDoc("ISAKMP connection ID.")]
 
 # Section headers
 _IPV4_HEADER_RE = re.compile(r"^\s*IPv4\s+Crypto\s+ISAKMP\s+SA\s*$")
@@ -59,9 +68,11 @@ class ShowCryptoIsakmpSaResult(TypedDict):
     destination address.
     """
 
-    established_peers: NotRequired[dict[str, dict[str, EstablishedPeer]]]
-    ipv4_sa: NotRequired[dict[str, IsakmpSaEntry]]
-    ipv6_sa: NotRequired[dict[str, IsakmpSaEntry]]
+    established_peers: NotRequired[
+        dict[FirstEndpoint, dict[SecondEndpoint, EstablishedPeer]]
+    ]
+    ipv4_sa: NotRequired[dict[ConnectionId, IsakmpSaEntry]]
+    ipv6_sa: NotRequired[dict[ConnectionId, IsakmpSaEntry]]
 
 
 def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:

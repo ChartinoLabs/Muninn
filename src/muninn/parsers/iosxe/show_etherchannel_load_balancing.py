@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -34,7 +35,7 @@ _PORT = re.compile(r"(Port-channel\d+)\s+:\s+(\S+) \((.+)\)")
 class ShowEtherchannelLoadBalancingResult(LoadBalancing):
     """Parsed etherchannel load-balancing data."""
 
-    port_channels: NotRequired[dict[str, LoadBalancing]]
+    port_channels: NotRequired[dict[InterfaceName, LoadBalancing]]
     load_five_sec_percent: NotRequired[int]
     load_five_sec_interrupt_percent: NotRequired[int]
     load_one_min_percent: NotRequired[int]

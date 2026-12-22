@@ -1,17 +1,21 @@
 """Parser for 'show crypto pki certificate pem' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_pki_certificate_pem import (
         ShowCryptoPkiCertificatePemResultWithNulls,
     )
+
+TrustpointName = Annotated[str, SchemaDoc("Trustpoint name.")]
+CertificateType = Annotated[str, SchemaDoc("Certificate type from the block heading.")]
 
 # Trustpoint section header: ``------Trustpoint: <name>------``
 _TRUSTPOINT_RE = re.compile(r"^-{2,}Trustpoint:\s*(?P<name>.+?)-{2,}$")
@@ -50,7 +54,7 @@ class ShowCryptoPkiCertificatePemResult(TypedDict):
     Keyed by trustpoint name, then by certificate type label.
     """
 
-    trustpoints: dict[str, dict[str, CertificateEntry]]
+    trustpoints: dict[TrustpointName, dict[CertificateType, CertificateEntry]]
 
 
 class _ParseState:

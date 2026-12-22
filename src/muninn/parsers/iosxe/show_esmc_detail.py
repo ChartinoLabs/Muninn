@@ -1,29 +1,33 @@
 """Parser for 'show esmc detail' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_esmc_detail import ShowEsmcDetailResultWithNulls
+
+SettingLabel = Annotated[str, SchemaDoc("ESMC administrative setting label.")]
+StatusLabel = Annotated[str, SchemaDoc("ESMC operational status field label.")]
 
 
 class EsmcInterfaceDetail(TypedDict):
     """ESMC detail for one interface."""
 
     name: str
-    administrative_configurations: NotRequired[dict[str, str]]
-    operational_status: NotRequired[dict[str, str]]
+    administrative_configurations: NotRequired[dict[SettingLabel, str]]
+    operational_status: NotRequired[dict[StatusLabel, str]]
 
 
 class ShowEsmcDetailResult(TypedDict):
     """Schema for 'show esmc detail' parsed output."""
 
-    interfaces: dict[str, EsmcInterfaceDetail]
+    interfaces: dict[InterfaceName, EsmcInterfaceDetail]
 
 
 _IF_RE = re.compile(r"^Interface:\s+(.+)$")
