@@ -12,7 +12,6 @@ class EvpnMacEntryWithNulls(TypedDict):
     """Schema for a single EVPN MAC entry within an EVI."""
 
     encapsulation: str | None
-    ip_address: str
     nexthop: str
     label: int
     sid: str | None
@@ -21,7 +20,15 @@ class EvpnMacEntryWithNulls(TypedDict):
 ShowEvpnEviMacResultWithNulls = dict[
     Annotated[str, SchemaDoc(text="EVPN instance number.")],
     dict[
-        Annotated[str, SchemaDoc(text="MAC address in lowercase.")],
-        EvpnMacEntryWithNulls,
+        Annotated[str, SchemaDoc(text="MAC address as printed.")],
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="IP address associated with the MAC address, including `::` when shown."
+                ),
+            ],
+            EvpnMacEntryWithNulls,
+        ],
     ],
 ]

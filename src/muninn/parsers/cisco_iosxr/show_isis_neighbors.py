@@ -15,10 +15,7 @@ if TYPE_CHECKING:
         ShowIsisNeighborsResultWithNulls,
     )
 
-InstanceKey = Annotated[
-    str,
-    SchemaDoc("IS-IS instance name or number, or `default` when no heading is shown."),
-]
+InstanceKey = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 NeighborId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
@@ -63,9 +60,6 @@ _NEIGHBOR_PATTERN = re.compile(
     r"(?P<type>L1L2|L1|L2)\s*"
     r"(?P<ietf_nsf>\S+)?\s*$"
 )
-
-# Default instance ID when no header is found (single-instance output).
-_DEFAULT_INSTANCE = "default"
 
 
 @register(OS.CISCO_IOSXR, "show isis neighbors")
@@ -123,8 +117,7 @@ class ShowIsisNeighborsParser(
             neighbor_match = _NEIGHBOR_PATTERN.match(stripped)
             if neighbor_match:
                 if current_instance is None:
-                    current_instance = _DEFAULT_INSTANCE
-                    instances[current_instance] = {}
+                    raise ValueError("Neighbor before IS-IS instance heading")
 
                 cls._add_neighbor(instances, current_instance, neighbor_match)
 

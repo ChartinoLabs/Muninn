@@ -15,10 +15,7 @@ if TYPE_CHECKING:
         ShowIsisNeighborsDetailResultWithNulls,
     )
 
-InstanceKey = Annotated[
-    str,
-    SchemaDoc("IS-IS instance name or number, or `default` when no heading is shown."),
-]
+InstanceKey = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 NeighborId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
@@ -75,9 +72,6 @@ _IPV4_ADDR_PATTERN = re.compile(r"^\s+IPv4 Address\(es\):\s+(?P<addresses>.+)$")
 _IPV6_ADDR_PATTERN = re.compile(r"^\s+IPv6 Address\(es\):\s+(?P<addresses>.+)$")
 _TOPOLOGIES_PATTERN = re.compile(r"^\s+Topologies:\s+(?P<topologies>.+)$")
 _UPTIME_PATTERN = re.compile(r"^\s+Uptime:\s+(?P<uptime>\S+)\s*$")
-
-# Default instance ID when no header is found (single-instance output).
-_DEFAULT_INSTANCE = "default"
 
 
 def _parse_address_list(raw: str) -> list[str]:
@@ -184,8 +178,7 @@ class ShowIsisNeighborsDetailParser(
         neighbor_match = _NEIGHBOR_PATTERN.match(stripped)
         if neighbor_match:
             if current_instance is None:
-                current_instance = _DEFAULT_INSTANCE
-                instances[current_instance] = {}
+                raise ValueError("Neighbor before IS-IS instance heading")
             entry = cls._create_neighbor_entry(
                 instances, current_instance, neighbor_match
             )

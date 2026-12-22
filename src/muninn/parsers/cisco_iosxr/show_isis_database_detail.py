@@ -20,13 +20,7 @@ MetricTopology = Annotated[
 LspOrigin = Annotated[
     str, SchemaDoc("IS-IS system ID or hostname followed by the pseudonode ID.")
 ]
-InstanceKey = Annotated[
-    str,
-    SchemaDoc("IS-IS instance name or number, or `default` when no heading is shown."),
-]
-DatabaseLevel = Annotated[
-    str, SchemaDoc("IS-IS level label or `Level-2` when no database heading is shown.")
-]
+InstanceKey = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
 LevelLabel = Annotated[
     str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
@@ -91,7 +85,7 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     and LSP entries keyed by LSPID. LSP counts are keyed by instance and level.
     """
 
-    instances: dict[InstanceKey, dict[DatabaseLevel, dict[LspId, IsisLspEntry]]]
+    instances: dict[InstanceKey, dict[LevelLabel, dict[LspId, IsisLspEntry]]]
     total_lsp_count: NotRequired[dict[InstanceKey, dict[LevelLabel, int]]]
     local_lsp_count: NotRequired[dict[InstanceKey, dict[LevelLabel, int]]]
 
@@ -236,11 +230,13 @@ def _parse_metric_tlv(line: str, lsp: IsisLspEntry) -> bool:
 
 def _record_lsp_counts(
     match: re.Match[str],
-    instance: str,
+    instance: str | None,
     total_counts: dict[str, dict[str, int]],
     local_counts: dict[str, dict[str, int]],
 ) -> None:
     """Record total and local LSP counts from a footer match."""
+    if instance is None:
+        raise ValueError("LSP count before IS-IS database heading")
     level = match.group("level")
     total_counts.setdefault(instance, {})[level] = int(match.group("count"))
     local_raw = match.group("local_count")
@@ -300,9 +296,8 @@ class ShowIsisDatabaseDetailParser(
 
             lsp_match = _LSP_PATTERN.match(line)
             if lsp_match:
-                current_instance, current_level = cls._ensure_context(
-                    current_instance, current_level, instances
-                )
+                if current_instance is None or current_level is None:
+                    raise ValueError("LSP before IS-IS database heading")
                 lsp_id, current_lsp = _build_lsp_entry(lsp_match)
                 if lsp_id in instances[current_instance][current_level]:
                     msg = f"Duplicate LSP ID {lsp_id}"
@@ -314,7 +309,7 @@ class ShowIsisDatabaseDetailParser(
             if total_match:
                 _record_lsp_counts(
                     total_match,
-                    current_instance or "default",
+                    current_instance,
                     total_lsp_count,
                     local_lsp_count,
                 )
@@ -346,16 +341,3 @@ class ShowIsisDatabaseDetailParser(
         if local_lsp_count:
             result["local_lsp_count"] = local_lsp_count
         return result
-
-    @staticmethod
-    def _ensure_context(
-        current_instance: str | None,
-        current_level: str | None,
-        instances: dict[str, dict[str, dict[str, IsisLspEntry]]],
-    ) -> tuple[str, str]:
-        """Ensure instance/level context exists, defaulting if needed."""
-        if current_instance is None or current_level is None:
-            current_instance = "default"
-            current_level = "Level-2"
-            instances.setdefault(current_instance, {}).setdefault(current_level, {})
-        return current_instance, current_level

@@ -79,7 +79,7 @@ def mac_attribute(entry: MacEntry, key: str, value: str) -> None:
         )
 
 
-T = TypeVar("T", bound=MacEntry)
+T = TypeVar("T")
 
 
 def add_mac(

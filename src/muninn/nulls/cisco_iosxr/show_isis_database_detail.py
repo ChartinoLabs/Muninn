@@ -107,18 +107,10 @@ class ShowIsisDatabaseDetailResultWithNulls(TypedDict):
     """
 
     instances: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="IS-IS instance name or number, or `default` when no heading is shown."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="IS-IS instance name or number.")],
         dict[
             Annotated[
-                str,
-                SchemaDoc(
-                    text="IS-IS level label or `Level-2` when no database heading is shown."
-                ),
+                str, SchemaDoc(text="IS-IS level label, either `Level-1` or `Level-2`.")
             ],
             dict[
                 Annotated[str, SchemaDoc(text="IS-IS link state packet ID.")],
@@ -128,12 +120,7 @@ class ShowIsisDatabaseDetailResultWithNulls(TypedDict):
     ]
     total_lsp_count: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="IS-IS instance name or number, or `default` when no heading is shown."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="IS-IS instance name or number.")],
             dict[
                 Annotated[
                     str,
@@ -146,12 +133,7 @@ class ShowIsisDatabaseDetailResultWithNulls(TypedDict):
     )
     local_lsp_count: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="IS-IS instance name or number, or `default` when no heading is shown."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="IS-IS instance name or number.")],
             dict[
                 Annotated[
                     str,

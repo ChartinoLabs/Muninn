@@ -90,7 +90,10 @@ class ResultWithNulls(TypedDict):
 
     vrfs: dict[
         Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
+            str,
+            SchemaDoc(
+                text="VRF name or `default` when the CLI omits the VRF context line for the default VRF."
+            ),
         ],
         dict[
             Annotated[str, SchemaDoc(text="IS-IS instance name or number.")],

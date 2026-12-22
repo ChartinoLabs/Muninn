@@ -26,12 +26,7 @@ class ShowIsisNeighborsResultWithNulls(TypedDict):
     """
 
     instances: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="IS-IS instance name or number, or `default` when no heading is shown."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="IS-IS instance name or number.")],
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IS-IS system ID or hostname.")],
             dict[
