@@ -1,12 +1,17 @@
 """IOS-XR bridge-domain overview, including ACs and primary and backup PWs."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr import show_l2vpn_bridge_domain_detail as detail
+from muninn.parsers.cisco_iosxr.show_l2vpn_bridge_domain_detail import (
+    BridgeDomain,
+    VfiName,
+)
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +19,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_bridge_domain import (
         ShowL2vpnBridgeDomainResultWithNulls,
     )
+
+WireId = Annotated[str, SchemaDoc("Pseudowire ID.")]
 
 
 class Wire(TypedDict):
@@ -27,7 +34,7 @@ class Vfi(TypedDict):
     """Named VFI and its peers."""
 
     state: str
-    pseudowires: NotRequired[dict[str, dict[str, Wire]]]
+    pseudowires: NotRequired[dict[NeighborAddress, dict[WireId, Wire]]]
 
 
 class Domain(TypedDict):
@@ -39,15 +46,15 @@ class Domain(TypedDict):
     mac_limit_action: NotRequired[str]
     mac_limit_notification: NotRequired[str]
     evpn_states: NotRequired[list[str]]
-    acs: NotRequired[dict[str, str]]
-    access_pws: NotRequired[dict[str, dict[str, Wire]]]
-    vfis: NotRequired[dict[str, Vfi]]
+    acs: NotRequired[dict[InterfaceName, str]]
+    access_pws: NotRequired[dict[NeighborAddress, dict[WireId, Wire]]]
+    vfis: NotRequired[dict[VfiName, Vfi]]
 
 
 class ShowL2vpnBridgeDomainResult(TypedDict):
     """Qualified service identities and bare names accepted by bd-name."""
 
-    bridge_domains: dict[str, Domain]
+    bridge_domains: dict[BridgeDomain, Domain]
     bridge_domain_names: list[str]
 
 

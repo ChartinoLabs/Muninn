@@ -8,7 +8,13 @@ from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
-from .show_evpn_evi_inclusive_multicast import Origin, add_origin
+from .show_evpn_evi_inclusive_multicast import (
+    EthernetTag,
+    Evi,
+    Origin,
+    OriginatingIp,
+    add_origin,
+)
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_evpn_evi_inclusive_multicast_detail import (
@@ -28,7 +34,7 @@ class Detail(Origin):
     e_tree: NotRequired[str]
 
 
-Origins = dict[str, dict[str, dict[str, Detail]]]
+Origins = dict[Evi, dict[EthernetTag, dict[OriginatingIp, Detail]]]
 
 
 def _attribute(entry: Detail, key: str, value: str) -> None:

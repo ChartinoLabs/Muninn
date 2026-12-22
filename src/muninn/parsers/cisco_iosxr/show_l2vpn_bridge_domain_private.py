@@ -6,7 +6,13 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr import show_l2vpn_bridge_domain_detail as detail
+from muninn.parsers.cisco_iosxr.show_l2vpn_bridge_domain_detail import (
+    BridgeDomain,
+    PwId,
+    VfiName,
+)
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -37,15 +43,15 @@ class Domain(TypedDict):
 
     state: str
     vine_state: NotRequired[str]
-    acs: NotRequired[dict[str, Circuit]]
-    pseudowires: NotRequired[dict[str, dict[str, Wire]]]
-    vfis: NotRequired[dict[str, str]]
+    acs: NotRequired[dict[InterfaceName, Circuit]]
+    pseudowires: NotRequired[dict[NeighborAddress, dict[PwId, Wire]]]
+    vfis: NotRequired[dict[VfiName, str]]
 
 
 class ShowL2vpnBridgeDomainPrivateResult(TypedDict):
     """A bare name may select domains in different bridge groups."""
 
-    bridge_domains: dict[str, Domain]
+    bridge_domains: dict[BridgeDomain, Domain]
 
 
 _MANAGER = re.compile(r"AC Manager state: (?:state )?([^,]+),")

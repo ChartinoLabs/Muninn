@@ -1,15 +1,19 @@
 """Parse IOS-XR 'show evpn evi mac private'."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from .show_evpn_evi_mac_detail import (
     MISSING,
+    BindingAddress,
+    Evi,
+    MacAddress,
     MacEntry,
     add_mac,
     mac_attribute,
@@ -20,6 +24,11 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_evpn_evi_mac_private import (
         ShowEvpnEviMacPrivateResultWithNulls,
     )
+
+BaseField = Annotated[str, SchemaDoc("Field name from the base information line.")]
+SidField = Annotated[
+    str, SchemaDoc("SID component, either `block`, `node`, `func` or `arg`.")
+]
 
 
 class Event(TypedDict):
@@ -35,13 +44,13 @@ class Event(TypedDict):
 class PrivateEntry(MacEntry):
     """Internal MAC state and event history."""
 
-    base_info: NotRequired[dict[str, str | int]]
+    base_info: NotRequired[dict[BaseField, str | int]]
     event_count: NotRequired[int]
     events: NotRequired[list[Event]]
-    sid_structure: NotRequired[dict[str, int]]
+    sid_structure: NotRequired[dict[SidField, int]]
 
 
-PrivateTable = dict[str, dict[str, dict[str, PrivateEntry]]]
+PrivateTable = dict[Evi, dict[MacAddress, dict[BindingAddress, PrivateEntry]]]
 _FIELDS = {
     "ESI Port Key": "esi_port_key",
     "ESI port key": "esi_port_key",

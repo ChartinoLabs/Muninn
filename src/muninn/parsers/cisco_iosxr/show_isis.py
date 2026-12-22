@@ -2,16 +2,23 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis import ShowIsisResultWithNulls
+
+LevelLabel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
+LocatorName = Annotated[str, SchemaDoc("SRv6 locator name.")]
+InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 
 
 class IsisTopologyLevel(TypedDict):
@@ -27,7 +34,7 @@ class IsisTopology(TypedDict):
     """Schema for a topology (e.g., IPv4 Unicast) within an IS-IS instance."""
 
     rib_connected: NotRequired[bool]
-    levels: NotRequired[dict[str, IsisTopologyLevel]]
+    levels: NotRequired[dict[LevelLabel, IsisTopologyLevel]]
     redistributed_protocols: NotRequired[list[str]]
     distance: NotRequired[int]
     advertise_passive_only: NotRequired[bool]
@@ -51,7 +58,7 @@ class IsisSrv6Locator(TypedDict):
 class IsisSrv6(TypedDict):
     """Schema for SRv6 configuration."""
 
-    locators: dict[str, IsisSrv6Locator]
+    locators: dict[LocatorName, IsisSrv6Locator]
 
 
 class IsisInterface(TypedDict):
@@ -85,16 +92,16 @@ class IsisInstance(TypedDict):
     xtc_connection_status: NotRequired[str]
     overload_bit: NotRequired[str]
     maximum_metric: NotRequired[str]
-    topologies: NotRequired[dict[str, IsisTopology]]
+    topologies: NotRequired[dict[AddressFamily, IsisTopology]]
     sr_mpls: NotRequired[IsisSrMpls]
     srv6: NotRequired[IsisSrv6]
-    interfaces: NotRequired[dict[str, IsisInterface]]
+    interfaces: NotRequired[dict[InterfaceName, IsisInterface]]
 
 
 class ShowIsisResult(TypedDict):
     """Schema for 'show isis' parsed output."""
 
-    instances: dict[str, IsisInstance]
+    instances: dict[InstanceId, IsisInstance]
 
 
 # Patterns

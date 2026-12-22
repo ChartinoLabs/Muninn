@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 from ._multicast import XR_INTERFACE, interface, labels, present
@@ -24,7 +25,7 @@ class Groups(TypedDict, total=False):
 class Result(TypedDict):
     """IGMP resource usage."""
 
-    interfaces: NotRequired[dict[str, Groups]]
+    interfaces: NotRequired[dict[InterfaceName, Groups]]
     robustness: NotRequired[int]
     group_interfaces: NotRequired[int]
     max_groups: NotRequired[int]

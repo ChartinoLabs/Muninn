@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -38,7 +39,7 @@ class ShowIpv6NeighborsResult(TypedDict):
     platform state rather than real neighbor relationships.
     """
 
-    neighbors: dict[str, dict[str, Ipv6NeighborEntry]]
+    neighbors: dict[NeighborAddress, dict[LocalInterface, Ipv6NeighborEntry]]
 
 
 # IPv6 neighbor table row pattern for IOS-XR.

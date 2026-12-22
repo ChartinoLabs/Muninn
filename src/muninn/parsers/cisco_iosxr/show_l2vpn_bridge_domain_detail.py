@@ -9,12 +9,13 @@ L2 settings (MAC learning, flooding, snooping, ...).
 
 import re
 from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -22,6 +23,16 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_bridge_domain_detail import (
         ShowL2vpnBridgeDomainDetailResultWithNulls,
     )
+
+TrafficType = Annotated[
+    str, SchemaDoc("Traffic type in lowercase with words separated by underscores.")
+]
+PwId = Annotated[str, SchemaDoc("Pseudowire ID as a number or an EVI and AC ID pair.")]
+Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
+VfiName = Annotated[str, SchemaDoc("Virtual forwarding instance name.")]
+BridgeDomain = Annotated[
+    str, SchemaDoc("Bridge group and bridge domain names separated by a colon.")
+]
 
 
 class FloodingSettings(TypedDict):
@@ -119,7 +130,7 @@ class L2Settings(TypedDict):
     igmp_snooping_profile: NotRequired[str]
     mld_snooping_profile: NotRequired[str]
     storm_control: NotRequired[str]
-    storm_control_policies: NotRequired[dict[str, StormPolicy]]
+    storm_control_policies: NotRequired[dict[TrafficType, StormPolicy]]
     static_mac_addresses: NotRequired[list[str]]
 
 
@@ -201,7 +212,7 @@ class VfiEntry(L2Settings):
     """Schema for a VFI; pseudowires keyed by neighbor then PW ID."""
 
     state: str
-    pseudowires: NotRequired[dict[str, dict[str, PseudowireEntry]]]
+    pseudowires: NotRequired[dict[NeighborAddress, dict[PwId, PseudowireEntry]]]
     drops_illegal_vlan: NotRequired[int]
     drops_illegal_length: NotRequired[int]
 
@@ -267,10 +278,10 @@ class BridgeDomainEntry(L2Settings):
     num_pbbs_up: NotRequired[int]
     num_vnis: NotRequired[int]
     num_vnis_up: NotRequired[int]
-    evpns: NotRequired[dict[str, EvpnEntry]]
-    acs: NotRequired[dict[str, AcEntry]]
-    access_pws: NotRequired[dict[str, dict[str, PseudowireEntry]]]
-    vfis: NotRequired[dict[str, VfiEntry]]
+    evpns: NotRequired[dict[Evi, EvpnEntry]]
+    acs: NotRequired[dict[InterfaceName, AcEntry]]
+    access_pws: NotRequired[dict[NeighborAddress, dict[PwId, PseudowireEntry]]]
+    vfis: NotRequired[dict[VfiName, VfiEntry]]
 
 
 class ShowL2vpnBridgeDomainDetailResult(TypedDict):
@@ -280,7 +291,7 @@ class ShowL2vpnBridgeDomainDetailResult(TypedDict):
     'show l2vpn bridge-domain brief'.
     """
 
-    bridge_domains: dict[str, BridgeDomainEntry]
+    bridge_domains: dict[BridgeDomain, BridgeDomainEntry]
 
 
 # Values that mean "not configured"; the key is omitted instead.

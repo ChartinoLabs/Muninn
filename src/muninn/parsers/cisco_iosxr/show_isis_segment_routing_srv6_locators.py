@@ -1,17 +1,21 @@
 """Parse IOS-XR show isis [instance <instance>] segment-routing srv6 locators."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_segment_routing_srv6_locators import (
         ResultWithNulls,
     )
+
+InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
+LocatorName = Annotated[str, SchemaDoc("SRv6 locator name.")]
 
 
 class Locator(TypedDict):
@@ -26,7 +30,7 @@ class Locator(TypedDict):
 class Result(TypedDict):
     """Locators by instance and name."""
 
-    instances: dict[str, dict[str, Locator]]
+    instances: dict[InstanceId, dict[LocatorName, Locator]]
 
 
 @register(

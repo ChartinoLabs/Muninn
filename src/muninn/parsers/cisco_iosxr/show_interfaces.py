@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -109,7 +110,7 @@ class InterfaceEntry(TypedDict):
     dampening_max_suppress_time: NotRequired[int]
     dampening_restart_penalty: NotRequired[int]
     bundle_member_count: NotRequired[int]
-    bundle_members: NotRequired[dict[str, BundleMember]]
+    bundle_members: NotRequired[dict[InterfaceName, BundleMember]]
     data_rate: NotRequired[InterfaceDataRate]
     counters: NotRequired[InterfaceCounters]
 
@@ -120,7 +121,7 @@ class ShowInterfacesResult(TypedDict):
     Dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # Sentinel values that mean "no data" on IOS-XR and should be omitted.

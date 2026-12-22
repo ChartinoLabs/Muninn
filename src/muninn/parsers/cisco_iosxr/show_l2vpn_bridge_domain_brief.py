@@ -7,18 +7,23 @@ when the terminal width is insufficient for all columns.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_bridge_domain_brief import (
         ShowL2vpnBridgeDomainBriefResultWithNulls,
     )
+
+BridgeDomain = Annotated[
+    str, SchemaDoc("Bridge group and bridge domain names separated by a colon.")
+]
 
 
 class BridgeDomainEntry(TypedDict):
@@ -41,7 +46,7 @@ class BridgeDomainEntry(TypedDict):
 class ShowL2vpnBridgeDomainBriefResult(TypedDict):
     """Schema for 'show l2vpn bridge-domain brief' parsed output."""
 
-    bridge_domains: dict[str, BridgeDomainEntry]
+    bridge_domains: dict[BridgeDomain, BridgeDomainEntry]
 
 
 # Regex to match the first line of a bridge-domain entry.

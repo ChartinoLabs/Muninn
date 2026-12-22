@@ -1,17 +1,20 @@
 """Parser for 'show isis database summary' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_database_summary import (
         ShowIsisDatabaseSummaryResultWithNulls,
     )
+
+InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 
 
 class LspCounts(TypedDict):
@@ -78,7 +81,7 @@ class InstanceSummary(TypedDict):
     """
 
     fragment_zero: NotRequired[FragmentCounts]
-    topologies: NotRequired[dict[str, TopologyCounts]]
+    topologies: NotRequired[dict[AddressFamily, TopologyCounts]]
     all_fragments: NotRequired[FragmentCounts]
 
 
@@ -91,7 +94,7 @@ class ShowIsisDatabaseSummaryResult(TypedDict):
         instances: Mapping of instance ID to its database summary.
     """
 
-    instances: dict[str, InstanceSummary]
+    instances: dict[InstanceId, InstanceSummary]
 
 
 # Instance header: "IS-IS <tag> Database Summary for all LSPs"

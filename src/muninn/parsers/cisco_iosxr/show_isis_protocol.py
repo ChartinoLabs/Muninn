@@ -1,16 +1,26 @@
 """Parse IOS-XR show isis [instance <instance>] protocol."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_protocol import ResultWithNulls
+
+LevelNumber = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
+LspLevel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")
+]
+RouterVrf = Annotated[
+    str, SchemaDoc("VRF name or `default` when no VRF name is shown.")
+]
+InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 
 
 class Level(TypedDict, total=False):
@@ -26,7 +36,7 @@ class Topology(TypedDict, total=False):
     """Address-family configuration."""
 
     rib_connected: bool
-    levels: dict[str, Level]
+    levels: dict[LevelNumber, Level]
     redistributed_protocols: list[str]
     distance: int
     advertise_passive_only: str
@@ -50,27 +60,27 @@ class Router(TypedDict, total=False):
     manual_area_addresses: list[str]
     routing_area_addresses: list[str]
     lsp_mtu: int
-    lsp_full: dict[str, str]
+    lsp_full: dict[LspLevel, str]
     non_stop_forwarding: str
     most_recent_startup_mode: str
     te_connection_status: str
     xtc_connection_status: str
     overload_bit: str
     maximum_metric: str
-    topologies: dict[str, Topology]
+    topologies: dict[AddressFamily, Topology]
     srlb_allocated: bool
     srgb_allocated: bool
     srlb_start: int
     srlb_end: int
     srgb_start: int
     srgb_end: int
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 class Result(TypedDict):
     """Routers by VRF and instance name."""
 
-    vrfs: dict[str, dict[str, Router]]
+    vrfs: dict[RouterVrf, dict[InstanceId, Router]]
 
 
 def _setting(router: Router, line: str) -> None:

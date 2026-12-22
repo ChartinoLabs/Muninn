@@ -2,17 +2,20 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_hsrp_detail import ShowHsrpDetailResultWithNulls
+
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class HsrpStateChangeEntry(TypedDict):
@@ -70,11 +73,11 @@ class HsrpDetailGroupEntry(TypedDict):
 class HsrpDetailInterfaceEntry(TypedDict):
     """Schema for HSRP groups under one interface, bucketed by address family."""
 
-    ipv4_groups: NotRequired[dict[str, HsrpDetailGroupEntry]]
-    ipv6_groups: NotRequired[dict[str, HsrpDetailGroupEntry]]
+    ipv4_groups: NotRequired[dict[GroupNumber, HsrpDetailGroupEntry]]
+    ipv6_groups: NotRequired[dict[GroupNumber, HsrpDetailGroupEntry]]
 
 
-ShowHsrpDetailResult = dict[str, HsrpDetailInterfaceEntry]
+ShowHsrpDetailResult = dict[InterfaceName, HsrpDetailInterfaceEntry]
 
 # GigabitEthernet0/0/0/2 - IPv6 Group 1 (version 2)
 _HEADER_RE = re.compile(

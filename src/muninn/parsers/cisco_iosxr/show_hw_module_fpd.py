@@ -1,17 +1,21 @@
 """Parser for 'show hw-module fpd' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_hw_module_fpd import (
         ShowHwModuleFpdResultWithNulls,
     )
+
+FpdName = Annotated[str, SchemaDoc("Device name from the FPD device column.")]
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class FpdDevice(TypedDict):
@@ -29,14 +33,14 @@ class FpdLocation(TypedDict):
     """Schema for one card location."""
 
     card_type: str
-    fpds: dict[str, FpdDevice]
+    fpds: dict[FpdName, FpdDevice]
 
 
 class ShowHwModuleFpdResult(TypedDict):
     """Schema for 'show hw-module fpd' parsed output."""
 
     auto_upgrade_enabled: NotRequired[bool]
-    locations: dict[str, FpdLocation]
+    locations: dict[NodeLocation, FpdLocation]
 
 
 _NA_SENTINELS = frozenset({"", "N/A", "-"})

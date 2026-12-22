@@ -1,11 +1,12 @@
 """Parse IOS XR show install active summary."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -13,12 +14,14 @@ if TYPE_CHECKING:
         ActiveSummaryWithNulls,
     )
 
+PackageName = Annotated[str, SchemaDoc("Package name.")]
+
 
 class ActiveSummary(TypedDict):
     """Software release and optional package versions."""
 
     label: str
-    packages: dict[str, str]
+    packages: dict[PackageName, str]
 
 
 @register(OS.CISCO_IOSXR, r"show install active summary")
