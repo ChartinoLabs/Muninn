@@ -24,22 +24,6 @@ class RoutePathModel(MuninnModel):
     origin: str | None = None
 
 
-class RouteEntryModel(MuninnModel):
-    """First advertisement and further paths keyed by next hop."""
-
-    status_codes: str
-    next_hop: str
-    metric: int | None = None
-    local_pref: int | None = None
-    weight: int
-    path: str | None = None
-    origin: str | None = None
-    additional_paths: (
-        dict[Annotated[str, SchemaDoc(text="Next-hop IPv4 address.")], RoutePathModel]
-        | None
-    ) = None
-
-
 class ShowIpBgpNeighborsAdvertisedRoutesModel(MuninnModel):
     """Schema for 'show ip bgp neighbors advertised-routes' parsed output."""
 
@@ -53,7 +37,7 @@ class ShowIpBgpNeighborsAdvertisedRoutesModel(MuninnModel):
                     text="Advertised IPv4 network with or without a prefix length."
                 ),
             ],
-            RouteEntryModel,
+            list[RoutePathModel],
         ]
         | None
     ) = None

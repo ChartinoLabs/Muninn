@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIpBgpNeighborsAdvertisedRoutesResultWithNulls,
     )
 
-NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
 Network = Annotated[
     str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
 ]
@@ -33,18 +32,12 @@ class RoutePath(TypedDict):
     origin: NotRequired[str]
 
 
-class RouteEntry(RoutePath):
-    """First advertisement and further paths keyed by next hop."""
-
-    additional_paths: NotRequired[dict[NextHopAddress, RoutePath]]
-
-
 class ShowIpBgpNeighborsAdvertisedRoutesResult(TypedDict):
     """Schema for 'show ip bgp neighbors advertised-routes' parsed output."""
 
     local_router_id: str
     table_version: int
-    routes: NotRequired[dict[Network, RouteEntry]]
+    routes: NotRequired[dict[Network, list[RoutePath]]]
     total_prefixes: NotRequired[int]
     route_distinguisher: NotRequired[str]
     vrf: NotRequired[str]
@@ -73,11 +66,16 @@ _PREFIX_RE = re.compile(rf"({IPV4_ADDRESS}(?:/\d+)?)")
 
 def _parse_path(status: str, line: str, header: str) -> RoutePath:
     # The numeric columns are right-aligned, even on continuation lines.
+    hop_start = header.index("Next")
     metric = header.index("Metric")
     pref = header.index("LocPrf")
     weight = header.index("Weight")
     path = header.index("Path")
-    hop = line[header.index("Next") : metric].strip()
+    # Wide metrics extend left of the Metric heading into the next-hop column.
+    hop = line[hop_start:metric].strip()
+    if len(parts := hop.split()) == 2:
+        hop = parts[0]
+        metric = line.rindex(parts[1], hop_start, metric)
     tail = line[path:].strip()
     if not re.fullmatch(IPV4_ADDRESS, hop):
         msg = f"Invalid advertised route: {line}"
@@ -97,21 +95,6 @@ def _parse_path(status: str, line: str, header: str) -> RoutePath:
     if value := tail.removesuffix(origin).strip():
         entry["path"] = value
     return entry
-
-
-def _store_path(routes: dict[str, RouteEntry], network: str, path: RoutePath) -> None:
-    if network not in routes:
-        routes[network] = RouteEntry(**path)
-        return
-    route = routes[network]
-    hop = path["next_hop"]
-    if hop == route["next_hop"]:
-        # Repeated advertisements for the same hop replace the previous value.
-        routes[network] = RouteEntry(**path)
-        if "additional_paths" in route:
-            routes[network]["additional_paths"] = route["additional_paths"]
-        return
-    route.setdefault("additional_paths", {})[hop] = path
 
 
 def _parse_table(
@@ -147,7 +130,8 @@ def _parse_table(
             pending = None
         else:
             continue
-        _store_path(result["routes"], network, _parse_path(status, raw, header))
+        path = _parse_path(status, raw, header)
+        result["routes"].setdefault(network, []).append(path)
     if pending:
         msg = "Incomplete advertised routes table"
         raise ValueError(msg)
@@ -160,6 +144,11 @@ def _parse_table(
     doc_template=(
         "show ip bgp [<address-family>] neighbors <neighbor> advertised-routes"
     ),
+)
+@register(
+    OS.CISCO_IOS,
+    rf"show ip bgp neighbors (?P<neighbor>{IPV4_ADDRESS}) advertised-routes",
+    doc_template="show ip bgp neighbors <neighbor> advertised-routes",
 )
 @register(OS.CISCO_IOS, "show ip bgp neighbors advertised-routes")
 class ShowIpBgpNeighborsAdvertisedRoutesParser(

@@ -20,24 +20,6 @@ class RoutePathWithNulls(TypedDict):
     origin: str | None
 
 
-class RouteEntryWithNulls(TypedDict):
-    """First advertisement and further paths keyed by next hop."""
-
-    status_codes: str
-    next_hop: str
-    metric: int | None
-    local_pref: int | None
-    weight: int
-    path: str | None
-    origin: str | None
-    additional_paths: (
-        dict[
-            Annotated[str, SchemaDoc(text="Next-hop IPv4 address.")], RoutePathWithNulls
-        ]
-        | None
-    )
-
-
 class ShowIpBgpNeighborsAdvertisedRoutesResultWithNulls(TypedDict):
     """Schema for 'show ip bgp neighbors advertised-routes' parsed output."""
 
@@ -51,7 +33,7 @@ class ShowIpBgpNeighborsAdvertisedRoutesResultWithNulls(TypedDict):
                     text="Advertised IPv4 network with or without a prefix length."
                 ),
             ],
-            RouteEntryWithNulls,
+            list[RoutePathWithNulls],
         ]
         | None
     )
