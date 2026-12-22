@@ -28,7 +28,6 @@ class PppAtmSessionRowWithNulls(TypedDict):
 class ShowPppAtmSessionResultWithNulls(TypedDict):
     """Schema for 'show pppatm session' parsed output."""
 
-    summary_lines: list[str] | None
     sessions_in_state: str | None
     sessions_total: int | None
     sessions: (
@@ -36,7 +35,7 @@ class ShowPppAtmSessionResultWithNulls(TypedDict):
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Unique session ID or ATM interface name when the ID is unavailable."
+                    text="Unique session ID or ATM interface name when the ID is `N/A`."
                 ),
             ],
             PppAtmSessionRowWithNulls,

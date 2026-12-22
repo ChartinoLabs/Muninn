@@ -18,7 +18,8 @@ SecurityModel = Annotated[
     str, SchemaDoc("SNMP security model including the security level when shown.")
 ]
 ContextName = Annotated[
-    str, SchemaDoc("SNMP context name or `<default>` when none is specified.")
+    str,
+    SchemaDoc("SNMP context name or `<no context specified>` when none is specified."),
 ]
 
 
@@ -49,7 +50,7 @@ class ShowSnmpGroupParser(
             if entry:
                 model = entry["security_model"]
                 if model.startswith("v3"):
-                    context = entry.get("context_name", "<default>")
+                    context = entry.get("context_name", "<no context specified>")
                     groups.setdefault(entry["group_name"], {}).setdefault(model, {})[
                         context
                     ] = entry

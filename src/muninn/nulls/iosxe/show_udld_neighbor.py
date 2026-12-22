@@ -22,21 +22,12 @@ class ShowUdldNeighborResultWithNulls(TypedDict):
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
-        UdldNeighborEntryWithNulls,
-    ]
-    total_bidirectional_entries: int
-    additional_neighbors: (
         dict[
-            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            Annotated[str, SchemaDoc(text="Neighbor's device name.")],
             dict[
-                Annotated[
-                    str,
-                    SchemaDoc(
-                        text="Neighbor's device name and port ID separated by a colon."
-                    ),
-                ],
+                Annotated[str, SchemaDoc(text="Neighbor's port the link connects to.")],
                 UdldNeighborEntryWithNulls,
             ],
-        ]
-        | None
-    )
+        ],
+    ]
+    total_bidirectional_entries: int

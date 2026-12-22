@@ -49,9 +49,23 @@ class SwitchPowerDetailWithNulls(TypedDict):
 class ShowPowerDetailResultWithNulls(TypedDict):
     """Schema for 'show power' and 'show power detail' parsed output."""
 
-    switches: dict[
-        Annotated[
-            str, SchemaDoc(text="Switch number or `1` when no switch heading is shown.")
-        ],
-        SwitchPowerDetailWithNulls,
-    ]
+    power_supplies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power supply label, such as `PS1`.")],
+            PowerSupplyEntryWithNulls,
+        ]
+        | None
+    )
+    fan_trays: (
+        dict[
+            Annotated[str, SchemaDoc(text="Fan tray label, such as `FT1`.")],
+            FanTrayEntryWithNulls,
+        ]
+        | None
+    )
+    switches: (
+        dict[
+            Annotated[str, SchemaDoc(text="Switch number.")], SwitchPowerDetailWithNulls
+        ]
+        | None
+    )

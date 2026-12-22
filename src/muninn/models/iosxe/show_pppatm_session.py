@@ -30,7 +30,6 @@ class PppAtmSessionRowModel(MuninnModel):
 class ShowPppAtmSessionModel(MuninnModel):
     """Schema for 'show pppatm session' parsed output."""
 
-    summary_lines: list[str] | None = None
     sessions_in_state: str | None = None
     sessions_total: int | None = None
     sessions: (
@@ -38,7 +37,7 @@ class ShowPppAtmSessionModel(MuninnModel):
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Unique session ID or ATM interface name when the ID is unavailable."
+                    text="Unique session ID or ATM interface name when the ID is `N/A`."
                 ),
             ],
             PppAtmSessionRowModel,

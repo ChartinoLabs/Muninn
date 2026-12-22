@@ -50,20 +50,21 @@ def test_empty_switching(command: str, response: str) -> None:
 
 
 def test_shared_segment() -> None:
-    """Two UDLD peers can advertise the same port name on one segment."""
-    result = Muninn().parse(
-        "ios-xe",
-        "show udld neighbors",
-        "Et0/1 peer2 2 Et0/2 Bidirectional\nEt0/1 peer1 1 Et0/2 Bidirectional\n"
-        "Total number of bidirectional entries displayed: 2",
+    """Keep both remote ports and multiple devices on one local interface."""
+    fixture = (
+        Path(__file__).parent
+        / "parsers/iosxe/show_udld_neighbors/011_iol_final/input.txt"
     )
-    assert result["neighbors"]["Ethernet0/1"]["device_name"] == "peer1"
-    assert (
-        result["additional_neighbors"]["Ethernet0/1"]["peer2:Ethernet0/2"][
-            "device_name"
-        ]
-        == "peer2"
+    output = fixture.read_text().replace("Et0/2", "Et0/1", 1)
+    peer = output.splitlines()[2].replace("2039881", "peer2")
+    output = output.replace("Total number", f"{peer}\n\nTotal number").replace(
+        "displayed: 2", "displayed: 3"
     )
+    result = Muninn().parse("ios-xe", "show udld neighbors", output)
+    peers = result["neighbors"]["Ethernet0/1"]
+    assert set(peers["2039881"]) == {"Ethernet0/1", "Ethernet0/2"}
+    assert peers["peer2"]["Ethernet0/1"]["device_name"] == "peer2"
+    assert result["total_bidirectional_entries"] == 3
 
 
 def test_trunk_tables_by_port() -> None:

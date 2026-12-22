@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 SessionKey = Annotated[
     str,
-    SchemaDoc("Unique session ID or ATM interface name when the ID is unavailable."),
+    SchemaDoc("Unique session ID or ATM interface name when the ID is `N/A`."),
 ]
 
 
@@ -39,7 +39,6 @@ class PppAtmSessionRow(TypedDict):
 class ShowPppAtmSessionResult(TypedDict):
     """Schema for 'show pppatm session' parsed output."""
 
-    summary_lines: NotRequired[list[str]]
     sessions_in_state: NotRequired[str]
     sessions_total: NotRequired[int]
     sessions: NotRequired[dict[SessionKey, PppAtmSessionRow]]
@@ -121,10 +120,9 @@ def _parse_pppatm_row(line: str) -> PppAtmSessionRow | None:
 class _PppAtmAcc:
     """Mutable state for PPPoATM session parse."""
 
-    __slots__ = ("summary_lines", "sessions_in_state", "sessions_total", "sessions")
+    __slots__ = ("sessions_in_state", "sessions_total", "sessions")
 
     def __init__(self) -> None:
-        self.summary_lines: list[str] = []
         self.sessions_in_state: str | None = None
         self.sessions_total: int | None = None
         self.sessions: dict[str, PppAtmSessionRow] = {}
@@ -134,7 +132,6 @@ class _PppAtmAcc:
         if not s:
             return
         if s.lower().startswith("show pppatm"):
-            self.summary_lines.append(s)
             return
         sm = _STATE_RE.match(s)
         if sm:
@@ -155,8 +152,6 @@ class _PppAtmAcc:
             msg = "No PPPoATM session data parsed"
             raise ValueError(msg)
         result = ShowPppAtmSessionResult()
-        if self.summary_lines:
-            result["summary_lines"] = self.summary_lines
         if self.sessions_in_state is not None:
             result["sessions_in_state"] = self.sessions_in_state
         if self.sessions_total is not None:
