@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -83,7 +84,7 @@ class ShowIpRouteOspfResult(TypedDict):
     """Schema for 'show ip route ospf' parsed output."""
 
     vrf: str
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 def _is_age_token(token: str) -> bool:

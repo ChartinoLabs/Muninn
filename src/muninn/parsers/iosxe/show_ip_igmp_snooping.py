@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -39,7 +40,7 @@ class ShowIpIgmpSnoopingResult(TypedDict):
     """Snooping configuration by scope."""
 
     global_settings: NotRequired[Settings]
-    vlans: NotRequired[dict[str, Settings]]
+    vlans: NotRequired[dict[VlanId, Settings]]
 
 
 def _setting(settings: Settings, key: str, value: str) -> None:

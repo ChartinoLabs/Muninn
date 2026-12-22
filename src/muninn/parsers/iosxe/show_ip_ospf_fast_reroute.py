@@ -1,18 +1,22 @@
 """Parser for 'show ip ospf fast-reroute' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_fast_reroute import (
         ShowIpOspfFastRerouteResultWithNulls,
     )
+
+TiebreakerName = Annotated[str, SchemaDoc("Fast reroute tiebreaker name.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 # Header line: OSPF Router with ID (X.X.X.X) (Process ID N)
 _PROCESS_HEADER_RE = re.compile(
@@ -47,7 +51,7 @@ class AreaFrrEntry(TypedDict):
     """Schema for per-area fast-reroute configuration."""
 
     topology: NotRequired[str]
-    tiebreakers: NotRequired[dict[str, TiebreakerEntry]]
+    tiebreakers: NotRequired[dict[TiebreakerName, TiebreakerEntry]]
 
 
 class ProcessEntry(TypedDict):
@@ -55,13 +59,13 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     configured: NotRequired[bool]
-    areas: NotRequired[dict[str, AreaFrrEntry]]
+    areas: NotRequired[dict[AreaId, AreaFrrEntry]]
 
 
 class ShowIpOspfFastRerouteResult(TypedDict):
     """Schema for 'show ip ospf fast-reroute' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessId, ProcessEntry]
 
 
 def _try_area_detail(

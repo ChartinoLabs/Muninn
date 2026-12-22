@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -29,7 +30,7 @@ class PimInterface(TypedDict):
 class ShowIpPimVrfInterfaceResult(TypedDict):
     """Fields reported by show ip pim vrf interface."""
 
-    interfaces: dict[str, PimInterface]
+    interfaces: dict[InterfaceName, PimInterface]
 
 
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) interface")

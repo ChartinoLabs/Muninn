@@ -86,7 +86,9 @@ class ShowIpRouteSummaryResultModel(MuninnModel):
 class ShowIpRouteVrfSummaryModel(MuninnModel):
     """Schema for 'show ip route vrf <name> summary' parsed output on IOS-XE."""
 
-    vrfs: dict[str, ShowIpRouteSummaryResultModel]
+    vrfs: dict[
+        Annotated[str, SchemaDoc(text="VRF name.")], ShowIpRouteSummaryResultModel
+    ]
 
     @classmethod
     def parse(cls, output: str) -> Self:

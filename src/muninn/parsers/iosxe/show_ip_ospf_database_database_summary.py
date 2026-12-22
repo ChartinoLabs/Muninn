@@ -1,18 +1,24 @@
 """Parser for 'show ip ospf database database-summary' on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_database_database_summary import (
         ShowIpOspfDatabaseDatabaseSummaryResultWithNulls,
     )
+
+LsaType = Annotated[
+    str, SchemaDoc("LSA type from the summary table, such as `Summary Net`.")
+]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_HEADER_RE = re.compile(
     r"OSPF Router with ID \((" + IPV4_ADDRESS + r")\)"
@@ -46,7 +52,7 @@ class LsaCountEntry(TypedDict):
 class AreaSummaryEntry(TypedDict):
     """Database summary for a single OSPF area."""
 
-    lsa_types: dict[str, LsaCountEntry]
+    lsa_types: dict[LsaType, LsaCountEntry]
     subtotal: NotRequired[LsaCountEntry]
     prefixes_redistributed_type_7: NotRequired[int]
 
@@ -54,7 +60,7 @@ class AreaSummaryEntry(TypedDict):
 class ProcessSummaryEntry(TypedDict):
     """Database summary for an entire OSPF process."""
 
-    lsa_types: dict[str, LsaCountEntry]
+    lsa_types: dict[LsaType, LsaCountEntry]
     total: NotRequired[LsaCountEntry]
     non_self: NotRequired[int]
     prefixes_redistributed_type_5: NotRequired[int]
@@ -64,11 +70,11 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process database summary."""
 
     router_id: str
-    areas: NotRequired[dict[str, AreaSummaryEntry]]
+    areas: NotRequired[dict[AreaId, AreaSummaryEntry]]
     process_summary: NotRequired[ProcessSummaryEntry]
 
 
-ShowIpOspfDatabaseDatabaseSummaryResult = dict[str, ProcessEntry]
+ShowIpOspfDatabaseDatabaseSummaryResult = dict[ProcessId, ProcessEntry]
 
 
 def _is_section_boundary(line: str) -> bool:

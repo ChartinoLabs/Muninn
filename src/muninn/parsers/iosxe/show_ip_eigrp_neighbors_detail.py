@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -37,7 +38,7 @@ class EigrpDetailNeighborEntry(TypedDict):
 class ShowIpEigrpNeighborsDetailResult(TypedDict):
     """Schema for 'show ip eigrp neighbors detail' parsed output."""
 
-    neighbors: dict[str, dict[str, EigrpDetailNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborAddress, EigrpDetailNeighborEntry]]
 
 
 # --- Compiled regex patterns ---

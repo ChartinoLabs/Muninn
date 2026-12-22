@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,7 +32,7 @@ class EigrpNeighborEntry(TypedDict):
 class ShowIpEigrpNeighborsResult(TypedDict):
     """Schema for 'show ip eigrp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, EigrpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborAddress, EigrpNeighborEntry]]
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp neighbors")

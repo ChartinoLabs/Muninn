@@ -29,6 +29,7 @@ from muninn.parsers.ios.show_ip_route_summary import (
     _parse_all_lines,
 )
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -42,7 +43,7 @@ __all__ = ["ShowIpRouteVrfSummaryParser"]
 class ShowIpRouteVrfSummaryResult(TypedDict):
     """Schema for 'show ip route vrf <name> summary' parsed output on IOS-XE."""
 
-    vrfs: dict[str, ShowIpRouteSummaryResult]
+    vrfs: dict[VrfName, ShowIpRouteSummaryResult]
 
 
 # Header marking the start of a new VRF block.  The token captured here is

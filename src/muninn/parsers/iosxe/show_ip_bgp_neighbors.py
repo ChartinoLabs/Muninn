@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -78,7 +79,7 @@ class NeighborEntry(TypedDict):
     connections_established: NotRequired[int]
     connections_dropped: NotRequired[int]
     last_reset: NotRequired[str]
-    address_families: NotRequired[dict[str, AddressFamilyInfo]]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -88,7 +89,7 @@ class NeighborEntry(TypedDict):
 class ShowIpBgpNeighborsResult(TypedDict):
     """Schema for 'show ip bgp neighbors' parsed output on IOS-XE."""
 
-    neighbors: dict[str, NeighborEntry]
+    neighbors: dict[NeighborAddress, NeighborEntry]
 
 
 # --- Compiled regex patterns ---

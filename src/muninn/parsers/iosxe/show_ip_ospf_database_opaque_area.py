@@ -1,18 +1,24 @@
 """Parser for 'show ip ospf database opaque-area' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_database_opaque_area import (
         ShowIpOspfDatabaseOpaqueAreaResultWithNulls,
     )
+
+LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
+AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
+SectionType = Annotated[str, SchemaDoc("Opaque LSA type from the section heading.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class OpaqueAreaLsaEntry(TypedDict):
@@ -29,26 +35,26 @@ class LsaTypeSection(TypedDict):
     """Schema for a section of LSAs of a given type within an area."""
 
     area: str
-    lsas: dict[str, dict[str, OpaqueAreaLsaEntry]]
+    lsas: dict[LinkStateId, dict[AdvertisingRouter, OpaqueAreaLsaEntry]]
 
 
 class OpaqueTypeSection(TypedDict):
     """Area tables for one opaque LSA type."""
 
-    areas: dict[str, LsaTypeSection]
+    areas: dict[AreaId, LsaTypeSection]
 
 
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    sections: NotRequired[dict[str, OpaqueTypeSection]]
+    sections: NotRequired[dict[SectionType, OpaqueTypeSection]]
 
 
 class ShowIpOspfDatabaseOpaqueAreaResult(TypedDict):
     """Schema for 'show ip ospf database opaque-area' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessId, ProcessEntry]
 
 
 # --- Regex patterns ---

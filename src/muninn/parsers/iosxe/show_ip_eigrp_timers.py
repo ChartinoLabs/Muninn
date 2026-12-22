@@ -1,16 +1,23 @@
 """Parser for 'show ip eigrp timers' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_eigrp_timers import ShowIpEigrpTimersResultWithNulls
+
+TimerName = Annotated[str, SchemaDoc("Timer name.")]
+ProcessName = Annotated[
+    str, SchemaDoc("EIGRP process name in lowercase, such as `hello` or `sia`.")
+]
+AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class TimerAttributes(TypedDict):
@@ -22,7 +29,7 @@ class TimerAttributes(TypedDict):
 class InterfaceTimers(TypedDict):
     """Schema for interface-scoped timers."""
 
-    interfaces: dict[str, TimerAttributes]
+    interfaces: dict[InterfaceName, TimerAttributes]
 
 
 class TimerEntries(TypedDict):
@@ -34,19 +41,19 @@ class TimerEntries(TypedDict):
 class EigrpProcessTimers(TypedDict):
     """Schema for timers within a single EIGRP process section."""
 
-    timers: NotRequired[dict[str, InterfaceTimers | TimerEntries]]
+    timers: NotRequired[dict[TimerName, InterfaceTimers | TimerEntries]]
 
 
 class EigrpInstanceTimers(TypedDict):
     """Schema for timers within a single EIGRP AS instance."""
 
-    processes: NotRequired[dict[str, EigrpProcessTimers]]
+    processes: NotRequired[dict[ProcessName, EigrpProcessTimers]]
 
 
 class ShowIpEigrpTimersResult(TypedDict):
     """Schema for 'show ip eigrp timers' parsed output."""
 
-    instances: dict[str, EigrpInstanceTimers]
+    instances: dict[AsNumber, EigrpInstanceTimers]
 
 
 _COMMAND_LINE = "show ip eigrp timers"

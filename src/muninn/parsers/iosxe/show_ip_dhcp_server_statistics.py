@@ -1,11 +1,12 @@
 """Parse IOS-XE show ip dhcp server statistics output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -13,13 +14,30 @@ if TYPE_CHECKING:
         ShowIpDhcpServerStatisticsResultWithNulls,
     )
 
+ServerCounter = Annotated[
+    str,
+    SchemaDoc(
+        "DHCP server counter name in lowercase with words separated by underscores."
+    ),
+]
+Direction = Annotated[
+    str, SchemaDoc("Message direction, either `received`, `sent` or `forwarded`.")
+]
+MessageType = Annotated[str, SchemaDoc("DHCP or BOOTP message type.")]
+DpmCounter = Annotated[
+    str,
+    SchemaDoc(
+        "DHCP-DPM counter name in lowercase with words separated by underscores."
+    ),
+]
+
 
 class ShowIpDhcpServerStatisticsResult(TypedDict):
     """Server counters, message counts by direction, and DHCP-DPM counters."""
 
-    counters: NotRequired[dict[str, int]]
-    messages: NotRequired[dict[str, dict[str, int]]]
-    dhcp_dpm: NotRequired[dict[str, int]]
+    counters: NotRequired[dict[ServerCounter, int]]
+    messages: NotRequired[dict[Direction, dict[MessageType, int]]]
+    dhcp_dpm: NotRequired[dict[DpmCounter, int]]
 
 
 _COUNTERS = {

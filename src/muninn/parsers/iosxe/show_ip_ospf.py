@@ -2,16 +2,23 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf import ShowIpOspfResultWithNulls
+
+RedistributionSourceKey = Annotated[
+    str,
+    SchemaDoc("Redistributed protocol with its process ID or AS number when shown."),
+]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class AreaRange(TypedDict):
@@ -55,7 +62,7 @@ class AreaEntry(TypedDict):
     is_active: bool
     no_summary: NotRequired[bool]
     default_route_cost: NotRequired[int]
-    ranges: NotRequired[dict[str, AreaRange]]
+    ranges: NotRequired[dict[Prefix, AreaRange]]
     num_interfaces: NotRequired[int]
     num_loopback_interfaces: NotRequired[int]
     authentication: NotRequired[str]
@@ -133,20 +140,20 @@ class OspfProcessEntry(TypedDict):
     max_lsa_reset_time_mins: NotRequired[int]
     max_lsa_ignore_count_allowed: NotRequired[int]
     max_lsa_current_ignore_count: NotRequired[int]
-    redistribution: NotRequired[dict[str, RedistributionSource]]
+    redistribution: NotRequired[dict[RedistributionSourceKey, RedistributionSource]]
     redistribution_max_prefixes: NotRequired[int]
     redistribution_warning_threshold_pct: NotRequired[int]
     default_route: NotRequired[DefaultRoute]
     max_metric: NotRequired[MaxMetric]
     graceful_restart_helper: NotRequired[bool]
     rfc1583_compatible: NotRequired[bool]
-    areas: NotRequired[dict[str, AreaEntry]]
+    areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
 class ShowIpOspfResult(TypedDict):
     """Schema for 'show ip ospf' parsed output."""
 
-    processes: dict[str, OspfProcessEntry]
+    processes: dict[ProcessId, OspfProcessEntry]
 
 
 _PROCESS_HEADER = re.compile(

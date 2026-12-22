@@ -1,17 +1,20 @@
 """Parser for 'show ip ospf ls-distribution' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_ls_distribution import (
         ShowIpOspfLsDistributionResultWithNulls,
     )
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_HEADER_RE = re.compile(r"OSPF Router with ID \((\S+)\) \(Process ID (\d+)\)")
 _LS_DIST_RE = re.compile(r"OSPF LS Distribution is (Enabled|Disabled)")
@@ -30,7 +33,7 @@ class ShowIpOspfLsDistributionResult(TypedDict):
     Keyed by OSPF process ID (as string).
     """
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessId, ProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf ls-distribution")

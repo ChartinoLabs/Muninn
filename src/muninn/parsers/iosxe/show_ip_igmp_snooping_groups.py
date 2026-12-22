@@ -1,13 +1,14 @@
 """Parse IOS-XE show ip igmp snooping groups."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import INTERFACE_NAME_RE, IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +16,8 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_igmp_snooping_groups import (
         ShowIpIgmpSnoopingGroupsResultWithNulls,
     )
+
+GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 class Group(TypedDict):
@@ -28,7 +31,7 @@ class Group(TypedDict):
 class ShowIpIgmpSnoopingGroupsResult(TypedDict):
     """Groups by VLAN and address."""
 
-    vlans: dict[str, dict[str, Group]]
+    vlans: dict[VlanId, dict[GroupAddress, Group]]
 
 
 def _group(kind: str, columns: str, blank_version: bool) -> Group:

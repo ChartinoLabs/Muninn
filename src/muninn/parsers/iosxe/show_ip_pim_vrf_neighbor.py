@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ class PimNeighbor(TypedDict):
 class ShowIpPimVrfNeighborResult(TypedDict):
     """Fields reported by show ip pim vrf neighbor."""
 
-    neighbors: dict[str, dict[str, PimNeighbor]]
+    neighbors: dict[LocalInterface, dict[NeighborAddress, PimNeighbor]]
 
 
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) neighbor")

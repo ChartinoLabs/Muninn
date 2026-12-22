@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,7 +30,7 @@ class InterfaceBriefEntry(TypedDict):
 class ShowIpInterfaceBriefResult(TypedDict):
     """Schema for 'show ip interface brief' parsed output."""
 
-    interfaces: dict[str, InterfaceBriefEntry]
+    interfaces: dict[InterfaceName, InterfaceBriefEntry]
 
 
 @register(OS.CISCO_IOS, "show ip interface brief")

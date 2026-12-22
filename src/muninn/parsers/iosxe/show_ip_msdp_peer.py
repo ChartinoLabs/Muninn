@@ -8,6 +8,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -51,7 +52,7 @@ class Peer(TypedDict, total=False):
 class ShowIpMsdpPeerResult(TypedDict):
     """Peers by address."""
 
-    peers: dict[str, Peer]
+    peers: dict[NeighborAddress, Peer]
 
 
 def _state(peer: Peer, line: str) -> None:

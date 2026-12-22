@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -48,7 +49,7 @@ class ShowIpEigrpInterfacesResult(TypedDict):
     named_mode: bool
     vrf: NotRequired[str]
     name: NotRequired[str]
-    interfaces: dict[str, EigrpInterfaceEntry]
+    interfaces: dict[InterfaceName, EigrpInterfaceEntry]
 
 
 _HEADER_PATTERN = re.compile(
