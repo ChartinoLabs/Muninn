@@ -37,6 +37,6 @@ class OspfFloodListProcessEntryWithNulls(TypedDict):
 
 
 ShowIpOspfFloodListResultWithNulls = dict[
-    Annotated[str, SchemaDoc(text="OSPF process number.")],
+    Annotated[str, SchemaDoc(text="OSPF process name or number.")],
     OspfFloodListProcessEntryWithNulls,
 ]

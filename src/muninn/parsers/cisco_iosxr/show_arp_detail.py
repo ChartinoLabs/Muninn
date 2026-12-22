@@ -7,14 +7,13 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE, MAC_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_arp_detail import ShowArpDetailResultWithNulls
 
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 

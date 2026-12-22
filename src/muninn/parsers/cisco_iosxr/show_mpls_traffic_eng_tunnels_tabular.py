@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 TunnelId = Annotated[str, SchemaDoc("Tunnel ID.")]
 LspRole = Annotated[str, SchemaDoc("LSP role, such as `Tail`.")]
-SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
 DestinationAddress = Annotated[str, SchemaDoc("Destination IP address.")]
 TunnelName = Annotated[str, SchemaDoc("Tunnel name.")]
 

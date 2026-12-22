@@ -8,14 +8,13 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._process_locations import process_locations
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_processes import ProcessesWithNulls
 
 ThreadId = Annotated[str, SchemaDoc("Thread ID.")]
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 JobId = Annotated[str, SchemaDoc("Job ID.")]
 
 

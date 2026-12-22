@@ -38,7 +38,7 @@ class ShowIpOspfRetransmissionListModel(MuninnModel):
     """Schema for 'show ip ospf retransmission-list' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")],
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
         OspfProcessRetransmissionEntryModel,
     ]
 

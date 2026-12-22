@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -21,7 +21,6 @@ SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
 TrayLabel = Annotated[
     str, SchemaDoc("Fan tray or module label, such as `FT1` or `FM0`.")
 ]
-SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 
 
 class PowerSupplyFanEntry(TypedDict):

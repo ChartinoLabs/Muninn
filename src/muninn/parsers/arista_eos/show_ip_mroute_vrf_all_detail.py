@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc, VrfName
+from muninn.schema import GroupAddress, InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 SourceAddress = Annotated[
     str, SchemaDoc("Multicast source address or `*` for any source.")
 ]
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 # VRF header: "VRF:default" or "VRF:FOO"

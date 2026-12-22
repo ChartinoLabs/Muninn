@@ -5,7 +5,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
-    Annotated,
     Any,
     ClassVar,
     Literal,
@@ -17,7 +16,7 @@ from typing import (
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import DeviceId, LocalInterface, SchemaDoc
+from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,7 +25,6 @@ if TYPE_CHECKING:
         ShowCdpNeighborsDetailResultWithNulls,
     )
 
-PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 OptionalStringField = Literal[
     "system_name",

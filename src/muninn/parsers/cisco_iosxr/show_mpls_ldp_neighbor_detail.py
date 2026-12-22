@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import AddressFamily, LdpPeerId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -18,13 +18,9 @@ if TYPE_CHECKING:
         ShowMplsLdpNeighborDetailResultWithNulls,
     )
 
-LdpFamily = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
 
 TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
 CapabilityCode = Annotated[str, SchemaDoc("LDP capability code in hexadecimal.")]
-PeerId = Annotated[
-    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
-]
 
 
 class LdpTcpConnection(TypedDict):
@@ -72,10 +68,10 @@ class LdpNeighborDetailEntry(TypedDict):
     messages_received: NotRequired[int]
     advertisement_mode: NotRequired[str]
     up_time: NotRequired[str]
-    discovery: NotRequired[dict[LdpFamily, int]]
-    discovery_sources: NotRequired[dict[LdpFamily, LdpDiscoverySources]]
-    addresses: NotRequired[dict[LdpFamily, int]]
-    bound_addresses: NotRequired[dict[LdpFamily, list[str]]]
+    discovery: NotRequired[dict[AddressFamily, int]]
+    discovery_sources: NotRequired[dict[AddressFamily, LdpDiscoverySources]]
+    addresses: NotRequired[dict[AddressFamily, int]]
+    bound_addresses: NotRequired[dict[AddressFamily, list[str]]]
     peer_holdtime_seconds: NotRequired[int]
     keepalive_interval_seconds: NotRequired[int]
     peer_state: NotRequired[str]
@@ -86,7 +82,7 @@ class LdpNeighborDetailEntry(TypedDict):
     capabilities_received: NotRequired[dict[CapabilityCode, str]]
 
 
-ShowMplsLdpNeighborDetailResult = dict[PeerId, LdpNeighborDetailEntry]
+ShowMplsLdpNeighborDetailResult = dict[LdpPeerId, LdpNeighborDetailEntry]
 
 
 # Peer LDP Identifier: 192.168.70.6:0

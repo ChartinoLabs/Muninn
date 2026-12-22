@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import IsisInstance, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIsisNeighborsResultWithNulls,
     )
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 SystemId = Annotated[str, SchemaDoc("IS-IS system ID.")]
 
 
@@ -36,7 +35,9 @@ class ShowIsisNeighborsResult(TypedDict):
     Keyed by instance -> system_id -> interface.
     """
 
-    instances: dict[InstanceId, dict[SystemId, dict[LocalInterface, IsisNeighborEntry]]]
+    instances: dict[
+        IsisInstance, dict[SystemId, dict[LocalInterface, IsisNeighborEntry]]
+    ]
 
 
 _SKIP_PATTERN = re.compile(

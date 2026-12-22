@@ -7,13 +7,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_route_map import ShowRouteMapResultWithNulls
 
-SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 RouteMapName = Annotated[str, SchemaDoc("Route map name.")]
 
 

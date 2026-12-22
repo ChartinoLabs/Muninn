@@ -6,13 +6,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import Evi, SchemaDoc
 from muninn.tags import ParserTag
 
 from .show_evpn_evi_mac_detail import (
     MISSING,
     BindingAddress,
-    Evi,
     MacAddress,
     MacEntry,
     add_mac,

@@ -43,7 +43,7 @@ class OspfFloodListProcessEntryModel(MuninnModel):
 class ShowIpOspfFloodListModel(
     RootModel[
         dict[
-            Annotated[str, SchemaDoc(text="OSPF process number.")],
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
             OspfFloodListProcessEntryModel,
         ]
     ]

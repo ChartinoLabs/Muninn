@@ -8,7 +8,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -21,8 +21,6 @@ LinkId = Annotated[
     str,
     SchemaDoc("Neighbor's router ID, designated router's address or subnet number."),
 ]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class LinkEntry(TypedDict):
@@ -71,7 +69,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfDatabaseRouterResult(ProcessEntry):
     """First process and any further processes keyed by ID."""
 
-    additional_processes: NotRequired[dict[ProcessId, ProcessEntry]]
+    additional_processes: NotRequired[dict[OspfProcessId, ProcessEntry]]
 
 
 _AREA_HEADER_RE = re.compile(

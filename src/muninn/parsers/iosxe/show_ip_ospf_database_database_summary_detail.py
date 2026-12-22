@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import AdvertisingRouter, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,8 +17,6 @@ if TYPE_CHECKING:
 LsaType = Annotated[
     str, SchemaDoc("LSA type from the summary table, such as `Summary Net`.")
 ]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 # --- Regex patterns ---
 
@@ -53,7 +51,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfDatabaseDatabaseSummaryDetailResult(TypedDict):
     """Schema for 'show ip ospf database database-summary detail' output."""
 
-    processes: dict[ProcessId, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf database database-summary detail")

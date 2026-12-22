@@ -8,7 +8,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AreaId, Prefix, SchemaDoc
+from muninn.schema import AreaId, OspfProcessId, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,7 +18,6 @@ RedistributionSourceKey = Annotated[
     str,
     SchemaDoc("Redistributed protocol with its process ID or AS number when shown."),
 ]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class AreaRange(TypedDict):
@@ -153,7 +152,7 @@ class OspfProcessEntry(TypedDict):
 class ShowIpOspfResult(TypedDict):
     """Schema for 'show ip ospf' parsed output."""
 
-    processes: dict[ProcessId, OspfProcessEntry]
+    processes: dict[OspfProcessId, OspfProcessEntry]
 
 
 _PROCESS_HEADER = re.compile(

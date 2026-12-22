@@ -1,24 +1,23 @@
 """Parser for 'show ip ospf database nssa-external' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+)
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_database_nssa_external import (
         ShowIpOspfDatabaseNssaExternalResultWithNulls,
     )
-
-ExternalNetwork = Annotated[
-    str, SchemaDoc("External network address from the Link State ID field.")
-]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class NssaExternalLsaEntry(TypedDict):
@@ -43,7 +42,7 @@ class NssaExternalLsaEntry(TypedDict):
 class AreaEntry(TypedDict):
     """NSSA external LSAs within a single OSPF area."""
 
-    lsas: dict[ExternalNetwork, dict[AdvertisingRouter, NssaExternalLsaEntry]]
+    lsas: dict[LinkStateId, dict[AdvertisingRouter, NssaExternalLsaEntry]]
 
 
 class ProcessEntry(TypedDict):
@@ -56,7 +55,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfDatabaseNssaExternalResult(TypedDict):
     """Schema for 'show ip ospf database nssa-external' parsed output."""
 
-    processes: dict[ProcessId, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 # --- Header patterns ---

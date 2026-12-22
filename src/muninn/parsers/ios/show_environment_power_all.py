@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SensorName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
         ShowEnvironmentPowerAllResultWithNulls,
     )
 
-SensorName = Annotated[str, SchemaDoc("Sensor name.")]
 SupplyId = Annotated[
     str,
     SchemaDoc("Power supply number or switch number and slot letter, such as `1A`."),

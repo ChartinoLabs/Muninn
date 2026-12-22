@@ -26,7 +26,8 @@ class ShowIpOspfLsDistributionModel(MuninnModel):
     """
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

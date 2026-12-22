@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,7 +17,6 @@ DatabaseLevel = Annotated[
     str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
 ]
 LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
-InstanceName = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 
 
 class IsisLspEntry(TypedDict):
@@ -61,7 +60,7 @@ class ShowIsisDatabaseResult(TypedDict):
 
     tag: NotRequired[str]
     levels: NotRequired[dict[DatabaseLevel, dict[LspId, IsisLspEntry]]]
-    instances: NotRequired[dict[InstanceName, IsisDatabaseInstance]]
+    instances: NotRequired[dict[IsisInstance, IsisDatabaseInstance]]
 
 
 # "Tag 1:" or "Tag 64512:" at start of output

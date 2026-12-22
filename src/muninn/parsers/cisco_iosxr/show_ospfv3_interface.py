@@ -5,13 +5,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.cisco_iosxr.show_ospf_interface import (
-    FloodStatsEntry,
-    ProcessId,
-)
+from muninn.parsers.cisco_iosxr.show_ospf_interface import FloodStatsEntry
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import InterfaceName
+from muninn.schema import InterfaceName, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -62,7 +59,7 @@ class Process(TypedDict):
 class ShowOspfv3InterfaceResult(TypedDict):
     """OSPFv3 interfaces by process ID."""
 
-    processes: dict[ProcessId, Process]
+    processes: dict[OspfProcessId, Process]
 
 
 _HEADER = re.compile(

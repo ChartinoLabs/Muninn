@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import Prefix, SchemaDoc
+from muninn.schema import IsisInstance, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -20,7 +20,6 @@ MetricTopology = Annotated[
 LspOrigin = Annotated[
     str, SchemaDoc("IS-IS system ID or hostname followed by the pseudonode ID.")
 ]
-InstanceKey = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
 LevelLabel = Annotated[
     str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
@@ -85,9 +84,9 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     and LSP entries keyed by LSPID. LSP counts are keyed by instance and level.
     """
 
-    instances: dict[InstanceKey, dict[LevelLabel, dict[LspId, IsisLspEntry]]]
-    total_lsp_count: NotRequired[dict[InstanceKey, dict[LevelLabel, int]]]
-    local_lsp_count: NotRequired[dict[InstanceKey, dict[LevelLabel, int]]]
+    instances: dict[IsisInstance, dict[LevelLabel, dict[LspId, IsisLspEntry]]]
+    total_lsp_count: NotRequired[dict[IsisInstance, dict[LevelLabel, int]]]
+    local_lsp_count: NotRequired[dict[IsisInstance, dict[LevelLabel, int]]]
 
 
 # Database header: "IS-IS <instance> (Level-X) Link State Database"

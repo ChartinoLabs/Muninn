@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     )
 
 FpdName = Annotated[str, SchemaDoc("Device name from the FPD device column.")]
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class FpdDevice(TypedDict):

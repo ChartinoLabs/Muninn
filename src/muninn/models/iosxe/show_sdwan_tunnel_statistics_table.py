@@ -41,7 +41,7 @@ class ShowSdwanTunnelStatisticsTableModel(MuninnModel):
     """Schema for 'show sdwan tunnel statistics table' parsed output."""
 
     tunnels: dict[
-        Annotated[str, SchemaDoc(text="Source IPv4 address.")],
+        Annotated[str, SchemaDoc(text="Source IP address.")],
         dict[
             Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
             TunnelStatisticsEntryModel,

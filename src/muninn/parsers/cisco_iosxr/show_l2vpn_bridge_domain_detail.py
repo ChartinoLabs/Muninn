@@ -15,7 +15,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
-from muninn.schema import InterfaceName, NeighborAddress, SchemaDoc
+from muninn.schema import Evi, InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -28,7 +28,6 @@ TrafficType = Annotated[
     str, SchemaDoc("Traffic type in lowercase with words separated by underscores.")
 ]
 PwId = Annotated[str, SchemaDoc("Pseudowire ID as a number or an EVI and AC ID pair.")]
-Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
 VfiName = Annotated[str, SchemaDoc("Virtual forwarding instance name.")]
 BridgeDomain = Annotated[
     str, SchemaDoc("Bridge group and bridge domain names separated by a colon.")

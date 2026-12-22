@@ -6,13 +6,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import AddressFamily, SchemaDoc
+from muninn.schema import AddressFamily, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_fast_reroute_summary import ResultWithNulls
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 FrrLevel = Annotated[str, SchemaDoc("IS-IS level label, such as `L1` or `L2`.")]
 
 
@@ -38,7 +37,7 @@ class Level(TypedDict, total=False):
 class Result(TypedDict):
     """Counts by instance, topology and level."""
 
-    instances: dict[InstanceId, dict[AddressFamily, dict[FrrLevel, Level]]]
+    instances: dict[IsisInstance, dict[AddressFamily, dict[FrrLevel, Level]]]
 
 
 def _row(level: Level, line: str) -> None:

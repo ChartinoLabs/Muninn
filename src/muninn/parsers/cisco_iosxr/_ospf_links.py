@@ -5,13 +5,11 @@ from typing import Annotated, Required, TypedDict
 
 from muninn.os import OS
 from muninn.patterns import IPV4_ADDRESS
-from muninn.schema import SchemaDoc
+from muninn.schema import OspfProcessId, SchemaDoc, VrfNameOrDefault
 from muninn.utils import canonical_interface_name
 
 from ._ospf import fields, insert, logical_lines, sections
 
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 LinkName = Annotated[str, SchemaDoc("OSPF sham or virtual link name.")]
 
 
@@ -79,7 +77,7 @@ _LINK = {
 class Links(TypedDict):
     """Links by VRF, process and link name."""
 
-    vrfs: dict[VrfKey, dict[ProcessId, dict[LinkName, Link]]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, dict[LinkName, Link]]]
 
 
 def _link(row: re.Match[str], body: list[str]) -> Link:

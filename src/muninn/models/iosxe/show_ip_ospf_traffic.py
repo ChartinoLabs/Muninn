@@ -125,7 +125,7 @@ class ShowIpOspfTrafficModel(MuninnModel):
     global_counters: GlobalCountersModel
     processes: (
         dict[
-            Annotated[str, SchemaDoc(text="OSPF process number.")],
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
             ProcessQueueStatsModel,
         ]
         | None

@@ -5,7 +5,14 @@ from collections.abc import Iterator
 from typing import Annotated, NotRequired, Required, TypedDict
 
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
-from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+    SchemaDoc,
+    VrfNameOrDefault,
+)
 
 from ._ospf import fields, insert, logical_lines, sections, tables
 from ._ospf_opaque import TLV_HEADER, TeLink, TlvTable, te_links, tlvs
@@ -20,12 +27,9 @@ LinkData = Annotated[
 ]
 TeLinkId = Annotated[str, SchemaDoc("Traffic engineering link ID.")]
 InterfaceAddress = Annotated[str, SchemaDoc("Local interface IP address.")]
-LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link State ID field.")]
 LsaType = Annotated[
     str, SchemaDoc("LSA type from the area heading, such as `Summary Net`.")
 ]
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class RouterLink(TypedDict, total=False):
@@ -113,7 +117,7 @@ class Database(TypedDict):
 class Databases(TypedDict):
     """Databases by VRF and process."""
 
-    vrfs: dict[VrfKey, dict[ProcessId, Database]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Database]]
 
 
 def _router_links(lines: list[str]) -> dict[str, dict[str, RouterLink]]:

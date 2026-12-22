@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 AreaLabel = Annotated[
     str, SchemaDoc("OSPF area label including the area number, such as `BACKBONE(0)`.")
 ]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_RE = re.compile(r"OSPF Router with ID \((\S+)\) \(Process ID (\d+)\)")
 _MTID_RE = re.compile(r"Base Topology \(MTID (\d+)\)")
@@ -74,7 +73,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfTopologyInfoResult(TypedDict):
     """Schema for 'show ip ospf topology-info' parsed output."""
 
-    processes: dict[ProcessId, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 def _try_topology_fields(line: str, topology: dict) -> bool:

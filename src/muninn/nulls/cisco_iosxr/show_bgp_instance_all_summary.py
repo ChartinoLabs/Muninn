@@ -65,10 +65,7 @@ class AddressFamilyEntryWithNulls(TypedDict):
 
     vrfs: dict[
         Annotated[
-            str,
-            SchemaDoc(
-                text="VRF name or `default` when IOS-XR omits the default VRF heading."
-            ),
+            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
         ],
         VrfEntryWithNulls,
     ]

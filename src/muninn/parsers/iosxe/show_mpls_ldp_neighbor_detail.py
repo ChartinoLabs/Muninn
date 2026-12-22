@@ -18,7 +18,7 @@ from muninn.parsers.iosxe.show_mpls_ldp_neighbor import (
     _tcp_connection,
 )
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import LdpPeerId, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -28,10 +28,6 @@ if TYPE_CHECKING:
 
 
 TargetAddress = Annotated[str, SchemaDoc("Target IPv4 address of the targeted hello.")]
-PeerId = Annotated[
-    str,
-    SchemaDoc("Peer LDP router ID and label space ID separated by a colon."),
-]
 
 
 class LdpPassword(TypedDict):
@@ -98,7 +94,7 @@ class LdpNeighborDetailEntry(TypedDict):
     capabilities_received: NotRequired[list[str]]
 
 
-ShowMplsLdpNeighborDetailResult = dict[PeerId, LdpNeighborDetailEntry]
+ShowMplsLdpNeighborDetailResult = dict[LdpPeerId, LdpNeighborDetailEntry]
 
 
 # Password: not required, none, in use

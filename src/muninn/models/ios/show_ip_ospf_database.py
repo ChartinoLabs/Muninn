@@ -26,7 +26,7 @@ class AreaSectionModel(MuninnModel):
 
     area: str
     lsas: dict[
-        Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+        Annotated[str, SchemaDoc(text="OSPF link state ID.")],
         dict[
             Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
             LsaEntryModel,
@@ -48,7 +48,7 @@ class LsaTypeSectionModel(MuninnModel):
     ) = None
     lsas: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -80,7 +80,8 @@ class ShowIpOspfDatabaseModel(MuninnModel):
     """Schema for 'show ip ospf database' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

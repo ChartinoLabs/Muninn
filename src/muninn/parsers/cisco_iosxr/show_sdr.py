@@ -1,18 +1,17 @@
 """Parser for 'show sdr' command on Cisco IOS-XR."""
 
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_sdr import ShowSdrResultWithNulls
 
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 # Sentinel values indicating absence of a meaningful value.
 _NA_SENTINELS = frozenset({"N/A", "n/a", "NA", ""})

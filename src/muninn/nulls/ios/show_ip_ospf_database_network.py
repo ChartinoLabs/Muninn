@@ -27,12 +27,7 @@ class AreaEntryWithNulls(TypedDict):
     """Schema for an OSPF area containing network LSAs."""
 
     lsas: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Designated router's interface address from the Link State ID field."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="OSPF link state ID.")],
         dict[
             Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
             NetworkLsaEntryWithNulls,
@@ -72,7 +67,7 @@ class ShowIpOspfDatabaseNetworkResultWithNulls(TypedDict):
     )
     additional_processes: (
         dict[
-            Annotated[str, SchemaDoc(text="OSPF process number.")],
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
             ProcessEntryWithNulls,
         ]
         | None

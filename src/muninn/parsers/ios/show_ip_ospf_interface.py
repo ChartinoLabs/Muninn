@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, NeighborRouterId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIpOspfInterfaceResultWithNulls,
     )
 
-NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
 TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
 
 
@@ -113,7 +112,7 @@ class OspfInterfaceEntry(TypedDict):
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
     suppress_hello_count: NotRequired[int]
-    neighbors: NotRequired[dict[NeighborId, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborRouterId, NeighborEntry]]
     topology: NotRequired[dict[TopologyId, TopologyEntry]]
 
 

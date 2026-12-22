@@ -168,6 +168,6 @@ class ShowIpOspfResultWithNulls(TypedDict):
     """Schema for 'show ip ospf' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")],
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
         OspfProcessEntryWithNulls,
     ]

@@ -14,14 +14,14 @@ class LdpParametersWithNulls(TypedDict):
     router_id: str | None
     null_label: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             str,
         ]
         | None
     )
     transport_address: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             str,
         ]
         | None

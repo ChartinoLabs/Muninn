@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowSdwanTunnelStatisticsTableResultWithNulls,
     )
 
-SourceAddress = Annotated[str, SchemaDoc("Source IPv4 address.")]
 DestinationAddress = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 

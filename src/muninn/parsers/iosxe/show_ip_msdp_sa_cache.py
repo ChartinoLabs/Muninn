@@ -1,23 +1,20 @@
 """Parse IOS-XE show ip msdp sa-cache."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import GroupAddress, SourceAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_msdp_sa_cache import (
         ShowIpMsdpSaCacheResultWithNulls,
     )
-
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
-SourceIp = Annotated[str, SchemaDoc("Source IPv4 address.")]
 
 
 class SourceActive(TypedDict):
@@ -39,7 +36,7 @@ class ShowIpMsdpSaCacheResult(TypedDict):
     """Cache by group and source."""
 
     entry_count: int
-    groups: dict[GroupAddress, dict[SourceIp, SourceActive]]
+    groups: dict[GroupAddress, dict[SourceAddress, SourceActive]]
 
 
 def _entry(line: str) -> tuple[str, str, SourceActive]:

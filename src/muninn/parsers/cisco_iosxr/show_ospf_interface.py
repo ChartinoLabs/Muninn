@@ -2,13 +2,13 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,9 +16,6 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospf_interface import (
         ShowOspfInterfaceResultWithNulls,
     )
-
-
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class LabelStackEntry(TypedDict):
@@ -126,7 +123,7 @@ class ShowOspfInterfaceResult(TypedDict):
     Keyed by OSPF process ID, then canonical interface name.
     """
 
-    processes: dict[ProcessId, OspfProcessEntry]
+    processes: dict[OspfProcessId, OspfProcessEntry]
 
 
 _INTERFACE_RE = re.compile(
@@ -434,7 +431,7 @@ class ShowOspfInterfaceParser(
             elif blocks:
                 cls._apply_line(stripped, blocks[-1][1])
 
-        processes: dict[ProcessId, OspfProcessEntry] = {}
+        processes: dict[OspfProcessId, OspfProcessEntry] = {}
         for name, entry in blocks:
             process_id = entry.pop("_process_id", None)
             if process_id is None or "ip_address" not in entry:

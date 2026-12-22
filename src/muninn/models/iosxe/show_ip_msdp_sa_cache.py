@@ -31,7 +31,7 @@ class ShowIpMsdpSaCacheModel(MuninnModel):
     entry_count: int
     groups: dict[
         Annotated[str, SchemaDoc(text="Multicast group address.")],
-        dict[Annotated[str, SchemaDoc(text="Source IPv4 address.")], SourceActiveModel],
+        dict[Annotated[str, SchemaDoc(text="Source IP address.")], SourceActiveModel],
     ]
 
     @classmethod

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc, VrfName
+from muninn.schema import GroupAddress, InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -17,7 +17,6 @@ NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
 SourceAddress = Annotated[
     str, SchemaDoc("Multicast source address or `*` for any source.")
 ]
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 # (*, 239.1.1.1), 00:05:14/stopped, RP 192.168.19.1, flags: SPF
 # (50.50.50.2, 239.0.0.13), 00:00:39/00:02:20, flags:

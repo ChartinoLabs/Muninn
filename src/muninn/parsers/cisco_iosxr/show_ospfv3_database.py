@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
+from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 
 LsaId = Annotated[str, SchemaDoc("Fragment ID or link ID from the column after Seq#.")]
 LsaType = Annotated[str, SchemaDoc("LSA type from the area heading, such as `Router`.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Lsa(TypedDict):
@@ -46,7 +45,7 @@ class Database(TypedDict):
 class Databases(TypedDict):
     """OSPFv3 databases by process."""
 
-    processes: dict[ProcessId, Database]
+    processes: dict[OspfProcessId, Database]
 
 
 def _columns(kind: str, line: str) -> list[str]:

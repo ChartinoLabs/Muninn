@@ -29,7 +29,8 @@ class ShowIpOspfNsrModel(MuninnModel):
     issu_negotiation: str | None = None
     issu_versions: str | None = None
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

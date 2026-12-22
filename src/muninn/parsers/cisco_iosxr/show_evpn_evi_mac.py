@@ -17,9 +17,10 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import Evi
 from muninn.tags import ParserTag
 
-from .show_evpn_evi_mac_detail import BindingAddress, Evi, MacAddress, add_mac
+from .show_evpn_evi_mac_detail import BindingAddress, MacAddress, add_mac
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_evpn_evi_mac import ShowEvpnEviMacResultWithNulls

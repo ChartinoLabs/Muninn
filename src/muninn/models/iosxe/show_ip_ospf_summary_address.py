@@ -42,7 +42,10 @@ class ProcessEntryModel(MuninnModel):
 
 class ShowIpOspfSummaryAddressModel(
     RootModel[
-        dict[Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel]
+        dict[
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+            ProcessEntryModel,
+        ]
     ]
 ):
     """Parser for 'show ip ospf summary-address' on IOS-XE.

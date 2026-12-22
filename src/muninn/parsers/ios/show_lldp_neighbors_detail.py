@@ -17,7 +17,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
 from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NeighborAddress, PortId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -54,7 +54,6 @@ ApplicationName = Annotated[
         "LLDP-MED application name in lowercase with underscores in place of spaces."
     ),
 ]
-ManagementAddress = Annotated[str, SchemaDoc("Neighbor's management address.")]
 PowerField = Annotated[
     str, SchemaDoc("Power via MDI field, such as `device_type` or `requested_mw`.")
 ]
@@ -63,7 +62,6 @@ InterfaceOrPort = Annotated[
     SchemaDoc("Local interface name or, if absent, the neighbor's port ID."),
 ]
 ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
-PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 
 class LldpMedInventory(TypedDict):
@@ -129,7 +127,7 @@ class LldpNeighborDetailEntry(TypedDict):
     peer_source_mac: NotRequired[str]
     age_seconds: NotRequired[int]
     time_since_last_update_seconds: NotRequired[int]
-    management_oids: NotRequired[dict[ManagementAddress, str]]
+    management_oids: NotRequired[dict[NeighborAddress, str]]
     power_via_mdi: NotRequired[dict[PowerField, str | int]]
     med: NotRequired[LldpMedInfo]
 

@@ -25,7 +25,7 @@ class AreaEntryModel(MuninnModel):
 
     router: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -35,7 +35,7 @@ class AreaEntryModel(MuninnModel):
     ) = None
     network: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -45,7 +45,7 @@ class AreaEntryModel(MuninnModel):
     ) = None
     summary: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -55,7 +55,7 @@ class AreaEntryModel(MuninnModel):
     ) = None
     asbr_summary: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -65,7 +65,7 @@ class AreaEntryModel(MuninnModel):
     ) = None
     opaque_area: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -75,7 +75,7 @@ class AreaEntryModel(MuninnModel):
     ) = None
     opaque_link: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,
@@ -101,7 +101,7 @@ class ShowIpOspfDatabaseModel(MuninnModel):
     ) = None
     external: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryModel,

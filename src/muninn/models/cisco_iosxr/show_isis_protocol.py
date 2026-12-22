@@ -91,10 +91,7 @@ class ShowIsisProtocolModel(MuninnModel):
 
     vrfs: dict[
         Annotated[
-            str,
-            SchemaDoc(
-                text="VRF name or `default` when the CLI omits the VRF context line for the default VRF."
-            ),
+            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
         ],
         dict[
             Annotated[str, SchemaDoc(text="IS-IS instance name or number.")],

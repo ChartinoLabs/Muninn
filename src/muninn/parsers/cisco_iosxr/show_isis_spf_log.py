@@ -6,13 +6,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import AddressFamily, SchemaDoc
+from muninn.schema import AddressFamily, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_spf_log import ResultWithNulls
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 LevelNumber = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
 EventDate = Annotated[
     str, SchemaDoc("Date from the log heading, including the day of the week.")
@@ -35,7 +34,7 @@ class Result(TypedDict):
     """Events by instance, level, topology, date and time."""
 
     instances: dict[
-        InstanceId,
+        IsisInstance,
         dict[LevelNumber, dict[AddressFamily, dict[EventDate, dict[EventTime, Event]]]],
     ]
 

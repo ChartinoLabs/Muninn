@@ -6,7 +6,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import AddressFamily, InterfaceName, SchemaDoc
+from muninn.schema import (
+    AddressFamily,
+    InterfaceName,
+    IsisInstance,
+    SchemaDoc,
+    VrfNameOrDefault,
+)
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -17,14 +23,6 @@ LevelNumber = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`."
 LspLevel = Annotated[
     str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")
 ]
-RouterVrf = Annotated[
-    str,
-    SchemaDoc(
-        "VRF name or `default` when the CLI omits the VRF context line "
-        "for the default VRF."
-    ),
-]
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 
 
 class Level(TypedDict, total=False):
@@ -84,7 +82,7 @@ class Router(TypedDict, total=False):
 class Result(TypedDict):
     """Routers by VRF and instance name."""
 
-    vrfs: dict[RouterVrf, dict[InstanceId, Router]]
+    vrfs: dict[VrfNameOrDefault, dict[IsisInstance, Router]]
 
 
 def _setting(router: Router, line: str) -> None:

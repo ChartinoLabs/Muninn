@@ -33,12 +33,7 @@ class ProcessEntryWithNulls(TypedDict):
     process_id: int
     lsas: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="External network address from the Link State ID field."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 ExternalLsaEntryWithNulls,
@@ -52,5 +47,6 @@ class ShowIpOspfDatabaseExternalResultWithNulls(TypedDict):
     """Schema for 'show ip ospf database external' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

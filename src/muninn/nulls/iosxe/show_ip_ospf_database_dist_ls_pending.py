@@ -18,5 +18,6 @@ class ShowIpOspfDatabaseDistLsPendingResultWithNulls(TypedDict):
     """Schema for 'show ip ospf database dist-ls-pending' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

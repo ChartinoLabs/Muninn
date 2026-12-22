@@ -7,13 +7,12 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.admin_show_vm import AdminShowVMResultWithNulls
 
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 VmId = Annotated[str, SchemaDoc("Virtual machine ID.")]
 
 

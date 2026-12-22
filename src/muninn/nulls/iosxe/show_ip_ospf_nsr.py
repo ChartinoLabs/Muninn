@@ -27,5 +27,6 @@ class ShowIpOspfNsrResultWithNulls(TypedDict):
     issu_negotiation: str | None
     issu_versions: str | None
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

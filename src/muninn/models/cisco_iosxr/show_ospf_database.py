@@ -38,9 +38,7 @@ class DatabaseModel(MuninnModel):
                     ),
                 ],
                 dict[
-                    Annotated[
-                        str, SchemaDoc(text="Link state ID from the Link ID column.")
-                    ],
+                    Annotated[str, SchemaDoc(text="OSPF link state ID.")],
                     dict[
                         Annotated[
                             str, SchemaDoc(text="Advertising router's OSPF router ID.")
@@ -54,7 +52,7 @@ class DatabaseModel(MuninnModel):
     ) = None
     external: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaModel,

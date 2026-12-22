@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SensorName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowEnvironmentAllResultWithNulls,
     )
 
-SensorName = Annotated[str, SchemaDoc("Sensor name.")]
 FanNumber = Annotated[str, SchemaDoc("Fan number.")]
 SupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
 SupplySlot = Annotated[str, SchemaDoc("Power supply slot letter.")]

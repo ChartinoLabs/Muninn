@@ -6,14 +6,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SensorName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_environment import ShowEnvironmentResultWithNulls
 
 SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
-SensorName = Annotated[str, SchemaDoc("Sensor name.")]
 
 
 class ThresholdEntry(TypedDict):

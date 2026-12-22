@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import ModuleNumber, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,7 +14,6 @@ if TYPE_CHECKING:
         ShowHardwareRateLimiterResultWithNulls,
     )
 
-ModuleNumber = Annotated[str, SchemaDoc("Module number.")]
 RateClass = Annotated[str, SchemaDoc("Hardware rate limiter class name.")]
 
 

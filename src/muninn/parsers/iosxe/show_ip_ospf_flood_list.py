@@ -1,13 +1,13 @@
 """Parser for 'show ip ospf flood-list' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
         ShowIpOspfFloodListResultWithNulls,
     )
 
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -54,7 +53,7 @@ class OspfFloodListProcessEntry(TypedDict):
 
 
 # Top-level result keyed by OSPF process ID.
-ShowIpOspfFloodListResult = dict[ProcessId, OspfFloodListProcessEntry]
+ShowIpOspfFloodListResult = dict[OspfProcessId, OspfFloodListProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf flood-list")

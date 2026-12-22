@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,7 +14,6 @@ if TYPE_CHECKING:
         ShowIsisHostnameResultWithNulls,
     )
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 SystemId = Annotated[str, SchemaDoc("IS-IS system ID.")]
 
 
@@ -42,7 +41,7 @@ class ShowIsisHostnameResult(TypedDict):
         instances: Mapping of instance ID to hostname table keyed by system ID.
     """
 
-    instances: dict[InstanceId, dict[SystemId, IsisHostnameEntry]]
+    instances: dict[IsisInstance, dict[SystemId, IsisHostnameEntry]]
 
 
 # Instance header: "IS-IS <tag> hostnames"

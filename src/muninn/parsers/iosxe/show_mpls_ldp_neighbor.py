@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import LdpPeerId, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -18,10 +18,6 @@ if TYPE_CHECKING:
 
 
 TargetAddress = Annotated[str, SchemaDoc("Target IPv4 address of the targeted hello.")]
-PeerId = Annotated[
-    str,
-    SchemaDoc("Peer LDP router ID and label space ID separated by a colon."),
-]
 
 
 class LdpTcpConnection(TypedDict):
@@ -68,7 +64,7 @@ class LdpNeighborEntry(TypedDict):
     bound_addresses: NotRequired[list[str]]
 
 
-ShowMplsLdpNeighborResult = dict[PeerId, LdpNeighborEntry]
+ShowMplsLdpNeighborResult = dict[LdpPeerId, LdpNeighborEntry]
 
 
 # Peer LDP Ident: 10.169.197.252:0; Local LDP Ident 10.169.197.254:0

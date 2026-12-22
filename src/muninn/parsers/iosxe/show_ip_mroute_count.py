@@ -1,20 +1,18 @@
 """Parse IOS-XE show ip mroute count."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
-from muninn.schema import Prefix, SchemaDoc
+from muninn.schema import GroupAddress, Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_mroute_count import ShowIpMrouteCountResultWithNulls
-
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 class ForwardingCounts(TypedDict, total=False):

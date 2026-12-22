@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 SourcePort = Annotated[str, SchemaDoc("Source port number.")]
 DestinationPort = Annotated[str, SchemaDoc("Destination port number.")]
 ProtocolNumber = Annotated[str, SchemaDoc("IP protocol number.")]
-SourceIPv4 = Annotated[str, SchemaDoc("Source IPv4 address.")]
 DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
@@ -74,7 +73,7 @@ class ShowFlowMonitorCacheResult(TypedDict):
     inactive_timeout_flows: NotRequired[int]
     update_interval_seconds: NotRequired[int]
     updates_sent: NotRequired[int]
-    flows: NotRequired[dict[SourceIPv4, dict[DestinationIPv4, PortPairs]]]
+    flows: NotRequired[dict[SourceAddress, dict[DestinationIPv4, PortPairs]]]
 
 
 _HEADER = {
