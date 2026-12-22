@@ -11,19 +11,19 @@ from muninn.schema import SchemaDoc
 
 
 class VtyLineModel(MuninnModel):
-    """Absolute terminal number associated with a relative line."""
+    """TTY number when it differs from the line number."""
 
-    tty: int
+    tty: int | None = None
 
 
 class ShowVtyLinesModel(MuninnModel):
-    """Relative VTY numbers suitable for show line vty."""
+    """VTY lines keyed by their printed numbers."""
 
     vty_lines: dict[
         Annotated[
             str,
             SchemaDoc(
-                text="Relative VTY number, starting at zero for the lowest TTY number."
+                text="VTY line number, or TTY number when the Line column is absent."
             ),
         ],
         VtyLineModel,

@@ -39,7 +39,7 @@ class ShowSnmpGroupResultWithNulls(TypedDict):
                     Annotated[
                         str,
                         SchemaDoc(
-                            text="SNMP context name or `<default>` when none is specified."
+                            text="SNMP context name or `<no context specified>` when none is specified."
                         ),
                     ],
                     SnmpGroupEntryWithNulls,

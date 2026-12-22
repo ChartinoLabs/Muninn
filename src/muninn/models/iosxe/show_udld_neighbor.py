@@ -24,24 +24,15 @@ class ShowUdldNeighborModel(MuninnModel):
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
-        UdldNeighborEntryModel,
-    ]
-    total_bidirectional_entries: int
-    additional_neighbors: (
         dict[
-            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            Annotated[str, SchemaDoc(text="Neighbor's device name.")],
             dict[
-                Annotated[
-                    str,
-                    SchemaDoc(
-                        text="Neighbor's device name and port ID separated by a colon."
-                    ),
-                ],
+                Annotated[str, SchemaDoc(text="Neighbor's port the link connects to.")],
                 UdldNeighborEntryModel,
             ],
-        ]
-        | None
-    ) = None
+        ],
+    ]
+    total_bidirectional_entries: int
 
     @classmethod
     def parse(cls, output: str) -> Self:

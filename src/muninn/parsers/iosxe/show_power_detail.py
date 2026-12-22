@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,9 +14,6 @@ if TYPE_CHECKING:
 
 SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
 FanTrayLabel = Annotated[str, SchemaDoc("Fan tray label, such as `FT1`.")]
-PowerSwitch = Annotated[
-    str, SchemaDoc("Switch number or `1` when no switch heading is shown.")
-]
 
 
 class PowerSupplyEntry(TypedDict):
@@ -45,10 +42,10 @@ class SwitchPowerDetail(TypedDict):
     fan_trays: NotRequired[dict[FanTrayLabel, FanTrayEntry]]
 
 
-class ShowPowerDetailResult(TypedDict):
+class ShowPowerDetailResult(SwitchPowerDetail):
     """Schema for 'show power' and 'show power detail' parsed output."""
 
-    switches: dict[PowerSwitch, SwitchPowerDetail]
+    switches: NotRequired[dict[SwitchNumber, SwitchPowerDetail]]
 
 
 _COMMAND_LINE = re.compile(r"^show power(?: detail)?$", re.IGNORECASE)
@@ -128,20 +125,6 @@ def _parse_ft_row(match: re.Match[str]) -> tuple[str, FanTrayEntry]:
     return match.group("name"), entry
 
 
-def _ensure_switch(
-    switches: dict[str, SwitchPowerDetail],
-    switch_id: str | None,
-    headerless: SwitchPowerDetail,
-) -> str:
-    """Ensure a switch entry exists and return its ID."""
-    resolved_switch_id = switch_id or "1"
-    switches.setdefault(
-        resolved_switch_id,
-        headerless if switch_id is None else SwitchPowerDetail(),
-    )
-    return resolved_switch_id
-
-
 @register(OS.CISCO_IOSXE, "show power")
 @register(OS.CISCO_IOSXE, "show power detail")
 class ShowPowerDetailParser(
@@ -175,14 +158,13 @@ class ShowPowerDetailParser(
             output: Raw CLI output from the command.
 
         Returns:
-            Parsed power detail data keyed by switch number.
+            Power supplies and fan trays grouped by switch when headings are present.
 
         Raises:
             ValueError: If no power supply or fan tray entries are found.
         """
-        switches: dict[str, SwitchPowerDetail] = {}
-        current_switch: str | None = None
-        headerless = SwitchPowerDetail()
+        result = ShowPowerDetailResult()
+        section: SwitchPowerDetail = result
 
         for line in output.splitlines():
             line = line.strip()
@@ -190,28 +172,22 @@ class ShowPowerDetailParser(
                 continue
 
             if m := _SWITCH_HEADER.match(line):
-                current_switch = _ensure_switch(
-                    switches, m.group("switch_id"), headerless
+                section = result.setdefault("switches", {}).setdefault(
+                    m.group("switch_id"), SwitchPowerDetail()
                 )
-                continue
-
-            if line.startswith(("Supply ", "Tray ")):
-                switch = switches[current_switch] if current_switch else headerless
-                if line.startswith("Supply "):
-                    switch.setdefault("power_supplies", {})
-                else:
-                    switch.setdefault("fan_trays", {})
+            elif line.startswith("Supply "):
+                section.setdefault("power_supplies", {})
+            elif line.startswith("Tray "):
+                section.setdefault("fan_trays", {})
             elif m := _PS_ROW.match(line):
-                current_switch = _ensure_switch(switches, current_switch, headerless)
                 name, entry = _parse_ps_row(m)
-                switches[current_switch].setdefault("power_supplies", {})[name] = entry
+                section.setdefault("power_supplies", {})[name] = entry
             elif m := _FT_ROW.match(line):
-                current_switch = _ensure_switch(switches, current_switch, headerless)
                 name, entry = _parse_ft_row(m)
-                switches[current_switch].setdefault("fan_trays", {})[name] = entry
+                section.setdefault("fan_trays", {})[name] = entry
 
-        if not switches:
+        if not any(result.values()):
             msg = "No power supply or fan tray entries found in output"
             raise ValueError(msg)
 
-        return ShowPowerDetailResult(switches=switches)
+        return result
