@@ -26,6 +26,14 @@ class SwitchEntryWithNulls(TypedDict):
 class ShowPlatformHardwareAuthenticationStatusResultWithNulls(TypedDict):
     """Schema for 'show platform hardware authentication status' parsed output."""
 
-    switches: dict[
-        Annotated[str, SchemaDoc(text="Switch number.")], SwitchEntryWithNulls
-    ]
+    components: (
+        dict[
+            Annotated[str, SchemaDoc(text="Hardware component name.")],
+            ComponentAuthEntryWithNulls,
+        ]
+        | None
+    )
+    switches: (
+        dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchEntryWithNulls]
+        | None
+    )

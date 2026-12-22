@@ -30,7 +30,16 @@ class SwitchEntryModel(MuninnModel):
 class ShowPlatformHardwareAuthenticationStatusModel(MuninnModel):
     """Schema for 'show platform hardware authentication status' parsed output."""
 
-    switches: dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchEntryModel]
+    components: (
+        dict[
+            Annotated[str, SchemaDoc(text="Hardware component name.")],
+            ComponentAuthEntryModel,
+        ]
+        | None
+    ) = None
+    switches: (
+        dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchEntryModel] | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
