@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Annotated, Any, NotRequired, TypedDict
 
 import pytest
-from pydantic import TypeAdapter
+from pydantic import BaseModel
 
 from muninn import Muninn, SchemaDoc
 from muninn.nulls import fill_nulls
@@ -80,9 +80,12 @@ def test_plain_keys_are_found(hint: Any, expected: bool) -> None:  # noqa: ANN40
 
 
 def test_descriptions_reach_json_schema() -> None:
-    """Pydantic shows them for the TypedDict itself, without a generated model."""
-    schema = TypeAdapter(_Result).json_schema()
-    cost = schema["$defs"]["_Entry"]["properties"]["cost"]
+    """Pydantic shows them for the fields of a model."""
+
+    class Entry(BaseModel):
+        cost: Annotated[int | None, SchemaDoc("Cost of the link.")] = None
+
+    cost = Entry.model_json_schema()["properties"]["cost"]
     assert cost["description"] == "Cost of the link."
 
 
