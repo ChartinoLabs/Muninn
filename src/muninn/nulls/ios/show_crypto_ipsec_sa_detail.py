@@ -30,6 +30,7 @@ class EspAssociationWithNulls(TypedDict):
 class SelectorWithNulls(TypedDict):
     """Traffic selected by a local and remote identity."""
 
+    protected_vrf: str | None
     replay_window_size: int | None
     peer: str | None
     port: int | None
@@ -74,7 +75,6 @@ class InterfaceEntryWithNulls(TypedDict):
 
     crypto_map: str | None
     local_address: str | None
-    protected_vrf: str | None
     selectors: (
         dict[
             Annotated[

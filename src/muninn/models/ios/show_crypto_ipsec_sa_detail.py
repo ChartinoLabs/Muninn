@@ -32,6 +32,7 @@ class EspAssociationModel(MuninnModel):
 class SelectorModel(MuninnModel):
     """Traffic selected by a local and remote identity."""
 
+    protected_vrf: str | None = None
     replay_window_size: int | None = None
     peer: str | None = None
     port: int | None = None
@@ -76,7 +77,6 @@ class InterfaceEntryModel(MuninnModel):
 
     crypto_map: str | None = None
     local_address: str | None = None
-    protected_vrf: str | None = None
     selectors: (
         dict[
             Annotated[

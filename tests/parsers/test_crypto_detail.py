@@ -10,7 +10,7 @@ _FIXTURES = Path(__file__).parent
 
 
 @pytest.mark.parametrize("os", ["ios", "iosxe"])
-def test_ipsec_interface_fields(runtime: Muninn, os: str) -> None:
+def test_ipsec_selector_fields(runtime: Muninn, os: str) -> None:
     """Keep named VRFs, DH groups and both forms of replay window size."""
     raw = (
         _FIXTURES / "iosxe/show_crypto_ipsec_sa_detail/002_esn/input.txt"
@@ -25,9 +25,9 @@ def test_ipsec_interface_fields(runtime: Muninn, os: str) -> None:
     command = "show crypto ipsec sa detail"
     result = runtime.parse(os, command, raw)
     fields = result["interfaces"]["Tunnel2"]
-    assert fields["protected_vrf"] == "blue"
     identity = "(0.0.0.0/0.0.0.0/0/0)"
     selector = fields["selectors"][identity][identity]
+    assert selector["protected_vrf"] == "blue"
     assert selector["replay_window_size"] == 512
     for key in ("inbound_esp_sas", "outbound_esp_sas"):
         sa = next(iter(selector[key].values()))
@@ -40,6 +40,21 @@ def test_ipsec_interface_fields(runtime: Muninn, os: str) -> None:
         f"\nRP:Router#{command}\nRP:Router#"
     )
     assert runtime.parse(os, command, raw + noise) == result
+
+
+def test_ipsec_protected_vrf_per_selector(runtime: Muninn) -> None:
+    """Two peers on the same tunnel can protect different VRFs."""
+    raw = (
+        _FIXTURES / "iosxe/show_crypto_ipsec_sa_detail/003_multiple_peers/input.txt"
+    ).read_text()
+    raw = raw.replace("protected vrf: (none)", "protected vrf: blue", 1)
+    raw = raw.replace("protected vrf: (none)", "protected vrf: red", 1)
+    result = runtime.parse("iosxe", "show crypto ipsec sa detail", raw)
+    tunnel = result["interfaces"]["Tunnel1"]
+    assert "protected_vrf" not in tunnel
+    peers = tunnel["selectors"]["(11.0.10.131/255.255.255.255/47/0)"]
+    assert peers["(22.51.51.123/255.255.255.255/47/0)"]["protected_vrf"] == "blue"
+    assert peers["(21.50.50.122/255.255.255.255/47/0)"]["protected_vrf"] == "red"
 
 
 def test_crypto_session_legacy_values(runtime: Muninn) -> None:
