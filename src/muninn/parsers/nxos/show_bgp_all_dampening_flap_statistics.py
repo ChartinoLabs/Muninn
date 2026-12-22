@@ -18,24 +18,19 @@ RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
 Network = Annotated[str, SchemaDoc("Network prefix or EVPN or Link-State NLRI.")]
 
 
-class FlapStatistics(TypedDict):
-    """Statistics printed even when the network and peer columns are blank."""
+class FlapEntry(TypedDict):
+    """A path to a network, including rows with only statistics."""
 
+    status: NotRequired[str]
+    best: NotRequired[bool]
+    path_type: NotRequired[str]
+    peer: NotRequired[str]
     flaps: int
     duration: str
     reuse_time: NotRequired[str]
     current_penalty: int
     suppress_limit: int
     reuse_limit: int
-
-
-class FlapEntry(FlapStatistics):
-    """A path to a network."""
-
-    status: str
-    best: bool
-    path_type: str
-    peer: str
 
 
 class FlapTable(TypedDict):
@@ -45,7 +40,6 @@ class FlapTable(TypedDict):
     history_paths: NotRequired[int]
     dampened_paths: NotRequired[int]
     networks: NotRequired[dict[Network, list[FlapEntry]]]
-    unkeyed_rows: NotRequired[list[FlapStatistics]]
 
 
 class AddressFamilyEntry(FlapTable):
@@ -88,8 +82,11 @@ _STATUS_MAP = {
 }
 
 
-def _add_row(table: FlapTable, match: re.Match[str]) -> None:
-    stats: FlapStatistics = {
+def _add_row(
+    table: FlapTable, paths: list[FlapEntry] | None, match: re.Match[str]
+) -> list[FlapEntry]:
+    """Append a path and retain its network's list for continuation rows."""
+    entry: FlapEntry = {
         "flaps": int(match["flaps"]),
         "duration": match["duration"],
         "current_penalty": int(match["penalty"]),
@@ -97,21 +94,19 @@ def _add_row(table: FlapTable, match: re.Match[str]) -> None:
         "reuse_limit": int(match["limit"]),
     }
     if match["reuse"]:
-        stats["reuse_time"] = match["reuse"]
+        entry["reuse_time"] = match["reuse"]
+    if network := match["network"]:
+        paths = table.setdefault("networks", {}).setdefault(network, [])
+        entry["status"] = _STATUS_MAP[match["status"]]
+        entry["best"] = match["best"] == ">"
+        entry["path_type"] = "external" if match["type"] == "e" else "internal"
+        entry["peer"] = match["peer"]
+    elif paths is None:
+        msg = "Flap statistics row before any network in this table"
+        raise ValueError(msg)
 
-    # The last Link-State row can contain only statistics.
-    if not match["network"]:
-        table.setdefault("unkeyed_rows", []).append(stats)
-        return
-
-    entry: FlapEntry = {
-        **stats,
-        "status": _STATUS_MAP[match["status"]],
-        "best": match["best"] == ">",
-        "path_type": "external" if match["type"] == "e" else "internal",
-        "peer": match["peer"],
-    }
-    table.setdefault("networks", {}).setdefault(match["network"], []).append(entry)
+    paths.append(entry)
+    return paths
 
 
 @register(OS.CISCO_NXOS, "show bgp all dampening flap-statistics")
@@ -131,6 +126,7 @@ class ShowBgpAllDampeningFlapStatisticsParser(
         vrfs: dict[str, VrfEntry] = {}
         family: AddressFamilyEntry | None = None
         table: FlapTable | None = None
+        paths: list[FlapEntry] | None = None
         summary = None
         for raw in output.splitlines():
             line = raw.strip()
@@ -138,21 +134,24 @@ class ShowBgpAllDampeningFlapStatisticsParser(
                 vrf = vrfs.setdefault(header[1], {"address_families": {}})
                 family = vrf["address_families"].setdefault(header[2], {})
                 table = family
+                paths = None
                 summary = None
             elif family is not None and (dist := _RD.match(line)):
                 rd = dist[1]
                 table = family.setdefault("route_distinguishers", {}).setdefault(rd, {})
+                paths = None
             elif match := _SUMMARY.match(line):
                 # The summary precedes the optional route distinguisher.
                 summary = match
             elif table is not None and _COLUMNS.match(line):
                 table.setdefault("networks", {})
+                paths = None
                 if summary:
                     table["dampening_enabled"] = summary[1] == "configured"
                     table["history_paths"] = int(summary[2])
                     table["dampened_paths"] = int(summary[3])
             elif table is not None and (row := _ROW.match(line)):
-                _add_row(table, row)
+                paths = _add_row(table, paths, row)
 
         if not vrfs:
             msg = "No BGP dampening flap-statistics entries found in output"

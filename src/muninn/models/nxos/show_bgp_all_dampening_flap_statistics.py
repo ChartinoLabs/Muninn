@@ -13,23 +13,12 @@ from muninn.schema import SchemaDoc
 
 
 class FlapEntryModel(MuninnModel):
-    """A path to a network."""
+    """A path to a network, including rows with only statistics."""
 
-    flaps: int
-    duration: str
-    reuse_time: str | None = None
-    current_penalty: int
-    suppress_limit: int
-    reuse_limit: int
-    status: str
-    best: bool
-    path_type: str
-    peer: str
-
-
-class FlapStatisticsModel(MuninnModel):
-    """Statistics printed even when the network and peer columns are blank."""
-
+    status: str | None = None
+    best: bool | None = None
+    path_type: str | None = None
+    peer: str | None = None
     flaps: int
     duration: str
     reuse_time: str | None = None
@@ -53,7 +42,6 @@ class FlapTableModel(MuninnModel):
         ]
         | None
     ) = None
-    unkeyed_rows: list[FlapStatisticsModel] | None = None
 
 
 class AddressFamilyEntryModel(MuninnModel):
@@ -71,7 +59,6 @@ class AddressFamilyEntryModel(MuninnModel):
         ]
         | None
     ) = None
-    unkeyed_rows: list[FlapStatisticsModel] | None = None
     route_distinguishers: (
         dict[Annotated[str, SchemaDoc(text="BGP route distinguisher.")], FlapTableModel]
         | None
