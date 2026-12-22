@@ -134,11 +134,9 @@ Annotate dictionary keys in the parser's `TypedDict` with `SchemaDoc` so readers
 Annotated keys make nested dictionaries self-documenting (preferred):
 
 ```python
-from typing import Annotated, TypedDict
+from typing import TypedDict
 
-from muninn.schema import DeviceId, LocalInterface, SchemaDoc
-
-PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
+from muninn.schema import DeviceId, LocalInterface, PortId
 
 
 class ShowCdpNeighborsResult(TypedDict):
@@ -152,7 +150,15 @@ class ShowCdpNeighborsResult(TypedDict):
     neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]]
 ```
 
-`muninn.schema` has ready-made key types for identifiers that mean the same in every parser, such as `LocalInterface`, `DeviceId`, and `VrfName`. Declare your own, like `PortId` above, when none of them fits.
+`muninn.schema` has ready-made key types like these for identifiers that mean the same in every parser. Declare your own with `SchemaDoc` when none of them fits:
+
+```python
+from typing import Annotated
+
+from muninn.schema import SchemaDoc
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
+```
 
 ??? info "Why"
 
