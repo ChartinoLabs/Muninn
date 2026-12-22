@@ -262,9 +262,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_ftd/show_route/001_basic/expected.json",
         # --- NX-OS ---
         # Flap damping can track more than one path per prefix and peer
-        # (RFC 2439 section 4.4.3). The table omits attributes such as MED
-        # that can distinguish records with the same AS path.
-        "nxos/show_bgp_all_dampening_flap-statistics/001_basic/expected.json",
+        # (RFC 2439 section 4.4.3). The final Link-State row also lacks a key.
+        "nxos/show_bgp_all_dampening_flap-statistics/001_route_distinguishers/expected.json",
+        "nxos/show_bgp_all_dampening_flap-statistics/002_best_paths/expected.json",
         # Both BGP commands report paths that can share a next hop and AS path.
         "nxos/show_bgp_vrf_all_all/001_basic/expected.json",
         "nxos/show_ip_bgp/001_basic_routes/expected.json",
