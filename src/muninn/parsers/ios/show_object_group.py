@@ -33,11 +33,11 @@ class ObjectGroup(TypedDict, total=False):
     description: str
     # --- Network / V6-Network ---
     any: bool
-    hosts: dict[HostAddress, dict]
+    hosts: list[HostAddress]
     ranges: dict[RangeStart, RangeEnd]
-    nested_groups: dict[GroupName, dict]
-    ipv4_networks: dict[Prefix, dict]
-    ipv6_prefixes: dict[Prefix, dict]
+    nested_groups: list[GroupName]
+    ipv4_networks: list[Prefix]
+    ipv6_prefixes: list[Prefix]
     # --- Service / V6-Service ---
     protocols: dict[Protocol, object]
 
@@ -103,8 +103,7 @@ def _merge_network_into_group(group: ObjectGroup, line: str) -> None:
 
     m = _HOST_PATTERN.match(line)
     if m:
-        hosts = group.setdefault("hosts", {})
-        hosts[m.group("host")] = {}
+        group.setdefault("hosts", []).append(m.group("host"))
         return
 
     m = _RANGE_PATTERN.match(line)
@@ -115,20 +114,19 @@ def _merge_network_into_group(group: ObjectGroup, line: str) -> None:
 
     m = _GROUP_OBJECT_PATTERN.match(line)
     if m:
-        nested = group.setdefault("nested_groups", {})
-        nested[m.group("name")] = {}
+        group.setdefault("nested_groups", []).append(m.group("name"))
         return
 
     m = _NETWORK_MASK_PATTERN.match(line)
     if m:
         cidr = _ipv4_line_to_cidr(m.group("network"), m.group("mask"))
-        group.setdefault("ipv4_networks", {})[cidr] = {}
+        group.setdefault("ipv4_networks", []).append(cidr)
         return
 
     m = _IPV6_PREFIX_PATTERN.match(line)
     if m:
         pfx = _ipv6_line_to_prefix(m.group("network"), m.group("prefix_len"))
-        group.setdefault("ipv6_prefixes", {})[pfx] = {}
+        group.setdefault("ipv6_prefixes", []).append(pfx)
         return
 
 
@@ -191,7 +189,7 @@ def _merge_service_into_group(group: ObjectGroup, line: str) -> None:
     """Parse a service object-group line and merge into *group*."""
     m = _GROUP_OBJECT_PATTERN.match(line)
     if m:
-        group.setdefault("nested_groups", {})[m.group("name")] = {}
+        group.setdefault("nested_groups", []).append(m.group("name"))
         return
 
     if _merge_icmp_service_line(group, line):

@@ -20,9 +20,7 @@ class ObjectGroupWithNulls(TypedDict):
     group_type: str | None
     description: str | None
     any: bool | None
-    hosts: (
-        dict[Annotated[str, SchemaDoc(text="Host address or hostname.")], dict] | None
-    )
+    hosts: list[Annotated[str, SchemaDoc(text="Host address or hostname.")]] | None
     ranges: (
         dict[
             Annotated[str, SchemaDoc(text="First IP address in the range.")],
@@ -30,24 +28,16 @@ class ObjectGroupWithNulls(TypedDict):
         ]
         | None
     )
-    nested_groups: (
-        dict[Annotated[str, SchemaDoc(text="Object group name.")], dict] | None
-    )
+    nested_groups: list[Annotated[str, SchemaDoc(text="Object group name.")]] | None
     ipv4_networks: (
-        dict[
-            Annotated[
-                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
-            ],
-            dict,
+        list[
+            Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")]
         ]
         | None
     )
     ipv6_prefixes: (
-        dict[
-            Annotated[
-                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
-            ],
-            dict,
+        list[
+            Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")]
         ]
         | None
     )
