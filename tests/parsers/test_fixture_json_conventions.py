@@ -226,6 +226,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # IS-IS can use several gateways on one LAN or the same next-hop
         # address on parallel unnumbered links. No path ID is printed.
         "cisco_iosxr/show_route_ipv4_isis/001_basic/expected.json",
+        # Filtered paths can repeat an address on different links or in different VRFs.
+        "cisco_iosxr/show_route_vrf_all_ipv4_bgp/001_xrd/expected.json",
+        "cisco_iosxr/show_route_vrf_ipv4_static/001_xrd/expected.json",
+        "cisco_iosxr/show_route_vrf_ipv4_static/002_xrd/expected.json",
         # Connected hops omit the gateway and recursive hops can omit the
         # interface. Detail paths can include backup descriptors and lack
         # a consistent ID, even when some blocks print an NHID.

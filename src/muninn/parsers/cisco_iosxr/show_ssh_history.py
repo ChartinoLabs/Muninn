@@ -45,8 +45,7 @@ class ShowSshHistoryParser(BaseParser[History, "HistoryWithNulls"]):
     def parse(cls, output: str) -> History:
         """Read IOS-XR ssh history output."""
         result = History()
-        incoming: dict[str, dict[str, Channel]] = {}
-        sessions = incoming
+        sessions: dict[str, dict[str, Channel]] | None = None
         header = False
         output = re.sub(
             r"(?m)^([ \t]*\d+(?:[ \t]+\S+){4}[ \t]+[\da-fA-F]*:[\da-fA-F:]+)"
@@ -60,10 +59,12 @@ class ShowSshHistoryParser(BaseParser[History, "HistoryWithNulls"]):
             elif line.strip().lower() == "outgoing sessions":
                 sessions = result.setdefault("outgoing", {})
             elif line.strip().lower() == "incoming sessions":
-                sessions = result.setdefault("incoming", incoming)
+                sessions = result.setdefault("incoming", {})
             elif line.strip().lower().endswith(" sessions"):
                 sessions = None
-            elif header and sessions is not None and re.match(r"\s*\d+(?:\s|$)", line):
+            elif header and re.match(r"\s*\d+(?:\s|$)", line):
+                if sessions is None:
+                    raise ValueError("SSH history row before direction heading")
                 sid, chan, pty, location, user, host, version, auth, kind = line.split()
                 channels = sessions.setdefault(sid, {})
                 if chan in channels or not chan.isdigit():
@@ -80,6 +81,4 @@ class ShowSshHistoryParser(BaseParser[History, "HistoryWithNulls"]):
         if not header:
             raise ValueError("Missing SSH history")
         # A bare history header still reports an empty table.
-        if incoming or not result:
-            result["incoming"] = incoming
-        return result
+        return result or History(incoming={})

@@ -1,13 +1,13 @@
 """Parser for 'show pim ipv4 neighbor' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import NeighborAddress, SchemaDoc
+from muninn.schema import NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,8 +15,6 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_pim_ipv4_neighbor import (
         ShowPimIpv4NeighborResultWithNulls,
     )
-
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class PimNeighborEntry(TypedDict):
@@ -36,7 +34,7 @@ class PimNeighborEntry(TypedDict):
 class ShowPimIpv4NeighborResult(TypedDict):
     """Schema for 'show pim ipv4 neighbor' parsed output on IOS-XR."""
 
-    vrfs: dict[VrfKey, dict[NeighborAddress, PimNeighborEntry]]
+    vrfs: dict[VrfName, dict[NeighborAddress, PimNeighborEntry]]
 
 
 # VRF context header: "PIM neighbors in VRF default"
@@ -54,9 +52,6 @@ _NEIGHBOR_PATTERN = re.compile(
     r"(?P<dr_flag>\(DR\))?\s*"
     r"(?P<flags>[BPDE\s]*)$"
 )
-
-# Default VRF name when no explicit VRF header is present in the output.
-_DEFAULT_VRF = "default"
 
 
 @register(OS.CISCO_IOSXR, "show pim ipv4 neighbor")
@@ -83,10 +78,10 @@ class ShowPimIpv4NeighborParser(
             IP address.
 
         Raises:
-            ValueError: If no PIM neighbors found in output.
+            ValueError: If a row precedes its VRF heading or no rows are found.
         """
         vrfs: dict[str, dict[str, PimNeighborEntry]] = {}
-        current_vrf = _DEFAULT_VRF
+        current_vrf: str | None = None
 
         for line in output.splitlines():
             stripped = line.strip()
@@ -100,6 +95,9 @@ class ShowPimIpv4NeighborParser(
             neighbor_match = _NEIGHBOR_PATTERN.match(stripped)
             if neighbor_match is None:
                 continue
+
+            if current_vrf is None:
+                raise ValueError("PIM neighbor row before VRF heading")
 
             address = neighbor_match.group("address")
             flags = neighbor_match.group("flags").strip()
@@ -121,7 +119,7 @@ class ShowPimIpv4NeighborParser(
                 "is_self": neighbor_match.group("self_flag") is not None,
             }
 
-            vrfs.setdefault(current_vrf, {})[address] = entry
+            vrfs[current_vrf][address] = entry
 
         if not any(vrfs.values()):
             msg = "No PIM neighbors found in output"
