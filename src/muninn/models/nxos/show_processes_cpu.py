@@ -13,6 +13,7 @@ from muninn.schema import SchemaDoc
 class ProcessEntryModel(MuninnModel):
     """Schema for a single process entry."""
 
+    name: str
     runtime_ms: int
     invoked: int
     usecs: Annotated[
@@ -32,11 +33,7 @@ class ShowProcessesCpuModel(MuninnModel):
     cpu_utilization_five_min: int
     interrupt_percentage: int
     processes: (
-        dict[
-            Annotated[str, SchemaDoc(text="Process ID and name separated by a slash.")],
-            ProcessEntryModel,
-        ]
-        | None
+        dict[Annotated[str, SchemaDoc(text="Process ID.")], ProcessEntryModel] | None
     ) = None
 
     @classmethod

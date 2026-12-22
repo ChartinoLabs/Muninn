@@ -7,15 +7,13 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_hsrp_all import ShowHsrpAllResultWithNulls
 
-GroupKey = Annotated[
-    str, SchemaDoc("Interface name and HSRP group number separated by a slash.")
-]
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class PreemptionDelay(TypedDict):
@@ -43,8 +41,6 @@ class ActiveRouter(TypedDict):
 class HsrpGroupEntry(TypedDict):
     """Schema for a single HSRP group entry."""
 
-    interface: str
-    group: int
     version: int
     address_family: str
     local_state: NotRequired[str]
@@ -68,10 +64,16 @@ class HsrpGroupEntry(TypedDict):
     ip_redundancy_name: NotRequired[str]
 
 
+class HsrpInterface(TypedDict):
+    """HSRP groups on one interface."""
+
+    groups: dict[GroupNumber, HsrpGroupEntry]
+
+
 class ShowHsrpAllResult(TypedDict):
     """Schema for 'show hsrp all' parsed output."""
 
-    groups: dict[GroupKey, HsrpGroupEntry]
+    interfaces: dict[InterfaceName, HsrpInterface]
 
 
 @register(OS.CISCO_NXOS, "show hsrp all")
@@ -162,8 +164,6 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
     def _new_entry(cls, match: re.Match[str]) -> HsrpGroupEntry:
         """Create a new HSRP group entry from a header match."""
         return HsrpGroupEntry(
-            interface=match.group("interface"),
-            group=int(match.group("group")),
             version=int(match.group("version")),
             address_family=match.group("af"),
         )
@@ -326,12 +326,12 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
             output: Raw CLI output from command.
 
         Returns:
-            Parsed HSRP groups keyed by 'Interface/Group'.
+            Parsed HSRP groups keyed by interface name and group number.
 
         Raises:
             ValueError: If no HSRP groups found in output.
         """
-        groups: dict[str, HsrpGroupEntry] = {}
+        interfaces: dict[str, HsrpInterface] = {}
         current_entry: HsrpGroupEntry | None = None
         in_secondary_vip_section = False
 
@@ -347,7 +347,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
                 current_entry = cls._new_entry(header_match)
                 intf = header_match.group("interface")
                 grp = header_match.group("group")
-                groups[f"{intf}/{grp}"] = current_entry
+                interface = interfaces.setdefault(intf, {"groups": {}})
+                interface["groups"][grp] = current_entry
                 continue
 
             if current_entry is None:
@@ -366,8 +367,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNull
 
             cls._parse_entry_line(stripped, current_entry)
 
-        if not groups:
+        if not interfaces:
             msg = "No HSRP groups found in output"
             raise ValueError(msg)
 
-        return ShowHsrpAllResult(groups=groups)
+        return ShowHsrpAllResult(interfaces=interfaces)
