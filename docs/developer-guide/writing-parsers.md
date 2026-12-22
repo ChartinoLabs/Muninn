@@ -87,11 +87,11 @@ from typing import Annotated, TypedDict
 
 from muninn.schema import SchemaDoc, VrfName
 
-NeighborAddress = Annotated[str, SchemaDoc("IP address of the BGP neighbor.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
-class ShowIpBgpSummaryResult(TypedDict):
-    vrfs: dict[VrfName, dict[NeighborAddress, BgpNeighborEntry]]
+class ShowIpOspfResult(TypedDict):
+    vrfs: dict[VrfName, dict[ProcessId, OspfProcessEntry]]
 ```
 
 The test suite fails for a new parser with an undescribed key. Existing parsers that still have one are listed in `tests/undocumented_keys.json`; remove a parser from that list when you describe its keys.

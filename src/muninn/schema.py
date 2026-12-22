@@ -5,8 +5,7 @@ names are ready-made key types for identifiers that mean the same in every parse
 
     interfaces: dict[InterfaceName, InterfaceEntry]
 
-Declare the key type in the parser's own module when a more specific description helps,
-such as which end of a link an interface is on.
+Declare the key type in the parser's own module when none of them fits.
 """
 
 from dataclasses import dataclass
@@ -29,10 +28,11 @@ class SchemaDoc:
 
 
 InterfaceName = Annotated[str, SchemaDoc("Interface name.")]
+LocalInterface = Annotated[str, SchemaDoc("Local interface the neighbor is seen on.")]
+DeviceId = Annotated[str, SchemaDoc("Neighbor's device ID, usually its hostname.")]
+NeighborAddress = Annotated[str, SchemaDoc("Neighbor's IP address.")]
 VrfName = Annotated[str, SchemaDoc("VRF name.")]
 VlanId = Annotated[str, SchemaDoc("VLAN ID.")]
 AreaId = Annotated[str, SchemaDoc("OSPF area ID, as a number or dotted decimal.")]
-AddressFamily = Annotated[
-    str, SchemaDoc("Address family as printed, such as `IPv4 Unicast`.")
-]
+AddressFamily = Annotated[str, SchemaDoc("Address family, such as `IPv4 Unicast`.")]
 Prefix = Annotated[str, SchemaDoc("IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")]
