@@ -153,6 +153,21 @@ def test_expected_outputs_use_canonical_interfaces() -> None:
         if os_dir not in _DIR_TO_OS:
             continue
         os_val = _DIR_TO_OS[os_dir]
+        if os_val == OS.CISCO_IOSXR and rel.parts[1] in {
+            "show_bfd_session",
+            "show_bfd_sessions",
+        }:
+            # BFD uses the printed interface as the key and expands it in the entry.
+            lines = expected_path.with_name("input.txt").read_text().splitlines()
+            for interface, sessions in expected.items():
+                for destination, session in sessions.items():
+                    assert any(
+                        line.split()[:2] == [interface, destination] for line in lines
+                    )
+                    assert session["interface"] == canonical_interface_name(
+                        interface, os=os_val
+                    )
+            expected = list(expected.values())
         normalized = _normalize(expected, os=os_val)
         if normalized != expected:
             failures.append(str(expected_path.relative_to(PARSERS_TEST_DIR)))

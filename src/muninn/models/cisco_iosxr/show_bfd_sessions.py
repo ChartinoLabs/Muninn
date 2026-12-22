@@ -15,7 +15,7 @@ from muninn.schema import SchemaDoc
 class BfdSessionEntryModel(MuninnModel):
     """Schema for a single BFD session entry."""
 
-    interface: str
+    interface: Annotated[str, SchemaDoc(text="Expanded interface name.")]
     state: str
     echo_detect_time_ms: int | None = None
     echo_interval_ms: int | None = None
@@ -30,15 +30,19 @@ class BfdSessionEntryModel(MuninnModel):
 class ShowBfdSessionsModel(
     RootModel[
         dict[
-            Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
-            BfdSessionEntryModel,
+            Annotated[str, SchemaDoc(text="Interface name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
+                BfdSessionEntryModel,
+            ],
         ]
     ]
 ):
     """Parser for 'show bfd sessions' command on IOS-XR.
 
     Parses BFD session information including timers, state, and
-    hardware offload status. Sessions are keyed by destination address.
+    hardware offload status. Sessions are keyed by the printed
+    interface name and then by destination address.
     """
 
     model_config = ConfigDict(strict=True)
