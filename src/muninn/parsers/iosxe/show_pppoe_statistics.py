@@ -1,17 +1,21 @@
 """Parser for 'show pppoe statistics' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_pppoe_statistics import (
         ShowPppoeStatisticsResultWithNulls,
     )
+
+EventName = Annotated[str, SchemaDoc("PPPoE event name.")]
+StatisticName = Annotated[str, SchemaDoc("PPPoE statistic name.")]
 
 
 class PppoeCounterRow(TypedDict):
@@ -25,8 +29,8 @@ class PppoeCounterRow(TypedDict):
 class ShowPppoeStatisticsResult(TypedDict):
     """Schema for 'show pppoe statistics' parsed output."""
 
-    pppoe_events: NotRequired[dict[str, PppoeCounterRow]]
-    pppoe_statistics: NotRequired[dict[str, PppoeCounterRow]]
+    pppoe_events: NotRequired[dict[EventName, PppoeCounterRow]]
+    pppoe_statistics: NotRequired[dict[StatisticName, PppoeCounterRow]]
 
 
 def _split_counter_row(line: str) -> tuple[str, int, int] | None:

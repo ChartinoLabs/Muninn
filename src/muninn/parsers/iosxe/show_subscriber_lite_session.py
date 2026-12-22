@@ -1,11 +1,12 @@
 """Parser for 'show subscriber lite-session' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_subscriber_lite_session import (
         ShowSubscriberLiteSessionResultWithNulls,
     )
+
+SourceIp = Annotated[str, SchemaDoc("Source IP address.")]
 
 
 class SubscriberLiteSessionEntry(TypedDict):
@@ -30,7 +33,7 @@ class ShowSubscriberLiteSessionResult(TypedDict):
     """Schema for 'show subscriber lite-session' parsed output."""
 
     total_lite_sessions_up: NotRequired[int]
-    sessions: NotRequired[dict[str, SubscriberLiteSessionEntry]]
+    sessions: NotRequired[dict[SourceIp, SubscriberLiteSessionEntry]]
 
 
 _TOTAL_RE = re.compile(r"^Total lite sessions up:\s*(\d+)\s*$", re.I)

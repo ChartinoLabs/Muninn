@@ -1,15 +1,18 @@
 """Parser for 'show sdwan software' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_software import ShowSdwanSoftwareResultWithNulls
+
+ImageVersion = Annotated[str, SchemaDoc("Software image version.")]
 
 
 class SdwanSoftwareRow(TypedDict):
@@ -26,7 +29,7 @@ class SdwanSoftwareRow(TypedDict):
 class ShowSdwanSoftwareResult(TypedDict):
     """Schema for 'show sdwan software' parsed output."""
 
-    images: dict[str, SdwanSoftwareRow]
+    images: dict[ImageVersion, SdwanSoftwareRow]
     total_space_mb: NotRequired[int]
     used_space_mb: NotRequired[int]
     available_space_mb: NotRequired[int]

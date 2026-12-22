@@ -1,17 +1,20 @@
 """Parser for 'show stack-power budgeting' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_stack_power_budgeting import (
         ShowStackPowerBudgetingResultWithNulls,
     )
+
+PowerStackName = Annotated[str, SchemaDoc("Power stack name.")]
 
 
 class StackPowerBudgetingSwitchEntry(TypedDict):
@@ -46,13 +49,13 @@ class StackPowerBudgetingEntry(TypedDict):
     switch_available_power_w: int
     num_switches: int
     num_power_supplies: int
-    switches: NotRequired[dict[str, StackPowerBudgetingSwitchEntry]]
+    switches: NotRequired[dict[SwitchNumber, StackPowerBudgetingSwitchEntry]]
 
 
 class ShowStackPowerBudgetingResult(TypedDict):
     """Schema for 'show stack-power budgeting' parsed output."""
 
-    power_stacks: dict[str, StackPowerBudgetingEntry]
+    power_stacks: dict[PowerStackName, StackPowerBudgetingEntry]
     totals: NotRequired[StackPowerBudgetingTotals]
 
 

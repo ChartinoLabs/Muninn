@@ -1,15 +1,18 @@
 """Parser for 'show vtemplate' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_vtemplate import ShowVtemplateResultWithNulls
+
+TemplateNumber = Annotated[str, SchemaDoc("Virtual template number.")]
 
 
 class VtemplateEntry(TypedDict):
@@ -26,7 +29,7 @@ class ShowVtemplateResult(TypedDict):
     Keyed by virtual template number (as string).
     """
 
-    templates: dict[str, VtemplateEntry]
+    templates: dict[TemplateNumber, VtemplateEntry]
 
 
 # Table row pattern:

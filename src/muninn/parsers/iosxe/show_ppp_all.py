@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -28,7 +29,7 @@ class PppAllRow(TypedDict):
 class ShowPppAllResult(TypedDict):
     """Schema for 'show ppp all' parsed output."""
 
-    sessions: dict[str, PppAllRow]
+    sessions: dict[InterfaceName, PppAllRow]
 
 
 def _split_ppp_columns(line: str) -> list[str] | None:

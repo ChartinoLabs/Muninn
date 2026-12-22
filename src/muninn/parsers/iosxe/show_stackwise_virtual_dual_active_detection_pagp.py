@@ -1,7 +1,7 @@
 """Parse StackWise Virtual enhanced PAgP dual-active detection on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,7 @@ from muninn.parsers.iosxe.show_stackwise_virtual_dual_active_detection import (
     recovery_settings,
 )
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,6 +17,8 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_stackwise_virtual_dual_active_detection_pagp import (
         ShowStackwiseVirtualDualActiveDetectionPagpResultWithNulls,
     )
+
+ChannelGroup = Annotated[str, SchemaDoc("EtherChannel group number.")]
 
 
 class PagpPartner(TypedDict):
@@ -32,8 +35,8 @@ class ShowStackwiseVirtualDualActiveDetectionPagpResult(TypedDict):
 
     enabled: bool
     in_recovery: NotRequired[bool]
-    recovery_reload: NotRequired[dict[str, bool]]
-    channel_groups: NotRequired[dict[str, dict[str, PagpPartner]]]
+    recovery_reload: NotRequired[dict[SwitchNumber, bool]]
+    channel_groups: NotRequired[dict[ChannelGroup, dict[LocalInterface, PagpPartner]]]
 
 
 _ENABLED = re.compile(r"Pagp dual-active detection enabled:\s*(Yes|No)", re.I)

@@ -1,15 +1,19 @@
 """Parse IOS-XE show sdm prefer output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdm_prefer import ShowSdmPreferResultWithNulls
+
+FeatureName = Annotated[str, SchemaDoc("Feature name.")]
+ResourceName = Annotated[str, SchemaDoc("Resource name.")]
 
 
 class Scale(TypedDict):
@@ -27,8 +31,8 @@ class ShowSdmPreferResult(TypedDict):
     """Template features, resource totals and footnotes."""
 
     template: str
-    features: dict[str, Scale]
-    resources: NotRequired[dict[str, int]]
+    features: dict[FeatureName, Scale]
+    resources: NotRequired[dict[ResourceName, int]]
     notes: NotRequired[list[str]]
 
 

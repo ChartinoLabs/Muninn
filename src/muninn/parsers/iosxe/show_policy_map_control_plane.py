@@ -2,11 +2,12 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,13 +15,23 @@ if TYPE_CHECKING:
         ShowPolicyMapControlPlaneResultWithNulls,
     )
 
+PoliceAction = Annotated[
+    str, SchemaDoc("Policing action, such as `transmit` or `drop`.")
+]
+QosField = Annotated[
+    str, SchemaDoc("QoS field to set, such as `dscp` or `ip precedence`.")
+]
+QosValue = Annotated[str, SchemaDoc("Value assigned to the QoS field.")]
+ClassMapName = Annotated[str, SchemaDoc("Class map name.")]
+PolicyMapName = Annotated[str, SchemaDoc("Policy map name.")]
+
 
 class PoliceCounters(TypedDict):
     """Schema for police conformed/exceeded/violated counters."""
 
     packets: int
     bytes: int
-    actions: NotRequired[dict[str, bool]]
+    actions: NotRequired[dict[PoliceAction, bool]]
     bps: NotRequired[int]
 
 
@@ -61,19 +72,19 @@ class ClassMapEntry(TypedDict):
     rate: NotRequired[RateEntry]
     match: NotRequired[list[str]]
     police: NotRequired[PoliceEntry]
-    qos_set: NotRequired[dict[str, dict[str, QosSetValue]]]
+    qos_set: NotRequired[dict[QosField, dict[QosValue, QosSetValue]]]
 
 
 class PolicyMapEntry(TypedDict):
     """Schema for a single policy-map entry."""
 
-    class_map: NotRequired[dict[str, ClassMapEntry]]
+    class_map: NotRequired[dict[ClassMapName, ClassMapEntry]]
 
 
 class ShowPolicyMapControlPlaneResult(TypedDict):
     """Schema for 'show policy-map control-plane' parsed output."""
 
-    policy_maps: dict[str, PolicyMapEntry]
+    policy_maps: dict[PolicyMapName, PolicyMapEntry]
 
 
 # --- Regex patterns ---

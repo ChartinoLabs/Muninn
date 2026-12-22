@@ -1,12 +1,13 @@
 """Parse IOS-XE MST region and instance summaries."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_interfaces
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_spanning_tree_mst import (
         ShowSpanningTreeMstResultWithNulls,
     )
+
+MstInstanceNumber = Annotated[str, SchemaDoc("MST instance number.")]
 
 
 class MstInstance(TypedDict):
@@ -31,13 +34,13 @@ class MstInstance(TypedDict):
     internal_cost: NotRequired[int]
     remaining_hops: NotRequired[int]
     max_hops: NotRequired[int]
-    interfaces: NotRequired[dict[str, InterfaceEntry]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 class ShowSpanningTreeMstResult(TypedDict):
     """Instances keyed by decimal instance number."""
 
-    instances: dict[str, MstInstance]
+    instances: dict[MstInstanceNumber, MstInstance]
 
 
 def _instance(ranges: str, body: str) -> MstInstance:

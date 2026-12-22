@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,13 +27,13 @@ class SVLLinkSwitchEntry(TypedDict):
     """SVL link rows for one switch."""
 
     svl: str
-    ports: dict[str, SVLLinkPortStatus]
+    ports: dict[InterfaceName, SVLLinkPortStatus]
 
 
 class ShowStackwiseVirtualLinkResult(TypedDict):
     """Schema for 'show stackwise-virtual link' parsed output."""
 
-    switches: dict[str, SVLLinkSwitchEntry]
+    switches: dict[SwitchNumber, SVLLinkSwitchEntry]
 
 
 _FULL = re.compile(

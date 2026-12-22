@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,7 +27,7 @@ class VlanBriefEntry(TypedDict):
 class ShowVlanBriefResult(TypedDict):
     """Schema for 'show vlan brief' parsed output."""
 
-    vlans: dict[str, VlanBriefEntry]
+    vlans: dict[VlanId, VlanBriefEntry]
 
 
 _HEADER_RE = re.compile(r"^VLAN\s+Name\s+Status\s+Ports\s*$")

@@ -1,17 +1,20 @@
 """Parser for 'show sdwan tenant-summary' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_tenant_summary import (
         ShowSdwanTenantSummaryResultWithNulls,
     )
+
+OrganizationName = Annotated[str, SchemaDoc("Tenant organization name.")]
 
 
 class SdwanTenantRow(TypedDict):
@@ -27,7 +30,7 @@ class ShowSdwanTenantSummaryResult(TypedDict):
 
     max_tenants: NotRequired[int]
     num_active_tenants: NotRequired[int]
-    tenants: NotRequired[dict[str, SdwanTenantRow]]
+    tenants: NotRequired[dict[OrganizationName, SdwanTenantRow]]
 
 
 _MAX_RE = re.compile(r"^tenants-summary\s+max-tenants\s+(\d+)\s*$", re.I)

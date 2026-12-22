@@ -1,12 +1,13 @@
 """Parser for 'show standby internal' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,9 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_standby_internal import (
         ShowStandbyInternalResultWithNulls,
     )
+
+HashIndex = Annotated[str, SchemaDoc("Virtual IP hash table index.")]
+MacIndex = Annotated[str, SchemaDoc("MAC address table index.")]
 
 
 class VirtualIpEntry(TypedDict):
@@ -35,8 +39,8 @@ class MacAddressEntry(TypedDict):
 class VirtualIpHashTable(TypedDict):
     """Schema for the virtual IP hash tables."""
 
-    ipv4: NotRequired[dict[str, VirtualIpEntry]]
-    ipv6: NotRequired[dict[str, VirtualIpEntry]]
+    ipv4: NotRequired[dict[HashIndex, VirtualIpEntry]]
+    ipv6: NotRequired[dict[HashIndex, VirtualIpEntry]]
 
 
 class ShowStandbyInternalResult(TypedDict):
@@ -51,7 +55,7 @@ class ShowStandbyInternalResult(TypedDict):
     hsrp_ha_state: str
     v3_to_v4_transform: str
     virtual_ip_hash_table: NotRequired[VirtualIpHashTable]
-    mac_address_table: NotRequired[dict[str, MacAddressEntry]]
+    mac_address_table: NotRequired[dict[MacIndex, MacAddressEntry]]
 
 
 _COMMON_PROCESS = re.compile(

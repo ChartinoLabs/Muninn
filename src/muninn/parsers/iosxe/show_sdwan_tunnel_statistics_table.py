@@ -1,18 +1,22 @@
 """Parser for 'show sdwan tunnel statistics table' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_tunnel_statistics_table import (
         ShowSdwanTunnelStatisticsTableResultWithNulls,
     )
+
+SourceAddress = Annotated[str, SchemaDoc("Source IPv4 address.")]
+DestinationAddress = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
 class TunnelStatisticsEntry(TypedDict):
@@ -43,7 +47,7 @@ class TunnelStatisticsEntry(TypedDict):
 class ShowSdwanTunnelStatisticsTableResult(TypedDict):
     """Schema for 'show sdwan tunnel statistics table' parsed output."""
 
-    tunnels: dict[str, dict[str, TunnelStatisticsEntry]]
+    tunnels: dict[SourceAddress, dict[DestinationAddress, TunnelStatisticsEntry]]
 
 
 def _is_header_or_separator(line: str) -> bool:

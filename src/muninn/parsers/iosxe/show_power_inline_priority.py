@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,7 +30,7 @@ class ShowPowerInlinePriorityResult(TypedDict):
     """Schema for 'show power inline priority' parsed output."""
 
     power_inline_auto_shutdown: NotRequired[str]
-    interfaces: dict[str, PowerInlinePriorityEntry]
+    interfaces: dict[InterfaceName, PowerInlinePriorityEntry]
 
 
 _SHUTDOWN_PATTERN = re.compile(

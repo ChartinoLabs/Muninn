@@ -1,16 +1,23 @@
 """Parser for 'show track' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_track import ShowTrackResultWithNulls
+
+ProtocolName = Annotated[str, SchemaDoc("Tracking protocol, such as `HSRP` or `VRRP`.")]
+GroupNumber = Annotated[
+    str, SchemaDoc("Group number of the protocol tracking the object.")
+]
+TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
 
 
 class DelayedInfo(TypedDict):
@@ -50,13 +57,15 @@ class TrackEntry(TypedDict):
     threshold_up: NotRequired[int]
     latest_op_return_code: NotRequired[str]
     latest_rtt_ms: NotRequired[int]
-    tracked_by: NotRequired[dict[str, dict[str, dict[str, TrackedByEntry]]]]
+    tracked_by: NotRequired[
+        dict[ProtocolName, dict[GroupNumber, dict[InterfaceName, TrackedByEntry]]]
+    ]
 
 
 class ShowTrackResult(TypedDict):
     """Schema for 'show track' parsed output."""
 
-    tracks: dict[str, TrackEntry]
+    tracks: dict[TrackId, TrackEntry]
 
 
 # --- Compiled regex patterns ---

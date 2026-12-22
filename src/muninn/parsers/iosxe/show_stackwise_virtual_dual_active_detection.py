@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -24,8 +25,8 @@ class DadPortStatus(TypedDict):
 class ShowStackwiseVirtualDualActiveDetectionResult(TypedDict):
     """Schema for 'show stackwise-virtual dual-active-detection' parsed output."""
 
-    switches: NotRequired[dict[str, dict[str, DadPortStatus]]]
-    recovery_reload: NotRequired[dict[str, bool]]
+    switches: NotRequired[dict[SwitchNumber, dict[InterfaceName, DadPortStatus]]]
+    recovery_reload: NotRequired[dict[SwitchNumber, bool]]
     in_recovery: NotRequired[bool]
 
 

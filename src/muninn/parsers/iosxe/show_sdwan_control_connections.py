@@ -1,17 +1,21 @@
 """Parser for 'show sdwan control connections' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_control_connections import (
         ShowSdwanControlConnectionsResultWithNulls,
     )
+
+PeerSystemIp = Annotated[str, SchemaDoc("Peer system IP address.")]
+LocalColor = Annotated[str, SchemaDoc("Local transport color, such as `mpls`.")]
 
 
 class ControlConnectionEntry(TypedDict):
@@ -37,7 +41,7 @@ class ControlConnectionEntry(TypedDict):
 class ShowSdwanControlConnectionsResult(TypedDict):
     """Schema for 'show sdwan control connections' parsed output."""
 
-    connections: dict[str, dict[str, ControlConnectionEntry]]
+    connections: dict[PeerSystemIp, dict[LocalColor, ControlConnectionEntry]]
 
 
 # Pattern for rows WITH organization column.

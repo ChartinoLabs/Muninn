@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -25,13 +26,13 @@ class NeighborSwitchEntry(TypedDict):
     """SVL neighbor information for one switch."""
 
     svl: str
-    ports: dict[str, NeighborPortRemote]
+    ports: dict[LocalInterface, NeighborPortRemote]
 
 
 class ShowStackwiseVirtualNeighborsResult(TypedDict):
     """Schema for 'show stackwise-virtual neighbors' parsed output."""
 
-    switches: dict[str, NeighborSwitchEntry]
+    switches: dict[SwitchNumber, NeighborSwitchEntry]
 
 
 _FULL_ROW = re.compile(
