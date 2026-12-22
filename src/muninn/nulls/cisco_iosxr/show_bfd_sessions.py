@@ -11,7 +11,6 @@ from muninn.schema import SchemaDoc
 class BfdSessionEntryWithNulls(TypedDict):
     """Schema for a single BFD session entry."""
 
-    interface: Annotated[str, SchemaDoc(text="Expanded interface name.")]
     state: str
     echo_detect_time_ms: int | None
     echo_interval_ms: int | None
