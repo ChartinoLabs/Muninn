@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 SummaryAddress = Annotated[
     str, SchemaDoc("IPv4 network address and dotted decimal mask separated by a slash.")
 ]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_HEADER_RE = re.compile(
     rf"^\s*OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -48,7 +47,7 @@ class ProcessEntry(TypedDict):
     addresses: NotRequired[dict[SummaryAddress, SummaryAddressEntry]]
 
 
-ShowIpOspfSummaryAddressResult = dict[ProcessId, ProcessEntry]
+ShowIpOspfSummaryAddressResult = dict[OspfProcessId, ProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf summary-address")

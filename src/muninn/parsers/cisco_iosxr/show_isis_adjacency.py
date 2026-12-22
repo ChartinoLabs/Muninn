@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import IsisInstance, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIsisAdjacencyResultWithNulls,
     )
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 Level = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
 SystemId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
@@ -60,10 +59,10 @@ class ShowIsisAdjacencyResult(TypedDict):
     """
 
     instances: dict[
-        InstanceId,
+        IsisInstance,
         dict[Level, dict[SystemId, dict[LocalInterface, IsisAdjacencyEntry]]],
     ]
-    total_adjacency_count: NotRequired[dict[InstanceId, dict[Level, int]]]
+    total_adjacency_count: NotRequired[dict[IsisInstance, dict[Level, int]]]
 
 
 # Instance/level header: "IS-IS <tag> Level-<n> adjacencies:"

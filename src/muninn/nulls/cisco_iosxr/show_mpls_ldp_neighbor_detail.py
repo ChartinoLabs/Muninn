@@ -61,28 +61,28 @@ class LdpNeighborDetailEntryWithNulls(TypedDict):
     up_time: str | None
     discovery: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             int,
         ]
         | None
     )
     discovery_sources: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             LdpDiscoverySourcesWithNulls,
         ]
         | None
     )
     addresses: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             int,
         ]
         | None
     )
     bound_addresses: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             list[str],
         ]
         | None

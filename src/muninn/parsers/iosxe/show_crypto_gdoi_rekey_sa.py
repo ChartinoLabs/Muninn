@@ -6,13 +6,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_gdoi_rekey_sa import RekeyResultWithNulls
 
-SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
 DestinationAddress = Annotated[str, SchemaDoc("Destination IP address.")]
 
 

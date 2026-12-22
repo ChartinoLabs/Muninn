@@ -7,15 +7,13 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._multicast import ADDRESS, blocks, present, unfold
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import GroupAddress, SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_msdp_sa_cache import ResultWithNulls
 
 RpAddress = Annotated[str, SchemaDoc("Rendezvous point's IP address.")]
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
-SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
 
 
 class Advertisement(TypedDict):

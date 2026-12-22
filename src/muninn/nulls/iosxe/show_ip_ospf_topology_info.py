@@ -56,5 +56,6 @@ class ShowIpOspfTopologyInfoResultWithNulls(TypedDict):
     """Schema for 'show ip ospf topology-info' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

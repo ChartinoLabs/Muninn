@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, TrustpointName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 DnAttribute = Annotated[
     str, SchemaDoc("Distinguished name attribute, such as `cn` or `o`.")
 ]
-TrustpointName = Annotated[str, SchemaDoc("Trustpoint name.")]
 
 # Module-level compiled regexes
 _TRUSTPOINT_HEADER_RE = re.compile(r"^Trustpoint\s+(.+?)\s*:\s*$")

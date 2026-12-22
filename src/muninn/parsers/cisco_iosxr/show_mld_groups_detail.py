@@ -2,21 +2,18 @@
 
 import re
 from ipaddress import IPv6Address
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import GroupAddress, InterfaceName, SourceAddress
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, interface, labels, present, unfold
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mld_groups_detail import ResultWithNulls
-
-SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 class Source(TypedDict, total=False):

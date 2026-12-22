@@ -37,12 +37,7 @@ class ProcessEntryModel(MuninnModel):
     process_id: int
     lsas: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="External network address from the Link State ID field."
-                ),
-            ],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 ExternalLsaEntryModel,
@@ -56,7 +51,8 @@ class ShowIpOspfDatabaseExternalModel(MuninnModel):
     """Schema for 'show ip ospf database external' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

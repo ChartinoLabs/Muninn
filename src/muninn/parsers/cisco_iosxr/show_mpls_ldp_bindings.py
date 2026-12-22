@@ -2,12 +2,12 @@
 
 import re
 from ipaddress import ip_interface
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import Prefix, SchemaDoc
+from muninn.schema import LdpPeerId, Prefix
 from muninn.tags import ParserTag
 
 from ._mpls import IP_ADDRESS, IP_PREFIX
@@ -16,10 +16,6 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_ldp_bindings import (
         ShowMplsLdpBindingsResultWithNulls,
     )
-
-PeerId = Annotated[
-    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
-]
 
 
 class Binding(TypedDict):
@@ -31,7 +27,7 @@ class Binding(TypedDict):
     local_binding_missing: NotRequired[bool]
     local_reason: NotRequired[str]
     peer_count: NotRequired[int]
-    remote_bindings: NotRequired[dict[PeerId, str]]
+    remote_bindings: NotRequired[dict[LdpPeerId, str]]
 
 
 def _field(entry: Binding, line: str) -> None:

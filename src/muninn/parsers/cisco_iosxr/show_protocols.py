@@ -8,7 +8,14 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
-from muninn.schema import AddressFamily, AreaId, NeighborAddress, SchemaDoc, VrfName
+from muninn.schema import (
+    AddressFamily,
+    AreaId,
+    NeighborAddress,
+    OspfProcessId,
+    SchemaDoc,
+    VrfName,
+)
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -20,7 +27,6 @@ RoutingProcess = Annotated[
 ]
 Protocol = Annotated[str, SchemaDoc("Routing protocol name.")]
 AsNumber = Annotated[str, SchemaDoc("BGP autonomous system number.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Family(TypedDict, total=False):
@@ -84,7 +90,7 @@ class RoutingTable(TypedDict, total=False):
     """Routing protocols by process identifier."""
 
     bgp: dict[AsNumber, Bgp]
-    ospf: dict[ProcessId, Ospf]
+    ospf: dict[OspfProcessId, Ospf]
 
 
 class Protocols(RoutingTable, total=False):

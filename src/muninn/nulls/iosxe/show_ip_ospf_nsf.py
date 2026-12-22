@@ -27,5 +27,6 @@ class ShowIpOspfNsfResultWithNulls(TypedDict):
     """Schema for 'show ip ospf nsf' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], NsfProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        NsfProcessEntryWithNulls,
     ]

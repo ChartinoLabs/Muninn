@@ -6,13 +6,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.admin_show_sdr import AdminShowSdrResultWithNulls
 
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 SdrName = Annotated[str, SchemaDoc("Secure domain router name.")]
 
 

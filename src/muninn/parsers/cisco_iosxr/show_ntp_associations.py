@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, VrfNameOrDefault
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,7 +14,6 @@ if TYPE_CHECKING:
         ShowNtpAssociationsResultWithNulls,
     )
 
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 PeerAddress = Annotated[str, SchemaDoc("NTP peer address.")]
 
 # Tally names come from the legend the device prints under the table, kept in
@@ -91,7 +90,7 @@ class ShowNtpAssociationsResult(TypedDict):
     since the same address may be configured in more than one VRF.
     """
 
-    vrfs: dict[VrfKey, dict[PeerAddress, NtpPeerEntry]]
+    vrfs: dict[VrfNameOrDefault, dict[PeerAddress, NtpPeerEntry]]
 
 
 def _parse_legend(output: str) -> dict[str, str]:

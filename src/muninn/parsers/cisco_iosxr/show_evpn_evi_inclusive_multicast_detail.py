@@ -6,11 +6,11 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Evi
 from muninn.tags import ParserTag
 
 from .show_evpn_evi_inclusive_multicast import (
     EthernetTag,
-    Evi,
     Origin,
     OriginatingIp,
     add_origin,

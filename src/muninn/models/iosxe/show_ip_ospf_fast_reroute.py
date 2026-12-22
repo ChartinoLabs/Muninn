@@ -50,7 +50,8 @@ class ShowIpOspfFastRerouteModel(MuninnModel):
     """Schema for 'show ip ospf fast-reroute' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

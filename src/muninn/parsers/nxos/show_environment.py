@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import ModuleNumber, SchemaDoc, SensorName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,8 +18,6 @@ ModuleId = Annotated[
     str, SchemaDoc("Module number or label, such as `Xb19` or `fan1`.")
 ]
 ClockName = Annotated[str, SchemaDoc("Clock module name.")]
-ModuleNumber = Annotated[str, SchemaDoc("Module number.")]
-SensorName = Annotated[str, SchemaDoc("Sensor name.")]
 
 
 class FanEntry(TypedDict):

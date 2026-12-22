@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc, VrfName
+from muninn.schema import InterfaceName, LdpPeerId, SchemaDoc, SourceAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -20,10 +20,6 @@ if TYPE_CHECKING:
 FailureTime = Annotated[
     str, SchemaDoc("Date and time of the session connection failure.")
 ]
-PeerId = Annotated[
-    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
-]
-SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
 TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
 
 
@@ -60,7 +56,7 @@ class Source(TypedDict):
     hello_due_in: NotRequired[str]
     quick_start: NotRequired[str]
     mode: NotRequired[str]
-    peers: NotRequired[dict[PeerId, Peer]]
+    peers: NotRequired[dict[LdpPeerId, Peer]]
 
 
 class Discovery(TypedDict):

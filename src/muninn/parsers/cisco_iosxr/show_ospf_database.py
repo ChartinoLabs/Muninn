@@ -7,7 +7,13 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+    SchemaDoc,
+)
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,12 +21,9 @@ if TYPE_CHECKING:
         ShowOspfDatabaseResultWithNulls,
     )
 
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 LsaType = Annotated[
     str, SchemaDoc("LSA type from the area heading, such as `Summary Net`.")
 ]
-LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
 
 
 class Lsa(TypedDict):
@@ -48,7 +51,7 @@ class Database(TypedDict):
 class ShowOspfDatabaseResult(TypedDict):
     """Database by OSPF process ID."""
 
-    processes: dict[ProcessId, Database]
+    processes: dict[OspfProcessId, Database]
 
 
 _PROCESS = re.compile(rf"OSPF Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\S+)\)")

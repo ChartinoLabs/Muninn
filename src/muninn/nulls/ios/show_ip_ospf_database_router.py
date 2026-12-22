@@ -91,7 +91,7 @@ class ShowIpOspfDatabaseRouterResultWithNulls(TypedDict):
     )
     additional_processes: (
         dict[
-            Annotated[str, SchemaDoc(text="OSPF process number.")],
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
             ProcessEntryWithNulls,
         ]
         | None

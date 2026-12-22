@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 from .show_environment_all import FanPsEntry
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 FanNumber = Annotated[str, SchemaDoc("Fan number.")]
 SupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
-SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 
 
 class Fan(TypedDict):

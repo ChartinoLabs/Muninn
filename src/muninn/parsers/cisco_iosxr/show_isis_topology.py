@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIsisTopologyResultWithNulls,
     )
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 TopologyTable = Annotated[
     str, SchemaDoc("Address family and IS-IS level, such as `IPv4 Unicast (Level-2)`.")
 ]
@@ -51,7 +50,7 @@ class ShowIsisTopologyResult(TypedDict):
     """
 
     instances: dict[
-        InstanceId, dict[TopologyTable, dict[SystemName, IsisTopologySystem]]
+        IsisInstance, dict[TopologyTable, dict[SystemName, IsisTopologySystem]]
     ]
     total_path_count: NotRequired[int]
 

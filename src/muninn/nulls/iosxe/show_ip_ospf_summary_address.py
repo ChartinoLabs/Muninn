@@ -35,5 +35,6 @@ class ProcessEntryWithNulls(TypedDict):
 
 
 ShowIpOspfSummaryAddressResultWithNulls = dict[
-    Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+    Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+    ProcessEntryWithNulls,
 ]

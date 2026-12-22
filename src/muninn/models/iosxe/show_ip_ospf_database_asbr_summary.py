@@ -32,12 +32,7 @@ class AreaEntryModel(MuninnModel):
     """ASBR summary LSAs within a single OSPF area."""
 
     lsas: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="AS boundary router's OSPF router ID from the Link State ID field."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="OSPF link state ID.")],
         dict[
             Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
             AsbrSummaryLsaEntryModel,
@@ -64,7 +59,8 @@ class ShowIpOspfDatabaseAsbrSummaryModel(MuninnModel):
     """Schema for 'show ip ospf database asbr-summary' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

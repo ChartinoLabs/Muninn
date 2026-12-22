@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
 from ._multicast import XR_INTERFACE, blocks, interface, labels, present
@@ -14,7 +14,6 @@ from ._multicast import XR_INTERFACE, blocks, interface, labels, present
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mrib_route import ResultWithNulls
 
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 GroupPrefix = Annotated[str, SchemaDoc("Multicast group address or prefix.")]
 MulticastSource = Annotated[
     str, SchemaDoc("Multicast source address or `*` for any source.")

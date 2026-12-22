@@ -1,14 +1,14 @@
 """Parse IOS-XE show ip igmp interface."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import GroupAddress, InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,8 +16,6 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_igmp_interface import (
         ShowIpIgmpInterfaceResultWithNulls,
     )
-
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 class StateLimit(TypedDict):

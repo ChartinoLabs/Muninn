@@ -170,7 +170,8 @@ class ShowIpOspfModel(MuninnModel):
     """Schema for 'show ip ospf' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], OspfProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        OspfProcessEntryModel,
     ]
 
     @classmethod

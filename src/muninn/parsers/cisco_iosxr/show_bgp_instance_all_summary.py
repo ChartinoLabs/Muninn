@@ -21,7 +21,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_bgp_summary import split_af_sections
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
-from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, VrfNameOrDefault
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -29,9 +29,6 @@ if TYPE_CHECKING:
         ShowBgpInstanceAllSummaryResultWithNulls,
     )
 
-SummaryVrf = Annotated[
-    str, SchemaDoc("VRF name or `default` when IOS-XR omits the default VRF heading.")
-]
 InstanceName = Annotated[str, SchemaDoc("BGP instance name.")]
 
 
@@ -84,7 +81,7 @@ class VrfEntry(TypedDict):
 class AddressFamilyEntry(TypedDict):
     """Schema for an address-family section, containing one or more VRFs."""
 
-    vrfs: dict[SummaryVrf, VrfEntry]
+    vrfs: dict[VrfNameOrDefault, VrfEntry]
 
 
 class InstanceEntry(TypedDict):

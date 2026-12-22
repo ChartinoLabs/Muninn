@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
 
 Level = Annotated[str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")]
-InstanceName = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 AlgorithmId = Annotated[
     str, SchemaDoc("Flex-Algo ID or `database` for the database summary.")
 ]
@@ -57,7 +56,7 @@ class FlexAlgoDatabase(TypedDict):
 class ShowIsisFlexAlgoResult(TypedDict):
     """Schema for 'show isis flex-algo' parsed output."""
 
-    tags: dict[InstanceName, dict[AlgorithmId, FlexAlgoDatabase | FlexAlgoDefinition]]
+    tags: dict[IsisInstance, dict[AlgorithmId, FlexAlgoDatabase | FlexAlgoDefinition]]
 
 
 _TAG_PATTERN = re.compile(r"^Tag\s+(?P<tag>\S+):$")

@@ -36,9 +36,7 @@ class DatabaseWithNulls(TypedDict):
                     ),
                 ],
                 dict[
-                    Annotated[
-                        str, SchemaDoc(text="Link state ID from the Link ID column.")
-                    ],
+                    Annotated[str, SchemaDoc(text="OSPF link state ID.")],
                     dict[
                         Annotated[
                             str, SchemaDoc(text="Advertising router's OSPF router ID.")
@@ -52,7 +50,7 @@ class DatabaseWithNulls(TypedDict):
     )
     external: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaWithNulls,

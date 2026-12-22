@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
-from muninn.schema import InterfaceName, Prefix, SchemaDoc, VrfName
+from muninn.schema import AddressFamily, InterfaceName, Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_static_topology_detail import ResultWithNulls
 
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
-Family = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
 Subfamily = Annotated[
     str, SchemaDoc("Subsequent address family, such as `Unicast` or `Multicast`.")
 ]
@@ -55,7 +54,7 @@ class Table(TypedDict):
 class Result(TypedDict):
     """Static topology by VRF, AFI and SAFI."""
 
-    vrfs: dict[VrfName, dict[Family, dict[Subfamily, Table]]]
+    vrfs: dict[VrfName, dict[AddressFamily, dict[Subfamily, Table]]]
 
 
 _MISSING = {"none", "n/a", "-"}

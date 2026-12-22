@@ -6,14 +6,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_drops_np_all import ShowDropsNpAllResultWithNulls
 
 CounterName = Annotated[str, SchemaDoc("Counter name.")]
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 NpNumber = Annotated[str, SchemaDoc("Network processor number.")]
 
 

@@ -30,7 +30,6 @@ class ShowIpMsdpSaCacheResultWithNulls(TypedDict):
     groups: dict[
         Annotated[str, SchemaDoc(text="Multicast group address.")],
         dict[
-            Annotated[str, SchemaDoc(text="Source IPv4 address.")],
-            SourceActiveWithNulls,
+            Annotated[str, SchemaDoc(text="Source IP address.")], SourceActiveWithNulls
         ],
     ]

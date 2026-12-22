@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import Evi, SchemaDoc
 from muninn.tags import ParserTag
 
 from .show_evpn_ethernet_segment import ESI_RE
@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 
 NextHop = Annotated[str, SchemaDoc("Next-hop address.")]
 PathId = Annotated[str, SchemaDoc("Summary path ID in hexadecimal.")]
-Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
 SegmentId = Annotated[str, SchemaDoc("Ethernet segment identifier.")]
 EthernetTag = Annotated[str, SchemaDoc("Ethernet tag.")]
 

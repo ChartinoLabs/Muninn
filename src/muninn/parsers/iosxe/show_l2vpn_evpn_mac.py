@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import Evi, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_l2vpn_evpn_mac import EvpnTableWithNulls
 
 
-Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
 AdvertisedAddress = Annotated[
     str,
     SchemaDoc("Advertised MAC address in the MAC table or IP address in the IP table."),

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import GroupAddress, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 SourceAddress = Annotated[
     str, SchemaDoc("Multicast source address or `*` for any source.")
 ]
-GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 # Multicast route entry header:
 # (*, 239.0.0.1), 00:00:58/00:02:02, RP 172.16.2.1, flags: SJC

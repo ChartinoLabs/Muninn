@@ -55,7 +55,7 @@ class ShowFlowMonitorCacheResultWithNulls(TypedDict):
     updates_sent: int | None
     flows: (
         dict[
-            Annotated[str, SchemaDoc(text="Source IPv4 address.")],
+            Annotated[str, SchemaDoc(text="Source IP address.")],
             dict[
                 Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
                 dict[

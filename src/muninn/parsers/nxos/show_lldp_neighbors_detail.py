@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import LocalInterface, PortId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     )
 
 ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
-PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 _NOT_ADVERTISED = "not advertised"
 

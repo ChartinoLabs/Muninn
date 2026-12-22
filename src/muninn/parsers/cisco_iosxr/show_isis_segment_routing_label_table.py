@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
-from muninn.schema import Prefix, SchemaDoc
+from muninn.schema import IsisInstance, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
         ShowIsisSegmentRoutingLabelTableResultWithNulls,
     )
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 Label = Annotated[str, SchemaDoc("Local MPLS label.")]
 Algorithm = Annotated[str, SchemaDoc("Routing algorithm, such as `SPF`.")]
 
@@ -43,11 +42,11 @@ class ShowIsisSegmentRoutingLabelTableResult(TypedDict):
     of label entries keyed by label number (as string).
     """
 
-    instances: dict[InstanceId, dict[Label, IsisSegmentRoutingLabelEntry]]
+    instances: dict[IsisInstance, dict[Label, IsisSegmentRoutingLabelEntry]]
     # Algorithm tables also expose the set of prefixes without local labels.
-    prefixes: NotRequired[dict[InstanceId, dict[Algorithm, list[str]]]]
+    prefixes: NotRequired[dict[IsisInstance, dict[Algorithm, list[str]]]]
     local_interfaces: NotRequired[
-        dict[InstanceId, dict[Algorithm, dict[Prefix, list[str]]]]
+        dict[IsisInstance, dict[Algorithm, dict[Prefix, list[str]]]]
     ]
 
 

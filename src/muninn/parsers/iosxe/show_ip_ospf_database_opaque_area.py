@@ -7,7 +7,13 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+    SchemaDoc,
+)
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,10 +21,7 @@ if TYPE_CHECKING:
         ShowIpOspfDatabaseOpaqueAreaResultWithNulls,
     )
 
-LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
 SectionType = Annotated[str, SchemaDoc("Opaque LSA type from the section heading.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class OpaqueAreaLsaEntry(TypedDict):
@@ -54,7 +57,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfDatabaseOpaqueAreaResult(TypedDict):
     """Schema for 'show ip ospf database opaque-area' parsed output."""
 
-    processes: dict[ProcessId, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 # --- Regex patterns ---

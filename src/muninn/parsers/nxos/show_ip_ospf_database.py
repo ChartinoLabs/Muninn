@@ -1,13 +1,13 @@
 """Parser for 'show ip ospf database' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import AdvertisingRouter, AreaId, LinkStateId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,8 +15,6 @@ if TYPE_CHECKING:
         ShowIpOspfDatabaseResultWithNulls,
     )
 
-LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
 
 # --- LSA type name mapping from section headers ---
 _LSA_TYPE_MAP: dict[str, str] = {

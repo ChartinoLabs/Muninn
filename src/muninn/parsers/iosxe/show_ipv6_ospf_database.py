@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
+from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -22,7 +22,6 @@ LsaId = Annotated[
 LsaType = Annotated[
     str, SchemaDoc("LSA type in lowercase with underscores in place of spaces.")
 ]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Ospfv3LsaEntry(TypedDict):
@@ -55,7 +54,7 @@ class Ospfv3ProcessEntry(TypedDict):
 class ShowIpv6OspfDatabaseResult(TypedDict):
     """Schema for 'show ipv6 ospf database' parsed output."""
 
-    processes: dict[ProcessId, Ospfv3ProcessEntry]
+    processes: dict[OspfProcessId, Ospfv3ProcessEntry]
 
 
 _PROCESS_RE = re.compile(

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, TrustpointName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 CertificateKey = Annotated[
     str, SchemaDoc("Certificate type in lowercase with underscores in place of spaces.")
 ]
-TrustpointName = Annotated[str, SchemaDoc("Trustpoint name.")]
 
 # Trustpoint header, e.g. ``Trustpoint TP-self-signed-4032138694:``
 _TRUSTPOINT_HEADER_RE = re.compile(r"^Trustpoint\s+(?P<name>\S+)\s*:\s*$")

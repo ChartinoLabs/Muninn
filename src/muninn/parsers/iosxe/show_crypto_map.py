@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
-from muninn.schema import AddressFamily, SchemaDoc
+from muninn.schema import AddressFamily, SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 TransformSetName = Annotated[str, SchemaDoc("IPsec transform set name.")]
 MapName = Annotated[str, SchemaDoc("Crypto map name.")]
-SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 
 
 class CryptoMap(TypedDict):

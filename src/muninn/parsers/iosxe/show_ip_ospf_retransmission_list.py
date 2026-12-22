@@ -1,13 +1,13 @@
 """Parser for 'show ip ospf retransmission-list' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import LocalInterface, NeighborRouterId, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,8 +16,6 @@ if TYPE_CHECKING:
         ShowIpOspfRetransmissionListResultWithNulls,
     )
 
-NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -42,14 +40,14 @@ class OspfProcessRetransmissionEntry(TypedDict):
 
     router_id: str
     neighbors: NotRequired[
-        dict[LocalInterface, dict[NeighborId, RetransmissionNeighborEntry]]
+        dict[LocalInterface, dict[NeighborRouterId, RetransmissionNeighborEntry]]
     ]
 
 
 class ShowIpOspfRetransmissionListResult(TypedDict):
     """Schema for 'show ip ospf retransmission-list' parsed output."""
 
-    processes: dict[ProcessId, OspfProcessRetransmissionEntry]
+    processes: dict[OspfProcessId, OspfProcessRetransmissionEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf retransmission-list")

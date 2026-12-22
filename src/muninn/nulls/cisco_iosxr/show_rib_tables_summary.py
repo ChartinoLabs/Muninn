@@ -19,7 +19,7 @@ class ResultWithNulls(TypedDict):
     """Counts by AFI and SAFI."""
 
     address_families: dict[
-        Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         dict[
             Annotated[
                 str,

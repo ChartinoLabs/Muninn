@@ -12,7 +12,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 
 
 SubslotNumber = Annotated[str, SchemaDoc("Subslot number within the slot.")]
-SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
 
 

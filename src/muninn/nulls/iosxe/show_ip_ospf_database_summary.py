@@ -22,7 +22,7 @@ class LsaTypeSectionWithNulls(TypedDict):
 
     area: str | None
     lsas: dict[
-        Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+        Annotated[str, SchemaDoc(text="OSPF link state ID.")],
         dict[
             Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
             LsaEntryWithNulls,
@@ -49,5 +49,6 @@ class ShowIpOspfDatabaseSummaryResultWithNulls(TypedDict):
     """Schema for 'show ip ospf database summary' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

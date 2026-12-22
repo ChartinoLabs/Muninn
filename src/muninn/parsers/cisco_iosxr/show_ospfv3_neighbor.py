@@ -1,13 +1,18 @@
 """IOS-XR OSPFv3 neighbor tables."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import LocalInterface, SchemaDoc
+from muninn.schema import (
+    LocalInterface,
+    NeighborRouterId,
+    OspfProcessId,
+    VrfNameOrDefault,
+)
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,10 +20,6 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospfv3_neighbor import (
         ShowOspfv3NeighborResultWithNulls,
     )
-
-NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Neighbor(TypedDict):
@@ -35,14 +36,14 @@ class Neighbor(TypedDict):
 class Process(TypedDict):
     """Neighbors by local interface and router ID."""
 
-    neighbors: dict[LocalInterface, dict[NeighborId, Neighbor]]
+    neighbors: dict[LocalInterface, dict[NeighborRouterId, Neighbor]]
     total_neighbor_count: NotRequired[int]
 
 
 class ShowOspfv3NeighborResult(TypedDict):
     """Processes by VRF and process ID."""
 
-    vrfs: dict[VrfKey, dict[ProcessId, Process]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Process]]
 
 
 _SECTION = re.compile(r"Neighbors for OSPFv3 ([^,\s]+)(?:, VRF (\S+))?")

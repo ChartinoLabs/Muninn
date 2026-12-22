@@ -48,5 +48,6 @@ class ShowIpOspfFastRerouteResultWithNulls(TypedDict):
     """Schema for 'show ip ospf fast-reroute' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

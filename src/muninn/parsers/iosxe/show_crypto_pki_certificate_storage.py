@@ -1,12 +1,12 @@
 """Parser for 'show crypto pki certificate storage' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import TrustpointName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -14,7 +14,6 @@ if TYPE_CHECKING:
         ShowCryptoPkiCertificateStorageResultWithNulls,
     )
 
-TrustpointName = Annotated[str, SchemaDoc("Trustpoint name.")]
 
 _ENTRY_RE = re.compile(
     r"^(?P<trustpoint>\S+)"

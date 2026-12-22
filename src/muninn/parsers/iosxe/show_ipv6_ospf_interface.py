@@ -5,7 +5,7 @@ that parser reads them. Addressing, area, DR and IPsec lines are OSPFv3's own.
 """
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,7 +17,7 @@ from muninn.parsers.ios.show_ip_ospf_interface import (
     _split_blocks,
 )
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, NeighborRouterId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -25,9 +25,6 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_ospf_interface import (
         ShowIpv6OspfInterfaceResultWithNulls,
     )
-
-
-NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
 
 
 class IpsecEntry(TypedDict):
@@ -78,7 +75,7 @@ class Ospfv3InterfaceEntry(TypedDict):
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
     suppress_hello_count: NotRequired[int]
-    neighbors: NotRequired[dict[NeighborId, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborRouterId, NeighborEntry]]
 
 
 class ShowIpv6OspfInterfaceResult(TypedDict):

@@ -1,26 +1,24 @@
 """Parser for 'show ip ospf database network' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+)
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_ospf_database_network import (
         ShowIpOspfDatabaseNetworkResultWithNulls,
     )
-
-NetworkId = Annotated[
-    str,
-    SchemaDoc("Designated router's interface address from the Link State ID field."),
-]
-AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class NetworkLsaEntry(TypedDict):
@@ -41,7 +39,7 @@ class NetworkLsaEntry(TypedDict):
 class AreaEntry(TypedDict):
     """Schema for an OSPF area containing network LSAs."""
 
-    lsas: dict[NetworkId, dict[AdvertisingRouter, NetworkLsaEntry]]
+    lsas: dict[LinkStateId, dict[AdvertisingRouter, NetworkLsaEntry]]
 
 
 class ProcessEntry(TypedDict):
@@ -55,7 +53,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfDatabaseNetworkResult(ProcessEntry):
     """First process and any further processes keyed by ID."""
 
-    additional_processes: NotRequired[dict[ProcessId, ProcessEntry]]
+    additional_processes: NotRequired[dict[OspfProcessId, ProcessEntry]]
 
 
 _AREA_RE = re.compile(r"^\s*(?:Displaying )?Net Link States\s*\(Area (\S+)\)\s*$")

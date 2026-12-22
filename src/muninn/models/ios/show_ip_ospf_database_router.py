@@ -94,7 +94,10 @@ class ShowIpOspfDatabaseRouterModel(MuninnModel):
         | None
     ) = None
     additional_processes: (
-        dict[Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel]
+        dict[
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+            ProcessEntryModel,
+        ]
         | None
     ) = None
 

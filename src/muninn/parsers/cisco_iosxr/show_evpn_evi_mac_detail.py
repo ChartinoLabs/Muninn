@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import Evi, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     )
 
 MacAttribute = Annotated[str, SchemaDoc("MAC entry attribute name.")]
-Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
 MacAddress = Annotated[str, SchemaDoc("MAC address as printed.")]
 BindingAddress = Annotated[
     str,

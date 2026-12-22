@@ -31,12 +31,7 @@ class AreaEntryModel(MuninnModel):
     """Schema for an OSPF area containing network LSAs."""
 
     lsas: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Designated router's interface address from the Link State ID field."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="OSPF link state ID.")],
         dict[
             Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
             NetworkLsaEntryModel,
@@ -75,7 +70,10 @@ class ShowIpOspfDatabaseNetworkModel(MuninnModel):
         | None
     ) = None
     additional_processes: (
-        dict[Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel]
+        dict[
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+            ProcessEntryModel,
+        ]
         | None
     ) = None
 

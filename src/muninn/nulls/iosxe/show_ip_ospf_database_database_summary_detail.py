@@ -45,5 +45,6 @@ class ShowIpOspfDatabaseDatabaseSummaryDetailResultWithNulls(TypedDict):
     """Schema for 'show ip ospf database database-summary detail' output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryWithNulls
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryWithNulls,
     ]

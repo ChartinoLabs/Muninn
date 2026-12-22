@@ -123,7 +123,7 @@ class ShowIpOspfTrafficResultWithNulls(TypedDict):
     global_counters: GlobalCountersWithNulls
     processes: (
         dict[
-            Annotated[str, SchemaDoc(text="OSPF process number.")],
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
             ProcessQueueStatsWithNulls,
         ]
         | None

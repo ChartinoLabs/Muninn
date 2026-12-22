@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     )
 
 TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_HEADER_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -70,7 +69,7 @@ class ProcessEntry(TypedDict):
     topologies: NotRequired[dict[TopologyId, TopologyEntry]]
 
 
-ShowIpOspfMaxMetricResult = dict[ProcessId, ProcessEntry]
+ShowIpOspfMaxMetricResult = dict[OspfProcessId, ProcessEntry]
 
 
 def _try_topology_line(line: str, topo: dict) -> bool:

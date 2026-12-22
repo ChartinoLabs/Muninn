@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     )
 
 SensorNumber = Annotated[str, SchemaDoc("External temperature sensor number.")]
-SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 
 
 class TemperatureSensorEntry(TypedDict):

@@ -1,19 +1,18 @@
 """Parser for 'show ip ospf nsr' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import OspfProcessId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_nsr import ShowIpOspfNsrResultWithNulls
 
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _RP_ROLE_RE = re.compile(r"^(?P<role>Active RP|Standby RP)\s*$")
 _MODE_RE = re.compile(r"^\s+Operating in (?P<mode>\S+) mode\s*$")
@@ -59,7 +58,7 @@ class ShowIpOspfNsrResult(TypedDict):
     checkpoint_messages: str
     issu_negotiation: NotRequired[str]
     issu_versions: NotRequired[str]
-    processes: dict[ProcessId, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 def _try_header_line(line: str, result: dict[str, object]) -> bool:

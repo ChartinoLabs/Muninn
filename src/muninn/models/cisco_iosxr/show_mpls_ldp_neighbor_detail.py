@@ -67,28 +67,28 @@ class LdpNeighborDetailEntryModel(MuninnModel):
     up_time: str | None = None
     discovery: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             int,
         ]
         | None
     ) = None
     discovery_sources: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             LdpDiscoverySourcesModel,
         ]
         | None
     ) = None
     addresses: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             int,
         ]
         | None
     ) = None
     bound_addresses: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
             list[str],
         ]
         | None

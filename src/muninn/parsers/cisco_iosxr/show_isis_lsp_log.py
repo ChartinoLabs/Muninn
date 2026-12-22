@@ -9,14 +9,13 @@ from muninn.patterns import (
     INTERFACE_NAME_RE,
 )
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_lsp_log import ResultWithNulls
 
-InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 LevelNumber = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
 EventDate = Annotated[
     str, SchemaDoc("Date from the log heading, including the day of the week.")
@@ -36,7 +35,7 @@ class Result(TypedDict):
     """Events by instance, level, date and time."""
 
     instances: dict[
-        InstanceId, dict[LevelNumber, dict[EventDate, dict[EventTime, Event]]]
+        IsisInstance, dict[LevelNumber, dict[EventDate, dict[EventTime, Event]]]
     ]
 
 

@@ -8,7 +8,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
+from muninn.schema import AdvertisingRouter, AreaId, LinkStateId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 LsaType = Annotated[
     str, SchemaDoc("LSA type from the section heading, such as `Summary Net`.")
 ]
-LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
 
 
 class LSAEntry(TypedDict):

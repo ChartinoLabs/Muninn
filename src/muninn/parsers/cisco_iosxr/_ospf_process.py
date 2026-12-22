@@ -4,7 +4,7 @@ import re
 from typing import Annotated, Required, TypedDict
 
 from muninn.patterns import IPV4_ADDRESS
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import AreaId, OspfProcessId, SchemaDoc, VrfNameOrDefault
 
 from ._ospf import fields, insert, logical_lines, sections
 
@@ -12,8 +12,6 @@ ConditionName = Annotated[
     str, SchemaDoc("Condition for advertising router LSAs with the maximum metric.")
 ]
 Tiebreaker = Annotated[str, SchemaDoc("Fast reroute tiebreaker name.")]
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Area(TypedDict, total=False):
@@ -291,7 +289,7 @@ _PROCESS = {
 class Processes(TypedDict):
     """Routing processes by VRF."""
 
-    vrfs: dict[VrfKey, dict[ProcessId, Process]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Process]]
 
 
 def _warnings(entry: Process, lines: list[str]) -> None:

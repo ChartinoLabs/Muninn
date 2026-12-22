@@ -11,7 +11,7 @@ from muninn.parsers.cisco_iosxr.show_route_ipv4_filtered import (
     parse_route_counts,
 )
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import AddressFamily, SchemaDoc, VrfNameOrDefault
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -19,8 +19,6 @@ if TYPE_CHECKING:
         RouteSummaryResultWithNulls,
     )
 
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
-Family = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
 Subfamily = Annotated[
     str, SchemaDoc("Subsequent address family, such as `Unicast` or `Multicast`.")
 ]
@@ -29,7 +27,10 @@ Subfamily = Annotated[
 class RouteSummaryResult(TypedDict):
     """Tables by VRF, address family, subsequent family and source."""
 
-    vrfs: dict[VrfKey, dict[Family, dict[Subfamily, dict[RouteSource, RouteCounts]]]]
+    vrfs: dict[
+        VrfNameOrDefault,
+        dict[AddressFamily, dict[Subfamily, dict[RouteSource, RouteCounts]]],
+    ]
 
 
 def _parse_tables(output: str, vrf: str | None) -> RouteSummaryResult:

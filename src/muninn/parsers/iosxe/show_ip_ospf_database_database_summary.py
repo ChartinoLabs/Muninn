@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 LsaType = Annotated[
     str, SchemaDoc("LSA type from the summary table, such as `Summary Net`.")
 ]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_HEADER_RE = re.compile(
     r"OSPF Router with ID \((" + IPV4_ADDRESS + r")\)"
@@ -74,7 +73,7 @@ class ProcessEntry(TypedDict):
     process_summary: NotRequired[ProcessSummaryEntry]
 
 
-ShowIpOspfDatabaseDatabaseSummaryResult = dict[ProcessId, ProcessEntry]
+ShowIpOspfDatabaseDatabaseSummaryResult = dict[OspfProcessId, ProcessEntry]
 
 
 def _is_section_boundary(line: str) -> bool:

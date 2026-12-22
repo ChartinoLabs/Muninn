@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,7 +15,6 @@ if TYPE_CHECKING:
         ShowIsisStatisticsResultWithNulls,
     )
 
-IsisInstance = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 IsisLevel = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
 PduType = Annotated[
     str, SchemaDoc("PDU type, either `hello`, `csnp`, `psnp` or `lsp`.")

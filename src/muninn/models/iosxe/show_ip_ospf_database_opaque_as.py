@@ -27,7 +27,7 @@ class ProcessEntryModel(MuninnModel):
     router_id: str
     lsas: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 OpaqueAsLsaEntryModel,
@@ -41,7 +41,8 @@ class ShowIpOspfDatabaseOpaqueAsModel(MuninnModel):
     """Schema for 'show ip ospf database opaque-as' parsed output."""
 
     processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process number.")], ProcessEntryModel
+        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+        ProcessEntryModel,
     ]
 
     @classmethod

@@ -85,8 +85,7 @@ class LldpNeighborDetailEntryModel(MuninnModel):
     age_seconds: int | None = None
     time_since_last_update_seconds: int | None = None
     management_oids: (
-        dict[Annotated[str, SchemaDoc(text="Neighbor's management address.")], str]
-        | None
+        dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], str] | None
     ) = None
     power_via_mdi: (
         dict[

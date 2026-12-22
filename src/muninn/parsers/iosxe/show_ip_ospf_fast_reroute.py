@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     )
 
 TiebreakerName = Annotated[str, SchemaDoc("Fast reroute tiebreaker name.")]
-ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 # Header line: OSPF Router with ID (X.X.X.X) (Process ID N)
 _PROCESS_HEADER_RE = re.compile(
@@ -65,7 +64,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfFastRerouteResult(TypedDict):
     """Schema for 'show ip ospf fast-reroute' parsed output."""
 
-    processes: dict[ProcessId, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 def _try_area_detail(

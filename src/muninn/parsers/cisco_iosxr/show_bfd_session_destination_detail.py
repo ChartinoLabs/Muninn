@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -21,7 +21,6 @@ PacketType = Annotated[str, SchemaDoc("BFD packet type, such as `async` or `echo
 Direction = Annotated[str, SchemaDoc("Packet direction, either `Tx` or `Rx`.")]
 OwnerName = Annotated[str, SchemaDoc("Name of the client that owns the BFD session.")]
 Destination = Annotated[str, SchemaDoc("Destination IP address.")]
-NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class Parameters(TypedDict, total=False):

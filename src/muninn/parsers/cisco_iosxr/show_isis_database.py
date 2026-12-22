@@ -6,13 +6,12 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr import show_isis_database_detail as detail
 from muninn.parsers.cisco_iosxr.show_isis_database_detail import (
-    InstanceKey,
     IsisLspHeader,
     LevelLabel,
     LspOrigin,
 )
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -27,7 +26,7 @@ class ShowIsisDatabaseResult(TypedDict):
     """Full LSP headers by instance, level, origin and fragment."""
 
     instances: dict[
-        InstanceKey,
+        IsisInstance,
         dict[LevelLabel, dict[LspOrigin, dict[FragmentId, IsisLspHeader]]],
     ]
 

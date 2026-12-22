@@ -23,7 +23,7 @@ class AreaEntryWithNulls(TypedDict):
 
     router: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
@@ -33,7 +33,7 @@ class AreaEntryWithNulls(TypedDict):
     )
     network: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
@@ -43,7 +43,7 @@ class AreaEntryWithNulls(TypedDict):
     )
     summary: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
@@ -53,7 +53,7 @@ class AreaEntryWithNulls(TypedDict):
     )
     asbr_summary: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
@@ -63,7 +63,7 @@ class AreaEntryWithNulls(TypedDict):
     )
     opaque_area: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
@@ -73,7 +73,7 @@ class AreaEntryWithNulls(TypedDict):
     )
     opaque_link: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
@@ -99,7 +99,7 @@ class ShowIpOspfDatabaseResultWithNulls(TypedDict):
     )
     external: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[str, SchemaDoc(text="OSPF link state ID.")],
             dict[
                 Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
                 LsaEntryWithNulls,
