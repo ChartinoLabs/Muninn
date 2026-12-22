@@ -1,12 +1,12 @@
 """Parser for 'show pim ipv4 neighbor' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import NeighborAddress, SchemaDoc
+from muninn.schema import NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,8 +14,6 @@ if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_pim_ipv4_neighbor import (
         ShowPimIpv4NeighborResultWithNulls,
     )
-
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class PimNeighborEntry(TypedDict):
@@ -28,7 +26,7 @@ class PimNeighborEntry(TypedDict):
     transport: str
 
 
-ShowPimIpv4NeighborResult = dict[VrfKey, dict[NeighborAddress, PimNeighborEntry]]
+ShowPimIpv4NeighborResult = dict[VrfName, dict[NeighborAddress, PimNeighborEntry]]
 
 
 @register(OS.ARISTA_EOS, "show pim ipv4 neighbor")
@@ -65,7 +63,7 @@ class ShowPimIpv4NeighborParser(
             Nested dict keyed by VRF name, then neighbor IP address.
         """
         result: ShowPimIpv4NeighborResult = {}
-        current_vrf = "default"
+        current_vrf: str | None = None
 
         for line in output.splitlines():
             stripped = line.strip()
@@ -79,6 +77,9 @@ class ShowPimIpv4NeighborParser(
 
             neighbor_match = cls._NEIGHBOR_LINE.match(stripped)
             if neighbor_match:
+                if current_vrf is None:
+                    msg = "PIM neighbor row before VRF heading"
+                    raise ValueError(msg)
                 neighbor_addr = neighbor_match.group("neighbor")
                 if current_vrf not in result:
                     result[current_vrf] = {}

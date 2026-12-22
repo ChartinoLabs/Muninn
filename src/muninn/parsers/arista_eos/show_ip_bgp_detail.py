@@ -18,12 +18,6 @@ if TYPE_CHECKING:
 BgpNetwork = Annotated[
     str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
 ]
-PathKey = Annotated[
-    str,
-    SchemaDoc(
-        "Next hop with optional received path ID and repeat number, split by `#`."
-    ),
-]
 
 
 class ContributingRoute(TypedDict):
@@ -61,7 +55,7 @@ class BgpPrefixEntry(TypedDict):
     """Schema for a single BGP prefix."""
 
     path_count: NotRequired[int]
-    paths: dict[PathKey, BgpPathEntry]
+    paths: Annotated[list[BgpPathEntry], SchemaDoc("BGP paths in printed order.")]
 
 
 class BgpVrfEntry(TypedDict):
@@ -374,25 +368,6 @@ def _parse_path_lines(lines: list[str]) -> list[_PathAccumulator]:
     return paths
 
 
-def _build_path_key(acc: _PathAccumulator, used: set[str]) -> str:
-    """Build a unique natural key for a path entry.
-
-    Prefers next_hop, falls back to next_hop+rx_path_id when collisions exist.
-    """
-    base = acc.next_hop or ""
-    if acc.rx_path_id is not None:
-        candidate = f"{base}#{acc.rx_path_id}"
-    else:
-        candidate = base
-    if candidate not in used:
-        return candidate
-    # Fall back to numeric suffix to guarantee uniqueness without losing data.
-    n = 2
-    while f"{candidate}#{n}" in used:
-        n += 1
-    return f"{candidate}#{n}"
-
-
 @register(OS.ARISTA_EOS, "show ip bgp detail")
 class ShowIpBgpDetailParser(
     BaseParser["ShowIpBgpDetailResult", "ShowIpBgpDetailResultWithNulls"]
@@ -515,16 +490,9 @@ def _flush_prefix(
         vrf["router_id"] = router_id
         vrf["local_as"] = local_as
 
-    parsed = _parse_path_lines(lines)
-    paths_dict: dict[str, BgpPathEntry] = {}
-    used_keys: set[str] = set()
-    for acc in parsed:
-        key = _build_path_key(acc, used_keys)
-        used_keys.add(key)
-        paths_dict[key] = acc.to_entry()
-
-    if paths_dict:
-        entry = BgpPrefixEntry(paths=paths_dict)
+    paths = [acc.to_entry() for acc in _parse_path_lines(lines)]
+    if paths:
+        entry = BgpPrefixEntry(paths=paths)
         if path_count is not None:
             entry["path_count"] = path_count
         vrf.setdefault("prefixes", {})[prefix] = entry

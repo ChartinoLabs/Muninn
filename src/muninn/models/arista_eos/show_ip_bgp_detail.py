@@ -56,14 +56,8 @@ class BgpPrefixEntryModel(MuninnModel):
     """Schema for a single BGP prefix."""
 
     path_count: int | None = None
-    paths: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Next hop with optional received path ID and repeat number, split by `#`."
-            ),
-        ],
-        BgpPathEntryModel,
+    paths: Annotated[
+        list[BgpPathEntryModel], SchemaDoc(text="BGP paths in printed order.")
     ]
 
 

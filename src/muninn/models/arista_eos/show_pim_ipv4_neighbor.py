@@ -25,9 +25,7 @@ class PimNeighborEntryModel(MuninnModel):
 class ShowPimIpv4NeighborModel(
     RootModel[
         dict[
-            Annotated[
-                str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
-            ],
+            Annotated[str, SchemaDoc(text="VRF name.")],
             dict[
                 Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
                 PimNeighborEntryModel,

@@ -29,7 +29,13 @@ if TYPE_CHECKING:
         ShowIpv6BgpSummaryResultWithNulls,
     )
 
-VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
+VrfKey = Annotated[
+    str,
+    SchemaDoc(
+        "VRF name or `default` when the heading is missing. "
+        "EOS omits the VRF heading for the default VRF."
+    ),
+]
 
 
 class NeighborEntry(TypedDict):

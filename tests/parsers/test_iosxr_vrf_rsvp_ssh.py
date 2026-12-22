@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from muninn import Muninn
+from muninn import EmptyOutputError, Muninn, ParseError
+from muninn.parsers.cisco_iosxr.show_ssh_history import ShowSshHistoryParser
 
 
 def _capture(command: str) -> str:
@@ -85,8 +86,32 @@ def test_vrf_target_directions(runtime: Muninn) -> None:
     assert family["IPV4 Unicast"] == {"import_route_targets": []}
 
 
-def test_empty_ssh_history(runtime: Muninn) -> None:
-    """A bare column header remains a valid empty history table."""
+@pytest.mark.parametrize("timestamp", ["", "Mon Dec 14 13:19:28.014 UTC\n"])
+def test_empty_ssh_history(runtime: Muninn, timestamp: str) -> None:
+    """Column labels alone give neither a direction nor a session count."""
     command = "show ssh history"
     text = _capture(command).partition("Incoming sessions")[0]
-    assert runtime.parse("ios-xr", command, text) == {"incoming": {}}
+    for header in (text.splitlines()[0], text):
+        with pytest.raises(EmptyOutputError):
+            runtime.parse("ios-xr", command, timestamp + header)
+
+
+def test_ssh_history_missing_direction() -> None:
+    """An unrecognized heading cannot establish an empty incoming table."""
+    command = "show ssh history"
+    header = _capture(command).partition("Incoming sessions")[0]
+    text = header + "Other sessions"
+    with pytest.raises(
+        ParseError, match="Missing SSH history direction heading"
+    ) as exc:
+        ShowSshHistoryParser.parse(text)
+    assert isinstance(exc.value.__cause__, ValueError)
+
+
+@pytest.mark.parametrize("direction", ["incoming", "outgoing"])
+def test_empty_ssh_history_direction(runtime: Muninn, direction: str) -> None:
+    """A direction heading identifies the empty table."""
+    command = "show ssh history"
+    header = _capture(command).partition("Incoming sessions")[0]
+    text = header + f"{direction.capitalize()} sessions"
+    assert runtime.parse("ios-xr", command, text) == {direction: {}}

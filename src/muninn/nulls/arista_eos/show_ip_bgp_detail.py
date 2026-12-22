@@ -54,14 +54,8 @@ class BgpPrefixEntryWithNulls(TypedDict):
     """Schema for a single BGP prefix."""
 
     path_count: int | None
-    paths: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Next hop with optional received path ID and repeat number, split by `#`."
-            ),
-        ],
-        BgpPathEntryWithNulls,
+    paths: Annotated[
+        list[BgpPathEntryWithNulls], SchemaDoc(text="BGP paths in printed order.")
     ]
 
 

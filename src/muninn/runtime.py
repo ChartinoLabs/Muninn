@@ -498,6 +498,8 @@ _NOTHING_TO_REPORT = {
         r"(?:active|running|enabled)\.?"
         r"|(?:Requested neighbor name '\S+' not found in "
         r"hostname table of IS-IS \S+\s*)+"
+        r"|id\s+chan\s+pty\s+location\s+userid\s+host\s+ver\s+authentication"
+        r"\s+connection type(?:\s+-+)?"
         r"|Global CDP information:|[-\s]*SSH Server Parameters[-\s]*"
         r"|Statistics for interface [^\n]+(?:\s+(?:Ingress|Egress):)*"
         r"|(?:Capability Codes:[^\n]+\s+[^\n]+\s+)?Device ID\s+Local Intrfce\s+"
