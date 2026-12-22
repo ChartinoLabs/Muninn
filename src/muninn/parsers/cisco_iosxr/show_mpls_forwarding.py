@@ -1,24 +1,27 @@
 """IOS XR MPLS forwarding table, including ECMP and wrapped VPN aggregates."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._forwarding import PREFIX_ROW, TE_ROW, interface
 from muninn.registry import register
+from muninn.schema import InterfaceName, Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_forwarding import ForwardingResultWithNulls
 
+TunnelId = Annotated[str, SchemaDoc("Tunnel ID.")]
+
 
 class ForwardingResult(TypedDict, total=False):
     """Next hops by prefix and egress, plus per-VRF aggregate dispositions."""
 
-    prefixes: dict[str, dict[str, list[str]]]
-    aggregates: dict[str, str]
-    tunnels: dict[str, dict[str, list[str]]]
+    prefixes: dict[Prefix, dict[InterfaceName, list[str]]]
+    aggregates: dict[VrfName, str]
+    tunnels: dict[TunnelId, dict[InterfaceName, list[str]]]
 
 
 _AGG = re.compile(r"^\d+\s+Aggregate\s+(\S+): Per-VRF Aggr\[V\]\s+(\S+)\s+\d+\s*$")

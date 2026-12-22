@@ -1,12 +1,13 @@
 """Parse IOS-XR show mpls ldp igp sync."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -18,6 +19,13 @@ if TYPE_CHECKING:
         ShowMplsLdpIgpSyncResultWithNulls,
     )
 
+PeerId = Annotated[
+    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
+]
+PeerField = Annotated[
+    str, SchemaDoc("Peer attribute `flags` for the text in parentheses.")
+]
+
 
 class Sync(TypedDict):
     """IGP synchronization per interface."""
@@ -27,7 +35,7 @@ class Sync(TypedDict):
     delay_status: NotRequired[str]
     status: NotRequired[str]
     reason: NotRequired[str]
-    peers: NotRequired[dict[str, dict[str, str]]]
+    peers: NotRequired[dict[PeerId, dict[PeerField, str]]]
 
 
 def _field(entry: Sync, line: str) -> None:
@@ -52,16 +60,18 @@ def _field(entry: Sync, line: str) -> None:
 
 @register(OS.CISCO_IOSXR, "show mpls ldp igp sync")
 class ShowMplsLdpIgpSyncParser(
-    BaseParser[dict[str, dict[str, Sync]], "ShowMplsLdpIgpSyncResultWithNulls"]
+    BaseParser[
+        dict[VrfName, dict[InterfaceName, Sync]], "ShowMplsLdpIgpSyncResultWithNulls"
+    ]
 ):
     """Parse mpls ldp igp sync output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, dict[str, Sync]]:
+    def parse(cls, output: str) -> dict[VrfName, dict[InterfaceName, Sync]]:
         """Return structured mpls ldp igp sync data."""
-        result: dict[str, dict[str, Sync]] = {}
+        result: dict[VrfName, dict[InterfaceName, Sync]] = {}
         pending = None
         entry = None
         for raw in output.splitlines():

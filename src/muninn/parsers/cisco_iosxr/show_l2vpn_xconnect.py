@@ -20,12 +20,13 @@ absent), so ``segment_2`` is Required.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -33,6 +34,9 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect import (
         ShowL2vpnXconnectResultWithNulls,
     )
+
+GroupName = Annotated[str, SchemaDoc("Cross-connect group name.")]
+XconnectName = Annotated[str, SchemaDoc("Cross-connect name.")]
 
 
 class Segment(TypedDict):
@@ -66,7 +70,7 @@ class ShowL2vpnXconnectResult(TypedDict):
     Keyed by xconnect group, then xconnect name.
     """
 
-    groups: dict[str, dict[str, Xconnect]]
+    groups: dict[GroupName, dict[XconnectName, Xconnect]]
 
 
 # Legend codes -> state names.

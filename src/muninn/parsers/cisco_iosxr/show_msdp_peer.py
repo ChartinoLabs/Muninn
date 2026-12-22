@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 from ._multicast import ADDRESS, blocks, labels, present
@@ -44,7 +45,7 @@ class Peer(TypedDict):
 class Result(TypedDict):
     """Sessions by peer address."""
 
-    peers: dict[str, Peer]
+    peers: dict[NeighborAddress, Peer]
 
 
 _HEADER = rf"MSDP Peer ({ADDRESS}) \(([^)]*)\), AS (\S+)"

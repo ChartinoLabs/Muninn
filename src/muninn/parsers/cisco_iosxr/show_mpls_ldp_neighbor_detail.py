@@ -2,11 +2,12 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,6 +17,14 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_ldp_neighbor_detail import (
         ShowMplsLdpNeighborDetailResultWithNulls,
     )
+
+LdpFamily = Annotated[str, SchemaDoc("Address family, either `ipv4` or `ipv6`.")]
+
+TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
+CapabilityCode = Annotated[str, SchemaDoc("LDP capability code in hexadecimal.")]
+PeerId = Annotated[
+    str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
+]
 
 
 class LdpTcpConnection(TypedDict):
@@ -46,7 +55,7 @@ class LdpDiscoverySources(TypedDict):
     """LDP discovery sources for one address family."""
 
     interfaces: NotRequired[list[str]]
-    targeted: NotRequired[dict[str, LdpTargetedDiscovery]]
+    targeted: NotRequired[dict[TargetAddress, LdpTargetedDiscovery]]
 
 
 class LdpSessionProtection(TypedDict):
@@ -71,20 +80,20 @@ class LdpNeighborDetailEntry(TypedDict):
     advertisement_mode: NotRequired[str]
     up_time: NotRequired[str]
     discovery: NotRequired[LdpAddressFamilyCounts]
-    discovery_sources: NotRequired[dict[str, LdpDiscoverySources]]
+    discovery_sources: NotRequired[dict[LdpFamily, LdpDiscoverySources]]
     addresses: NotRequired[LdpAddressFamilyCounts]
-    bound_addresses: NotRequired[dict[str, list[str]]]
+    bound_addresses: NotRequired[dict[LdpFamily, list[str]]]
     peer_holdtime_seconds: NotRequired[int]
     keepalive_interval_seconds: NotRequired[int]
     peer_state: NotRequired[str]
     nsr_state: NotRequired[str]
     clients: NotRequired[list[str]]
     session_protection: NotRequired[LdpSessionProtection]
-    capabilities_sent: NotRequired[dict[str, str]]
-    capabilities_received: NotRequired[dict[str, str]]
+    capabilities_sent: NotRequired[dict[CapabilityCode, str]]
+    capabilities_received: NotRequired[dict[CapabilityCode, str]]
 
 
-ShowMplsLdpNeighborDetailResult = dict[str, LdpNeighborDetailEntry]
+ShowMplsLdpNeighborDetailResult = dict[PeerId, LdpNeighborDetailEntry]
 
 
 # Peer LDP Identifier: 192.168.70.6:0

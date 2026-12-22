@@ -2,17 +2,21 @@
 
 import re
 from ipaddress import IPv6Address
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, interface, labels, present, unfold
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mld_groups_detail import ResultWithNulls
+
+SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
+GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 class Source(TypedDict, total=False):
@@ -33,13 +37,13 @@ class Group(TypedDict, total=False):
     host_mode: str
     last_reporter: str
     suppress: int
-    sources: dict[str, Source]
+    sources: dict[SourceAddress, Source]
 
 
 class Result(TypedDict):
     """Groups by interface."""
 
-    interfaces: dict[str, dict[str, Group]]
+    interfaces: dict[InterfaceName, dict[GroupAddress, Group]]
 
 
 def _sources(lines: list[str]) -> dict[str, Source]:

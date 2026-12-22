@@ -1,18 +1,23 @@
 """Parser for 'show macsec mka summary' on IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._macsec import add_role, session_rows
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_macsec_mka_summary import (
         MacsecMkaSummaryResultWithNulls,
     )
+
+SessionNode = Annotated[
+    str, SchemaDoc("Node location or `default` when no node is shown.")
+]
 
 
 class SummaryFields(TypedDict):
@@ -34,7 +39,7 @@ class MacsecMkaSessionEntry(SummaryFields):
 class MacsecMkaSummaryResult(TypedDict):
     """Sessions by node and canonical interface, plus reported totals."""
 
-    nodes: dict[str, dict[str, MacsecMkaSessionEntry]]
+    nodes: dict[SessionNode, dict[InterfaceName, MacsecMkaSessionEntry]]
     total_sessions: int
     secured_sessions: NotRequired[int]
     pending_sessions: NotRequired[int]

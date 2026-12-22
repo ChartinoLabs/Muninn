@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._macsec import add_role, session_rows
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -32,7 +33,7 @@ class SessionEntry(SessionFields):
     fallback: NotRequired[SessionFields]
 
 
-ShowMacsecMkaSessionResult = dict[str, SessionEntry]
+ShowMacsecMkaSessionResult = dict[InterfaceName, SessionEntry]
 
 _ROW = re.compile(
     r"(?P<interface>\S+)\s+(?P<local_tx_sci>\S+/[\da-f]+)\s+"

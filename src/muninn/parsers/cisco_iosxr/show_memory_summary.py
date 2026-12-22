@@ -1,17 +1,20 @@
 """Parse IOS XR show memory summary."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_memory_summary import (
         ShowMemorySummaryResultWithNulls,
     )
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class MemoryPool(TypedDict):
@@ -31,16 +34,16 @@ class Memory(TypedDict, total=False):
 
 @register(OS.CISCO_IOSXR, r"show memory summary")
 class ShowMemorySummaryParser(
-    BaseParser[dict[str, Memory], "ShowMemorySummaryResultWithNulls"]
+    BaseParser[dict[NodeLocation, Memory], "ShowMemorySummaryResultWithNulls"]
 ):
     """Read physical, application and shared pools by node."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, Memory]:
+    def parse(cls, output: str) -> dict[NodeLocation, Memory]:
         """Read physical, application and shared pools by node."""
-        result: dict[str, Memory] = {}
+        result: dict[NodeLocation, Memory] = {}
         node = ""
         for line in output.splitlines():
             if header := re.fullmatch(r"node:\s*(\S+)", line.strip(), re.I):

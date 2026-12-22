@@ -9,12 +9,21 @@ Output is keyed by canonical local interface name.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import LocalInterface, PortId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -22,6 +31,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_lldp_neighbors_detail import (
         ShowLldpNeighborsDetailResultWithNulls,
     )
+
+ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
 
 
 class LldpNeighborDetailEntry(TypedDict):
@@ -45,9 +56,9 @@ class LldpNeighborDetailEntry(TypedDict):
 class ShowLldpNeighborsDetailResult(TypedDict):
     """Schema for 'show lldp neighbors detail' parsed output on IOS-XR."""
 
-    neighbors: dict[str, LldpNeighborDetailEntry]
+    neighbors: dict[LocalInterface, LldpNeighborDetailEntry]
     additional_neighbors: NotRequired[
-        dict[str, dict[str, dict[str, LldpNeighborDetailEntry]]]
+        dict[LocalInterface, dict[ChassisId, dict[PortId, LldpNeighborDetailEntry]]]
     ]
     total_entries: NotRequired[int]
 

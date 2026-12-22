@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 from ._multicast import ROUTES, blocks, counters
@@ -26,7 +27,7 @@ class Counts(TypedDict, total=False):
 class Result(TypedDict):
     """Counts by VRF."""
 
-    vrfs: dict[str, Counts]
+    vrfs: dict[VrfName, Counts]
 
 
 _FIELDS = {

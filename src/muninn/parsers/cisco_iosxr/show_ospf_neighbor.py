@@ -1,12 +1,13 @@
 """Parser for 'show ospf neighbor' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,9 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospf_neighbor import (
         ShowOspfNeighborResultWithNulls,
     )
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class OspfNeighborEntry(TypedDict):
@@ -30,13 +34,13 @@ class OspfNeighborEntry(TypedDict):
 class OspfProcessEntry(TypedDict):
     """Schema for neighbors within an OSPF process."""
 
-    neighbors: dict[str, dict[str, OspfNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborId, OspfNeighborEntry]]
 
 
 class ShowOspfNeighborResult(TypedDict):
     """Schema for 'show ospf neighbor' parsed output."""
 
-    processes: dict[str, OspfProcessEntry]
+    processes: dict[ProcessId, OspfProcessEntry]
 
 
 # Section header pattern: "Neighbors for OSPF <process_id>"

@@ -1,7 +1,7 @@
 """Parser for 'show mpls forwarding interface <interface> detail' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,6 +13,7 @@ from muninn.parsers.cisco_iosxr._forwarding import (
     unique_path,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -21,14 +22,19 @@ if TYPE_CHECKING:
         ShowMplsForwardingInterfaceDetailResultWithNulls,
     )
 
+NextHop = Annotated[str, SchemaDoc("Next-hop address.")]
+ForwardingKey = Annotated[
+    str, SchemaDoc("IP prefix, tunnel ID such as `TE: 10` or local MPLS label.")
+]
+
 
 class MplsForwardingDetailEntry(TypedDict, total=False):
     """Schema for a single MPLS forwarding table entry with detail."""
 
     # Forwarding destinations can have several rows sharing a local label.
     # Keep legacy SR records by label, and scope IP/TE paths by destination.
-    prefix_paths: dict[str, PathDetails]
-    tunnel_paths: dict[str, PathDetails]
+    prefix_paths: dict[NextHop, PathDetails]
+    tunnel_paths: dict[NextHop, PathDetails]
     outgoing_label: str
     prefix_or_id: str
     outgoing_interface: str
@@ -50,7 +56,7 @@ class MplsForwardingDetailEntry(TypedDict, total=False):
     packets_switched: int
 
 
-ShowMplsForwardingInterfaceDetailResult = dict[str, MplsForwardingDetailEntry]
+ShowMplsForwardingInterfaceDetailResult = dict[ForwardingKey, MplsForwardingDetailEntry]
 
 
 # Matches the summary line for each forwarding entry.

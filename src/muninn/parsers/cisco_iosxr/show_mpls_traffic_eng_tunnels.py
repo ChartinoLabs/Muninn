@@ -1,17 +1,24 @@
 """Parse IOS-XR show mpls traffic-eng tunnels."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_mpls_traffic_eng_tunnels import (
         ShowMplsTrafficEngTunnelsResultWithNulls,
     )
+
+PathOption = Annotated[str, SchemaDoc("Path option number.")]
+TunnelName = Annotated[str, SchemaDoc("Tunnel name.")]
+SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
+DestinationAddress = Annotated[str, SchemaDoc("Destination IP address.")]
+TunnelId = Annotated[str, SchemaDoc("Tunnel ID.")]
 
 
 class Tunnel(TypedDict, total=False):
@@ -23,7 +30,7 @@ class Tunnel(TypedDict, total=False):
     oper: str
     path: str
     signalling: str
-    options: dict[str, str]
+    options: dict[PathOption, str]
     bandwidth_kbps: int
     class_type: str
     setup_priority: int
@@ -59,8 +66,8 @@ class RemoteTunnel(TypedDict):
 class ShowMplsTrafficEngTunnelsResult(TypedDict, total=False):
     """Heads by interface and remote sessions by source, destination and tunnel ID."""
 
-    heads: dict[str, Tunnel]
-    remote: dict[str, dict[str, dict[str, RemoteTunnel]]]
+    heads: dict[TunnelName, Tunnel]
+    remote: dict[SourceAddress, dict[DestinationAddress, dict[TunnelId, RemoteTunnel]]]
 
 
 _STATUS = re.compile(

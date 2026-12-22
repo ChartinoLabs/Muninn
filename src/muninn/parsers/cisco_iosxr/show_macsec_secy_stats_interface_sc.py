@@ -1,17 +1,22 @@
 """IOS-XR SecY counters for one MACsec interface and its secure channels."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_macsec_secy_stats_interface_sc import (
         SecyStatsResultWithNulls,
     )
+
+TxAssociationNumber = Annotated[str, SchemaDoc("Transmit security association number.")]
+RxAssociationNumber = Annotated[str, SchemaDoc("Receive security association number.")]
+RxChannelNumber = Annotated[str, SchemaDoc("Receive secure channel number.")]
 
 
 class InterfaceStats(TypedDict, total=False):
@@ -47,7 +52,7 @@ class TxChannel(TypedDict, total=False):
     out_octets_protected: int
     out_octets_encrypted: int
     out_pkts_too_long: int
-    tx_sa: dict[str, TxAssociation]
+    tx_sa: dict[TxAssociationNumber, TxAssociation]
 
 
 class RxAssociation(TypedDict, total=False):
@@ -81,7 +86,7 @@ class RxChannel(RxErrors, total=False):
     in_pkts_untagged_hit: int
     in_octets_validated: int
     in_octets_decrypted: int
-    rx_sa: dict[str, RxAssociation]
+    rx_sa: dict[RxAssociationNumber, RxAssociation]
 
 
 class SecyStatsResult(TypedDict, total=False):
@@ -89,7 +94,7 @@ class SecyStatsResult(TypedDict, total=False):
 
     interface_stats: InterfaceStats
     tx_sc: TxChannel
-    rx_sc: dict[str, RxChannel]
+    rx_sc: dict[RxChannelNumber, RxChannel]
     rx_sc_totals: RxErrors
 
 

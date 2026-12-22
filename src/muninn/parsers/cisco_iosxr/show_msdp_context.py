@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, interface, labels
@@ -54,7 +55,7 @@ class Context(TypedDict, total=False):
 class Result(TypedDict):
     """Contexts by VRF."""
 
-    vrfs: dict[str, Context]
+    vrfs: dict[VrfName, Context]
 
 
 def _count(value: str) -> CacheCount:

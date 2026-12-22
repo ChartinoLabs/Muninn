@@ -5,17 +5,20 @@ state, shared memory utilization, and per-resource hardware status.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_resource_detail import (
         ShowL2vpnForwardingResourceDetailResultWithNulls,
     )
+
+ResourceName = Annotated[str, SchemaDoc("Resource name.")]
 
 
 class SharedMemoryResource(TypedDict):
@@ -53,7 +56,7 @@ class ShowL2vpnForwardingResourceDetailResult(TypedDict):
 
     summary_state: str
     shared_memory: NotRequired[SharedMemoryResource]
-    hardware_resources: NotRequired[dict[str, HardwareResource]]
+    hardware_resources: NotRequired[dict[ResourceName, HardwareResource]]
 
 
 _SUMMARY_STATE_RE = re.compile(

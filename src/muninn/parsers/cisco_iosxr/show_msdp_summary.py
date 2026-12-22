@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 from ._multicast import labels, present
@@ -32,7 +33,7 @@ class Peer(TypedDict):
 class Result(TypedDict):
     """Global SA limits and peer table."""
 
-    peers: NotRequired[dict[str, Peer]]
+    peers: NotRequired[dict[NeighborAddress, Peer]]
     max_external_sas: NotRequired[int]
     current_external_active_sas: NotRequired[int]
     out_of_resource_handling: NotRequired[str]

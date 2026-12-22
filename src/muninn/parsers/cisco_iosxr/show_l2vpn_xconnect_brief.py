@@ -1,15 +1,24 @@
 """Parse IOS-XR 'show l2vpn xconnect brief'."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_brief import SummaryWithNulls
+
+CircuitType = Annotated[
+    str, SchemaDoc("Attachment circuit type or pair of types separated by a slash.")
+]
+SectionName = Annotated[
+    str,
+    SchemaDoc("Cross-connect section heading, such as `Locally Switching` or `AToM`."),
+]
 
 
 class Counts(TypedDict):
@@ -23,7 +32,7 @@ class Counts(TypedDict):
 class Section(TypedDict):
     """Cross-connect types and subtotals."""
 
-    like_to_like: NotRequired[dict[str, Counts]]
+    like_to_like: NotRequired[dict[CircuitType, Counts]]
     like_to_like_total: NotRequired[Counts]
     total: NotRequired[Counts]
 
@@ -31,7 +40,7 @@ class Section(TypedDict):
 class Summary(TypedDict):
     """Local and AToM switching counts."""
 
-    sections: dict[str, Section]
+    sections: dict[SectionName, Section]
     total: NotRequired[Counts]
 
 

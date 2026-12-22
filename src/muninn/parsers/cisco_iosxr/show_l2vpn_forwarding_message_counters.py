@@ -4,17 +4,25 @@ Targets Cisco IOS-XR.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_message_counters import (
         ShowL2vpnForwardingMessageCountersResultWithNulls,
     )
+
+DelayKey = Annotated[
+    str,
+    SchemaDoc("Object, object/action or zero-based row index when no object is shown."),
+]
+MessageName = Annotated[str, SchemaDoc("Message name from the Message column.")]
+DelayTable = Annotated[str, SchemaDoc("Round-trip delay table name.")]
 
 
 class MessageCounterEntry(TypedDict):
@@ -84,7 +92,7 @@ class RoundTripDelayTable(TypedDict):
 
     unit: str
     macs_per_sample: NotRequired[int]
-    entries: dict[str, RoundTripDelayEntry]
+    entries: dict[DelayKey, RoundTripDelayEntry]
 
 
 class ShowL2vpnForwardingMessageCountersResult(TypedDict):
@@ -97,10 +105,10 @@ class ShowL2vpnForwardingMessageCountersResult(TypedDict):
         round_trip_delays: Dict of table name to delay statistics.
     """
 
-    message_counters: dict[str, MessageCounterEntry]
+    message_counters: dict[MessageName, MessageCounterEntry]
     event_trace_history: NotRequired[list[EventTraceEntry]]
     event_trace_total_events: NotRequired[int]
-    round_trip_delays: NotRequired[dict[str, RoundTripDelayTable]]
+    round_trip_delays: NotRequired[dict[DelayTable, RoundTripDelayTable]]
 
 
 # Whole entry on one line: "     message name:   count   info1   info2   [timestamp]"

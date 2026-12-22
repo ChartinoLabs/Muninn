@@ -1,7 +1,7 @@
 """IOS XR tunnel forwarding paths."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,6 +12,7 @@ from muninn.parsers.cisco_iosxr._forwarding import (
     unique_path,
 )
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -21,11 +22,14 @@ if TYPE_CHECKING:
         ShowMplsForwardingTunnelsResultWithNulls,
     )
 
+NextHop = Annotated[str, SchemaDoc("Next-hop address.")]
+TunnelName = Annotated[str, SchemaDoc("Tunnel name.")]
+
 
 class Tunnel(TypedDict):
     """All egress paths for one named tunnel."""
 
-    interfaces: dict[str, dict[str, PathDetails]]
+    interfaces: dict[InterfaceName, dict[NextHop, PathDetails]]
 
 
 class TunnelDetail(Tunnel, total=False):
@@ -39,8 +43,8 @@ class TunnelDetail(Tunnel, total=False):
 _ROW = re.compile(r"^(?:(\S+)\s+|\s+)[^\s:]+\s+(\S+)\s+(\S+)\s+\d+\s*$")
 
 
-def _tunnels(output: str) -> dict[str, TunnelDetail]:
-    result: dict[str, TunnelDetail] = {}
+def _tunnels(output: str) -> dict[TunnelName, TunnelDetail]:
+    result: dict[TunnelName, TunnelDetail] = {}
     tunnel: TunnelDetail | None = None
     path: PathDetails | None = None
     for line in output.splitlines():
@@ -64,14 +68,14 @@ def _tunnels(output: str) -> dict[str, TunnelDetail]:
 
 @register(OS.CISCO_IOSXR, "show mpls forwarding tunnels")
 class ShowMplsForwardingTunnelsParser(
-    BaseParser[dict[str, Tunnel], "ShowMplsForwardingTunnelsResultWithNulls"]
+    BaseParser[dict[TunnelName, Tunnel], "ShowMplsForwardingTunnelsResultWithNulls"]
 ):
     """Parse tunnel forwarding paths."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, Tunnel]:
+    def parse(cls, output: str) -> dict[TunnelName, Tunnel]:
         """Return egresses and next hops keyed by tunnel name."""
         return {
             name: {"interfaces": entry["interfaces"]}
@@ -82,7 +86,7 @@ class ShowMplsForwardingTunnelsParser(
 @register(OS.CISCO_IOSXR, "show mpls forwarding tunnels detail")
 class ShowMplsForwardingTunnelsDetailParser(
     BaseParser[
-        dict[str, TunnelDetail], "ShowMplsForwardingTunnelsDetailResultWithNulls"
+        dict[TunnelName, TunnelDetail], "ShowMplsForwardingTunnelsDetailResultWithNulls"
     ]
 ):
     """Parse tunnel forwarding details."""
@@ -90,21 +94,23 @@ class ShowMplsForwardingTunnelsDetailParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, TunnelDetail]:
+    def parse(cls, output: str) -> dict[TunnelName, TunnelDetail]:
         """Read both path and tunnel weights."""
         return _tunnels(output)
 
 
 @register(OS.CISCO_IOSXR, r"show mpls forwarding tunnels (?P<tunnel>\d+) detail")
 class ShowMplsForwardingTunnelDetailParser(
-    BaseParser[dict[str, TunnelDetail], "ShowMplsForwardingTunnelDetailResultWithNulls"]
+    BaseParser[
+        dict[TunnelName, TunnelDetail], "ShowMplsForwardingTunnelDetailResultWithNulls"
+    ]
 ):
     """Read the egress encapsulation sizes for a numbered tunnel."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, TunnelDetail]:
+    def parse(cls, output: str) -> dict[TunnelName, TunnelDetail]:
         """Keep all distinct encapsulation sizes across parallel paths."""
         tunnels = _tunnels(output)
         if len(tunnels) != 1:

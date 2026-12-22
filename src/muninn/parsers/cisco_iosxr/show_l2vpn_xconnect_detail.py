@@ -13,13 +13,14 @@ to the wrong xconnect.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_l2vpn_xconnect import Segment
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -27,6 +28,9 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_detail import (
         ShowL2vpnXconnectDetailResultWithNulls,
     )
+
+GroupName = Annotated[str, SchemaDoc("Cross-connect group name.")]
+XconnectName = Annotated[str, SchemaDoc("Cross-connect name.")]
 
 
 class Statistics(TypedDict):
@@ -115,7 +119,7 @@ class ShowL2vpnXconnectDetailResult(TypedDict):
     Keyed by xconnect group, then xconnect name.
     """
 
-    groups: dict[str, dict[str, DetailXconnect]]
+    groups: dict[GroupName, dict[XconnectName, DetailXconnect]]
 
 
 _XC_RE = re.compile(

@@ -9,17 +9,20 @@ statistics for deleted entries.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_lpts_pifib_hardware_police_location import (
         ShowLptsPifibHardwarePoliceLocationResultWithNulls,
     )
+
+FlowType = Annotated[str, SchemaDoc("LPTS flow type.")]
 
 
 class FlowTypeEntry(TypedDict):
@@ -47,7 +50,7 @@ class ShowLptsPifibHardwarePoliceLocationResult(TypedDict):
 
     node: str
     burst_ms: int
-    flow_types: dict[str, FlowTypeEntry]
+    flow_types: dict[FlowType, FlowTypeEntry]
     statistics: NotRequired[StatisticsEntry]
 
 

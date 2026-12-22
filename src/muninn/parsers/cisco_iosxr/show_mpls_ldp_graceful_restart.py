@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._mpls import IP_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ class Restart(TypedDict):
 
     forwarding_state_hold_timer: NotRequired[str]
     neighbor_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, Neighbor]]
+    neighbors: NotRequired[dict[NeighborAddress, Neighbor]]
 
 
 def _neighbor(result: Restart, line: str) -> None:
