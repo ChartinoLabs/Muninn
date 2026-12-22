@@ -274,6 +274,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "nxos/show_bgp_all_dampening_flap-statistics/002_best_paths/expected.json",
         # Both BGP commands report paths that can share a next hop and AS path.
         "nxos/show_bgp_vrf_all_all/001_basic/expected.json",
+        "nxos/show_bgp_vrf_all_all/002_evpn/expected.json",
         "nxos/show_ip_bgp/001_basic_routes/expected.json",
         "nxos/show_ip_bgp/002_multi_vrf/expected.json",
         "nxos/show_ip_bgp/003_route_distinguisher/expected.json",
