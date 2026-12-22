@@ -1,11 +1,12 @@
 """Parser for 'show isis statistics' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,12 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_statistics import (
         ShowIsisStatisticsResultWithNulls,
     )
+
+IsisInstance = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
+IsisLevel = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
+PduType = Annotated[
+    str, SchemaDoc("PDU type, either `hello`, `csnp`, `psnp` or `lsp`.")
+]
 
 
 class PduCounter(TypedDict):
@@ -74,25 +81,25 @@ class InterfaceStats(TypedDict):
     ptp_hellos_sent: NotRequired[int]
     ptp_hellos_rcvd: NotRequired[int]
     lsp_retransmissions: NotRequired[int]
-    levels: NotRequired[dict[str, InterfaceLevelStats]]
+    levels: NotRequired[dict[IsisLevel, InterfaceLevelStats]]
 
 
 class IsisInstanceStatistics(TypedDict):
     """Statistics for one IS-IS instance."""
 
-    pdu_counters: NotRequired[dict[str, PduCounter]]
+    pdu_counters: NotRequired[dict[PduType, PduCounter]]
     lsp_retransmissions: NotRequired[int]
     lsp_checksum_errors: NotRequired[int]
     update_queue: NotRequired[QueueStats]
     input_queue: NotRequired[QueueStats]
-    levels: NotRequired[dict[str, LevelStats]]
-    interfaces: NotRequired[dict[str, InterfaceStats]]
+    levels: NotRequired[dict[IsisLevel, LevelStats]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceStats]]
 
 
 class ShowIsisStatisticsResult(TypedDict):
     """Schema for 'show isis statistics' parsed output, keyed by instance ID."""
 
-    instances: dict[str, IsisInstanceStatistics]
+    instances: dict[IsisInstance, IsisInstanceStatistics]
 
 
 # Header: "IS-IS <instance> Packet and Event Statistics"
@@ -151,13 +158,8 @@ _PARTIAL_ROUTE = re.compile(r"^\s+Partial\s+Route\s+Calc:\s+(?P<value>\d+)\s*$")
 # Next Hop Calculations: "        Next Hop Calculations:   2"
 _NEXT_HOP = re.compile(r"^\s+Next\s+Hop\s+Calculations:\s+(?P<value>\d+)\s*$")
 
-# Interface header (no leading whitespace)
-_INTERFACE_HEADER = re.compile(
-    r"^(?P<interface>(?:HundredGigE|TenGigE|GigabitEthernet|FortyGigE|"
-    r"TwentyFiveGigE|FourHundredGigE|Bundle-Ether|Loopback|"
-    r"FiftyGigE|TwoHundredGigE|"
-    r"BVI|Tunnel-te|Tunnel-ip|Tunnel-gre|Nve)\S*)\s*$"
-)
+# Interface names occupy an unindented line by themselves. Exclude CLI prompts.
+_INTERFACE_HEADER = re.compile(r"^(?P<interface>[^\s#>]+)\s*$")
 
 # Passive: "  Passive"
 _PASSIVE = re.compile(r"^\s+Passive\s*$")
@@ -363,13 +365,13 @@ class ShowIsisStatisticsParser(
     @classmethod
     def _parse_instance(cls, lines: list[str]) -> IsisInstanceStatistics:
         """Parse the lines that follow one instance header."""
-        pdu_counters: dict[str, PduCounter] = {}
+        pdu_counters: dict[PduType, PduCounter] = {}
         lsp_retransmissions: int | None = None
         lsp_checksum_errors: int | None = None
         update_queue: QueueStats | None = None
         input_queue: QueueStats | None = None
-        levels: dict[str, LevelStats] = {}
-        interfaces: dict[str, InterfaceStats] = {}
+        levels: dict[IsisLevel, LevelStats] = {}
+        interfaces: dict[InterfaceName, InterfaceStats] = {}
 
         idx = 0
         while idx < len(lines):
@@ -418,13 +420,13 @@ class ShowIsisStatisticsParser(
         line: str,
         lines: list[str],
         idx: int,
-        pdu_counters: dict[str, PduCounter],
+        pdu_counters: dict[PduType, PduCounter],
         lsp_retrans_out: list[int | None],
         lsp_chksum_out: list[int | None],
         update_q_out: list[QueueStats | None],
         input_q_out: list[QueueStats | None],
-        levels: dict[str, LevelStats],
-        interfaces: dict[str, InterfaceStats],
+        levels: dict[IsisLevel, LevelStats],
+        interfaces: dict[InterfaceName, InterfaceStats],
     ) -> int:
         """Process a single non-empty line. Returns the next idx."""
         result = cls._try_global_counters(
@@ -449,12 +451,12 @@ class ShowIsisStatisticsParser(
         line: str,
         lines: list[str],
         idx: int,
-        pdu_counters: dict[str, PduCounter],
+        pdu_counters: dict[PduType, PduCounter],
         lsp_retrans_out: list[int | None],
         lsp_chksum_out: list[int | None],
         update_q_out: list[QueueStats | None],
         input_q_out: list[QueueStats | None],
-        interfaces: dict[str, InterfaceStats],
+        interfaces: dict[InterfaceName, InterfaceStats],
     ) -> int | None:
         """Try to match global counter lines. Returns next idx or None."""
         m = _PDU_ROW.match(line)
@@ -486,8 +488,8 @@ class ShowIsisStatisticsParser(
         line: str,
         lines: list[str],
         idx: int,
-        levels: dict[str, LevelStats],
-        interfaces: dict[str, InterfaceStats],
+        levels: dict[IsisLevel, LevelStats],
+        interfaces: dict[InterfaceName, InterfaceStats],
     ) -> int:
         """Try to match a level or interface section start. Returns next idx."""
         m = _GLOBAL_LEVEL_HEADER.match(line)
