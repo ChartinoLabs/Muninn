@@ -31,8 +31,9 @@ class RouteDistinguisherEntryWithNulls(TypedDict):
     """Schema for a Route Distinguisher group."""
 
     rd_vrf: str | None
+    l2vni: int | None
     routes: dict[
-        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+        Annotated[str, SchemaDoc(text="IPv4, IPv6 or EVPN prefix.")],
         RouteEntryWithNulls,
     ]
 
@@ -44,9 +45,7 @@ class AddressFamilyEntryWithNulls(TypedDict):
     router_id: str
     routes: (
         dict[
-            Annotated[
-                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
-            ],
+            Annotated[str, SchemaDoc(text="IPv4, IPv6 or EVPN prefix.")],
             RouteEntryWithNulls,
         ]
         | None
