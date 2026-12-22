@@ -1,4 +1,4 @@
-"""Parser for 'show vrrp' command on IOS-XE."""
+"""Parser for 'show vrrp', 'show vrrp all' and 'show vrrp detail' on IOS-XE."""
 
 import re
 from collections.abc import Callable
@@ -147,7 +147,7 @@ _STATE_DURATION_PATTERN = re.compile(
 _VRRS_PATTERN = re.compile(r"^VRRS\s+Group\s+name\s+(?P<name>\S+)")
 
 _STATE_CHANGE_REASON_PATTERN = re.compile(
-    r"^State\s+change\s+reason\s+is\s+(?P<reason>\S+)",
+    r"^State\s+change\s+reason(?:\s+is\s+|:\s*)(?P<reason>\S+)",
 )
 
 _FIELD_PARSERS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -324,8 +324,10 @@ _FIELD_DISPATCH: dict[str, _FieldApplier] = {
 
 
 @register(OS.CISCO_IOSXE, "show vrrp")
+@register(OS.CISCO_IOSXE, "show vrrp all")
+@register(OS.CISCO_IOSXE, "show vrrp detail")
 class ShowVrrpParser(BaseParser[ShowVrrpResult, "ShowVrrpResultWithNulls"]):
-    """Parser for 'show vrrp' command.
+    """Parser for 'show vrrp', 'show vrrp all' and 'show vrrp detail'.
 
     Example output:
         GigabitEthernet3.420 - Group 10
@@ -383,17 +385,17 @@ def _start_new_entry(
     raw_intf = match.group("interface")
     interface = canonical_interface_name(raw_intf, os=OS.CISCO_IOSXE)
     group = match.group("group")
-    af = match.group("af") or "IPv4"
+    af = match.group("af")
 
     entry = VrrpGroupEntry()
-
-    entry["address_family"] = af
+    if af:
+        entry["address_family"] = af
 
     if interface not in interfaces:
         interfaces[interface] = VrrpInterfaceEntry(groups={})
     if group not in interfaces[interface]["groups"]:
         interfaces[interface]["groups"][group] = VrrpGroupContainer(address_families={})
-    interfaces[interface]["groups"][group]["address_families"][af] = entry
+    interfaces[interface]["groups"][group]["address_families"][af or "IPv4"] = entry
     return entry
 
 
