@@ -63,9 +63,6 @@ _NEIGHBOR_PATTERN = re.compile(
 # "Neighbor is up for <duration>" line following a neighbor row.
 _UPTIME_PATTERN = re.compile(r"^\s+Neighbor is up for (?P<up_time>\S+)\s*$")
 
-# Default process ID when the section header has no explicit ID.
-_DEFAULT_PROCESS_ID = "default"
-
 
 @register(OS.CISCO_IOSXR, "show ospf neighbor")
 class ShowOspfNeighborParser(
@@ -174,7 +171,9 @@ class ShowOspfNeighborParser(
         if match is None:
             return None
 
-        process_id = match.group("process_id") or _DEFAULT_PROCESS_ID
+        process_id = match.group("process_id")
+        if not process_id:
+            raise ValueError("Missing process ID in OSPF neighbor heading")
         if process_id not in processes:
             processes[process_id] = {"neighbors": {}}
         return process_id

@@ -131,7 +131,7 @@ def test_ipv6_neighbor(runtime: Muninn, brackets: bool) -> None:
         "local_address": "2001:db8::1",
         "local_port": 646,
     }
-    targeted = peer["discovery_sources"]["ipv6"]["targeted"]
+    targeted = peer["discovery_sources"]["IPv6"]["targeted"]
     assert targeted["2001:db8::6"]["local_address"] == "2001:db8::1"
 
 

@@ -22,9 +22,12 @@ if TYPE_CHECKING:
 PeerId = Annotated[
     str, SchemaDoc("Peer LDP router ID and label space ID separated by a colon.")
 ]
-PeerField = Annotated[
-    str, SchemaDoc("Peer attribute `flags` for the text in parentheses.")
-]
+
+
+class SyncPeer(TypedDict):
+    """Peer flags shown in parentheses after the LDP identifier."""
+
+    flags: NotRequired[str]
 
 
 class Sync(TypedDict):
@@ -35,7 +38,7 @@ class Sync(TypedDict):
     delay_status: NotRequired[str]
     status: NotRequired[str]
     reason: NotRequired[str]
-    peers: NotRequired[dict[PeerId, dict[PeerField, str]]]
+    peers: NotRequired[dict[PeerId, SyncPeer]]
 
 
 def _field(entry: Sync, line: str) -> None:

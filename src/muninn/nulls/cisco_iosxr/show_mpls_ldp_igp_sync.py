@@ -8,6 +8,12 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class SyncPeerWithNulls(TypedDict):
+    """Peer flags shown in parentheses after the LDP identifier."""
+
+    flags: str | None
+
+
 class SyncWithNulls(TypedDict):
     """IGP synchronization per interface."""
 
@@ -24,15 +30,7 @@ class SyncWithNulls(TypedDict):
                     text="Peer LDP router ID and label space ID separated by a colon."
                 ),
             ],
-            dict[
-                Annotated[
-                    str,
-                    SchemaDoc(
-                        text="Peer attribute `flags` for the text in parentheses."
-                    ),
-                ],
-                str,
-            ],
+            SyncPeerWithNulls,
         ]
         | None
     )

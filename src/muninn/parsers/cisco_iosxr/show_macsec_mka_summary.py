@@ -15,9 +15,7 @@ if TYPE_CHECKING:
         MacsecMkaSummaryResultWithNulls,
     )
 
-SessionNode = Annotated[
-    str, SchemaDoc("Node location or `default` when no node is shown.")
-]
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class SummaryFields(TypedDict):
@@ -39,7 +37,7 @@ class MacsecMkaSessionEntry(SummaryFields):
 class MacsecMkaSummaryResult(TypedDict):
     """Sessions by node and canonical interface, plus reported totals."""
 
-    nodes: dict[SessionNode, dict[InterfaceName, MacsecMkaSessionEntry]]
+    nodes: dict[NodeLocation, dict[InterfaceName, MacsecMkaSessionEntry]]
     total_sessions: int
     secured_sessions: NotRequired[int]
     pending_sessions: NotRequired[int]
@@ -63,6 +61,8 @@ _TOTAL = re.compile(
 def _sessions(output: str) -> dict[str, dict[str, MacsecMkaSessionEntry]]:
     ports: dict[tuple[str, str], dict[str, MacsecMkaSessionEntry]] = {}
     for node, port, row in session_rows(output, _ROW):
+        if not node:
+            raise ValueError("Missing node heading for MACsec session")
         entry = MacsecMkaSessionEntry(
             status=row["status"],
             cipher_suite=row["cipher_suite"],
@@ -108,6 +108,6 @@ class ShowMacsecMkaSummaryParser(
         if totals["total_sessions"] and not nodes:
             raise ValueError("No rows for reported MACsec sessions")
         result = cast(MacsecMkaSummaryResult, {"nodes": nodes, **totals})
-        if names := [node for node in nodes if node != "default"]:
-            result["node_names"] = names
+        if nodes:
+            result["node_names"] = list(nodes)
         return result

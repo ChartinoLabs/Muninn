@@ -12,6 +12,12 @@ from muninn.parsers.cisco_iosxr.show_mpls_ldp_igp_sync import ShowMplsLdpIgpSync
 from muninn.schema import SchemaDoc
 
 
+class SyncPeerModel(MuninnModel):
+    """Peer flags shown in parentheses after the LDP identifier."""
+
+    flags: str | None = None
+
+
 class SyncModel(MuninnModel):
     """IGP synchronization per interface."""
 
@@ -28,15 +34,7 @@ class SyncModel(MuninnModel):
                     text="Peer LDP router ID and label space ID separated by a colon."
                 ),
             ],
-            dict[
-                Annotated[
-                    str,
-                    SchemaDoc(
-                        text="Peer attribute `flags` for the text in parentheses."
-                    ),
-                ],
-                str,
-            ],
+            SyncPeerModel,
         ]
         | None
     ) = None
