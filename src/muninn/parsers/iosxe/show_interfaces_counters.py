@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -63,7 +64,7 @@ class InterfaceCounters(TypedDict):
 class ShowInterfacesCountersResult(TypedDict):
     """Schema for 'show interfaces counters' parsed output on IOS-XE."""
 
-    interfaces: dict[str, InterfaceCounters]
+    interfaces: dict[InterfaceName, InterfaceCounters]
 
 
 def _parse_data_row(line: str) -> tuple[str, DirectionCounters] | None:

@@ -1,18 +1,27 @@
 """Parser for 'show environment all' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_environment_all import (
         ShowEnvironmentAllResultWithNulls,
     )
+
+SensorName = Annotated[str, SchemaDoc("Sensor name.")]
+FanNumber = Annotated[str, SchemaDoc("Fan number.")]
+SupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
+SupplySlot = Annotated[str, SchemaDoc("Power supply slot letter.")]
+SwitchLocation = Annotated[
+    str, SchemaDoc("Switch number or sensor location, such as `P7` or `6/4`.")
+]
 
 
 class FanEntry(TypedDict):
@@ -63,19 +72,19 @@ class SwitchEntry(TypedDict):
     """Schema for a single switch entry."""
 
     system_temperature_state: NotRequired[str]
-    sensors: NotRequired[dict[str, SensorEntry]]
-    fans: NotRequired[dict[str, FanEntry]]
-    fan_power_supplies: NotRequired[dict[str, FanPsEntry]]
+    sensors: NotRequired[dict[SensorName, SensorEntry]]
+    fans: NotRequired[dict[FanNumber, FanEntry]]
+    fan_power_supplies: NotRequired[dict[SupplyNumber, FanPsEntry]]
     inlet_temperature: NotRequired[TemperatureEntry]
     outlet_temperature: NotRequired[TemperatureEntry]
     hotspot_temperature: NotRequired[TemperatureEntry]
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
+    power_supplies: NotRequired[dict[SupplySlot, PowerSupplyEntry]]
 
 
 class ShowEnvironmentAllResult(TypedDict):
     """Schema for 'show environment all' parsed output."""
 
-    switches: dict[str, SwitchEntry]
+    switches: dict[SwitchLocation, SwitchEntry]
 
 
 # Within a field only single spaces join words. Leave column padding untouched.

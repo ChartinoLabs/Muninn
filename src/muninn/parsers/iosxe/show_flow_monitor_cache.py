@@ -1,12 +1,13 @@
 """Parse IOS-XE show flow monitor <name> cache output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,6 +17,12 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_flow_monitor_cache import (
         ShowFlowMonitorCacheResultWithNulls,
     )
+
+SourcePort = Annotated[str, SchemaDoc("Source port number.")]
+DestinationPort = Annotated[str, SchemaDoc("Destination port number.")]
+ProtocolNumber = Annotated[str, SchemaDoc("IP protocol number.")]
+SourceIPv4 = Annotated[str, SchemaDoc("Source IPv4 address.")]
+DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
 class Flow(TypedDict):
@@ -49,7 +56,7 @@ class Flow(TypedDict):
 
 
 # Source address, destination address, source port, destination port, protocol.
-PortPairs = dict[str, dict[str, dict[str, Flow]]]
+PortPairs = dict[SourcePort, dict[DestinationPort, dict[ProtocolNumber, Flow]]]
 
 
 class ShowFlowMonitorCacheResult(TypedDict):
@@ -67,7 +74,7 @@ class ShowFlowMonitorCacheResult(TypedDict):
     inactive_timeout_flows: NotRequired[int]
     update_interval_seconds: NotRequired[int]
     updates_sent: NotRequired[int]
-    flows: NotRequired[dict[str, dict[str, PortPairs]]]
+    flows: NotRequired[dict[SourceIPv4, dict[DestinationIPv4, PortPairs]]]
 
 
 _HEADER = {

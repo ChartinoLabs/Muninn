@@ -1,17 +1,24 @@
 """Parser for 'show crypto pki certificate verbose' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_pki_certificate_verbose import (
         ShowCryptoPkiCertificateVerboseResultWithNulls,
     )
+
+DnAttribute = Annotated[
+    str, SchemaDoc("Distinguished name attribute, such as `cn` or `o`.")
+]
+AssociatedTrustpoint = Annotated[str, SchemaDoc("First associated trustpoint name.")]
+CertificateType = Annotated[str, SchemaDoc("Certificate type from the block heading.")]
 
 
 class ValidityDate(TypedDict):
@@ -46,8 +53,8 @@ class CertificateEntry(TypedDict):
     version: int
     serial_number: str
     usage: str
-    issuer: dict[str, str]
-    subject: dict[str, str]
+    issuer: dict[DnAttribute, str]
+    subject: dict[DnAttribute, str]
     validity_date: ValidityDate
     associated_trustpoints: str
     subject_name: NotRequired[str]
@@ -69,7 +76,7 @@ class ShowCryptoPkiCertificateVerboseResult(TypedDict):
     (e.g. "CA Certificate", "Certificate").
     """
 
-    trustpoints: dict[str, dict[str, CertificateEntry]]
+    trustpoints: dict[AssociatedTrustpoint, dict[CertificateType, CertificateEntry]]
 
 
 # --- Regex patterns ---

@@ -1,17 +1,23 @@
 """Parser for 'show crypto pki trustpoints' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_pki_trustpoints import (
         ShowCryptoPkiTrustpointsResultWithNulls,
     )
+
+DnAttribute = Annotated[
+    str, SchemaDoc("Distinguished name attribute, such as `cn` or `o`.")
+]
+TrustpointName = Annotated[str, SchemaDoc("Trustpoint name.")]
 
 # Module-level compiled regexes
 _TRUSTPOINT_HEADER_RE = re.compile(r"^Trustpoint\s+(.+?)\s*:\s*$")
@@ -24,7 +30,7 @@ _KEY_LABEL_RE = re.compile(r"^\s+Using key label\s+(.+?)\s*$")
 class TrustpointEntry(TypedDict):
     """Schema for a single trustpoint entry."""
 
-    subject_name: NotRequired[dict[str, str]]
+    subject_name: NotRequired[dict[DnAttribute, str]]
     serial_number: NotRequired[str]
     status: NotRequired[str]
     key_label: NotRequired[str]
@@ -36,7 +42,7 @@ class ShowCryptoPkiTrustpointsResult(TypedDict):
     Keyed by trustpoint name.
     """
 
-    trustpoints: dict[str, TrustpointEntry]
+    trustpoints: dict[TrustpointName, TrustpointEntry]
 
 
 class _ParseState:

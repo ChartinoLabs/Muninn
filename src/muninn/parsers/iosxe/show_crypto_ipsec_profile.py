@@ -1,17 +1,21 @@
 """Parser for 'show crypto ipsec profile' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_ipsec_profile import (
         ShowCryptoIpsecProfileResultWithNulls,
     )
+
+TransformSetName = Annotated[str, SchemaDoc("IPsec transform set name.")]
+IpsecProfileName = Annotated[str, SchemaDoc("IPsec profile name.")]
 
 # Profile header introduces each block, e.g. ``IPSEC profile default``.
 _PROFILE_HEADER_RE = re.compile(r"^\s*IPSEC\s+profile\s+(?P<name>\S+)\s*$", re.I)
@@ -92,7 +96,7 @@ class IpsecProfile(TypedDict):
     pfs: NotRequired[bool]
     dh_group: NotRequired[str]
     mixed_mode: NotRequired[str]
-    transform_sets: NotRequired[dict[str, TransformSet]]
+    transform_sets: NotRequired[dict[TransformSetName, TransformSet]]
 
 
 class ShowCryptoIpsecProfileResult(TypedDict):
@@ -102,7 +106,7 @@ class ShowCryptoIpsecProfileResult(TypedDict):
         profiles: Mapping of profile name to its parsed entry.
     """
 
-    profiles: dict[str, IpsecProfile]
+    profiles: dict[IpsecProfileName, IpsecProfile]
 
 
 def _apply_yn_flag(profile: dict[str, object], label: str, value: str) -> None:

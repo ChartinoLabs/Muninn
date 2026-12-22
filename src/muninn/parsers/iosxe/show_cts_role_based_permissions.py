@@ -1,17 +1,25 @@
 """Parse IOS-XE show cts role-based permissions output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_cts_role_based_permissions import (
         ShowCtsRoleBasedPermissionsResultWithNulls,
     )
+
+SourceGroup = Annotated[
+    str, SchemaDoc("Source security group tag with an optional name or `Unknown`.")
+]
+DestinationGroup = Annotated[
+    str, SchemaDoc("Destination security group tag with an optional name or `Unknown`.")
+]
 
 
 class Permission(TypedDict):
@@ -25,13 +33,13 @@ class Family(TypedDict):
     """Permissions by source group and destination group."""
 
     default: NotRequired[Permission]
-    groups: NotRequired[dict[str, dict[str, Permission]]]
+    groups: NotRequired[dict[SourceGroup, dict[DestinationGroup, Permission]]]
 
 
 class ShowCtsRoleBasedPermissionsResult(TypedDict):
     """CTS permissions by IP family and RBACL monitoring settings."""
 
-    families: dict[str, Family]
+    families: dict[AddressFamily, Family]
     monitor_dynamic: NotRequired[str]
     monitor_configured: NotRequired[str]
 

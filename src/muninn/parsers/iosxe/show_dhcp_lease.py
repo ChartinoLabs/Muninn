@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -39,7 +40,7 @@ class DhcpLeaseEntry(TypedDict):
 class ShowDhcpLeaseResult(TypedDict):
     """Schema for 'show dhcp lease' parsed output."""
 
-    leases: dict[str, DhcpLeaseEntry]
+    leases: dict[InterfaceName, DhcpLeaseEntry]
 
 
 _IP_ADDR_PATTERN = re.compile(

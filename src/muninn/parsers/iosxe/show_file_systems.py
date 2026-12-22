@@ -1,15 +1,20 @@
 """Parser for 'show file systems' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_file_systems import ShowFileSystemsResultWithNulls
+
+FileSystemPrefix = Annotated[
+    str, SchemaDoc("First file system prefix, including the trailing colon.")
+]
 
 
 class FileSystemEntry(TypedDict):
@@ -29,7 +34,7 @@ class ShowFileSystemsResult(TypedDict):
     Keyed by file system prefix (e.g., "flash:", "nvram:").
     """
 
-    file_systems: dict[str, FileSystemEntry]
+    file_systems: dict[FileSystemPrefix, FileSystemEntry]
 
 
 _ROW_PATTERN = re.compile(

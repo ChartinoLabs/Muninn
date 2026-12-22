@@ -1,16 +1,25 @@
 """GDOI IPsec selectors and anti-replay settings on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_gdoi_ipsec_sa import GroupIpsecResultWithNulls
+
+TrafficSelector = Annotated[
+    str,
+    SchemaDoc(
+        "Protocol, local address and port, remote address and port, and direction."
+    ),
+]
+GroupName = Annotated[str, SchemaDoc("GDOI group name.")]
 
 
 class ReplayPolicy(TypedDict):
@@ -23,19 +32,19 @@ class ReplayPolicy(TypedDict):
 class Attachment(TypedDict):
     """A selector includes both ports, addresses, direction and protocol."""
 
-    selectors: dict[str, ReplayPolicy]
+    selectors: dict[TrafficSelector, ReplayPolicy]
 
 
 class Group(TypedDict):
     """Policy attachments by canonical interface name."""
 
-    interfaces: dict[str, Attachment]
+    interfaces: dict[InterfaceName, Attachment]
 
 
 class GroupIpsecResult(TypedDict):
     """Policies for all groups on the member."""
 
-    groups: dict[str, Group]
+    groups: dict[GroupName, Group]
 
 
 _SELECTOR = re.compile(

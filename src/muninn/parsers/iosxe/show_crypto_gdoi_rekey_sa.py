@@ -1,15 +1,19 @@
 """IOS-XE GDOI rekey association status."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_gdoi_rekey_sa import RekeyResultWithNulls
+
+SourceAddress = Annotated[str, SchemaDoc("Source IP address.")]
+DestinationAddress = Annotated[str, SchemaDoc("Destination IP address.")]
 
 
 class RekeyPeer(TypedDict):
@@ -21,7 +25,7 @@ class RekeyPeer(TypedDict):
 class RekeyResult(TypedDict):
     """Source address to destination address to observed states."""
 
-    peers: dict[str, dict[str, RekeyPeer]]
+    peers: dict[SourceAddress, dict[DestinationAddress, RekeyPeer]]
 
 
 @register(OS.CISCO_IOSXE, "show crypto gdoi rekey sa")

@@ -1,11 +1,12 @@
 """Parse IOS-XE show install summary output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -13,11 +14,20 @@ if TYPE_CHECKING:
         ShowInstallSummaryResultWithNulls,
     )
 
+InstallGroup = Annotated[
+    str,
+    SchemaDoc(
+        "Switches or route processors listed together in the installation heading."
+    ),
+]
+PackageType = Annotated[str, SchemaDoc("Package type, such as `IMG` or `SMU`.")]
+PackageIdentifier = Annotated[str, SchemaDoc("Package filename or version.")]
+
 
 class ShowInstallSummaryResult(TypedDict):
     """Packages by installation group, type and filename or version."""
 
-    packages: dict[str, dict[str, dict[str, list[str]]]]
+    packages: dict[InstallGroup, dict[PackageType, dict[PackageIdentifier, list[str]]]]
     auto_abort_timer: NotRequired[str]
     time_before_rollback: NotRequired[str]
 

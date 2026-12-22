@@ -31,4 +31,6 @@ class VpnSummaryWithNulls(TypedDict):
 
     router_id: str
     local_as: str
-    neighbors: dict[str, PeerWithNulls]
+    neighbors: dict[
+        Annotated[str, SchemaDoc(text="Neighbor's IP address.")], PeerWithNulls
+    ]

@@ -1,17 +1,22 @@
 """Parser for 'show controller ethernet-controller' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_controller_ethernet_controller import (
         ShowControllerEthernetControllerResultWithNulls,
     )
+
+CounterLabel = Annotated[
+    str, SchemaDoc("Counter label with a suffix such as `(2)` for repeated labels.")
+]
 
 
 class ControllerEthernetCounterEntry(TypedDict):
@@ -27,8 +32,8 @@ class ControllerEthernetStatistics(TypedDict):
     later keys are suffixed `` (2)``, `` (3)``, …
     """
 
-    transmit: dict[str, ControllerEthernetCounterEntry]
-    receive: dict[str, ControllerEthernetCounterEntry]
+    transmit: dict[CounterLabel, ControllerEthernetCounterEntry]
+    receive: dict[CounterLabel, ControllerEthernetCounterEntry]
 
 
 class ShowControllerEthernetControllerResult(TypedDict):

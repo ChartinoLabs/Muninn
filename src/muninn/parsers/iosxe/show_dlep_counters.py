@@ -1,22 +1,31 @@
 """Parser for 'show dlep counters' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_dlep_counters import ShowDlepCountersResultWithNulls
+
+CounterName = Annotated[str, SchemaDoc("DLEP counter name.")]
+WheelField = Annotated[
+    str,
+    SchemaDoc("Timer wheel field label or `wheel_name` for the name in the heading."),
+]
 
 
 class DlepHeaderInfo(TypedDict):
     """Per-interface header fields printed before counter groups."""
 
     dlep_version: NotRequired[str]
-    dlep_local_ip: NotRequired[str]
+    dlep_local_ip: NotRequired[
+        Annotated[str, SchemaDoc("Local IP address and port separated by a colon.")]
+    ]
     dlepv5_tcp_port: NotRequired[int]
     last_clear_time: NotRequired[str]
 
@@ -26,14 +35,14 @@ class DlepCounterSection(TypedDict):
 
     name: str
     header: NotRequired[DlepHeaderInfo]
-    counters: dict[str, int]
-    timer_wheel: NotRequired[dict[str, str]]
+    counters: dict[CounterName, int]
+    timer_wheel: NotRequired[dict[WheelField, str]]
 
 
 class ShowDlepCountersResult(TypedDict):
     """Schema for 'show dlep counters' parsed output."""
 
-    sections: dict[str, DlepCounterSection]
+    sections: dict[InterfaceName, DlepCounterSection]
 
 
 _IF_RE = re.compile(r"^DLEP Counters for\s+(.+)$", re.I | re.M)

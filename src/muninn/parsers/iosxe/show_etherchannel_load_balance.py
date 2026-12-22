@@ -1,17 +1,22 @@
 """Parser for 'show etherchannel load-balance' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_etherchannel_load_balance import (
         ShowEtherchannelLoadBalanceResultWithNulls,
     )
+
+Protocol = Annotated[
+    str, SchemaDoc("Protocol category, such as `Non-IP`, `IPv4` or `IPv6`.")
+]
 
 _PROTOCOL_RE = re.compile(r"^\s*(?P<protocol>Non-IP|IPv4|IPv6)\s*:\s*(?P<address>.+)$")
 
@@ -28,7 +33,7 @@ class ShowEtherchannelLoadBalanceResult(TypedDict):
     """Schema for 'show etherchannel load-balance' parsed output."""
 
     method: str
-    per_protocol: NotRequired[dict[str, ProtocolEntry]]
+    per_protocol: NotRequired[dict[Protocol, ProtocolEntry]]
 
 
 def _parse_per_protocol(lines: list[str]) -> dict[str, ProtocolEntry]:

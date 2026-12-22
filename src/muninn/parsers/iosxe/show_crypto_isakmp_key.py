@@ -1,17 +1,23 @@
 """Parser for 'show crypto isakmp key' command on Cisco IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_isakmp_key import (
         ShowCryptoIsakmpKeyResultWithNulls,
     )
+
+KeyringName = Annotated[str, SchemaDoc("ISAKMP keyring name.")]
+PeerIdentity = Annotated[
+    str, SchemaDoc("Peer hostname or IP address with an optional slash and mask.")
+]
 
 # Column header line:
 #   "Keyring      Hostname/Address                            Preshared Key"
@@ -49,7 +55,7 @@ class ShowCryptoIsakmpKeyResult(TypedDict):
     case ``keys`` is an empty dictionary.
     """
 
-    keys: dict[str, dict[str, IsakmpKeyEntry]]
+    keys: dict[KeyringName, dict[PeerIdentity, IsakmpKeyEntry]]
 
 
 @register(OS.CISCO_IOSXE, "show crypto isakmp key")

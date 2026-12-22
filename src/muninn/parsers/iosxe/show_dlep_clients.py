@@ -1,36 +1,44 @@
 """Parser for 'show dlep clients' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_dlep_clients import ShowDlepClientsResultWithNulls
 
+ClientField = Annotated[str, SchemaDoc("Client field or link metric label.")]
+ClientEndpoint = Annotated[
+    str, SchemaDoc("Client IP address and port separated by a colon.")
+]
+
 
 class DlepClientEntry(TypedDict):
     """One DLEP client entry."""
 
-    client_ip: str
-    fields: NotRequired[dict[str, str]]
+    client_ip: ClientEndpoint
+    fields: NotRequired[dict[ClientField, str]]
 
 
 class DlepClientBlock(TypedDict):
     """DLEP clients for one interface."""
 
     interface: str
-    server_ip: NotRequired[str]
-    clients: dict[str, DlepClientEntry]
+    server_ip: NotRequired[
+        Annotated[str, SchemaDoc("Server IP address and port separated by a colon.")]
+    ]
+    clients: dict[ClientEndpoint, DlepClientEntry]
 
 
 class ShowDlepClientsResult(TypedDict):
     """Schema for 'show dlep clients' parsed output."""
 
-    blocks: dict[str, DlepClientBlock]
+    blocks: dict[InterfaceName, DlepClientBlock]
 
 
 _IF_RE = re.compile(r"^DLEP Clients for Interface\s+(.+)$", re.I | re.M)

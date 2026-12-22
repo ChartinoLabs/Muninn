@@ -1,15 +1,22 @@
 """Parser for 'show bgp all detail' / 'show ip bgp all detail' on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_bgp_all_detail import ShowBgpAllDetailResultWithNulls
+
+DetailedRoute = Annotated[
+    str,
+    SchemaDoc("IP prefix, optionally preceded by a bracketed RD, or an EVPN route."),
+]
+RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
 
 
 class PathEntry(TypedDict):
@@ -78,20 +85,20 @@ class RouteDistinguisherEntry(TypedDict):
 
     default_vrf: NotRequired[str]
     rd: NotRequired[str]
-    routes: dict[str, RouteEntry]
+    routes: dict[DetailedRoute, RouteEntry]
 
 
 class AddressFamilyEntry(TypedDict):
     """Schema for routes within an address family."""
 
-    routes: NotRequired[dict[str, RouteEntry]]
-    route_distinguishers: NotRequired[dict[str, RouteDistinguisherEntry]]
+    routes: NotRequired[dict[Prefix, RouteEntry]]
+    route_distinguishers: NotRequired[dict[RouteDistinguisher, RouteDistinguisherEntry]]
 
 
 class ShowBgpAllDetailResult(TypedDict):
     """Schema for 'show bgp all detail' parsed output."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 # --- Compiled regex patterns ---

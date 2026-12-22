@@ -1,17 +1,20 @@
 """Parser for 'show endpoint-tracker tracker-group' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_endpoint_tracker_tracker_group import (
         ShowEndpointTrackerTrackerGroupResultWithNulls,
     )
+
+TrackerGroupName = Annotated[str, SchemaDoc("Endpoint tracker group name.")]
 
 
 class TrackerGroupEntry(TypedDict):
@@ -26,7 +29,7 @@ class TrackerGroupEntry(TypedDict):
 class ShowEndpointTrackerTrackerGroupResult(TypedDict):
     """Schema for 'show endpoint-tracker tracker-group' parsed output."""
 
-    tracker_groups: dict[str, TrackerGroupEntry]
+    tracker_groups: dict[TrackerGroupName, TrackerGroupEntry]
 
 
 @register(OS.CISCO_IOSXE, "show endpoint-tracker tracker-group")

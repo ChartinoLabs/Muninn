@@ -1,17 +1,22 @@
 """Parse IOS-XE crypto maps."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_map import ShowCryptoMapResultWithNulls
+
+TransformSetName = Annotated[str, SchemaDoc("IPsec transform set name.")]
+MapName = Annotated[str, SchemaDoc("Crypto map name.")]
+SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 
 
 class CryptoMap(TypedDict):
@@ -32,14 +37,14 @@ class CryptoMap(TypedDict):
     responder_only: NotRequired[str]
     pfs: NotRequired[str]
     mixed_mode: NotRequired[str]
-    transform_sets: NotRequired[dict[str, str]]
+    transform_sets: NotRequired[dict[TransformSetName, str]]
     interfaces: NotRequired[list[str]]
 
 
 class ShowCryptoMapResult(TypedDict):
     """Maps by address family, name and sequence."""
 
-    maps: dict[str, dict[str, dict[str, CryptoMap]]]
+    maps: dict[AddressFamily, dict[MapName, dict[SequenceNumber, CryptoMap]]]
 
 
 _HEADER = re.compile(r'Crypto Map (IPv[46]) "([^"]+)" (\d+) (\S+)')

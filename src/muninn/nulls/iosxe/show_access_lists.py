@@ -30,10 +30,16 @@ class AccessListWithNulls(TypedDict):
     """Schema for a single access list."""
 
     type: str
-    entries: dict[str, AccessListEntryWithNulls]
+    entries: dict[
+        Annotated[str, SchemaDoc(text="Entry sequence number.")],
+        AccessListEntryWithNulls,
+    ]
 
 
 class ShowAccessListsResultWithNulls(TypedDict):
     """Schema for 'show access-lists' parsed output."""
 
-    access_lists: dict[str, AccessListWithNulls]
+    access_lists: dict[
+        Annotated[str, SchemaDoc(text="Access list name or number.")],
+        AccessListWithNulls,
+    ]

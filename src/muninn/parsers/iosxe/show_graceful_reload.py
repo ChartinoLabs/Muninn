@@ -1,17 +1,22 @@
 """Parser for 'show graceful-reload' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_graceful_reload import (
         ShowGracefulReloadResultWithNulls,
     )
+
+ClientName = Annotated[
+    str, SchemaDoc("Client name in lowercase with underscores in place of hyphens.")
+]
 
 
 class ClientEntry(TypedDict):
@@ -26,7 +31,7 @@ class ShowGracefulReloadResult(TypedDict):
 
     infra_status: str
     minimum_uptime_seconds: int
-    clients: NotRequired[dict[str, ClientEntry]]
+    clients: NotRequired[dict[ClientName, ClientEntry]]
 
 
 _INFRA_STATUS_PATTERN = re.compile(

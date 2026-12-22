@@ -1,17 +1,23 @@
 """Parser for 'show crypto pki trustpoint' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_crypto_pki_trustpoint import (
         ShowCryptoPkiTrustpointResultWithNulls,
     )
+
+DnAttribute = Annotated[
+    str, SchemaDoc("Distinguished name attribute, such as `cn` or `o`.")
+]
+TrustpointName = Annotated[str, SchemaDoc("Trustpoint name.")]
 
 # Trustpoint header, e.g. ``Trustpoint TP-self-signed-4032138694:``
 _TRUSTPOINT_HEADER_RE = re.compile(r"^\s*Trustpoint\s+(?P<name>.+?)\s*:\s*$")
@@ -40,7 +46,7 @@ class TrustpointEntry(TypedDict):
             Omitted when not present.
     """
 
-    subject_name: NotRequired[dict[str, str]]
+    subject_name: NotRequired[dict[DnAttribute, str]]
     serial_number_hex: NotRequired[str]
     status: NotRequired[str]
     key_label: NotRequired[str]
@@ -52,7 +58,7 @@ class ShowCryptoPkiTrustpointResult(TypedDict):
     Keyed by trustpoint name.
     """
 
-    trustpoints: dict[str, TrustpointEntry]
+    trustpoints: dict[TrustpointName, TrustpointEntry]
 
 
 def _is_subject_name_header(line: str) -> bool:

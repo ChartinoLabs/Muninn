@@ -1,17 +1,21 @@
 """Parser for 'show dns-lookup cache' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_dns_lookup_cache import (
         ShowDnsLookupCacheResultWithNulls,
     )
+
+ResolvedAddress = Annotated[str, SchemaDoc("IP address returned by the DNS lookup.")]
+JobId = Annotated[str, SchemaDoc("DNS lookup job ID.")]
 
 
 class DnsLookupIpEntry(TypedDict):
@@ -36,13 +40,13 @@ class DnsLookupJob(TypedDict):
     dns_type: NotRequired[str]
     dns_rtt_ms: NotRequired[str]
     payload_size: NotRequired[str]
-    ips: NotRequired[dict[str, DnsLookupIpEntry]]
+    ips: NotRequired[dict[ResolvedAddress, DnsLookupIpEntry]]
 
 
 class ShowDnsLookupCacheResult(TypedDict):
     """Schema for 'show dns-lookup cache' parsed output."""
 
-    jobs: dict[str, DnsLookupJob]
+    jobs: dict[JobId, DnsLookupJob]
     total_jobs: NotRequired[int]
 
 

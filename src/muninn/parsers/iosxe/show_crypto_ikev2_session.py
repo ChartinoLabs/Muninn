@@ -1,7 +1,7 @@
 """Parse IOS-XE IKEv2 sessions and child SAs."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,7 @@ from muninn.parsers.iosxe.show_crypto_ikev2_sa import (
     parse_tunnels,
 )
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,11 +19,23 @@ if TYPE_CHECKING:
         ShowCryptoIkev2SessionResultWithNulls,
     )
 
+LocalSelector = Annotated[
+    str, SchemaDoc("Local traffic selector as a range of address and port pairs.")
+]
+TunnelId = Annotated[str, SchemaDoc("IKEv2 tunnel ID.")]
+InboundSpi = Annotated[
+    str, SchemaDoc("Inbound ESP security parameter index in hexadecimal.")
+]
+OutboundSpi = Annotated[
+    str, SchemaDoc("Outbound ESP security parameter index in hexadecimal.")
+]
+SessionId = Annotated[str, SchemaDoc("IKEv2 session ID.")]
+
 
 class ChildSa(TypedDict):
     """Selectors and transforms sharing an ESP SPI pair."""
 
-    selectors: NotRequired[dict[str, list[str]]]
+    selectors: NotRequired[dict[LocalSelector, list[str]]]
     local_selectors: NotRequired[list[str]]
     remote_selectors: NotRequired[list[str]]
     ah_spi_in: NotRequired[str]
@@ -43,14 +56,14 @@ class Session(TypedDict):
     status: str
     ike_count: int
     child_count: int
-    tunnels: dict[str, Tunnel]
-    child_sas: NotRequired[dict[str, dict[str, ChildSa]]]
+    tunnels: dict[TunnelId, Tunnel]
+    child_sas: NotRequired[dict[InboundSpi, dict[OutboundSpi, ChildSa]]]
 
 
 class ShowCryptoIkev2SessionResult(TypedDict):
     """Sessions by inside VRF, family and session ID."""
 
-    vrfs: dict[str, dict[str, dict[str, Session]]]
+    vrfs: dict[VrfName, dict[AddressFamily, dict[SessionId, Session]]]
 
 
 _SESSION = re.compile(
