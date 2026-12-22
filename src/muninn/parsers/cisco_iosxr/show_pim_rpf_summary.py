@@ -1,16 +1,19 @@
 """Parse IOS-XR `show pim rpf summary`."""
 
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, labels, present
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_pim_rpf_summary import ResultWithNulls
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class Table(TypedDict, total=False):
@@ -23,7 +26,7 @@ class Table(TypedDict, total=False):
 class Result(TypedDict):
     """RPF settings and RIB convergence."""
 
-    tables: NotRequired[dict[str, Table]]
+    tables: NotRequired[dict[TableName, Table]]
     isis_mcast_topology: NotRequired[str]
     mofrr_flow_based: NotRequired[str]
     mofrr_rib: NotRequired[str]

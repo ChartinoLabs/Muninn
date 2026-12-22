@@ -1,21 +1,26 @@
 """Parse IOS-XR redundancy roles plus reload and switch-over history."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_redundancy import (
+    NodeLocation,
     RedundancyNode,
     parse_redundancy_nodes,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_redundancy_details import (
         ShowRedundancyDetailsResultWithNulls,
     )
+
+EventName = Annotated[str, SchemaDoc("Event name before the timestamp.")]
+NodeRole = Annotated[str, SchemaDoc("Node role, either `Active` or `Standby`.")]
 
 
 class ShowRedundancyDetailsResult(TypedDict):
@@ -26,10 +31,10 @@ class ShowRedundancyDetailsResult(TypedDict):
     its own.
     """
 
-    nodes: dict[str, RedundancyNode]
-    events: NotRequired[dict[str, str]]
+    nodes: dict[NodeLocation, RedundancyNode]
+    events: NotRequired[dict[EventName, str]]
     switchover_count: NotRequired[int]
-    reload_reasons: NotRequired[dict[str, str]]
+    reload_reasons: NotRequired[dict[NodeRole, str]]
 
 
 _DAY = r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)"

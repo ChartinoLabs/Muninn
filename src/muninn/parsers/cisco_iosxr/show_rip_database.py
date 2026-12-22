@@ -10,6 +10,7 @@ from muninn.patterns import (
     IPV4_PREFIX_RE,
 )
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress, Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,10 +30,10 @@ class Route(TypedDict, total=False):
     """Summary, connected, redistributed or learned route."""
 
     auto_summary: bool
-    connected: dict[str, int]
+    connected: dict[InterfaceName, int]
     redistributed_metric: int
     distance: int
-    via: dict[str, dict[str, Hop]]
+    via: dict[NeighborAddress, dict[InterfaceName, Hop]]
     other_paths: list[str]
     flags: str
 
@@ -40,7 +41,7 @@ class Route(TypedDict, total=False):
 class Result(TypedDict):
     """Database keyed by network."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
 
 
 def _prefix(line: str) -> bool:

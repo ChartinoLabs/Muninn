@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -32,10 +33,10 @@ class VrfEntry(TypedDict):
     vrf_mode: NotRequired[str]
     description: NotRequired[str]
     interfaces: NotRequired[list[str]]
-    address_families: NotRequired[dict[str, VrfAddressFamily]]
+    address_families: NotRequired[dict[AddressFamily, VrfAddressFamily]]
 
 
-ShowVrfAllDetailResult = dict[str, VrfEntry]
+ShowVrfAllDetailResult = dict[VrfName, VrfEntry]
 
 
 @register(OS.CISCO_IOSXR, "show vrf all detail")

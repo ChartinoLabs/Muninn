@@ -1,7 +1,7 @@
 """Parse IOS-XR show pce ipv4 peer."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,12 +9,15 @@ from muninn.patterns import (
     IPV4_ADDRESS_RE,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_pce_ipv4_peer import (
         ShowPceIpv4PeerResultWithNulls,
     )
+
+PeerAddress = Annotated[str, SchemaDoc("PCE peer's IPv4 address.")]
 
 
 class Peer(TypedDict, total=False):
@@ -26,14 +29,14 @@ class Peer(TypedDict, total=False):
 
 @register(OS.CISCO_IOSXR, "show pce ipv4 peer")
 class ShowPceIpv4PeerParser(
-    BaseParser[dict[str, Peer], "ShowPceIpv4PeerResultWithNulls"]
+    BaseParser[dict[PeerAddress, Peer], "ShowPceIpv4PeerResultWithNulls"]
 ):
     """Parse pce ipv4 peer output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, Peer]:
+    def parse(cls, output: str) -> dict[PeerAddress, Peer]:
         """Return structured pce ipv4 peer data."""
         peers: dict[str, Peer] = {}
         entry = None

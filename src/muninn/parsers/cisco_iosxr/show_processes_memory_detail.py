@@ -1,15 +1,19 @@
 """Parse IOS-XR show processes memory detail."""
 
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._process_locations import process_locations
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_processes_memory_detail import MemoryWithNulls
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
+JobId = Annotated[str, SchemaDoc("Job ID.")]
 
 
 class ProcessMemory(TypedDict):
@@ -29,8 +33,8 @@ class ProcessMemory(TypedDict):
 class Memory(TypedDict, total=False):
     """Memory usage by job ID."""
 
-    locations: dict[str, "Memory"]
-    jobs: dict[str, ProcessMemory]
+    locations: dict[NodeLocation, "Memory"]
+    jobs: dict[JobId, ProcessMemory]
 
 
 @register(OS.CISCO_IOSXR, "show processes memory detail")

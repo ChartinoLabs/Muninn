@@ -1,17 +1,23 @@
 """IOS-XR VRRP group details."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_vrrp_detail import ShowVrrpDetailResultWithNulls
+
+TransitionTime = Annotated[
+    str, SchemaDoc("Date and time of the state change including the time zone.")
+]
+GroupNumber = Annotated[str, SchemaDoc("VRRP group number.")]
 
 
 class Transition(TypedDict):
@@ -38,7 +44,7 @@ class VrrpGroup(TypedDict, total=False):
     state: str
     state_changes: int
     last_state_change: str
-    state_change_history: dict[str, Transition]
+    state_change_history: dict[TransitionTime, Transition]
     last_resign_sent: str
     last_resign_received: str
     virtual_ip: str
@@ -66,14 +72,14 @@ class VrrpGroup(TypedDict, total=False):
     tracked_items_up: int
     tracked_items_total: int
     tracked_decrement: int
-    tracked_objects: dict[str, TrackedObject]
+    tracked_objects: dict[InterfaceName, TrackedObject]
 
 
 class VrrpInterface(TypedDict):
     """Groups by IP version and virtual router ID."""
 
-    ipv4_groups: NotRequired[dict[str, VrrpGroup]]
-    ipv6_groups: NotRequired[dict[str, VrrpGroup]]
+    ipv4_groups: NotRequired[dict[GroupNumber, VrrpGroup]]
+    ipv6_groups: NotRequired[dict[GroupNumber, VrrpGroup]]
 
 
 _HEADER = re.compile(rf"({INTERFACE_NAME}) - IPv([46]) vrID (\d+)")
@@ -191,14 +197,14 @@ def _tracking(group: VrrpGroup, line: str) -> None:
     doc_template="show vrrp [[<family>] <interface> [<group>]] detail",
 )
 class ShowVrrpDetailParser(
-    BaseParser[dict[str, VrrpInterface], "ShowVrrpDetailResultWithNulls"]
+    BaseParser[dict[InterfaceName, VrrpInterface], "ShowVrrpDetailResultWithNulls"]
 ):
     """Parse IOS-XR VRRP details."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, VrrpInterface]:
+    def parse(cls, output: str) -> dict[InterfaceName, VrrpInterface]:
         """Keep slave groups separate from their named masters."""
         result: dict[str, VrrpInterface] = {}
         group = None

@@ -1,17 +1,21 @@
 """Parser for 'show rpl <policy or set> <name> references' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_rpl_references import (
         ShowRplReferencesResultWithNulls,
     )
+
+PolicyName = Annotated[str, SchemaDoc("Route policy name.")]
+Usage = Annotated[str, SchemaDoc("Reference type, either `direct` or `indirect`.")]
 
 
 class ReferenceCounts(TypedDict):
@@ -32,7 +36,7 @@ class ShowRplReferencesResult(TypedDict):
     """
 
     counts: ReferenceCounts
-    references: NotRequired[dict[str, dict[str, str]]]
+    references: NotRequired[dict[PolicyName, dict[Usage, str]]]
 
 
 _COUNT_RE = re.compile(

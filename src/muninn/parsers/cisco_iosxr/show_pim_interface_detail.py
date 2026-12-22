@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
 
 from ._multicast import XR_INTERFACE, blocks, interface, labels, present, unfold
@@ -38,7 +39,7 @@ class Detail(TypedDict):
 class Result(TypedDict):
     """PIM interfaces by VRF."""
 
-    vrfs: dict[str, dict[str, Detail]]
+    vrfs: dict[VrfName, dict[InterfaceName, Detail]]
 
 
 def _bfd(entry: Detail, value: str) -> None:

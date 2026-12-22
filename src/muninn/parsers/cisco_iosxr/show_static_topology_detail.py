@@ -1,17 +1,24 @@
 """Parse IOS-XR show static [vrf <vrf>] [<afi>] topology detail."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_static_topology_detail import ResultWithNulls
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+Family = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
+Subfamily = Annotated[
+    str, SchemaDoc("Subsequent address family, such as `Unicast` or `Multicast`.")
+]
 
 
 class Path(TypedDict):
@@ -32,9 +39,9 @@ class Path(TypedDict):
 class Route(TypedDict, total=False):
     """Paths specified by interface, next hop or both."""
 
-    interfaces: dict[str, Path]
-    next_hops: dict[str, Path]
-    interface_next_hops: dict[str, dict[str, Path]]
+    interfaces: dict[InterfaceName, Path]
+    next_hops: dict[NextHopAddress, Path]
+    interface_next_hops: dict[InterfaceName, dict[NextHopAddress, Path]]
 
 
 class Table(TypedDict):
@@ -42,13 +49,13 @@ class Table(TypedDict):
 
     table_id: str
     last_path_event: NotRequired[str]
-    prefixes: NotRequired[dict[str, Route]]
+    prefixes: NotRequired[dict[Prefix, Route]]
 
 
 class Result(TypedDict):
     """Static topology by VRF, AFI and SAFI."""
 
-    vrfs: dict[str, dict[str, dict[str, Table]]]
+    vrfs: dict[VrfName, dict[Family, dict[Subfamily, Table]]]
 
 
 _MISSING = {"none", "n/a", "-"}

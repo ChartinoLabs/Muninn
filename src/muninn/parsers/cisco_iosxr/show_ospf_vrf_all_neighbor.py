@@ -1,12 +1,13 @@
 """Parser for 'show ospf vrf all neighbor' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,9 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospf_vrf_all_neighbor import (
         ShowOspfVrfAllNeighborResultWithNulls,
     )
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's OSPF router ID.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class OspfVrfNeighborEntry(TypedDict):
@@ -30,13 +34,13 @@ class OspfVrfNeighborEntry(TypedDict):
 class OspfVrfProcessEntry(TypedDict):
     """Schema for neighbors within an OSPF process and VRF."""
 
-    neighbors: dict[str, dict[str, OspfVrfNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborId, OspfVrfNeighborEntry]]
 
 
 class OspfVrfEntry(TypedDict):
     """Schema for a single VRF containing OSPF processes."""
 
-    processes: dict[str, OspfVrfProcessEntry]
+    processes: dict[ProcessId, OspfVrfProcessEntry]
 
 
 class ShowOspfVrfAllNeighborResult(TypedDict):
@@ -46,7 +50,7 @@ class ShowOspfVrfAllNeighborResult(TypedDict):
     keyed by interface then neighbor ID.
     """
 
-    vrfs: dict[str, OspfVrfEntry]
+    vrfs: dict[VrfName, OspfVrfEntry]
 
 
 # Section header: "Neighbors for OSPF <process_id>, VRF <vrf_name>"

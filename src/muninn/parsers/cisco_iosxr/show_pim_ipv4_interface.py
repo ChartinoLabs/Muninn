@@ -1,12 +1,13 @@
 """Parser for 'show pim ipv4 interface' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_pim_ipv4_interface import (
         ShowPimIpv4InterfaceResultWithNulls,
     )
+
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class PimIpv4InterfaceEntry(TypedDict):
@@ -30,7 +33,7 @@ class PimIpv4InterfaceEntry(TypedDict):
 class ShowPimIpv4InterfaceResult(TypedDict):
     """Schema for 'show pim ipv4 interface' parsed output on IOS-XR."""
 
-    vrfs: dict[str, dict[str, PimIpv4InterfaceEntry]]
+    vrfs: dict[VrfKey, dict[InterfaceName, PimIpv4InterfaceEntry]]
 
 
 # VRF section header: "PIM interfaces in VRF <name>"

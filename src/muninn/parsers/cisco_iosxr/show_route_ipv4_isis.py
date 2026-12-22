@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -38,7 +39,7 @@ class IsisRoute(TypedDict):
 class ShowRouteIpv4IsisResult(TypedDict):
     """Schema for 'show route ipv4 isis' parsed output on IOS-XR."""
 
-    routes: dict[str, IsisRoute]
+    routes: dict[Prefix, IsisRoute]
 
 
 # IS-IS route: i L1/L2/ia/su prefix [dist/metric] via next_hop, uptime, intf

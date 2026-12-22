@@ -1,11 +1,12 @@
 """Parser for 'show version brief' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from .show_version import VersionFields, VersionInfo
@@ -14,6 +15,9 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_version_brief import (
         ShowVersionBriefResultWithNulls,
     )
+
+InterfaceType = Annotated[str, SchemaDoc("Interface or controller type as printed.")]
+StorageName = Annotated[str, SchemaDoc("Storage device name.")]
 
 
 class StorageDevice(TypedDict):
@@ -27,8 +31,8 @@ class ShowVersionBriefResult(VersionInfo):
     """Version information and brief interface and storage totals."""
 
     nvram: NotRequired[str]
-    interfaces: NotRequired[dict[str, int]]
-    storage: NotRequired[dict[str, StorageDevice]]
+    interfaces: NotRequired[dict[InterfaceType, int]]
+    storage: NotRequired[dict[StorageName, StorageDevice]]
 
 
 @register(OS.CISCO_IOSXR, "show version brief")

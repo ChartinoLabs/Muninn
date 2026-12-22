@@ -1,19 +1,24 @@
 """Parse IOS-XR show segment-routing traffic-eng policy."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._mpls import IP_ADDRESS, IPV6_ADDRESS, binding_sid
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_segment_routing_traffic_eng_policy import (
         ShowSegmentRoutingTrafficEngPolicyResultWithNulls,
     )
+
+Preference = Annotated[str, SchemaDoc("Candidate path preference.")]
+Color = Annotated[str, SchemaDoc("Segment routing policy color.")]
+Endpoint = Annotated[str, SchemaDoc("Policy endpoint IP address.")]
 
 
 class Candidate(TypedDict, total=False):
@@ -43,7 +48,7 @@ class Policy(TypedDict, total=False):
     operational_state: str
     duration: str
     since: str
-    candidates: dict[str, Candidate]
+    candidates: dict[Preference, Candidate]
     binding_sid: int | str
     forward_class: str
     steering_labeled_services_disabled: str
@@ -53,7 +58,7 @@ class Policy(TypedDict, total=False):
     max_install_standby_candidate_paths: int
 
 
-Policies = dict[str, dict[str, Policy]]
+Policies = dict[Color, dict[Endpoint, Policy]]
 
 
 def _path(entry: Candidate, line: str) -> None:

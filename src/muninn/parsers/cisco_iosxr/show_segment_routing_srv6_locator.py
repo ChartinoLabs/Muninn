@@ -2,17 +2,20 @@
 
 import re
 from ipaddress import IPv6Interface
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_segment_routing_srv6_locator import (
         ShowSegmentRoutingSrv6LocatorResultWithNulls,
     )
+
+LocatorName = Annotated[str, SchemaDoc("SRv6 locator name.")]
 
 
 class Locator(TypedDict):
@@ -31,14 +34,16 @@ class Locator(TypedDict):
     doc_template="show segment-routing srv6 locator [<name>]",
 )
 class ShowSegmentRoutingSrv6LocatorParser(
-    BaseParser[dict[str, Locator], "ShowSegmentRoutingSrv6LocatorResultWithNulls"]
+    BaseParser[
+        dict[LocatorName, Locator], "ShowSegmentRoutingSrv6LocatorResultWithNulls"
+    ]
 ):
     """Parse segment-routing srv6 locator output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, Locator]:
+    def parse(cls, output: str) -> dict[LocatorName, Locator]:
         """Return structured segment-routing srv6 locator data."""
         result: dict[str, Locator] = {}
         header = False

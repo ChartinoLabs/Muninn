@@ -1,17 +1,20 @@
 """Parser for 'show processes cpu' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_processes_cpu import (
         ShowProcessesCpuResultWithNulls,
     )
+
+Pid = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class ProcessCpuEntry(TypedDict):
@@ -36,7 +39,7 @@ class ShowProcessesCpuResult(TypedDict):
     cpu_utilization_one_minute: int
     cpu_utilization_five_minutes: int
     cpu_utilization_fifteen_minutes: int
-    processes: NotRequired[dict[str, ProcessCpuEntry]]
+    processes: NotRequired[dict[Pid, ProcessCpuEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show processes cpu")

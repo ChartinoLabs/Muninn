@@ -11,10 +11,15 @@ regex:
 
 import re
 from collections.abc import Callable
-from typing import NotRequired, TypedDict
+from typing import Annotated, NotRequired, TypedDict
 
 from muninn.os import OS
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.utils import canonical_interface_name
+
+Advertiser = Annotated[
+    str, SchemaDoc("Name of the client the route is redistributed to.")
+]
 
 # ---------------------------------------------------------------------------
 # Schemas
@@ -54,14 +59,14 @@ class GatewayOfLastResort(TypedDict):
 class ShowRouteResult(TypedDict):
     """Routing table of a single VRF, keyed by ``prefix/length``."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
     gateway_of_last_resort: NotRequired[GatewayOfLastResort]
 
 
 class ShowRouteVrfAllResult(TypedDict):
     """``show route vrf all`` output: one routing table per ``VRF: <name>``."""
 
-    vrfs: dict[str, ShowRouteResult]
+    vrfs: dict[VrfName, ShowRouteResult]
 
 
 class RedistAdvertiser(TypedDict):
@@ -122,13 +127,13 @@ class RouteDetail(TypedDict):
     svd_type: NotRequired[str]
     download_priority: NotRequired[int]
     download_version: NotRequired[int]
-    redist_advertisers: NotRequired[dict[str, RedistAdvertiser]]
+    redist_advertisers: NotRequired[dict[Advertiser, RedistAdvertiser]]
 
 
 class ShowRouteDetailResult(TypedDict):
     """Detailed route entries keyed by ``prefix/length``."""
 
-    routes: dict[str, RouteDetail]
+    routes: dict[Prefix, RouteDetail]
 
 
 # ---------------------------------------------------------------------------
