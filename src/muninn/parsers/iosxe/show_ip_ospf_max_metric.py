@@ -1,18 +1,22 @@
 """Parser for 'show ip ospf max-metric' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_max_metric import (
         ShowIpOspfMaxMetricResultWithNulls,
     )
+
+TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_HEADER_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -63,10 +67,10 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process."""
 
     router_id: str
-    topologies: NotRequired[dict[str, TopologyEntry]]
+    topologies: NotRequired[dict[TopologyId, TopologyEntry]]
 
 
-ShowIpOspfMaxMetricResult = dict[str, ProcessEntry]
+ShowIpOspfMaxMetricResult = dict[ProcessId, ProcessEntry]
 
 
 def _try_topology_line(line: str, topo: dict) -> bool:

@@ -1,17 +1,20 @@
 """Parser for 'show ip ospf traffic' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_traffic import ShowIpOspfTrafficResultWithNulls
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class GlobalCounters(TypedDict):
@@ -127,8 +130,8 @@ class ShowIpOspfTrafficResult(TypedDict):
     """Schema for 'show ip ospf traffic' parsed output."""
 
     global_counters: GlobalCounters
-    processes: NotRequired[dict[str, ProcessQueueStats]]
-    interfaces: NotRequired[dict[str, InterfaceStats]]
+    processes: NotRequired[dict[ProcessId, ProcessQueueStats]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceStats]]
 
 
 # Module-level compiled regexes

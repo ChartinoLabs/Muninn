@@ -1,11 +1,12 @@
 """Parser for 'show ip dhcp snooping binding' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,11 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_dhcp_snooping_binding import (
         ShowIpDhcpSnoopingBindingResultWithNulls,
     )
+
+BindingKey = Annotated[
+    str, SchemaDoc("Client MAC address and IP address separated by a slash.")
+]
+ClientMac = Annotated[str, SchemaDoc("Client's MAC address.")]
 
 
 class DhcpSnoopingBindingEntry(TypedDict):
@@ -27,16 +33,16 @@ class DhcpSnoopingBindingEntry(TypedDict):
 class DhcpSnoopingInterface(TypedDict):
     """Schema for DHCP snooping bindings on an interface."""
 
-    vlan: NotRequired[dict[str, DhcpSnoopingBindingEntry]]
-    additional: NotRequired[dict[str, dict[str, DhcpSnoopingBindingEntry]]]
-    static: NotRequired[dict[str, dict[str, str]]]
+    vlan: NotRequired[dict[VlanId, DhcpSnoopingBindingEntry]]
+    additional: NotRequired[dict[VlanId, dict[BindingKey, DhcpSnoopingBindingEntry]]]
+    static: NotRequired[dict[VlanId, dict[ClientMac, str]]]
 
 
 class ShowIpDhcpSnoopingBindingResult(TypedDict):
     """Schema for 'show ip dhcp snooping binding' parsed output."""
 
     total_bindings: int
-    interfaces: NotRequired[dict[str, DhcpSnoopingInterface]]
+    interfaces: NotRequired[dict[InterfaceName, DhcpSnoopingInterface]]
 
 
 @register(OS.CISCO_IOSXE, "show ip source binding")

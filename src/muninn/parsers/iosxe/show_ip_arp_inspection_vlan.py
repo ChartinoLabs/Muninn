@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -30,7 +31,7 @@ class ShowIpArpInspectionVlanResult(TypedDict):
     source_mac_validation: NotRequired[str]
     destination_mac_validation: NotRequired[str]
     ip_address_validation: NotRequired[str]
-    vlans: dict[str, VlanEntry]
+    vlans: dict[VlanId, VlanEntry]
 
 
 _VALIDATION = re.compile(

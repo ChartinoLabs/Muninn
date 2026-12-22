@@ -7,6 +7,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -51,7 +52,7 @@ def _port(line: str, status_start: int, vlan_start: int) -> DisabledPort:
 class ShowInterfacesStatusErrDisabledResult(TypedDict):
     """Parsed interfaces status err-disabled data."""
 
-    interfaces: dict[str, DisabledPort]
+    interfaces: dict[InterfaceName, DisabledPort]
 
 
 @register(OS.CISCO_IOSXE, "show interfaces status err-disabled")

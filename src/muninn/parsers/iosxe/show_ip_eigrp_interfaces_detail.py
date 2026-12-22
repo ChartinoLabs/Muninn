@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -57,7 +58,7 @@ class ShowIpEigrpInterfacesDetailResult(TypedDict):
     """Schema for 'show ip eigrp interfaces detail' parsed output."""
 
     as_number: int
-    interfaces: dict[str, EigrpInterfaceDetailEntry]
+    interfaces: dict[InterfaceName, EigrpInterfaceDetailEntry]
 
 
 _AS_PATTERN = re.compile(r"^EIGRP-IPv[46] Interfaces for AS\((?P<as_number>\d+)\)")

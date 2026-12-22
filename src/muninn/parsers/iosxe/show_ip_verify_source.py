@@ -1,12 +1,13 @@
 """Parse IOS-XE show ip verify source output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,16 +16,21 @@ if TYPE_CHECKING:
         ShowIpVerifySourceResultWithNulls,
     )
 
+SourceFilterKey = Annotated[
+    str, SchemaDoc("Source IPv4 address or filter action, such as `deny-all`.")
+]
+FilterField = Annotated[str, SchemaDoc("The literal key `mac_address`.")]
+
 
 class SourceFilter(TypedDict):
     """Interface filter with MAC addresses by VLAN and IP."""
 
     filter_type: str
     filter_mode: str
-    vlans: NotRequired[dict[str, dict[str, dict[str, str]]]]
+    vlans: NotRequired[dict[VlanId, dict[SourceFilterKey, dict[FilterField, str]]]]
 
 
-ShowIpVerifySourceResult = dict[str, SourceFilter]
+ShowIpVerifySourceResult = dict[InterfaceName, SourceFilter]
 
 _ROW = re.compile(
     rf"({INTERFACE_NAME})\s+((?>ip trk\b|\S+))\s+(\S+)"

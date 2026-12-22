@@ -1,23 +1,29 @@
 """Parse IOS-XE 'show ip cef' output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE, IPV4_ADDRESS_RE, IPV4_PREFIX_RE
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_cef import CefResultWithNulls
 
+CefNextHop = Annotated[
+    str,
+    SchemaDoc("Next-hop address or forwarding action, such as `drop` or `receive`."),
+]
+
 
 class CefResult(TypedDict):
     """Outgoing interfaces by prefix and next hop or forwarding action."""
 
-    prefixes: dict[str, dict[str, list[str]]]
+    prefixes: dict[Prefix, dict[CefNextHop, list[str]]]
 
 
 def _add_path(paths: dict[str, list[str]], row: str) -> None:

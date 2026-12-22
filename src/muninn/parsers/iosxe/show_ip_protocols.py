@@ -2,17 +2,34 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import AreaId, InterfaceName, NeighborAddress, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_protocols import ShowIpProtocolsResultWithNulls
+
+NetworkAddress = Annotated[
+    str, SchemaDoc("IPv4 network address from the OSPF network statement.")
+]
+WildcardMask = Annotated[
+    str, SchemaDoc("Wildcard mask from the OSPF network statement.")
+]
+Gateway = Annotated[
+    str, SchemaDoc("Routing information source from the Gateway column.")
+]
+RoutingProtocol = Annotated[
+    str,
+    SchemaDoc(
+        "Routing protocol with its process name, process ID or AS number when shown."
+    ),
+]
 
 
 class AreaCounts(TypedDict):
@@ -98,17 +115,17 @@ class ProtocolEntry(TypedDict):
     igp_synchronization: NotRequired[bool]
     automatic_route_summarization: NotRequired[bool]
     automatic_network_summarization: NotRequired[bool]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
     default_send_version: NotRequired[str]
     default_receive_version: NotRequired[str]
-    interfaces: NotRequired[dict[str, RipInterfaceEntry]]
-    address_summarization: NotRequired[dict[str, AddressSummary]]
+    interfaces: NotRequired[dict[InterfaceName, RipInterfaceEntry]]
+    address_summarization: NotRequired[dict[Prefix, AddressSummary]]
     maximum_path: NotRequired[int]
     routing_for_networks: NotRequired[list[str]]
-    ospf_networks: NotRequired[dict[str, dict[str, OspfNetwork]]]
-    routing_on_interfaces_configured_explicitly: NotRequired[dict[str, list[str]]]
+    ospf_networks: NotRequired[dict[NetworkAddress, dict[WildcardMask, OspfNetwork]]]
+    routing_on_interfaces_configured_explicitly: NotRequired[dict[AreaId, list[str]]]
     passive_interfaces: NotRequired[list[str]]
-    routing_information_sources: NotRequired[dict[str, InformationSource]]
+    routing_information_sources: NotRequired[dict[Gateway, InformationSource]]
     distance: NotRequired[Distance]
 
 
@@ -116,7 +133,7 @@ class ShowIpProtocolsResult(TypedDict):
     """Schema for 'show ip protocols' parsed output."""
 
     nsf_aware: NotRequired[bool]
-    protocols: dict[str, ProtocolEntry]
+    protocols: dict[RoutingProtocol, ProtocolEntry]
 
 
 _NSF_RE = re.compile(r"^\*\*\* IP Routing is NSF aware \*\*\*$")

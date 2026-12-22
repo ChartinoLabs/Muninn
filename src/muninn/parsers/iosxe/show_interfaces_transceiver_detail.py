@@ -2,13 +2,14 @@
 
 import re
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -16,6 +17,23 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_interfaces_transceiver_detail import (
         ShowInterfacesTransceiverDetailResultWithNulls,
     )
+
+ReadingField = Annotated[
+    str,
+    SchemaDoc(
+        "Measured value or threshold with its unit, such as `high_alarm_celsius`."
+    ),
+]
+LinkMode = Annotated[
+    str, SchemaDoc("Optical mode from the link reach field, such as `SR`.")
+]
+Measurement = Annotated[str, SchemaDoc("Transceiver measurement name.")]
+LaneNumber = Annotated[
+    str, SchemaDoc("Lane number as printed, including leading zeros.")
+]
+IdpromField = Annotated[str, SchemaDoc("Field label in the transceiver IDPROM.")]
+PageAddress = Annotated[str, SchemaDoc("IDPROM page address in hexadecimal.")]
+PageOffset = Annotated[str, SchemaDoc("Three-digit byte offset within the page.")]
 
 
 class LinkReach(TypedDict):
@@ -25,17 +43,17 @@ class LinkReach(TypedDict):
     encoded_value: int
 
 
-Reading = dict[str, float]
-IdpromValue = str | int | float | dict[str, LinkReach]
+Reading = dict[ReadingField, float]
+IdpromValue = str | int | float | dict[LinkMode, LinkReach]
 
 
 class Transceiver(TypedDict):
     """Module readings and optional lane and IDPROM data."""
 
-    module: NotRequired[dict[str, Reading]]
-    lanes: NotRequired[dict[str, dict[str, Reading]]]
-    idprom: NotRequired[dict[str, IdpromValue]]
-    pages: NotRequired[dict[str, dict[str, str]]]
+    module: NotRequired[dict[Measurement, Reading]]
+    lanes: NotRequired[dict[LaneNumber, dict[Measurement, Reading]]]
+    idprom: NotRequired[dict[IdpromField, IdpromValue]]
+    pages: NotRequired[dict[PageAddress, dict[PageOffset, str]]]
 
 
 _METRICS = {
@@ -186,7 +204,7 @@ def _idprom(lines: Iterator[str]) -> Transceiver:
 class ShowInterfacesTransceiverDetailResult(TypedDict):
     """Parsed interfaces transceiver detail data."""
 
-    interfaces: dict[str, Transceiver]
+    interfaces: dict[InterfaceName, Transceiver]
     calibration: NotRequired[str]
     thresholds_calibrated: NotRequired[bool]
 

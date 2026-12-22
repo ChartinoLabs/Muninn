@@ -8,6 +8,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,7 +32,7 @@ _ROW = re.compile(r"\S+\s+((?>admin down|\S+))\s+(\S+)(?:\s+(.+))?")
 class ShowInterfacesDescriptionResult(TypedDict):
     """Parsed interfaces description data."""
 
-    interfaces: dict[str, InterfaceDescription]
+    interfaces: dict[InterfaceName, InterfaceDescription]
 
 
 @register(OS.CISCO_IOSXE, "show interfaces description")

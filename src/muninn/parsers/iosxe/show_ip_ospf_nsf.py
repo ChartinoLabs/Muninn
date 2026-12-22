@@ -1,15 +1,18 @@
 """Parser for 'show ip ospf nsf' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_nsf import ShowIpOspfNsfResultWithNulls
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_RE = re.compile(r'^\s*Routing Process "ospf (?P<pid>\d+)"')
 _IETF_NSF_RE = re.compile(r"^\s*IETF NSF helper support (?P<state>\S+)")
@@ -48,7 +51,7 @@ class NsfProcessEntry(TypedDict):
 class ShowIpOspfNsfResult(TypedDict):
     """Schema for 'show ip ospf nsf' parsed output."""
 
-    processes: dict[str, NsfProcessEntry]
+    processes: dict[ProcessId, NsfProcessEntry]
 
 
 def _try_nsf_helpers(line: str, entry: dict) -> bool:

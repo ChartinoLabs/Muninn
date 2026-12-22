@@ -1,17 +1,24 @@
 """Parser for 'show ip ospf database asbr-summary' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_database_asbr_summary import (
         ShowIpOspfDatabaseAsbrSummaryResultWithNulls,
     )
+
+AsbrId = Annotated[
+    str, SchemaDoc("AS boundary router's OSPF router ID from the Link State ID field.")
+]
+AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class AsbrSummaryLsaEntry(TypedDict):
@@ -33,20 +40,20 @@ class AsbrSummaryLsaEntry(TypedDict):
 class AreaEntry(TypedDict):
     """ASBR summary LSAs within a single OSPF area."""
 
-    lsas: dict[str, dict[str, AsbrSummaryLsaEntry]]
+    lsas: dict[AsbrId, dict[AdvertisingRouter, AsbrSummaryLsaEntry]]
 
 
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    areas: NotRequired[dict[str, AreaEntry]]
+    areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
 class ShowIpOspfDatabaseAsbrSummaryResult(TypedDict):
     """Schema for 'show ip ospf database asbr-summary' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessId, ProcessEntry]
 
 
 # --- Regex patterns ---

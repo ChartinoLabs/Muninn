@@ -1,18 +1,25 @@
 """Parser for 'show ip ospf database external' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_database_external import (
         ShowIpOspfDatabaseExternalResultWithNulls,
     )
+
+ExternalNetwork = Annotated[
+    str, SchemaDoc("External network address from the Link State ID field.")
+]
+AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 
 class ExternalLsaEntry(TypedDict):
@@ -38,13 +45,13 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     process_id: int
-    lsas: NotRequired[dict[str, dict[str, ExternalLsaEntry]]]
+    lsas: NotRequired[dict[ExternalNetwork, dict[AdvertisingRouter, ExternalLsaEntry]]]
 
 
 class ShowIpOspfDatabaseExternalResult(TypedDict):
     """Schema for 'show ip ospf database external' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessId, ProcessEntry]
 
 
 # --- Header patterns ---

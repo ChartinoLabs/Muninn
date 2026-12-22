@@ -1,11 +1,12 @@
 """Parser for 'show interfaces stats' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,10 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_interfaces_stats import (
         ShowInterfacesStatsResultWithNulls,
     )
+
+SwitchingPath = Annotated[
+    str, SchemaDoc("Switching path name or `Total` for all paths.")
+]
 
 # Matches an interface line that introduces a new block, e.g.:
 #   GigabitEthernet0/0
@@ -58,13 +63,13 @@ class InterfaceStatsEntry(TypedDict):
     """
 
     disabled: NotRequired[bool]
-    switching_paths: NotRequired[dict[str, SwitchingPathEntry]]
+    switching_paths: NotRequired[dict[SwitchingPath, SwitchingPathEntry]]
 
 
 class ShowInterfacesStatsResult(TypedDict):
     """Schema for 'show interfaces stats' parsed output."""
 
-    interfaces: dict[str, InterfaceStatsEntry]
+    interfaces: dict[InterfaceName, InterfaceStatsEntry]
 
 
 def _normalize_path_name(raw: str) -> str:

@@ -1,17 +1,20 @@
 """Parse IOS-XE show ip mroute count."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_mroute_count import ShowIpMrouteCountResultWithNulls
+
+GroupAddress = Annotated[str, SchemaDoc("Multicast group address.")]
 
 
 class ForwardingCounts(TypedDict, total=False):
@@ -56,7 +59,7 @@ class Group(TypedDict):
     packets_forwarded: int
     packets_received: int
     rp_tree: NotRequired[ForwardingCounts]
-    sources: NotRequired[dict[str, ForwardingCounts]]
+    sources: NotRequired[dict[Prefix, ForwardingCounts]]
 
 
 class ShowIpMrouteCountResult(TypedDict):
@@ -66,7 +69,7 @@ class ShowIpMrouteCountResult(TypedDict):
     memory_bytes: int
     group_count: int
     average_sources_per_group: float
-    groups: NotRequired[dict[str, Group]]
+    groups: NotRequired[dict[GroupAddress, Group]]
 
 
 def _group(line: str) -> tuple[str, Group]:

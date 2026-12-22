@@ -1,17 +1,26 @@
 """Parse IOS-XE show ip pim vrf tunnel."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_pim_vrf_tunnel import (
         ShowIpPimVrfTunnelResultWithNulls,
     )
+
+RpAddress = Annotated[str, SchemaDoc("Rendezvous point's IP address.")]
+TunnelType = Annotated[
+    str, SchemaDoc("Tunnel type, such as `PIM Encap` or `PIM Decap`.")
+]
+TunnelSource = Annotated[
+    str, SchemaDoc("Tunnel source address or `-` when no source is shown.")
+]
 
 
 class Tunnel(TypedDict):
@@ -24,7 +33,7 @@ class Tunnel(TypedDict):
 class ShowIpPimVrfTunnelResult(TypedDict):
     """Fields reported by show ip pim vrf tunnel."""
 
-    tunnels: dict[str, dict[str, dict[str, Tunnel]]]
+    tunnels: dict[RpAddress, dict[TunnelType, dict[TunnelSource, Tunnel]]]
 
 
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) tunnel")

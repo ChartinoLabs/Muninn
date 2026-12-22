@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,7 +31,7 @@ class Trunk(TypedDict):
 class ShowInterfacesTrunkResult(TypedDict):
     """Trunks by local interface."""
 
-    interfaces: dict[str, Trunk]
+    interfaces: dict[InterfaceName, Trunk]
 
 
 _Column = Literal["allowed_vlans", "active_vlans", "forwarding_vlans"]

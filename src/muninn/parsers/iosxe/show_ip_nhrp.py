@@ -1,17 +1,20 @@
 """Parse IOS-XE NHRP cache entries."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import InterfaceName, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_nhrp import ShowIpNhrpResultWithNulls
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
 
 
 class Mapping(TypedDict):
@@ -28,7 +31,7 @@ class Mapping(TypedDict):
 class ShowIpNhrpResult(TypedDict):
     """Mappings by interface, prefix and next hop."""
 
-    interfaces: dict[str, dict[str, dict[str, Mapping]]]
+    interfaces: dict[InterfaceName, dict[Prefix, dict[NextHopAddress, Mapping]]]
 
 
 _HEADER = re.compile(rf"({IPV4_PREFIX}) via ({IPV4_ADDRESS})")

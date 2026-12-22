@@ -1,16 +1,20 @@
 """Parse IOS-XE show ip dhcp pool output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_dhcp_pool import ShowIpDhcpPoolResultWithNulls
+
+FirstAddress = Annotated[str, SchemaDoc("First IP address in the range.")]
+PoolName = Annotated[str, SchemaDoc("DHCP pool name.")]
 
 
 class AddressRange(TypedDict):
@@ -34,10 +38,10 @@ class Pool(TypedDict):
     leased_addresses: NotRequired[int]
     excluded_addresses: NotRequired[int]
     subnet_count: NotRequired[int]
-    ranges: NotRequired[dict[str, AddressRange]]
+    ranges: NotRequired[dict[FirstAddress, AddressRange]]
 
 
-ShowIpDhcpPoolResult = dict[str, Pool]
+ShowIpDhcpPoolResult = dict[PoolName, Pool]
 _RANGE = re.compile(
     rf"({IPV4_ADDRESS})\s+({IPV4_ADDRESS})\s+-\s+({IPV4_ADDRESS})"
     r"\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)"

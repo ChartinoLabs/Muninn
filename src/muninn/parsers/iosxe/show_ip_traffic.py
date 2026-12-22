@@ -1,28 +1,39 @@
 """Parse IOS-XE 'show ip traffic' output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_traffic import TrafficResultWithNulls
 
+CounterGroup = Annotated[
+    str,
+    SchemaDoc("Counter group label in lowercase with words separated by underscores."),
+]
+CounterName = Annotated[
+    str,
+    SchemaDoc("Traffic counter name in lowercase with words separated by underscores."),
+]
+ProtocolName = Annotated[str, SchemaDoc("Protocol name, such as `IP`.")]
+
 
 class TrafficStats(TypedDict):
     """Protocol counters grouped by section."""
 
-    groups: NotRequired[dict[str, dict[str, int]]]
+    groups: NotRequired[dict[CounterGroup, dict[CounterName, int]]]
     last_clearing: NotRequired[str]
 
 
 class TrafficResult(TypedDict):
     """Traffic statistics by protocol."""
 
-    protocols: dict[str, TrafficStats]
+    protocols: dict[ProtocolName, TrafficStats]
 
 
 _HEADER = re.compile(r"(\S+) statistics:( Sent/Received)?")

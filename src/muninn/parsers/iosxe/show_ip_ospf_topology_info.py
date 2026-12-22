@@ -1,17 +1,23 @@
 """Parser for 'show ip ospf topology-info' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_topology_info import (
         ShowIpOspfTopologyInfoResultWithNulls,
     )
+
+AreaLabel = Annotated[
+    str, SchemaDoc("OSPF area label including the area number, such as `BACKBONE(0)`.")
+]
+ProcessId = Annotated[str, SchemaDoc("OSPF process number.")]
 
 _PROCESS_RE = re.compile(r"OSPF Router with ID \((\S+)\) \(Process ID (\d+)\)")
 _MTID_RE = re.compile(r"Base Topology \(MTID (\d+)\)")
@@ -55,7 +61,7 @@ class TopologyEntry(TypedDict):
     originating_max_metric: bool
     num_transit_capable_areas: int
     spf_timers: SpfTimers
-    areas: NotRequired[dict[str, AreaEntry]]
+    areas: NotRequired[dict[AreaLabel, AreaEntry]]
 
 
 class ProcessEntry(TypedDict):
@@ -68,7 +74,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfTopologyInfoResult(TypedDict):
     """Schema for 'show ip ospf topology-info' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessId, ProcessEntry]
 
 
 def _try_topology_fields(line: str, topology: dict) -> bool:

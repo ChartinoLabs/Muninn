@@ -1,19 +1,26 @@
 """Parse IOS-XE show ip pim rp mapping."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX_RE
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_pim_rp_mapping import (
         ShowIpPimRpMappingResultWithNulls,
     )
+
+SelectionMethod = Annotated[
+    str, SchemaDoc("Rendezvous point selection method, such as `Auto-RP` or `Static`.")
+]
+RpAddress = Annotated[str, SchemaDoc("Rendezvous point's IP address.")]
+AccessList = Annotated[str, SchemaDoc("Access list name or number.")]
 
 
 class Mapping(TypedDict, total=False):
@@ -29,14 +36,14 @@ class Mapping(TypedDict, total=False):
     expires: str
 
 
-Methods = dict[str, dict[str, Mapping]]
+Methods = dict[SelectionMethod, dict[RpAddress, Mapping]]
 
 
 class ShowIpPimRpMappingResult(TypedDict):
     """Mappings by range or ACL, selection method and RP."""
 
-    groups: NotRequired[dict[str, Methods]]
-    acls: NotRequired[dict[str, Methods]]
+    groups: NotRequired[dict[Prefix, Methods]]
+    acls: NotRequired[dict[AccessList, Methods]]
 
 
 def _source(line: str, entry: Mapping) -> str:

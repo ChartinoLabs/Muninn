@@ -84,4 +84,6 @@ class ShowIpRouteSummaryResultWithNulls(TypedDict):
 class ShowIpRouteVrfSummaryResultWithNulls(TypedDict):
     """Schema for 'show ip route vrf <name> summary' parsed output on IOS-XE."""
 
-    vrfs: dict[str, ShowIpRouteSummaryResultWithNulls]
+    vrfs: dict[
+        Annotated[str, SchemaDoc(text="VRF name.")], ShowIpRouteSummaryResultWithNulls
+    ]

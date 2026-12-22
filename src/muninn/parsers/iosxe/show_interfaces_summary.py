@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -65,7 +66,7 @@ class ShowInterfacesSummaryResult(TypedDict):
     Keyed by canonical interface name.
     """
 
-    interfaces: dict[str, InterfaceSummaryEntry]
+    interfaces: dict[InterfaceName, InterfaceSummaryEntry]
 
 
 @register(OS.CISCO_IOSXE, "show interfaces summary")
