@@ -12,8 +12,6 @@ class LldpNeighborDetailEntryWithNulls(TypedDict):
     """Schema for a single LLDP neighbor detail entry on IOS-XR."""
 
     parent_interface: str | None
-    chassis_id: str
-    port_id: str
     port_description: str | None
     system_name: str | None
     system_description: str | None
@@ -31,21 +29,14 @@ class ShowLldpNeighborsDetailResultWithNulls(TypedDict):
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
-        LldpNeighborDetailEntryWithNulls,
-    ]
-    additional_neighbors: (
         dict[
-            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            Annotated[str, SchemaDoc(text="Neighbor's chassis ID.")],
             dict[
-                Annotated[str, SchemaDoc(text="Neighbor's chassis ID.")],
-                dict[
-                    Annotated[
-                        str, SchemaDoc(text="Neighbor's port the link connects to.")
-                    ],
-                    LldpNeighborDetailEntryWithNulls,
+                Annotated[
+                    str, SchemaDoc(text="Remote port ID with interface names expanded.")
                 ],
+                LldpNeighborDetailEntryWithNulls,
             ],
-        ]
-        | None
-    )
+        ],
+    ]
     total_entries: int | None
