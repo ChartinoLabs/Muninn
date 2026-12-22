@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -33,7 +33,7 @@ class ArpDetailEntry(TypedDict):
 class ShowIpArpDetailVrfAllResult(TypedDict):
     """Schema for 'show ip arp detail vrf all' parsed output."""
 
-    arp_entries: dict[ArpAddress, ArpDetailEntry]
+    interfaces: dict[InterfaceName, dict[ArpAddress, ArpDetailEntry]]
 
 
 _ARP_DETAIL_PATTERN = re.compile(
@@ -101,12 +101,12 @@ class ShowIpArpDetailVrfAllParser(
             output: Raw CLI output from command.
 
         Returns:
-            Parsed ARP detail entries keyed by IP address.
+            Parsed ARP detail entries keyed by interface and IP address.
 
         Raises:
             ValueError: If no ARP entries found.
         """
-        arp_entries: dict[str, ArpDetailEntry] = {}
+        interfaces: dict[str, dict[str, ArpDetailEntry]] = {}
 
         for line in output.splitlines():
             line = line.strip()
@@ -115,10 +115,12 @@ class ShowIpArpDetailVrfAllParser(
 
             match = _ARP_DETAIL_PATTERN.match(line)
             if match:
-                arp_entries[match.group("address")] = _build_entry(match)
+                entry = _build_entry(match)
+                addresses = interfaces.setdefault(entry["interface"], {})
+                addresses[match.group("address")] = entry
 
-        if not arp_entries:
+        if not interfaces:
             msg = "No ARP entries found in output"
             raise ValueError(msg)
 
-        return ShowIpArpDetailVrfAllResult(arp_entries=arp_entries)
+        return ShowIpArpDetailVrfAllResult(interfaces=interfaces)

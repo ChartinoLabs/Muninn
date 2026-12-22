@@ -24,9 +24,12 @@ class ArpDetailEntryModel(MuninnModel):
 class ShowIpArpDetailVrfAllModel(MuninnModel):
     """Schema for 'show ip arp detail vrf all' parsed output."""
 
-    arp_entries: dict[
-        Annotated[str, SchemaDoc(text="IPv4 address in the ARP table.")],
-        ArpDetailEntryModel,
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")],
+        dict[
+            Annotated[str, SchemaDoc(text="IPv4 address in the ARP table.")],
+            ArpDetailEntryModel,
+        ],
     ]
 
     @classmethod

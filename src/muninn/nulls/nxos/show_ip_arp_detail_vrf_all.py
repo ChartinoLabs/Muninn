@@ -22,7 +22,10 @@ class ArpDetailEntryWithNulls(TypedDict):
 class ShowIpArpDetailVrfAllResultWithNulls(TypedDict):
     """Schema for 'show ip arp detail vrf all' parsed output."""
 
-    arp_entries: dict[
-        Annotated[str, SchemaDoc(text="IPv4 address in the ARP table.")],
-        ArpDetailEntryWithNulls,
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")],
+        dict[
+            Annotated[str, SchemaDoc(text="IPv4 address in the ARP table.")],
+            ArpDetailEntryWithNulls,
+        ],
     ]
