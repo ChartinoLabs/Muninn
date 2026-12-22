@@ -7,6 +7,7 @@ from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+from .show_evpn_ethernet_segment import SegmentPort
 from .show_evpn_ethernet_segment_detail import SegmentDetail, parse_segments
 
 if TYPE_CHECKING:
@@ -18,7 +19,8 @@ if TYPE_CHECKING:
 @register(OS.CISCO_IOSXR, "show evpn ethernet-segment carving detail")
 class ShowEvpnEthernetSegmentCarvingDetailParser(
     BaseParser[
-        dict[str, SegmentDetail], "ShowEvpnEthernetSegmentCarvingDetailResultWithNulls"
+        dict[SegmentPort, SegmentDetail],
+        "ShowEvpnEthernetSegmentCarvingDetailResultWithNulls",
     ]
 ):
     """Parse evpn ethernet-segment carving detail output."""
@@ -26,6 +28,6 @@ class ShowEvpnEthernetSegmentCarvingDetailParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, SegmentDetail]:
+    def parse(cls, output: str) -> dict[SegmentPort, SegmentDetail]:
         """Extract evpn ethernet-segment carving detail data."""
         return parse_segments(output)

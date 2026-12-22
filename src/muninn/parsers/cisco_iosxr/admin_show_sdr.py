@@ -1,15 +1,19 @@
 """Parser for 'admin show sdr' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.admin_show_sdr import AdminShowSdrResultWithNulls
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
+SdrName = Annotated[str, SchemaDoc("Secure domain router name.")]
 
 
 class AdminSdrNode(TypedDict):
@@ -24,13 +28,13 @@ class AdminSdrNode(TypedDict):
 class AdminSdr(TypedDict):
     """Schema for one Secure Domain Router."""
 
-    nodes: dict[str, AdminSdrNode]
+    nodes: dict[NodeLocation, AdminSdrNode]
 
 
 class AdminShowSdrResult(TypedDict):
     """Schema for 'admin show sdr' parsed output."""
 
-    sdrs: dict[str, AdminSdr]
+    sdrs: dict[SdrName, AdminSdr]
 
 
 _NA_SENTINELS = frozenset({"", "N/A", "n/a", "NA", "-"})

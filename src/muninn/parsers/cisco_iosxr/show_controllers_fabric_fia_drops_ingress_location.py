@@ -1,17 +1,21 @@
 """Parser for 'show controllers fabric fia drops ingress location' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_controllers_fabric_fia_drops_ingress_location import (  # noqa: E501
         ShowControllersFabricFiaDropsIngressLocationResultWithNulls,
     )
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
+FiaLabel = Annotated[str, SchemaDoc("FIA instance label, such as `FIA-0`.")]
 
 
 class FiaCounterEntry(TypedDict):
@@ -28,11 +32,11 @@ class FiaInstanceEntry(TypedDict):
     """
 
     category: NotRequired[str]
-    counters: NotRequired[dict[str, FiaCounterEntry]]
+    counters: NotRequired[dict[CounterName, FiaCounterEntry]]
 
 
 # Top-level result keyed by FIA instance name (e.g. "FIA-0", "FIA-1").
-ShowControllersFabricFiaDropsIngressLocationResult = dict[str, FiaInstanceEntry]
+ShowControllersFabricFiaDropsIngressLocationResult = dict[FiaLabel, FiaInstanceEntry]
 
 
 @register(

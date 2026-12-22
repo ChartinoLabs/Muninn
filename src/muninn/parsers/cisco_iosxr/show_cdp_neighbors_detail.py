@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -35,7 +36,9 @@ class CdpNeighborDetailEntry(TypedDict):
 class ShowCdpNeighborsDetailResult(TypedDict):
     """Schema for 'show cdp neighbors detail' parsed output."""
 
-    neighbors: dict[str, dict[str, dict[str, CdpNeighborDetailEntry]]]
+    neighbors: dict[
+        LocalInterface, dict[DeviceId, dict[PortId, CdpNeighborDetailEntry]]
+    ]
 
 
 @register(OS.CISCO_IOSXR, "show cdp neighbors detail")

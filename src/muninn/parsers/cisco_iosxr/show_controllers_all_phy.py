@@ -1,11 +1,12 @@
 """Parser for 'show controllers all phy' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_controllers_all_phy import (
         ShowControllersAllPhyResultWithNulls,
     )
+
+LaneNumber = Annotated[str, SchemaDoc("Optical lane number.")]
 
 
 class ThresholdSet(TypedDict):
@@ -90,7 +93,7 @@ class ControllerPhyEntry(TypedDict):
     product_id: NotRequired[str]
     module_diagnostics: NotRequired[ModuleDiagnostics]
     module_thresholds: NotRequired[ModuleThresholds]
-    lanes: NotRequired[dict[str, LaneDiagnostics]]
+    lanes: NotRequired[dict[LaneNumber, LaneDiagnostics]]
     lane_thresholds: NotRequired[LaneThresholds]
 
 
@@ -100,7 +103,7 @@ class ShowControllersAllPhyResult(TypedDict):
     Dict-of-dicts keyed by canonical interface name.
     """
 
-    interfaces: dict[str, ControllerPhyEntry]
+    interfaces: dict[InterfaceName, ControllerPhyEntry]
 
 
 _LANE_TEMP_SKIP = frozenset({"N/A", "n/a", "--"})

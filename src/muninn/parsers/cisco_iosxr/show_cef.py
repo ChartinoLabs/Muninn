@@ -1,15 +1,20 @@
 """IOS XR CEF tables for the default VRF and all IPv4 or IPv6 VRFs."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_cef import CefTableWithNulls, CefVrfsWithNulls
+
+CefHop = Annotated[
+    str, SchemaDoc("Next-hop prefix or forwarding action, such as `drop` or `receive`.")
+]
 
 
 class CefPath(TypedDict):
@@ -21,15 +26,15 @@ class CefPath(TypedDict):
 class CefTable(TypedDict):
     """Interfaces per next hop per prefix, separating host cache entries."""
 
-    routes: dict[str, dict[str, CefPath]]
-    adjacencies: NotRequired[dict[str, list[str]]]
+    routes: dict[Prefix, dict[CefHop, CefPath]]
+    adjacencies: NotRequired[dict[Prefix, list[str]]]
 
 
 class CefVrfs(TypedDict):
     """Keep the global routing table separate from VPN tables."""
 
     default: NotRequired[CefTable]
-    vrfs: NotRequired[dict[str, CefTable]]
+    vrfs: NotRequired[dict[VrfName, CefTable]]
 
 
 def _table() -> CefTable:

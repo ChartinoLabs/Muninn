@@ -2,12 +2,13 @@
 
 import re
 from collections.abc import Callable, Mapping
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, TypeVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_bgp_l2vpn_evpn import split_rd_sections
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -16,6 +17,15 @@ if TYPE_CHECKING:
         VplsResultWithNulls,
         VpnResultWithNulls,
     )
+
+VplsNetwork = Annotated[
+    str, SchemaDoc("VPLS network from the Network column, such as `1:1/32`.")
+]
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+PathNumber = Annotated[
+    str, SchemaDoc("Path number within the next hop, starting at 1.")
+]
+RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
 
 
 class VplsPath(TypedDict):
@@ -41,32 +51,32 @@ class VplsSection(TypedDict):
     """VPLS routes by network, next hop and occurrence."""
 
     default_vrf: NotRequired[str]
-    routes: dict[str, dict[str, dict[str, VplsPath]]]
+    routes: dict[VplsNetwork, dict[NextHopAddress, dict[PathNumber, VplsPath]]]
 
 
 class VplsResult(TypedDict):
     """VPLS routes by route distinguisher."""
 
-    route_distinguishers: dict[str, VplsSection]
+    route_distinguishers: dict[RouteDistinguisher, VplsSection]
 
 
 class VpnSection(TypedDict):
     """VPNv4 or VPNv6 routes by network, next hop and occurrence."""
 
     default_vrf: NotRequired[str]
-    routes: dict[str, dict[str, dict[str, UnicastPath]]]
+    routes: dict[Prefix, dict[NextHopAddress, dict[PathNumber, UnicastPath]]]
 
 
 class VpnResult(TypedDict):
     """VPNv4 or VPNv6 routes by route distinguisher."""
 
-    route_distinguishers: dict[str, VpnSection]
+    route_distinguishers: dict[RouteDistinguisher, VpnSection]
 
 
 class UnicastResult(TypedDict):
     """Single VRF routes by network, next hop and occurrence."""
 
-    routes: dict[str, dict[str, dict[str, UnicastPath]]]
+    routes: dict[Prefix, dict[NextHopAddress, dict[PathNumber, UnicastPath]]]
 
 
 def _unicast(line: str) -> UnicastPath:

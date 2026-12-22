@@ -2,17 +2,23 @@
 
 import re
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_access_lists import (
         ShowAccessListsResultWithNulls,
     )
+
+AclFamily = Annotated[
+    str, SchemaDoc("Access list family, such as `ipv4`, `ipv6` or `ethernet-services`.")
+]
+AclName = Annotated[str, SchemaDoc("Access list name.")]
 
 
 class Rule(TypedDict):
@@ -26,7 +32,7 @@ class Rule(TypedDict):
 class ShowAccessListsResult(TypedDict):
     """Rules by address family, list name and sequence."""
 
-    access_lists: dict[str, dict[str, dict[str, Rule]]]
+    access_lists: dict[AclFamily, dict[AclName, dict[SequenceNumber, Rule]]]
 
 
 def _lines(output: str) -> Iterator[str]:

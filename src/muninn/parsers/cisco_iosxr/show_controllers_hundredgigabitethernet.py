@@ -1,11 +1,12 @@
 """Parser for 'show controllers HundredGigabitEthernet' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_controllers_hundredgigabitethernet import (
         ShowControllersHundredGigabitEthernetResultWithNulls,
     )
+
+LaneNumber = Annotated[str, SchemaDoc("Optical lane number.")]
 
 
 class LaneDomInfo(TypedDict):
@@ -60,7 +63,7 @@ class DomInfo(TypedDict, total=False):
 
     transceiver_temp_c: float
     transceiver_voltage_v: float
-    lanes: dict[str, LaneDomInfo]
+    lanes: dict[LaneNumber, LaneDomInfo]
     alarm_thresholds: AlarmThresholds
     alarms: list[str]
 
@@ -106,7 +109,9 @@ class InterfaceControllerResult(TypedDict):
     operational_values: NotRequired[OperationalValues]
 
 
-ShowControllersHundredGigabitEthernetResult = dict[str, InterfaceControllerResult]
+ShowControllersHundredGigabitEthernetResult = dict[
+    InterfaceName, InterfaceControllerResult
+]
 
 
 _THRESHOLD_LABEL_TO_KEY: dict[str, str] = {

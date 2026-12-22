@@ -1,17 +1,21 @@
 """Parse IOS-XR `show arp detail`."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE, MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_arp_detail import ShowArpDetailResultWithNulls
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpEntry(TypedDict):
@@ -27,7 +31,7 @@ class ArpEntry(TypedDict):
 class ShowArpDetailResult(TypedDict):
     """ARP entries by node, address and interface."""
 
-    nodes: dict[str, dict[str, dict[str, ArpEntry]]]
+    nodes: dict[NodeLocation, dict[ArpAddress, dict[InterfaceName, ArpEntry]]]
 
 
 _NODE = re.compile(r"\d+/\w+/CPU\d+")

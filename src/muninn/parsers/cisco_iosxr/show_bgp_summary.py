@@ -11,16 +11,22 @@ structure when multiple AF blocks appear.
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_summary import ShowBgpSummaryResultWithNulls
+
+SummaryFamily = Annotated[
+    str,
+    SchemaDoc("Address family or `default` when no address family heading is shown."),
+]
 
 
 class NeighborEntry(TypedDict):
@@ -34,7 +40,9 @@ class NeighborEntry(TypedDict):
     in_queue: NotRequired[int]
     out_queue: NotRequired[int]
     up_down: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class ProcessEntry(TypedDict):
@@ -64,13 +72,13 @@ class AddressFamilyEntry(TypedDict):
     scan_interval: NotRequired[int]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowBgpSummaryResult(TypedDict):
     """Schema for 'show bgp summary' parsed output on IOS-XR."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[SummaryFamily, AddressFamilyEntry]
 
 
 # ---------------------------------------------------------------------------

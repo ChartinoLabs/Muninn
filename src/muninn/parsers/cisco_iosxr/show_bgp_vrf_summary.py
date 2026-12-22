@@ -26,6 +26,7 @@ from muninn.parsers.cisco_iosxr.show_bgp_summary import (
 )
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -63,7 +64,7 @@ class ShowBgpVrfSummaryResult(TypedDict):
     nsr_issu_sync_group_versions: NotRequired[str]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 # ---------------------------------------------------------------------------

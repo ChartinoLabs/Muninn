@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -27,7 +28,7 @@ class CdpInterface(TypedDict):
 class ShowCdpInterfaceResult(TypedDict):
     """CDP ports keyed by canonical local interface."""
 
-    interfaces: dict[str, CdpInterface]
+    interfaces: dict[InterfaceName, CdpInterface]
 
 
 @register(OS.CISCO_IOSXR, "show cdp interface")

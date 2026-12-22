@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -73,10 +74,10 @@ class NeighborDetail(TypedDict):
     foreign_port: int
     last_reset: NotRequired[str]
     last_reset_reason: NotRequired[str]
-    address_families: NotRequired[dict[str, AddressFamilyDetail]]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyDetail]]
 
 
-ShowBgpNeighborsResult = dict[str, NeighborDetail]
+ShowBgpNeighborsResult = dict[NeighborAddress, NeighborDetail]
 
 # ---------------------------------------------------------------------------
 # Regex patterns

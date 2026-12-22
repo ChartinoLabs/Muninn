@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,7 +32,7 @@ class BriefBundle(TypedDict):
 class ShowBundleBriefResult(TypedDict):
     """Bundle summaries by canonical interface."""
 
-    bundles: dict[str, BriefBundle]
+    bundles: dict[InterfaceName, BriefBundle]
 
 
 @register(OS.CISCO_IOSXR, "show bundle brief")

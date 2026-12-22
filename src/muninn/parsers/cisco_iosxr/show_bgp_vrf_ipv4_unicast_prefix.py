@@ -1,18 +1,27 @@
 """Parser for 'show bgp vrf <vrf> ipv4 unicast <prefix>' on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_vrf_ipv4_unicast_prefix import (
         ShowBgpVrfIpv4UnicastPrefixResultWithNulls,
     )
+
+GroupType = Annotated[str, SchemaDoc("Update group type, such as `PE` or `CE`.")]
+PeerType = Annotated[
+    str, SchemaDoc("Peer type or address family from the advertisement heading.")
+]
+SegmentId = Annotated[str, SchemaDoc("SRv6 segment identifier.")]
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+BgpPathNumber = Annotated[str, SchemaDoc("Path number from the path heading.")]
 
 
 class Sid(TypedDict):
@@ -36,14 +45,16 @@ class AdditionalHop(TypedDict):
 class BgpPrefixPath(TypedDict):
     """Schema for one path to the prefix."""
 
-    advertised_groups: NotRequired[dict[str, list[str]]]
-    advertised_peers: NotRequired[dict[str, list[str]]]
+    advertised_groups: NotRequired[dict[GroupType, list[str]]]
+    advertised_peers: NotRequired[dict[PeerType, list[str]]]
     originator: NotRequired[str]
     cluster_list: NotRequired[list[str]]
     psid_type: NotRequired[str]
     sub_tlv_count: NotRequired[int]
-    sids: NotRequired[dict[str, Sid]]
-    additional_next_hops: NotRequired[dict[str, dict[str, AdditionalHop]]]
+    sids: NotRequired[dict[SegmentId, Sid]]
+    additional_next_hops: NotRequired[
+        dict[NextHopAddress, dict[NeighborAddress, AdditionalHop]]
+    ]
     speaker: NotRequired[int]
     as_path: NotRequired[str]
     received_from_rr_client: NotRequired[bool]
@@ -73,8 +84,8 @@ class BgpPrefixPath(TypedDict):
 class ShowBgpVrfIpv4UnicastPrefixResult(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
-    advertised_groups: NotRequired[dict[str, list[str]]]
-    advertised_peers: NotRequired[dict[str, list[str]]]
+    advertised_groups: NotRequired[dict[GroupType, list[str]]]
+    advertised_peers: NotRequired[dict[PeerType, list[str]]]
     not_in_table: NotRequired[bool]
     prefix: NotRequired[str]
     rd: NotRequired[str]
@@ -84,7 +95,7 @@ class ShowBgpVrfIpv4UnicastPrefixResult(TypedDict):
     last_modified: NotRequired[str]
     paths_available: NotRequired[int]
     best_path: NotRequired[int]
-    paths: NotRequired[dict[str, BgpPrefixPath]]
+    paths: NotRequired[dict[BgpPathNumber, BgpPrefixPath]]
 
 
 _ENTRY_RE = re.compile(

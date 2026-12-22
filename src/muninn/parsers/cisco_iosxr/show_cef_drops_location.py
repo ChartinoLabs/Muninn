@@ -1,17 +1,21 @@
 """Parser for 'show cef drops location' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_cef_drops_location import (
         ShowCefDropsLocationResultWithNulls,
     )
+
+DropReason = Annotated[str, SchemaDoc("Reason for dropping packets.")]
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class CefDropEntry(TypedDict):
@@ -23,11 +27,11 @@ class CefDropEntry(TypedDict):
 class CefDropNodeEntry(TypedDict):
     """Schema for a single node's CEF drop statistics."""
 
-    drops: dict[str, CefDropEntry]
+    drops: dict[DropReason, CefDropEntry]
 
 
 # Top-level result keyed by node location (e.g. '0/RSP0/CPU0').
-ShowCefDropsLocationResult = dict[str, CefDropNodeEntry]
+ShowCefDropsLocationResult = dict[NodeLocation, CefDropNodeEntry]
 
 
 @register(OS.CISCO_IOSXR, r"show cef drops location (?P<location>\S+)")

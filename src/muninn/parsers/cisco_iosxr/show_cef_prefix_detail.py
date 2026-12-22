@@ -1,11 +1,12 @@
 """Parse IOS-XR show cef [vrf <vrf>] [<afi>] <prefix> detail."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,12 +15,18 @@ from ._routing_fields import read_fields
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_cef_prefix_detail import ResultWithNulls
 
+LevelPathIndex = Annotated[str, SchemaDoc("Path index in brackets within the level.")]
+LevelNumber = Annotated[str, SchemaDoc("Recursive forwarding level number.")]
+PathIndex = Annotated[str, SchemaDoc("Forwarding path index from the path-idx field.")]
+HashBucket = Annotated[str, SchemaDoc("Load distribution hash bucket number.")]
+WeightSlot = Annotated[str, SchemaDoc("Slot number from the weight table.")]
+
 
 class Resolution(TypedDict, total=False):
     """Resolution and imposed labels by outgoing interface."""
 
     resolved_via: str
-    interfaces: dict[str, list[str]]
+    interfaces: dict[InterfaceName, list[str]]
 
 
 class Path(TypedDict):
@@ -37,7 +44,7 @@ class Path(TypedDict):
     unresolved: NotRequired[bool]
     next_hop_vrf: NotRequired[str]
     next_hop_table: NotRequired[str]
-    next_hops: NotRequired[dict[str, Resolution]]
+    next_hops: NotRequired[dict[Prefix, Resolution]]
     srv6_behavior: NotRequired[str]
     sid_list: NotRequired[list[str]]
     remote_adjacency: NotRequired[bool]
@@ -72,7 +79,7 @@ class Level(TypedDict):
     """Recursive forwarding level."""
 
     load_distribution: str
-    paths: NotRequired[dict[str, LevelPath]]
+    paths: NotRequired[dict[LevelPathIndex, LevelPath]]
 
 
 class Result(TypedDict):
@@ -103,12 +110,12 @@ class Result(TypedDict):
     gateway_update_time: NotRequired[str]
     ldi_update_time: NotRequired[str]
     ldi_timestamp: NotRequired[str]
-    levels: NotRequired[dict[str, Level]]
-    paths: NotRequired[dict[str, Path]]
+    levels: NotRequired[dict[LevelNumber, Level]]
+    paths: NotRequired[dict[PathIndex, Path]]
     load_distribution: NotRequired[str]
     load_reference_count: NotRequired[int]
-    hashes: NotRequired[dict[str, Hash]]
-    weights: NotRequired[dict[str, Weight]]
+    hashes: NotRequired[dict[HashBucket, Hash]]
+    weights: NotRequired[dict[WeightSlot, Weight]]
 
 
 _FIELDS = {

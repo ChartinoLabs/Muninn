@@ -1,12 +1,13 @@
 """Parser for 'show dhcp ipv4 proxy binding' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,11 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_dhcp_ipv4_proxy_binding import (
         ShowDhcpIpv4ProxyBindingResultWithNulls,
     )
+
+ClientMac = Annotated[str, SchemaDoc("Client's MAC address.")]
+ProxyVrf = Annotated[
+    str, SchemaDoc("VRF name or `default` when the VRF column is blank.")
+]
 
 
 class ProxyBindingEntry(TypedDict):
@@ -28,13 +34,13 @@ class ProxyBindingEntry(TypedDict):
 class ProxyBindingVrf(TypedDict):
     """Bindings in one VRF, keyed by interface then client MAC address."""
 
-    interfaces: dict[str, dict[str, ProxyBindingEntry]]
+    interfaces: dict[InterfaceName, dict[ClientMac, ProxyBindingEntry]]
 
 
 class ShowDhcpIpv4ProxyBindingResult(TypedDict):
     """Schema for 'show dhcp ipv4 proxy binding' parsed output."""
 
-    vrfs: dict[str, ProxyBindingVrf]
+    vrfs: dict[ProxyVrf, ProxyBindingVrf]
 
 
 @register(OS.CISCO_IOSXR, "show dhcp ipv4 proxy binding")

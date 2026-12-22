@@ -14,18 +14,28 @@ multiple ``Address Family:`` sections.  Within each AF section, an optional
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_instance_all_summary import (
         ShowBgpInstanceAllSummaryResultWithNulls,
     )
+
+SummaryVrf = Annotated[
+    str, SchemaDoc("VRF name or `default` when no VRF heading is shown.")
+]
+SummaryFamily = Annotated[
+    str,
+    SchemaDoc("Address family or `default` when no address family heading is shown."),
+]
+InstanceName = Annotated[str, SchemaDoc("BGP instance name.")]
 
 
 class NeighborEntry(TypedDict):
@@ -39,7 +49,9 @@ class NeighborEntry(TypedDict):
     in_queue: int
     out_queue: int
     up_down: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class ProcessEntry(TypedDict):
@@ -69,25 +81,25 @@ class VrfEntry(TypedDict):
     scan_interval: NotRequired[int]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
     """Schema for an address-family section, containing one or more VRFs."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[SummaryVrf, VrfEntry]
 
 
 class InstanceEntry(TypedDict):
     """Schema for a single BGP instance."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[SummaryFamily, AddressFamilyEntry]
 
 
 class ShowBgpInstanceAllSummaryResult(TypedDict):
     """Schema for 'show bgp instance all summary' parsed output on IOS-XR."""
 
-    instances: dict[str, InstanceEntry]
+    instances: dict[InstanceName, InstanceEntry]
 
 
 # ---------------------------------------------------------------------------

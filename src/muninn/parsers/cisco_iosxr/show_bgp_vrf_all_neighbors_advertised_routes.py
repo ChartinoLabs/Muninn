@@ -10,17 +10,23 @@ neighbor" from "VRF not present".
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_neighbors_advertised_routes import (
         ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls,
     )
+
+AdvertisedVrf = Annotated[
+    str, SchemaDoc("VRF name or `default` when no VRF name is shown.")
+]
+
 
 # ---------------------------------------------------------------------------
 # Origin code at the end of the AS path
@@ -45,13 +51,13 @@ class VrfEntry(TypedDict):
     """Schema for a single VRF section."""
 
     route_distinguisher: NotRequired[str]
-    prefixes: NotRequired[dict[str, PrefixEntry]]
+    prefixes: NotRequired[dict[Prefix, PrefixEntry]]
 
 
 class ShowBgpVrfAllNeighborsAdvertisedRoutesResult(TypedDict):
     """Schema for 'show bgp vrf all neighbors advertised-routes' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[AdvertisedVrf, VrfEntry]
 
 
 # ---------------------------------------------------------------------------

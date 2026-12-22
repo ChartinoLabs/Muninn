@@ -1,17 +1,21 @@
 """Parser for 'show asic-errors all location' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_asic_errors_all_location import (
         ShowAsicErrorsAllLocationResultWithNulls,
     )
+
+AsicName = Annotated[str, SchemaDoc("ASIC name.")]
+AsicInstance = Annotated[str, SchemaDoc("ASIC instance number.")]
 
 
 class AsicInstanceErrors(TypedDict):
@@ -27,7 +31,7 @@ class AsicInstanceErrors(TypedDict):
 
 
 # ASIC name -> instance ID (str) -> error counters
-ShowAsicErrorsAllLocationResult = dict[str, dict[str, AsicInstanceErrors]]
+ShowAsicErrorsAllLocationResult = dict[AsicName, dict[AsicInstance, AsicInstanceErrors]]
 
 
 @register(
