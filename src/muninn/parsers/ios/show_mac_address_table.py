@@ -35,8 +35,15 @@ _HEADER_RE = re.compile(
     r"|^\s+age\s+-\s+"
     r"|^\s+n/a\s+-\s+"
     r"|^\s+\S\s+-\s+"
-    r"|^Displaying entries from"
     r"|^show mac address-table",
+    re.IGNORECASE,
+)
+
+_TABLE_HEADING_RE = re.compile(r"^\s*Displaying entries from\s+(.+)", re.IGNORECASE)
+
+# Older switches print Destination Address, Address Type, VLAN, Destination Port.
+_DESTINATION_RE = re.compile(
+    r"^\s*([0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4})\s+(\S+)\s+(\d+)\s+(.+)$",
     re.IGNORECASE,
 )
 
@@ -54,13 +61,13 @@ _STANDARD_RE = re.compile(
 
 # Extended format:  vlan  mac  type  learn  age  ports
 _EXTENDED_RE = re.compile(
-    r"^\s*(\*)?\s*"  # optional primary marker
+    r"^\s*(\*)?\s*(?:([RS])\s+)?"  # primary, router or secure markers
     r"(All|\d+|---)\s+"  # VLAN
     r"([0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4})\s+"  # MAC address
     r"(\S+)\s+"  # type
     r"(Yes|No)\s+"  # learn
-    r"(-|\d+)\s+"  # age
-    r"(.+?)"  # ports
+    r"(-|\d+)"  # age
+    r"(?:\s+(.+?))?"  # ports
     r"\s*$",
     re.IGNORECASE,
 )
@@ -79,7 +86,7 @@ _UNICAST_RE = re.compile(
 
 # Multicast section entry:  vlan  mac  type  ports
 _MULTICAST_RE = re.compile(
-    r"^\s*(\d+)\s+"  # VLAN
+    r"^\s*(\d+|[a-z]+\d+(?:/\d+)+)\s+"  # VLAN or routed interface
     r"([0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4})\s+"  # MAC address
     r"(system|static)\s*"  # type
     r"(.*?)"  # optional ports
@@ -112,9 +119,15 @@ _SPECIAL_PORTS = frozenset(
 
 
 VlanSegment = Annotated[
-    str, SchemaDoc("VLAN ID, `all` for all VLANs or `none` when no VLAN is listed.")
+    str,
+    SchemaDoc(
+        "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed."
+    ),
 ]
 MacAddress = Annotated[str, SchemaDoc("MAC address in lowercase.")]
+TableHeading = Annotated[
+    str, SchemaDoc("Text after `Displaying entries from` without the trailing colon.")
+]
 
 
 class MacEntry(TypedDict):
@@ -125,6 +138,8 @@ class MacEntry(TypedDict):
     type: str
     ports: list[str]
     primary: NotRequired[bool]
+    router: NotRequired[bool]
+    secure: NotRequired[bool]
     age: NotRequired[int]
     learn: NotRequired[bool]
     protocols: NotRequired[list[str]]
@@ -146,15 +161,24 @@ class MacTableRow(TypedDict, total=False):
     type: str
     ports: list[str]
     primary: NotRequired[bool]
+    router: NotRequired[bool]
+    secure: NotRequired[bool]
     age: NotRequired[int]
     learn: NotRequired[bool]
     protocols: NotRequired[list[str]]
+
+
+class MacAddressTable(TypedDict):
+    """Entries from one printed table."""
+
+    mac_table: dict[VlanSegment, dict[MacAddress, MacTableRow]]
 
 
 class ShowMacAddressTableResult(TypedDict, total=False):
     """Schema for 'show mac address-table' parsed output."""
 
     mac_table: dict[VlanSegment, dict[MacAddress, MacTableRow]]
+    tables: dict[TableHeading, MacAddressTable]
     total_mac_addresses: int
 
 
@@ -185,6 +209,10 @@ def _row_from_unicast_entry(entry: MacEntry) -> MacTableRow:
     }
     if "primary" in entry:
         row["primary"] = entry["primary"]
+    if "router" in entry:
+        row["router"] = entry["router"]
+    if "secure" in entry:
+        row["secure"] = entry["secure"]
     if "age" in entry:
         row["age"] = entry["age"]
     if "learn" in entry:
@@ -269,6 +297,17 @@ def _parse_standard_entries(lines: list[str]) -> list[MacEntry]:
     entries: list[MacEntry] = []
 
     for line in lines:
+        if destination := _DESTINATION_RE.match(line):
+            mac, mac_type, vlan, ports = destination.groups()
+            entries.append(
+                {
+                    "mac_address": mac,
+                    "type": mac_type.lower(),
+                    "vlan": vlan,
+                    "ports": _parse_port_list(ports),
+                }
+            )
+            continue
         m = _STANDARD_RE.match(line)
         if not m:
             continue
@@ -291,20 +330,24 @@ def _parse_standard_entries(lines: list[str]) -> list[MacEntry]:
 
 def _parse_extended_entry(m: re.Match[str]) -> MacEntry:
     """Build a MacEntry from an extended-format regex match."""
-    age_raw = m.group(6)
+    primary, flag, vlan, mac, mac_type, learn, age, ports = m.groups()
     entry: MacEntry = {
-        "mac_address": m.group(3),
-        "type": m.group(4).lower(),
-        "learn": m.group(5).lower() == "yes",
-        "ports": _parse_port_list(m.group(7) or ""),
+        "mac_address": mac,
+        "type": mac_type.lower(),
+        "learn": learn.lower() == "yes",
+        "ports": _parse_port_list(ports or ""),
     }
-    vlan_val = _vlan_value_or_omit(m.group(2))
+    vlan_val = _vlan_value_or_omit(vlan)
     if vlan_val is not None:
         entry["vlan"] = vlan_val
-    if age_raw != "-":
-        entry["age"] = int(age_raw)
-    if m.group(1) == "*":
+    if age != "-":
+        entry["age"] = int(age)
+    if primary:
         entry["primary"] = True
+    if flag and flag.upper() == "R":
+        entry["router"] = True
+    elif flag:
+        entry["secure"] = True
     return entry
 
 
@@ -356,7 +399,7 @@ def _parse_multicast_section(lines: list[str]) -> list[MulticastEntry]:
             continue
 
         entry: MulticastEntry = {
-            "vlan": m.group(1),
+            "vlan": _normalize_port(m.group(1)) if "/" in m.group(1) else m.group(1),
             "mac_address": m.group(2),
             "type": m.group(3).lower(),
             "ports": _parse_port_list(m.group(4) or ""),
@@ -377,8 +420,10 @@ def _apply_continuations(
     """
     entry_idx = -1
     for line in lines:
-        # Check if this line produced an entry (non-continuation)
-        if not _is_header_or_separator(line) and not _CONTINUATION_RE.match(line):
+        # A single-digit VLAN can be indented as far as a port continuation.
+        if not _is_header_or_separator(line) and (
+            not _CONTINUATION_RE.match(line) or _EXTENDED_RE.match(line)
+        ):
             if _TOTAL_RE.match(line):
                 continue
             entry_idx += 1
@@ -428,11 +473,8 @@ def _filter_entry_lines(lines: list[str]) -> list[str]:
     return result
 
 
-def _parse_output(output: str) -> ShowMacAddressTableResult:
-    """Parse the full show mac address-table output."""
-    all_lines = output.splitlines()
-    total = _extract_total(all_lines)
-
+def _parse_table(all_lines: list[str]) -> MacAddressTable:
+    """Parse one table independently of other supervisors and linecards."""
     unicast_lines, multicast_lines = _split_sections(all_lines)
     fmt = _detect_format(unicast_lines)
 
@@ -455,10 +497,30 @@ def _parse_output(output: str) -> ShowMacAddressTableResult:
         mcast_entries = _parse_multicast_section(filtered_mcast)
         _apply_continuations(filtered_mcast, mcast_entries)
 
-    result: ShowMacAddressTableResult = {
-        "mac_table": _merge_mac_table(entries, mcast_entries),
-    }
+    return {"mac_table": _merge_mac_table(entries, mcast_entries)}
 
+
+def _parse_output(output: str) -> ShowMacAddressTableResult:
+    """Keep VLAN and MAC keys local to each printed table."""
+    lines = output.splitlines()
+    sections: dict[str, list[str]] = {}
+    current: list[str] | None = None
+    for line in lines:
+        if match := _TABLE_HEADING_RE.match(line):
+            heading = match.group(1).strip().rstrip(":")
+            current = sections.setdefault(heading, [])
+        elif current is not None:
+            current.append(line)
+
+    result: ShowMacAddressTableResult = {}
+    if sections:
+        result["tables"] = {
+            heading: _parse_table(section) for heading, section in sections.items()
+        }
+    else:
+        result["mac_table"] = _parse_table(lines)["mac_table"]
+
+    total = _extract_total(lines)
     if total is not None:
         result["total_mac_addresses"] = total
 

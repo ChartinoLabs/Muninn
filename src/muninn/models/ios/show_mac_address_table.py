@@ -17,9 +17,28 @@ class MacTableRowModel(MuninnModel):
     type: str | None = None
     ports: list[str] | None = None
     primary: bool | None = None
+    router: bool | None = None
+    secure: bool | None = None
     age: int | None = None
     learn: bool | None = None
     protocols: list[str] | None = None
+
+
+class MacAddressTableModel(MuninnModel):
+    """Entries from one printed table."""
+
+    mac_table: dict[
+        Annotated[
+            str,
+            SchemaDoc(
+                text="VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed."
+            ),
+        ],
+        dict[
+            Annotated[str, SchemaDoc(text="MAC address in lowercase.")],
+            MacTableRowModel,
+        ],
+    ]
 
 
 class ShowMacAddressTableModel(MuninnModel):
@@ -30,13 +49,25 @@ class ShowMacAddressTableModel(MuninnModel):
             Annotated[
                 str,
                 SchemaDoc(
-                    text="VLAN ID, `all` for all VLANs or `none` when no VLAN is listed."
+                    text="VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed."
                 ),
             ],
             dict[
                 Annotated[str, SchemaDoc(text="MAC address in lowercase.")],
                 MacTableRowModel,
             ],
+        ]
+        | None
+    ) = None
+    tables: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Text after `Displaying entries from` without the trailing colon."
+                ),
+            ],
+            MacAddressTableModel,
         ]
         | None
     ) = None

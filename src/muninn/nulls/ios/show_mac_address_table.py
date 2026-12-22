@@ -15,9 +15,28 @@ class MacTableRowWithNulls(TypedDict):
     type: str | None
     ports: list[str] | None
     primary: bool | None
+    router: bool | None
+    secure: bool | None
     age: int | None
     learn: bool | None
     protocols: list[str] | None
+
+
+class MacAddressTableWithNulls(TypedDict):
+    """Entries from one printed table."""
+
+    mac_table: dict[
+        Annotated[
+            str,
+            SchemaDoc(
+                text="VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed."
+            ),
+        ],
+        dict[
+            Annotated[str, SchemaDoc(text="MAC address in lowercase.")],
+            MacTableRowWithNulls,
+        ],
+    ]
 
 
 class ShowMacAddressTableResultWithNulls(TypedDict):
@@ -28,13 +47,25 @@ class ShowMacAddressTableResultWithNulls(TypedDict):
             Annotated[
                 str,
                 SchemaDoc(
-                    text="VLAN ID, `all` for all VLANs or `none` when no VLAN is listed."
+                    text="VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed."
                 ),
             ],
             dict[
                 Annotated[str, SchemaDoc(text="MAC address in lowercase.")],
                 MacTableRowWithNulls,
             ],
+        ]
+        | None
+    )
+    tables: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Text after `Displaying entries from` without the trailing colon."
+                ),
+            ],
+            MacAddressTableWithNulls,
         ]
         | None
     )
