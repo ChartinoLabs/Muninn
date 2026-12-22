@@ -12,6 +12,7 @@ import sys
 import tempfile
 import typing
 from pathlib import Path
+from types import UnionType
 from typing import Any
 
 logging.basicConfig(level=logging.INFO)
@@ -37,13 +38,24 @@ def get_git_tags() -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def _description(t: Any) -> str | None:  # noqa: ANN401
+    """Return the text of a type's ``SchemaDoc``, if it has one.
+
+    Each catalog version imports its own muninn, so this can't use ``isinstance``.
+    """
+    if typing.get_origin(t) in (typing.NotRequired, typing.Required):
+        (t,) = typing.get_args(t)
+    metadata = getattr(t, "__metadata__", ())
+    return next((item.text for item in metadata if hasattr(item, "text")), None)
+
+
 def _type_to_schema(t: Any, globalns: dict[str, object], seen: set[int]) -> object:  # noqa: ANN401
     """Convert a type annotation to a JSON-serialisable schema representation."""
     origin = typing.get_origin(t)
     args = typing.get_args(t)
 
-    # NotRequired[X] → unwrap
-    if origin is typing.NotRequired:
+    # NotRequired[X], Annotated[X, ...] → unwrap
+    if origin in (typing.NotRequired, typing.Required, typing.Annotated):
         return _type_to_schema(args[0], globalns, seen)
 
     # TypedDict → recurse
@@ -56,6 +68,7 @@ def _type_to_schema(t: Any, globalns: dict[str, object], seen: set[int]) -> obje
         return {
             "type": "dict",
             "key": _type_to_schema(k, globalns, seen),
+            "key_description": _description(k),
             "value": _type_to_schema(v, globalns, seen),
         }
 
@@ -71,7 +84,7 @@ def _type_to_schema(t: Any, globalns: dict[str, object], seen: set[int]) -> obje
         return {"type": "literal", "values": list(args)}
 
     # Union / Optional
-    if origin is typing.Union:
+    if origin in (typing.Union, UnionType):
         return {
             "type": "union",
             "options": [_type_to_schema(a, globalns, seen) for a in args],
@@ -105,6 +118,7 @@ def _typeddict_to_schema(
         fields[name] = {
             "type": _type_to_schema(annotation, globalns, seen),
             "required": name in required_keys,
+            "description": _description(annotation),
         }
 
     return {"name": td.__name__, "fields": fields}
@@ -114,17 +128,16 @@ def extract_schema(
     parser_cls: Any,  # noqa: ANN401
     module_ns: dict[str, object],
 ) -> dict[str, object] | None:
-    """Extract the TypedDict schema from a parser class's parse() return type."""
+    """Extract the schema from a parser class's parse() return type."""
     try:
-        hints = typing.get_type_hints(parser_cls.parse, globalns=module_ns)
+        hints = typing.get_type_hints(
+            parser_cls.parse, globalns=module_ns, include_extras=True
+        )
     except Exception:
         return None
 
-    ret = hints.get("return")
-    if ret is None or not hasattr(ret, "__required_keys__"):
-        return None
-
-    return _typeddict_to_schema(ret, module_ns)
+    schema = _type_to_schema(hints.get("return"), module_ns, set())
+    return schema if isinstance(schema, dict) else None
 
 
 # ---------------------------------------------------------------------------

@@ -129,35 +129,46 @@ When an entry repeats its key, the dictionary key and the inner field value must
 
 ## Rule 4: Keys Are Documented in the Schema
 
-Where practical, annotate dictionary keys in the parser's `TypedDict` so readers can tell what each key represents. This is a goal rather than a hard requirement across all existing parsers, with new parsers and parsers being updated for other reasons as the natural starting point. Other fields only need a description when the field name alone is ambiguous.
+Annotate dictionary keys in the parser's `TypedDict` with `SchemaDoc` so readers can tell what each key represents. New parsers must do this, and existing parsers are being updated over time. Other fields only need a description when the field name alone is ambiguous.
 
 Annotated keys make nested dictionaries self-documenting (preferred):
 
 ```python
 from typing import Annotated, TypedDict
 
+from muninn.schema import SchemaDoc
+
 LocalInterface = Annotated[str, SchemaDoc("Local interface the neighbor is seen on.")]
 DeviceId = Annotated[str, SchemaDoc("Neighbor's device ID, usually its hostname.")]
+PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 
 class ShowCdpNeighborsResult(TypedDict):
-    neighbors: dict[LocalInterface, dict[DeviceId, CdpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, dict[PortId, CdpNeighborEntry]]]
 ```
 
 Without annotations, nested string keys give no hint about what each level represents:
 
 ```python
 class ShowCdpNeighborsResult(TypedDict):
-    neighbors: dict[str, dict[str, CdpNeighborEntry]]
+    neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]]
 ```
 
-Note: `SchemaDoc` is planned and is not yet available in the library.
+For identifiers that mean the same in every parser, `muninn.schema` has ready-made key types such as `InterfaceName` and `VrfName`:
+
+```python
+from muninn.schema import InterfaceName
+
+
+class ShowInterfacesResult(TypedDict):
+    interfaces: dict[InterfaceName, InterfaceEntry]
+```
 
 ??? info "Why"
 
-    A type signature like `dict[str, dict[str, CdpNeighborEntry]]` gives neither a human reader nor an AI coding assistant any indication of which identifiers belong at each level. Attaching the description directly to the type lets editors, generated documentation, and generated models all surface it automatically.
+    A type signature like `dict[str, dict[str, dict[str, CdpNeighborEntry]]]` gives neither a human reader nor an AI coding assistant any indication of which identifiers belong at each level. Attaching the description directly to the type lets editors, generated documentation, and generated models all surface it automatically.
 
-    Documenting keys is a goal rather than a strict requirement across every field because annotating tens of thousands of self-explanatory fields (such as `mtu: int`) adds maintenance noise without adding much value.
+    Only keys need a description, not every field, because annotating tens of thousands of self-explanatory fields (such as `mtu: int`) adds maintenance noise without adding much value.
 
 ## Rule 5: Only Reported Entries Appear
 
