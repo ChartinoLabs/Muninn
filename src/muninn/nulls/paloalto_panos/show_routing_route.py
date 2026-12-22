@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 class RoutingRouteEntryWithNulls(TypedDict):
     """Schema for a single routing table entry."""
 
-    virtual_router: str | None
+    virtual_router: str
     destination: str
     nexthop: str | None
     flags: str | None
@@ -22,6 +22,9 @@ class RoutingRouteEntryWithNulls(TypedDict):
 
 
 ShowRoutingRouteResultWithNulls = dict[
-    Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
-    RoutingRouteEntryWithNulls,
+    Annotated[str, SchemaDoc(text="Virtual router name.")],
+    dict[
+        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+        list[RoutingRouteEntryWithNulls],
+    ],
 ]

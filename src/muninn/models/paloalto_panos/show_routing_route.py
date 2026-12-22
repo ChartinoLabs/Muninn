@@ -15,7 +15,7 @@ from muninn.schema import SchemaDoc
 class RoutingRouteEntryModel(MuninnModel):
     """Schema for a single routing table entry."""
 
-    virtual_router: str | None = None
+    virtual_router: str
     destination: str
     nexthop: str | None = None
     flags: str | None = None
@@ -28,17 +28,19 @@ class RoutingRouteEntryModel(MuninnModel):
 class ShowRoutingRouteModel(
     RootModel[
         dict[
-            Annotated[
-                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+            Annotated[str, SchemaDoc(text="Virtual router name.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+                ],
+                list[RoutingRouteEntryModel],
             ],
-            RoutingRouteEntryModel,
         ]
     ]
 ):
     """Parser for 'show routing route' command on Palo Alto PAN-OS.
 
-    Parses the routing table output into a dict-of-dicts keyed by
-    route destination/prefix (e.g. ``10.0.0.0/8``).
+    Groups routes by virtual router and destination prefix in printed order.
     """
 
     model_config = ConfigDict(strict=True)
