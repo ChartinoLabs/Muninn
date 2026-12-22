@@ -1,5 +1,6 @@
 """Regression coverage for IOS-XE link security and StackWise Virtual."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -34,6 +35,11 @@ _DAD = "show stackwise-virtual dual-active-detection"
             "show mka sessions",
             "Interface Local-TxSCI Policy-Name Inherited Key-Server\n"
             "Port-ID Peer-RxSCI MACsec-Peers Status CKN\n====",
+        ),
+        ("show mka sessions detail", "MKA Detailed Status for MKA Session\n===="),
+        (
+            "show mka sessions interface Gi1/0/1 detail",
+            "MKA Detailed Status for MKA Session\n====",
         ),
         ("show stackwise-virtual link", "Switch SVL Ports Link-Status Protocol-Status"),
         ("show stackwise-virtual neighbors", "Switch SVL Local Port Remote Port"),
@@ -119,6 +125,41 @@ def test_multiple_sessions_per_interface() -> None:
     sessions = Muninn().parse("ios-xe", "show mka sessions", reply)["sessions"]
     assert list(sessions) == ["HundredGigabitEthernet1/0/3"]
     assert set(next(iter(sessions.values()))["by_port"]) == {"139", "140"}
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "show mka session detail",
+        "show mka sessions details",
+        "show mka sessions interface Twe1/0/5 detail",
+    ],
+)
+def test_mka_detail_command_forms(command: str) -> None:
+    """Every form of the command prints the same layout."""
+    path = _FIXTURES / "show_mka_sessions_detail/003_primary_and_fallback"
+    data = Muninn().parse("ios-xe", command, (path / "input.txt").read_text())
+    assert data == json.loads((path / "expected.json").read_text())
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("CAK Name (CKN)........... FA11BAC0", "CAK Name (CKN)........... C30003"),
+        ("CAK Name (CKN)........... FA11BAC0", "CAK Name (CKN)..........."),
+        ("Interface Name........... TwentyFiveGigE1/0/5", ""),
+        ("\n\n\nMKA Detailed Status for MKA Session", ""),
+        ("0200.5e20.0b03/040a", ""),
+        ("FIRST-SAK (0)", "FIRST-SAK"),
+    ],
+)
+def test_mka_detail_never_drops_data(old: str, new: str) -> None:
+    """Sessions, peers and keys that cannot be told apart or read must fail."""
+    path = _FIXTURES / "show_mka_sessions_detail/003_primary_and_fallback/input.txt"
+    reply = path.read_text()
+    assert old in reply
+    with pytest.raises(ParseError):
+        Muninn().parse("ios-xe", "show mka sessions detail", reply.replace(old, new, 1))
 
 
 def test_pagp_multiple_groups() -> None:
