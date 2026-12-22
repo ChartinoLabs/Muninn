@@ -1,12 +1,13 @@
 """Parser for 'show pim ipv4 neighbor' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_pim_ipv4_neighbor import (
         ShowPimIpv4NeighborResultWithNulls,
     )
+
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class PimNeighborEntry(TypedDict):
@@ -33,7 +36,7 @@ class PimNeighborEntry(TypedDict):
 class ShowPimIpv4NeighborResult(TypedDict):
     """Schema for 'show pim ipv4 neighbor' parsed output on IOS-XR."""
 
-    vrfs: dict[str, dict[str, PimNeighborEntry]]
+    vrfs: dict[VrfKey, dict[NeighborAddress, PimNeighborEntry]]
 
 
 # VRF context header: "PIM neighbors in VRF default"

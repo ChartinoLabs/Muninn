@@ -2,21 +2,24 @@
 
 import re
 from ipaddress import ip_interface
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_rpl_prefix_set import PrefixSetsWithNulls
 
+PrefixSetName = Annotated[str, SchemaDoc("Prefix set name.")]
+
 
 class PrefixSets(TypedDict):
     """Ordered prefix expressions by set name."""
 
-    prefix_sets: dict[str, list[str]]
+    prefix_sets: dict[PrefixSetName, list[str]]
 
 
 _PREFIX = re.compile(r"[\da-fA-F:.]+(?:/\d+)?(?:\s+(?:ge|le|eq)\s+\d+)*,?")

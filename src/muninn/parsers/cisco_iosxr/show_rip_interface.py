@@ -10,6 +10,7 @@ from muninn.patterns import (
     IPV4_ADDRESS_RE,
 )
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -45,13 +46,13 @@ class Interface(TypedDict, total=False):
     authentication_mode: str
     authentication_keychain: str
     total_packets_received: int
-    peers: dict[str, Peer]
+    peers: dict[NeighborAddress, Peer]
 
 
 class Result(TypedDict):
     """RIP interfaces."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 def _field(iface: Interface, line: str) -> None:

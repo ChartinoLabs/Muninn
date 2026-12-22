@@ -2,17 +2,25 @@
 
 import re
 from ipaddress import ip_address, ip_interface
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import AddressFamily, AreaId, NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_protocols import ProtocolsWithNulls
+
+RoutingProcess = Annotated[
+    str, SchemaDoc("Routing process ID or autonomous system number.")
+]
+Protocol = Annotated[str, SchemaDoc("Routing protocol name.")]
+AsNumber = Annotated[str, SchemaDoc("BGP autonomous system number.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Family(TypedDict, total=False):
@@ -22,7 +30,12 @@ class Family(TypedDict, total=False):
     internal_distance: int
     local_distance: int
     sourced_networks: list[str]
-    routing_information_sources: dict[str, str]
+    routing_information_sources: dict[
+        NeighborAddress,
+        Annotated[
+            str, SchemaDoc("Neighbor state or time of the last update received.")
+        ],
+    ]
 
 
 class Bgp(TypedDict, total=False):
@@ -32,7 +45,7 @@ class Bgp(TypedDict, total=False):
     graceful_restart: str
     nsr_state: str
     nsr_not_ready_reason: str
-    address_families: dict[str, Family]
+    address_families: dict[AddressFamily, Family]
 
 
 class Area(TypedDict, total=False):
@@ -51,7 +64,7 @@ class Metric(TypedDict, total=False):
 class Redistribution(Metric, total=False):
     """Redistribution source and metric."""
 
-    processes: dict[str, Metric]
+    processes: dict[RoutingProcess, Metric]
 
 
 class Ospf(TypedDict, total=False):
@@ -63,21 +76,21 @@ class Ospf(TypedDict, total=False):
     inter_area_distance: int
     external_nssa_distance: int
     non_stop_forwarding: str
-    redistribution: dict[str, Redistribution]
-    areas: dict[str, Area]
+    redistribution: dict[Protocol, Redistribution]
+    areas: dict[AreaId, Area]
 
 
 class RoutingTable(TypedDict, total=False):
     """Routing protocols by process identifier."""
 
-    bgp: dict[str, Bgp]
-    ospf: dict[str, Ospf]
+    bgp: dict[AsNumber, Bgp]
+    ospf: dict[ProcessId, Ospf]
 
 
 class Protocols(RoutingTable, total=False):
     """Routing protocols with optional VRF scope."""
 
-    vrfs: dict[str, RoutingTable]
+    vrfs: dict[VrfName, RoutingTable]
 
 
 def _family(line: str, family: Family, section: str) -> None:

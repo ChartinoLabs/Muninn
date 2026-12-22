@@ -1,15 +1,18 @@
 """Parse IOS-XR show ssh session details."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ssh_session_details import SessionsWithNulls
+
+SessionId = Annotated[str, SchemaDoc("SSH session ID.")]
 
 
 class Algorithms(TypedDict):
@@ -27,8 +30,8 @@ class Sessions(TypedDict):
     """SSH sessions by direction and ID."""
 
     version: NotRequired[str]
-    incoming: NotRequired[dict[str, Algorithms]]
-    outgoing: NotRequired[dict[str, Algorithms]]
+    incoming: NotRequired[dict[SessionId, Algorithms]]
+    outgoing: NotRequired[dict[SessionId, Algorithms]]
 
 
 @register(OS.CISCO_IOSXR, "show ssh session details")

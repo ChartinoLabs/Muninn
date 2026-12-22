@@ -1,15 +1,20 @@
 """Parse IOS-XR show snmp."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Literal, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_snmp import SnmpWithNulls
+
+HostAddress = Annotated[str, SchemaDoc("Host address or hostname.")]
+PortNumber = Annotated[str, SchemaDoc("Destination port number.")]
+NotificationKind = Annotated[str, SchemaDoc("SNMP notification type, such as `Trap`.")]
 
 
 class Destination(TypedDict, total=False):
@@ -21,7 +26,7 @@ class Destination(TypedDict, total=False):
     packets_dropped: int
 
 
-Destinations = dict[str, dict[str, dict[str, Destination]]]
+Destinations = dict[HostAddress, dict[PortNumber, dict[NotificationKind, Destination]]]
 
 
 class Snmp(TypedDict, total=False):
@@ -48,7 +53,7 @@ class Snmp(TypedDict, total=False):
     trap_pdus: int
     logging: str
     hosts: Destinations
-    vrfs: dict[str, Destinations]
+    vrfs: dict[VrfName, Destinations]
     informs_sent: int
     informs_retries: int
     informs_pending: int

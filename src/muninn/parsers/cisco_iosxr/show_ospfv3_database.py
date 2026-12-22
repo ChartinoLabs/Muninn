@@ -1,12 +1,13 @@
 """IOS-XR OSPFv3 database tables."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,10 @@ from ._ospf import insert, logical_lines, sections, tables
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospfv3_database import DatabasesWithNulls
+
+LsaId = Annotated[str, SchemaDoc("Fragment ID or link ID from the column after Seq#.")]
+LsaType = Annotated[str, SchemaDoc("LSA type from the area heading, such as `Router`.")]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Lsa(TypedDict):
@@ -28,20 +33,20 @@ class Lsa(TypedDict):
     reference_ls_id: NotRequired[int]
 
 
-Table = dict[str, dict[str, Lsa]]
+Table = dict[AdvertisingRouter, dict[LsaId, Lsa]]
 
 
 class Database(TypedDict):
     """Area tables by type, advertising router and fragment or link ID."""
 
     router_id: str
-    areas: NotRequired[dict[str, dict[str, Table]]]
+    areas: NotRequired[dict[AreaId, dict[LsaType, Table]]]
 
 
 class Databases(TypedDict):
     """OSPFv3 databases by process."""
 
-    processes: dict[str, Database]
+    processes: dict[ProcessId, Database]
 
 
 def _columns(kind: str, line: str) -> list[str]:

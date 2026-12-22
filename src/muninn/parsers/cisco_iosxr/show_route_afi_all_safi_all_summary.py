@@ -1,15 +1,17 @@
 """IOS-XR route summaries across address families."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_route_ipv4_filtered import (
     RouteCounts,
+    RouteSource,
     parse_route_counts,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -17,11 +19,17 @@ if TYPE_CHECKING:
         RouteSummaryResultWithNulls,
     )
 
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
+Family = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
+Subfamily = Annotated[
+    str, SchemaDoc("Subsequent address family, such as `Unicast` or `Multicast`.")
+]
+
 
 class RouteSummaryResult(TypedDict):
     """Tables by VRF, address family, subsequent family and source."""
 
-    vrfs: dict[str, dict[str, dict[str, dict[str, RouteCounts]]]]
+    vrfs: dict[VrfKey, dict[Family, dict[Subfamily, dict[RouteSource, RouteCounts]]]]
 
 
 def _parse_tables(output: str, vrf: str | None) -> RouteSummaryResult:

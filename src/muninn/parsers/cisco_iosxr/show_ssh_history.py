@@ -1,15 +1,19 @@
 """Parse IOS-XR show ssh history."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ssh_history import HistoryWithNulls
+
+SessionId = Annotated[str, SchemaDoc("SSH session ID.")]
+ChannelId = Annotated[str, SchemaDoc("SSH channel ID.")]
 
 
 class Channel(TypedDict):
@@ -27,8 +31,8 @@ class Channel(TypedDict):
 class History(TypedDict):
     """Channels by direction, then by session and channel ID."""
 
-    incoming: NotRequired[dict[str, dict[str, Channel]]]
-    outgoing: NotRequired[dict[str, dict[str, Channel]]]
+    incoming: NotRequired[dict[SessionId, dict[ChannelId, Channel]]]
+    outgoing: NotRequired[dict[SessionId, dict[ChannelId, Channel]]]
 
 
 @register(OS.CISCO_IOSXR, "show ssh history")

@@ -1,15 +1,18 @@
 """Parse current IOS-XR redundancy roles and standby readiness."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_redundancy import ShowRedundancyResultWithNulls
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class RedundancyNode(TypedDict):
@@ -26,7 +29,7 @@ class RedundancyNode(TypedDict):
 class ShowRedundancyResult(TypedDict):
     """Redundancy sections keyed by the reporting node's location."""
 
-    nodes: dict[str, RedundancyNode]
+    nodes: dict[NodeLocation, RedundancyNode]
 
 
 _NODE = re.compile(

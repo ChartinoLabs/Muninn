@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -25,11 +26,11 @@ class RsvpInterfaceNeighborEntry(TypedDict):
 class RsvpGlobalNeighborEntry(TypedDict):
     """Schema for a single RSVP global neighbor."""
 
-    interfaces: NotRequired[dict[str, RsvpInterfaceNeighborEntry]]
+    interfaces: NotRequired[dict[LocalInterface, RsvpInterfaceNeighborEntry]]
 
 
 # Top-level result keyed by global neighbor address.
-ShowRsvpNeighborsResult = dict[str, RsvpGlobalNeighborEntry]
+ShowRsvpNeighborsResult = dict[NeighborAddress, RsvpGlobalNeighborEntry]
 
 # "Global Neighbor: 10.100.100.120"
 _GLOBAL_NEIGHBOR_PATTERN = re.compile(

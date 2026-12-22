@@ -1,7 +1,7 @@
 """Filtered IOS XR IPv4 RIB views."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,6 +13,7 @@ from muninn.parsers.cisco_iosxr._show_route_common import (
 )
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -22,6 +23,20 @@ if TYPE_CHECKING:
         ShowRouteVrfDefaultIpv4SummaryResultWithNulls,
         ShowRouteVrfIpv4StaticResultWithNulls,
     )
+
+LookupVrf = Annotated[
+    str, SchemaDoc("Next-hop VRF name or the destination VRF name when omitted.")
+]
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+RouteSource = Annotated[
+    str,
+    SchemaDoc(
+        "Route source including any process name or number, or `Total` for all sources."
+    ),
+]
+StaticVrf = Annotated[
+    str, SchemaDoc("Next-hop VRF name or `<local>` when no lookup VRF is shown.")
+]
 
 _ROUTE = route_line_re(IPV4_ADDRESS)
 
@@ -33,7 +48,7 @@ class BgpPath(TypedDict, total=False):
     metric: int
 
 
-BgpRoutes = dict[str, dict[str, dict[str, dict[str, BgpPath]]]]
+BgpRoutes = dict[VrfName, dict[Prefix, dict[LookupVrf, dict[NextHopAddress, BgpPath]]]]
 
 
 @register(OS.CISCO_IOSXR, "show route vrf all ipv4 bgp")
@@ -86,7 +101,7 @@ class ConnectedRoute(TypedDict):
 @register(OS.CISCO_IOSXR, "show route vrf default ipv4 connected")
 class ShowRouteVrfDefaultIpv4ConnectedParser(
     BaseParser[
-        dict[str, ConnectedRoute], "ShowRouteVrfDefaultIpv4ConnectedResultWithNulls"
+        dict[Prefix, ConnectedRoute], "ShowRouteVrfDefaultIpv4ConnectedResultWithNulls"
     ]
 ):
     """Connected routes by prefix."""
@@ -94,7 +109,7 @@ class ShowRouteVrfDefaultIpv4ConnectedParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, ConnectedRoute]:
+    def parse(cls, output: str) -> dict[Prefix, ConnectedRoute]:
         """Collect all attached interfaces."""
         data = cast(ShowRouteResult, parse_route_table(output, _ROUTE))
         result: dict[str, ConnectedRoute] = {}
@@ -122,21 +137,23 @@ class RouteCounts(TypedDict):
     doc_template="show route [vrf <vrf>] [<family> [<safi>]] summary",
 )
 class ShowRouteVrfDefaultIpv4SummaryParser(
-    BaseParser[dict[str, RouteCounts], "ShowRouteVrfDefaultIpv4SummaryResultWithNulls"]
+    BaseParser[
+        dict[RouteSource, RouteCounts], "ShowRouteVrfDefaultIpv4SummaryResultWithNulls"
+    ]
 ):
     """Summarize each source including multi-word source names."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, RouteCounts]:
+    def parse(cls, output: str) -> dict[RouteSource, RouteCounts]:
         """Parse the per-source counters."""
         return parse_route_counts(output)
 
 
 def parse_route_counts(
     output: str, *, multi_table: bool = False
-) -> dict[str, RouteCounts]:
+) -> dict[RouteSource, RouteCounts]:
     """Read source names from the left and four numeric columns from the right."""
     result: dict[str, RouteCounts] = {}
     for line in output.splitlines():
@@ -174,21 +191,21 @@ class StaticLookup(TypedDict):
 class StaticRoute(TypedDict, total=False):
     """Active recursive and directly connected targets, without transient ages."""
 
-    lookups: dict[str, StaticLookup]
+    lookups: dict[StaticVrf, StaticLookup]
     interfaces: list[str]
     distance: int
 
 
 @register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) ipv4 static")
 class ShowRouteVrfIpv4StaticParser(
-    BaseParser[dict[str, StaticRoute], "ShowRouteVrfIpv4StaticResultWithNulls"]
+    BaseParser[dict[Prefix, StaticRoute], "ShowRouteVrfIpv4StaticResultWithNulls"]
 ):
     """Parse active static targets within a VRF."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, StaticRoute]:
+    def parse(cls, output: str) -> dict[Prefix, StaticRoute]:
         """Group equal-cost targets by prefix and lookup VRF."""
         data = cast(ShowRouteResult, parse_route_table(output, _ROUTE))
         result: dict[str, StaticRoute] = {}

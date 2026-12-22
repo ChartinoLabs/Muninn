@@ -2,11 +2,12 @@
 
 import re
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,14 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_policy_map_interface import (
         ShowPolicyMapInterfaceResultWithNulls,
     )
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
+CurveNumber = Annotated[str, SchemaDoc("WRED curve number.")]
+QueueMeasure = Annotated[
+    str, SchemaDoc("Queue length measure, such as `high_watermark`.")
+]
+ClassName = Annotated[str, SchemaDoc("Class map name.")]
+Direction = Annotated[str, SchemaDoc("Policy direction, such as `input` or `output`.")]
 
 
 class Traffic(TypedDict):
@@ -34,12 +43,12 @@ class QueueLength(TypedDict):
 class ClassStats(TypedDict, total=False):
     """Policy class statistics."""
 
-    traffic: dict[str, Traffic]
-    wred_curves: dict[str, dict[str, Traffic]]
+    traffic: dict[CounterName, Traffic]
+    wred_curves: dict[CurveNumber, dict[CounterName, Traffic]]
     instantaneous_queue_packets: int
     details: str
     queue_id: int | str
-    queue_lengths: dict[str, QueueLength]
+    queue_lengths: dict[QueueMeasure, QueueLength]
 
 
 class Policy(TypedDict):
@@ -47,13 +56,13 @@ class Policy(TypedDict):
 
     installed: bool
     name: NotRequired[str]
-    classes: NotRequired[dict[str, ClassStats]]
+    classes: NotRequired[dict[ClassName, ClassStats]]
 
 
 class ShowPolicyMapInterfaceResult(TypedDict):
     """Policies by interface and direction."""
 
-    interfaces: dict[str, dict[str, Policy]]
+    interfaces: dict[InterfaceName, dict[Direction, Policy]]
 
 
 _TRAFFIC = {

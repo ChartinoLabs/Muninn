@@ -1,11 +1,12 @@
 """Parse IOS-XR show rsvp session detail."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +16,12 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_rsvp_session_detail import (
         ShowRsvpSessionDetailResultWithNulls,
     )
+
+LspId = Annotated[str, SchemaDoc("LSP ID.")]
+SessionType = Annotated[str, SchemaDoc("RSVP session type.")]
+Destination = Annotated[str, SchemaDoc("Destination IP address.")]
+TunnelId = Annotated[str, SchemaDoc("Tunnel ID.")]
+ExtendedTunnelId = Annotated[str, SchemaDoc("Extended tunnel ID.")]
 
 
 class FlowSpec(TypedDict):
@@ -59,10 +66,12 @@ class Session(TypedDict, total=False):
     psbs: int
     rsbs: int
     requests: int
-    lsps: dict[str, Lsp]
+    lsps: dict[LspId, Lsp]
 
 
-Sessions = dict[str, dict[str, dict[str, dict[str, Session]]]]
+Sessions = dict[
+    SessionType, dict[Destination, dict[TunnelId, dict[ExtendedTunnelId, Session]]]
+]
 
 
 def _label(info: Info, line: str) -> None:

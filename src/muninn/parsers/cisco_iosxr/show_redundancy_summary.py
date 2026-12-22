@@ -1,17 +1,22 @@
 """Parser for 'show redundancy summary' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_redundancy_summary import (
         ShowRedundancySummaryResultWithNulls,
     )
+
+PairType = Annotated[
+    str, SchemaDoc("Redundancy pair type, either `node` or `proc_group`.")
+]
 
 
 class RedundancyPairEntry(TypedDict):
@@ -43,7 +48,7 @@ class ShowRedundancySummaryResult(TypedDict):
     stable across ready / not-ready device states.
     """
 
-    pairs: dict[str, RedundancyPairEntry]
+    pairs: dict[PairType, RedundancyPairEntry]
 
 
 # Active and standby segments. The standby half is optional because the

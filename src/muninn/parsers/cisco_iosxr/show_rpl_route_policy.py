@@ -1,17 +1,29 @@
 """Parser for 'show rpl route-policy' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_rpl_route_policy import (
         ShowRplRoutePolicyResultWithNulls,
     )
+
+MatchAttribute = Annotated[
+    str, SchemaDoc("Match attribute in lowercase with words separated by underscores.")
+]
+SetAttribute = Annotated[
+    str,
+    SchemaDoc(
+        "Attribute set by the policy in lowercase with words separated by underscores."
+    ),
+]
+PolicyName = Annotated[str, SchemaDoc("Route policy name.")]
 
 
 class RoutePolicy(TypedDict):
@@ -32,8 +44,8 @@ class RoutePolicy(TypedDict):
 
     statements: list[str]
     conditions: NotRequired[list[str]]
-    references: NotRequired[dict[str, list[str]]]
-    set_actions: NotRequired[dict[str, list[str]]]
+    references: NotRequired[dict[MatchAttribute, list[str]]]
+    set_actions: NotRequired[dict[SetAttribute, list[str]]]
     applied_policies: NotRequired[list[str]]
     prepend_as_path: NotRequired[list[str]]
     terminal_actions: NotRequired[list[str]]
@@ -43,7 +55,7 @@ class RoutePolicy(TypedDict):
 class ShowRplRoutePolicyResult(TypedDict):
     """Schema for 'show rpl route-policy' parsed output, keyed by policy name."""
 
-    policies: dict[str, RoutePolicy]
+    policies: dict[PolicyName, RoutePolicy]
 
 
 # "route-policy NAME" or "route-policy NAME($a, $b)"

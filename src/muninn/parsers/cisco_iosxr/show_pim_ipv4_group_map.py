@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -28,7 +29,7 @@ class PimGroupMapEntry(TypedDict):
 
 
 # Parsed output keyed by group range (e.g. '224.0.1.1/32').
-ShowPimIpv4GroupMapResult = dict[str, PimGroupMapEntry]
+ShowPimIpv4GroupMapResult = dict[Prefix, PimGroupMapEntry]
 
 # Matches a PIM group-map table row.
 # Example: 224.0.1.1/32*       DM    perm     0      0.0.0.0
