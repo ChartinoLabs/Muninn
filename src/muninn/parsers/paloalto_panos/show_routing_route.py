@@ -1,12 +1,12 @@
 """Parser for 'show routing route' command on Palo Alto PAN-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import Prefix
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 class RoutingRouteEntry(TypedDict):
     """Schema for a single routing table entry."""
 
-    virtual_router: NotRequired[str]
+    virtual_router: str
     destination: str
     nexthop: NotRequired[str]
     flags: NotRequired[str]
@@ -28,7 +28,8 @@ class RoutingRouteEntry(TypedDict):
     next_as: NotRequired[str]
 
 
-ShowRoutingRouteResult = dict[Prefix, RoutingRouteEntry]
+VirtualRouter = Annotated[str, SchemaDoc("Virtual router name.")]
+ShowRoutingRouteResult = dict[VirtualRouter, dict[Prefix, list[RoutingRouteEntry]]]
 
 
 # Virtual router name line, e.g. "VIRTUAL ROUTER: VR_HANDOFF (id 3)"
@@ -68,6 +69,17 @@ def _find_column_positions(header_line: str) -> list[int]:
     return positions
 
 
+def _column_boundary(line: str, offset: int) -> int:
+    """Keep a wide value such as a seven-digit age in the column where it starts."""
+    while (
+        0 < offset < len(line)
+        and not line[offset - 1].isspace()
+        and not line[offset].isspace()
+    ):
+        offset += 1
+    return offset
+
+
 def _extract_column(line: str, positions: list[int], col_index: int) -> str:
     """Extract a column value from a fixed-width line.
 
@@ -79,12 +91,12 @@ def _extract_column(line: str, positions: list[int], col_index: int) -> str:
     Returns:
         Stripped column value, or empty string if the line is too short.
     """
-    start = positions[col_index]
+    start = _column_boundary(line, positions[col_index])
     if start >= len(line):
         return ""
     # End is the start of the next column, or end of line for the last column
     if col_index + 1 < len(positions):
-        end = positions[col_index + 1]
+        end = _column_boundary(line, positions[col_index + 1])
     else:
         end = len(line)
     return line[start:end].strip()
@@ -104,7 +116,7 @@ def _parse_route_line(
     line: str,
     positions: list[int],
     virtual_router: str | None,
-    result: dict[str, RoutingRouteEntry],
+    result: ShowRoutingRouteResult,
 ) -> None:
     """Parse a single route entry line and add it to the result dict."""
     destination = _extract_column(line, positions, _COL_DESTINATION)
@@ -113,6 +125,10 @@ def _parse_route_line(
     if "/" not in destination:
         return
 
+    if virtual_router is None:
+        msg = "Route row before virtual router heading"
+        raise ValueError(msg)
+
     nexthop = _extract_column(line, positions, _COL_NEXTHOP)
     metric = _extract_column(line, positions, _COL_METRIC)
     flags = _extract_column(line, positions, _COL_FLAGS)
@@ -120,12 +136,13 @@ def _parse_route_line(
     interface = _extract_column(line, positions, _COL_INTERFACE)
     next_as = _extract_column(line, positions, _COL_NEXT_AS)
 
-    entry: RoutingRouteEntry = {"destination": destination}
-    if virtual_router is not None:
-        entry["virtual_router"] = virtual_router
+    entry: RoutingRouteEntry = {
+        "destination": destination,
+        "virtual_router": virtual_router,
+    }
     if nexthop:
         entry["nexthop"] = nexthop
-    if flags or len(line) >= positions[_COL_AGE]:
+    if flags:
         entry["flags"] = flags
 
     if metric:
@@ -137,7 +154,8 @@ def _parse_route_line(
     if next_as:
         entry["next_as"] = next_as
 
-    result[destination] = entry
+    routes = result.setdefault(virtual_router, {})
+    routes.setdefault(destination, []).append(entry)
 
 
 def _is_skippable(stripped: str) -> bool:
@@ -161,8 +179,7 @@ class ShowRoutingRouteParser(
 ):
     """Parser for 'show routing route' command on Palo Alto PAN-OS.
 
-    Parses the routing table output into a dict-of-dicts keyed by
-    route destination/prefix (e.g. ``10.0.0.0/8``).
+    Groups routes by virtual router and destination prefix in printed order.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -175,18 +192,20 @@ class ShowRoutingRouteParser(
             output: Raw CLI output from command.
 
         Returns:
-            Dict of routing entries keyed by destination prefix.
+            Lists of routes keyed by virtual router and destination prefix.
 
         Raises:
-            ValueError: If no routing entries can be parsed.
+            ValueError: If a route precedes its router heading or no routes are found.
         """
-        result: dict[str, RoutingRouteEntry] = {}
+        result: ShowRoutingRouteResult = {}
         current_vr: str | None = None
         positions: list[int] | None = None
 
         for line in output.splitlines():
             stripped = line.strip()
 
+            if current_vr is not None and stripped.lower() == "total routes shown: 0":
+                result.setdefault(current_vr, {})
             if not stripped or _is_skippable(stripped):
                 continue
 
@@ -202,8 +221,8 @@ class ShowRoutingRouteParser(
             if positions is not None:
                 _parse_route_line(line, positions, current_vr, result)
 
-        if not result:
+        if not any(result.values()):
             msg = "No routing entries found in output"
             raise ValueError(msg)
 
-        return cast(ShowRoutingRouteResult, result)
+        return result

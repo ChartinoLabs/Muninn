@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from muninn.exceptions import ParseError
+from muninn.parsers.paloalto_panos.show_routing_route import ShowRoutingRouteParser
 from muninn.runtime import Muninn
 
 
@@ -155,7 +157,7 @@ def test_memory_sections(runtime: Muninn) -> None:
 
 
 def test_missing_fixed_columns(runtime: Muninn) -> None:
-    """Omit unprinted trailing columns and the missing router name."""
+    """Omit unprinted trailing columns."""
     lines = _capture("linux/nmcli_connection_show").splitlines()
     header, row = lines[:2]
     result = runtime.parse(
@@ -170,14 +172,37 @@ def test_missing_fixed_columns(runtime: Muninn) -> None:
     result = runtime.parse(
         "paloalto_panos",
         "show routing route",
-        header + "\n" + row[: header.index("nexthop")],
+        "\n".join([*lines[:7], row[: header.index("nexthop")]]),
     )
-    assert result["0.0.0.0/0"] == {"destination": "0.0.0.0/0"}
-    blank_flags = row.replace("A?B", "   ")
+    assert result["VR_HANDOFF"]["0.0.0.0/0"] == [
+        {"destination": "0.0.0.0/0", "virtual_router": "VR_HANDOFF"}
+    ]
+
+
+def test_route_before_virtual_router_heading() -> None:
+    """Reject routes without a virtual router even if a later table has one."""
+    output = _capture(
+        "paloalto_panos/show_routing_route", "002_host_and_internal_routes"
+    )
+    output = output.replace("VIRTUAL ROUTER: default (id 1)\n", "", 1)
+    with pytest.raises(
+        ParseError, match="Route row before virtual router heading"
+    ) as exc:
+        ShowRoutingRouteParser.parse(output)
+    assert isinstance(exc.value.__cause__, ValueError)
+
+
+def test_same_prefix_in_two_virtual_routers(runtime: Muninn) -> None:
+    """Keep the same destination separate across virtual routers."""
+    output = _capture("paloalto_panos/show_routing_route", "003_bgp_and_ospf_routes")
+    second = output.replace("default (id 1)", "blackhole (id 2)")
     result = runtime.parse(
-        "paloalto_panos", "show routing route", header + "\n" + blank_flags
+        "paloalto_panos", "show routing route", output + "\n" + second
     )
-    assert result["0.0.0.0/0"]["flags"] == ""
+    for router in ("default", "blackhole"):
+        routes = result[router]["10.9.1.0/24"]
+        assert [route["virtual_router"] for route in routes] == [router, router]
+        assert [route["flags"] for route in routes] == ["?B", "A Oi"]
 
 
 def test_management_name(runtime: Muninn) -> None:

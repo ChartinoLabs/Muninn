@@ -33,7 +33,8 @@ repos:
         args: [--no-sort-keys, --indent=4]
       - id: requirements-txt-fixer
       - id: trailing-whitespace
-        exclude: *arp_capture
+        # Preserve upstream captures byte for byte.
+        exclude: ^tests/parsers/(nxos/show_ip_arp_detail_vrf_all/003_repeated_address|paloalto_panos/show_routing_route/002_host_and_internal_routes)/input[.]txt$
   - repo: local
     hooks:
       - id: ruff-check
