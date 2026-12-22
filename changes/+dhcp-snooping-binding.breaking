@@ -1,7 +1,1 @@
-IOS and IOS-XE `show ip dhcp snooping binding` now use the same paths as `show ip source binding`. Under `interfaces[name]`, migrate each binding as follows.
-
-- `vlan[vlan]` → `vlans[vlan][mac][ip]`
-- `additional[vlan]["mac/ip"]` → `vlans[vlan][mac][ip]`
-- `static[vlan][mac] = ip` → `vlans[vlan][mac][ip]`
-
-Each entry contains `type` and `lease` (seconds or `"infinite"`). Duplicate bindings raise `ParseError`.
+IOS and IOS-XE `show ip dhcp snooping binding` now keeps several bindings on the same interface and VLAN. `interfaces[name].vlan[vlan]` → `interfaces[name].vlans[vlan][mac][ip]`. Each entry contains `type` and `lease` (seconds or `"infinite"`), and a duplicate binding raises `ParseError`.
