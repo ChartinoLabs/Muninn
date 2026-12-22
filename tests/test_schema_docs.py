@@ -1,11 +1,5 @@
-"""Dictionary keys must say what they are (rule 4 of the output conventions).
+"""Dictionary keys must say what they are (rule 4 of the output conventions)."""
 
-``undocumented_keys.json`` lists the parser modules that existed before this check and
-still have a plain ``str`` key. Remove a module once all its keys have a ``SchemaDoc``.
-Don't add new ones.
-"""
-
-import json
 import runpy
 import typing
 from pathlib import Path
@@ -17,7 +11,6 @@ from pydantic import BaseModel
 from muninn import Muninn, SchemaDoc
 from muninn.nulls import fill_nulls
 
-_KNOWN = Path(__file__).with_name("undocumented_keys.json")
 _SCRIPTS = Path(__file__).parent.parent / "scripts"
 
 
@@ -37,20 +30,18 @@ def _has_plain_key(hint: Any, seen: set[Any]) -> bool:  # noqa: ANN401
 
 
 def test_dictionary_keys_are_documented() -> None:
-    """Only the listed modules may have a key without a description."""
+    """Every parser describes its dictionary keys."""
     runtime = Muninn()
     runtime.load_builtin_parsers()
     parsers = {spec.parser_cls for spec in runtime.registry.list_command_specs()}
-    actual = {
-        parser.__module__.removeprefix("muninn.parsers.")
+    undocumented = {
+        parser.__module__
         for parser in parsers
         if _has_plain_key(
             typing.get_type_hints(parser.parse, include_extras=True)["return"], set()
         )
     }
-    known = set(json.loads(_KNOWN.read_text()))
-    assert not actual - known, "describe these parsers' keys with SchemaDoc"
-    assert not known - actual, f"documented now, remove from {_KNOWN.name}"
+    assert not undocumented, "describe these parsers' keys with SchemaDoc"
 
 
 _Key = Annotated[str, SchemaDoc("Neighbor's ID.")]

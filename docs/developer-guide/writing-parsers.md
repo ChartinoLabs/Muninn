@@ -85,16 +85,16 @@ Describe every dictionary key with `SchemaDoc`, or use a ready-made key type fro
 ```python
 from typing import Annotated, TypedDict
 
-from muninn.schema import SchemaDoc, VrfName
+from muninn.schema import SchemaDoc, SequenceNumber
 
-ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
+RouteMapName = Annotated[str, SchemaDoc("Route map name.")]
 
 
-class ShowIpOspfResult(TypedDict):
-    vrfs: dict[VrfName, dict[ProcessId, OspfProcessEntry]]
+class ShowRouteMapResult(TypedDict):
+    route_maps: dict[RouteMapName, dict[SequenceNumber, RouteMapEntry]]
 ```
 
-The test suite fails for a new parser with an undescribed key. Existing parsers that still have one are listed in `tests/undocumented_keys.json`; remove a parser from that list when you describe its keys.
+The test suite fails for a parser with an undescribed key.
 
 #### Primary Schema and Generated Types
 
