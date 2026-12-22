@@ -17,7 +17,7 @@ class VplsPathWithNulls(TypedDict):
 
 
 class VplsSectionWithNulls(TypedDict):
-    """VPLS routes by network, next hop and occurrence."""
+    """VPLS routes by network and next hop, with paths in printed order."""
 
     default_vrf: str | None
     routes: dict[
@@ -26,14 +26,7 @@ class VplsSectionWithNulls(TypedDict):
             SchemaDoc(text="VPLS network from the Network column, such as `1:1/32`."),
         ],
         dict[
-            Annotated[str, SchemaDoc(text="Next-hop address.")],
-            dict[
-                Annotated[
-                    str,
-                    SchemaDoc(text="Path number within the next hop, starting at 1."),
-                ],
-                VplsPathWithNulls,
-            ],
+            Annotated[str, SchemaDoc(text="Next-hop address.")], list[VplsPathWithNulls]
         ],
     ]
 
@@ -58,20 +51,14 @@ class UnicastPathWithNulls(TypedDict):
 
 
 class VpnSectionWithNulls(TypedDict):
-    """VPNv4 or VPNv6 routes by network, next hop and occurrence."""
+    """VPNv4 or VPNv6 routes by network and next hop, with paths in printed order."""
 
     default_vrf: str | None
     routes: dict[
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         dict[
             Annotated[str, SchemaDoc(text="Next-hop address.")],
-            dict[
-                Annotated[
-                    str,
-                    SchemaDoc(text="Path number within the next hop, starting at 1."),
-                ],
-                UnicastPathWithNulls,
-            ],
+            list[UnicastPathWithNulls],
         ],
     ]
 
@@ -85,18 +72,12 @@ class VpnResultWithNulls(TypedDict):
 
 
 class UnicastResultWithNulls(TypedDict):
-    """Single VRF routes by network, next hop and occurrence."""
+    """Single VRF routes by network and next hop, with paths in printed order."""
 
     routes: dict[
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         dict[
             Annotated[str, SchemaDoc(text="Next-hop address.")],
-            dict[
-                Annotated[
-                    str,
-                    SchemaDoc(text="Path number within the next hop, starting at 1."),
-                ],
-                UnicastPathWithNulls,
-            ],
+            list[UnicastPathWithNulls],
         ],
     ]

@@ -36,12 +36,7 @@ class ProxyBindingVrfModel(MuninnModel):
 class ShowDhcpIpv4ProxyBindingModel(MuninnModel):
     """Schema for 'show dhcp ipv4 proxy binding' parsed output."""
 
-    vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when the VRF column is blank.")
-        ],
-        ProxyBindingVrfModel,
-    ]
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], ProxyBindingVrfModel]
 
     @classmethod
     def parse(cls, output: str) -> Self:

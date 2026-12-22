@@ -18,9 +18,10 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr.show_bgp_summary import split_af_sections
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
-from muninn.schema import NeighborAddress, SchemaDoc
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -29,11 +30,7 @@ if TYPE_CHECKING:
     )
 
 SummaryVrf = Annotated[
-    str, SchemaDoc("VRF name or `default` when no VRF heading is shown.")
-]
-SummaryFamily = Annotated[
-    str,
-    SchemaDoc("Address family or `default` when no address family heading is shown."),
+    str, SchemaDoc("VRF name or `default` when IOS-XR omits the default VRF heading.")
 ]
 InstanceName = Annotated[str, SchemaDoc("BGP instance name.")]
 
@@ -93,7 +90,7 @@ class AddressFamilyEntry(TypedDict):
 class InstanceEntry(TypedDict):
     """Schema for a single BGP instance."""
 
-    address_families: dict[SummaryFamily, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ShowBgpInstanceAllSummaryResult(TypedDict):
@@ -403,39 +400,6 @@ def _split_instance_sections(
     return sections
 
 
-def _split_af_sections(
-    lines: list[str],
-) -> list[tuple[str, list[str]]]:
-    """Split lines into address-family sections within an instance.
-
-    Returns a list of (af_name, lines) tuples.  If no explicit
-    ``Address Family:`` headers exist, treats everything as ``default``.
-    """
-    sections: list[tuple[str, list[str]]] = []
-    current_af: str | None = None
-    current_lines: list[str] = []
-    has_af_header = False
-
-    for line in lines:
-        stripped = line.strip()
-        m = _ADDRESS_FAMILY_RE.match(stripped)
-        if m:
-            has_af_header = True
-            if current_af is not None:
-                sections.append((current_af, current_lines))
-            current_af = m.group(1)
-            current_lines = []
-        else:
-            current_lines.append(line)
-
-    if has_af_header and current_af is not None:
-        sections.append((current_af, current_lines))
-    elif not has_af_header:
-        sections.append(("default", lines))
-
-    return sections
-
-
 def _split_vrf_sections(
     lines: list[str],
 ) -> list[tuple[str, list[str]]]:
@@ -471,7 +435,7 @@ def _split_vrf_sections(
 
 def _parse_instance_block(lines: list[str]) -> InstanceEntry:
     """Parse all AF/VRF sections within a single BGP instance."""
-    af_sections = _split_af_sections(lines)
+    af_sections = split_af_sections(lines, "IPv4 Unicast")
     address_families: dict[str, AddressFamilyEntry] = {}
 
     for af_name, af_lines in af_sections:

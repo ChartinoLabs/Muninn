@@ -68,7 +68,10 @@ class AddressFamilyEntryModel(MuninnModel):
 
     vrfs: dict[
         Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF heading is shown.")
+            str,
+            SchemaDoc(
+                text="VRF name or `default` when IOS-XR omits the default VRF heading."
+            ),
         ],
         VrfEntryModel,
     ]
@@ -78,12 +81,7 @@ class InstanceEntryModel(MuninnModel):
     """Schema for a single BGP instance."""
 
     address_families: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Address family or `default` when no address family heading is shown."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         AddressFamilyEntryModel,
     ]
 

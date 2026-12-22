@@ -197,9 +197,17 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_evpn_evi_mac_private/003_multiple_bindings/expected.json",
         "cisco_iosxr/show_evpn_evi_mac_private/004_srv6_history/expected.json",
         # BGP paths can share a network and next hop within one RD, as in
-        # the EVPN capture. Neither table prints a unique path ID.
+        # the EVPN capture. These tables do not print a unique path ID.
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
         "cisco_iosxr/show_bgp_l2vpn_evpn/001_basic/expected.json",
+        "cisco_iosxr/show_bgp_instance_all_vrf_default_ipv4_unicast/001_no_rd/expected.json",
+        "cisco_iosxr/show_bgp_instance_all_vrf_default_vpnv4_unicast/001_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_l2vpn_vpls/001_xrd/expected.json",
+        "cisco_iosxr/show_bgp_vpnv4_unicast/001_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_vpnv4_unicast_vrf/001_rd_excerpt/expected.json",
+        "cisco_iosxr/show_bgp_vpnv6_unicast/001_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_vpnv6_unicast/002_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_vrf_ipv4_unicast/001_xrd/expected.json",
         # Connected routes omit the gateway and ECMP paths can share an interface.
         "cisco_iosxr/show_ip_route/001_ospf_ecmp_connected/expected.json",
         "cisco_iosxr/show_ip_route/002_mixed_protocols_ecmp/expected.json",

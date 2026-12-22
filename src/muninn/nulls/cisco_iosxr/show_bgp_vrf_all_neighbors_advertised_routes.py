@@ -35,9 +35,4 @@ class VrfEntryWithNulls(TypedDict):
 class ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls(TypedDict):
     """Schema for 'show bgp vrf all neighbors advertised-routes' parsed output."""
 
-    vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
-        ],
-        VrfEntryWithNulls,
-    ]
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryWithNulls]

@@ -10,22 +10,18 @@ neighbor" from "VRF not present".
 """
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import Prefix, SchemaDoc
+from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_neighbors_advertised_routes import (
         ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls,
     )
-
-AdvertisedVrf = Annotated[
-    str, SchemaDoc("VRF name or `default` when no VRF name is shown.")
-]
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +53,7 @@ class VrfEntry(TypedDict):
 class ShowBgpVrfAllNeighborsAdvertisedRoutesResult(TypedDict):
     """Schema for 'show bgp vrf all neighbors advertised-routes' parsed output."""
 
-    vrfs: dict[AdvertisedVrf, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # ---------------------------------------------------------------------------
@@ -180,18 +176,16 @@ def _split_vrf_sections(
 
     Returns a list of (vrf_name, lines) tuples.  When no explicit ``VRF:``
     headers are present, attempts to derive the VRF name from the Route
-    Distinguisher line, falling back to ``default``.
+    Distinguisher line.
     """
     sections: list[tuple[str, list[str]]] = []
     current_vrf: str | None = None
     current_lines: list[str] = []
-    has_vrf_headers = False
 
     for line in lines:
         stripped = line.strip()
         vrf_match = _VRF_HEADER_RE.match(stripped)
         if vrf_match:
-            has_vrf_headers = True
             if current_vrf is not None:
                 sections.append((current_vrf, current_lines))
             current_vrf = vrf_match.group(1)
@@ -199,18 +193,21 @@ def _split_vrf_sections(
         else:
             current_lines.append(line)
 
-    if has_vrf_headers and current_vrf is not None:
+    if current_vrf is not None:
         sections.append((current_vrf, current_lines))
-    elif not has_vrf_headers:
+    elif any(_COLUMN_HEADER_RE.match(line.strip()) for line in lines) and all(
+        _is_noise_line(line.strip()) for line in lines
+    ):
+        # A table heading alone reports no VRF sections.
+        return []
+    else:
         # No VRF headers: try to find VRF name from RD line
-        vrf_name = "default"
-        for line in current_lines:
-            stripped = line.strip()
-            if _RD_RE.match(stripped):
-                extracted = _extract_vrf_name_from_rd(stripped)
-                if extracted:
-                    vrf_name = extracted
-                break
+        rd = next(
+            (line.strip() for line in current_lines if _RD_RE.match(line.strip())), ""
+        )
+        vrf_name = _extract_vrf_name_from_rd(rd)
+        if not vrf_name:
+            raise ValueError("Missing VRF for BGP advertised routes")
         sections.append((vrf_name, current_lines))
 
     return sections
@@ -252,10 +249,6 @@ class ShowBgpVrfAllNeighborsAdvertisedRoutesParser(
         """
         raw_lines = output.splitlines()
         vrf_sections = _split_vrf_sections(raw_lines)
-
-        if not vrf_sections:
-            msg = "No BGP advertised routes data found in output"
-            raise ValueError(msg)
 
         vrfs: dict[str, VrfEntry] = {}
         for vrf_name, section_lines in vrf_sections:

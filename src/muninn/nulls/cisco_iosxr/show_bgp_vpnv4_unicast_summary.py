@@ -64,11 +64,6 @@ class ShowBgpSummaryResultWithNulls(TypedDict):
     """Schema for 'show bgp summary' parsed output on IOS-XR."""
 
     address_families: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Address family or `default` when no address family heading is shown."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         AddressFamilyEntryWithNulls,
     ]

@@ -39,12 +39,7 @@ class VrfEntryModel(MuninnModel):
 class ShowBgpVrfAllNeighborsAdvertisedRoutesModel(MuninnModel):
     """Schema for 'show bgp vrf all neighbors advertised-routes' parsed output."""
 
-    vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
-        ],
-        VrfEntryModel,
-    ]
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryModel]
 
     @classmethod
     def parse(cls, output: str) -> Self:
