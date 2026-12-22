@@ -24,6 +24,8 @@ repos:
         args: [--allow-missing-credentials]
       - id: detect-private-key
       - id: end-of-file-fixer
+        # Preserve the upstream Genie capture byte for byte.
+        exclude: &arp_capture ^tests/parsers/nxos/show_ip_arp_detail_vrf_all/003_repeated_address/input[.]txt$
       - id: forbid-submodules
       - id: name-tests-test
         args: [--pytest-test-first]
@@ -31,6 +33,7 @@ repos:
         args: [--no-sort-keys, --indent=4]
       - id: requirements-txt-fixer
       - id: trailing-whitespace
+        exclude: *arp_capture
   - repo: local
     hooks:
       - id: ruff-check
