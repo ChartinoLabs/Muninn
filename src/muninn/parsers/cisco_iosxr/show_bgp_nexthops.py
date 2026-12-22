@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 from ._routing_fields import read_fields
@@ -14,9 +14,6 @@ from ._routing_fields import read_fields
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_nexthops import ResultWithNulls
 
-SummaryVrf = Annotated[
-    str, SchemaDoc("VRF name or `default` when no VRF heading is shown.")
-]
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 
 
@@ -58,7 +55,7 @@ class Nexthop(TypedDict, total=False):
 class Result(TypedDict):
     """Next hops by VRF and address."""
 
-    vrfs: dict[SummaryVrf, dict[NextHopAddress, Nexthop]]
+    vrfs: dict[VrfName, dict[NextHopAddress, Nexthop]]
 
 
 _FIELDS = {
@@ -145,8 +142,10 @@ class ShowBgpNexthopsParser(BaseParser[Result, "ResultWithNulls"]):
         for block in re.split(r"(?m)^[ \t]*Nexthop: ", output)[1:]:
             address, *lines = map(str.strip, block.splitlines())
             vrf = next(
-                (line[5:] for line in lines if line.startswith("VRF: ")), "default"
+                (line[5:].strip() for line in lines if line.startswith("VRF: ")), None
             )
+            if not vrf:
+                raise ValueError("Missing VRF for BGP next hop")
             hop: Nexthop = {}
             label = ""
             for line in lines:

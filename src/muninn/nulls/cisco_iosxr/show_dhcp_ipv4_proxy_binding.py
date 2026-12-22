@@ -32,9 +32,4 @@ class ProxyBindingVrfWithNulls(TypedDict):
 class ShowDhcpIpv4ProxyBindingResultWithNulls(TypedDict):
     """Schema for 'show dhcp ipv4 proxy binding' parsed output."""
 
-    vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when the VRF column is blank.")
-        ],
-        ProxyBindingVrfWithNulls,
-    ]
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], ProxyBindingVrfWithNulls]

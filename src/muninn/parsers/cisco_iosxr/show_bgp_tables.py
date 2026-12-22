@@ -1,7 +1,7 @@
 """IOS XR VPLS, VPN and VRF IPv4 BGP tables, grouped by RD, prefix and next hop."""
 
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
@@ -22,9 +22,6 @@ VplsNetwork = Annotated[
     str, SchemaDoc("VPLS network from the Network column, such as `1:1/32`.")
 ]
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
-PathNumber = Annotated[
-    str, SchemaDoc("Path number within the next hop, starting at 1.")
-]
 RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
 
 
@@ -48,10 +45,10 @@ class UnicastPath(TypedDict):
 
 
 class VplsSection(TypedDict):
-    """VPLS routes by network, next hop and occurrence."""
+    """VPLS routes by network and next hop, with paths in printed order."""
 
     default_vrf: NotRequired[str]
-    routes: dict[VplsNetwork, dict[NextHopAddress, dict[PathNumber, VplsPath]]]
+    routes: dict[VplsNetwork, dict[NextHopAddress, list[VplsPath]]]
 
 
 class VplsResult(TypedDict):
@@ -61,10 +58,10 @@ class VplsResult(TypedDict):
 
 
 class VpnSection(TypedDict):
-    """VPNv4 or VPNv6 routes by network, next hop and occurrence."""
+    """VPNv4 or VPNv6 routes by network and next hop, with paths in printed order."""
 
     default_vrf: NotRequired[str]
-    routes: dict[Prefix, dict[NextHopAddress, dict[PathNumber, UnicastPath]]]
+    routes: dict[Prefix, dict[NextHopAddress, list[UnicastPath]]]
 
 
 class VpnResult(TypedDict):
@@ -74,9 +71,9 @@ class VpnResult(TypedDict):
 
 
 class UnicastResult(TypedDict):
-    """Single VRF routes by network, next hop and occurrence."""
+    """Single VRF routes by network and next hop, with paths in printed order."""
 
-    routes: dict[Prefix, dict[NextHopAddress, dict[PathNumber, UnicastPath]]]
+    routes: dict[Prefix, dict[NextHopAddress, list[UnicastPath]]]
 
 
 def _unicast(line: str) -> UnicastPath:
@@ -106,12 +103,12 @@ def _vpls(line: str) -> VplsPath:
     }
 
 
-T = TypeVar("T", bound=Mapping[str, object])
+T = TypeVar("T")
 
 
 def _routes(
     lines: list[str], parse_path: Callable[[str], T]
-) -> dict[str, dict[str, dict[str, T]]]:
+) -> dict[str, dict[str, list[T]]]:
     """Retain repeated next hops, including indistinguishable reflected paths."""
     groups: dict[str, dict[str, list[T]]] = {}
     network = ""
@@ -137,29 +134,7 @@ def _routes(
             raise ValueError(msg)
         groups.setdefault(network, {}).setdefault(hop, []).append(parse_path(line))
 
-    # Number within a single next hop, independent of display order or MPLS labels.
-    return {
-        prefix: {
-            hop: {str(i): row for i, row in enumerate(sorted(rows, key=_path_order), 1)}
-            for hop, rows in hops.items()
-        }
-        for prefix, hops in groups.items()
-    }
-
-
-def _path_order(row: Mapping[str, object]) -> tuple[str, ...]:
-    """Exclude router-assigned labels from path ordering."""
-    return tuple(
-        str(row.get(field, ""))
-        for field in (
-            "as_path",
-            "origin",
-            "metric",
-            "local_preference",
-            "weight",
-            "status_codes",
-        )
-    )
+    return groups
 
 
 @register(OS.CISCO_IOSXR, "show bgp l2vpn vpls")

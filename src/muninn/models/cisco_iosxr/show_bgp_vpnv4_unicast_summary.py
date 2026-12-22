@@ -8,6 +8,7 @@ from typing import Annotated, Self
 from muninn.models import MuninnModel
 from muninn.parsers.cisco_iosxr.show_bgp_vpnv4_unicast_summary import (
     ShowBgpVpnv4UnicastSummaryParser,
+    ShowBgpVpnv6UnicastSummaryParser,
 )
 from muninn.schema import SchemaDoc
 
@@ -67,12 +68,7 @@ class ShowBgpVpnv4UnicastSummaryModel(MuninnModel):
     """Schema for 'show bgp summary' parsed output on IOS-XR."""
 
     address_families: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Address family or `default` when no address family heading is shown."
-            ),
-        ],
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         AddressFamilyEntryModel,
     ]
 
@@ -80,3 +76,17 @@ class ShowBgpVpnv4UnicastSummaryModel(MuninnModel):
     def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowBgpVpnv4UnicastSummaryParser``."""
         return cls.model_validate(ShowBgpVpnv4UnicastSummaryParser.parse(output))
+
+
+class ShowBgpVpnv6UnicastSummaryModel(MuninnModel):
+    """Schema for 'show bgp summary' parsed output on IOS-XR."""
+
+    address_families: dict[
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+        AddressFamilyEntryModel,
+    ]
+
+    @classmethod
+    def parse(cls, output: str) -> Self:
+        """Parse CLI output with ``ShowBgpVpnv6UnicastSummaryParser``."""
+        return cls.model_validate(ShowBgpVpnv6UnicastSummaryParser.parse(output))

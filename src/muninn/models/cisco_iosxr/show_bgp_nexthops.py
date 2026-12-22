@@ -49,9 +49,7 @@ class ShowBgpNexthopsModel(MuninnModel):
     """Next hops by VRF and address."""
 
     vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF heading is shown.")
-        ],
+        Annotated[str, SchemaDoc(text="VRF name.")],
         dict[Annotated[str, SchemaDoc(text="Next-hop address.")], NexthopModel],
     ]
 

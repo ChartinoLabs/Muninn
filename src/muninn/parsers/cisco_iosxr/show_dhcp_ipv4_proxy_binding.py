@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
-from muninn.schema import InterfaceName, SchemaDoc
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -17,9 +17,6 @@ if TYPE_CHECKING:
     )
 
 ClientMac = Annotated[str, SchemaDoc("Client's MAC address.")]
-ProxyVrf = Annotated[
-    str, SchemaDoc("VRF name or `default` when the VRF column is blank.")
-]
 
 
 class ProxyBindingEntry(TypedDict):
@@ -40,7 +37,7 @@ class ProxyBindingVrf(TypedDict):
 class ShowDhcpIpv4ProxyBindingResult(TypedDict):
     """Schema for 'show dhcp ipv4 proxy binding' parsed output."""
 
-    vrfs: dict[ProxyVrf, ProxyBindingVrf]
+    vrfs: dict[VrfName, ProxyBindingVrf]
 
 
 @register(OS.CISCO_IOSXR, "show dhcp ipv4 proxy binding")
@@ -57,8 +54,7 @@ class ShowDhcpIpv4ProxyBindingParser(
     """Parser for 'show dhcp ipv4 proxy binding' on Cisco IOS-XR.
 
     Columns are split on whitespace rather than fixed widths because long
-    interface names overflow into the VRF column. A blank VRF cell is
-    keyed as ``default`` rather than dropping the row.
+    interface names overflow into the VRF column.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.DHCP})
@@ -85,7 +81,7 @@ class ShowDhcpIpv4ProxyBindingParser(
             Bindings keyed by VRF, interface, then client MAC address.
 
         Raises:
-            ValueError: If no binding rows are found.
+            ValueError: If no binding rows are found or a row lacks a VRF.
         """
         vrfs: dict[str, ProxyBindingVrf] = {}
 
@@ -96,7 +92,10 @@ class ShowDhcpIpv4ProxyBindingParser(
             interface = canonical_interface_name(
                 match.group("interface"), os=OS.CISCO_IOSXR
             )
-            vrf = vrfs.setdefault(match.group("vrf") or "default", {"interfaces": {}})
+            vrf_name = match.group("vrf")
+            if not vrf_name:
+                raise ValueError("Missing VRF for DHCPv4 proxy binding")
+            vrf = vrfs.setdefault(vrf_name, {"interfaces": {}})
             vrf["interfaces"].setdefault(interface, {})[match.group("mac").lower()] = {
                 "ip_address": match.group("ip"),
                 "state": match.group("state"),

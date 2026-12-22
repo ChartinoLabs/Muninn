@@ -4,9 +4,7 @@ IOS-XR ``show bgp summary`` displays BGP process information followed by a
 neighbor table.  The output may be preceded by an optional timestamp line and
 may contain one or more Address Family sections within a BGP instance.
 
-This parser produces a flat structure when no address-family sections are
-present (the common ``show bgp summary`` case) or a per-address-family
-structure when multiple AF blocks appear.
+Printed address family headings take precedence over the command family.
 """
 
 import re
@@ -17,16 +15,11 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
-from muninn.schema import NeighborAddress, SchemaDoc
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_summary import ShowBgpSummaryResultWithNulls
-
-SummaryFamily = Annotated[
-    str,
-    SchemaDoc("Address family or `default` when no address family heading is shown."),
-]
 
 
 class NeighborEntry(TypedDict):
@@ -78,7 +71,7 @@ class AddressFamilyEntry(TypedDict):
 class ShowBgpSummaryResult(TypedDict):
     """Schema for 'show bgp summary' parsed output on IOS-XR."""
 
-    address_families: dict[SummaryFamily, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 # ---------------------------------------------------------------------------
@@ -420,18 +413,11 @@ def _parse_af_block(lines: list[str]) -> AddressFamilyEntry:
     return result
 
 
-def _split_af_sections(
+def split_af_sections(
     lines: list[str],
+    command_family: str,
 ) -> list[tuple[str, list[str]]]:
-    """Split lines into address-family sections.
-
-    Returns a list of (af_name, lines) tuples.  If no explicit
-    ``Address Family:`` headers exist, the entire block is treated as
-    a single section named ``default``.
-    """
-    # Default AF name used when there is no explicit Address Family header
-    default_af_name = "default"
-
+    """Use the command family only when the output has no family headings."""
     sections: list[tuple[str, list[str]]] = []
     current_af: str | None = None
     current_lines: list[str] = []
@@ -452,26 +438,15 @@ def _split_af_sections(
     if has_af_header and current_af is not None:
         sections.append((current_af, current_lines))
     elif not has_af_header:
-        # No AF headers found — treat everything as default
-        sections.append((default_af_name, lines))
+        sections.append((command_family, lines))
 
     return sections
 
 
-@register(OS.CISCO_IOSXR, "show bgp ipv4 labeled-unicast summary")
-@register(OS.CISCO_IOSXR, "show bgp l2vpn vpws summary")
-@register(OS.CISCO_IOSXR, "show bgp l2vpn vpls summary")
-@register(OS.CISCO_IOSXR, "show bgp summary")
-class ShowBgpSummaryParser(
-    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
-):
-    """Parser for 'show bgp summary' on Cisco IOS-XR.
+class BgpSummaryMixin:
+    """Parse IOS-XR summary tables with or without address family headings."""
 
-    Parses BGP process information, speaker table, and neighbor summary
-    table.  Supports both single-AF and multi-AF output formats, as well
-    as IPv6 neighbor address wrapping.
-    """
-
+    command_family: ClassVar[str]
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
 
     # Compiled regex patterns as class attributes
@@ -508,7 +483,7 @@ class ShowBgpSummaryParser(
                 continue
             cleaned.append(line)
 
-        af_sections = _split_af_sections(cleaned)
+        af_sections = split_af_sections(cleaned, cls.command_family)
 
         if not af_sections:
             msg = "No BGP summary data found in output"
@@ -520,3 +495,39 @@ class ShowBgpSummaryParser(
             address_families[af_name] = af_entry
 
         return {"address_families": address_families}
+
+
+@register(OS.CISCO_IOSXR, "show bgp summary")
+class ShowBgpSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp summary' on Cisco IOS-XR."""
+
+    command_family = "IPv4 Unicast"
+
+
+@register(OS.CISCO_IOSXR, "show bgp ipv4 labeled-unicast summary")
+class ShowBgpIpv4LabeledUnicastSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp ipv4 labeled-unicast summary' on Cisco IOS-XR."""
+
+    command_family = "IPv4 Labeled-unicast"
+
+
+@register(OS.CISCO_IOSXR, "show bgp l2vpn vpws summary")
+class ShowBgpL2vpnVpwsSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp l2vpn vpws summary' on Cisco IOS-XR."""
+
+    command_family = "L2VPN VPWS"
+
+
+@register(OS.CISCO_IOSXR, "show bgp l2vpn vpls summary")
+class ShowBgpL2vpnVplsSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp l2vpn vpls summary' on Cisco IOS-XR."""
+
+    command_family = "L2VPN VPLS"

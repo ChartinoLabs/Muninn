@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from muninn import Muninn
+from muninn import Muninn, ParseError
 
 
 def _capture(command: str) -> str:
@@ -64,9 +64,9 @@ def test_instance_neighbor_heading(runtime: Muninn) -> None:
 
     def vrf(output: str) -> dict:
         result = runtime.parse("ios-xr", "show bgp instance all summary", output)
-        return result["instances"]["default"]["address_families"]["default"]["vrfs"][
-            "default"
-        ]
+        return result["instances"]["default"]["address_families"]["IPv4 Unicast"][
+            "vrfs"
+        ]["default"]
 
     assert "neighbors" not in vrf(before)
     assert vrf(before + heading + after.splitlines()[0])["neighbors"] == {}
@@ -139,27 +139,42 @@ def test_disabled_offload(runtime: Muninn) -> None:
     assert next(iter(sessions.values()))["hardware_offload"] is False
 
 
-def test_nexthop_without_vrf(runtime: Muninn) -> None:
-    """A missing VRF heading puts the next hop in the default VRF."""
-    text = _capture("show_bgp_nexthops_10.4.16.16").replace("  VRF: default\n", "")
-    result = runtime.parse("ios-xr", "show bgp nexthops 10.4.16.16", text)
-    assert "10.4.16.16" in result["vrfs"]["default"]
+@pytest.mark.parametrize(
+    ("command", "capture", "name"),
+    [
+        (
+            "show bgp nexthops 10.4.16.16",
+            "show_bgp_nexthops_10.4.16.16",
+            "VRF: default",
+        ),
+        (
+            "show bgp vrf all neighbors 10.0.0.1 advertised-routes",
+            "show_bgp_vrf_all_neighbors_advertised_routes",
+            "(default for vrf VRF_NAME:9196)",
+        ),
+        (
+            "show dhcp ipv4 proxy binding",
+            "show_dhcp_ipv4_proxy_binding",
+            "DHCP-VRF",
+        ),
+        (
+            "show dhcp ipv4 proxy binding interface GigabitEthernet 0/0/0/0.2002",
+            "show_dhcp_ipv4_proxy_binding_interface",
+            "DHCP-VRF",
+        ),
+    ],
+)
+def test_missing_vrf(runtime: Muninn, command: str, capture: str, name: str) -> None:
+    """Reject data without its printed VRF identifier."""
+    raw = _capture(capture)
+    with pytest.raises(ParseError, match="Missing VRF"):
+        runtime.parse("cisco_iosxr", command, raw.replace(name, ""))
 
 
-def test_advertised_routes_without_vrf(runtime: Muninn) -> None:
-    """Use the default VRF when the route distinguisher omits the VRF name."""
-    text = _capture("show_bgp_vrf_all_neighbors_advertised_routes").replace(
-        " (default for vrf VRF_NAME:9196)", ""
-    )
-    result = runtime.parse(
-        "ios-xr", "show bgp vrf all neighbors 10.244.28.102 advertised-routes", text
-    )
-    assert "0.0.0.0/0" in result["vrfs"]["default"]["prefixes"]
-
-
-def test_proxy_binding_without_vrf(runtime: Muninn) -> None:
-    """Keep a proxy binding with a blank VRF column."""
-    text = _capture("show_dhcp_ipv4_proxy_binding").replace("DHCP-VRF", "")
-    result = runtime.parse("ios-xr", "show dhcp ipv4 proxy binding", text)
-    interfaces = result["vrfs"]["default"]["interfaces"]
-    assert "58ac.7881.ab02" in interfaces["GigabitEthernet0/0/0/0.2002"]
+def test_advertised_routes_heading_only(runtime: Muninn) -> None:
+    """An empty table has no VRF entry to name."""
+    raw = _capture("show_bgp_vrf_all_neighbors_advertised_routes")
+    heading = raw.partition("Route Distinguisher:")[0]
+    assert runtime.parse(
+        "cisco_iosxr", "show bgp vrf all neighbors 10.0.0.1 advertised-routes", heading
+    ) == {"vrfs": {}}
