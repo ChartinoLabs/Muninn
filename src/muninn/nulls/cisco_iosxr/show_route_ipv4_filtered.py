@@ -9,25 +9,26 @@ from muninn.schema import SchemaDoc
 
 
 class BgpPathWithNulls(TypedDict):
-    """BGP path attributes."""
+    """One BGP path with its administrative distance and metric."""
 
-    distance: int | None
-    metric: int | None
+    next_hop: Annotated[str | None, SchemaDoc(text="Next-hop address.")]
+    interface: Annotated[str | None, SchemaDoc(text="Interface name.")]
+    vrf: Annotated[str | None, SchemaDoc(text="Next-hop VRF name.")]
+    distance: int
+    metric: int
+
+
+class BgpRouteWithNulls(TypedDict):
+    """Active BGP paths in printed order."""
+
+    next_hops: list[BgpPathWithNulls]
 
 
 ShowRouteVrfAllIpv4BgpResultWithNulls = dict[
     Annotated[str, SchemaDoc(text="VRF name.")],
     dict[
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
-        dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Next-hop VRF name or the destination VRF name when omitted."
-                ),
-            ],
-            dict[Annotated[str, SchemaDoc(text="Next-hop address.")], BgpPathWithNulls],
-        ],
+        BgpRouteWithNulls,
     ],
 ]
 
@@ -64,28 +65,18 @@ ShowRouteVrfDefaultIpv4SummaryResultWithNulls = dict[
 ]
 
 
-class StaticLookupWithNulls(TypedDict):
-    """Active target addresses in one recursive lookup table."""
+class FilteredNextHopWithNulls(TypedDict):
+    """One active path, with no address for a directly connected interface."""
 
-    next_hops: list[str]
+    next_hop: Annotated[str | None, SchemaDoc(text="Next-hop address.")]
+    interface: Annotated[str | None, SchemaDoc(text="Interface name.")]
+    vrf: Annotated[str | None, SchemaDoc(text="Next-hop VRF name.")]
 
 
 class StaticRouteWithNulls(TypedDict):
-    """Active recursive and directly connected targets, without transient ages."""
+    """Active static paths in printed order and their shared distance."""
 
-    lookups: (
-        dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Next-hop VRF name or `<local>` when no lookup VRF is shown."
-                ),
-            ],
-            StaticLookupWithNulls,
-        ]
-        | None
-    )
-    interfaces: list[str] | None
+    next_hops: list[FilteredNextHopWithNulls]
     distance: int | None
 
 

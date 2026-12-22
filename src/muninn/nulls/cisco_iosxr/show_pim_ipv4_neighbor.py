@@ -26,9 +26,7 @@ class ShowPimIpv4NeighborResultWithNulls(TypedDict):
     """Schema for 'show pim ipv4 neighbor' parsed output on IOS-XR."""
 
     vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
-        ],
+        Annotated[str, SchemaDoc(text="VRF name.")],
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
             PimNeighborEntryWithNulls,

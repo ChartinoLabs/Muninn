@@ -23,9 +23,7 @@ class ShowPimIpv4InterfaceResultWithNulls(TypedDict):
     """Schema for 'show pim ipv4 interface' parsed output on IOS-XR."""
 
     vrfs: dict[
-        Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
-        ],
+        Annotated[str, SchemaDoc(text="VRF name.")],
         dict[
             Annotated[str, SchemaDoc(text="Interface name.")],
             PimIpv4InterfaceEntryWithNulls,

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._show_route_common import (
+    RouteNextHop,
     ShowRouteResult,
     ShowRouteVrfAllResult,
     parse_route_table,
@@ -13,7 +14,7 @@ from muninn.parsers.cisco_iosxr._show_route_common import (
 )
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import Prefix, SchemaDoc, VrfName
+from muninn.schema import InterfaceName, Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -24,9 +25,6 @@ if TYPE_CHECKING:
         ShowRouteVrfIpv4StaticResultWithNulls,
     )
 
-LookupVrf = Annotated[
-    str, SchemaDoc("Next-hop VRF name or the destination VRF name when omitted.")
-]
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 RouteSource = Annotated[
     str,
@@ -34,28 +32,50 @@ RouteSource = Annotated[
         "Route source including any process name or number, or `Total` for all sources."
     ),
 ]
-StaticVrf = Annotated[
-    str, SchemaDoc("Next-hop VRF name or `<local>` when no lookup VRF is shown.")
-]
 
 _ROUTE = route_line_re(IPV4_ADDRESS)
 
 
-class BgpPath(TypedDict, total=False):
-    """BGP path attributes."""
+class FilteredNextHop(TypedDict):
+    """One active path, with no address for a directly connected interface."""
+
+    next_hop: NotRequired[NextHopAddress]
+    interface: NotRequired[InterfaceName]
+    vrf: NotRequired[Annotated[str, SchemaDoc("Next-hop VRF name.")]]
+
+
+def _target(hop: RouteNextHop) -> FilteredNextHop:
+    target: FilteredNextHop = {}
+    if "next_hop" in hop:
+        target["next_hop"] = hop["next_hop"]
+    if "interface" in hop:
+        target["interface"] = hop["interface"]
+    if "nexthop_vrf" in hop:
+        target["vrf"] = hop["nexthop_vrf"]
+    return target
+
+
+class BgpPath(FilteredNextHop):
+    """One BGP path with its administrative distance and metric."""
 
     distance: int
     metric: int
 
 
-BgpRoutes = dict[VrfName, dict[Prefix, dict[LookupVrf, dict[NextHopAddress, BgpPath]]]]
+class BgpRoute(TypedDict):
+    """Active BGP paths in printed order."""
+
+    next_hops: list[BgpPath]
+
+
+BgpRoutes = dict[VrfName, dict[Prefix, BgpRoute]]
 
 
 @register(OS.CISCO_IOSXR, "show route vrf all ipv4 bgp")
 class ShowRouteVrfAllIpv4BgpParser(
     BaseParser[BgpRoutes, "ShowRouteVrfAllIpv4BgpResultWithNulls"]
 ):
-    """Scope recursive BGP paths by destination VRF, prefix, lookup VRF and hop."""
+    """Group BGP paths by destination VRF and prefix."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
@@ -68,25 +88,18 @@ class ShowRouteVrfAllIpv4BgpParser(
         result: BgpRoutes = {}
         for vrf, table in data["vrfs"].items():
             for prefix, route in table["routes"].items():
-                paths = result.setdefault(vrf, {}).setdefault(prefix, {})
+                paths: list[BgpPath] = []
                 for hop in route["next_hops"]:
-                    if hop["is_backup"]:
+                    if hop["is_backup"] or "next_hop" not in hop:
                         continue
-                    if "next_hop" in hop and "distance" in hop and "metric" in hop:
-                        group = paths.setdefault(hop.get("nexthop_vrf", vrf), {})
-                        # One recursive target can resolve through several links.
-                        # Retain only attributes shared by every active path.
-                        item = group.setdefault(
-                            hop["next_hop"],
-                            {
-                                "distance": hop["distance"],
-                                "metric": hop["metric"],
-                            },
-                        )
-                        if item.get("distance") != hop["distance"]:
-                            item.pop("distance", None)
-                        if item.get("metric") != hop["metric"]:
-                            item.pop("metric", None)
+                    paths.append(
+                        {
+                            **_target(hop),
+                            "distance": hop["distance"],
+                            "metric": hop["metric"],
+                        }
+                    )
+                result.setdefault(vrf, {})[prefix] = {"next_hops": paths}
         if not result:
             raise ValueError("No BGP routes")
         return result
@@ -182,18 +195,11 @@ def parse_route_counts(
     return result
 
 
-class StaticLookup(TypedDict):
-    """Active target addresses in one recursive lookup table."""
+class StaticRoute(TypedDict):
+    """Active static paths in printed order and their shared distance."""
 
-    next_hops: list[str]
-
-
-class StaticRoute(TypedDict, total=False):
-    """Active recursive and directly connected targets, without transient ages."""
-
-    lookups: dict[StaticVrf, StaticLookup]
-    interfaces: list[str]
-    distance: int
+    next_hops: list[FilteredNextHop]
+    distance: NotRequired[int]
 
 
 @register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) ipv4 static")
@@ -206,27 +212,17 @@ class ShowRouteVrfIpv4StaticParser(
 
     @classmethod
     def parse(cls, output: str) -> dict[Prefix, StaticRoute]:
-        """Group equal-cost targets by prefix and lookup VRF."""
+        """Keep each active target with its interface and lookup VRF."""
         data = cast(ShowRouteResult, parse_route_table(output, _ROUTE))
         result: dict[str, StaticRoute] = {}
         for prefix, route in data["routes"].items():
             active = [h for h in route["next_hops"] if not h["is_backup"]]
             if not active:
                 continue
-            item: StaticRoute = {}
+            item: StaticRoute = {"next_hops": [_target(h) for h in active]}
             distances = {h.get("distance") for h in active}
             if len(distances) == 1 and "distance" in active[0]:
                 item["distance"] = active[0]["distance"]
-            links = sorted({h["interface"] for h in active if "interface" in h})
-            if links:
-                item["interfaces"] = links
-            for hop in active:
-                if "next_hop" in hop:
-                    group = item.setdefault("lookups", {}).setdefault(
-                        hop.get("nexthop_vrf", "<local>"), {"next_hops": []}
-                    )["next_hops"]
-                    if hop["next_hop"] not in group:
-                        group.append(hop["next_hop"])
             result[prefix] = item
         if not result:
             raise ValueError("No active static routes")

@@ -18,10 +18,19 @@ from muninn.schema import SchemaDoc
 
 
 class BgpPathModel(MuninnModel):
-    """BGP path attributes."""
+    """One BGP path with its administrative distance and metric."""
 
-    distance: int | None = None
-    metric: int | None = None
+    next_hop: Annotated[str | None, SchemaDoc(text="Next-hop address.")] = None
+    interface: Annotated[str | None, SchemaDoc(text="Interface name.")] = None
+    vrf: Annotated[str | None, SchemaDoc(text="Next-hop VRF name.")] = None
+    distance: int
+    metric: int
+
+
+class BgpRouteModel(MuninnModel):
+    """Active BGP paths in printed order."""
+
+    next_hops: list[BgpPathModel]
 
 
 class ShowRouteVrfAllIpv4BgpModel(
@@ -32,23 +41,12 @@ class ShowRouteVrfAllIpv4BgpModel(
                 Annotated[
                     str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
                 ],
-                dict[
-                    Annotated[
-                        str,
-                        SchemaDoc(
-                            text="Next-hop VRF name or the destination VRF name when omitted."
-                        ),
-                    ],
-                    dict[
-                        Annotated[str, SchemaDoc(text="Next-hop address.")],
-                        BgpPathModel,
-                    ],
-                ],
+                BgpRouteModel,
             ],
         ]
     ]
 ):
-    """Scope recursive BGP paths by destination VRF, prefix, lookup VRF and hop."""
+    """Group BGP paths by destination VRF and prefix."""
 
     model_config = ConfigDict(strict=True)
 
@@ -116,28 +114,18 @@ class ShowRouteVrfDefaultIpv4SummaryModel(
         return cls.model_validate(ShowRouteVrfDefaultIpv4SummaryParser.parse(output))
 
 
-class StaticLookupModel(MuninnModel):
-    """Active target addresses in one recursive lookup table."""
+class FilteredNextHopModel(MuninnModel):
+    """One active path, with no address for a directly connected interface."""
 
-    next_hops: list[str]
+    next_hop: Annotated[str | None, SchemaDoc(text="Next-hop address.")] = None
+    interface: Annotated[str | None, SchemaDoc(text="Interface name.")] = None
+    vrf: Annotated[str | None, SchemaDoc(text="Next-hop VRF name.")] = None
 
 
 class StaticRouteModel(MuninnModel):
-    """Active recursive and directly connected targets, without transient ages."""
+    """Active static paths in printed order and their shared distance."""
 
-    lookups: (
-        dict[
-            Annotated[
-                str,
-                SchemaDoc(
-                    text="Next-hop VRF name or `<local>` when no lookup VRF is shown."
-                ),
-            ],
-            StaticLookupModel,
-        ]
-        | None
-    ) = None
-    interfaces: list[str] | None = None
+    next_hops: list[FilteredNextHopModel]
     distance: int | None = None
 
 

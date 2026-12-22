@@ -19,8 +19,6 @@ if TYPE_CHECKING:
 ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
-_DEFAULT_PROCESS_ID = "default"
-
 
 class OspfInterfaceEntry(TypedDict):
     """Schema for a single OSPF interface brief entry."""
@@ -142,7 +140,7 @@ class ShowOspfVrfAllInterfaceBriefParser(
         if match is None:
             return None
 
-        process_id = match.group("process_id") or _DEFAULT_PROCESS_ID
+        process_id = match.group("process_id")
         vrf = match.group("vrf") or "default"
         processes.setdefault(process_id, {}).setdefault(vrf, {"interfaces": {}})
         return process_id, vrf
