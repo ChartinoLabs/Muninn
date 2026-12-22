@@ -24,7 +24,12 @@ class FanTrayEntryModel(MuninnModel):
     """Schema for a single fan tray (FRU) in the environment fan output."""
 
     fru_type: str
-    fans: dict[Annotated[str, SchemaDoc(text="Fan name.")], FanEntryModel]
+    fans: dict[
+        Annotated[
+            str, SchemaDoc(text="Fan name from the column heading, such as `FAN_0`.")
+        ],
+        FanEntryModel,
+    ]
 
 
 class AdminShowEnvironmentFanModel(

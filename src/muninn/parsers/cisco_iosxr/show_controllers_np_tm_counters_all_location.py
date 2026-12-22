@@ -15,7 +15,8 @@ if TYPE_CHECKING:
     )
 
 TrafficManager = Annotated[
-    str, SchemaDoc("Network processor and traffic manager numbers, such as `NP0 TM0`.")
+    str,
+    SchemaDoc("Network processor and traffic manager numbers, such as `NP 0 TM 0`."),
 ]
 
 
@@ -28,14 +29,14 @@ class TmCounters(TypedDict):
 
 
 class ShowControllersNpTmCountersResult(TypedDict):
-    """Traffic managers keyed as ``NP<n> TM<n>``."""
+    """Traffic managers keyed as ``NP <n> TM <n>``."""
 
     node: NotRequired[str]
     tms: dict[TrafficManager, TmCounters]
 
 
 _NODE = re.compile(r"Node: (?P<node>\S+?):?")
-_BLOCK = re.compile(r"==== TM Counters \(NP (?P<np>\d+) TM (?P<tm>\d+)\) ====")
+_BLOCK = re.compile(r"==== TM Counters \((?P<name>NP\s+\d+\s+TM\s+\d+)\) ====")
 _XMT = re.compile(r"xmt paks: (?P<packets>\d+),\s+xmt bytes: (?P<bytes>\d+)")
 _FIELDS = ("xmt_packets", "xmt_bytes", "drop_packets")
 _DROP = re.compile(r"drop paks: (?P<packets>\d+)")
@@ -66,7 +67,7 @@ class ShowControllersNpTmCountersAllLocationParser(
                 node = match["node"]
             elif match := _BLOCK.fullmatch(line):
                 current = {}
-                blocks[f"NP{match['np']} TM{match['tm']}"] = current
+                blocks[match["name"]] = current
             elif current is None:
                 continue
             elif match := _XMT.fullmatch(line):
