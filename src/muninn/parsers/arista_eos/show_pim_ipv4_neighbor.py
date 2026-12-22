@@ -1,11 +1,12 @@
 """Parser for 'show pim ipv4 neighbor' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_pim_ipv4_neighbor import (
         ShowPimIpv4NeighborResultWithNulls,
     )
+
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class PimNeighborEntry(TypedDict):
@@ -25,7 +28,7 @@ class PimNeighborEntry(TypedDict):
     transport: str
 
 
-ShowPimIpv4NeighborResult = dict[str, dict[str, PimNeighborEntry]]
+ShowPimIpv4NeighborResult = dict[VrfKey, dict[NeighborAddress, PimNeighborEntry]]
 
 
 @register(OS.ARISTA_EOS, "show pim ipv4 neighbor")

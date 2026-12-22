@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -37,13 +38,13 @@ class VrfEntry(TypedDict):
     router_id: str
     local_as: int
     local_as_asdot: NotRequired[str]
-    routes: NotRequired[dict[str, RouteEntry]]
+    routes: NotRequired[dict[Prefix, RouteEntry]]
 
 
 class ShowIpBgpResult(TypedDict):
     """Schema for 'show ip bgp' parsed output on Arista EOS."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # Origin code expansions, consistent with the protocol-code expansion

@@ -1,15 +1,18 @@
 """Parser for 'show disk' command on Cisco FTD."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_ftd.show_disk import ShowDiskResultWithNulls
+
+MountPoint = Annotated[str, SchemaDoc("File system mount path.")]
 
 
 class FilesystemEntry(TypedDict):
@@ -23,7 +26,7 @@ class FilesystemEntry(TypedDict):
     mounted_on: str
 
 
-ShowDiskResult = dict[str, FilesystemEntry]
+ShowDiskResult = dict[MountPoint, FilesystemEntry]
 
 
 @register(OS.CISCO_FTD, "show disk")

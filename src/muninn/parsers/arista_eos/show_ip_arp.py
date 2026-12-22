@@ -1,17 +1,20 @@
 """Parser for 'show ip arp' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_arp import ShowIpArpResultWithNulls
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpEntry(TypedDict):
@@ -26,7 +29,7 @@ class ArpEntry(TypedDict):
 class ShowIpArpResult(TypedDict):
     """Schema for 'show ip arp' parsed output on Arista EOS."""
 
-    arp_entries: dict[str, ArpEntry]
+    arp_entries: dict[ArpAddress, ArpEntry]
 
 
 @register(OS.ARISTA_EOS, "show ip arp")

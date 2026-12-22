@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -31,7 +32,7 @@ class ShowIpHelperAddressResult(TypedDict):
     dhcp_relay_option_82: NotRequired[bool]
     dhcpv6_relay_link_layer_option_79: NotRequired[bool]
     dhcp_smart_relay: NotRequired[bool]
-    interfaces: NotRequired[dict[str, HelperAddressEntry]]
+    interfaces: NotRequired[dict[InterfaceName, HelperAddressEntry]]
 
 
 def _is_enabled(state: str) -> bool:

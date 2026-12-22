@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -79,7 +80,7 @@ class ShowInterfacesResult(TypedDict):
     Dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 @register(OS.ARISTA_EOS, "show interfaces")

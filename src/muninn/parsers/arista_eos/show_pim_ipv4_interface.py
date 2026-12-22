@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -28,7 +29,7 @@ class PimInterfaceEntry(TypedDict):
     packets_dropped: int
 
 
-ShowPimIpv4InterfaceResult = dict[str, PimInterfaceEntry]
+ShowPimIpv4InterfaceResult = dict[InterfaceName, PimInterfaceEntry]
 
 
 @register(OS.ARISTA_EOS, "show pim ipv4 interface")

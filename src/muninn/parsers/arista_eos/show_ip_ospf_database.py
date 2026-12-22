@@ -2,18 +2,24 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_ospf_database import (
         ShowIpOspfDatabaseResultWithNulls,
     )
+
+LsaType = Annotated[
+    str, SchemaDoc("LSA type in lowercase with underscores in place of spaces.")
+]
+LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
 
 
 class LSAEntry(TypedDict):
@@ -42,8 +48,12 @@ class ShowIpOspfDatabaseResult(TypedDict):
     router_id: str
     process_id: int
     vrf: NotRequired[str]
-    areas: NotRequired[dict[str, dict[str, dict[str, dict[str, LSAEntry]]]]]
-    external_lsas: NotRequired[dict[str, dict[str, LSAEntry]]]
+    areas: NotRequired[
+        dict[
+            AreaId, dict[LsaType, dict[LinkStateId, dict[AdvertisingRouter, LSAEntry]]]
+        ]
+    ]
+    external_lsas: NotRequired[dict[LinkStateId, dict[AdvertisingRouter, LSAEntry]]]
 
 
 # LSA type labels as they appear in EOS output, mapped to normalized keys.

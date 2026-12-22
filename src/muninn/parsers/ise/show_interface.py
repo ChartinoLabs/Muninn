@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -36,7 +37,7 @@ class Interface(TypedDict):
 class ShowInterfaceResult(TypedDict):
     """Interfaces keyed by device name."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 _HEADER = re.compile(

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -23,7 +24,7 @@ class Neighbor(TypedDict):
 class ShowCdpNeighborsResult(TypedDict):
     """Neighbors by local interface, remote device and remote port."""
 
-    interfaces: dict[str, dict[str, dict[str, Neighbor]]]
+    interfaces: dict[LocalInterface, dict[DeviceId, dict[PortId, Neighbor]]]
 
 
 @register(OS.CISCO_ISE, "show cdp neighbors")

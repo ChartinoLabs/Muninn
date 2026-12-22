@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -27,7 +28,7 @@ class IpInterfaceBriefEntry(TypedDict):
 class ShowIpInterfaceBriefResult(TypedDict):
     """Schema for 'show ip interface brief' parsed output on Arista EOS."""
 
-    interfaces: dict[str, IpInterfaceBriefEntry]
+    interfaces: dict[InterfaceName, IpInterfaceBriefEntry]
 
 
 @register(OS.ARISTA_EOS, "show ip interface brief")

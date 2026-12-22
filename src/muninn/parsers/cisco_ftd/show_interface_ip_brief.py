@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -28,7 +29,7 @@ class InterfaceBriefEntry(TypedDict):
 class ShowInterfaceIpBriefResult(TypedDict):
     """Schema for 'show interface ip brief' parsed output."""
 
-    interfaces: dict[str, InterfaceBriefEntry]
+    interfaces: dict[InterfaceName, InterfaceBriefEntry]
 
 
 @register(OS.CISCO_FTD, "show interface ip brief")

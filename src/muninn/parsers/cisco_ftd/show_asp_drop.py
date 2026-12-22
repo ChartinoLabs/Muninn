@@ -1,15 +1,18 @@
 """Parser for 'show asp drop' command on Cisco FTD."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_ftd.show_asp_drop import ShowAspDropResultWithNulls
+
+DropReason = Annotated[str, SchemaDoc("Reason for dropping packets.")]
 
 
 class DropEntry(TypedDict):
@@ -22,7 +25,7 @@ class DropEntry(TypedDict):
 class DropSection(TypedDict):
     """Schema for a drop section (frame or flow)."""
 
-    drops: dict[str, DropEntry]
+    drops: dict[DropReason, DropEntry]
     last_clearing: NotRequired[str]
 
 

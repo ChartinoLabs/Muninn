@@ -14,6 +14,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -41,7 +42,7 @@ class ShowRouteResult(TypedDict):
     """Schema for 'show route' parsed output on Cisco FTD."""
 
     gateway_of_last_resort: NotRequired[str | None]
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 def _mask_to_prefix_length(mask: str) -> int:

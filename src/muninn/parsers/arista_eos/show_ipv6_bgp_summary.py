@@ -16,17 +16,20 @@ The parsed result is keyed by VRF name so the schema covers all forms.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ipv6_bgp_summary import (
         ShowIpv6BgpSummaryResultWithNulls,
     )
+
+VrfKey = Annotated[str, SchemaDoc("VRF name or `default` when no VRF name is shown.")]
 
 
 class NeighborEntry(TypedDict):
@@ -49,13 +52,13 @@ class VrfEntry(TypedDict):
 
     router_id: str
     local_as: str
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowIpv6BgpSummaryResult(TypedDict):
     """Schema for 'show ipv6 bgp summary' parsed output on Arista EOS."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfKey, VrfEntry]
 
 
 _VRF_BANNER_RE = re.compile(r"^BGP summary information for VRF\s+(?P<vrf>\S+)")

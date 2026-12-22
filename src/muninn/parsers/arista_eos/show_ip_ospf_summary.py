@@ -1,18 +1,21 @@
 """Parser for 'show ip ospf summary' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_ospf_summary import (
         ShowIpOspfSummaryResultWithNulls,
     )
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class OspfAreaInfo(TypedDict):
@@ -39,10 +42,10 @@ class OspfInstanceInfo(TypedDict):
     max_lsas: NotRequired[int]
     total_lsas: NotRequired[int]
     type5_external_lsas: NotRequired[int]
-    areas: NotRequired[dict[str, OspfAreaInfo]]
+    areas: NotRequired[dict[AreaId, OspfAreaInfo]]
 
 
-ShowIpOspfSummaryResult = dict[str, OspfInstanceInfo]
+ShowIpOspfSummaryResult = dict[ProcessId, OspfInstanceInfo]
 
 
 @register(OS.ARISTA_EOS, "show ip ospf summary")

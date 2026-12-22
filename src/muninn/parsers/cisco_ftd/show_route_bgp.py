@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -32,7 +33,7 @@ class ShowRouteBgpResult(TypedDict):
     """Schema for 'show route bgp' parsed output on Cisco FTD."""
 
     gateway_of_last_resort: NotRequired[str]
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 # Route line: B*  0.0.0.0 0.0.0.0 [20/0] via 172.16.2.135, 20:41:31

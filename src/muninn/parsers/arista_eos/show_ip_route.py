@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -74,7 +75,7 @@ class ShowIpRouteResult(TypedDict):
 
     vrf: NotRequired[str]
     gateway_of_last_resort: NotRequired[str]
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 # --- Regex patterns ---

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,7 +30,7 @@ class InterfaceStatusEntry(TypedDict):
 class ShowInterfacesStatusResult(TypedDict):
     """Schema for 'show interfaces status' parsed output on Arista EOS."""
 
-    interfaces: dict[str, InterfaceStatusEntry]
+    interfaces: dict[InterfaceName, InterfaceStatusEntry]
 
 
 @register(OS.ARISTA_EOS, "show interfaces status")

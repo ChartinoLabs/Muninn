@@ -1,27 +1,32 @@
 """Parse the ISE destination, gateway and interface table."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ise.show_ip_route import ShowIpRouteResultWithNulls
 
+Destination = Annotated[
+    str, SchemaDoc("Destination IPv4 address, prefix or `default`.")
+]
+
 
 class Route(TypedDict):
     """Gateway addresses for each egress interface."""
 
-    interfaces: dict[str, list[str]]
+    interfaces: dict[InterfaceName, list[str]]
 
 
 class ShowIpRouteResult(TypedDict):
     """Routes keyed by destination, including the default route."""
 
-    routes: dict[str, Route]
+    routes: dict[Destination, Route]
 
 
 @register(OS.CISCO_ISE, "show ip route")

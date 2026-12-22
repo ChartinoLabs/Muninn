@@ -1,18 +1,29 @@
 """Parser for 'show ip bgp detail' command on Arista EOS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_ip_bgp_detail import (
         ShowIpBgpDetailResultWithNulls,
     )
+
+BgpNetwork = Annotated[
+    str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
+]
+PathKey = Annotated[
+    str,
+    SchemaDoc(
+        "Next hop with optional received path ID and repeat number, split by `#`."
+    ),
+]
 
 
 class ContributingRoute(TypedDict):
@@ -43,14 +54,14 @@ class BgpPathEntry(TypedDict):
     extended_communities: NotRequired[str]
     rx_path_id: NotRequired[str]
     rx_safi: NotRequired[str]
-    contributing_routes: NotRequired[dict[str, ContributingRoute]]
+    contributing_routes: NotRequired[dict[BgpNetwork, ContributingRoute]]
 
 
 class BgpPrefixEntry(TypedDict):
     """Schema for a single BGP prefix."""
 
     path_count: NotRequired[int]
-    paths: dict[str, BgpPathEntry]
+    paths: dict[PathKey, BgpPathEntry]
 
 
 class BgpVrfEntry(TypedDict):
@@ -58,13 +69,13 @@ class BgpVrfEntry(TypedDict):
 
     router_id: NotRequired[str]
     local_as: NotRequired[int]
-    prefixes: NotRequired[dict[str, BgpPrefixEntry]]
+    prefixes: NotRequired[dict[BgpNetwork, BgpPrefixEntry]]
 
 
 class ShowIpBgpDetailResult(TypedDict):
     """Schema for 'show ip bgp detail' parsed output on Arista EOS."""
 
-    vrfs: dict[str, BgpVrfEntry]
+    vrfs: dict[VrfName, BgpVrfEntry]
 
 
 # --- Compiled regex patterns ---

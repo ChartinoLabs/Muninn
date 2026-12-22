@@ -1,21 +1,25 @@
 """Parse ISE listening sockets grouped by process name and transport."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ise.show_ports import ShowPortsResultWithNulls
 
+ProcessName = Annotated[str, SchemaDoc("Process name.")]
+Transport = Annotated[str, SchemaDoc("Transport protocol, either `tcp` or `udp`.")]
+
 
 class ShowPortsResult(TypedDict):
     """Distinct bind endpoints by process name, then protocol."""
 
-    processes: dict[str, dict[str, list[str]]]
+    processes: dict[ProcessName, dict[Transport, list[str]]]
 
 
 @register(OS.CISCO_ISE, "show ports")

@@ -1,15 +1,19 @@
 """Parser for 'show failover' command on Cisco FTD."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_ftd.show_failover import ShowFailoverResultWithNulls
+
+SlotNumber = Annotated[str, SchemaDoc("Slot number.")]
+StatefulObject = Annotated[str, SchemaDoc("Object name from the Stateful Obj column.")]
 
 
 class InterfaceEntry(TypedDict):
@@ -35,8 +39,8 @@ class HostInfo(TypedDict):
     role: str
     state: str
     active_time: NotRequired[int]
-    slots: NotRequired[dict[str, SlotEntry]]
-    interfaces: NotRequired[dict[str, InterfaceEntry]]
+    slots: NotRequired[dict[SlotNumber, SlotEntry]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 class StatefulObjectStats(TypedDict):
@@ -72,7 +76,7 @@ class ShowFailoverResult(TypedDict):
     last_failover: NotRequired[str]
     this_host: HostInfo
     other_host: HostInfo
-    stateful_failover_stats: NotRequired[dict[str, StatefulObjectStats]]
+    stateful_failover_stats: NotRequired[dict[StatefulObject, StatefulObjectStats]]
 
 
 @register(OS.CISCO_FTD, "show failover")
