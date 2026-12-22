@@ -107,6 +107,7 @@ _SECURITY_HEADERS = {
     "show mka sessions": r"Interface\s+Local-TxSCI\s+Policy-Name\s+"
     r"Inherited\s+Key-Server"
     r"|Port-ID\s+Peer-RxSCI\s+MACsec-Peers\s+Status\s+CKN",
+    "show mka sessions detail": r"MKA Detailed Status for MKA Session",
     "show mka policy": r"MKA Policy (?:defaults\s*:|Summary\.*)"
     r"|Codes\s*: CO - .*|SAKR OLPL - .*|DP - Delay Protect, .*"
     r"|Policy\s+KS\s+DP\s+CO\s+SAKR\s+ICVIND\s+Cipher\s+Interfaces"
@@ -133,6 +134,8 @@ def _empty_security_table(command: str, text: str) -> bool:
     """Recognize inactive features and empty MACsec, MKA and SVL tables."""
     if re.fullmatch(r"show macsec (?:statistics|status) interface \S+", command):
         command = command.rsplit(" ", 1)[0]
+    elif re.fullmatch(r"show mka sessions?(?: interface \S.*)? details?", command):
+        command = "show mka sessions detail"
     header = _SECURITY_HEADERS.get(command)
     if not header or len(text) > 4000:
         return False
