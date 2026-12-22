@@ -15,10 +15,6 @@ if TYPE_CHECKING:
         ShowIpOspfDatabaseNetworkResultWithNulls,
     )
 
-AttachedRouter = Annotated[str, SchemaDoc("Attached router's OSPF router ID.")]
-AttachedRouterField = Annotated[
-    str, SchemaDoc("No fields are reported for attached routers.")
-]
 NetworkId = Annotated[
     str,
     SchemaDoc("Designated router's interface address from the Link State ID field."),
@@ -39,9 +35,7 @@ class NetworkLsaEntry(TypedDict):
     checksum: NotRequired[str]
     length: NotRequired[int]
     network_mask: NotRequired[str]
-    attached_routers: NotRequired[
-        dict[AttachedRouter, dict[AttachedRouterField, object]]
-    ]
+    attached_routers: NotRequired[list[str]]
 
 
 class AreaEntry(TypedDict):
@@ -121,7 +115,7 @@ def _parse_lsa_block(
 ) -> NetworkLsaEntry | None:
     """Parse a single Network LSA block from its lines."""
     entry: dict[str, object] = {}
-    attached_routers: dict[str, dict[str, object]] = {}
+    attached_routers: list[str] = []
 
     for line in lines:
         if _match_int_field(line, entry):
@@ -130,7 +124,7 @@ def _parse_lsa_block(
             continue
         m = _ATTACHED_ROUTER_RE.match(line)
         if m:
-            attached_routers[m.group(1)] = {}
+            attached_routers.append(m.group(1))
 
     if not entry:
         return None

@@ -24,18 +24,7 @@ class NetworkLsaEntryModel(MuninnModel):
     checksum: str | None = None
     length: int | None = None
     network_mask: str | None = None
-    attached_routers: (
-        dict[
-            Annotated[str, SchemaDoc(text="Attached router's OSPF router ID.")],
-            dict[
-                Annotated[
-                    str, SchemaDoc(text="No fields are reported for attached routers.")
-                ],
-                object,
-            ],
-        ]
-        | None
-    ) = None
+    attached_routers: list[str] | None = None
 
 
 class AreaEntryModel(MuninnModel):
