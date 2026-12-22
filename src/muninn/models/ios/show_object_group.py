@@ -11,9 +11,39 @@ from muninn.schema import SchemaDoc
 
 
 class RangeEndModel(MuninnModel):
-    """End of a host range line."""
+    """End of an address or port range."""
 
     end: str
+
+
+class MatchModel(MuninnModel):
+    """Empty marker for a match with no additional details."""
+
+
+class ProtocolMatchesModel(MuninnModel):
+    """Service matches for one protocol."""
+
+    all: MatchModel | None = None
+    eq: (
+        dict[Annotated[str, SchemaDoc(text="Port name or number.")], MatchModel] | None
+    ) = None
+    lt: (
+        dict[Annotated[str, SchemaDoc(text="Port name or number.")], MatchModel] | None
+    ) = None
+    gt: (
+        dict[Annotated[str, SchemaDoc(text="Port name or number.")], MatchModel] | None
+    ) = None
+    range: (
+        dict[
+            Annotated[str, SchemaDoc(text="Port name or number.")],
+            RangeEndModel | MatchModel,
+        ]
+        | None
+    ) = None
+    types: (
+        dict[Annotated[str, SchemaDoc(text="ICMP type name or number.")], MatchModel]
+        | None
+    ) = None
 
 
 class ObjectGroupModel(MuninnModel):
@@ -48,7 +78,11 @@ class ObjectGroupModel(MuninnModel):
         | None
     ) = None
     protocols: (
-        dict[Annotated[str, SchemaDoc(text="Protocol name or number.")], object] | None
+        dict[
+            Annotated[str, SchemaDoc(text="Protocol name or number.")],
+            ProtocolMatchesModel,
+        ]
+        | None
     ) = None
 
 

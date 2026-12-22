@@ -1,23 +1,69 @@
 """Shared helpers for IOS ACL parser line parsing."""
 
 import re
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NotRequired, TypedDict
 
 from muninn.schema import SchemaDoc
 
-AddressField = Annotated[
-    str, SchemaDoc("Address attribute, such as `kind` or `wildcard`.")
-]
-PortField = Annotated[
-    str, SchemaDoc("Port clause field, either `operator` or `ports`.")
-]
-AccessListField = Annotated[
-    str, SchemaDoc("Parsed access list entry field, such as `source` or `protocol`.")
-]
+TcpFlag = Annotated[str, SchemaDoc("TCP flag name, such as `established`.")]
 
-AddressSpec = dict[AddressField, object]
-PortSpec = dict[PortField, object]
-AclParsedFields = dict[AccessListField, object]
+
+class AddressSpec(TypedDict):
+    """Source or destination address in an access list entry."""
+
+    kind: str
+    value: NotRequired[str]
+    wildcard: NotRequired[str]
+    name: NotRequired[Annotated[str, SchemaDoc("Object group name.")]]
+
+
+class PortSpec(TypedDict):
+    """Port comparison with port names or numbers in command order."""
+
+    operator: str
+    ports: NotRequired[list[str]]
+
+
+class TtlSpec(TypedDict):
+    """Time-to-live match with an optional comparison operator."""
+
+    operator: NotRequired[str]
+    value: int
+
+
+class TcpFlags(TypedDict):
+    """TCP flags matched by the entry."""
+
+    flags: dict[TcpFlag, Literal["include"]]
+
+
+class TimeRange(TypedDict):
+    """Configured time range and its reported status."""
+
+    name: str
+    status: NotRequired[str]
+
+
+class AclParsedFields(TypedDict, total=False):
+    """Match criteria and modifiers parsed from an access list entry."""
+
+    protocol: str
+    source: AddressSpec
+    source_port: PortSpec
+    destination: AddressSpec
+    destination_port: PortSpec
+    log: bool
+    ttl: TtlSpec
+    tcp_flags: TcpFlags
+    extra: Annotated[
+        list[str], SchemaDoc("Unrecognized trailing tokens in command order.")
+    ]
+    log_input: bool
+    dscp: str
+    precedence: str
+    time_range: TimeRange
+    icmp_message: str
+
 
 _PORT_OPERATORS = frozenset({"eq", "neq", "lt", "gt", "range"})
 _TCP_FLAGS = frozenset({"established"})
@@ -83,10 +129,10 @@ def parse_extended_ace_body(body: str, *, ip_version: Literal[4, 6]) -> AclParse
 
 def _parse_address(
     tokens: list[str], index: int, *, ip_version: Literal[4, 6]
-) -> tuple[AddressSpec, int]:
+) -> tuple[AddressSpec | None, int]:
     """Parse an ACL address specification."""
     if index >= len(tokens):
-        return {}, index
+        return None, index
 
     token = tokens[index]
     special_address, next_index = _parse_special_address(tokens, index, token)
@@ -234,15 +280,14 @@ def _consume_value_modifier(
         return index + 2
 
     if token == "ttl" and index + 1 < len(tokens):  # nosec B105
-        ttl_spec: dict[str, object] = {}
         if index + 2 < len(tokens) and tokens[index + 1] in _PORT_OPERATORS:
-            ttl_spec["operator"] = tokens[index + 1]
-            ttl_spec["value"] = int(tokens[index + 2])
-            parsed["ttl"] = ttl_spec
+            parsed["ttl"] = {
+                "operator": tokens[index + 1],
+                "value": int(tokens[index + 2]),
+            }
             return index + 3
 
-        ttl_spec["value"] = int(tokens[index + 1])
-        parsed["ttl"] = ttl_spec
+        parsed["ttl"] = {"value": int(tokens[index + 1])}
         return index + 2
 
     return None
@@ -255,7 +300,7 @@ def _consume_time_range(
     if tokens[index] != "time-range" or index + 1 >= len(tokens):
         return None
 
-    time_range: dict[str, object] = {"name": tokens[index + 1]}
+    time_range: TimeRange = {"name": tokens[index + 1]}
     next_index = index + 2
     if next_index < len(tokens) and tokens[next_index].startswith("("):
         status, next_index = _consume_parenthesized_status(tokens, next_index)

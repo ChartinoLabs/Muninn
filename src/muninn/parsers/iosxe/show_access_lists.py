@@ -1,7 +1,7 @@
 """Parser for 'show access-lists' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,13 +12,12 @@ from muninn.parsers.ios._acl_common import (
     parse_standard_ace_body,
 )
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_access_lists import ShowAccessListsResultWithNulls
 
-SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 AccessListName = Annotated[str, SchemaDoc("Access list name or number.")]
 
 
@@ -96,7 +95,7 @@ def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
     else:
         parsed = parse_extended_ace_body(body, ip_version=4)
 
-    entry: dict[str, object] = {
+    entry: AccessListEntry = {
         "sequence": sequence,
         "action": action,
         "line": configured_rule(full_line),
@@ -104,7 +103,7 @@ def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
     }
     if matches is not None:
         entry["matches"] = matches
-    return cast(AccessListEntry, entry)
+    return entry
 
 
 def _parse_ipv6_ace(line: str) -> AccessListEntry | None:
@@ -129,7 +128,7 @@ def _parse_ipv6_ace(line: str) -> AccessListEntry | None:
     # rest already includes the protocol as first token (e.g. "ipv6 any any")
     parsed = parse_extended_ace_body(rest, ip_version=6)
 
-    entry: dict[str, object] = {
+    entry: AccessListEntry = {
         "sequence": sequence,
         "action": action,
         "line": full_line,
@@ -137,7 +136,7 @@ def _parse_ipv6_ace(line: str) -> AccessListEntry | None:
     }
     if matches is not None:
         entry["matches"] = matches
-    return cast(AccessListEntry, entry)
+    return entry
 
 
 def _try_header(

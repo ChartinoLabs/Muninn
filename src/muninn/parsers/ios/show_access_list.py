@@ -12,13 +12,12 @@ from muninn.parsers.ios._acl_common import (
     parse_standard_ace_body,
 )
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_access_list import ShowAccessListResultWithNulls
 
-SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 AccessListId = Annotated[str, SchemaDoc("Access list name or number.")]
 
 
