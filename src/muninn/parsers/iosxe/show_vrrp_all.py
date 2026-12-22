@@ -252,7 +252,9 @@ def _apply_master_down(entry: VrrpGroupEntry, match: re.Match[str]) -> None:
     )
     expires = match.group("expires")
     if expires:
-        entry["master_down_expires_secs"] = float(expires)
+        entry["master_down_expires_secs"] = _interval_to_secs(
+            expires, match.group("exp_unit")
+        )
 
 
 def _apply_state_duration(entry: VrrpGroupEntry, match: re.Match[str]) -> None:
