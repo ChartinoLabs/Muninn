@@ -1,12 +1,13 @@
 """Parser for 'show cdp neighbors detail' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.show_cdp_neighbors_detail import (
         ShowCdpNeighborsDetailResultWithNulls,
     )
+
+PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 
 class CdpNeighborDetailEntry(TypedDict):
@@ -36,7 +39,9 @@ class CdpNeighborDetailEntry(TypedDict):
 class ShowCdpNeighborsDetailResult(TypedDict):
     """Schema for 'show cdp neighbors detail' parsed output."""
 
-    neighbors: dict[str, dict[str, dict[str, CdpNeighborDetailEntry]]]
+    neighbors: dict[
+        LocalInterface, dict[DeviceId, dict[PortId, CdpNeighborDetailEntry]]
+    ]
     total_entries: NotRequired[int]
 
 

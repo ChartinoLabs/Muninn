@@ -1,18 +1,26 @@
 """IOS-XR OSPF link state database."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospf_database import (
         ShowOspfDatabaseResultWithNulls,
     )
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
+LsaType = Annotated[
+    str, SchemaDoc("LSA type from the area heading, such as `Summary Net`.")
+]
+LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
+AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
 
 
 class Lsa(TypedDict):
@@ -26,21 +34,21 @@ class Lsa(TypedDict):
     tag: NotRequired[int]
 
 
-LsaTable = dict[str, dict[str, Lsa]]
+LsaTable = dict[LinkStateId, dict[AdvertisingRouter, Lsa]]
 
 
 class Database(TypedDict):
     """Area tables by LSA type and process-wide external LSAs."""
 
     router_id: str
-    areas: NotRequired[dict[str, dict[str, LsaTable]]]
+    areas: NotRequired[dict[AreaId, dict[LsaType, LsaTable]]]
     external: NotRequired[LsaTable]
 
 
 class ShowOspfDatabaseResult(TypedDict):
     """Database by OSPF process ID."""
 
-    processes: dict[str, Database]
+    processes: dict[ProcessId, Database]
 
 
 _PROCESS = re.compile(rf"OSPF Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\S+)\)")
