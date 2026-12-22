@@ -47,7 +47,10 @@ class ShowIpBgpSummaryResultWithNulls(TypedDict):
 
     vrfs: dict[
         Annotated[
-            str, SchemaDoc(text="VRF name or `default` when no VRF name is shown.")
+            str,
+            SchemaDoc(
+                text="VRF name or `default` when the heading is missing. EOS omits the VRF heading for the default VRF."
+            ),
         ],
         VrfEntryWithNulls,
     ]

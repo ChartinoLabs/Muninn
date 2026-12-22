@@ -43,7 +43,7 @@ class ShowIpOspfDatabaseResultWithNulls(TypedDict):
                 Annotated[
                     str,
                     SchemaDoc(
-                        text="LSA type in lowercase with underscores in place of spaces."
+                        text="LSA type from the section heading, such as `Summary Net`."
                     ),
                 ],
                 dict[
@@ -63,10 +63,22 @@ class ShowIpOspfDatabaseResultWithNulls(TypedDict):
     )
     external_lsas: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="LSA type from the section heading, such as `Summary Net`."
+                ),
+            ],
             dict[
-                Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
-                LSAEntryWithNulls,
+                Annotated[
+                    str, SchemaDoc(text="Link state ID from the Link ID column.")
+                ],
+                dict[
+                    Annotated[
+                        str, SchemaDoc(text="Advertising router's OSPF router ID.")
+                    ],
+                    LSAEntryWithNulls,
+                ],
             ],
         ]
         | None

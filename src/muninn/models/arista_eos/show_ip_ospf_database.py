@@ -45,7 +45,7 @@ class ShowIpOspfDatabaseModel(MuninnModel):
                 Annotated[
                     str,
                     SchemaDoc(
-                        text="LSA type in lowercase with underscores in place of spaces."
+                        text="LSA type from the section heading, such as `Summary Net`."
                     ),
                 ],
                 dict[
@@ -65,10 +65,22 @@ class ShowIpOspfDatabaseModel(MuninnModel):
     ) = None
     external_lsas: (
         dict[
-            Annotated[str, SchemaDoc(text="Link state ID from the Link ID column.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="LSA type from the section heading, such as `Summary Net`."
+                ),
+            ],
             dict[
-                Annotated[str, SchemaDoc(text="Advertising router's OSPF router ID.")],
-                LSAEntryModel,
+                Annotated[
+                    str, SchemaDoc(text="Link state ID from the Link ID column.")
+                ],
+                dict[
+                    Annotated[
+                        str, SchemaDoc(text="Advertising router's OSPF router ID.")
+                    ],
+                    LSAEntryModel,
+                ],
             ],
         ]
         | None

@@ -85,6 +85,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # (locally originated routes have no next_hop to key on).
         "arista_eos/show_ip_bgp/001_basic/expected.json",
         "arista_eos/show_ip_bgp/002_multipath/expected.json",
+        # Different peers can report the same next hop and received path ID.
+        "arista_eos/show_ip_bgp_detail/001_basic/expected.json",
         # ECMP hops can share an interface and connected hops lack a gateway.
         "arista_eos/show_ip_route/001_bgp_connected_mixed/expected.json",
         "arista_eos/show_ip_route/002_ecmp_ospf_gateway/expected.json",

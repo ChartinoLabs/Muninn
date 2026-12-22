@@ -35,6 +35,23 @@ class History(TypedDict):
     outgoing: NotRequired[dict[SessionId, dict[ChannelId, Channel]]]
 
 
+def _add_channel(sessions: dict[str, dict[str, Channel]], line: str) -> None:
+    """Store one channel under the current session direction."""
+    sid, chan, pty, location, user, host, version, auth, kind = line.split()
+    channels = sessions.setdefault(sid, {})
+    if chan in channels or not chan.isdigit():
+        raise ValueError(f"Invalid or duplicate channel: {line}")
+    channels[chan] = Channel(
+        pty=pty,
+        location=location,
+        user_id=user,
+        host=host,
+        version=version,
+        authentication=auth,
+        connection_type=kind,
+    )
+
+
 @register(OS.CISCO_IOSXR, "show ssh history")
 class ShowSshHistoryParser(BaseParser[History, "HistoryWithNulls"]):
     """Parse show ssh history."""
@@ -65,20 +82,9 @@ class ShowSshHistoryParser(BaseParser[History, "HistoryWithNulls"]):
             elif header and re.match(r"\s*\d+(?:\s|$)", line):
                 if sessions is None:
                     raise ValueError("SSH history row before direction heading")
-                sid, chan, pty, location, user, host, version, auth, kind = line.split()
-                channels = sessions.setdefault(sid, {})
-                if chan in channels or not chan.isdigit():
-                    raise ValueError(f"Invalid or duplicate channel: {line}")
-                channels[chan] = Channel(
-                    pty=pty,
-                    location=location,
-                    user_id=user,
-                    host=host,
-                    version=version,
-                    authentication=auth,
-                    connection_type=kind,
-                )
+                _add_channel(sessions, line)
         if not header:
             raise ValueError("Missing SSH history")
-        # A bare history header still reports an empty table.
-        return result or History(incoming={})
+        if not result:
+            raise ValueError("Missing SSH history direction heading")
+        return result
