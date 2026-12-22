@@ -16,7 +16,6 @@ class EvpnMacEntryModel(MuninnModel):
     """Schema for a single EVPN MAC entry within an EVI."""
 
     encapsulation: str | None = None
-    ip_address: str
     nexthop: str
     label: int
     sid: str | None = None
@@ -27,8 +26,16 @@ class ShowEvpnEviMacModel(
         dict[
             Annotated[str, SchemaDoc(text="EVPN instance number.")],
             dict[
-                Annotated[str, SchemaDoc(text="MAC address in lowercase.")],
-                EvpnMacEntryModel,
+                Annotated[str, SchemaDoc(text="MAC address as printed.")],
+                dict[
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="IP address associated with the MAC address, including `::` when shown."
+                        ),
+                    ],
+                    EvpnMacEntryModel,
+                ],
             ],
         ]
     ]
@@ -40,7 +47,7 @@ class ShowEvpnEviMacModel(
     both single-line format (wide terminal) and two-line wrapped format
     (narrow terminal).
 
-    The result is a nested dict: ``{evi_id: {mac_address: entry_details}}``.
+    Result shape: ``{evi_id: {mac_address: {ip_address: entry_details}}}``.
     """
 
     model_config = ConfigDict(strict=True)

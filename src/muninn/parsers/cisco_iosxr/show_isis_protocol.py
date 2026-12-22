@@ -18,7 +18,11 @@ LspLevel = Annotated[
     str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")
 ]
 RouterVrf = Annotated[
-    str, SchemaDoc("VRF name or `default` when no VRF name is shown.")
+    str,
+    SchemaDoc(
+        "VRF name or `default` when the CLI omits the VRF context line "
+        "for the default VRF."
+    ),
 ]
 InstanceId = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 

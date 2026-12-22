@@ -16,10 +16,7 @@ if TYPE_CHECKING:
         ShowIsisInterfaceResultWithNulls,
     )
 
-InstanceKey = Annotated[
-    str,
-    SchemaDoc("IS-IS instance name or number, or `default` when no heading is shown."),
-]
+InstanceKey = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
 
 
 class IsisTopologyEntry(TypedDict):
@@ -132,9 +129,6 @@ _HELLO_MULTIPLIER_PATTERN = re.compile(
 # Two-space indent section boundary (not four-space indented)
 _SECTION_BOUNDARY = re.compile(r"^  \S")
 _DEEP_INDENT = re.compile(r"^    ")
-
-# Default instance ID when no header is found.
-_DEFAULT_INSTANCE = "default"
 
 
 @dataclass
@@ -251,8 +245,7 @@ class ShowIsisInterfaceParser(
             return
 
         if state.current_instance is None:
-            state.current_instance = _DEFAULT_INSTANCE
-            state.instances[state.current_instance] = {}
+            raise ValueError("Interface before IS-IS instance heading")
 
         cls._save_topology(state)
 

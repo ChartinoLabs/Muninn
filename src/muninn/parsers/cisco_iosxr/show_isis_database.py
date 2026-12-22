@@ -6,9 +6,9 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr import show_isis_database_detail as detail
 from muninn.parsers.cisco_iosxr.show_isis_database_detail import (
-    DatabaseLevel,
     InstanceKey,
     IsisLspHeader,
+    LevelLabel,
     LspOrigin,
 )
 from muninn.registry import register
@@ -28,7 +28,7 @@ class ShowIsisDatabaseResult(TypedDict):
 
     instances: dict[
         InstanceKey,
-        dict[DatabaseLevel, dict[LspOrigin, dict[FragmentId, IsisLspHeader]]],
+        dict[LevelLabel, dict[LspOrigin, dict[FragmentId, IsisLspHeader]]],
     ]
 
 
