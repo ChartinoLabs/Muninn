@@ -146,13 +146,13 @@ def test_lldp_shared_port(runtime: Muninn, command: str) -> None:
     raw = raw.replace("Total entries displayed: 2", "Total entries displayed: 8")
     data = runtime.parse("ios-xr", command, raw)
     assert data["total_entries"] == 8
-    if command.endswith("*"):
-        others = data["neighbors"][GI]
-        assert others["5e00.80ff.020b"]["Ethernet1/2"]["hold_time_seconds"] == 120
-    else:
-        assert data["neighbors"][GI]["chassis_id"] == "5e00.80ff.020b"
-        others = data["additional_neighbors"][GI]
-    first = others["001e.49ff.24f7"]["GigabitEthernet2"]
+    chassis = data["neighbors"][GI]
+    second = chassis["5e00.80ff.020b"]["Ethernet1/2"]
+    hold_field = "hold_time_seconds" if command.endswith("*") else "hold_time"
+    assert second[hold_field] == 120
+    first = chassis["001e.49ff.24f7"]["GigabitEthernet2"]
+    assert "chassis_id" not in first
+    assert "port_id" not in first
     assert first["management_addresses"] == ["10.1.2.1", "2001:db8::5"]
     assert first["peer_mac_address"] == "00:11:22:33:44:55"
 
