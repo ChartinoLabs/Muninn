@@ -1,17 +1,25 @@
 """Parser for 'show platform integrity sign' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_integrity_sign import (
         ShowPlatformIntegritySignResultWithNulls,
     )
+
+
+BootSlot = Annotated[str, SchemaDoc("Boot slot number.")]
+ImageFile = Annotated[str, SchemaDoc("OS filename.")]
+RegisterName = Annotated[
+    str, SchemaDoc("Platform configuration register name, such as `PCR0`.")
+]
 
 
 class BootSlotEntry(TypedDict):
@@ -31,7 +39,7 @@ class BootLoaderEntry(TypedDict):
 class BootInfo(TypedDict):
     """Schema for boot information."""
 
-    slots: NotRequired[dict[str, BootSlotEntry]]
+    slots: NotRequired[dict[BootSlot, BootSlotEntry]]
     loader: NotRequired[BootLoaderEntry]
 
 
@@ -45,8 +53,8 @@ class ShowPlatformIntegritySignResult(TypedDict):
     platform: str
     boot: BootInfo
     os_version: str
-    os_hashes: NotRequired[dict[str, str]]
-    pcr_registers: NotRequired[dict[str, str]]
+    os_hashes: NotRequired[dict[ImageFile, str]]
+    pcr_registers: NotRequired[dict[RegisterName, str]]
     signature_version: int
     signature: str
     nonce: NotRequired[int]

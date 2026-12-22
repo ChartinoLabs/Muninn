@@ -2,16 +2,20 @@
 
 import re
 from ipaddress import IPv6Address
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_lisp_session import LispResultWithNulls
+
+
+PeerEndpoint = Annotated[str, SchemaDoc("Peer IP address with an optional port.")]
 
 
 class Session(TypedDict):
@@ -30,13 +34,13 @@ class SessionTable(TypedDict):
 
     total: int
     established: int
-    peers: dict[str, Session]
+    peers: dict[PeerEndpoint, Session]
 
 
 class LispResult(TypedDict):
     """LISP sessions by VRF."""
 
-    vrfs: dict[str, SessionTable]
+    vrfs: dict[VrfName, SessionTable]
 
 
 _HEADER = re.compile(r"Sessions for VRF (\S+), total: (\d+), established: (\d+)")

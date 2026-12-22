@@ -1,11 +1,12 @@
 """Parse IOS-XE show license all output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._fields import CpuLoad, cpu_load
@@ -20,6 +21,22 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_all import ShowLicenseAllResultWithNulls
 
 
+LicenseField = Annotated[
+    str,
+    SchemaDoc(
+        "Licensing field label in lowercase with words separated by underscores."
+    ),
+]
+EntitlementTag = Annotated[str, SchemaDoc("License entitlement tag.")]
+SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
+ReportCounter = Annotated[
+    str,
+    SchemaDoc(
+        "Usage report counter label in lowercase with underscores in place of spaces."
+    ),
+]
+
+
 class Authorization(TypedDict):
     """Authorization by product serial."""
 
@@ -32,14 +49,14 @@ class ShowLicenseAllResult(LicenseStatusSections):
     """Smart licensing, usage, products and reporting."""
 
     load: NotRequired[CpuLoad]
-    usage_reporting: NotRequired[dict[str, str | int]]
-    license_usage: dict[str, License]
+    usage_reporting: NotRequired[dict[LicenseField, str | int]]
+    license_usage: dict[EntitlementTag, License]
     product_information: ShowLicenseUdiResult
     agent_version: str
     license_reservation: NotRequired[str]
-    authorizations: NotRequired[dict[str, Authorization]]
+    authorizations: NotRequired[dict[SerialNumber, Authorization]]
     purchased_licenses: NotRequired[str]
-    usage_report_summary: NotRequired[dict[str, int]]
+    usage_report_summary: NotRequired[dict[ReportCounter, int]]
 
 
 _TOTALS = re.compile(

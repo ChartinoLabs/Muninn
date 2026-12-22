@@ -1,15 +1,20 @@
 """Parser for 'show isis hostname' command on Cisco IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_isis_hostname import ShowIsisHostnameResultWithNulls
+
+
+InstanceName = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
+SystemId = Annotated[str, SchemaDoc("IS-IS system ID.")]
 
 
 class IsisHostnameEntry(TypedDict):
@@ -39,7 +44,7 @@ class ShowIsisHostnameResult(TypedDict):
             by system ID.
     """
 
-    instances: dict[str, dict[str, IsisHostnameEntry]]
+    instances: dict[InstanceName, dict[SystemId, IsisHostnameEntry]]
 
 
 # Instance header on IOS-XE embeds the instance name in parentheses:

@@ -1,24 +1,33 @@
 """Parser for 'show meraki connect' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_meraki_connect import ShowMerakiConnectResultWithNulls
 
 
+SectionName = Annotated[str, SchemaDoc("Meraki section heading.")]
+FieldLabel = Annotated[str, SchemaDoc("Field label as printed in the section.")]
+DeviceNumber = Annotated[str, SchemaDoc("Device number from the registration section.")]
+RegistrationField = Annotated[
+    str, SchemaDoc("Registration field label before the first device.")
+]
+
+
 class ShowMerakiConnectResult(TypedDict):
     """Schema for 'show meraki connect' parsed output."""
 
     service_line: NotRequired[str]
-    sections: NotRequired[dict[str, dict[str, str]]]
-    device_registration_devices: NotRequired[dict[str, dict[str, str]]]
-    device_registration_prefix: NotRequired[dict[str, str]]
+    sections: NotRequired[dict[SectionName, dict[FieldLabel, str]]]
+    device_registration_devices: NotRequired[dict[DeviceNumber, dict[FieldLabel, str]]]
+    device_registration_prefix: NotRequired[dict[RegistrationField, str]]
 
 
 _DASH_LINE = re.compile(r"^-{3,}\s*$")

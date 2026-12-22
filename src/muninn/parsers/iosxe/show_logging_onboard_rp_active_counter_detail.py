@@ -2,18 +2,33 @@
 
 import re
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_logging_onboard_rp_active_counter_detail import (
         ShowLoggingOnboardRpActiveCounterDetailResultWithNulls,
     )
+
+
+CounterIdentity = Annotated[
+    str,
+    SchemaDoc(
+        "Error type and serial number joined by an underscore, suffixed on repeats."
+    ),
+]
+CounterTimestamp = Annotated[
+    str,
+    SchemaDoc(
+        "Date and time joined by an underscore, with a numeric suffix for repeats."
+    ),
+]
 
 
 class CounterSummaryEntry(TypedDict):
@@ -43,8 +58,8 @@ class CounterContinuousDeviceInfo(TypedDict):
 class ShowLoggingOnboardRpActiveCounterDetailResult(TypedDict):
     """Schema for 'show logging onboard rp active counter detail' parsed output."""
 
-    summary: NotRequired[dict[str, CounterSummaryEntry]]
-    continuous: NotRequired[dict[str, CounterContinuousDeviceInfo]]
+    summary: NotRequired[dict[CounterIdentity, CounterSummaryEntry]]
+    continuous: NotRequired[dict[CounterTimestamp, CounterContinuousDeviceInfo]]
 
 
 # Section headers

@@ -1,11 +1,12 @@
 """Parser for 'show platform sudi certificate sign' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -27,6 +28,14 @@ _HEX_LINE = re.compile(r"^[0-9A-Fa-f]+$")
 _CERT_LABELS = ("root_ca", "subordinate_ca", "sudi")
 
 
+CertificateRole = Annotated[
+    str,
+    SchemaDoc(
+        "Certificate role in chain order, either `root_ca`, `subordinate_ca` or `sudi`."
+    ),
+]
+
+
 class CertificateEntry(TypedDict):
     """Schema for a single PEM certificate."""
 
@@ -40,7 +49,7 @@ class ShowPlatformSudiCertificateSignResult(TypedDict):
     ``root_ca``, ``subordinate_ca``, ``sudi``.
     """
 
-    certificates: dict[str, CertificateEntry]
+    certificates: dict[CertificateRole, CertificateEntry]
     signature_version: NotRequired[int]
     signature: NotRequired[str]
 

@@ -1,17 +1,21 @@
 """Parser for 'show platform hardware authentication status' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_hardware_authentication_status import (
         ShowPlatformHardwareAuthenticationStatusResultWithNulls,
     )
+
+
+ComponentName = Annotated[str, SchemaDoc("Hardware component name.")]
 
 
 class ComponentAuthEntry(TypedDict):
@@ -23,13 +27,13 @@ class ComponentAuthEntry(TypedDict):
 class SwitchEntry(TypedDict):
     """Schema for a switch containing component authentication entries."""
 
-    components: dict[str, ComponentAuthEntry]
+    components: dict[ComponentName, ComponentAuthEntry]
 
 
 class ShowPlatformHardwareAuthenticationStatusResult(TypedDict):
     """Schema for 'show platform hardware authentication status' parsed output."""
 
-    switches: dict[str, SwitchEntry]
+    switches: dict[SwitchNumber, SwitchEntry]
 
 
 # Switch header: "Switch 1:" or "Switch 2:"

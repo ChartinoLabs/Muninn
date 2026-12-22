@@ -1,11 +1,12 @@
 """Parser for 'show ipv6 eigrp neighbors detail' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,11 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_eigrp_neighbors_detail import (
         ShowIpv6EigrpNeighborsDetailResultWithNulls,
     )
+
+
+NeighborAs = Annotated[
+    str, SchemaDoc("EIGRP autonomous system number or `0` when no heading is shown.")
+]
 
 
 class Ipv6EigrpDetailNeighborEntry(TypedDict):
@@ -40,7 +46,7 @@ class ShowIpv6EigrpNeighborsDetailResult(TypedDict):
     Keyed by AS number (str) -> neighbor address -> entry.
     """
 
-    neighbors: dict[str, dict[str, Ipv6EigrpDetailNeighborEntry]]
+    neighbors: dict[NeighborAs, dict[NeighborAddress, Ipv6EigrpDetailNeighborEntry]]
 
 
 # --- Compiled regex patterns ---

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -39,9 +40,9 @@ class ShowMacsecSummaryResult(TypedDict):
     """Schema for 'show macsec summary' parsed output."""
 
     has_secure_channels: NotRequired[bool]
-    summary_interfaces: NotRequired[dict[str, MacsecSummaryInterface]]
-    macsec_capable: NotRequired[dict[str, MacsecCapableInterface]]
-    macsec_enabled: NotRequired[dict[str, MacsecEnabledInterface]]
+    summary_interfaces: NotRequired[dict[InterfaceName, MacsecSummaryInterface]]
+    macsec_capable: NotRequired[dict[InterfaceName, MacsecCapableInterface]]
+    macsec_enabled: NotRequired[dict[InterfaceName, MacsecEnabledInterface]]
 
 
 @register(OS.CISCO_IOSXE, "show macsec summary")

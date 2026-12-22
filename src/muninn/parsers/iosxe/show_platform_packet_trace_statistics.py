@@ -1,17 +1,21 @@
 """Parser for 'show platform packet-trace statistics' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_packet_trace_statistics import (
         ShowPlatformPacketTraceStatisticsResultWithNulls,
     )
+
+
+CauseCode = Annotated[str, SchemaDoc("Numeric cause code.")]
 
 
 class ProtocolCounters(TypedDict):
@@ -59,9 +63,9 @@ class PacketsProcessed(TypedDict, total=False):
 
     forward: int
     punt: int
-    punt_causes: NotRequired[dict[str, CauseLeaf]]
+    punt_causes: NotRequired[dict[CauseCode, CauseLeaf]]
     drop: int
-    drop_causes: NotRequired[dict[str, CauseLeaf]]
+    drop_causes: NotRequired[dict[CauseCode, CauseLeaf]]
     consume: int
 
 

@@ -1,17 +1,25 @@
 """Parse IOS-XE 'show l2vpn evpn mac' output."""
 
 from ipaddress import ip_address
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_l2vpn_evpn_mac import EvpnTableWithNulls
+
+
+Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
+AdvertisedAddress = Annotated[
+    str,
+    SchemaDoc("Advertised MAC address in the MAC table or IP address in the IP table."),
+]
 
 
 class MacEntry(TypedDict):
@@ -28,7 +36,7 @@ class MacEntry(TypedDict):
 class EvpnTable(TypedDict):
     """Entries by EVI and advertised address."""
 
-    evis: dict[str, dict[str, MacEntry]]
+    evis: dict[Evi, dict[AdvertisedAddress, MacEntry]]
 
 
 def _present(value: str) -> bool:

@@ -4,17 +4,25 @@ Command: ``show platform hardware qfp active datapath utilization summary``.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_hardware_qfp_active_datapath_utilization_summary import (  # noqa: E501
         ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResultWithNulls,
     )
+
+
+Interval = Annotated[
+    str,
+    SchemaDoc("Measurement interval with an underscore between the number and unit."),
+]
+CppId = Annotated[str, SchemaDoc("CPP number.")]
 
 
 class IntervalEntry(TypedDict):
@@ -34,13 +42,13 @@ class IntervalEntry(TypedDict):
 class CppEntry(TypedDict):
     """Single Cisco Packet Processor (CPP) datapath utilization block."""
 
-    intervals: dict[str, IntervalEntry]
+    intervals: dict[Interval, IntervalEntry]
 
 
 class ShowPlatformHardwareQfpActiveDatapathUtilizationSummaryResult(TypedDict):
     """Parsed QFP active datapath utilization summary output."""
 
-    cpps: dict[str, CppEntry]
+    cpps: dict[CppId, CppEntry]
 
 
 # Header line example:

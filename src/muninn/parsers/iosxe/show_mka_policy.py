@@ -1,16 +1,20 @@
 """Parser for 'show mka policy' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_mka_policy import ShowMkaPolicyResultWithNulls
+
+
+PolicyName = Annotated[str, SchemaDoc("MKA policy name without surrounding asterisks.")]
 
 
 class MkaPolicyEntry(TypedDict):
@@ -53,7 +57,7 @@ class ShowMkaPolicyResult(TypedDict):
     """
 
     send_secure_announcements: NotRequired[str]
-    policies: dict[str, MkaPolicyEntry]
+    policies: dict[PolicyName, MkaPolicyEntry]
 
 
 # ---------------------------------------------------------------------------

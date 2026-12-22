@@ -1,11 +1,12 @@
 """Parser for 'show platform software audit summary' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -33,6 +34,11 @@ _AVC_DENIAL = re.compile(
 )
 
 
+RouteProcessor = Annotated[str, SchemaDoc("Route processor number.")]
+ChassisNumber = Annotated[str, SchemaDoc("Chassis number.")]
+Role = Annotated[str, SchemaDoc("Supervisor role, either `active` or `standby`.")]
+
+
 class RouteProcessorEntry(TypedDict):
     """Schema for a single route-processor audit entry."""
 
@@ -42,7 +48,7 @@ class RouteProcessorEntry(TypedDict):
 class ChassisEntry(TypedDict):
     """Schema for a chassis containing route-processor entries."""
 
-    route_processors: dict[str, RouteProcessorEntry]
+    route_processors: dict[RouteProcessor, RouteProcessorEntry]
 
 
 class RoleEntry(TypedDict):
@@ -54,8 +60,8 @@ class RoleEntry(TypedDict):
 class ShowPlatformSoftwareAuditSummaryResult(TypedDict):
     """Schema for 'show platform software audit summary' parsed output."""
 
-    chassis: NotRequired[dict[str, ChassisEntry]]
-    roles: NotRequired[dict[str, RoleEntry]]
+    chassis: NotRequired[dict[ChassisNumber, ChassisEntry]]
+    roles: NotRequired[dict[Role, RoleEntry]]
 
 
 class _ParseState:

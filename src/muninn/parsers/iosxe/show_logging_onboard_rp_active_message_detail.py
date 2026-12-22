@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -45,8 +46,8 @@ class ShowLoggingOnboardRpActiveMessageDetailResult(TypedDict):
     each section.
     """
 
-    summary_messages: NotRequired[dict[str, SummaryMessageEntry]]
-    continuous_messages: NotRequired[dict[str, ContinuousMessageEntry]]
+    summary_messages: NotRequired[dict[SequenceNumber, SummaryMessageEntry]]
+    continuous_messages: NotRequired[dict[SequenceNumber, ContinuousMessageEntry]]
 
 
 # -- Section headers --

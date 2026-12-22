@@ -1,16 +1,22 @@
 """Parser for 'show mka sessions' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_mka_sessions import ShowMkaSessionsResultWithNulls
+
+
+VirtualPort = Annotated[
+    str, SchemaDoc("Local virtual port ID or an empty string when absent.")
+]
 
 
 class MkaSessionEntry(TypedDict):
@@ -31,7 +37,7 @@ class MkaSessionEntry(TypedDict):
 class MkaVirtualPorts(TypedDict):
     """Multiple sessions on a single interface, keyed by local virtual port."""
 
-    by_port: dict[str, MkaSessionEntry]
+    by_port: dict[VirtualPort, MkaSessionEntry]
 
 
 class ShowMkaSessionsResult(TypedDict):
@@ -46,7 +52,7 @@ class ShowMkaSessionsResult(TypedDict):
     total_mka_sessions: NotRequired[int]
     secured_sessions: NotRequired[int]
     pending_sessions: NotRequired[int]
-    sessions: dict[str, MkaSessionEntry | MkaVirtualPorts]
+    sessions: dict[InterfaceName, MkaSessionEntry | MkaVirtualPorts]
 
 
 _TOTAL_RE = re.compile(r"^Total\s+MKA\s+Sessions\.+\s*(?P<value>\d+)\s*$", re.I)
