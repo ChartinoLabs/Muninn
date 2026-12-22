@@ -106,7 +106,7 @@ def test_ipsec_column_values(runtime: Muninn) -> None:
     raw = raw.replace("PERMIT", "DENY").replace("origin_is_acl,", "one,two,")
     result = runtime.parse("iosxe", "show crypto ipsec sa", raw)
     identity = "(0.0.0.0/0.0.0.0/0/0)"
-    selector = result["selectors"]["Tunnel0"][identity][identity]
+    selector = result["interfaces"]["Tunnel0"]["selectors"][identity][identity]
     assert selector["action"] == "DENY"
     assert selector["flags"] == "one,two"
 

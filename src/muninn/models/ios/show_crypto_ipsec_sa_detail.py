@@ -25,12 +25,14 @@ class EspAssociationModel(MuninnModel):
     volume_rekey_disabled: bool | None = None
     iv_size_bytes: int | None = None
     replay_detection_support: str | None = None
+    replay_window_size: int | None = None
     status: str | None = None
 
 
 class SelectorModel(MuninnModel):
     """Traffic selected by a local and remote identity."""
 
+    replay_window_size: int | None = None
     peer: str | None = None
     port: int | None = None
     action: str | None = None
@@ -69,44 +71,40 @@ class SelectorModel(MuninnModel):
     ) = None
 
 
-class ShowCryptoIpsecSaDetailModel(MuninnModel):
-    """Legacy interface fields and complete per-interface traffic selectors."""
+class InterfaceEntryModel(MuninnModel):
+    """IPsec configuration and traffic selectors for one interface."""
 
-    interfaces: dict[
-        Annotated[str, SchemaDoc(text="Interface name.")],
+    crypto_map: str | None = None
+    local_address: str | None = None
+    protected_vrf: str | None = None
+    selectors: (
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Text before the first colon on an IPsec detail line or `interface`."
+                    text="Local traffic selector in address/mask/protocol/port order."
                 ),
             ],
-            str,
-        ],
-    ]
-    selectors: (
-        dict[
-            Annotated[str, SchemaDoc(text="Interface name.")],
             dict[
                 Annotated[
                     str,
                     SchemaDoc(
-                        text="Local traffic selector in address/mask/protocol/port order."
+                        text="Remote traffic selector in address/mask/protocol/port order."
                     ),
                 ],
-                dict[
-                    Annotated[
-                        str,
-                        SchemaDoc(
-                            text="Remote traffic selector in address/mask/protocol/port order."
-                        ),
-                    ],
-                    SelectorModel,
-                ],
+                SelectorModel,
             ],
         ]
         | None
     ) = None
+
+
+class ShowCryptoIpsecSaDetailModel(MuninnModel):
+    """IPsec associations grouped by interface."""
+
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryModel
+    ]
 
     @classmethod
     def parse(cls, output: str) -> Self:

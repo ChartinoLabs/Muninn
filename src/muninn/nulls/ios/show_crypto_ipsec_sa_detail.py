@@ -23,12 +23,14 @@ class EspAssociationWithNulls(TypedDict):
     volume_rekey_disabled: bool | None
     iv_size_bytes: int | None
     replay_detection_support: str | None
+    replay_window_size: int | None
     status: str | None
 
 
 class SelectorWithNulls(TypedDict):
     """Traffic selected by a local and remote identity."""
 
+    replay_window_size: int | None
     peer: str | None
     port: int | None
     action: str | None
@@ -67,41 +69,37 @@ class SelectorWithNulls(TypedDict):
     )
 
 
-class ShowCryptoIpsecSaDetailResultWithNulls(TypedDict):
-    """Legacy interface fields and complete per-interface traffic selectors."""
+class InterfaceEntryWithNulls(TypedDict):
+    """IPsec configuration and traffic selectors for one interface."""
 
-    interfaces: dict[
-        Annotated[str, SchemaDoc(text="Interface name.")],
+    crypto_map: str | None
+    local_address: str | None
+    protected_vrf: str | None
+    selectors: (
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Text before the first colon on an IPsec detail line or `interface`."
+                    text="Local traffic selector in address/mask/protocol/port order."
                 ),
             ],
-            str,
-        ],
-    ]
-    selectors: (
-        dict[
-            Annotated[str, SchemaDoc(text="Interface name.")],
             dict[
                 Annotated[
                     str,
                     SchemaDoc(
-                        text="Local traffic selector in address/mask/protocol/port order."
+                        text="Remote traffic selector in address/mask/protocol/port order."
                     ),
                 ],
-                dict[
-                    Annotated[
-                        str,
-                        SchemaDoc(
-                            text="Remote traffic selector in address/mask/protocol/port order."
-                        ),
-                    ],
-                    SelectorWithNulls,
-                ],
+                SelectorWithNulls,
             ],
         ]
         | None
     )
+
+
+class ShowCryptoIpsecSaDetailResultWithNulls(TypedDict):
+    """IPsec associations grouped by interface."""
+
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryWithNulls
+    ]
