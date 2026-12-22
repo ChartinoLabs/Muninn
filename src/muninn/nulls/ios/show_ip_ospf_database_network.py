@@ -20,18 +20,7 @@ class NetworkLsaEntryWithNulls(TypedDict):
     checksum: str | None
     length: int | None
     network_mask: str | None
-    attached_routers: (
-        dict[
-            Annotated[str, SchemaDoc(text="Attached router's OSPF router ID.")],
-            dict[
-                Annotated[
-                    str, SchemaDoc(text="No fields are reported for attached routers.")
-                ],
-                object,
-            ],
-        ]
-        | None
-    )
+    attached_routers: list[str] | None
 
 
 class AreaEntryWithNulls(TypedDict):
