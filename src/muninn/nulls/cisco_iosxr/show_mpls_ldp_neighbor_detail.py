@@ -17,13 +17,6 @@ class LdpTcpConnectionWithNulls(TypedDict):
     local_port: int
 
 
-class LdpAddressFamilyCountsWithNulls(TypedDict):
-    """Per address-family counts, as in 'show mpls ldp neighbor brief'."""
-
-    ipv4: int | None
-    ipv6: int | None
-
-
 class LdpTargetedDiscoveryWithNulls(TypedDict):
     """Targeted hello discovery source, keyed by target address."""
 
@@ -66,18 +59,30 @@ class LdpNeighborDetailEntryWithNulls(TypedDict):
     messages_received: int | None
     advertisement_mode: str | None
     up_time: str | None
-    discovery: LdpAddressFamilyCountsWithNulls | None
+    discovery: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            int,
+        ]
+        | None
+    )
     discovery_sources: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `ipv4` or `ipv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
             LdpDiscoverySourcesWithNulls,
         ]
         | None
     )
-    addresses: LdpAddressFamilyCountsWithNulls | None
+    addresses: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            int,
+        ]
+        | None
+    )
     bound_addresses: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `ipv4` or `ipv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
             list[str],
         ]
         | None

@@ -33,9 +33,7 @@ class MacsecMkaSummaryResultWithNulls(TypedDict):
     """Sessions by node and canonical interface, plus reported totals."""
 
     nodes: dict[
-        Annotated[
-            str, SchemaDoc(text="Node location or `default` when no node is shown.")
-        ],
+        Annotated[str, SchemaDoc(text="Node location.")],
         dict[
             Annotated[str, SchemaDoc(text="Interface name.")],
             MacsecMkaSessionEntryWithNulls,

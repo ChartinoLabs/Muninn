@@ -23,13 +23,6 @@ class LdpTcpConnectionModel(MuninnModel):
     local_port: int
 
 
-class LdpAddressFamilyCountsModel(MuninnModel):
-    """Per address-family counts, as in 'show mpls ldp neighbor brief'."""
-
-    ipv4: int | None = None
-    ipv6: int | None = None
-
-
 class LdpTargetedDiscoveryModel(MuninnModel):
     """Targeted hello discovery source, keyed by target address."""
 
@@ -72,18 +65,30 @@ class LdpNeighborDetailEntryModel(MuninnModel):
     messages_received: int | None = None
     advertisement_mode: str | None = None
     up_time: str | None = None
-    discovery: LdpAddressFamilyCountsModel | None = None
+    discovery: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            int,
+        ]
+        | None
+    ) = None
     discovery_sources: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `ipv4` or `ipv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
             LdpDiscoverySourcesModel,
         ]
         | None
     ) = None
-    addresses: LdpAddressFamilyCountsModel | None = None
+    addresses: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
+            int,
+        ]
+        | None
+    ) = None
     bound_addresses: (
         dict[
-            Annotated[str, SchemaDoc(text="Address family, either `ipv4` or `ipv6`.")],
+            Annotated[str, SchemaDoc(text="Address family, either `IPv4` or `IPv6`.")],
             list[str],
         ]
         | None

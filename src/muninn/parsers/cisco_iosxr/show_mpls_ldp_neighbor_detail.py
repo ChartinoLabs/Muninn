@@ -18,7 +18,7 @@ if TYPE_CHECKING:
         ShowMplsLdpNeighborDetailResultWithNulls,
     )
 
-LdpFamily = Annotated[str, SchemaDoc("Address family, either `ipv4` or `ipv6`.")]
+LdpFamily = Annotated[str, SchemaDoc("Address family, either `IPv4` or `IPv6`.")]
 
 TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
 CapabilityCode = Annotated[str, SchemaDoc("LDP capability code in hexadecimal.")]
@@ -34,13 +34,6 @@ class LdpTcpConnection(TypedDict):
     peer_port: int
     local_address: str
     local_port: int
-
-
-class LdpAddressFamilyCounts(TypedDict):
-    """Per address-family counts, as in 'show mpls ldp neighbor brief'."""
-
-    ipv4: NotRequired[int]
-    ipv6: NotRequired[int]
 
 
 class LdpTargetedDiscovery(TypedDict):
@@ -79,9 +72,9 @@ class LdpNeighborDetailEntry(TypedDict):
     messages_received: NotRequired[int]
     advertisement_mode: NotRequired[str]
     up_time: NotRequired[str]
-    discovery: NotRequired[LdpAddressFamilyCounts]
+    discovery: NotRequired[dict[LdpFamily, int]]
     discovery_sources: NotRequired[dict[LdpFamily, LdpDiscoverySources]]
-    addresses: NotRequired[LdpAddressFamilyCounts]
+    addresses: NotRequired[dict[LdpFamily, int]]
     bound_addresses: NotRequired[dict[LdpFamily, list[str]]]
     peer_holdtime_seconds: NotRequired[int]
     keepalive_interval_seconds: NotRequired[int]
@@ -244,7 +237,7 @@ class _Block:
     def __init__(self) -> None:
         self.entry: dict = {}
         self.section: str | None = None
-        # Address family (``ipv4``/``ipv6``) or capabilities direction field.
+        # Address family (``IPv4``/``IPv6``) or capabilities direction field.
         self.sub: str | None = None
 
     def feed(self, line: str) -> None:
@@ -267,7 +260,7 @@ class _Block:
     def _feed_af_section(self, line: str) -> None:
         section = cast(str, self.section)
         if match := _AF_RE.match(line):
-            self.sub = match.group("af").lower()
+            self.sub = match.group("af")
             counts = self.entry.setdefault(_COUNT_FIELDS[section], {})
             counts[self.sub] = int(match.group("count"))
         elif self.sub is None:
