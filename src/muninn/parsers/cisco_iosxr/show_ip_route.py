@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -36,7 +37,7 @@ class Route(TypedDict):
 class ShowIpRouteResult(TypedDict):
     """Schema for 'show ip route' parsed output on IOS-XR."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
 
 
 # Route with [distance/metric] via next_hop

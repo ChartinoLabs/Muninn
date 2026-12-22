@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -51,7 +52,7 @@ class ShowIPv4InterfaceResult(TypedDict):
     Dict-of-dicts keyed by canonical interface name.
     """
 
-    interfaces: dict[str, IPv4InterfaceEntry]
+    interfaces: dict[InterfaceName, IPv4InterfaceEntry]
 
 
 @register(OS.CISCO_IOSXR, "show ipv4 vrf all interface")

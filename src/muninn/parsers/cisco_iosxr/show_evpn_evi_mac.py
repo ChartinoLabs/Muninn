@@ -11,16 +11,20 @@ by MAC address within each EVI, mirroring the natural hierarchy of the data.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_evpn_evi_mac import ShowEvpnEviMacResultWithNulls
+
+LowerMac = Annotated[str, SchemaDoc("MAC address in lowercase.")]
+Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
 
 __all__ = ["ShowEvpnEviMacParser"]
 
@@ -36,10 +40,10 @@ class EvpnMacEntry(TypedDict):
 
 
 #: Per-EVI dict keyed by MAC address.
-EviMacTable = dict[str, EvpnMacEntry]
+EviMacTable = dict[LowerMac, EvpnMacEntry]
 
 #: Top-level result keyed by EVI (VPN-ID as string).
-ShowEvpnEviMacResult = dict[str, EviMacTable]
+ShowEvpnEviMacResult = dict[Evi, EviMacTable]
 
 
 # Single-line format (wide terminal):

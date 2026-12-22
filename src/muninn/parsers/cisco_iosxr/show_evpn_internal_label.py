@@ -1,11 +1,12 @@
 """Parse IOS-XR 'show evpn internal-label'."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from .show_evpn_ethernet_segment import ESI_RE
@@ -14,6 +15,12 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_evpn_internal_label import (
         ShowEvpnInternalLabelResultWithNulls,
     )
+
+NextHop = Annotated[str, SchemaDoc("Next-hop address.")]
+PathId = Annotated[str, SchemaDoc("Summary path ID in hexadecimal.")]
+Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
+SegmentId = Annotated[str, SchemaDoc("Ethernet segment identifier.")]
+EthernetTag = Annotated[str, SchemaDoc("Ethernet tag.")]
 
 
 class Path(TypedDict):
@@ -28,10 +35,10 @@ class Label(TypedDict):
 
     encapsulation: NotRequired[str]
     label: NotRequired[int]
-    paths: NotRequired[dict[str, dict[str, Path]]]
+    paths: NotRequired[dict[NextHop, dict[PathId, Path]]]
 
 
-Labels = dict[str, dict[str, dict[str, Label]]]
+Labels = dict[Evi, dict[SegmentId, dict[EthernetTag, Label]]]
 
 
 def _add_label(rows: Labels, line: str, encap: bool) -> Label:

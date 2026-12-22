@@ -2,12 +2,13 @@
 
 from collections.abc import Iterator
 from ipaddress import IPv6Address
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, LocalInterface, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +16,8 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ipv6_neighbors_detail import (
         ShowIpv6NeighborsDetailResultWithNulls,
     )
+
+NodeLocation = Annotated[str, SchemaDoc("Node location.")]
 
 
 class Neighbor(TypedDict):
@@ -32,8 +35,12 @@ class Neighbor(TypedDict):
 class ShowIpv6NeighborsDetailResult(TypedDict):
     """Neighbors by address, interface and location."""
 
-    neighbors: NotRequired[dict[str, dict[str, dict[str, Neighbor]]]]
-    multicast_adjacencies: NotRequired[dict[str, dict[str, Neighbor]]]
+    neighbors: NotRequired[
+        dict[NeighborAddress, dict[LocalInterface, dict[NodeLocation, Neighbor]]]
+    ]
+    multicast_adjacencies: NotRequired[
+        dict[InterfaceName, dict[NodeLocation, Neighbor]]
+    ]
 
 
 def _entry(fields: list[str]) -> tuple[str, str, Neighbor]:

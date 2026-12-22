@@ -1,17 +1,22 @@
 """Parse IOS-XR 'show evpn evi inclusive-multicast'."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, TypeVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_evpn_evi_inclusive_multicast import (
         ShowEvpnEviInclusiveMulticastResultWithNulls,
     )
+
+Evi = Annotated[str, SchemaDoc("EVPN instance number.")]
+EthernetTag = Annotated[str, SchemaDoc("Ethernet tag.")]
+OriginatingIp = Annotated[str, SchemaDoc("Originating IP address.")]
 
 
 class Origin(TypedDict):
@@ -20,7 +25,7 @@ class Origin(TypedDict):
     encapsulation: NotRequired[str]
 
 
-Origins = dict[str, dict[str, dict[str, Origin]]]
+Origins = dict[Evi, dict[EthernetTag, dict[OriginatingIp, Origin]]]
 
 T = TypeVar("T", bound=Origin)
 

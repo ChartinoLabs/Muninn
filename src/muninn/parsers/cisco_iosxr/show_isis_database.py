@@ -1,14 +1,18 @@
 """Parse Cisco IOS-XR `show isis database`."""
 
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr import show_isis_database_detail as detail
 from muninn.parsers.cisco_iosxr.show_isis_database_detail import (
+    DatabaseLevel,
+    InstanceKey,
     IsisLspHeader,
+    LspOrigin,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -16,11 +20,16 @@ if TYPE_CHECKING:
         ShowIsisDatabaseResultWithNulls,
     )
 
+FragmentId = Annotated[str, SchemaDoc("LSP fragment ID including leading zeros.")]
+
 
 class ShowIsisDatabaseResult(TypedDict):
     """Full LSP headers by instance, level, origin and fragment."""
 
-    instances: dict[str, dict[str, dict[str, dict[str, IsisLspHeader]]]]
+    instances: dict[
+        InstanceKey,
+        dict[DatabaseLevel, dict[LspOrigin, dict[FragmentId, IsisLspHeader]]],
+    ]
 
 
 @register(OS.CISCO_IOSXR, "show isis database")

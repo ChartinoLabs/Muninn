@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,7 +30,7 @@ class ShowIpv4VrfAllInterfaceBriefResult(TypedDict):
     Outer dict keys are VRF names; inner dicts are keyed by interface name.
     """
 
-    vrfs: dict[str, dict[str, Ipv4VrfInterfaceBriefEntry]]
+    vrfs: dict[VrfName, dict[InterfaceName, Ipv4VrfInterfaceBriefEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show ipv4 vrf all interface brief")

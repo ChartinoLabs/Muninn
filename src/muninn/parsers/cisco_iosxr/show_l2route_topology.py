@@ -1,17 +1,20 @@
 """Parse IOS-XR 'show l2route topology'."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_l2route_topology import (
         ShowL2routeTopologyResultWithNulls,
     )
+
+TopologyId = Annotated[str, SchemaDoc("Layer 2 topology ID.")]
 
 
 class Topology(TypedDict):
@@ -23,14 +26,14 @@ class Topology(TypedDict):
 
 @register(OS.CISCO_IOSXR, "show l2route topology")
 class ShowL2routeTopologyParser(
-    BaseParser[dict[str, Topology], "ShowL2routeTopologyResultWithNulls"]
+    BaseParser[dict[TopologyId, Topology], "ShowL2routeTopologyResultWithNulls"]
 ):
     """Parse l2route topology output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, Topology]:
+    def parse(cls, output: str) -> dict[TopologyId, Topology]:
         """Extract l2route topology data."""
         rows: dict[str, Topology] = {}
         for raw in output.splitlines():

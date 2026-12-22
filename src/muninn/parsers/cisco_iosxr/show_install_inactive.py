@@ -1,17 +1,20 @@
 """Parser for 'show install inactive' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_install_inactive import (
         ShowInstallInactiveResultWithNulls,
     )
+
+SdrName = Annotated[str, SchemaDoc("Secure domain router name.")]
 
 
 class SdrInfo(TypedDict):
@@ -36,7 +39,7 @@ class ShowInstallInactiveResult(TypedDict):
             the order the device lists them.
     """
 
-    sdrs: NotRequired[dict[str, SdrInfo]]
+    sdrs: NotRequired[dict[SdrName, SdrInfo]]
     package_count: NotRequired[int]
     inactive_packages: NotRequired[list[str]]
 

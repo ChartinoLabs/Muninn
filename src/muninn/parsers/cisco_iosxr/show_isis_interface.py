@@ -2,11 +2,12 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,11 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_interface import (
         ShowIsisInterfaceResultWithNulls,
     )
+
+InstanceKey = Annotated[
+    str,
+    SchemaDoc("IS-IS instance name or number, or `default` when no heading is shown."),
+]
 
 
 class IsisTopologyEntry(TypedDict):
@@ -57,7 +63,7 @@ class IsisInterfaceEntry(TypedDict):
     clns_protocol_state: NotRequired[str]
     clns_mtu: NotRequired[int]
     clns_snpa: NotRequired[str]
-    topologies: NotRequired[dict[str, IsisTopologyEntry]]
+    topologies: NotRequired[dict[AddressFamily, IsisTopologyEntry]]
 
 
 class ShowIsisInterfaceResult(TypedDict):
@@ -67,7 +73,7 @@ class ShowIsisInterfaceResult(TypedDict):
     names to their IS-IS interface details.
     """
 
-    instances: dict[str, dict[str, IsisInterfaceEntry]]
+    instances: dict[InstanceKey, dict[InterfaceName, IsisInterfaceEntry]]
 
 
 # Instance header: "IS-IS <tag> Interfaces"

@@ -1,17 +1,36 @@
 """Parser for 'show isis database detail' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_database_detail import (
         ShowIsisDatabaseDetailResultWithNulls,
     )
+
+MetricTopology = Annotated[
+    str, SchemaDoc("IS-IS topology name or `Standard` when no topology is shown.")
+]
+LspOrigin = Annotated[
+    str, SchemaDoc("IS-IS system ID or hostname followed by the pseudonode ID.")
+]
+InstanceKey = Annotated[
+    str,
+    SchemaDoc("IS-IS instance name or number, or `default` when no heading is shown."),
+]
+DatabaseLevel = Annotated[
+    str, SchemaDoc("IS-IS level label or `Level-2` when no database heading is shown.")
+]
+LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
+LevelLabel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
 
 
 class IsisIsNeighborEntry(TypedDict):
@@ -54,9 +73,15 @@ class IsisLspEntry(IsisLspHeader):
     hostname: NotRequired[str]
     lsp_mtu: NotRequired[int]
     mt: NotRequired[list[str]]
-    is_neighbors: NotRequired[dict[str, dict[str, IsisIsNeighborEntry]]]
-    ip_reachability: NotRequired[dict[str, dict[str, IsisReachabilityEntry]]]
-    ipv6_reachability: NotRequired[dict[str, dict[str, IsisReachabilityEntry]]]
+    is_neighbors: NotRequired[
+        dict[MetricTopology, dict[LspOrigin, IsisIsNeighborEntry]]
+    ]
+    ip_reachability: NotRequired[
+        dict[MetricTopology, dict[Prefix, IsisReachabilityEntry]]
+    ]
+    ipv6_reachability: NotRequired[
+        dict[MetricTopology, dict[Prefix, IsisReachabilityEntry]]
+    ]
 
 
 class ShowIsisDatabaseDetailResult(TypedDict):
@@ -66,9 +91,9 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     and LSP entries keyed by LSPID. LSP counts are keyed by instance and level.
     """
 
-    instances: dict[str, dict[str, dict[str, IsisLspEntry]]]
-    total_lsp_count: NotRequired[dict[str, dict[str, int]]]
-    local_lsp_count: NotRequired[dict[str, dict[str, int]]]
+    instances: dict[InstanceKey, dict[DatabaseLevel, dict[LspId, IsisLspEntry]]]
+    total_lsp_count: NotRequired[dict[InstanceKey, dict[LevelLabel, int]]]
+    local_lsp_count: NotRequired[dict[InstanceKey, dict[LevelLabel, int]]]
 
 
 # Database header: "IS-IS <instance> (Level-X) Link State Database"

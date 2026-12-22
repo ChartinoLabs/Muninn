@@ -1,7 +1,12 @@
 """Shared IOS-XR HSRP and VRRP summary tables."""
 
 import re
-from typing import NotRequired, TypedDict
+from typing import Annotated, NotRequired, TypedDict
+
+from muninn.schema import AddressFamily, SchemaDoc
+
+SessionState = Annotated[str, SchemaDoc("HSRP or VRRP state or `ALL` for all states.")]
+Status = Annotated[str, SchemaDoc("Status label or `total` for all statuses.")]
 
 
 class StateCounts(TypedDict):
@@ -15,18 +20,18 @@ class StateCounts(TypedDict):
 class FamilySummary(TypedDict):
     """Counters for one address family."""
 
-    states: dict[str, StateCounts]
-    interfaces: NotRequired[dict[str, int]]
-    virtual_addresses: NotRequired[dict[str, int]]
-    bfd_sessions: NotRequired[dict[str, int]]
+    states: dict[SessionState, StateCounts]
+    interfaces: NotRequired[dict[Status, int]]
+    virtual_addresses: NotRequired[dict[Status, int]]
+    bfd_sessions: NotRequired[dict[Status, int]]
 
 
 class FhrpSummary(TypedDict):
     """Protocol summary with global tracking counters."""
 
-    families: dict[str, FamilySummary]
-    tracked_objects: NotRequired[dict[str, int]]
-    bfd_sessions: NotRequired[dict[str, int]]
+    families: dict[AddressFamily, FamilySummary]
+    tracked_objects: NotRequired[dict[Status, int]]
+    bfd_sessions: NotRequired[dict[Status, int]]
 
 
 _FOOTER = re.compile(

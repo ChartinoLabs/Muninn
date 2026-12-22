@@ -3,6 +3,8 @@
 import re
 from typing import NotRequired, TypedDict
 
+from muninn.schema import InterfaceName
+
 from ._multicast import XR_INTERFACE, blocks, interface, present
 
 
@@ -30,7 +32,7 @@ class MembershipInterface(TypedDict):
 class MembershipResult(TypedDict):
     """Membership details by interface."""
 
-    interfaces: dict[str, MembershipInterface]
+    interfaces: dict[InterfaceName, MembershipInterface]
 
 
 def _details(entry: MembershipInterface, line: str, protocol: str) -> None:

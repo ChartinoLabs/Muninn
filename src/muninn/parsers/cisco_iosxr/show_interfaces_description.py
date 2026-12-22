@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,7 +30,7 @@ class ShowInterfacesDescriptionResult(TypedDict):
     Dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, InterfaceDescriptionEntry]
+    interfaces: dict[InterfaceName, InterfaceDescriptionEntry]
 
 
 @register(OS.CISCO_IOSXR, "show interfaces description")
