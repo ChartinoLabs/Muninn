@@ -10,14 +10,23 @@ from muninn.parsers.iosxe.show_crypto_gdoi_rekey_sa import ShowCryptoGdoiRekeySa
 from muninn.schema import SchemaDoc
 
 
-class RekeyPeerModel(MuninnModel):
-    """Distinct states, including overlapping associations during rekey."""
+class RekeyConnectionModel(MuninnModel):
+    """One rekey security association."""
 
-    statuses: list[str]
+    status: Annotated[str, SchemaDoc(text="Status of the rekey security association.")]
+
+
+class RekeyPeerModel(MuninnModel):
+    """Rekey associations for one source and destination pair."""
+
+    connections: dict[
+        Annotated[str, SchemaDoc(text="GDOI rekey connection ID.")],
+        RekeyConnectionModel,
+    ]
 
 
 class ShowCryptoGdoiRekeySaModel(MuninnModel):
-    """Source address to destination address to observed states."""
+    """Rekey associations grouped by source and destination address."""
 
     peers: dict[
         Annotated[str, SchemaDoc(text="Source IP address.")],

@@ -14,9 +14,9 @@ def test_ipv6_neighbor_before_as_heading() -> None:
     """A neighbor without an AS heading cannot be assigned to an AS."""
     capture = (
         Path(__file__).parent
-        / "iosxe/show_ipv6_eigrp_neighbors_detail/001_basic/input.txt"
+        / "iosxe/show_ipv6_eigrp_neighbors_detail/002_wrapped_neighbors/input.txt"
     )
-    output = capture.read_text().removeprefix("EIGRP-IPv6 Neighbors for AS(1)\n")
+    output = capture.read_text().partition("Neighbors for AS(100)\n")[2]
 
     with pytest.raises(ParseError, match="neighbor row before AS heading") as exc:
         ShowIpv6EigrpNeighborsDetailParser.parse(output)

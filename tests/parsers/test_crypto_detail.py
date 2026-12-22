@@ -4,9 +4,27 @@ from pathlib import Path
 
 import pytest
 
-from muninn import Muninn
+from muninn import Muninn, ParseError
+from muninn.parsers.iosxe.show_crypto_gdoi_rekey_sa import ShowCryptoGdoiRekeySaParser
 
 _FIXTURES = Path(__file__).parent
+
+
+def test_gdoi_rekey_connection_ids() -> None:
+    """Keep printed order and scope connection IDs to each endpoint pair."""
+    raw = (
+        _FIXTURES
+        / "iosxe/show_crypto_gdoi_rekey_sa/002_overlapping_associations/input.txt"
+    ).read_text()
+    row = raw.splitlines()[-1]
+    other = row.replace("3.3.1.1", "3.3.1.2")
+    peers = ShowCryptoGdoiRekeySaParser.parse(f"{raw}\n{other}")["peers"]["1.1.1.1"]
+    assert list(peers["3.3.1.1"]["connections"]) == ["1712", "1711"]
+    assert list(peers["3.3.1.2"]["connections"]) == ["1711"]
+
+    with pytest.raises(ParseError, match="Duplicate GDOI connection ID 1711") as exc:
+        ShowCryptoGdoiRekeySaParser.parse(f"{raw}\n{row}")
+    assert isinstance(exc.value.__cause__, ValueError)
 
 
 @pytest.mark.parametrize("os", ["ios", "iosxe"])

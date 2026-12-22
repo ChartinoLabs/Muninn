@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._eigrp import unwrap_neighbors
 from muninn.registry import register
 from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -195,7 +196,7 @@ def _parse_neighbors(
     current_as: str | None = None
     current_entry: Ipv6EigrpDetailNeighborEntry | None = None
 
-    for line in output.splitlines():
+    for line in unwrap_neighbors(output).splitlines():
         stripped = line.strip()
 
         as_match = _AS_HEADER_RE.search(stripped)

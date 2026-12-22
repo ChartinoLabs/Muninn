@@ -24,14 +24,15 @@ class RedundancyPairEntry(TypedDict):
 
     A pair represents either node-level (Active/Standby) or process-group-level
     (Primary/Backup) redundancy. Standby fields are absent when the device
-    reports `N/A` for the standby/backup node.
+    reports `N/A` for the standby/backup node. Readiness is absent when
+    the row ends at `N/A`.
     """
 
     active_node: str
     active_role: str
     standby_node: NotRequired[str]
     standby_role: NotRequired[str]
-    ready_status: str
+    ready_status: NotRequired[str]
     nsr_status: NotRequired[str]
 
 
@@ -67,7 +68,7 @@ _ACTIVE_RE = re.compile(
 _NO_ROLE_RE = re.compile(
     r"^\s*(?P<active_node>\d+/[^\s(]+)\s+"
     r"(?:(?P<standby_node>\d+/[^\s(]+)|(?P<standby_na>N/A))"
-    r"\s+\((?P<status_block>[^)]+)\)\s*$"
+    r"(?:\s+\((?P<status_block>[^)]+)\))?\s*$"
 )
 
 
@@ -119,7 +120,9 @@ class ShowRedundancySummaryParser(
         for line in output.splitlines():
             match = _ACTIVE_RE.search(line)
             if not match:
-                if bare := _NO_ROLE_RE.match(line):
+                if (bare := _NO_ROLE_RE.match(line)) and (
+                    bare["status_block"] or bare["standby_na"]
+                ):
                     pair_type, entry = _pair_without_roles(bare)
                     pairs[pair_type] = entry
                 continue
@@ -160,6 +163,11 @@ class ShowRedundancySummaryParser(
 def _pair_without_roles(match: re.Match[str]) -> tuple[str, RedundancyPairEntry]:
     """Build a pair from a row without role letters, typed by its status text."""
     status = match.group("status_block")
+    if status is None:
+        return "node", {
+            "active_node": match.group("active_node"),
+            "active_role": "Active",
+        }
     proc_group = status.strip().lower().startswith("proc group")
     active, standby = ("Primary", "Backup") if proc_group else ("Active", "Standby")
     entry: RedundancyPairEntry = {

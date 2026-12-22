@@ -40,11 +40,12 @@ class LastPacket(TypedDict):
 
     version: int
     diagnostic: int
-    state_bit: str
+    state_bit: NotRequired[str]
+    i_hear_you_bit: NotRequired[int]
     demand_bit: int
     poll_bit: int
     final_bit: int
-    c_bit: int
+    c_bit: NotRequired[int]
     multiplier: int
     length: int
     my_discriminator: int
@@ -141,7 +142,7 @@ _NUMERIC_FIELDS = (
     ),
     (
         re.compile(
-            r"Holddown \(hits\): (\d+)\((\d+)\), Hello \(hits\): (\d+)\((\d+)\)"
+            r"Holdd?own \(hits\): (\d+)\((\d+)\), Hello \(hits\): (\d+)\((\d+)\)"
         ),
         ("holddown_ms", "holddown_hits", "hello", "hello_hits"),
     ),
@@ -152,12 +153,17 @@ _NUMERIC_FIELDS = (
     ),
 )
 _PACKET = re.compile(
-    r"Last packet: Version: (\d+) - Diagnostic: (\d+) "
-    r"State bit: (\S+) - Demand bit: (\d+) "
-    r"Poll bit: (\d+) - Final bit: (\d+) C bit: (\d+) "
-    r"Multiplier: (\d+) - Length: (\d+) "
-    r"My Discr\.: (\d+) - Your Discr\.: (\d+) "
-    r"Min tx interval: (\d+) - Min rx interval: (\d+) Min Echo interval: (\d+)"
+    r"Last packet: Version: (?P<version>\d+) - Diagnostic: (?P<diagnostic>\d+) "
+    r"(?:State bit: (?P<state>\S+)|I Hear You bit: (?P<hear>\d+))"
+    r" - Demand bit: (?P<demand_bit>\d+) "
+    r"Poll bit: (?P<poll_bit>\d+) - Final bit: (?P<final_bit>\d+)"
+    r" (?:C bit: (?P<c_bit>\d+) )?"
+    r"Multiplier: (?P<multiplier>\d+) - Length: (?P<length>\d+) "
+    r"My Discr\.: (?P<my_discriminator>\d+) "
+    r"- Your Discr\.: (?P<your_discriminator>\d+) "
+    r"Min tx interval: (?P<min_tx_interval>\d+) "
+    r"- Min rx interval: (?P<min_rx_interval>\d+)"
+    r" Min Echo interval: (?P<min_echo_interval>\d+)"
 )
 
 
@@ -169,6 +175,7 @@ def _parse_packet(lines: list[str]) -> LastPacket:
             (
                 "Last packet:",
                 "State bit:",
+                "I Hear You bit:",
                 "Poll bit:",
                 "C bit:",
                 "Multiplier:",
@@ -182,22 +189,27 @@ def _parse_packet(lines: list[str]) -> LastPacket:
     if not match:
         msg = "Invalid BFD last packet"
         raise ValueError(msg)
-    return LastPacket(
-        version=int(match[1]),
-        diagnostic=int(match[2]),
-        state_bit=match[3],
-        demand_bit=int(match[4]),
-        poll_bit=int(match[5]),
-        final_bit=int(match[6]),
-        c_bit=int(match[7]),
-        multiplier=int(match[8]),
-        length=int(match[9]),
-        my_discriminator=int(match[10]),
-        your_discriminator=int(match[11]),
-        min_tx_interval=int(match[12]),
-        min_rx_interval=int(match[13]),
-        min_echo_interval=int(match[14]),
+    packet = LastPacket(
+        version=int(match["version"]),
+        diagnostic=int(match["diagnostic"]),
+        demand_bit=int(match["demand_bit"]),
+        poll_bit=int(match["poll_bit"]),
+        final_bit=int(match["final_bit"]),
+        multiplier=int(match["multiplier"]),
+        length=int(match["length"]),
+        my_discriminator=int(match["my_discriminator"]),
+        your_discriminator=int(match["your_discriminator"]),
+        min_tx_interval=int(match["min_tx_interval"]),
+        min_rx_interval=int(match["min_rx_interval"]),
+        min_echo_interval=int(match["min_echo_interval"]),
     )
+    if match["state"] is not None:
+        packet["state_bit"] = match["state"]
+    else:
+        packet["i_hear_you_bit"] = int(match["hear"])
+    if match["c_bit"] is not None:
+        packet["c_bit"] = int(match["c_bit"])
+    return packet
 
 
 def _parse_timers(line: str, entry: dict) -> None:
