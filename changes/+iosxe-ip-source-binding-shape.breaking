@@ -1,0 +1,7 @@
+IOS-XE `show ip source binding` now groups every binding under `interfaces[name]`. Relative to that interface, the paths change as follows.
+
+- `vlan[vlan]` → `vlans[vlan][mac][ip]`
+- `additional[vlan]["mac/ip"]` → `vlans[vlan][mac][ip]`
+- `static[vlan][mac] = ip` → `vlans[vlan][mac][ip]`
+
+Each entry contains `type` and `lease` (seconds or `"infinite"`). Duplicate bindings raise `ParseError`.
