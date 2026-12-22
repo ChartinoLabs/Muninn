@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -56,7 +57,7 @@ class OspfInterfaceEntry(TypedDict):
 class ShowIpOspfInterfaceResult(TypedDict):
     """Schema for 'show ip ospf interface' parsed output."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 # --- Interface status line ---

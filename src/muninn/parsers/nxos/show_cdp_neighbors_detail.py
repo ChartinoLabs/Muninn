@@ -3,11 +3,21 @@
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    Any,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +25,8 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_cdp_neighbors_detail import (
         ShowCdpNeighborsDetailResultWithNulls,
     )
+
+PortId = Annotated[str, SchemaDoc("Neighbor's port the link connects to.")]
 
 OptionalStringField = Literal[
     "system_name",
@@ -54,7 +66,9 @@ class CdpNeighborDetailEntry(TypedDict):
 class ShowCdpNeighborsDetailResult(TypedDict):
     """Schema for 'show cdp neighbors detail' parsed output."""
 
-    neighbors: dict[str, dict[str, dict[str, CdpNeighborDetailEntry]]]
+    neighbors: dict[
+        LocalInterface, dict[DeviceId, dict[PortId, CdpNeighborDetailEntry]]
+    ]
 
 
 # Required fields that must be present to build a valid entry

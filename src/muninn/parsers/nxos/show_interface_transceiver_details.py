@@ -2,11 +2,12 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_interface_transceiver_details import (
         ShowInterfaceTransceiverDetailsResultWithNulls,
     )
+
+FiberType = Annotated[str, SchemaDoc("Fiber type, such as `50/125um OM3 fiber`.")]
 
 
 class DiagnosticReading(TypedDict):
@@ -35,7 +38,7 @@ class TransceiverDetailEntry(TypedDict):
     revision: NotRequired[str]
     serial_number: NotRequired[str]
     nominal_bitrate_mbps: NotRequired[int]
-    link_lengths: NotRequired[dict[str, str]]
+    link_lengths: NotRequired[dict[FiberType, str]]
     cisco_id: NotRequired[str]
     cisco_extended_id: NotRequired[str]
     cisco_part_number: NotRequired[str]
@@ -53,7 +56,7 @@ class TransceiverDetailEntry(TypedDict):
 class ShowInterfaceTransceiverDetailsResult(TypedDict):
     """Schema for 'show interface transceiver details' parsed output."""
 
-    interfaces: dict[str, TransceiverDetailEntry]
+    interfaces: dict[InterfaceName, TransceiverDetailEntry]
 
 
 # Pattern to match interface header lines like "Ethernet1/1" or "Eth1/17"

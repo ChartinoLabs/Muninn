@@ -1,11 +1,12 @@
 """Parser for 'show ip eigrp neighbors' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_ip_eigrp_neighbors import (
         ShowIpEigrpNeighborsResultWithNulls,
     )
+
+AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class EigrpNeighborEntry(TypedDict):
@@ -31,13 +34,13 @@ class EigrpNeighborEntry(TypedDict):
 class EigrpProcessEntry(TypedDict):
     """Schema for a single EIGRP process with its neighbors."""
 
-    neighbors: dict[str, EigrpNeighborEntry]
+    neighbors: dict[NeighborAddress, EigrpNeighborEntry]
 
 
 class ShowIpEigrpNeighborsResult(TypedDict):
     """Schema for 'show ip eigrp neighbors' parsed output on NX-OS."""
 
-    processes: dict[str, EigrpProcessEntry]
+    processes: dict[AsNumber, EigrpProcessEntry]
 
 
 # --- Compiled regex patterns ---

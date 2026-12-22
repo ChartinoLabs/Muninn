@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -98,7 +99,7 @@ class NeighborEntry(TypedDict):
     last_reset_by_peer: NotRequired[str]
     last_reset_by_peer_reason: NotRequired[str]
     message_stats: NotRequired[MessageStats]
-    address_families: NotRequired[dict[str, AddressFamilyInfo]]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -109,7 +110,7 @@ class NeighborEntry(TypedDict):
 class ShowBgpVrfAllAllNeighborsResult(TypedDict):
     """Schema for 'show bgp vrf all all neighbors' parsed output on NX-OS."""
 
-    vrfs: dict[str, dict[str, NeighborEntry]]
+    vrfs: dict[VrfName, dict[NeighborAddress, NeighborEntry]]
 
 
 # ---------------------------------------------------------------------------

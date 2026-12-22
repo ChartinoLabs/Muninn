@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -42,13 +43,13 @@ class RouteEntry(TypedDict):
 class VrfRoutes(TypedDict):
     """Schema for routes within a VRF."""
 
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 class ShowIpv6RouteResult(TypedDict):
     """Schema for 'show ipv6 route' parsed output."""
 
-    vrfs: dict[str, VrfRoutes]
+    vrfs: dict[VrfName, VrfRoutes]
 
 
 # Regex for VRF header line

@@ -1,17 +1,21 @@
 """Parser for 'show environment temperature' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_environment_temperature import (
         ShowEnvironmentTemperatureResultWithNulls,
     )
+
+ModuleNumber = Annotated[str, SchemaDoc("Module number.")]
+SensorName = Annotated[str, SchemaDoc("Sensor name.")]
 
 
 class TemperatureSensorEntry(TypedDict):
@@ -26,7 +30,7 @@ class TemperatureSensorEntry(TypedDict):
 class ShowEnvironmentTemperatureResult(TypedDict):
     """Schema for 'show environment temperature' parsed output."""
 
-    temperatures: dict[str, dict[str, TemperatureSensorEntry]]
+    temperatures: dict[ModuleNumber, dict[SensorName, TemperatureSensorEntry]]
 
 
 _SEPARATOR = re.compile(r"^-{3,}")

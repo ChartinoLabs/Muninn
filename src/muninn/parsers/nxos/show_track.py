@@ -1,16 +1,19 @@
 """Parser for 'show track' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_track import ShowTrackResultWithNulls
+
+TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
 
 
 class TrackEntry(TypedDict):
@@ -27,7 +30,7 @@ class TrackEntry(TypedDict):
 class ShowTrackResult(TypedDict):
     """Schema for 'show track' parsed output."""
 
-    track: dict[str, TrackEntry]
+    track: dict[TrackId, TrackEntry]
 
 
 @register(OS.CISCO_NXOS, "show track")

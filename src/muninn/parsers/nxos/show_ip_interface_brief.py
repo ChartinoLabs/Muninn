@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,13 +32,13 @@ class VrfEntry(TypedDict):
     """Schema for a VRF entry."""
 
     vrf_id: int
-    interfaces: dict[str, InterfaceBriefEntry]
+    interfaces: dict[InterfaceName, InterfaceBriefEntry]
 
 
 class ShowIpInterfaceBriefResult(TypedDict):
     """Schema for 'show ip interface brief' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 @register(OS.CISCO_ACI, "show ip interface brief")

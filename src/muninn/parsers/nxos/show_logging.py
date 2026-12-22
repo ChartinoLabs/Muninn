@@ -1,15 +1,21 @@
 """NX-OS logging configuration, excluding event history."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_logging import ShowLoggingResultWithNulls
+
+DestinationType = Annotated[
+    str, SchemaDoc("Logging destination type, such as `console` or `logfile`.")
+]
+FacilityName = Annotated[str, SchemaDoc("Logging facility name.")]
 
 
 class Destination(TypedDict):
@@ -22,7 +28,7 @@ class Destination(TypedDict):
 class ShowLoggingResult(TypedDict, total=False):
     """Global options, destinations and effective per-facility levels."""
 
-    destinations: dict[str, Destination]
+    destinations: dict[DestinationType, Destination]
     timestamp: str
     source_interface: str
     rate_limit: str
@@ -31,7 +37,7 @@ class ShowLoggingResult(TypedDict, total=False):
     logflash_threshold: int
     logfile_name: str
     logfile_size: int
-    facilities: dict[str, int]
+    facilities: dict[FacilityName, int]
 
 
 _DESTINATION = re.compile(

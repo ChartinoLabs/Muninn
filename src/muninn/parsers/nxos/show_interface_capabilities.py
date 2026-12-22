@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -47,7 +48,7 @@ class InterfaceCapabilitiesEntry(TypedDict):
 class ShowInterfaceCapabilitiesResult(TypedDict):
     """Schema for 'show interface capabilities' parsed output."""
 
-    interfaces: dict[str, InterfaceCapabilitiesEntry]
+    interfaces: dict[InterfaceName, InterfaceCapabilitiesEntry]
 
 
 # Maps raw CLI field labels to normalized dictionary keys.

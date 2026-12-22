@@ -1,16 +1,20 @@
 """Parser for 'show vpc' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_vpc import ShowVpcResultWithNulls
+
+PeerLinkId = Annotated[str, SchemaDoc("vPC peer link ID.")]
+MemberId = Annotated[str, SchemaDoc("vPC member ID.")]
 
 
 class PeerLinkEntry(TypedDict):
@@ -49,9 +53,9 @@ class ShowVpcResult(TypedDict):
     configuration_inconsistency_reason: NotRequired[str]
     type_2_inconsistency_reason: NotRequired[str]
     operational_layer3_peer_router: NotRequired[str]
-    peer_links: NotRequired[dict[str, PeerLinkEntry]]
+    peer_links: NotRequired[dict[PeerLinkId, PeerLinkEntry]]
     fabric_peer_link_status: NotRequired[str]
-    members: NotRequired[dict[str, VpcMember]]
+    members: NotRequired[dict[MemberId, VpcMember]]
     members_up: NotRequired[int]
 
 

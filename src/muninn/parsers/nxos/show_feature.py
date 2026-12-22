@@ -1,15 +1,19 @@
 """Parser for 'show feature' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_feature import ShowFeatureResultWithNulls
+
+InstanceNumber = Annotated[str, SchemaDoc("Feature instance number.")]
+FeatureName = Annotated[str, SchemaDoc("Feature name.")]
 
 
 class FeatureInstanceEntry(TypedDict):
@@ -22,13 +26,13 @@ class FeatureInstanceEntry(TypedDict):
 class FeatureEntry(TypedDict):
     """Schema for a single feature with its instances."""
 
-    instances: dict[str, FeatureInstanceEntry]
+    instances: dict[InstanceNumber, FeatureInstanceEntry]
 
 
 class ShowFeatureResult(TypedDict):
     """Schema for 'show feature' parsed output."""
 
-    features: dict[str, FeatureEntry]
+    features: dict[FeatureName, FeatureEntry]
 
 
 @register(OS.CISCO_NXOS, "show feature")

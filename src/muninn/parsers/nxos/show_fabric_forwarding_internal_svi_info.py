@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -75,7 +76,7 @@ class ShowFabricForwardingInternalSviInfoResult(TypedDict):
     hosts_same_mac_bd: int
     l2fm_lookup_pass: int
     l2fm_lookup_fail: int
-    vlans: NotRequired[dict[str, Svi]]
+    vlans: NotRequired[dict[VlanId, Svi]]
 
 
 def _boolean(value: str) -> bool:

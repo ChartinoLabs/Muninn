@@ -1,15 +1,18 @@
 """Parser for 'dir' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_dir import DirResultWithNulls
+
+FileName = Annotated[str, SchemaDoc("File or directory name.")]
 
 
 class FileEntry(TypedDict):
@@ -31,7 +34,7 @@ class UsageInfo(TypedDict):
 class DirResult(TypedDict):
     """Schema for 'dir' parsed output."""
 
-    files: dict[str, FileEntry]
+    files: dict[FileName, FileEntry]
     filesystem: NotRequired[str]
     usage: NotRequired[UsageInfo]
 

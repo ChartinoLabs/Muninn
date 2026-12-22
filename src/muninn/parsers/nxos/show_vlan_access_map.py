@@ -1,15 +1,20 @@
 """Parser for 'show vlan access-map' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_vlan_access_map import ShowVlanAccessMapResultWithNulls
+
+AccessMapName = Annotated[str, SchemaDoc("VLAN access map name.")]
+SequenceKey = Annotated[str, SchemaDoc("The literal key `access_map_sequence`.")]
+SequenceNumber = Annotated[str, SchemaDoc("Entry sequence number.")]
 
 
 class AccessMapMatch(TypedDict):
@@ -23,7 +28,9 @@ class AccessMapMatch(TypedDict):
 class ShowVlanAccessMapResult(TypedDict):
     """Schema for 'show vlan access-map' parsed output."""
 
-    access_map_id: dict[str, dict[str, dict[str, AccessMapMatch]]]
+    access_map_id: dict[
+        AccessMapName, dict[SequenceKey, dict[SequenceNumber, AccessMapMatch]]
+    ]
 
 
 _MAP_PATTERN = re.compile(r"^Vlan\s+access-map\s+(?P<name>\S+)\s+(?P<seq>\d+)$", re.I)

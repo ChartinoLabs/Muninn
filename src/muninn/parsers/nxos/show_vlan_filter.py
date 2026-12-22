@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -21,7 +22,7 @@ class VlanFilterEntry(TypedDict):
 class ShowVlanFilterResult(TypedDict):
     """Schema for 'show vlan filter' parsed output."""
 
-    vlan_id: dict[str, VlanFilterEntry]
+    vlan_id: dict[VlanId, VlanFilterEntry]
 
 
 @register(OS.CISCO_NXOS, "show vlan filter")

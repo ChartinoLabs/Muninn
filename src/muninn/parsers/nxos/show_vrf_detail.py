@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -29,13 +30,13 @@ class VrfDetailEntry(TypedDict):
     rd: NotRequired[str]
     max_routes: NotRequired[int]
     mid_threshold: NotRequired[int]
-    address_families: NotRequired[dict[str, AddressFamilyEntry]]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyEntry]]
 
 
 class ShowVrfDetailResult(TypedDict):
     """Schema for 'show vrf detail' parsed output."""
 
-    vrfs: dict[str, VrfDetailEntry]
+    vrfs: dict[VrfName, VrfDetailEntry]
 
 
 @register(OS.CISCO_ACI, "show vrf all detail")

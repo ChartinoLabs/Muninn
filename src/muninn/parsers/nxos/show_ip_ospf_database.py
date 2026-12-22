@@ -1,18 +1,22 @@
 """Parser for 'show ip ospf database' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_ip_ospf_database import (
         ShowIpOspfDatabaseResultWithNulls,
     )
+
+LinkStateId = Annotated[str, SchemaDoc("Link state ID from the Link ID column.")]
+AdvertisingRouter = Annotated[str, SchemaDoc("Advertising router's OSPF router ID.")]
 
 # --- LSA type name mapping from section headers ---
 _LSA_TYPE_MAP: dict[str, str] = {
@@ -39,12 +43,12 @@ class LsaEntry(TypedDict):
 class AreaEntry(TypedDict, total=False):
     """Schema for LSA entries within an area, keyed by LSA type."""
 
-    router: dict[str, dict[str, LsaEntry]]
-    network: dict[str, dict[str, LsaEntry]]
-    summary: dict[str, dict[str, LsaEntry]]
-    asbr_summary: dict[str, dict[str, LsaEntry]]
-    opaque_area: dict[str, dict[str, LsaEntry]]
-    opaque_link: dict[str, dict[str, LsaEntry]]
+    router: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+    network: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+    summary: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+    asbr_summary: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+    opaque_area: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
+    opaque_link: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
 
 
 class ShowIpOspfDatabaseResult(TypedDict):
@@ -52,8 +56,8 @@ class ShowIpOspfDatabaseResult(TypedDict):
 
     router_id: str
     process_id: str
-    areas: NotRequired[dict[str, AreaEntry]]
-    external: NotRequired[dict[str, dict[str, LsaEntry]]]
+    areas: NotRequired[dict[AreaId, AreaEntry]]
+    external: NotRequired[dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]]
 
 
 # --- Header: OSPF Router with ID (x.x.x.x) (Process ID xxx) ---

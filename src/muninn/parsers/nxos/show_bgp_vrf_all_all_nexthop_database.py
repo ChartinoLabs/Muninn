@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_bgp_vrf_all_all_nexthop_database import (
         ShowBgpVrfAllAllNexthopDatabaseResultWithNulls,
     )
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -43,7 +46,7 @@ class NextHopEntry(TypedDict):
     rib_route: NotRequired[str]
     metric_next_advertise: NotRequired[str]
     rnh_epoch: NotRequired[int]
-    attached_nexthops: NotRequired[dict[str, AttachedNexthopEntry]]
+    attached_nexthops: NotRequired[dict[NextHopAddress, AttachedNexthopEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -51,13 +54,13 @@ class AddressFamilyEntry(TypedDict):
 
     trigger_delay_critical: NotRequired[int]
     trigger_delay_non_critical: NotRequired[int]
-    next_hops: NotRequired[dict[str, NextHopEntry]]
+    next_hops: NotRequired[dict[NextHopAddress, NextHopEntry]]
 
 
 class ShowBgpVrfAllAllNexthopDatabaseResult(TypedDict):
     """Schema for 'show bgp vrf all all nexthop-database' parsed output."""
 
-    vrfs: dict[str, dict[str, AddressFamilyEntry]]
+    vrfs: dict[VrfName, dict[AddressFamily, AddressFamilyEntry]]
 
 
 # ---------------------------------------------------------------------------

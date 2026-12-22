@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -37,8 +38,8 @@ class TunnelStatusEntry(TypedDict):
 class ShowInterfaceStatusResult(TypedDict):
     """Schema for 'show interface status' parsed output."""
 
-    interfaces: dict[str, InterfaceStatusEntry]
-    tunnels: NotRequired[dict[str, TunnelStatusEntry]]
+    interfaces: dict[InterfaceName, InterfaceStatusEntry]
+    tunnels: NotRequired[dict[InterfaceName, TunnelStatusEntry]]
 
 
 @register(OS.CISCO_ACI, "show interface status")

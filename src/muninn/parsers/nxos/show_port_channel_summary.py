@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,13 +31,13 @@ class PortChannelEntry(TypedDict):
     status: NotRequired[str]
     type: str
     protocol: str
-    members: dict[str, PortChannelMember]
+    members: dict[InterfaceName, PortChannelMember]
 
 
 class ShowPortChannelSummaryResult(TypedDict):
     """Schema for 'show port-channel summary' parsed output."""
 
-    port_channels: dict[str, PortChannelEntry]
+    port_channels: dict[InterfaceName, PortChannelEntry]
 
 
 # Member flag to status mapping

@@ -1,16 +1,21 @@
 """Parser for 'show hsrp all' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_hsrp_all import ShowHsrpAllResultWithNulls
+
+GroupKey = Annotated[
+    str, SchemaDoc("Interface name and HSRP group number separated by a slash.")
+]
 
 
 class PreemptionDelay(TypedDict):
@@ -66,7 +71,7 @@ class HsrpGroupEntry(TypedDict):
 class ShowHsrpAllResult(TypedDict):
     """Schema for 'show hsrp all' parsed output."""
 
-    groups: dict[str, HsrpGroupEntry]
+    groups: dict[GroupKey, HsrpGroupEntry]
 
 
 @register(OS.CISCO_NXOS, "show hsrp all")
