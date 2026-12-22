@@ -29,6 +29,7 @@ _TIMEOUTS = re.compile(r"Timeouts:\s+Idle EXEC\s+Idle Session[^\n]*\n\s*(\S+)\s+
 
 
 @register(OS.CISCO_IOSXE, r"show line vty (?P<line>\d+)")
+@register(OS.CISCO_IOSXE, r"show line (?P<line>\d+)")
 class ShowLineVtyParser(BaseParser[ShowLineVtyResult, "ShowLineVtyResultWithNulls"]):
     """Read settings without retaining the active session's terminal state."""
 
