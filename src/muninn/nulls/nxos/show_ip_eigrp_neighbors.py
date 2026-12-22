@@ -21,13 +21,19 @@ class EigrpNeighborEntryWithNulls(TypedDict):
     sequence_number: int
 
 
-class EigrpProcessEntryWithNulls(TypedDict):
-    """Schema for a single EIGRP process with its neighbors."""
+class EigrpVrfEntryWithNulls(TypedDict):
+    """Neighbors in one VRF of an EIGRP process."""
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
         EigrpNeighborEntryWithNulls,
     ]
+
+
+class EigrpProcessEntryWithNulls(TypedDict):
+    """VRFs reported for a single EIGRP process."""
+
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], EigrpVrfEntryWithNulls]
 
 
 class ShowIpEigrpNeighborsResultWithNulls(TypedDict):
