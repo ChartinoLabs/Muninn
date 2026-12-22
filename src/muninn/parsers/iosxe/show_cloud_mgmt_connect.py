@@ -1,12 +1,20 @@
 """Parser for 'show cloud-mgmt connect' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_cloud_mgmt_connect import (
+        ShowCloudMgmtConnectResultWithNulls,
+    )
+
+DeviceNumber = Annotated[str, SchemaDoc("Device number from the registration section.")]
 
 
 class DeviceEntry(TypedDict):
@@ -69,7 +77,7 @@ class DeviceRegistrationResult(TypedDict):
     """Schema for the device registration section."""
 
     url: str
-    devices: NotRequired[dict[str, DeviceEntry]]
+    devices: NotRequired[dict[DeviceNumber, DeviceEntry]]
 
 
 class ShowCloudMgmtConnectResult(TypedDict):
@@ -170,7 +178,9 @@ def _normalize_key(raw_key: str) -> str:
 
 
 @register(OS.CISCO_IOSXE, "show cloud-mgmt connect")
-class ShowCloudMgmtConnectParser(BaseParser[ShowCloudMgmtConnectResult]):
+class ShowCloudMgmtConnectParser(
+    BaseParser[ShowCloudMgmtConnectResult, "ShowCloudMgmtConnectResultWithNulls"]
+):
     """Parser for 'show cloud-mgmt connect' command.
 
     Parses the cloud management connectivity status including tunnel

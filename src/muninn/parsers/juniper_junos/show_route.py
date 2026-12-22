@@ -1,12 +1,19 @@
 """Parser for 'show route' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_route import ShowRouteResultWithNulls
+
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class NextHopEntry(TypedDict):
@@ -32,7 +39,7 @@ class RouteEntry(TypedDict):
     from_peer: NotRequired[str]
     as_path: NotRequired[str]
     validation_state: NotRequired[str]
-    next_hops: list[NextHopEntry]
+    next_hops: NotRequired[list[NextHopEntry]]
     active: bool
 
 
@@ -50,11 +57,11 @@ class RoutingTableEntry(TypedDict):
     active_routes: int
     holddown: int
     hidden: int
-    prefixes: dict[str, PrefixEntry]
+    prefixes: NotRequired[dict[Prefix, PrefixEntry]]
 
 
 # Top-level result keyed by routing table name (e.g. 'inet.0').
-ShowRouteResult = dict[str, RoutingTableEntry]
+ShowRouteResult = dict[TableName, RoutingTableEntry]
 
 
 # --- Compiled patterns ---
@@ -140,7 +147,6 @@ def _build_route_entry(
         "protocol": match.group("protocol"),
         "preference": int(match.group("pref")),
         "age": match.group("age").rstrip(","),
-        "next_hops": [],
         "active": active_marker == "*",
     }
 
@@ -188,14 +194,16 @@ def _is_noise(stripped: str) -> bool:
 
 def _new_table_entry(m: re.Match[str]) -> RoutingTableEntry:
     """Create a RoutingTableEntry from a table header regex match."""
-    return {
+    table: RoutingTableEntry = {
         "destinations": int(m.group("destinations")),
         "total_routes": int(m.group("total")),
         "active_routes": int(m.group("active")),
         "holddown": int(m.group("holddown")),
         "hidden": int(m.group("hidden")),
-        "prefixes": {},
     }
+    if table["destinations"] == 0:
+        table["prefixes"] = {}
+    return table
 
 
 def _apply_as_path(route: RouteEntry, m: re.Match[str]) -> None:
@@ -208,9 +216,10 @@ def _apply_as_path(route: RouteEntry, m: re.Match[str]) -> None:
 
 def _add_prefix_route(table: RoutingTableEntry, prefix: str, route: RouteEntry) -> None:
     """Append a route entry to the given prefix within a routing table."""
-    if prefix not in table["prefixes"]:
-        table["prefixes"][prefix] = {"routes": []}
-    table["prefixes"][prefix]["routes"].append(route)
+    prefixes = table.setdefault("prefixes", {})
+    if prefix not in prefixes:
+        prefixes[prefix] = {"routes": []}
+    prefixes[prefix]["routes"].append(route)
 
 
 class _ParseState:
@@ -261,7 +270,7 @@ def _process_line(state: _ParseState, line: str, stripped: str) -> None:
     nh = _parse_nexthop(line)
     if nh is not None:
         if state.route is not None:
-            state.route["next_hops"].append(nh)
+            state.route.setdefault("next_hops", []).append(nh)
         return
 
     # Prefix + route line
@@ -281,7 +290,7 @@ def _process_line(state: _ParseState, line: str, stripped: str) -> None:
 
 
 @register(OS.JUNIPER_JUNOS, "show route")
-class ShowRouteParser(BaseParser["ShowRouteResult"]):
+class ShowRouteParser(BaseParser["ShowRouteResult", "ShowRouteResultWithNulls"]):
     """Parser for 'show route' command on Juniper Junos.
 
     Parses routing table headers, destination prefixes, route entries

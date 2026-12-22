@@ -1,12 +1,26 @@
 """Parser for 'show environment status' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_environment_status import (
+        ShowEnvironmentStatusResultWithNulls,
+    )
+
+FanIndex = Annotated[
+    str, SchemaDoc("Fan position in the list of fan states, starting at 0.")
+]
+SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
+TrayLabel = Annotated[
+    str, SchemaDoc("Fan tray or module label, such as `FT1` or `FM0`.")
+]
 
 
 class PowerSupplyFanEntry(TypedDict):
@@ -22,27 +36,27 @@ class PowerSupplyEntry(TypedDict):
     type: NotRequired[str]
     capacity_watts: NotRequired[int]
     status: str
-    fans: NotRequired[dict[str, PowerSupplyFanEntry]]
+    fans: NotRequired[dict[FanIndex, PowerSupplyFanEntry]]
 
 
 class FanTrayEntry(TypedDict):
     """Schema for a single fan tray entry."""
 
     status: str
-    fans: NotRequired[dict[str, PowerSupplyFanEntry]]
+    fans: NotRequired[dict[FanIndex, PowerSupplyFanEntry]]
 
 
 class SwitchEnvironment(TypedDict):
     """Schema for environment status of a single switch."""
 
-    power_supplies: dict[str, PowerSupplyEntry]
-    fan_trays: dict[str, FanTrayEntry]
+    power_supplies: NotRequired[dict[SupplyLabel, PowerSupplyEntry]]
+    fan_trays: NotRequired[dict[TrayLabel, FanTrayEntry]]
 
 
 class ShowEnvironmentStatusResult(TypedDict):
     """Schema for 'show environment status' parsed output."""
 
-    switches: dict[str, SwitchEnvironment]
+    switches: dict[SwitchNumber, SwitchEnvironment]
 
 
 _SWITCH_HEADER = re.compile(r"^Switch:(?P<num>\d+)\s*$")
@@ -154,7 +168,7 @@ def _ensure_switch(
 ) -> SwitchEnvironment:
     """Ensure a switch entry exists and return it."""
     if key not in switches:
-        switches[key] = SwitchEnvironment(power_supplies={}, fan_trays={})
+        switches[key] = SwitchEnvironment()
     return switches[key]
 
 
@@ -171,14 +185,16 @@ def _process_data_line(line: str, section: str, switch_env: SwitchEnvironment) -
     """Process a data line within the current section."""
     if section == "power":
         if m := _PS_ROW.match(line):
-            _parse_ps_row(m, switch_env["power_supplies"])
+            _parse_ps_row(m, switch_env.setdefault("power_supplies", {}))
     elif section == "fan":
         if m := _FAN_ROW.match(line):
-            _parse_fan_row(m, switch_env["fan_trays"])
+            _parse_fan_row(m, switch_env.setdefault("fan_trays", {}))
 
 
 @register(OS.CISCO_IOSXE, "show environment status")
-class ShowEnvironmentStatusParser(BaseParser[ShowEnvironmentStatusResult]):
+class ShowEnvironmentStatusParser(
+    BaseParser[ShowEnvironmentStatusResult, "ShowEnvironmentStatusResultWithNulls"]
+):
     """Parser for 'show environment status' command.
 
     Example output::
@@ -218,6 +234,7 @@ class ShowEnvironmentStatusParser(BaseParser[ShowEnvironmentStatusResult]):
         switches: dict[str, SwitchEnvironment] = {}
         current_switch = "1"
         section = "unknown"
+        saw_content = False
 
         for line in output.splitlines():
             line = line.strip()
@@ -226,18 +243,25 @@ class ShowEnvironmentStatusParser(BaseParser[ShowEnvironmentStatusResult]):
 
             if m := _SWITCH_HEADER.match(line):
                 current_switch = m.group("num")
-                continue
-
-            detected = _detect_section(line)
-            if detected:
-                section = detected
                 _ensure_switch(switches, current_switch)
                 continue
 
-            switch_env = _ensure_switch(switches, current_switch)
-            _process_data_line(line, section, switch_env)
+            saw_content = True
+            detected = _detect_section(line)
+            if detected:
+                section = detected
+                switch_env = _ensure_switch(switches, current_switch)
+                if section == "power":
+                    switch_env.setdefault("power_supplies", {})
+                else:
+                    switch_env.setdefault("fan_trays", {})
+                continue
 
-        if not switches:
+            if section != "unknown":
+                switch_env = _ensure_switch(switches, current_switch)
+                _process_data_line(line, section, switch_env)
+
+        if not saw_content:
             msg = "No environment status data found in output"
             raise ValueError(msg)
 

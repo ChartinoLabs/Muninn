@@ -1,13 +1,22 @@
 """Parser for 'show arp no-resolve' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_arp_no_resolve import (
+        ShowArpNoResolveResultWithNulls,
+    )
+
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpEntry(TypedDict):
@@ -24,11 +33,13 @@ class ShowArpNoResolveResult(TypedDict):
     ARP entries are keyed by IP address.
     """
 
-    arp_entries: dict[str, ArpEntry]
+    arp_entries: dict[ArpAddress, ArpEntry]
 
 
 @register(OS.JUNIPER_JUNOS, "show arp no-resolve")
-class ShowArpNoResolveParser(BaseParser[ShowArpNoResolveResult]):
+class ShowArpNoResolveParser(
+    BaseParser[ShowArpNoResolveResult, "ShowArpNoResolveResultWithNulls"]
+):
     """Parser for 'show arp no-resolve' command on Juniper Junos.
 
     Parses ARP table entries containing MAC address, IP address, interface,

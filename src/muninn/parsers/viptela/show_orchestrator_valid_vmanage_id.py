@@ -1,12 +1,17 @@
 """Parse ``show orchestrator valid-vmanage-id`` on a Cisco SD-WAN Validator."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.viptela._common import tables
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_orchestrator_valid_vmanage_id import (
+        ShowOrchestratorValidVmanageIdResultWithNulls,
+    )
 
 
 class ShowOrchestratorValidVmanageIdResult(TypedDict):
@@ -17,7 +22,10 @@ class ShowOrchestratorValidVmanageIdResult(TypedDict):
 
 @register(OS.CISCO_VIPTELA, "show orchestrator valid-vmanage-id")
 class ShowOrchestratorValidVmanageIdParser(
-    BaseParser[ShowOrchestratorValidVmanageIdResult]
+    BaseParser[
+        ShowOrchestratorValidVmanageIdResult,
+        "ShowOrchestratorValidVmanageIdResultWithNulls",
+    ]
 ):
     """Read the chassis number of each authorized Manager."""
 

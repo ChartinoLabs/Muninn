@@ -1,12 +1,17 @@
 """Parse IOS XR show flow exporter <exporter> location <location>."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_flow_exporter_location import (
+        ExportStatusWithNulls,
+    )
 
 
 class ExportStatus(TypedDict, total=False):
@@ -20,7 +25,7 @@ class ExportStatus(TypedDict, total=False):
 @register(
     OS.CISCO_IOSXR, r"show flow exporter (?P<exporter>\S+) location (?P<location>\S+)"
 )
-class ShowFlowExporterLocationParser(BaseParser[ExportStatus]):
+class ShowFlowExporterLocationParser(BaseParser[ExportStatus, "ExportStatusWithNulls"]):
     """Read operational status and drop counters."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

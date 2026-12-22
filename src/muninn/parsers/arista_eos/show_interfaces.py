@@ -1,14 +1,18 @@
 """Parser for 'show interfaces' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_interfaces import ShowInterfacesResultWithNulls
 
 
 class InterfaceCounters(TypedDict):
@@ -76,11 +80,13 @@ class ShowInterfacesResult(TypedDict):
     Dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 @register(OS.ARISTA_EOS, "show interfaces")
-class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
+class ShowInterfacesParser(
+    BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
+):
     """Parser for 'show interfaces' command on Arista EOS.
 
     Parses detailed interface information including state, hardware,

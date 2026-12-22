@@ -1,12 +1,18 @@
 """Parser for 'show archive' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_archive import ShowArchiveResultWithNulls
+
+ArchiveNumber = Annotated[str, SchemaDoc("Configuration archive number.")]
 
 # Marker indicating the most recent archive entry
 _MOST_RECENT_MARKER = "<- Most Recent"
@@ -23,11 +29,10 @@ class ArchiveEntry(TypedDict):
 class ShowArchiveResult(TypedDict):
     """Schema for 'show archive' parsed output."""
 
-    enabled: NotRequired[bool]
     max_archive_count: NotRequired[int]
     current_count: NotRequired[int]
     next_filename: NotRequired[str]
-    entries: dict[str, ArchiveEntry]
+    entries: NotRequired[dict[ArchiveNumber, ArchiveEntry]]
 
 
 # Regex patterns
@@ -37,7 +42,6 @@ _CURRENT_COUNT_RE = re.compile(
 )
 _NEXT_FILENAME_RE = re.compile(r"^The next archive file will be named (.+)$")
 _ENTRY_RE = re.compile(r"^\s*(\d+)\s+(\S+.*\S)\s*$")
-_NOT_ENABLED_RE = re.compile(r"^\s*Archive feature not enabled\s*$", re.IGNORECASE)
 
 
 def _try_parse_header(stripped: str, result: ShowArchiveResult) -> bool:
@@ -82,13 +86,13 @@ def _try_parse_entry(stripped: str, result: ShowArchiveResult) -> bool:
     }
     if is_most_recent:
         entry["most_recent"] = True
-    result["entries"][str(number)] = entry
+    result.setdefault("entries", {})[str(number)] = entry
     return True
 
 
 @register(OS.CISCO_IOSXE, "show archive")
 @register(OS.CISCO_IOS, "show archive")
-class ShowArchiveParser(BaseParser[ShowArchiveResult]):
+class ShowArchiveParser(BaseParser[ShowArchiveResult, "ShowArchiveResultWithNulls"]):
     """Parser for 'show archive' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -106,7 +110,7 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        result: ShowArchiveResult = {"entries": {}}
+        result: ShowArchiveResult = {}
         found_content = False
 
         for line in output.splitlines():
@@ -114,10 +118,8 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult]):
             if not stripped:
                 continue
 
-            if _NOT_ENABLED_RE.match(stripped):
-                return {"entries": {}, "enabled": False}
-
             if stripped.startswith("Archive #"):
+                result.setdefault("entries", {})
                 found_content = True
                 continue
 
@@ -135,4 +137,6 @@ class ShowArchiveParser(BaseParser[ShowArchiveResult]):
             msg = "No archive data found in output"
             raise ValueError(msg)
 
+        if result.get("current_count") == 0:
+            result.setdefault("entries", {})
         return result

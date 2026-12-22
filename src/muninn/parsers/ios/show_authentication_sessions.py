@@ -1,14 +1,22 @@
 """Parser for IOS authentication session summary commands."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_authentication_sessions import (
+        ShowAuthenticationSessionsResultWithNulls,
+    )
+
+ClientMac = Annotated[str, SchemaDoc("Client's MAC address or `(unknown)`.")]
 
 _HEADER_RE = re.compile(
     r"^\s*Interface\s+(?:MAC\s+Address|Identifier)\s+Method\s+Domain\s+Status",
@@ -123,7 +131,7 @@ class AuthSessionEntry(TypedDict):
 class ShowAuthenticationSessionsResult(TypedDict):
     """Schema for 'show authentication sessions' parsed output."""
 
-    sessions: dict[str, dict[str, AuthSessionEntry]]
+    sessions: dict[InterfaceName, dict[ClientMac, AuthSessionEntry]]
     session_count: NotRequired[int]
 
 
@@ -132,7 +140,9 @@ class ShowAuthenticationSessionsResult(TypedDict):
 @register(OS.CISCO_IOS, "show access-session")
 @register(OS.CISCO_IOS, "show authentication sessions")
 class ShowAuthenticationSessionsParser(
-    BaseParser[ShowAuthenticationSessionsResult],
+    BaseParser[
+        ShowAuthenticationSessionsResult, "ShowAuthenticationSessionsResultWithNulls"
+    ],
 ):
     """Parser for 'show authentication sessions' and 'show access-session'."""
 

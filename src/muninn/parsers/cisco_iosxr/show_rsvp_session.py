@@ -1,12 +1,23 @@
 """Parse IOS-XR show rsvp session."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rsvp_session import (
+        ShowRsvpSessionResultWithNulls,
+    )
+
+SessionType = Annotated[str, SchemaDoc("RSVP session type.")]
+Destination = Annotated[str, SchemaDoc("Destination IP address.")]
+PortOrTunnel = Annotated[str, SchemaDoc("Destination port number or tunnel ID.")]
+ProtocolOrTunnel = Annotated[str, SchemaDoc("Protocol or extended tunnel ID.")]
 
 
 class Session(TypedDict):
@@ -20,11 +31,15 @@ class Session(TypedDict):
     has_requests: bool
 
 
-ShowRsvpSessionResult = dict[str, dict[str, dict[str, dict[str, Session]]]]
+ShowRsvpSessionResult = dict[
+    SessionType, dict[Destination, dict[PortOrTunnel, dict[ProtocolOrTunnel, Session]]]
+]
 
 
 @register(OS.CISCO_IOSXR, "show rsvp session")
-class ShowRsvpSessionParser(BaseParser[ShowRsvpSessionResult]):
+class ShowRsvpSessionParser(
+    BaseParser[ShowRsvpSessionResult, "ShowRsvpSessionResultWithNulls"]
+):
     """Parse RSVP sessions."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

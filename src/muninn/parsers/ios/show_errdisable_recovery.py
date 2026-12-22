@@ -1,14 +1,24 @@
 """Parser for 'show errdisable recovery' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_errdisable_recovery import (
+        ShowErrdisableRecoveryResultWithNulls,
+    )
+
+Reason = Annotated[
+    str, SchemaDoc("Reason for putting a port in the error-disabled state.")
+]
 
 _REASON_HEADER_RE = re.compile(
     r"^\s*ErrDisable Reason\s+Timer Status\s*$",
@@ -45,9 +55,9 @@ class PendingInterface(TypedDict):
 class ShowErrdisableRecoveryResult(TypedDict):
     """Schema for 'show errdisable recovery' parsed output."""
 
-    reasons: dict[str, bool]
+    reasons: NotRequired[dict[Reason, bool]]
     timer_interval_seconds: NotRequired[int]
-    pending_interfaces: dict[str, PendingInterface]
+    pending_interfaces: NotRequired[dict[InterfaceName, PendingInterface]]
 
 
 def _try_reason_row(line: str, reasons: dict[str, bool]) -> bool:
@@ -84,7 +94,9 @@ def _try_pending_row(line: str, pending: dict[str, PendingInterface]) -> bool:
 
 @register(OS.CISCO_IOSXE, "show errdisable recovery")
 @register(OS.CISCO_IOS, "show errdisable recovery")
-class ShowErrdisableRecoveryParser(BaseParser[ShowErrdisableRecoveryResult]):
+class ShowErrdisableRecoveryParser(
+    BaseParser[ShowErrdisableRecoveryResult, "ShowErrdisableRecoveryResultWithNulls"]
+):
     """Parser for 'show errdisable recovery' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -111,10 +123,7 @@ class ShowErrdisableRecoveryParser(BaseParser[ShowErrdisableRecoveryResult]):
         """
         reasons: dict[str, bool] = {}
         pending: dict[str, PendingInterface] = {}
-        result: dict = {
-            "reasons": reasons,
-            "pending_interfaces": pending,
-        }
+        result: dict = {}
         in_pending_section = False
 
         for line in output.splitlines():
@@ -122,11 +131,10 @@ class ShowErrdisableRecoveryParser(BaseParser[ShowErrdisableRecoveryResult]):
             if not stripped or SEPARATOR_DASH_SPACE_RE.match(line):
                 continue
             if _REASON_HEADER_RE.match(line):
+                result["reasons"] = reasons
                 continue
-            if _PENDING_TABLE_HEADER_RE.match(line):
-                continue
-
-            if _PENDING_HEADER_RE.match(line):
+            if _PENDING_TABLE_HEADER_RE.match(line) or _PENDING_HEADER_RE.match(line):
+                result["pending_interfaces"] = pending
                 in_pending_section = True
                 continue
 
@@ -139,6 +147,7 @@ class ShowErrdisableRecoveryParser(BaseParser[ShowErrdisableRecoveryResult]):
                 _try_pending_row(line, pending)
                 continue
 
-            _try_reason_row(line, reasons)
+            if _try_reason_row(line, reasons):
+                result["reasons"] = reasons
 
         return cast(ShowErrdisableRecoveryResult, result)

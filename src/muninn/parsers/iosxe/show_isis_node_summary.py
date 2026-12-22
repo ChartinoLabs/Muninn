@@ -1,12 +1,24 @@
 """Parser for 'show isis node summary' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_node_summary import (
+        ShowIsisNodeSummaryResultWithNulls,
+    )
+
+
+InstanceTag = Annotated[
+    str, SchemaDoc("IS-IS instance tag or `null` for an untagged process.")
+]
+Level = Annotated[str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")]
 
 
 class IsisNodeLevelSummary(TypedDict):
@@ -28,7 +40,7 @@ class ShowIsisNodeSummaryResult(TypedDict):
     at that level.
     """
 
-    tags: dict[str, dict[str, IsisNodeLevelSummary]]
+    tags: dict[InstanceTag, dict[Level, IsisNodeLevelSummary]]
 
 
 # Tag line: "Tag nSVL-1:" or "Tag 64512:"
@@ -42,7 +54,9 @@ _NODE_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show isis node summary")
-class ShowIsisNodeSummaryParser(BaseParser["ShowIsisNodeSummaryResult"]):
+class ShowIsisNodeSummaryParser(
+    BaseParser["ShowIsisNodeSummaryResult", "ShowIsisNodeSummaryResultWithNulls"]
+):
     """Parser for 'show isis node summary' command on IOS-XE.
 
     Parses IS-IS node summary output showing the list of nodes

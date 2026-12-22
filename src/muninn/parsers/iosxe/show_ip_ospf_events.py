@@ -1,13 +1,19 @@
 """Parser for 'show ip ospf events' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_events import ShowIpOspfEventsResultWithNulls
+
+EventIndex = Annotated[str, SchemaDoc("Event number at the start of the entry.")]
 
 _HEADER_RE = re.compile(
     r"OSPF Router with ID \((" + IPV4_ADDRESS + r")\)"
@@ -50,11 +56,13 @@ class ShowIpOspfEventsResult(TypedDict):
 
     router_id: str
     process_id: int
-    events: dict[str, EventEntry]
+    events: NotRequired[dict[EventIndex, EventEntry]]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf events")
-class ShowIpOspfEventsParser(BaseParser["ShowIpOspfEventsResult"]):
+class ShowIpOspfEventsParser(
+    BaseParser["ShowIpOspfEventsResult", "ShowIpOspfEventsResultWithNulls"]
+):
     """Parser for 'show ip ospf events' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.OSPF})
@@ -95,11 +103,13 @@ class ShowIpOspfEventsParser(BaseParser["ShowIpOspfEventsResult"]):
             msg = "Missing required field: router_id"
             raise ValueError(msg)
 
-        return {
+        result: ShowIpOspfEventsResult = {
             "router_id": router_id,
             "process_id": process_id,
-            "events": events,
         }
+        if events:
+            result["events"] = events
+        return result
 
     @classmethod
     def _parse_event_block(cls, block: str) -> EventEntry | None:

@@ -1,16 +1,27 @@
 """Parse IOS-XE show flow monitor <name> cache output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_flow_monitor_cache import (
+        ShowFlowMonitorCacheResultWithNulls,
+    )
+
+SourcePort = Annotated[str, SchemaDoc("Source port number.")]
+DestinationPort = Annotated[str, SchemaDoc("Destination port number.")]
+ProtocolNumber = Annotated[str, SchemaDoc("IP protocol number.")]
+DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
 class Flow(TypedDict):
@@ -44,7 +55,7 @@ class Flow(TypedDict):
 
 
 # Source address, destination address, source port, destination port, protocol.
-PortPairs = dict[str, dict[str, dict[str, Flow]]]
+PortPairs = dict[SourcePort, dict[DestinationPort, dict[ProtocolNumber, Flow]]]
 
 
 class ShowFlowMonitorCacheResult(TypedDict):
@@ -62,7 +73,7 @@ class ShowFlowMonitorCacheResult(TypedDict):
     inactive_timeout_flows: NotRequired[int]
     update_interval_seconds: NotRequired[int]
     updates_sent: NotRequired[int]
-    flows: dict[str, dict[str, PortPairs]]
+    flows: NotRequired[dict[SourceAddress, dict[DestinationIPv4, PortPairs]]]
 
 
 _HEADER = {
@@ -119,7 +130,7 @@ def _store(result: ShowFlowMonitorCacheResult, keys: list[str], flow: Flow) -> N
         v.isdecimal() for v in (sport, dport, protocol)
     ):
         raise ValueError(f"Invalid flow key {keys}")
-    ports = result["flows"].setdefault(src, {}).setdefault(dst, {})
+    ports = result.setdefault("flows", {}).setdefault(src, {}).setdefault(dst, {})
     protocols = ports.setdefault(sport, {}).setdefault(dport, {})
     if protocol in protocols:
         raise ValueError(f"Duplicate flow {keys}")
@@ -161,6 +172,7 @@ def _flows(lines: list[str], result: ShowFlowMonitorCacheResult) -> None:
         line = raw.strip()
         if line.startswith("IPV4 SRC ADDR"):
             table = True
+            result.setdefault("flows", {})
         elif not line and record:
             _record(result, record)
             record = []
@@ -174,7 +186,9 @@ def _flows(lines: list[str], result: ShowFlowMonitorCacheResult) -> None:
 
 
 @register(OS.CISCO_IOSXE, r"show flow monitor (?P<name>\S+) cache")
-class ShowFlowMonitorCacheParser(BaseParser[ShowFlowMonitorCacheResult]):
+class ShowFlowMonitorCacheParser(
+    BaseParser[ShowFlowMonitorCacheResult, "ShowFlowMonitorCacheResultWithNulls"]
+):
     """Parse flow monitor cache data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -202,7 +216,8 @@ class ShowFlowMonitorCacheParser(BaseParser[ShowFlowMonitorCacheResult]):
             ):
                 raise ValueError(f"Invalid cache counter: {line}")
         result = cast(ShowFlowMonitorCacheResult, fields)
-        result["flows"] = {}
+        if result.get("current_entries") == 0:
+            result["flows"] = {}
         _flows(lines, result)
         if "cache_type" not in result:
             raise ValueError("Missing flow cache header")

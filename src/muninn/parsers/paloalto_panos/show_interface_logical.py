@@ -1,12 +1,26 @@
 """Parser for 'show interface logical' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypeAlias, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypeAlias,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_interface_logical import (
+        ShowInterfaceLogicalResultWithNulls,
+    )
 
 _NA_SENTINEL = "N/A"
 
@@ -33,7 +47,7 @@ class InterfaceLogicalEntry(TypedDict):
     address: NotRequired[str]
 
 
-ShowInterfaceLogicalResult: TypeAlias = dict[str, InterfaceLogicalEntry]
+ShowInterfaceLogicalResult: TypeAlias = dict[InterfaceName, InterfaceLogicalEntry]
 
 
 # Lines to skip during parsing.
@@ -103,7 +117,9 @@ def _parse_trailing_fields(tokens: list[str], entry: InterfaceLogicalEntry) -> b
 
 
 @register(OS.PALOALTO_PANOS, "show interface logical")
-class ShowInterfaceLogicalParser(BaseParser[ShowInterfaceLogicalResult]):
+class ShowInterfaceLogicalParser(
+    BaseParser[ShowInterfaceLogicalResult, "ShowInterfaceLogicalResultWithNulls"]
+):
     """Parser for 'show interface logical' command on Palo Alto PAN-OS.
 
     Parses the tabular output listing logical interfaces with their ID,

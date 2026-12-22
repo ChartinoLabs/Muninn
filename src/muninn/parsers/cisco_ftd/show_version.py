@@ -1,12 +1,15 @@
 """Parser for 'show version' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_version import ShowVersionResultWithNulls
 
 
 class ShowVersionResult(TypedDict):
@@ -22,7 +25,7 @@ class ShowVersionResult(TypedDict):
 
 
 @register(OS.CISCO_FTD, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
+class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNulls"]):
     """Parser for 'show version' command on Cisco FTD.
 
     Parses device identity, software version, and signature database

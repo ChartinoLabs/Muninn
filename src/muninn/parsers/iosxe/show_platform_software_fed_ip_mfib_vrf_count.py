@@ -1,12 +1,17 @@
 """Parser for 'show platform software fed ip mfib vrf count' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_fed_ip_mfib_vrf_count import (
+        ShowPlatformSoftwareFedIpMfibVrfCountResultWithNulls,
+    )
 
 
 class MfibVrfCount(TypedDict):
@@ -23,7 +28,10 @@ class ShowPlatformSoftwareFedIpMfibVrfCountResult(TypedDict):
 
 @register(OS.CISCO_IOSXE, "show platform software fed ip mfib vrf count")
 class ShowPlatformSoftwareFedIpMfibVrfCountParser(
-    BaseParser[ShowPlatformSoftwareFedIpMfibVrfCountResult]
+    BaseParser[
+        ShowPlatformSoftwareFedIpMfibVrfCountResult,
+        "ShowPlatformSoftwareFedIpMfibVrfCountResultWithNulls",
+    ]
 ):
     """Parser for 'show platform software fed ip mfib vrf count' command."""
 

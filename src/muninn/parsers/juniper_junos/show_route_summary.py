@@ -1,12 +1,24 @@
 """Parser for 'show route summary' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_route_summary import (
+        ShowRouteSummaryResultWithNulls,
+    )
+
+
+RouteSource = Annotated[
+    str, SchemaDoc("Routing protocol or route source, such as `BGP` or `Direct`.")
+]
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class ProtocolEntry(TypedDict):
@@ -24,7 +36,7 @@ class RoutingTableEntry(TypedDict):
     active: int
     holddown: int
     hidden: int
-    protocols: dict[str, ProtocolEntry]
+    protocols: NotRequired[dict[RouteSource, ProtocolEntry]]
 
 
 class HighwaterEntry(TypedDict):
@@ -62,8 +74,8 @@ class ShowRouteSummaryResult(TypedDict):
 
     autonomous_system: int | str
     router_id: str
-    highwater_mark: HighwaterMark
-    tables: dict[str, RoutingTableEntry]
+    highwater_mark: NotRequired[HighwaterMark]
+    tables: NotRequired[dict[TableName, RoutingTableEntry]]
 
 
 # --- Header patterns ---
@@ -143,13 +155,15 @@ def _parse_tables(lines: list[str]) -> dict[str, RoutingTableEntry]:
                 active=int(m.group("active")),
                 holddown=int(m.group("holddown")),
                 hidden=int(m.group("hidden")),
-                protocols={},
             )
+            if tables[current_table]["total_routes"] == 0:
+                tables[current_table]["protocols"] = {}
             continue
 
         if current_table is not None:
             if m := _PROTO_RE.match(line):
-                tables[current_table]["protocols"][m.group("proto")] = ProtocolEntry(
+                protocols = tables[current_table].setdefault("protocols", {})
+                protocols[m.group("proto")] = ProtocolEntry(
                     routes=int(m.group("routes")),
                     active=int(m.group("active")),
                 )
@@ -158,7 +172,9 @@ def _parse_tables(lines: list[str]) -> dict[str, RoutingTableEntry]:
 
 
 @register(OS.JUNIPER_JUNOS, "show route summary")
-class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
+class ShowRouteSummaryParser(
+    BaseParser["ShowRouteSummaryResult", "ShowRouteSummaryResultWithNulls"]
+):
     """Parser for 'show route summary' command on Juniper Junos.
 
     Parses AS number, router ID, highwater marks, and per-routing-table
@@ -209,9 +225,12 @@ class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
         highwater = _parse_highwater(lines)
         tables = _parse_tables(lines)
 
-        return ShowRouteSummaryResult(
+        result = ShowRouteSummaryResult(
             autonomous_system=autonomous_system,
             router_id=router_id,
-            highwater_mark=highwater,
-            tables=tables,
         )
+        if highwater:
+            result["highwater_mark"] = highwater
+        if tables:
+            result["tables"] = tables
+        return result

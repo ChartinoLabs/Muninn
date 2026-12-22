@@ -1,13 +1,19 @@
 """Parser for 'show stackwise-virtual link' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stackwise_virtual_link import (
+        ShowStackwiseVirtualLinkResultWithNulls,
+    )
 
 
 class SVLLinkPortStatus(TypedDict):
@@ -21,13 +27,13 @@ class SVLLinkSwitchEntry(TypedDict):
     """SVL link rows for one switch."""
 
     svl: str
-    ports: dict[str, SVLLinkPortStatus]
+    ports: dict[InterfaceName, SVLLinkPortStatus]
 
 
 class ShowStackwiseVirtualLinkResult(TypedDict):
     """Schema for 'show stackwise-virtual link' parsed output."""
 
-    switches: dict[str, SVLLinkSwitchEntry]
+    switches: dict[SwitchNumber, SVLLinkSwitchEntry]
 
 
 _FULL = re.compile(
@@ -108,7 +114,9 @@ def _parse_link_table(lines: list[str]) -> dict[str, SVLLinkSwitchEntry]:
 
 @register(OS.CISCO_IOSXE, "show stackwise-virtual link")
 class ShowStackwiseVirtualLinkParser(
-    BaseParser[ShowStackwiseVirtualLinkResult],
+    BaseParser[
+        ShowStackwiseVirtualLinkResult, "ShowStackwiseVirtualLinkResultWithNulls"
+    ],
 ):
     """Parser for 'show stackwise-virtual link' command."""
 

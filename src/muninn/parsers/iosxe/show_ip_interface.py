@@ -1,14 +1,18 @@
 """Parser for 'show ip interface' command on IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_interface import ShowIpInterfaceResultWithNulls
 
 
 class InterfaceEntry(TypedDict):
@@ -22,9 +26,9 @@ class InterfaceEntry(TypedDict):
     broadcast_address: NotRequired[str]
     address_determined_by: NotRequired[str]
     mtu: NotRequired[int]
-    helper_addresses: list[str]
+    helper_addresses: NotRequired[list[str]]
     directed_broadcast_forwarding: NotRequired[bool]
-    multicast_groups: list[str]
+    multicast_groups: NotRequired[list[str]]
     outgoing_common_access_list: NotRequired[str]
     outgoing_access_list: NotRequired[str]
     inbound_common_access_list: NotRequired[str]
@@ -50,7 +54,7 @@ class InterfaceEntry(TypedDict):
     policy_routing: NotRequired[bool]
     network_address_translation: NotRequired[bool]
     bgp_policy_mapping: NotRequired[bool]
-    input_features: list[str]
+    input_features: NotRequired[list[str]]
     output_features: NotRequired[list[str]]
     ipv4_wccp_redirect_outbound: NotRequired[bool]
     ipv4_wccp_redirect_inbound: NotRequired[bool]
@@ -61,7 +65,7 @@ class InterfaceEntry(TypedDict):
 class ShowIpInterfaceResult(TypedDict):
     """Schema for 'show ip interface' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # "GigabitEthernet2 is up, line protocol is up"
@@ -271,7 +275,9 @@ _OUTPUT_FEATURES_RE = re.compile(r"^\s*Output features:\s*(?P<features>.+?)\s*$"
     r"show ip interface (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*)",
     doc_template="show ip interface <interface>",
 )
-class ShowIpInterfaceParser(BaseParser[ShowIpInterfaceResult]):
+class ShowIpInterfaceParser(
+    BaseParser[ShowIpInterfaceResult, "ShowIpInterfaceResultWithNulls"]
+):
     """Parser for 'show ip interface' command.
 
     Parses per-interface IP configuration details including IP MTU,
@@ -285,9 +291,6 @@ class ShowIpInterfaceParser(BaseParser[ShowIpInterfaceResult]):
         return InterfaceEntry(
             status=status,
             line_protocol=protocol,
-            helper_addresses=[],
-            multicast_groups=[],
-            input_features=[],
         )
 
     @staticmethod
@@ -316,8 +319,9 @@ class ShowIpInterfaceParser(BaseParser[ShowIpInterfaceResult]):
         m = _HELPER_ADDRESS_RE.match(line)
         if m:
             addr = m.group("addr")
+            helpers = entry.setdefault("helper_addresses", [])
             if addr != "not set":
-                entry["helper_addresses"].append(addr)
+                helpers.append(addr)
             return True
 
         return False
@@ -332,8 +336,7 @@ class ShowIpInterfaceParser(BaseParser[ShowIpInterfaceResult]):
         m = _MULTICAST_GROUPS_RE.match(line)
         if m:
             groups = m.group("groups").strip()
-            if groups:
-                entry["multicast_groups"].extend(groups.split())
+            entry.setdefault("multicast_groups", []).extend(groups.split())
             return True
 
         m = _VRF_RE.match(line)
@@ -353,7 +356,7 @@ class ShowIpInterfaceParser(BaseParser[ShowIpInterfaceResult]):
         m = _INPUT_FEATURES_RE.match(line)
         if m:
             features = [f.strip() for f in m.group("features").split(",") if f.strip()]
-            entry["input_features"].extend(features)
+            entry.setdefault("input_features", []).extend(features)
             return True
 
         m = _OUTPUT_FEATURES_RE.match(line)

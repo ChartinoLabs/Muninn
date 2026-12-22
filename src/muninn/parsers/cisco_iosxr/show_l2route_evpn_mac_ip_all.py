@@ -1,19 +1,37 @@
 """Parse IOS-XR 'show l2route evpn mac-ip all'."""
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, Annotated, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
-from .show_l2route_evpn_mac_all import Producers, add_route, route_lines
+from .show_l2route_evpn_mac_all import (
+    MacAddress,
+    Producers,
+    TopologyId,
+    add_route,
+    route_lines,
+)
 
-Routes = dict[str, dict[str, dict[str, Producers]]]
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2route_evpn_mac_ip_all import (
+        ShowL2routeEvpnMacIpAllResultWithNulls,
+    )
+
+BindingAddress = Annotated[
+    str, SchemaDoc("IP address associated with the MAC address.")
+]
+
+Routes = dict[TopologyId, dict[MacAddress, dict[BindingAddress, Producers]]]
 
 
 @register(OS.CISCO_IOSXR, "show l2route evpn mac-ip all")
-class ShowL2routeEvpnMacIpAllParser(BaseParser[Routes]):
+class ShowL2routeEvpnMacIpAllParser(
+    BaseParser[Routes, "ShowL2routeEvpnMacIpAllResultWithNulls"]
+):
     """Parse l2route evpn mac-ip all output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

@@ -1,13 +1,21 @@
 """Parser for 'show ip ospf interface' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborRouterId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_ospf_interface import (
+        ShowIpOspfInterfaceResultWithNulls,
+    )
+
+TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
 
 
 class TopologyEntry(TypedDict):
@@ -43,19 +51,19 @@ class TtlSecurityEntry(TypedDict):
 class GracefulRestartEntry(TypedDict):
     """Graceful restart helper configuration."""
 
-    cisco_nsf: bool
-    ietf_nsf: bool
+    cisco_nsf: NotRequired[bool]
+    ietf_nsf: NotRequired[bool]
 
 
 class FloodStatsEntry(TypedDict):
     """Flood scan statistics."""
 
-    index: str
-    queue_length: int
-    last_scan_length: int
-    max_scan_length: int
-    last_scan_time_msec: int
-    max_scan_time_msec: int
+    index: NotRequired[str]
+    queue_length: NotRequired[int]
+    last_scan_length: NotRequired[int]
+    max_scan_length: NotRequired[int]
+    last_scan_time_msec: NotRequired[int]
+    max_scan_time_msec: NotRequired[int]
 
 
 class OspfInterfaceEntry(TypedDict):
@@ -63,13 +71,13 @@ class OspfInterfaceEntry(TypedDict):
 
     status: str
     line_protocol: str
-    interface_id: int
-    area: str
+    interface_id: NotRequired[int]
+    area: NotRequired[str]
     attached_via: NotRequired[str]
-    process_id: int
-    router_id: str
-    network_type: str
-    cost: int
+    process_id: NotRequired[int]
+    router_id: NotRequired[str]
+    network_type: NotRequired[str]
+    cost: NotRequired[int]
     ip_address: NotRequired[str]
     unnumbered_interface: NotRequired[str]
     unnumbered_address: NotRequired[str]
@@ -104,14 +112,14 @@ class OspfInterfaceEntry(TypedDict):
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
     suppress_hello_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
-    topology: NotRequired[dict[str, TopologyEntry]]
+    neighbors: NotRequired[dict[NeighborRouterId, NeighborEntry]]
+    topology: NotRequired[dict[TopologyId, TopologyEntry]]
 
 
 class ShowIpOspfInterfaceResult(TypedDict):
     """Schema for 'show ip ospf interface' parsed output."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 # --- Header / block splitting ---
@@ -165,8 +173,8 @@ _TOPOLOGY_ROW_RE = re.compile(r"^\s*(\d+)\s+(\d+)\s+(yes|no)\s+(yes|no)\s+(\S+)\
 
 # --- Features ---
 _LLS_RE = re.compile(r"^\s*Supports Link-local Signaling \(LLS\)\s*$")
-_CISCO_NSF_RE = re.compile(r"^\s*Cisco NSF helper support enabled\s*$")
-_IETF_NSF_RE = re.compile(r"^\s*IETF NSF helper support enabled\s*$")
+_CISCO_NSF_RE = re.compile(r"^\s*Cisco NSF helper support (enabled|disabled)\s*$")
+_IETF_NSF_RE = re.compile(r"^\s*IETF NSF helper support (enabled|disabled)\s*$")
 _PREFIX_SUPP_RE = re.compile(r"^\s*Prefix-suppression is enabled\s*$")
 _DEMAND_CIRCUIT_RE = re.compile(r"^\s*(?:Configured|Run) as demand circuit\s*$")
 _STUB_HOST_RE = re.compile(r"^\s*Loopback interface is treated as a stub Host\s*$")
@@ -440,14 +448,12 @@ def _parse_lsa_info(lines: list[str], entry: dict) -> None:
 
 def _parse_features(lines: list[str], entry: dict) -> None:
     """Parse feature flags: LLS, NSF, TTL, etc."""
-    cisco_nsf = False
-    ietf_nsf = False
-
+    restart: GracefulRestartEntry = {}
     for line in lines:
-        if _CISCO_NSF_RE.match(line):
-            cisco_nsf = True
-        elif _IETF_NSF_RE.match(line):
-            ietf_nsf = True
+        if match := _CISCO_NSF_RE.match(line):
+            restart["cisco_nsf"] = match[1] == "enabled"
+        elif match := _IETF_NSF_RE.match(line):
+            restart["ietf_nsf"] = match[1] == "enabled"
         else:
             for pattern, key in _BOOL_FLAG_PATTERNS:
                 if pattern.match(line):
@@ -461,11 +467,8 @@ def _parse_features(lines: list[str], entry: dict) -> None:
                         "hops": int(m.group(1)),
                     }
 
-    if cisco_nsf or ietf_nsf:
-        entry["graceful_restart"] = {
-            "cisco_nsf": cisco_nsf,
-            "ietf_nsf": ietf_nsf,
-        }
+    if restart:
+        entry["graceful_restart"] = restart
 
 
 def _parse_neighbors(lines: list[str], entry: dict) -> None:
@@ -547,7 +550,9 @@ def _parse_block(lines: list[str]) -> OspfInterfaceEntry | None:
 
 @register(OS.CISCO_IOS, "show ip ospf interface")
 @register(OS.CISCO_IOSXE, "show ip ospf interface")
-class ShowIpOspfInterfaceParser(BaseParser[ShowIpOspfInterfaceResult]):
+class ShowIpOspfInterfaceParser(
+    BaseParser[ShowIpOspfInterfaceResult, "ShowIpOspfInterfaceResultWithNulls"]
+):
     """Parser for 'show ip ospf interface' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

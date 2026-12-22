@@ -1,18 +1,26 @@
 """Parser for 'show install inactive' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_inactive import (
+        ShowInstallInactiveResultWithNulls,
+    )
+
+SdrName = Annotated[str, SchemaDoc("Secure domain router name.")]
 
 
 class SdrInfo(TypedDict):
     """Schema for a single SDR's inactive install information."""
 
-    inactive_packages: list[str]
+    inactive_packages: NotRequired[list[str]]
 
 
 class ShowInstallInactiveResult(TypedDict):
@@ -31,14 +39,16 @@ class ShowInstallInactiveResult(TypedDict):
             the order the device lists them.
     """
 
-    sdrs: NotRequired[dict[str, SdrInfo]]
+    sdrs: NotRequired[dict[SdrName, SdrInfo]]
     package_count: NotRequired[int]
     inactive_packages: NotRequired[list[str]]
 
 
 @register(OS.CISCO_IOSXR, "show install inactive")
 @register(OS.CISCO_IOSXR, "show install inactive summary")
-class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
+class ShowInstallInactiveParser(
+    BaseParser[ShowInstallInactiveResult, "ShowInstallInactiveResultWithNulls"]
+):
     """Parser for 'show install inactive' command on Cisco IOS-XR.
 
     Parses the inactive installed packages, listing packages available for
@@ -94,6 +104,8 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
                 continue
 
             if cls._INACTIVE_PACKAGES_HEADER.match(line):
+                if current_sdr is not None:
+                    sdrs[current_sdr].setdefault("inactive_packages", [])
                 in_sdrs = False
                 in_packages = True
                 continue
@@ -128,10 +140,11 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
             for line in lines
             if (match := cls._PACKAGE.match(line))
         ]
-        return {
-            "package_count": int(header.group("count")),
-            "inactive_packages": packages,
-        }
+        count = int(header.group("count"))
+        result = ShowInstallInactiveResult(package_count=count)
+        if packages or count == 0:
+            result["inactive_packages"] = packages
+        return result
 
     @classmethod
     def _handle_sdr_line(
@@ -140,7 +153,7 @@ class ShowInstallInactiveParser(BaseParser[ShowInstallInactiveResult]):
         """Handle a line in the SDRs section, returning updated current_sdr."""
         if match := cls._SDR_NAME.match(line):
             sdr_name = match.group("sdr_name")
-            sdrs.setdefault(sdr_name, SdrInfo(inactive_packages=[]))
+            sdrs.setdefault(sdr_name, SdrInfo())
             return sdr_name
         return current_sdr
 

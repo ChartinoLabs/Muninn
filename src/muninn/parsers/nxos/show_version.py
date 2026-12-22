@@ -1,12 +1,15 @@
 """Parser for 'show version' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_version import ShowVersionResultWithNulls
 
 
 class UptimeInfo(TypedDict):
@@ -57,8 +60,10 @@ class ShowVersionResult(TypedDict):
     # Older devices
     loader_version: NotRequired[str]
 
-    # Hardware info (always present)
-    chassis: str
+    software_banner: NotRequired[str]
+
+    # Hardware info
+    chassis: NotRequired[str]
     cpu: str
     memory_kb: int
     processor_board_id: str
@@ -70,12 +75,12 @@ class ShowVersionResult(TypedDict):
     last_reset: LastResetInfo
 
     # Plugins
-    plugins: list[str]
+    plugins: NotRequired[list[str]]
 
 
 @register(OS.CISCO_ACI, "show version")
 @register(OS.CISCO_NXOS, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
+class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNulls"]):
     """Parser for 'show version' command on NX-OS.
 
     Parses system version, hardware, and uptime information.
@@ -237,6 +242,9 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
 
     @classmethod
     def _parse_hardware(cls, line: str, result: dict[str, object]) -> bool:
+        if line.strip() == "Cisco Nexus Operating System (NX-OS) Software":
+            result["software_banner"] = line.strip()
+            return True
         if match := cls._CHASSIS.match(line):
             chassis = f"cisco {match.group('chassis').strip()}"
             result["chassis"] = chassis
@@ -302,6 +310,9 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
 
     @classmethod
     def _parse_plugins(cls, line: str, result: dict[str, object]) -> bool:
+        if line.strip().lower() == "plugin":
+            result.setdefault("plugins", [])
+            return True
         if match := cls._PLUGIN.match(line):
             plugins_str = match.group("plugins")
             result["plugins"] = [p.strip() for p in plugins_str.split(",")]
@@ -348,7 +359,9 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
             cls._parse_line(line, result, last_reset)
 
         # Validate required fields
-        required = ["bios_version", "chassis", "cpu", "memory_kb", "device_name"]
+        required = ["bios_version", "cpu", "memory_kb", "device_name"]
+        if "software_banner" not in result:
+            required.insert(1, "chassis")
         missing = [f for f in required if f not in result]
         if missing:
             msg = f"Missing required fields: {', '.join(missing)}"
@@ -357,9 +370,5 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         # Add last_reset if we have at least the reason
         if "reason" in last_reset:
             result["last_reset"] = last_reset
-
-        # Default plugins if not found
-        if "plugins" not in result:
-            result["plugins"] = []
 
         return cast(ShowVersionResult, result)

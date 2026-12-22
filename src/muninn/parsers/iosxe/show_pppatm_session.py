@@ -1,13 +1,22 @@
 """Parser for 'show pppatm session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_pppatm_session import ShowPppAtmSessionResultWithNulls
+
+SessionKey = Annotated[
+    str,
+    SchemaDoc("Unique session ID or ATM interface name when the ID is `N/A`."),
+]
 
 
 class PppAtmSessionRow(TypedDict):
@@ -30,10 +39,9 @@ class PppAtmSessionRow(TypedDict):
 class ShowPppAtmSessionResult(TypedDict):
     """Schema for 'show pppatm session' parsed output."""
 
-    summary_lines: list[str]
-    sessions_in_state: str | None
-    sessions_total: int | None
-    sessions: dict[str, PppAtmSessionRow]
+    sessions_in_state: NotRequired[str]
+    sessions_total: NotRequired[int]
+    sessions: NotRequired[dict[SessionKey, PppAtmSessionRow]]
 
 
 _STATE_RE = re.compile(
@@ -112,10 +120,9 @@ def _parse_pppatm_row(line: str) -> PppAtmSessionRow | None:
 class _PppAtmAcc:
     """Mutable state for PPPoATM session parse."""
 
-    __slots__ = ("summary_lines", "sessions_in_state", "sessions_total", "sessions")
+    __slots__ = ("sessions_in_state", "sessions_total", "sessions")
 
     def __init__(self) -> None:
-        self.summary_lines: list[str] = []
         self.sessions_in_state: str | None = None
         self.sessions_total: int | None = None
         self.sessions: dict[str, PppAtmSessionRow] = {}
@@ -125,7 +132,6 @@ class _PppAtmAcc:
         if not s:
             return
         if s.lower().startswith("show pppatm"):
-            self.summary_lines.append(s)
             return
         sm = _STATE_RE.match(s)
         if sm:
@@ -145,12 +151,14 @@ class _PppAtmAcc:
         if self.sessions_total is None and not self.sessions:
             msg = "No PPPoATM session data parsed"
             raise ValueError(msg)
-        return {
-            "summary_lines": self.summary_lines,
-            "sessions_in_state": self.sessions_in_state,
-            "sessions_total": self.sessions_total,
-            "sessions": self.sessions,
-        }
+        result = ShowPppAtmSessionResult()
+        if self.sessions_in_state is not None:
+            result["sessions_in_state"] = self.sessions_in_state
+        if self.sessions_total is not None:
+            result["sessions_total"] = self.sessions_total
+        if self.sessions or self.sessions_total == 0:
+            result["sessions"] = self.sessions
+        return result
 
 
 def _parse_pppatm_session(output: str) -> ShowPppAtmSessionResult:
@@ -161,7 +169,9 @@ def _parse_pppatm_session(output: str) -> ShowPppAtmSessionResult:
 
 
 @register(OS.CISCO_IOSXE, "show pppatm session")
-class ShowPppAtmSessionParser(BaseParser[ShowPppAtmSessionResult]):
+class ShowPppAtmSessionParser(
+    BaseParser[ShowPppAtmSessionResult, "ShowPppAtmSessionResultWithNulls"]
+):
     """Parser for 'show pppatm session' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

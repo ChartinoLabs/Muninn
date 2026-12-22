@@ -1,7 +1,7 @@
 """Parse IOS-XR `show bgp vrf all neighbors`."""
 
 import re
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,13 +11,21 @@ from muninn.parsers.cisco_iosxr.show_bgp_neighbors import (
     _split_neighbor_blocks,
 )
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
-ShowBgpVrfAllNeighborsResult = dict[str, ShowBgpNeighborsResult]
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_neighbors import (
+        ShowBgpVrfAllNeighborsResultWithNulls,
+    )
+
+ShowBgpVrfAllNeighborsResult = dict[VrfName, ShowBgpNeighborsResult]
 
 
 @register(OS.CISCO_IOSXR, "show bgp vrf all neighbors")
-class ShowBgpVrfAllNeighborsParser(BaseParser[ShowBgpVrfAllNeighborsResult]):
+class ShowBgpVrfAllNeighborsParser(
+    BaseParser[ShowBgpVrfAllNeighborsResult, "ShowBgpVrfAllNeighborsResultWithNulls"]
+):
     """Parse peer details by VRF and neighbor address."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

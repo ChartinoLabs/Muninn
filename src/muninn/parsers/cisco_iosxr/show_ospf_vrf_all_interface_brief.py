@@ -1,16 +1,20 @@
 """Parser for 'show ospf vrf all interface brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import InterfaceName, OspfProcessId, VrfNameOrDefault
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
-_DEFAULT_PROCESS_ID = "default"
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_vrf_all_interface_brief import (
+        ShowOspfVrfAllInterfaceBriefResultWithNulls,
+    )
 
 
 class OspfInterfaceEntry(TypedDict):
@@ -27,7 +31,7 @@ class OspfInterfaceEntry(TypedDict):
 class OspfVrfEntry(TypedDict):
     """Schema for interfaces within a VRF."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 class ShowOspfVrfAllInterfaceBriefResult(TypedDict):
@@ -36,7 +40,7 @@ class ShowOspfVrfAllInterfaceBriefResult(TypedDict):
     Keyed by OSPF process ID, then VRF name, then interface name.
     """
 
-    processes: dict[str, dict[str, OspfVrfEntry]]
+    processes: dict[OspfProcessId, dict[VrfNameOrDefault, OspfVrfEntry]]
 
 
 # Section header: "Interfaces for OSPF <process_id>, VRF <vrf_name>"
@@ -65,7 +69,10 @@ _INTERFACE_PATTERN = re.compile(
     doc_template="show ospf [<process-id>] [vrf <vrf>] interface brief",
 )
 class ShowOspfVrfAllInterfaceBriefParser(
-    BaseParser["ShowOspfVrfAllInterfaceBriefResult"],
+    BaseParser[
+        "ShowOspfVrfAllInterfaceBriefResult",
+        "ShowOspfVrfAllInterfaceBriefResultWithNulls",
+    ],
 ):
     """Parser for 'show ospf vrf all interface brief' on IOS-XR.
 
@@ -130,7 +137,7 @@ class ShowOspfVrfAllInterfaceBriefParser(
         if match is None:
             return None
 
-        process_id = match.group("process_id") or _DEFAULT_PROCESS_ID
+        process_id = match.group("process_id")
         vrf = match.group("vrf") or "default"
         processes.setdefault(process_id, {}).setdefault(vrf, {"interfaces": {}})
         return process_id, vrf

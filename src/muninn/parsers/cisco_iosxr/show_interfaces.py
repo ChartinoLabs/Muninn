@@ -1,14 +1,18 @@
 """Parser for 'show interfaces' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_interfaces import ShowInterfacesResultWithNulls
 
 
 class InterfaceCounters(TypedDict):
@@ -106,7 +110,7 @@ class InterfaceEntry(TypedDict):
     dampening_max_suppress_time: NotRequired[int]
     dampening_restart_penalty: NotRequired[int]
     bundle_member_count: NotRequired[int]
-    bundle_members: NotRequired[dict[str, BundleMember]]
+    bundle_members: NotRequired[dict[InterfaceName, BundleMember]]
     data_rate: NotRequired[InterfaceDataRate]
     counters: NotRequired[InterfaceCounters]
 
@@ -117,7 +121,7 @@ class ShowInterfacesResult(TypedDict):
     Dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # Sentinel values that mean "no data" on IOS-XR and should be omitted.
@@ -127,7 +131,9 @@ _UNKNOWN_SENTINEL = "Unknown"
 @register(OS.CISCO_IOSXR, r"show interfaces tunnel-te (?P<tunnel>\d+) detail")
 @register(OS.CISCO_IOSXR, "show interfaces detail")
 @register(OS.CISCO_IOSXR, "show interfaces")
-class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
+class ShowInterfacesParser(
+    BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
+):
     """Parser for 'show interfaces' command on Cisco IOS-XR.
 
     Parses detailed interface information including state, hardware,
@@ -386,6 +392,8 @@ class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
         data_rate: dict[str, object],
     ) -> None:
         """Attach counters and data_rate sub-dicts if they have content."""
+        if entry.get("bundle_member_count") and entry.get("bundle_members") == {}:
+            del entry["bundle_members"]
         if counters:
             entry["counters"] = dict(counters)
         if data_rate:

@@ -1,14 +1,22 @@
 """IOS-XR forwarding entries indexed by local AC or configured MPLS peer and PW."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_l2vpn_xconnect import STATE_CODES
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding import (
+        ShowL2vpnForwardingResultWithNulls,
+    )
+
+WireId = Annotated[str, SchemaDoc("Pseudowire ID.")]
 
 
 class Circuit(TypedDict):
@@ -23,9 +31,9 @@ class Circuit(TypedDict):
 class ShowL2vpnForwardingResult(TypedDict):
     """XR omits EVI identities, so retain each anonymous port state in a list."""
 
-    acs: dict[str, Circuit]
-    pseudowires: dict[str, dict[str, str]]
-    evpn_states: list[str]
+    acs: NotRequired[dict[InterfaceName, Circuit]]
+    pseudowires: NotRequired[dict[NeighborAddress, dict[WireId, str]]]
+    evpn_states: NotRequired[list[str]]
     evpn_ports_up: int
 
 
@@ -36,8 +44,24 @@ _WIRE = re.compile(r"mpls\s+\((\S+),\s*(\d+)\)")
 _INTERFACE = re.compile(r"[A-Za-z][\w-]*\d[\w/.:]*")
 
 
+def _result(
+    acs: dict[str, Circuit], wires: dict[str, dict[str, str]], evpn: list[str]
+) -> ShowL2vpnForwardingResult:
+    """Keep the port count even when the table has no EVPN rows."""
+    result: ShowL2vpnForwardingResult = {"evpn_ports_up": evpn.count("up")}
+    if acs:
+        result["acs"] = acs
+    if wires:
+        result["pseudowires"] = wires
+    if evpn:
+        result["evpn_states"] = evpn
+    return result
+
+
 @register(OS.CISCO_IOSXR, r"show l2vpn forwarding location (?P<location>\S+)")
-class ShowL2vpnForwardingParser(BaseParser[ShowL2vpnForwardingResult]):
+class ShowL2vpnForwardingParser(
+    BaseParser[ShowL2vpnForwardingResult, "ShowL2vpnForwardingResultWithNulls"]
+):
     """Read segment pairs without persisting allocated bridge or SHG IDs."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})
@@ -73,9 +97,4 @@ class ShowL2vpnForwardingParser(BaseParser[ShowL2vpnForwardingResult]):
         if not (acs or wires or evpn):
             msg = "No forwarding segments found"
             raise ValueError(msg)
-        return {
-            "acs": acs,
-            "pseudowires": wires,
-            "evpn_states": evpn,
-            "evpn_ports_up": evpn.count("up"),
-        }
+        return _result(acs, wires, evpn)

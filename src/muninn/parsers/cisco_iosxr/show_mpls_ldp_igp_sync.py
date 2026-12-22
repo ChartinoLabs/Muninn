@@ -1,17 +1,29 @@
 """Parse IOS-XR show mpls ldp igp sync."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName, LdpPeerId, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._ldp import parse_vrf
 from ._mpls import IP_ADDRESS
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_igp_sync import (
+        ShowMplsLdpIgpSyncResultWithNulls,
+    )
+
+
+class SyncPeer(TypedDict):
+    """Peer flags shown in parentheses after the LDP identifier."""
+
+    flags: NotRequired[str]
 
 
 class Sync(TypedDict):
@@ -22,7 +34,7 @@ class Sync(TypedDict):
     delay_status: NotRequired[str]
     status: NotRequired[str]
     reason: NotRequired[str]
-    peers: NotRequired[dict[str, dict[str, str]]]
+    peers: NotRequired[dict[LdpPeerId, SyncPeer]]
 
 
 def _field(entry: Sync, line: str) -> None:
@@ -46,15 +58,19 @@ def _field(entry: Sync, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp igp sync")
-class ShowMplsLdpIgpSyncParser(BaseParser[dict[str, dict[str, Sync]]]):
+class ShowMplsLdpIgpSyncParser(
+    BaseParser[
+        dict[VrfName, dict[InterfaceName, Sync]], "ShowMplsLdpIgpSyncResultWithNulls"
+    ]
+):
     """Parse mpls ldp igp sync output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, dict[str, Sync]]:
+    def parse(cls, output: str) -> dict[VrfName, dict[InterfaceName, Sync]]:
         """Return structured mpls ldp igp sync data."""
-        result: dict[str, dict[str, Sync]] = {}
+        result: dict[VrfName, dict[InterfaceName, Sync]] = {}
         pending = None
         entry = None
         for raw in output.splitlines():

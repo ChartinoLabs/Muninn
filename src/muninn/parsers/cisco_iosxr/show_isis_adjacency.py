@@ -1,13 +1,22 @@
 """Parser for 'show isis adjacency' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import IsisInstance, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_adjacency import (
+        ShowIsisAdjacencyResultWithNulls,
+    )
+
+Level = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
+SystemId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -28,7 +37,7 @@ class IsisAdjacencyEntry(TypedDict):
     state: str
     hold_time: int
     uptime: NotRequired[str]
-    nsf: str
+    nsf: NotRequired[str]
     ipv4_bfd: NotRequired[str]
     ipv6_bfd: NotRequired[str]
     bfd_status: NotRequired[str]
@@ -49,8 +58,11 @@ class ShowIsisAdjacencyResult(TypedDict):
     Adjacency counts are keyed by instance and level.
     """
 
-    instances: dict[str, dict[str, dict[str, dict[str, IsisAdjacencyEntry]]]]
-    total_adjacency_count: NotRequired[dict[str, dict[str, int]]]
+    instances: dict[
+        IsisInstance,
+        dict[Level, dict[SystemId, dict[LocalInterface, IsisAdjacencyEntry]]],
+    ]
+    total_adjacency_count: NotRequired[dict[IsisInstance, dict[Level, int]]]
 
 
 # Instance/level header: "IS-IS <tag> Level-<n> adjacencies:"
@@ -248,8 +260,9 @@ class _IsisAdjacencyTable:
             "snpa": pending["snpa"],
             "state": pending["state"],
             "hold_time": pending["hold_time"],
-            "nsf": pending["nsf"] or "Yes",
         }
+        if pending["nsf"] is not None:
+            entry["nsf"] = pending["nsf"]
         if pending["uptime"] != "not up":
             entry["uptime"] = pending["uptime"]
 
@@ -298,7 +311,10 @@ def _add_details(entry: IsisAdjacencyEntry, pending: dict) -> None:
 )
 @register(OS.CISCO_IOSXR, "show isis adjacency detail")
 @register(OS.CISCO_IOSXR, "show isis adjacency")
-class ShowIsisAdjacencyParser(_IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyResult]):
+class ShowIsisAdjacencyParser(
+    _IsisAdjacencyTable,
+    BaseParser[ShowIsisAdjacencyResult, "ShowIsisAdjacencyResultWithNulls"],
+):
     """Parse the full table."""
 
     @classmethod
@@ -313,7 +329,8 @@ class ShowIsisAdjacencyParser(_IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyR
     r"(?P<interface>\S+/\S+|Bundle-Ether\d+|Loopback\d+|\d+) detail",
 )
 class ShowIsisAdjacencyInterfaceDetailParser(
-    _IsisAdjacencyTable, BaseParser[ShowIsisAdjacencyResult]
+    _IsisAdjacencyTable,
+    BaseParser[ShowIsisAdjacencyResult, "ShowIsisAdjacencyResultWithNulls"],
 ):
     """Preserve the starred addresses on the selected link."""
 

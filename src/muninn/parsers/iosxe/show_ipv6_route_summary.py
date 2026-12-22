@@ -1,12 +1,28 @@
 """Parse IOS-XE 'show ipv6 route summary' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_route_summary import RouteSummaryWithNulls
+
+
+RouteType = Annotated[
+    str, SchemaDoc("Route type in lowercase with words separated by underscores.")
+]
+RouteSource = Annotated[str, SchemaDoc("Route source, such as `connected` or `ND`.")]
+RoutingProtocol = Annotated[str, SchemaDoc("Routing protocol name.")]
+RoutingProcess = Annotated[
+    str, SchemaDoc("Routing process ID or autonomous system number.")
+]
+PrefixLength = Annotated[str, SchemaDoc("Prefix length including the leading slash.")]
+TableName = Annotated[str, SchemaDoc("IPv6 routing table name.")]
 
 
 class RouteCounts(TypedDict):
@@ -15,7 +31,7 @@ class RouteCounts(TypedDict):
     networks: int
     overhead: int
     memory_bytes: int
-    breakdown: NotRequired[dict[str, int]]
+    breakdown: NotRequired[dict[RouteType, int]]
 
 
 class RouteTable(TypedDict):
@@ -25,16 +41,16 @@ class RouteTable(TypedDict):
     scope: str
     entries: int
     maximum_paths: NotRequired[int]
-    sources: dict[str, RouteCounts]
-    processes: dict[str, dict[str, RouteCounts]]
+    sources: NotRequired[dict[RouteSource, RouteCounts]]
+    processes: NotRequired[dict[RoutingProtocol, dict[RoutingProcess, RouteCounts]]]
     total: NotRequired[RouteCounts]
-    prefix_lengths: dict[str, int]
+    prefix_lengths: NotRequired[dict[PrefixLength, int]]
 
 
 class RouteSummary(TypedDict):
     """IPv6 summaries by table name."""
 
-    tables: dict[str, RouteTable]
+    tables: dict[TableName, RouteTable]
 
 
 _HEADER = re.compile(
@@ -62,11 +78,11 @@ def _source(line: str, table: RouteTable) -> RouteCounts:
         "memory_bytes": memory,
     }
     if process:
-        table["processes"].setdefault(name, {})[process] = counts
+        table.setdefault("processes", {}).setdefault(name, {})[process] = counts
     elif name == "Total":
         table["total"] = counts
     else:
-        table["sources"][name] = counts
+        table.setdefault("sources", {})[name] = counts
     return counts
 
 
@@ -75,10 +91,16 @@ def _prefixes(line: str, table: RouteTable) -> None:
         prefix, count = pair.strip().split(":")
         if not re.fullmatch(r"/\d+", prefix):
             raise ValueError(f"Malformed prefix length: {prefix}")
-        table["prefix_lengths"][prefix] = int(count)
+        table.setdefault("prefix_lengths", {})[prefix] = int(count)
 
 
-def _details(line: str, current: RouteCounts | None) -> None:
+def _details(line: str, current: RouteCounts | None, table: RouteTable) -> None:
+    if line == "Number of prefixes:":
+        table.setdefault("prefix_lengths", {})
+        return
+    if line.startswith("Route Source"):
+        table.setdefault("sources", {})
+        return
     if not re.match(r"[A-Za-z][\w -]*:\s+\d+(?:\s|$)", line):
         return
     if current is None:
@@ -92,7 +114,7 @@ def _details(line: str, current: RouteCounts | None) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 route summary")
-class ShowIpv6RouteSummaryParser(BaseParser[RouteSummary]):
+class ShowIpv6RouteSummaryParser(BaseParser[RouteSummary, "RouteSummaryWithNulls"]):
     """Parse IPv6 route summaries."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -110,9 +132,6 @@ class ShowIpv6RouteSummaryParser(BaseParser[RouteSummary]):
                     "table_id": int(m[2]),
                     "scope": m[3],
                     "entries": int(m[4]),
-                    "sources": {},
-                    "processes": {},
-                    "prefix_lengths": {},
                 }
                 tables[m[1]] = table
                 current = None
@@ -131,7 +150,7 @@ class ShowIpv6RouteSummaryParser(BaseParser[RouteSummary]):
             elif re.match(r"/\d", line):
                 _prefixes(line, table)
             else:
-                _details(line, current)
+                _details(line, current, table)
         if not tables:
             raise ValueError("No IPv6 routing table summary")
         return {"tables": tables}

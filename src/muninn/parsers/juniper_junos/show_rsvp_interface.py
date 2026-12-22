@@ -1,12 +1,18 @@
 """Parser for 'show rsvp interface' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_rsvp_interface import (
+        ShowRsvpInterfaceResultWithNulls,
+    )
 
 
 class RsvpInterfaceEntry(TypedDict):
@@ -39,7 +45,7 @@ class ShowRsvpInterfaceResult(TypedDict):
     Top-level dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, RsvpInterfaceEntry]
+    interfaces: dict[InterfaceName, RsvpInterfaceEntry]
 
 
 _BW_MULTIPLIERS: dict[str, float] = {
@@ -95,7 +101,9 @@ def _parse_bandwidth(value: str) -> float:
 
 
 @register(OS.JUNIPER_JUNOS, "show rsvp interface")
-class ShowRsvpInterfaceParser(BaseParser[ShowRsvpInterfaceResult]):
+class ShowRsvpInterfaceParser(
+    BaseParser[ShowRsvpInterfaceResult, "ShowRsvpInterfaceResultWithNulls"]
+):
     """Parser for 'show rsvp interface' command on Juniper Junos.
 
     Parses RSVP interface information including bandwidth allocation,

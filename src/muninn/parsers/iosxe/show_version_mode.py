@@ -1,12 +1,21 @@
 """IOS-XE package inventories from show version <mode>."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_version_mode import ShowVersionModeResultWithNulls
+
+PackageLocation = Annotated[
+    str, SchemaDoc("Processor or slot where the package resides.")
+]
+PackageRole = Annotated[str, SchemaDoc("Package role, such as `rp_base`.")]
 
 
 class PackageEntry(TypedDict):
@@ -24,7 +33,7 @@ class PackageEntry(TypedDict):
 class ShowVersionModeResult(TypedDict):
     """Packages keyed by location and then role."""
 
-    packages: dict[str, dict[str, PackageEntry]]
+    packages: dict[PackageLocation, dict[PackageRole, PackageEntry]]
 
 
 _PACKAGE = re.compile(
@@ -61,7 +70,9 @@ def _parse_package(block: list[str]) -> tuple[str, str, PackageEntry]:
     r"show version (?P<mode>installed|running)",
     doc_template="show version <mode>",
 )
-class ShowVersionModeParser(BaseParser[ShowVersionModeResult]):
+class ShowVersionModeParser(
+    BaseParser[ShowVersionModeResult, "ShowVersionModeResultWithNulls"]
+):
     """Parse software packages by processor or slot and role."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

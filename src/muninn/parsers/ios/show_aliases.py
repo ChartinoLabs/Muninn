@@ -1,12 +1,21 @@
 """Parser for 'show aliases' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aliases import ShowAliasesResultWithNulls
+
+AliasName = Annotated[str, SchemaDoc("Command alias.")]
+CommandMode = Annotated[
+    str, SchemaDoc("CLI mode name in lowercase with underscores in place of spaces.")
+]
 
 
 class AliasEntry(TypedDict):
@@ -18,13 +27,13 @@ class AliasEntry(TypedDict):
 class ModeEntry(TypedDict):
     """Schema for aliases within a single mode."""
 
-    aliases: dict[str, AliasEntry]
+    aliases: dict[AliasName, AliasEntry]
 
 
 class ShowAliasesResult(TypedDict):
     """Schema for 'show aliases' parsed output."""
 
-    modes: dict[str, ModeEntry]
+    modes: dict[CommandMode, ModeEntry]
 
 
 _MODE_HEADER_RE = re.compile(r"^(?P<mode>.+?)\s+mode\s+aliases:\s*$", re.IGNORECASE)
@@ -40,7 +49,7 @@ def _normalize_mode(raw_mode: str) -> str:
 
 
 @register(OS.CISCO_IOS, "show aliases")
-class ShowAliasesParser(BaseParser["ShowAliasesResult"]):
+class ShowAliasesParser(BaseParser["ShowAliasesResult", "ShowAliasesResultWithNulls"]):
     """Parser for 'show aliases' on IOS.
 
     Example output::

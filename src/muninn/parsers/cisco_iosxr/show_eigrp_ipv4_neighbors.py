@@ -1,7 +1,7 @@
 """Parse IOS-XR show eigrp [<process>] ipv4 [vrf <vrf>] neighbors [<detail>]."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,8 +9,15 @@ from muninn.patterns import (
     IPV4_ADDRESS_RE,
 )
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_eigrp_ipv4_neighbors import ResultWithNulls
+
+ProcessName = Annotated[str, SchemaDoc("EIGRP process name from the VR field.")]
+AutonomousSystem = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class Neighbor(TypedDict):
@@ -33,7 +40,15 @@ class Neighbor(TypedDict):
 class Result(TypedDict):
     """VRF, virtual router, AS, neighbor address and interface."""
 
-    vrfs: dict[str, dict[str, dict[str, dict[str, dict[str, Neighbor]]]]]
+    vrfs: dict[
+        VrfName,
+        dict[
+            ProcessName,
+            dict[
+                AutonomousSystem, dict[NeighborAddress, dict[LocalInterface, Neighbor]]
+            ],
+        ],
+    ]
 
 
 def _detail(line: str, neighbor: Neighbor) -> None:
@@ -58,7 +73,7 @@ def _detail(line: str, neighbor: Neighbor) -> None:
     ),
     doc_template="show eigrp [<process>] ipv4 [vrf <vrf>] neighbors [<detail>]",
 )
-class ShowEigrpIpv4NeighborsParser(BaseParser[Result]):
+class ShowEigrpIpv4NeighborsParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show eigrp [<process>] ipv4 [vrf <vrf>] neighbors [<detail>]."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

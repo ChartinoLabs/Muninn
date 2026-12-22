@@ -1,13 +1,20 @@
 """Parser for 'show spanning-tree' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree import (
+        ShowSpanningTreeInterfaceResultWithNulls,
+        ShowSpanningTreeResultWithNulls,
+    )
 
 # --- Role and status normalization maps ---
 _ROLE_MAP: dict[str, str] = {
@@ -26,6 +33,11 @@ _STATUS_MAP: dict[str, str] = {
 }
 
 
+InstanceName = Annotated[
+    str, SchemaDoc("Spanning tree instance name including the VLAN or MST prefix.")
+]
+
+
 class InterfaceEntry(TypedDict):
     """Schema for a single STP interface entry."""
 
@@ -41,11 +53,11 @@ class InterfaceEntry(TypedDict):
 class RootIdEntry(TypedDict):
     """Schema for the Root ID section."""
 
-    priority: int
-    address: str
-    hello_time: int
-    max_age: int
-    forward_delay: int
+    priority: NotRequired[int]
+    address: NotRequired[str]
+    hello_time: NotRequired[int]
+    max_age: NotRequired[int]
+    forward_delay: NotRequired[int]
     cost: NotRequired[int]
     port_number: NotRequired[int]
     port_name: NotRequired[str]
@@ -54,14 +66,14 @@ class RootIdEntry(TypedDict):
 class BridgeIdEntry(TypedDict):
     """Schema for the Bridge ID section."""
 
-    priority: int
-    priority_base: int
-    sys_id_ext: int
-    address: str
-    hello_time: int
-    max_age: int
-    forward_delay: int
-    is_root: bool
+    priority: NotRequired[int]
+    priority_base: NotRequired[int]
+    sys_id_ext: NotRequired[int]
+    address: NotRequired[str]
+    hello_time: NotRequired[int]
+    max_age: NotRequired[int]
+    forward_delay: NotRequired[int]
+    is_root: NotRequired[bool]
     aging_time: NotRequired[int]
 
 
@@ -69,16 +81,16 @@ class InstanceEntry(TypedDict):
     """Schema for a single STP instance (VLAN or MST)."""
 
     name: str
-    protocol: str
-    root_id: RootIdEntry
-    bridge_id: BridgeIdEntry
-    interfaces: dict[str, InterfaceEntry]
+    protocol: NotRequired[str]
+    root_id: NotRequired[RootIdEntry]
+    bridge_id: NotRequired[BridgeIdEntry]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 class ShowSpanningTreeResult(TypedDict):
     """Schema for 'show spanning-tree' parsed output."""
 
-    instances: dict[str, InstanceEntry]
+    instances: dict[InstanceName, InstanceEntry]
 
 
 # --- Regex patterns ---
@@ -128,10 +140,10 @@ def _split_instances(output: str) -> list[tuple[str, list[str]]]:
     return blocks
 
 
-def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry, bool]:
+def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry | None, bool | None]:
     """Parse Root ID section lines. Returns (root_id, is_root)."""
     root: dict = {}
-    is_root = False
+    is_root = None
 
     for line in lines:
         m = _PRIORITY_RE.match(line)
@@ -151,6 +163,9 @@ def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry, bool]:
 
         m = _PORT_RE.match(line)
         if m:
+            # A root port identifies a path to another bridge.
+            if is_root is None:
+                is_root = False
             root["port_number"] = int(m.group(1))
             root["port_name"] = canonical_interface_name(m.group(2), os=OS.CISCO_IOS)
             continue
@@ -165,12 +180,14 @@ def _parse_root_id(lines: list[str]) -> tuple[RootIdEntry, bool]:
         if _IS_ROOT_RE.match(line):
             is_root = True
 
-    return cast(RootIdEntry, root), is_root
+    return (cast(RootIdEntry, root) if root else None), is_root
 
 
-def _parse_bridge_id(lines: list[str], is_root: bool) -> BridgeIdEntry:
+def _parse_bridge_id(lines: list[str], is_root: bool | None) -> BridgeIdEntry | None:
     """Parse Bridge ID section lines."""
-    bridge: dict = {"is_root": is_root}
+    bridge: dict = {}
+    if is_root is not None:
+        bridge["is_root"] = is_root
 
     for line in lines:
         m = _PRIORITY_EXT_RE.match(line)
@@ -196,7 +213,7 @@ def _parse_bridge_id(lines: list[str], is_root: bool) -> BridgeIdEntry:
         if m:
             bridge["aging_time"] = int(m.group(1))
 
-    return cast(BridgeIdEntry, bridge)
+    return cast(BridgeIdEntry, bridge) if bridge else None
 
 
 def parse_interfaces(
@@ -271,11 +288,11 @@ def _extract_section_lines(lines: list[str], start_marker: str) -> list[str]:
 
 def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
     """Parse a single STP instance block."""
-    protocol = ""
+    entry: InstanceEntry = {"name": name}
     for line in lines:
         m = _PROTOCOL_RE.match(line)
         if m:
-            protocol = m.group(1)
+            entry["protocol"] = m.group(1)
             break
 
     root_lines = _extract_section_lines(lines, "Root ID")
@@ -293,21 +310,21 @@ def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
         elif _SEPARATOR_RE.match(line.strip()):
             past_header = True
 
-    interfaces = parse_interfaces(intf_lines)
-
-    return {
-        "name": name,
-        "protocol": protocol,
-        "root_id": root_id,
-        "bridge_id": bridge_id,
-        "interfaces": interfaces,
-    }
+    if root_id is not None:
+        entry["root_id"] = root_id
+    if bridge_id is not None:
+        entry["bridge_id"] = bridge_id
+    if past_header or any(_HEADER_RE.match(line) for line in lines):
+        entry["interfaces"] = parse_interfaces(intf_lines)
+    return entry
 
 
 @register(OS.CISCO_IOS, "show spanning-tree")
 @register(OS.CISCO_IOSXE, "show spanning-tree")
 @register(OS.CISCO_IOSXE, r"show spanning-tree vlan (?P<vlan>\d+)")
-class ShowSpanningTreeParser(BaseParser[ShowSpanningTreeResult]):
+class ShowSpanningTreeParser(
+    BaseParser[ShowSpanningTreeResult, "ShowSpanningTreeResultWithNulls"]
+):
     """Parser for 'show spanning-tree' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -332,11 +349,15 @@ class ShowSpanningTreeParser(BaseParser[ShowSpanningTreeResult]):
 class ShowSpanningTreeInterfaceResult(TypedDict):
     """One row per VLAN or MST instance on the requested port."""
 
-    instances: dict[str, InterfaceEntry]
+    instances: dict[InstanceName, InterfaceEntry]
 
 
 @register(OS.CISCO_IOS, r"show spanning-tree interface (?P<interface>\S+)")
-class ShowSpanningTreeInterfaceParser(BaseParser[ShowSpanningTreeInterfaceResult]):
+class ShowSpanningTreeInterfaceParser(
+    BaseParser[
+        ShowSpanningTreeInterfaceResult, "ShowSpanningTreeInterfaceResultWithNulls"
+    ]
+):
     """Parse the instance table of a single IOS spanning tree port."""
 
     tags: ClassVar[frozenset[ParserTag]] = ShowSpanningTreeParser.tags

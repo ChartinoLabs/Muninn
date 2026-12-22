@@ -1,12 +1,22 @@
 """Parser for 'show ip ospf database database-summary detail' on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_database_summary_detail import (
+        ShowIpOspfDatabaseDatabaseSummaryDetailResultWithNulls,
+    )
+
+LsaType = Annotated[
+    str, SchemaDoc("LSA type from the summary table, such as `Summary Net`.")
+]
 
 # --- Regex patterns ---
 
@@ -28,25 +38,28 @@ class LsaTypeSummary(TypedDict):
 class RouterSummary(TypedDict):
     """LSA summary for a single advertising router."""
 
-    lsa_types: dict[str, LsaTypeSummary]
+    lsa_types: dict[LsaType, LsaTypeSummary]
 
 
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    routers: dict[str, RouterSummary]
+    routers: NotRequired[dict[AdvertisingRouter, RouterSummary]]
 
 
 class ShowIpOspfDatabaseDatabaseSummaryDetailResult(TypedDict):
     """Schema for 'show ip ospf database database-summary detail' output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf database database-summary detail")
 class ShowIpOspfDatabaseDatabaseSummaryDetailParser(
-    BaseParser[ShowIpOspfDatabaseDatabaseSummaryDetailResult],
+    BaseParser[
+        ShowIpOspfDatabaseDatabaseSummaryDetailResult,
+        "ShowIpOspfDatabaseDatabaseSummaryDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show ip ospf database database-summary detail' on IOS-XE."""
 
@@ -91,7 +104,7 @@ def _parse_output(output: str) -> dict[str, ProcessEntry]:
         if m:
             router_id = m.group(1)
             process_id = m.group(2)
-            current_process = {"router_id": router_id, "routers": {}}
+            current_process = {"router_id": router_id}
             processes[process_id] = current_process
             current_router = None
             continue
@@ -103,7 +116,7 @@ def _parse_output(output: str) -> dict[str, ProcessEntry]:
         if m:
             adv_router = m.group(1)
             current_router = {"lsa_types": {}}
-            current_process["routers"][adv_router] = current_router
+            current_process.setdefault("routers", {})[adv_router] = current_router
             continue
 
         if current_router is None:

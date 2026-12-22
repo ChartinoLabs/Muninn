@@ -1,12 +1,23 @@
 """Parse Cisco IOS-XR `show isis topology summary`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_topology_summary import (
+        ShowIsisTopologySummaryResultWithNulls,
+    )
+
+LevelNumber = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
+NodeKind = Annotated[
+    str, SchemaDoc("Node type, either `Router`, `Pseudo` or `Total` for both.")
+]
 
 
 class NodeCounts(TypedDict):
@@ -21,11 +32,15 @@ class NodeCounts(TypedDict):
 class ShowIsisTopologySummaryResult(TypedDict):
     """Counts by instance, topology, level and node kind."""
 
-    instances: dict[str, dict[str, dict[str, dict[str, NodeCounts]]]]
+    instances: dict[
+        IsisInstance, dict[AddressFamily, dict[LevelNumber, dict[NodeKind, NodeCounts]]]
+    ]
 
 
 @register(OS.CISCO_IOSXR, "show isis topology summary")
-class ShowIsisTopologySummaryParser(BaseParser[ShowIsisTopologySummaryResult]):
+class ShowIsisTopologySummaryParser(
+    BaseParser[ShowIsisTopologySummaryResult, "ShowIsisTopologySummaryResultWithNulls"]
+):
     """Read show isis topology summary on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ISIS})

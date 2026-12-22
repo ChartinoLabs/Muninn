@@ -1,12 +1,20 @@
 """Parser for 'show ip bgp summary' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_bgp_summary import ShowIpBgpSummaryResultWithNulls
+
+RemoteAs = Annotated[
+    str, SchemaDoc("Remote AS number of another neighbor listed at the same address.")
+]
 
 
 class MemoryNetworkEntries(TypedDict):
@@ -75,7 +83,9 @@ class NeighborEntry(TypedDict):
     out_queue: int
     up_down: str
     state: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -85,20 +95,23 @@ class AddressFamilyEntry(TypedDict):
     local_as: str
     table_version: int
     main_routing_table_version: int
-    memory: MemoryInfo
+    memory: NotRequired[MemoryInfo]
     multipath_network_entries: NotRequired[int]
     multipath_paths: NotRequired[int]
     peak_networks: NotRequired[int]
     peak_time: NotRequired[str]
     peak_age: NotRequired[str]
     activity: NotRequired[ActivityInfo]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
+    additional_neighbors: NotRequired[
+        dict[NeighborAddress, dict[RemoteAs, NeighborEntry]]
+    ]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
     """Schema for 'show ip bgp summary' parsed output."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 # --- Header patterns ---
@@ -230,7 +243,22 @@ def _session_state(state_pfxrcd: str) -> str:
     return "Established" if state_pfxrcd.isdecimal() else state_pfxrcd
 
 
-def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def _store_neighbor(
+    neighbors: dict[str, NeighborEntry],
+    entry: AddressFamilyEntry,
+    address: str,
+    row: NeighborEntry,
+) -> None:
+    """Keep the last row at its original address and index earlier peers by AS."""
+    previous = neighbors.get(address)
+    if previous and previous["remote_as"] != row["remote_as"]:
+        entry.setdefault("additional_neighbors", {}).setdefault(address, {})[
+            previous["remote_as"]
+        ] = previous
+    neighbors[address] = row
+
+
+def _parse_neighbors(lines: list[str], af_name: str, entry: AddressFamilyEntry) -> None:
     """Parse the neighbor table from lines after the header."""
     neighbors: dict[str, NeighborEntry] = {}
     pending_address: str | None = None
@@ -246,7 +274,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
         if m:
             pending_address = None
             address = m.group(1)
-            neighbors[address] = {
+            row: NeighborEntry = {
                 "version": int(m.group(2)),
                 "remote_as": m.group(3),
                 "msg_rcvd": int(m.group(4)),
@@ -258,6 +286,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
                 "state": _session_state(m.group(10)),
                 "state_pfxrcd": m.group(10),
             }
+            _store_neighbor(neighbors, entry, address, row)
             continue
 
         # Check for an address alone on a line (IPv6 or IPv4 that wraps)
@@ -270,7 +299,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
         if pending_address:
             m = _NEIGHBOR_CONTINUATION_RE.match(line)
             if m:
-                neighbors[pending_address] = {
+                wrapped: NeighborEntry = {
                     "version": int(m.group(1)),
                     "remote_as": m.group(2),
                     "msg_rcvd": int(m.group(3)),
@@ -282,10 +311,17 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
                     "state": _session_state(m.group(9)),
                     "state_pfxrcd": m.group(9),
                 }
+                _store_neighbor(neighbors, entry, pending_address, wrapped)
                 pending_address = None
                 continue
 
-    return neighbors
+    # The IOS-XE VPNv6 VRF parser consumes this table even on partial output.
+    if (
+        neighbors
+        or af_name == "VPNv6 Unicast"
+        or any(_NEIGHBOR_HEADER_RE.match(line) for line in lines)
+    ):
+        entry["neighbors"] = neighbors
 
 
 def _parse_address_family(lines: list[str], af_name: str) -> AddressFamilyEntry | None:
@@ -309,24 +345,26 @@ def _parse_address_family(lines: list[str], af_name: str) -> AddressFamilyEntry 
             continue
 
     # Must have at minimum router ID and table version
-    if router_id is None or local_as is None:
-        return None
-    if table_version is None or main_version is None:
+    if (
+        router_id is None
+        or local_as is None
+        or table_version is None
+        or main_version is None
+    ):
         return None
 
     memory = _parse_memory(lines)
     activity = _parse_activity(lines)
-    neighbors = _parse_neighbors(lines)
 
     entry: AddressFamilyEntry = {
         "router_id": router_id,
         "local_as": local_as,
         "table_version": table_version,
         "main_routing_table_version": main_version,
-        "memory": memory,
-        "neighbors": neighbors,
     }
-
+    _parse_neighbors(lines, af_name, entry)
+    if memory:
+        entry["memory"] = memory
     if activity is not None:
         entry["activity"] = activity
 
@@ -403,7 +441,9 @@ def _split_address_families(lines: list[str]) -> list[tuple[str, list[str]]]:
 
 @register(OS.CISCO_IOS, "show ip bgp summary")
 @register(OS.CISCO_IOSXE, "show ip bgp summary")
-class ShowIpBgpSummaryParser(BaseParser["ShowIpBgpSummaryResult"]):
+class ShowIpBgpSummaryParser(
+    BaseParser["ShowIpBgpSummaryResult", "ShowIpBgpSummaryResultWithNulls"]
+):
     """Parser for 'show ip bgp summary' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

@@ -1,33 +1,44 @@
 """Parser for 'show dlep clients' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dlep_clients import ShowDlepClientsResultWithNulls
+
+ClientField = Annotated[str, SchemaDoc("Client field or link metric label.")]
+ClientEndpoint = Annotated[
+    str, SchemaDoc("Client IP address and port separated by a colon.")
+]
 
 
 class DlepClientEntry(TypedDict):
     """One DLEP client entry."""
 
-    client_ip: str
-    fields: dict[str, str]
+    client_ip: ClientEndpoint
+    fields: NotRequired[dict[ClientField, str]]
 
 
 class DlepClientBlock(TypedDict):
     """DLEP clients for one interface."""
 
     interface: str
-    server_ip: str
-    clients: dict[str, DlepClientEntry]
+    server_ip: NotRequired[
+        Annotated[str, SchemaDoc("Server IP address and port separated by a colon.")]
+    ]
+    clients: dict[ClientEndpoint, DlepClientEntry]
 
 
 class ShowDlepClientsResult(TypedDict):
     """Schema for 'show dlep clients' parsed output."""
 
-    blocks: dict[str, DlepClientBlock]
+    blocks: dict[InterfaceName, DlepClientBlock]
 
 
 _IF_RE = re.compile(r"^DLEP Clients for Interface\s+(.+)$", re.I | re.M)
@@ -50,7 +61,7 @@ class _DlepClientChunk:
 
     def __init__(self, iface: str) -> None:
         self.iface = iface
-        self.server = ""
+        self.server: str | None = None
         self.clients: dict[str, DlepClientEntry] = {}
         self.current: DlepClientEntry | None = None
 
@@ -78,7 +89,6 @@ class _DlepClientChunk:
             return False
         entry = DlepClientEntry(
             client_ip=f"{cm.group('ip')}:{cm.group('port')}",
-            fields={},
         )
         self.clients[entry["client_ip"]] = entry
         self.current = entry
@@ -89,20 +99,23 @@ class _DlepClientChunk:
             return
         mm = _METRIC_RE.match(s)
         if mm:
-            self.current["fields"][mm.group(1).strip()] = mm.group(2).strip()
+            self.current.setdefault("fields", {})[mm.group(1).strip()] = mm.group(
+                2
+            ).strip()
             return
         km = _KV_RE.match(s)
         if km:
-            self.current["fields"][km.group(1).strip()] = km.group(2).strip()
+            self.current.setdefault("fields", {})[km.group(1).strip()] = km.group(
+                2
+            ).strip()
 
     def build(self) -> DlepClientBlock | None:
         if not self.server and not self.clients:
             return None
-        return DlepClientBlock(
-            interface=self.iface,
-            server_ip=self.server,
-            clients=self.clients,
-        )
+        block = DlepClientBlock(interface=self.iface, clients=self.clients)
+        if self.server is not None:
+            block["server_ip"] = self.server
+        return block
 
 
 def _parse_dlep_client_block(text: str, iface: str) -> DlepClientBlock | None:
@@ -113,7 +126,9 @@ def _parse_dlep_client_block(text: str, iface: str) -> DlepClientBlock | None:
 
 
 @register(OS.CISCO_IOSXE, "show dlep clients")
-class ShowDlepClientsParser(BaseParser[ShowDlepClientsResult]):
+class ShowDlepClientsParser(
+    BaseParser[ShowDlepClientsResult, "ShowDlepClientsResultWithNulls"]
+):
     """Parser for 'show dlep clients' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

@@ -1,20 +1,24 @@
 """IOS XR LDP settings."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_parameters import LdpParametersWithNulls
 
 
 class LdpParameters(TypedDict, total=False):
     """LDP protocol configuration, with timers in seconds."""
 
     router_id: str
-    null_label: dict[str, str]
-    transport_address: dict[str, str]
+    null_label: dict[AddressFamily, str]
+    transport_address: dict[AddressFamily, str]
     hold_time: int
     keepalive_interval: int
     initial_backoff: int
@@ -49,7 +53,7 @@ def _families(output: str, section: str) -> dict[str, str]:
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp parameters")
-class ShowMplsLdpParametersParser(BaseParser[LdpParameters]):
+class ShowMplsLdpParametersParser(BaseParser[LdpParameters, "LdpParametersWithNulls"]):
     """Parse LDP session, discovery and recovery settings."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

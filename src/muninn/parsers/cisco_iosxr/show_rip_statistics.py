@@ -1,11 +1,14 @@
 """Parse IOS-XR show rip [vrf <vrf>] statistics."""
 
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rip_statistics import ResultWithNulls
 
 
 class Result(TypedDict, total=False):
@@ -31,7 +34,7 @@ class Result(TypedDict, total=False):
     r"show rip(?: vrf (?P<vrf>\S+))? statistics",
     doc_template="show rip [vrf <vrf>] statistics",
 )
-class ShowRipStatisticsParser(BaseParser[Result]):
+class ShowRipStatisticsParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show rip [vrf <vrf>] statistics."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

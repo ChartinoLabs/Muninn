@@ -1,11 +1,17 @@
 """IOS-XR OSPF routing processes and areas."""
 
 import re
-from typing import Required, TypedDict
+from typing import Annotated, Required, TypedDict
 
 from muninn.patterns import IPV4_ADDRESS
+from muninn.schema import AreaId, OspfProcessId, SchemaDoc, VrfNameOrDefault
 
 from ._ospf import fields, insert, logical_lines, sections
+
+ConditionName = Annotated[
+    str, SchemaDoc("Condition for advertising router LSAs with the maximum metric.")
+]
+Tiebreaker = Annotated[str, SchemaDoc("Fast reroute tiebreaker name.")]
 
 
 class Area(TypedDict, total=False):
@@ -154,14 +160,14 @@ class Process(TypedDict, total=False):
     receive_remote: str
     strict_spf: str
     router_id: Required[str]
-    areas: dict[str, Area]
-    conditions: dict[str, Condition]
+    areas: dict[AreaId, Area]
+    conditions: dict[ConditionName, Condition]
     maximum_metric: bool
     single_tos_only: bool
     opaque_lsa: bool
     redistributed: list[str]
     traps: list[str]
-    tiebreakers: dict[str, int]
+    tiebreakers: dict[Tiebreaker, int]
 
 
 _PROCESS = {
@@ -283,7 +289,7 @@ _PROCESS = {
 class Processes(TypedDict):
     """Routing processes by VRF."""
 
-    vrfs: dict[str, dict[str, Process]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Process]]
 
 
 def _warnings(entry: Process, lines: list[str]) -> None:

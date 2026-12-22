@@ -1,12 +1,20 @@
 """Parser for 'show crypto key mypubkey rsa' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_key_mypubkey_rsa import (
+        ShowCryptoKeyMypubkeyRsaResultWithNulls,
+    )
+
+KeyName = Annotated[str, SchemaDoc("Public key name.")]
 
 
 class RsaKeyEntry(TypedDict):
@@ -32,7 +40,7 @@ class ShowCryptoKeyMypubkeyRsaResult(TypedDict):
     Keyed by key name (e.g. ``TP-self-signed-3341558060``).
     """
 
-    keys: dict[str, RsaKeyEntry]
+    keys: dict[KeyName, RsaKeyEntry]
 
 
 # --- Regex patterns ---
@@ -235,7 +243,11 @@ def _parse_key_block(block_lines: list[str]) -> RsaKeyEntry | None:
 @register(OS.CISCO_IOSXE, r"show crypto key mypubkey rsa (?P<key_name>\S+)")
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey all")
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey rsa")
-class ShowCryptoKeyMypubkeyRsaParser(BaseParser[ShowCryptoKeyMypubkeyRsaResult]):
+class ShowCryptoKeyMypubkeyRsaParser(
+    BaseParser[
+        ShowCryptoKeyMypubkeyRsaResult, "ShowCryptoKeyMypubkeyRsaResultWithNulls"
+    ]
+):
     """Parser for 'show crypto key mypubkey rsa' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

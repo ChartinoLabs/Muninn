@@ -1,12 +1,24 @@
 """Parser for 'show security policies hit-count' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_security_policies_hit_count import (
+        ShowSecurityPoliciesHitCountResultWithNulls,
+    )
+
+
+FromZone = Annotated[str, SchemaDoc("Source security zone name.")]
+ToZone = Annotated[str, SchemaDoc("Destination security zone name.")]
+PolicyName = Annotated[str, SchemaDoc("Security policy name.")]
+LogicalSystem = Annotated[str, SchemaDoc("Logical system name.")]
 
 
 class PolicyHitCount(TypedDict):
@@ -22,7 +34,7 @@ class LogicalSystemPolicies(TypedDict):
     Nested as from_zone -> to_zone -> policy_name -> PolicyHitCount.
     """
 
-    policies: dict[str, dict[str, dict[str, PolicyHitCount]]]
+    policies: dict[FromZone, dict[ToZone, dict[PolicyName, PolicyHitCount]]]
     policy_count: int
 
 
@@ -33,12 +45,15 @@ class ShowSecurityPoliciesHitCountResult(TypedDict):
     from_zone -> to_zone -> policy_name -> {index, hit_count}.
     """
 
-    logical_systems: dict[str, LogicalSystemPolicies]
+    logical_systems: dict[LogicalSystem, LogicalSystemPolicies]
 
 
 @register(OS.JUNIPER_JUNOS, "show security policies hit-count")
 class ShowSecurityPoliciesHitCountParser(
-    BaseParser[ShowSecurityPoliciesHitCountResult],
+    BaseParser[
+        ShowSecurityPoliciesHitCountResult,
+        "ShowSecurityPoliciesHitCountResultWithNulls",
+    ],
 ):
     """Parser for 'show security policies hit-count' on Juniper Junos.
 

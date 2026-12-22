@@ -1,12 +1,18 @@
 """Parser for 'show mpls ldp neighbor brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LdpPeerId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_neighbor_brief import (
+        ShowMplsLdpNeighborBriefResultWithNulls,
+    )
 
 
 class LdpNeighborDiscovery(TypedDict):
@@ -41,7 +47,7 @@ class LdpNeighborEntry(TypedDict):
     labels: LdpNeighborLabels
 
 
-ShowMplsLdpNeighborBriefResult = dict[str, LdpNeighborEntry]
+ShowMplsLdpNeighborBriefResult = dict[LdpPeerId, LdpNeighborEntry]
 
 
 # Peer line pattern:
@@ -86,7 +92,9 @@ def _parse_nsr(value: str) -> bool | None:
 
 @register(OS.CISCO_IOSXR, "show mpls ldp neighbor brief")
 class ShowMplsLdpNeighborBriefParser(
-    BaseParser["ShowMplsLdpNeighborBriefResult"],
+    BaseParser[
+        "ShowMplsLdpNeighborBriefResult", "ShowMplsLdpNeighborBriefResultWithNulls"
+    ],
 ):
     """Parser for 'show mpls ldp neighbor brief' on IOS-XR.
 

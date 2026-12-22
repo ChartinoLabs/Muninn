@@ -1,13 +1,17 @@
 """Parser for 'show vtp interface' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_vtp_interface import ShowVtpInterfaceResultWithNulls
 
 _HEADER_RE = re.compile(r"^\s*Interface\s+VTP\s+Status\s*$", re.IGNORECASE)
 _SEPARATOR_RE = re.compile(r"^\s*-+\s*$")
@@ -23,11 +27,13 @@ class VtpInterfaceEntry(TypedDict):
 class ShowVtpInterfaceResult(TypedDict):
     """Schema for 'show vtp interface' parsed output."""
 
-    interfaces: dict[str, VtpInterfaceEntry]
+    interfaces: dict[InterfaceName, VtpInterfaceEntry]
 
 
 @register(OS.CISCO_IOS, "show vtp interface")
-class ShowVtpInterfaceParser(BaseParser[ShowVtpInterfaceResult]):
+class ShowVtpInterfaceParser(
+    BaseParser[ShowVtpInterfaceResult, "ShowVtpInterfaceResultWithNulls"]
+):
     """Parser for 'show vtp interface' command on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

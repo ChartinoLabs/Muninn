@@ -2,13 +2,21 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, PortId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_lldp_neighbors_detail import (
+        ShowLldpNeighborsDetailResultWithNulls,
+    )
+
+ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
 
 _NOT_ADVERTISED = "not advertised"
 
@@ -35,13 +43,13 @@ class LldpPeer(TypedDict):
 class LldpNeighborDetailEntry(LldpPeer):
     """Additional peers on a shared link are keyed by chassis and port."""
 
-    other_peers: NotRequired[dict[str, dict[str, LldpPeer]]]
+    other_peers: NotRequired[dict[ChassisId, dict[PortId, LldpPeer]]]
 
 
 class ShowLldpNeighborsDetailResult(TypedDict):
     """Schema for 'show lldp neighbors detail' parsed output."""
 
-    neighbors: dict[str, LldpNeighborDetailEntry]
+    neighbors: dict[LocalInterface, LldpNeighborDetailEntry]
     total_entries: NotRequired[int]
 
 
@@ -67,7 +75,9 @@ def _normalize_interface_description(value: str) -> str:
 
 @register(OS.CISCO_ACI, "show lldp neighbors detail")
 @register(OS.CISCO_NXOS, "show lldp neighbors detail")
-class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
+class ShowLldpNeighborsDetailParser(
+    BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"]
+):
     """Parser for 'show lldp neighbors detail' command on NX-OS.
 
     Parses detailed LLDP neighbor information including chassis ID,

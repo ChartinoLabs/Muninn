@@ -1,7 +1,7 @@
 """Parse ADE-OS and application versions on ISE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.parsers.ise.show_application_version_ise import (
 )
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_version import ShowVersionResultWithNulls
 
 
 class ShowVersionResult(TypedDict):
@@ -24,7 +27,7 @@ class ShowVersionResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
+class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNulls"]):
     """Read the ADE-OS header and ISE version blocks."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

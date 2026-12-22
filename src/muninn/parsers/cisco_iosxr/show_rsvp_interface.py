@@ -2,13 +2,19 @@
 
 import re
 from decimal import Decimal
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rsvp_interface import (
+        ShowRsvpInterfaceResultWithNulls,
+    )
 
 
 class Bandwidth(TypedDict):
@@ -21,7 +27,7 @@ class Bandwidth(TypedDict):
     max_sub_bps: int
 
 
-ShowRsvpInterfaceResult = dict[str, Bandwidth]
+ShowRsvpInterfaceResult = dict[InterfaceName, Bandwidth]
 
 
 def _bps(token: str) -> int:
@@ -36,7 +42,9 @@ _ROW = re.compile(r"(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*\(\s*(\d+)%\)\s+(\S+)")
 
 
 @register(OS.CISCO_IOSXR, "show rsvp interface")
-class ShowRsvpInterfaceParser(BaseParser[ShowRsvpInterfaceResult]):
+class ShowRsvpInterfaceParser(
+    BaseParser[ShowRsvpInterfaceResult, "ShowRsvpInterfaceResultWithNulls"]
+):
     """Parse RSVP bandwidth limits and utilization by interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

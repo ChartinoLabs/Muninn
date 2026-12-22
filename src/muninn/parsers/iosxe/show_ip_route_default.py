@@ -1,12 +1,17 @@
 """Parse the routing descriptor for the IOS-XE IPv4 default route."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_route_default import (
+        ShowIpRouteDefaultResultWithNulls,
+    )
 
 
 class ShowIpRouteDefaultResult(TypedDict):
@@ -16,7 +21,7 @@ class ShowIpRouteDefaultResult(TypedDict):
     distance: int
     metric: int
     tag: NotRequired[int]
-    paths: list[str]
+    paths: NotRequired[list[str]]
 
 
 _SOURCE = re.compile(r'Known via "([^"]+)", distance (\d+), metric (\d+)')
@@ -27,7 +32,9 @@ _PATH = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show ip route 0.0.0.0")
-class ShowIpRouteDefaultParser(BaseParser[ShowIpRouteDefaultResult]):
+class ShowIpRouteDefaultParser(
+    BaseParser[ShowIpRouteDefaultResult, "ShowIpRouteDefaultResultWithNulls"]
+):
     """Parse the detailed lookup, ignoring changing path ages and selection stars."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -42,9 +49,10 @@ class ShowIpRouteDefaultParser(BaseParser[ShowIpRouteDefaultResult]):
             "protocol": source[1],
             "distance": int(source[2]),
             "metric": int(source[3]),
-            "paths": [],
         }
-        header, _, paths = output.partition("Routing Descriptor Blocks:")
+        header, marker, paths = output.partition("Routing Descriptor Blocks:")
+        if marker:
+            route["paths"] = []
         if tag := re.search(r"(?m)^\s*Tag (\d+)", header):
             route["tag"] = int(tag[1])
         for raw in paths.splitlines():

@@ -1,13 +1,19 @@
 """Parser for 'show ip bgp summary vrf' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_bgp_summary_vrf import (
+        ShowIpBgpSummaryVrfResultWithNulls,
+    )
 
 
 class NeighborEntry(TypedDict):
@@ -21,7 +27,9 @@ class NeighborEntry(TypedDict):
     in_queue: int
     out_queue: int
     up_down: str
-    state_pfx_rcd: str
+    state_pfx_rcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -32,19 +40,19 @@ class AddressFamilyEntry(TypedDict):
     table_version: NotRequired[int]
     config_peers: NotRequired[int]
     capable_peers: NotRequired[int]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ShowIpBgpSummaryVrfResult(TypedDict):
     """Schema for 'show ip bgp summary vrf' parsed output on NX-OS."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # --- Compiled regex patterns ---
@@ -177,6 +185,8 @@ def _parse_header_fields(
     if m_tv:
         af_entry["table_version"] = int(m_tv.group(1))
         af_entry["config_peers"] = int(m_tv.group(2))
+        if not af_entry["config_peers"]:
+            af_entry.setdefault("neighbors", {})
         af_entry["capable_peers"] = int(m_tv.group(3))
         return True
 
@@ -240,7 +250,9 @@ def _parse_neighbor_line(
 
 
 @register(OS.CISCO_NXOS, "show ip bgp summary vrf")
-class ShowIpBgpSummaryVrfParser(BaseParser["ShowIpBgpSummaryVrfResult"]):
+class ShowIpBgpSummaryVrfParser(
+    BaseParser["ShowIpBgpSummaryVrfResult", "ShowIpBgpSummaryVrfResultWithNulls"]
+):
     """Parser for 'show ip bgp summary vrf' on NX-OS.
 
     Parses VRF-scoped BGP summary information showing neighbor state
@@ -279,7 +291,7 @@ class ShowIpBgpSummaryVrfParser(BaseParser["ShowIpBgpSummaryVrfResult"]):
                 _save_af_entry(vrfs, current_vrf, current_af, af_entry)
                 current_vrf = m_vrf.group(1)
                 current_af = m_vrf.group(2)
-                af_entry = {"neighbors": {}}
+                af_entry = {}
                 in_neighbor_table = False
                 in_type_table = False
                 pending_wrap = None
@@ -298,6 +310,7 @@ class ShowIpBgpSummaryVrfParser(BaseParser["ShowIpBgpSummaryVrfResult"]):
                 pending_wrap = None
                 continue
             if _NEIGHBOR_HEADER_RE.match(stripped):
+                af_entry.setdefault("neighbors", {})
                 in_neighbor_table = True
                 in_type_table = False
                 pending_wrap = None

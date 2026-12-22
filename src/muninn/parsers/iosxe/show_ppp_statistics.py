@@ -2,12 +2,20 @@
 
 import re
 from enum import IntEnum
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ppp_statistics import ShowPppStatisticsResultWithNulls
+
+StatisticType = Annotated[str, SchemaDoc("PPP statistic type number.")]
+CounterType = Annotated[str, SchemaDoc("PPP MIB counter type number.")]
+ReasonType = Annotated[str, SchemaDoc("PPP disconnect reason number.")]
 
 
 class _PppSection(IntEnum):
@@ -47,9 +55,9 @@ class PppDisconnectRow(TypedDict):
 class ShowPppStatisticsResult(TypedDict):
     """Schema for 'show ppp statistics' parsed output."""
 
-    statistics: dict[str, PppStatisticRow]
-    mib_counters: dict[str, PppMibCounterRow]
-    disconnect_reasons: dict[str, PppDisconnectRow]
+    statistics: NotRequired[dict[StatisticType, PppStatisticRow]]
+    mib_counters: NotRequired[dict[CounterType, PppMibCounterRow]]
+    disconnect_reasons: NotRequired[dict[ReasonType, PppDisconnectRow]]
 
 
 _TWO_VALUE_ROW = re.compile(
@@ -106,6 +114,7 @@ def _parse_ppp_statistics_output(output: str) -> ShowPppStatisticsResult:
     mib_counters: dict[str, PppMibCounterRow] = {}
     disconnect_reasons: dict[str, PppDisconnectRow] = {}
 
+    result = ShowPppStatisticsResult()
     section = _PppSection.NONE
 
     for raw in output.splitlines():
@@ -117,6 +126,12 @@ def _parse_ppp_statistics_output(output: str) -> ShowPppStatisticsResult:
         new_section = _update_section(stripped, section)
         if new_section != section:
             section = new_section
+            if section is _PppSection.STATISTICS:
+                result["statistics"] = statistics
+            elif section is _PppSection.MIB_COUNTERS:
+                result["mib_counters"] = mib_counters
+            else:
+                result["disconnect_reasons"] = disconnect_reasons
             continue
 
         if stripped.startswith("----") or stripped.startswith("Type "):
@@ -141,15 +156,13 @@ def _parse_ppp_statistics_output(output: str) -> ShowPppStatisticsResult:
             disconnect_reasons,
         )
 
-    return ShowPppStatisticsResult(
-        statistics=statistics,
-        mib_counters=mib_counters,
-        disconnect_reasons=disconnect_reasons,
-    )
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show ppp statistics")
-class ShowPppStatisticsParser(BaseParser[ShowPppStatisticsResult]):
+class ShowPppStatisticsParser(
+    BaseParser[ShowPppStatisticsResult, "ShowPppStatisticsResultWithNulls"]
+):
     """Parser for 'show ppp statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

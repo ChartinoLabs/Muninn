@@ -8,12 +8,17 @@ from pathlib import Path
 _SNIPPET = """\
 from typing import assert_type
 
+from muninn.nulls.iosxe.show_ip_interface import ShowIpInterfaceResultWithNulls
 from muninn.parsers.iosxe.show_ip_interface import (
     ShowIpInterfaceParser,
     ShowIpInterfaceResult,
 )
 
 assert_type(ShowIpInterfaceParser.parse(""), ShowIpInterfaceResult)
+assert_type(ShowIpInterfaceParser.parse_without_nulls(""), ShowIpInterfaceResult)
+assert_type(
+    ShowIpInterfaceParser.parse_with_nulls(""), ShowIpInterfaceResultWithNulls
+)
 """
 
 

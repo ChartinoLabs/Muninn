@@ -2,12 +2,18 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_system_status import ShowSystemStatusResultWithNulls
+
+MountPoint = Annotated[str, SchemaDoc("File system mount point.")]
 
 
 class LoadAverage(TypedDict):
@@ -53,7 +59,6 @@ class ShowSystemStatusResult(TypedDict):
     cpu_reported_reboot: NotRequired[str]
     boot_loader_version: NotRequired[str]
     uptime: NotRequired[str]
-    uptime_seconds: NotRequired[int]
     current_time: NotRequired[str]
     load_average: NotRequired[LoadAverage]
     processes_total: NotRequired[int]
@@ -62,10 +67,10 @@ class ShowSystemStatusResult(TypedDict):
     cpu_system_percent: NotRequired[float]
     cpu_idle_percent: NotRequired[float]
     memory: NotRequired[Memory]
-    disks: NotRequired[dict[str, Disk]]
+    disks: NotRequired[dict[MountPoint, Disk]]
     personality: NotRequired[str]
     model_name: NotRequired[str]
-    services: NotRequired[str]
+    services: NotRequired[list[str]]
     vmanaged: NotRequired[bool]
     commit_pending: NotRequired[bool]
     configuration_template: NotRequired[str]
@@ -75,9 +80,6 @@ class ShowSystemStatusResult(TypedDict):
 
 
 _LABEL_RE = re.compile(r"^(?P<label>[A-Za-z][A-Za-z .-]*?):\s+(?P<value>.*?)\s*$")
-_UPTIME_RE = re.compile(
-    r"(?P<d>\d+) days? (?P<h>\d+) hrs? (?P<m>\d+) min (?P<s>\d+) sec"
-)
 _LOAD_RE = re.compile(
     r"1 minute: (?P<one>[\d.]+), 5 minutes: (?P<five>[\d.]+), "
     r"15 minutes: (?P<fifteen>[\d.]+)"
@@ -95,7 +97,7 @@ _DISK_RE = re.compile(
 )
 _HEADING_RE = re.compile(r"^(?P<section>[A-Za-z][A-Za-z ]*? usage):\s+Filesystem\b")
 # Values the device prints when a field has nothing to show.
-_EMPTY = {"None", "."}
+_EMPTY = {"", "None", ".", "-", "--", "N/A", "Not Applicable", "Not applicable"}
 
 
 def _state(result: ShowSystemStatusResult, value: str) -> None:
@@ -103,13 +105,6 @@ def _state(result: ShowSystemStatusResult, value: str) -> None:
     result["system_state"] = state.strip()
     if detail.strip():
         result["system_state_detail"] = detail.strip()
-
-
-def _uptime(result: ShowSystemStatusResult, value: str) -> None:
-    result["uptime"] = value
-    if match := _UPTIME_RE.search(value):
-        d, h, m, s = (int(match[k]) for k in "dhms")
-        result["uptime_seconds"] = ((d * 24 + h) * 60 + m) * 60 + s
 
 
 def _load(result: ShowSystemStatusResult, value: str) -> None:
@@ -165,7 +160,7 @@ _HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
     "Last reboot": lambda r, v: r.update(last_reboot=v),
     "CPU-reported reboot": lambda r, v: r.update(cpu_reported_reboot=v),
     "Boot loader version": lambda r, v: r.update(boot_loader_version=v),
-    "System uptime": _uptime,
+    "System uptime": lambda r, v: r.update(uptime=v),
     "Current time": lambda r, v: r.update(current_time=v),
     "Load average": _load,
     "Processes": _processes,
@@ -174,7 +169,6 @@ _HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
     "Memory usage": _memory,
     "Personality": lambda r, v: r.update(personality=v),
     "Model name": lambda r, v: r.update(model_name=v),
-    "Services": lambda r, v: r.update(services=v),
     "vManaged": lambda r, v: r.update(vmanaged=v.lower() == "true"),
     "Commit pending": lambda r, v: r.update(commit_pending=v.lower() == "true"),
     "Configuration template": lambda r, v: r.update(configuration_template=v),
@@ -184,8 +178,26 @@ _HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
 }
 
 
+def _property(result: ShowSystemStatusResult, label: str, value: str) -> None:
+    if label == "Services" and value == "None":
+        result["services"] = []
+    elif value in _EMPTY:
+        return
+    elif label == "Services":
+        result["services"] = [service.strip() for service in value.split(",")]
+    elif label in {"vManaged", "Commit pending"} and value.lower() not in {
+        "true",
+        "false",
+    }:
+        return
+    elif handler := _HANDLERS.get(label):
+        handler(result, value)
+
+
 @register(OS.CISCO_VIPTELA, "show system status")
-class ShowSystemStatusParser(BaseParser[ShowSystemStatusResult]):
+class ShowSystemStatusParser(
+    BaseParser[ShowSystemStatusResult, "ShowSystemStatusResultWithNulls"]
+):
     """Read the version, state, uptime, CPU, memory, disks and identity."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -196,10 +208,14 @@ class ShowSystemStatusParser(BaseParser[ShowSystemStatusResult]):
         result = ShowSystemStatusResult()
         section = ""
         for line in output.splitlines():
-            if match := re.match(r"System logging to (host|disk)\s.*is (\w+)", line):
+            if match := re.match(
+                r"System logging to (host|disk)\s.*is (enabled|disabled)\b", line, re.I
+            ):
                 enabled = match[2].lower() == "enabled"
                 result[
-                    "logging_to_host" if match[1] == "host" else "logging_to_disk"
+                    "logging_to_host"
+                    if match[1].lower() == "host"
+                    else "logging_to_disk"
                 ] = (  # type: ignore[literal-required]
                     enabled
                 )
@@ -220,10 +236,8 @@ class ShowSystemStatusParser(BaseParser[ShowSystemStatusResult]):
             elif (match := _BUFFERS_RE.match(line)) and "memory" in result:
                 result["memory"]["buffers_kb"] = int(match["buffers"])
                 result["memory"]["cache_kb"] = int(match["cache"])
-            elif (match := _LABEL_RE.match(line)) and match["value"] not in _EMPTY:
-                handler = _HANDLERS.get(match["label"].strip())
-                if handler:
-                    handler(result, match["value"])
+            elif match := _LABEL_RE.match(line):
+                _property(result, match["label"].strip(), match["value"])
         if "version" not in result and "personality" not in result:
             raise ValueError("No system status in the output")
         return result

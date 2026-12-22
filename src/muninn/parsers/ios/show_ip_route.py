@@ -1,14 +1,21 @@
 """Parser for 'show ip route' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_route import (
+        ShowIpRouteResultWithNulls,
+        ShowIpRouteVrfResultWithNulls,
+    )
 
 RouteFlagKey = Literal[
     "candidate_default",
@@ -89,7 +96,7 @@ class RouteEntry(TypedDict):
     """Schema for a single route entry."""
 
     network: str
-    mask: str
+    mask: NotRequired[str]
     protocol: str
     protocol_code: str
     type: NotRequired[str]
@@ -107,7 +114,7 @@ class ShowIpRouteResult(TypedDict):
 
     vrf: str
     gateway_of_last_resort: NotRequired[GatewayOfLastResortEntry]
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 # --- Regex patterns ---
@@ -205,7 +212,7 @@ def _normalize_prefix(network: str, last_classful: str) -> str:
     if last_classful and "/" in last_classful:
         mask = last_classful.split("/")[1]
         return f"{network}/{mask}"
-    return f"{network}/32"
+    return network
 
 
 def _safe_interface(name: str) -> str:
@@ -399,12 +406,13 @@ def _build_route_entry(
 
     entry: RouteEntry = {
         "network": network,
-        "mask": mask,
         "protocol": protocol,
         "protocol_code": proto_code,
         "next_hops": next_hops,
     }
 
+    if mask:
+        entry["mask"] = mask
     if type_code:
         entry["type_code"] = type_code
         type_name = _TYPE_MAP.get(type_code)
@@ -541,7 +549,8 @@ def _process_route(stripped: str, state: _ParseState) -> bool:
     rest = rest_dict["rest"]
 
     # Build next-hops (may be empty for multi-line routes like RIP)
-    initial_hops = [_parse_nexthop_rest(rest)] if rest.strip() else []
+    hop = _parse_nexthop_rest(rest)
+    initial_hops = [hop] if hop else []
     entry = _build_route_entry(proto_code, flags, type_code, prefix, initial_hops)
     _handle_summary_type(rest, entry)
 
@@ -596,7 +605,7 @@ def _parse_routes(lines: list[str]) -> ShowIpRouteResult:
 
 @register(OS.CISCO_IOS, "show ip route")
 @register(OS.CISCO_IOSXE, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Parser for 'show ip route' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -613,14 +622,14 @@ class VrfRoute(TypedDict):
 
     protocol: str
     type: NotRequired[str]
-    forwarding_paths: list[str]
+    forwarding_paths: NotRequired[list[str]]
 
 
 class ShowIpRouteVrfResult(TypedDict):
     """A single routing table indexed by canonical destination prefix."""
 
     vrf: str
-    routes: dict[str, VrfRoute]
+    routes: dict[Prefix, VrfRoute]
     gateway_of_last_resort: NotRequired[GatewayOfLastResortEntry]
 
 
@@ -637,7 +646,9 @@ def _forwarding_path(hop: NextHopEntry) -> str:
 
 
 @register(OS.CISCO_IOS, r"show ip route vrf (?P<vrf>[^\s*]+)")
-class ShowIpRouteVrfParser(BaseParser[ShowIpRouteVrfResult]):
+class ShowIpRouteVrfParser(
+    BaseParser[ShowIpRouteVrfResult, "ShowIpRouteVrfResultWithNulls"]
+):
     """Parse a single named IOS routing table."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.VRF})
@@ -651,9 +662,9 @@ class ShowIpRouteVrfParser(BaseParser[ShowIpRouteVrfResult]):
             result["gateway_of_last_resort"] = table["gateway_of_last_resort"]
         for prefix, route in table["routes"].items():
             paths = [_forwarding_path(hop) for hop in route["next_hops"]]
-            entry = VrfRoute(
-                protocol=route["protocol"], forwarding_paths=list(filter(None, paths))
-            )
+            entry = VrfRoute(protocol=route["protocol"])
+            if any(paths):
+                entry["forwarding_paths"] = list(filter(None, paths))
             if "type" in route:
                 entry["type"] = route["type"]
             result["routes"][prefix] = entry

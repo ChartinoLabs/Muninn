@@ -1,13 +1,17 @@
 """Parser for 'show cdp neighbors' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_cdp_neighbors import ShowCdpNeighborsResultWithNulls
 
 
 class CdpNeighborEntry(TypedDict):
@@ -22,7 +26,7 @@ class CdpNeighborEntry(TypedDict):
 class ShowCdpNeighborsResult(TypedDict):
     """Schema for 'show cdp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, CdpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, dict[PortId, CdpNeighborEntry]]]
     total_entries: NotRequired[int]
 
 
@@ -45,7 +49,9 @@ def _normalize_interface(intf: str) -> str:
 
 @register(OS.CISCO_IOS, "show cdp neighbors")
 @register(OS.CISCO_IOSXE, "show cdp neighbors")
-class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
+class ShowCdpNeighborsParser(
+    BaseParser[ShowCdpNeighborsResult, "ShowCdpNeighborsResultWithNulls"]
+):
     """Parser for 'show cdp neighbors' on IOS/IOS-XE.
 
     IOS interface abbreviations contain spaces (e.g., "Gig 0/0") and
@@ -56,8 +62,6 @@ class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CDP})
 
     _TOTAL_PATTERN = re.compile(r"Total (?:cdp )?entries displayed\s*:\s*(\d+)", re.I)
-
-    _NOT_ENABLED_PATTERN = re.compile(r"^\s*% CDP is not enabled\s*$", re.M)
 
     # Matches a full data line: optional device_id, interface, holdtime, rest
     _LINE_PATTERN = re.compile(
@@ -172,14 +176,14 @@ class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
     @classmethod
     def _add_neighbor(
         cls,
-        neighbors: dict[str, dict[str, CdpNeighborEntry]],
+        neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]],
         local_intf: str,
         device_id: str,
         entry: CdpNeighborEntry,
     ) -> None:
         if local_intf not in neighbors:
             neighbors[local_intf] = {}
-        neighbors[local_intf][device_id] = entry
+        neighbors[local_intf].setdefault(device_id, {})[entry["port_id"]] = entry
 
     @classmethod
     def parse(cls, output: str) -> ShowCdpNeighborsResult:
@@ -189,20 +193,16 @@ class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
             output: Raw CLI output from command.
 
         Returns:
-            Parsed CDP neighbors keyed by local interface, then device_id.
-            Empty when CDP is off or the device lists no neighbors.
+            Parsed CDP neighbors keyed by local interface, device ID and port ID.
+            Empty when the device lists no neighbors.
 
         Raises:
             ValueError: If no neighbors found or no header detected.
         """
-        # A neighbor could use this message as its name, so rule out a table.
-        if "Device ID" not in output and cls._NOT_ENABLED_PATTERN.search(output):
-            return {"neighbors": {}, "total_entries": 0}
-
         lines = output.splitlines()
         start_idx = cls._find_data_start(lines)
 
-        neighbors: dict[str, dict[str, CdpNeighborEntry]] = {}
+        neighbors: dict[str, dict[str, dict[str, CdpNeighborEntry]]] = {}
         total_entries: int | None = None
         pending_device_id: str | None = None
 

@@ -1,12 +1,25 @@
 """Parser for 'show configuration rollback changes last' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_configuration_rollback_changes import (
+        ShowConfigurationRollbackChangesResultWithNulls,
+    )
+
+SectionPath = Annotated[
+    str,
+    SchemaDoc(
+        "Configuration section names separated by slashes or `/` for the top level."
+    ),
+]
 
 
 class SectionChanges(TypedDict):
@@ -27,7 +40,7 @@ class ShowConfigurationRollbackChangesResult(TypedDict):
     """
 
     ios_xr_version: str
-    sections: dict[str, SectionChanges]
+    sections: NotRequired[dict[SectionPath, SectionChanges]]
 
 
 @register(
@@ -35,7 +48,10 @@ class ShowConfigurationRollbackChangesResult(TypedDict):
     r"show configuration rollback changes last (?P<count>\d+)",
 )
 class ShowConfigurationRollbackChangesParser(
-    BaseParser["ShowConfigurationRollbackChangesResult"],
+    BaseParser[
+        "ShowConfigurationRollbackChangesResult",
+        "ShowConfigurationRollbackChangesResultWithNulls",
+    ],
 ):
     """Parser for 'show configuration rollback changes last' on IOS-XR.
 
@@ -162,7 +178,7 @@ class ShowConfigurationRollbackChangesParser(
             msg = "No IOS XR Configuration version header found in output"
             raise ValueError(msg)
 
-        return {
-            "ios_xr_version": ios_xr_version,
-            "sections": sections,
-        }
+        result = ShowConfigurationRollbackChangesResult(ios_xr_version=ios_xr_version)
+        if sections or any(cls._END_RE.match(line) for line in output.splitlines()):
+            result["sections"] = sections
+        return result

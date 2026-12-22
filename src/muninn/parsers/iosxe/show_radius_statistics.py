@@ -1,12 +1,20 @@
 """Parser for 'show radius statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_radius_statistics import (
+        ShowRadiusStatisticsResultWithNulls,
+    )
+
+CounterLabel = Annotated[str, SchemaDoc("RADIUS counter label.")]
 
 
 class RadiusTripleCounter(TypedDict):
@@ -24,8 +32,8 @@ class RadiusTripleCounter(TypedDict):
 class ShowRadiusStatisticsResult(TypedDict):
     """Schema for 'show radius statistics' parsed output."""
 
-    triple_counters: dict[str, RadiusTripleCounter]
-    single_counters: dict[str, str]
+    triple_counters: NotRequired[dict[CounterLabel, RadiusTripleCounter]]
+    single_counters: NotRequired[dict[CounterLabel, str]]
     source_port_range: NotRequired[str]
     source_port_span: NotRequired[list[str]]
     last_source_port_identifier: NotRequired[list[str]]
@@ -141,10 +149,11 @@ class _RadiusAcc:
         if not self.triple and not self.single:
             msg = "No RADIUS statistics parsed"
             raise ValueError(msg)
-        out: dict[str, object] = {
-            "triple_counters": self.triple,
-            "single_counters": self.single,
-        }
+        out: dict[str, object] = {}
+        if self.triple:
+            out["triple_counters"] = self.triple
+        if self.single:
+            out["single_counters"] = self.single
         for key in ("source_port_range", "elapsed_since_clear"):
             if key in self.meta:
                 out[key] = self.meta[key]
@@ -165,7 +174,9 @@ def _parse_radius_statistics(output: str) -> ShowRadiusStatisticsResult:
 
 
 @register(OS.CISCO_IOSXE, "show radius statistics")
-class ShowRadiusStatisticsParser(BaseParser[ShowRadiusStatisticsResult]):
+class ShowRadiusStatisticsParser(
+    BaseParser[ShowRadiusStatisticsResult, "ShowRadiusStatisticsResultWithNulls"]
+):
     """Parser for 'show radius statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.AAA})

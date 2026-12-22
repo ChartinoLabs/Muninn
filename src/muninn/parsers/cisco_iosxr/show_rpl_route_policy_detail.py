@@ -1,16 +1,28 @@
 """Parser for 'show rpl route-policy <name> detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_rpl_route_policy import (
+    PolicyName,
     RoutePolicy,
     ShowRplRoutePolicyParser,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rpl_route_policy_detail import (
+        ShowRplRoutePolicyDetailResultWithNulls,
+    )
+
+SetType = Annotated[
+    str, SchemaDoc("Set type and optional subtype separated by underscores.")
+]
+SetName = Annotated[str, SchemaDoc("RPL set name.")]
 
 
 class RplSet(TypedDict):
@@ -23,8 +35,8 @@ class RplSet(TypedDict):
 class ShowRplRoutePolicyDetailResult(TypedDict):
     """Schema for 'show rpl route-policy <name> detail' parsed output."""
 
-    policies: dict[str, RoutePolicy]
-    sets: NotRequired[dict[str, dict[str, RplSet]]]
+    policies: dict[PolicyName, RoutePolicy]
+    sets: NotRequired[dict[SetType, dict[SetName, RplSet]]]
 
 
 # "as-path-set NAME", "prefix-set NAME", "extcommunity-set rt NAME", ...
@@ -39,7 +51,11 @@ def _set_type(kind: str, subtype: str | None) -> str:
 
 
 @register(OS.CISCO_IOSXR, r"show rpl route-policy (?P<policy>\S+) detail")
-class ShowRplRoutePolicyDetailParser(BaseParser[ShowRplRoutePolicyDetailResult]):
+class ShowRplRoutePolicyDetailParser(
+    BaseParser[
+        ShowRplRoutePolicyDetailResult, "ShowRplRoutePolicyDetailResultWithNulls"
+    ]
+):
     """Parser for 'show rpl route-policy <name> detail' on Cisco IOS-XR.
 
     The detail view prints the policy together with every policy it applies

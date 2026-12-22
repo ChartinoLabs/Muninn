@@ -1,12 +1,22 @@
 """Parser for 'show chassis firmware' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_chassis_firmware import (
+        ShowChassisFirmwareResultWithNulls,
+    )
+
+
+FirmwareType = Annotated[str, SchemaDoc("Firmware type.")]
+ComponentName = Annotated[str, SchemaDoc("Hardware component name.")]
 
 
 class FirmwareEntry(TypedDict):
@@ -20,16 +30,18 @@ class FirmwareEntry(TypedDict):
     """
 
     member: NotRequired[str]
-    firmware: dict[str, str]
+    firmware: dict[FirmwareType, str]
 
 
 # Top-level result is a dict keyed by part name (e.g. ``FPC 0``,
 # ``Routing Engine 1``) mapping to its firmware entry.
-ShowChassisFirmwareResult = dict[str, FirmwareEntry]
+ShowChassisFirmwareResult = dict[ComponentName, FirmwareEntry]
 
 
 @register(OS.JUNIPER_JUNOS, "show chassis firmware")
-class ShowChassisFirmwareParser(BaseParser[ShowChassisFirmwareResult]):
+class ShowChassisFirmwareParser(
+    BaseParser[ShowChassisFirmwareResult, "ShowChassisFirmwareResultWithNulls"]
+):
     """Parser for 'show chassis firmware' command on Juniper Junos.
 
     Handles single-chassis and multi-chassis (TX Matrix, LCC) output.

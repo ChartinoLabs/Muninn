@@ -1,12 +1,21 @@
 """Parser for 'show dns-lookup cache' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dns_lookup_cache import (
+        ShowDnsLookupCacheResultWithNulls,
+    )
+
+ResolvedAddress = Annotated[str, SchemaDoc("IP address returned by the DNS lookup.")]
+JobId = Annotated[str, SchemaDoc("DNS lookup job ID.")]
 
 
 class DnsLookupIpEntry(TypedDict):
@@ -20,24 +29,24 @@ class DnsLookupJob(TypedDict):
     """One DNS lookup job block."""
 
     job_id: int
-    status: str
-    vrf_name: str
-    host_name: str
-    dns_server: str
+    status: NotRequired[str]
+    vrf_name: NotRequired[str]
+    host_name: NotRequired[str]
+    dns_server: NotRequired[str]
     request_time: NotRequired[str]
     completion_time: NotRequired[str]
-    error_code: str
+    error_code: NotRequired[str]
     dns_class: NotRequired[str]
     dns_type: NotRequired[str]
     dns_rtt_ms: NotRequired[str]
     payload_size: NotRequired[str]
-    ips: dict[str, DnsLookupIpEntry]
+    ips: NotRequired[dict[ResolvedAddress, DnsLookupIpEntry]]
 
 
 class ShowDnsLookupCacheResult(TypedDict):
     """Schema for 'show dns-lookup cache' parsed output."""
 
-    jobs: dict[str, DnsLookupJob]
+    jobs: dict[JobId, DnsLookupJob]
     total_jobs: NotRequired[int]
 
 
@@ -197,19 +206,23 @@ def _dns_parse_job_block(block: str) -> DnsLookupJob | None:
         _dns_dispatch_line(line.rstrip(), acc)
     if not acc.job_id:
         return None
-    job: dict[str, object] = {
-        "job_id": acc.job_id,
-        "status": acc.status,
-        "vrf_name": acc.vrf,
-        "host_name": acc.host,
-        "dns_server": acc.dns,
-        "error_code": acc.err,
-        "ips": acc.ips,
-    }
-    if acc.req_t:
-        job["request_time"] = acc.req_t
-    if acc.comp_t:
-        job["completion_time"] = acc.comp_t
+    job: dict[str, object] = {"job_id": acc.job_id}
+    for field, value in (
+        ("status", acc.status),
+        ("vrf_name", acc.vrf),
+        ("host_name", acc.host),
+        ("dns_server", acc.dns),
+        ("error_code", acc.err),
+        ("request_time", acc.req_t),
+        ("completion_time", acc.comp_t),
+    ):
+        if value:
+            job[field] = value
+    if acc.ips or (
+        acc.in_response
+        and re.search(r"\bAncount:\s*0\b", block.partition("DNS Response:")[2], re.I)
+    ):
+        job["ips"] = acc.ips
     if acc.dns_class is not None:
         job["dns_class"] = acc.dns_class
     if acc.dns_type is not None:
@@ -243,7 +256,9 @@ def _parse_dns_lookup_cache(output: str) -> ShowDnsLookupCacheResult:
 
 
 @register(OS.CISCO_IOSXE, "show dns-lookup cache")
-class ShowDnsLookupCacheParser(BaseParser[ShowDnsLookupCacheResult]):
+class ShowDnsLookupCacheParser(
+    BaseParser[ShowDnsLookupCacheResult, "ShowDnsLookupCacheResultWithNulls"]
+):
     """Parser for 'show dns-lookup cache' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

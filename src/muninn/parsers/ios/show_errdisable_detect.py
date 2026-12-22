@@ -1,13 +1,23 @@
 """Parser for 'show errdisable detect' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_errdisable_detect import (
+        ShowErrdisableDetectResultWithNulls,
+    )
+
+Reason = Annotated[
+    str, SchemaDoc("Reason for putting a port in the error-disabled state.")
+]
 
 _HEADER_RE = re.compile(
     r"^\s*ErrDisable\s+Reason\s+Detection\s+Mode\s*$", re.IGNORECASE
@@ -33,12 +43,14 @@ class ErrdisableReasonEntry(TypedDict):
 class ShowErrdisableDetectResult(TypedDict):
     """Schema for 'show errdisable detect' parsed output."""
 
-    reasons: dict[str, ErrdisableReasonEntry]
+    reasons: dict[Reason, ErrdisableReasonEntry]
 
 
 @register(OS.CISCO_IOS, "show errdisable detect")
 @register(OS.CISCO_IOSXE, "show errdisable detect")
-class ShowErrdisableDetectParser(BaseParser[ShowErrdisableDetectResult]):
+class ShowErrdisableDetectParser(
+    BaseParser[ShowErrdisableDetectResult, "ShowErrdisableDetectResultWithNulls"]
+):
     """Parser for 'show errdisable detect' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

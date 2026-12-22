@@ -1,13 +1,20 @@
 """Parser for 'show vpc' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vpc import ShowVpcResultWithNulls
+
+PeerLinkId = Annotated[str, SchemaDoc("vPC peer link ID.")]
+MemberId = Annotated[str, SchemaDoc("vPC member ID.")]
 
 
 class PeerLinkEntry(TypedDict):
@@ -30,25 +37,25 @@ class ShowVpcResult(TypedDict):
     """Schema for 'show vpc' parsed output on NX-OS."""
 
     domain_id: NotRequired[int]
-    peer_status: str
-    keepalive_status: str
-    configuration_consistency_status: str
-    per_vlan_consistency_status: str
-    vpc_role: str
-    number_of_vpcs: int
-    peer_gateway: str
+    peer_status: NotRequired[str]
+    keepalive_status: NotRequired[str]
+    configuration_consistency_status: NotRequired[str]
+    per_vlan_consistency_status: NotRequired[str]
+    vpc_role: NotRequired[str]
+    number_of_vpcs: NotRequired[int]
+    peer_gateway: NotRequired[str]
     dual_active_excluded_vlans: NotRequired[str]
-    graceful_consistency_check: str
-    auto_recovery_status: str
+    graceful_consistency_check: NotRequired[str]
+    auto_recovery_status: NotRequired[str]
     delay_restore_status: NotRequired[str]
     delay_restore_svi_status: NotRequired[str]
     type_2_consistency_status: NotRequired[str]
     configuration_inconsistency_reason: NotRequired[str]
     type_2_inconsistency_reason: NotRequired[str]
     operational_layer3_peer_router: NotRequired[str]
-    peer_links: NotRequired[dict[str, PeerLinkEntry]]
+    peer_links: NotRequired[dict[PeerLinkId, PeerLinkEntry]]
     fabric_peer_link_status: NotRequired[str]
-    members: NotRequired[dict[str, VpcMember]]
+    members: NotRequired[dict[MemberId, VpcMember]]
     members_up: NotRequired[int]
 
 
@@ -201,7 +208,7 @@ def _parse_members(lines: str) -> dict[str, VpcMember]:
 
 @register(OS.CISCO_ACI, "show vpc")
 @register(OS.CISCO_NXOS, "show vpc")
-class ShowVpcParser(BaseParser["ShowVpcResult"]):
+class ShowVpcParser(BaseParser["ShowVpcResult", "ShowVpcResultWithNulls"]):
     """Parser for 'show vpc' command on NX-OS.
 
     Parses vPC domain status, peer-link information, and vPC member ports.
@@ -221,18 +228,7 @@ class ShowVpcParser(BaseParser["ShowVpcResult"]):
         """
         # No domain_id default: a switch without a vPC domain prints
         # "vPC domain id : Not configured", and the key is then omitted.
-        result: dict[str, Any] = {
-            "peer_status": "",
-            "keepalive_status": "",
-            "configuration_consistency_status": "",
-            "per_vlan_consistency_status": "",
-            "vpc_role": "",
-            "number_of_vpcs": 0,
-            "peer_gateway": "",
-            "graceful_consistency_check": "",
-            "auto_recovery_status": "",
-        }
-
+        result: dict[str, Any] = {}
         peer_links: dict[str, PeerLinkEntry] = {}
 
         # The ACI peer link runs over the fabric, with a blank Port column.

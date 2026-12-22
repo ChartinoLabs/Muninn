@@ -1,12 +1,22 @@
 """Parser for 'show ip ospf topology-info' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_topology_info import (
+        ShowIpOspfTopologyInfoResultWithNulls,
+    )
+
+AreaLabel = Annotated[
+    str, SchemaDoc("OSPF area label including the area number, such as `BACKBONE(0)`.")
+]
 
 _PROCESS_RE = re.compile(r"OSPF Router with ID \((\S+)\) \(Process ID (\d+)\)")
 _MTID_RE = re.compile(r"Base Topology \(MTID (\d+)\)")
@@ -45,12 +55,12 @@ class AreaEntry(TypedDict):
 class TopologyEntry(TypedDict):
     """Schema for a base topology within an OSPF process."""
 
-    mtid: int
+    mtid: NotRequired[int]
     topology_priority: int
     originating_max_metric: bool
     num_transit_capable_areas: int
     spf_timers: SpfTimers
-    areas: NotRequired[dict[str, AreaEntry]]
+    areas: NotRequired[dict[AreaLabel, AreaEntry]]
 
 
 class ProcessEntry(TypedDict):
@@ -63,7 +73,7 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfTopologyInfoResult(TypedDict):
     """Schema for 'show ip ospf topology-info' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 def _try_topology_fields(line: str, topology: dict) -> bool:
@@ -157,13 +167,14 @@ def _finalize_process(
     entry: dict = {
         "router_id": topology["router_id"],
         "topology": {
-            "mtid": topology.get("mtid", 0),
             "topology_priority": topology["topology_priority"],
             "originating_max_metric": topology["originating_max_metric"],
             "num_transit_capable_areas": topology["num_transit_capable_areas"],
             "spf_timers": topology["spf_timers"],
         },
     }
+    if "mtid" in topology:
+        entry["topology"]["mtid"] = topology["mtid"]
     if areas:
         entry["topology"]["areas"] = areas
 
@@ -172,7 +183,7 @@ def _finalize_process(
 
 @register(OS.CISCO_IOSXE, "show ip ospf topology-info")
 class ShowIpOspfTopologyInfoParser(
-    BaseParser[ShowIpOspfTopologyInfoResult],
+    BaseParser[ShowIpOspfTopologyInfoResult, "ShowIpOspfTopologyInfoResultWithNulls"],
 ):
     """Parser for 'show ip ospf topology-info' on IOS-XE."""
 

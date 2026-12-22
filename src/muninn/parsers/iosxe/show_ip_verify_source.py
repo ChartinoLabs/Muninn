@@ -1,14 +1,30 @@
 """Parse IOS-XE show ip verify source output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_verify_source import (
+        ShowIpVerifySourceResultWithNulls,
+    )
+
+SourceFilterKey = Annotated[
+    str, SchemaDoc("Source IPv4 address or filter action, such as `deny-all`.")
+]
+
+
+class SourceBinding(TypedDict):
+    """MAC address or filter action reported for a source."""
+
+    mac_address: NotRequired[str]
 
 
 class SourceFilter(TypedDict):
@@ -16,10 +32,10 @@ class SourceFilter(TypedDict):
 
     filter_type: str
     filter_mode: str
-    vlans: NotRequired[dict[str, dict[str, dict[str, str]]]]
+    vlans: NotRequired[dict[VlanId, dict[SourceFilterKey, SourceBinding]]]
 
 
-ShowIpVerifySourceResult = dict[str, SourceFilter]
+ShowIpVerifySourceResult = dict[InterfaceName, SourceFilter]
 
 _ROW = re.compile(
     rf"({INTERFACE_NAME})\s+((?>ip trk\b|\S+))\s+(\S+)"
@@ -48,7 +64,9 @@ def _store(result: ShowIpVerifySourceResult, match: re.Match[str]) -> None:
 
 
 @register(OS.CISCO_IOSXE, r"show ip verify source")
-class ShowIpVerifySourceParser(BaseParser[ShowIpVerifySourceResult]):
+class ShowIpVerifySourceParser(
+    BaseParser[ShowIpVerifySourceResult, "ShowIpVerifySourceResultWithNulls"]
+):
     """Parse show ip verify source."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})

@@ -1,13 +1,19 @@
 """Parser for 'show port-channel summary' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_port_channel_summary import (
+        ShowPortChannelSummaryResultWithNulls,
+    )
 
 
 class PortChannelMember(TypedDict):
@@ -21,17 +27,17 @@ class PortChannelEntry(TypedDict):
     """Schema for a single port-channel entry."""
 
     group: int
-    mode: str
-    status: str
+    mode: NotRequired[str]
+    status: NotRequired[str]
     type: str
     protocol: str
-    members: dict[str, PortChannelMember]
+    members: dict[InterfaceName, PortChannelMember]
 
 
 class ShowPortChannelSummaryResult(TypedDict):
     """Schema for 'show port-channel summary' parsed output."""
 
-    port_channels: dict[str, PortChannelEntry]
+    port_channels: dict[InterfaceName, PortChannelEntry]
 
 
 # Member flag to status mapping
@@ -49,7 +55,9 @@ _MEMBER_STATUS_MAP: dict[str, str] = {
 
 
 @register(OS.CISCO_NXOS, "show port-channel summary")
-class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
+class ShowPortChannelSummaryParser(
+    BaseParser[ShowPortChannelSummaryResult, "ShowPortChannelSummaryResultWithNulls"]
+):
     """Parser for 'show port-channel summary' command on NX-OS.
 
     Parses port-channel summary including member interfaces and their status.
@@ -83,18 +91,15 @@ class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
     _MEMBER_PATTERN = re.compile(r"(?P<interface>Eth\S+)\((?P<flag>[A-Za-z])\)")
 
     @classmethod
-    def _parse_port_channel_flags(cls, flags: str) -> tuple[str, str]:
+    def _parse_port_channel_flags(cls, flags: str, entry: PortChannelEntry) -> None:
         """Parse port-channel status flags into mode and status.
 
-        Args:
-            flags: Raw flags string (e.g., "RU", "SU", "SD").
-
-        Returns:
-            Tuple of (mode, status).
+        Only the R/S and U/D flags specify mode and status.
         """
-        mode = "routed" if "R" in flags else "switched"
-        status = "up" if "U" in flags else "down"
-        return mode, status
+        if "R" in flags or "S" in flags:
+            entry["mode"] = "routed" if "R" in flags else "switched"
+        if "U" in flags or "D" in flags:
+            entry["status"] = "up" if "U" in flags else "down"
 
     @classmethod
     def _parse_members(cls, members_str: str) -> dict[str, PortChannelMember]:
@@ -182,17 +187,15 @@ class ShowPortChannelSummaryParser(BaseParser[ShowPortChannelSummaryResult]):
                 protocol = po_match.group("protocol")
                 members_str = po_match.group("members")
 
-                mode, status = cls._parse_port_channel_flags(flags)
                 members = cls._parse_members(members_str)
 
                 port_channels[name] = PortChannelEntry(
                     group=group,
-                    mode=mode,
-                    status=status,
                     type=po_type,
                     protocol=protocol,
                     members=members,
                 )
+                cls._parse_port_channel_flags(flags, port_channels[name])
                 current_po = name
                 continue
 

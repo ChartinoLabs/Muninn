@@ -1,12 +1,24 @@
 """Parser for 'show crypto pki certificates' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_crypto_pki_certificates import (
+        ShowCryptoPkiCertificatesResultWithNulls,
+    )
+
+AttributeName = Annotated[
+    str, SchemaDoc("Distinguished name attribute, such as `cn` or `o`.")
+]
+TrustpointName = Annotated[str, SchemaDoc("First associated trustpoint name.")]
+CertificateType = Annotated[str, SchemaDoc("Certificate type from the block heading.")]
 
 
 class ValidityDate(TypedDict):
@@ -22,8 +34,8 @@ class CertificateEntry(TypedDict):
     status: NotRequired[str]
     serial_number: NotRequired[str]
     usage: NotRequired[str]
-    issuer: NotRequired[dict[str, str]]
-    subject: NotRequired[dict[str, str]]
+    issuer: NotRequired[dict[AttributeName, str]]
+    subject: NotRequired[dict[AttributeName, str]]
     validity_date: NotRequired[ValidityDate]
     associated_trustpoints: str
     crl_distribution_points: NotRequired[str]
@@ -43,7 +55,7 @@ class ShowCryptoPkiCertificatesResult(TypedDict):
     (e.g. "CA Certificate", "Certificate").
     """
 
-    trustpoints: dict[str, dict[str, CertificateEntry]]
+    trustpoints: dict[TrustpointName, dict[CertificateType, CertificateEntry]]
 
 
 # --- Regex patterns ---
@@ -196,7 +208,9 @@ def _extract_trustpoint(entry: CertificateEntry) -> str:
 @register(OS.CISCO_IOSXE, "show crypto pki certificates")
 @register(OS.CISCO_IOS, "show crypto pki certificates")
 class ShowCryptoPkiCertificatesParser(
-    BaseParser["ShowCryptoPkiCertificatesResult"],
+    BaseParser[
+        "ShowCryptoPkiCertificatesResult", "ShowCryptoPkiCertificatesResultWithNulls"
+    ],
 ):
     """Parser for 'show crypto pki certificates' on IOS."""
 

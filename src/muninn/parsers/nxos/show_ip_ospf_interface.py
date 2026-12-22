@@ -1,13 +1,19 @@
 """Parser for 'show ip ospf interface' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_ospf_interface import (
+        ShowIpOspfInterfaceResultWithNulls,
+    )
 
 
 class OspfInterfaceEntry(TypedDict):
@@ -51,7 +57,7 @@ class OspfInterfaceEntry(TypedDict):
 class ShowIpOspfInterfaceResult(TypedDict):
     """Schema for 'show ip ospf interface' parsed output."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 # --- Interface status line ---
@@ -329,7 +335,9 @@ def _normalize_interface_name(raw_name: str) -> str:
 
 
 @register(OS.CISCO_NXOS, "show ip ospf interface")
-class ShowIpOspfInterfaceParser(BaseParser[ShowIpOspfInterfaceResult]):
+class ShowIpOspfInterfaceParser(
+    BaseParser[ShowIpOspfInterfaceResult, "ShowIpOspfInterfaceResultWithNulls"]
+):
     """Parser for 'show ip ospf interface' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

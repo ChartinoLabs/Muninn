@@ -1,12 +1,23 @@
 """Parse IOS-XR show mpls traffic-eng tunnels tabular."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_traffic_eng_tunnels_tabular import (
+        ShowMplsTrafficEngTunnelsTabularResultWithNulls,
+    )
+
+TunnelId = Annotated[str, SchemaDoc("Tunnel ID.")]
+LspRole = Annotated[str, SchemaDoc("LSP role, such as `Tail`.")]
+DestinationAddress = Annotated[str, SchemaDoc("Destination IP address.")]
+TunnelName = Annotated[str, SchemaDoc("Tunnel name.")]
 
 
 class Head(TypedDict):
@@ -29,8 +40,10 @@ class Remote(TypedDict):
 class ShowMplsTrafficEngTunnelsTabularResult(TypedDict, total=False):
     """Remote rows are grouped by role, source, destination and name."""
 
-    heads: dict[str, Head]
-    remote: dict[str, dict[str, dict[str, dict[str, Remote]]]]
+    heads: dict[TunnelId, Head]
+    remote: dict[
+        LspRole, dict[SourceAddress, dict[DestinationAddress, dict[TunnelName, Remote]]]
+    ]
 
 
 _ROW = re.compile(r"(.+?)\s+\d+\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(\S+))?")
@@ -38,7 +51,10 @@ _ROW = re.compile(r"(.+?)\s+\d+\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(\S
 
 @register(OS.CISCO_IOSXR, "show mpls traffic-eng tunnels tabular")
 class ShowMplsTrafficEngTunnelsTabularParser(
-    BaseParser[ShowMplsTrafficEngTunnelsTabularResult]
+    BaseParser[
+        ShowMplsTrafficEngTunnelsTabularResult,
+        "ShowMplsTrafficEngTunnelsTabularResultWithNulls",
+    ]
 ):
     """Parse local tunnel numbers and remote LSP groups."""
 

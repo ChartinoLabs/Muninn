@@ -1,7 +1,7 @@
 """Parser for 'show mpls forwarding interface <interface> detail' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -13,8 +13,19 @@ from muninn.parsers.cisco_iosxr._forwarding import (
     unique_path,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_forwarding_interface_detail import (
+        ShowMplsForwardingInterfaceDetailResultWithNulls,
+    )
+
+NextHop = Annotated[str, SchemaDoc("Next-hop address.")]
+ForwardingKey = Annotated[
+    str, SchemaDoc("IP prefix, tunnel ID such as `TE: 10` or local MPLS label.")
+]
 
 
 class MplsForwardingDetailEntry(TypedDict, total=False):
@@ -22,8 +33,8 @@ class MplsForwardingDetailEntry(TypedDict, total=False):
 
     # Forwarding destinations can have several rows sharing a local label.
     # Keep legacy SR records by label, and scope IP/TE paths by destination.
-    prefix_paths: dict[str, PathDetails]
-    tunnel_paths: dict[str, PathDetails]
+    prefix_paths: dict[NextHop, PathDetails]
+    tunnel_paths: dict[NextHop, PathDetails]
     outgoing_label: str
     prefix_or_id: str
     outgoing_interface: str
@@ -45,7 +56,7 @@ class MplsForwardingDetailEntry(TypedDict, total=False):
     packets_switched: int
 
 
-ShowMplsForwardingInterfaceDetailResult = dict[str, MplsForwardingDetailEntry]
+ShowMplsForwardingInterfaceDetailResult = dict[ForwardingKey, MplsForwardingDetailEntry]
 
 
 # Matches the summary line for each forwarding entry.
@@ -156,20 +167,6 @@ def _new_entry_from_summary(summary_match: re.Match[str]) -> tuple[str, dict]:
         "outgoing_interface": outgoing_intf,
         "next_hop": summary_match.group("next_hop"),
         "bytes_switched": int(summary_match.group("bytes_switched")),
-        "updated": "",
-        "version": 0,
-        "priority": 0,
-        "label_stack": "",
-        "nhid": "",
-        "encap_id": "",
-        "path_idx": 0,
-        "backup_path_idx": 0,
-        "weight": 0,
-        "mac_encaps": "",
-        "mtu": 0,
-        "outgoing_interface_full": "",
-        "ifhandle": "",
-        "packets_switched": 0,
     }
     return local_label, entry
 
@@ -179,7 +176,10 @@ def _new_entry_from_summary(summary_match: re.Match[str]) -> tuple[str, dict]:
     r"show mpls forwarding interface (?P<interface>\S+) detail",
 )
 class ShowMplsForwardingInterfaceDetailParser(
-    BaseParser["ShowMplsForwardingInterfaceDetailResult"],
+    BaseParser[
+        "ShowMplsForwardingInterfaceDetailResult",
+        "ShowMplsForwardingInterfaceDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show mpls forwarding interface <intf> detail' on IOS-XR.
 

@@ -1,20 +1,26 @@
 """Parser for 'show vrf all detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_vrf_all_detail import (
+        ShowVrfAllDetailResultWithNulls,
+    )
 
 
 class VrfAddressFamily(TypedDict):
     """Schema for a single address family within a VRF."""
 
-    import_route_targets: list[str]
-    export_route_targets: list[str]
+    import_route_targets: NotRequired[list[str]]
+    export_route_targets: NotRequired[list[str]]
     import_route_policy: NotRequired[str]
     export_route_policy: NotRequired[str]
 
@@ -26,15 +32,17 @@ class VrfEntry(TypedDict):
     vpn_id: NotRequired[str]
     vrf_mode: NotRequired[str]
     description: NotRequired[str]
-    interfaces: list[str]
-    address_families: dict[str, VrfAddressFamily]
+    interfaces: NotRequired[list[str]]
+    address_families: NotRequired[dict[AddressFamily, VrfAddressFamily]]
 
 
-ShowVrfAllDetailResult = dict[str, VrfEntry]
+ShowVrfAllDetailResult = dict[VrfName, VrfEntry]
 
 
 @register(OS.CISCO_IOSXR, "show vrf all detail")
-class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
+class ShowVrfAllDetailParser(
+    BaseParser[ShowVrfAllDetailResult, "ShowVrfAllDetailResultWithNulls"]
+):
     """Parser for 'show vrf all detail' command on Cisco IOS-XR.
 
     Returns a dict-of-dicts keyed by VRF name. Each entry contains
@@ -88,10 +96,7 @@ class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
         header_match: re.Match[str],
     ) -> tuple[VrfEntry, int]:
         """Parse a single VRF block starting at the header line."""
-        entry: VrfEntry = {
-            "interfaces": [],
-            "address_families": {},
-        }
+        entry: VrfEntry = {}
 
         rd = header_match.group("rd").strip()
         if rd != "not set":
@@ -125,7 +130,7 @@ class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
                 af_name = match.group("af")
                 idx += 1
                 af_entry, idx = cls._parse_address_family(lines, idx)
-                entry["address_families"][af_name] = af_entry
+                entry.setdefault("address_families", {})[af_name] = af_entry
             else:
                 idx += 1
 
@@ -139,6 +144,7 @@ class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
         entry: VrfEntry,
     ) -> int:
         """Parse indented interface lines following 'Interfaces:'."""
+        interfaces = entry.setdefault("interfaces", [])
         while idx < len(lines):
             line = lines[idx].rstrip()
             # Interface lines are indented; stop on non-indented or empty
@@ -148,9 +154,7 @@ class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
             # Stop if this is an AF or RT line rather than an interface name
             if stripped.startswith(("Address family", "No ", "Import ", "Export ")):
                 break
-            entry["interfaces"].append(
-                canonical_interface_name(stripped, os=OS.CISCO_IOSXR)
-            )
+            interfaces.append(canonical_interface_name(stripped, os=OS.CISCO_IOSXR))
             idx += 1
         return idx
 
@@ -171,12 +175,20 @@ class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
     ) -> int:
         """Parse a single line within an address family block. Returns next index."""
         if cls._IMPORT_RT_HEADER.match(line):
-            return cls._parse_rt_list(lines, idx + 1, af["import_route_targets"])
+            return cls._parse_rt_list(
+                lines, idx + 1, af.setdefault("import_route_targets", [])
+            )
 
         if cls._EXPORT_RT_HEADER.match(line):
-            return cls._parse_rt_list(lines, idx + 1, af["export_route_targets"])
+            return cls._parse_rt_list(
+                lines, idx + 1, af.setdefault("export_route_targets", [])
+            )
 
-        if match := cls._IMPORT_POLICY.match(line):
+        if cls._NO_IMPORT_RT.match(line):
+            af.setdefault("import_route_targets", [])
+        elif cls._NO_EXPORT_RT.match(line):
+            af.setdefault("export_route_targets", [])
+        elif match := cls._IMPORT_POLICY.match(line):
             af["import_route_policy"] = match.group("policy")
         elif match := cls._EXPORT_POLICY.match(line):
             af["export_route_policy"] = match.group("policy")
@@ -190,10 +202,7 @@ class ShowVrfAllDetailParser(BaseParser[ShowVrfAllDetailResult]):
         idx: int,
     ) -> tuple[VrfAddressFamily, int]:
         """Parse address family details (route targets and policies)."""
-        af: VrfAddressFamily = {
-            "import_route_targets": [],
-            "export_route_targets": [],
-        }
+        af: VrfAddressFamily = {}
 
         while idx < len(lines):
             line = lines[idx].rstrip()

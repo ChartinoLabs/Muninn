@@ -1,12 +1,22 @@
 """Parser for 'show interfaces summary' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_interfaces_summary import (
+        ShowInterfacesSummaryResultWithNulls,
+    )
+
+InterfaceType = Annotated[
+    str, SchemaDoc("Interface type code, such as `IFT_LOOPBACK`.")
+]
 
 
 class InterfaceTypeSummaryEntry(TypedDict):
@@ -26,11 +36,13 @@ class ShowInterfacesSummaryResult(TypedDict):
     """
 
     all_types: InterfaceTypeSummaryEntry
-    by_type: dict[str, InterfaceTypeSummaryEntry]
+    by_type: NotRequired[dict[InterfaceType, InterfaceTypeSummaryEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show interfaces summary")
-class ShowInterfacesSummaryParser(BaseParser[ShowInterfacesSummaryResult]):
+class ShowInterfacesSummaryParser(
+    BaseParser[ShowInterfacesSummaryResult, "ShowInterfacesSummaryResultWithNulls"]
+):
     """Parser for 'show interfaces summary' command on Cisco IOS-XR.
 
     Parses the tabular interface type summary into structured counts
@@ -107,7 +119,7 @@ class ShowInterfacesSummaryParser(BaseParser[ShowInterfacesSummaryResult]):
             msg = "No ALL TYPES summary row found in output"
             raise ValueError(msg)
 
-        return ShowInterfacesSummaryResult(
-            all_types=all_types,
-            by_type=by_type,
-        )
+        result = ShowInterfacesSummaryResult(all_types=all_types)
+        if by_type or all_types["total"] == 0:
+            result["by_type"] = by_type
+        return result

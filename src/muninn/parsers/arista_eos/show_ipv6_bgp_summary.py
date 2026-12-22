@@ -16,12 +16,18 @@ The parsed result is keyed by VRF name so the schema covers all forms.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, VrfNameOrDefault
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ipv6_bgp_summary import (
+        ShowIpv6BgpSummaryResultWithNulls,
+    )
 
 
 class NeighborEntry(TypedDict):
@@ -44,13 +50,13 @@ class VrfEntry(TypedDict):
 
     router_id: str
     local_as: str
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowIpv6BgpSummaryResult(TypedDict):
     """Schema for 'show ipv6 bgp summary' parsed output on Arista EOS."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfNameOrDefault, VrfEntry]
 
 
 _VRF_BANNER_RE = re.compile(r"^BGP summary information for VRF\s+(?P<vrf>\S+)")
@@ -166,11 +172,10 @@ def _parse_vrf_section(lines: list[str]) -> VrfEntry:
         msg = "Missing BGP router identifier or local AS number"
         raise ValueError(msg)
 
-    return {
-        "router_id": router_id,
-        "local_as": local_as,
-        "neighbors": neighbors,
-    }
+    entry = VrfEntry(router_id=router_id, local_as=local_as)
+    if split_columns is not None:
+        entry["neighbors"] = neighbors
+    return entry
 
 
 def _split_vrf_sections(output: str) -> dict[str, list[str]]:
@@ -202,7 +207,9 @@ def _split_vrf_sections(output: str) -> dict[str, list[str]]:
 
 
 @register(OS.ARISTA_EOS, "show ipv6 bgp summary")
-class ShowIpv6BgpSummaryParser(BaseParser[ShowIpv6BgpSummaryResult]):
+class ShowIpv6BgpSummaryParser(
+    BaseParser[ShowIpv6BgpSummaryResult, "ShowIpv6BgpSummaryResultWithNulls"]
+):
     """Parser for 'show ipv6 bgp summary' command on Arista EOS.
 
     Parses the per-VRF BGP router identifier, local AS, and IPv6 neighbor

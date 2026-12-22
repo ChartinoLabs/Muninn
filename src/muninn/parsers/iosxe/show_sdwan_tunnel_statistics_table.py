@@ -1,13 +1,21 @@
 """Parser for 'show sdwan tunnel statistics table' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_tunnel_statistics_table import (
+        ShowSdwanTunnelStatisticsTableResultWithNulls,
+    )
+
+DestinationAddress = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
 class TunnelStatisticsEntry(TypedDict):
@@ -38,7 +46,7 @@ class TunnelStatisticsEntry(TypedDict):
 class ShowSdwanTunnelStatisticsTableResult(TypedDict):
     """Schema for 'show sdwan tunnel statistics table' parsed output."""
 
-    tunnels: dict[str, dict[str, TunnelStatisticsEntry]]
+    tunnels: dict[SourceAddress, dict[DestinationAddress, TunnelStatisticsEntry]]
 
 
 def _is_header_or_separator(line: str) -> bool:
@@ -54,7 +62,10 @@ def _is_header_or_separator(line: str) -> bool:
 
 @register(OS.CISCO_IOSXE, "show sdwan tunnel statistics table")
 class ShowSdwanTunnelStatisticsTableParser(
-    BaseParser[ShowSdwanTunnelStatisticsTableResult],
+    BaseParser[
+        ShowSdwanTunnelStatisticsTableResult,
+        "ShowSdwanTunnelStatisticsTableResultWithNulls",
+    ],
 ):
     """Parser for 'show sdwan tunnel statistics table' command.
 

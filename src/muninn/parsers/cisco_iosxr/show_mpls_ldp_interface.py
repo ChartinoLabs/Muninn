@@ -1,15 +1,21 @@
 """Parse IOS-XR show mpls ldp interface."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._ldp import parse_vrf
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_interface import (
+        ShowMplsLdpInterfaceResultWithNulls,
+    )
 
 
 class Interface(TypedDict):
@@ -22,15 +28,20 @@ class Interface(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp interface")
-class ShowMplsLdpInterfaceParser(BaseParser[dict[str, dict[str, Interface]]]):
+class ShowMplsLdpInterfaceParser(
+    BaseParser[
+        dict[VrfName, dict[InterfaceName, Interface]],
+        "ShowMplsLdpInterfaceResultWithNulls",
+    ]
+):
     """Parse mpls ldp interface output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, dict[str, Interface]]:
+    def parse(cls, output: str) -> dict[VrfName, dict[InterfaceName, Interface]]:
         """Return structured mpls ldp interface data."""
-        result: dict[str, dict[str, Interface]] = {}
+        result: dict[VrfName, dict[InterfaceName, Interface]] = {}
         pending = None
         entry = None
         for raw in output.splitlines():

@@ -1,12 +1,21 @@
 """Parser for 'show bgp summary' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_bgp_summary import (
+        ShowBgpSummaryResultWithNulls,
+    )
+
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class RibPrefixEntry(TypedDict):
@@ -39,7 +48,7 @@ class PeerEntry(TypedDict):
     flaps: int
     last_up_down: str
     state: str
-    ribs: NotRequired[dict[str, RibPrefixEntry]]
+    ribs: NotRequired[dict[TableName, RibPrefixEntry]]
 
 
 class ShowBgpSummaryResult(TypedDict):
@@ -53,8 +62,8 @@ class ShowBgpSummaryResult(TypedDict):
     groups: int
     peers: int
     down_peers: int
-    tables: NotRequired[dict[str, TableEntry]]
-    neighbors: dict[str, PeerEntry]
+    tables: NotRequired[dict[TableName, TableEntry]]
+    neighbors: NotRequired[dict[NeighborAddress, PeerEntry]]
 
 
 # --- Header patterns ---
@@ -201,7 +210,9 @@ def _parse_peers(lines: list[str]) -> dict[str, PeerEntry]:
 
 
 @register(OS.JUNIPER_JUNOS, "show bgp summary")
-class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
+class ShowBgpSummaryParser(
+    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp summary' command on Juniper Junos.
 
     Parses threading mode, group/peer counts, routing table summaries,
@@ -258,8 +269,9 @@ class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
             "groups": groups,
             "peers": peers,
             "down_peers": down_peers,
-            "neighbors": neighbors,
         }
+        if neighbors or peers == 0:
+            result["neighbors"] = neighbors
 
         if threading_mode is not None:
             result["threading_mode"] = threading_mode

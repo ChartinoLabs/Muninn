@@ -1,13 +1,23 @@
 """Parser for 'show sdwan bfd sessions' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_bfd_sessions import (
+        ShowSdwanBfdSessionsResultWithNulls,
+    )
+
+SystemIp = Annotated[str, SchemaDoc("Remote system IP address.")]
+SourceColor = Annotated[str, SchemaDoc("Source TLOC color.")]
+RemoteColor = Annotated[str, SchemaDoc("Remote TLOC color.")]
 
 
 class BfdSession(TypedDict):
@@ -32,7 +42,7 @@ class ShowSdwanBfdSessionsResult(TypedDict):
     then remote TLOC color.
     """
 
-    sessions: dict[str, dict[str, dict[str, BfdSession]]]
+    sessions: dict[SystemIp, dict[SourceColor, dict[RemoteColor, BfdSession]]]
 
 
 _ROW_RE = re.compile(
@@ -44,7 +54,9 @@ _ROW_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show sdwan bfd sessions")
-class ShowSdwanBfdSessionsParser(BaseParser[ShowSdwanBfdSessionsResult]):
+class ShowSdwanBfdSessionsParser(
+    BaseParser[ShowSdwanBfdSessionsResult, "ShowSdwanBfdSessionsResultWithNulls"]
+):
     """Parser for 'show sdwan bfd sessions' command.
 
     Example output:

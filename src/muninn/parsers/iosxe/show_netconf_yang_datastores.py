@@ -1,12 +1,17 @@
 """Parser for 'show netconf-yang datastores' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_netconf_yang_datastores import (
+        ShowNetconfYangDatastoresResultWithNulls,
+    )
 
 
 class ShowNetconfYangDatastoresResult(TypedDict):
@@ -25,7 +30,11 @@ _PROMPT_LINE_PATTERN = re.compile(r"^\S+#.*$")
 
 
 @register(OS.CISCO_IOSXE, "show netconf-yang datastores")
-class ShowNetconfYangDatastoresParser(BaseParser[ShowNetconfYangDatastoresResult]):
+class ShowNetconfYangDatastoresParser(
+    BaseParser[
+        ShowNetconfYangDatastoresResult, "ShowNetconfYangDatastoresResultWithNulls"
+    ]
+):
     """Parser for 'show netconf-yang datastores' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

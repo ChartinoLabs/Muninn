@@ -1,14 +1,20 @@
 """Parser for 'show ip ospf interface brief' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_ospf_interface_brief import (
+        ShowIpOspfInterfaceBriefResultWithNulls,
+    )
 
 
 class OspfInterfaceEntry(TypedDict):
@@ -26,12 +32,14 @@ class OspfInterfaceEntry(TypedDict):
 class ShowIpOspfInterfaceBriefResult(TypedDict):
     """Schema for 'show ip ospf interface brief' parsed output on Arista EOS."""
 
-    interfaces: dict[str, OspfInterfaceEntry]
+    interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
 @register(OS.ARISTA_EOS, "show ip ospf interface brief")
 class ShowIpOspfInterfaceBriefParser(
-    BaseParser[ShowIpOspfInterfaceBriefResult],
+    BaseParser[
+        ShowIpOspfInterfaceBriefResult, "ShowIpOspfInterfaceBriefResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf interface brief' command on Arista EOS.
 

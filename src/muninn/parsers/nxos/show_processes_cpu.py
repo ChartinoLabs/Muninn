@@ -1,20 +1,27 @@
 """Parser for 'show processes cpu' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_processes_cpu import ShowProcessesCpuResultWithNulls
+
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class ProcessEntry(TypedDict):
     """Schema for a single process entry."""
 
+    name: str
     runtime_ms: int
     invoked: int
-    usecs: int
+    usecs: Annotated[int, SchemaDoc("Average CPU time per invocation in microseconds.")]
     five_sec: float
     one_min: float
     five_min: float
@@ -28,11 +35,13 @@ class ShowProcessesCpuResult(TypedDict):
     cpu_utilization_one_min: int
     cpu_utilization_five_min: int
     interrupt_percentage: int
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 @register(OS.CISCO_NXOS, "show processes cpu")
-class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
+class ShowProcessesCpuParser(
+    BaseParser[ShowProcessesCpuResult, "ShowProcessesCpuResultWithNulls"]
+):
     """Parser for 'show processes cpu' command on NX-OS.
 
     Example output:
@@ -75,6 +84,7 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
+        table_found = False
         summary_found = False
         cpu_five_sec = 0
         cpu_one_min = 0
@@ -96,10 +106,12 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
                 summary_found = True
                 continue
 
+            if line.startswith("PID ") and "Process" in line:
+                table_found = True
             process_match = cls._PROCESS_PATTERN.match(line)
             if process_match:
-                name = process_match.group("process").strip()
                 entry: ProcessEntry = {
+                    "name": process_match.group("process").strip(),
                     "runtime_ms": int(process_match.group("runtime")),
                     "invoked": int(process_match.group("invoked")),
                     "usecs": int(process_match.group("usecs")),
@@ -113,16 +125,18 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
                     entry["tty"] = tty
 
                 pid = process_match.group("pid")
-                processes[f"{pid}/{name}"] = entry
+                processes[pid] = entry
 
         if not summary_found:
             msg = "No CPU utilization summary found in output"
             raise ValueError(msg)
 
-        return ShowProcessesCpuResult(
+        result = ShowProcessesCpuResult(
             cpu_utilization_five_sec=cpu_five_sec,
             cpu_utilization_one_min=cpu_one_min,
             cpu_utilization_five_min=cpu_five_min,
             interrupt_percentage=interrupt_pct,
-            processes=processes,
         )
+        if processes or table_found:
+            result["processes"] = processes
+        return result

@@ -1,12 +1,21 @@
 """Parser for 'show controllers fabric fia drops egress location' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_fabric_fia_drops_egress_location import (  # noqa: E501
+        ShowControllersFabricFiaDropsEgressLocationResultWithNulls,
+    )
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
+FiaLabel = Annotated[str, SchemaDoc("FIA instance label, such as `FIA-0`.")]
 
 
 class FiaDropCounters(TypedDict):
@@ -15,7 +24,7 @@ class FiaDropCounters(TypedDict):
     Dict-of-dicts keyed by counter name, value is the drop count.
     """
 
-    counters: dict[str, int]
+    counters: dict[CounterName, int]
 
 
 class ShowControllersFabricFiaDropsEgressLocationResult(TypedDict):
@@ -24,7 +33,7 @@ class ShowControllersFabricFiaDropsEgressLocationResult(TypedDict):
     Dict-of-dicts keyed by FIA instance name (e.g. "FIA-0").
     """
 
-    fia_instances: dict[str, FiaDropCounters]
+    fia_instances: dict[FiaLabel, FiaDropCounters]
 
 
 @register(
@@ -32,7 +41,10 @@ class ShowControllersFabricFiaDropsEgressLocationResult(TypedDict):
     r"show controllers fabric fia drops egress location (?P<location>\S+)",
 )
 class ShowControllersFabricFiaDropsEgressLocationParser(
-    BaseParser[ShowControllersFabricFiaDropsEgressLocationResult],
+    BaseParser[
+        ShowControllersFabricFiaDropsEgressLocationResult,
+        "ShowControllersFabricFiaDropsEgressLocationResultWithNulls",
+    ],
 ):
     """Parser for 'show controllers fabric fia drops egress location' on IOS-XR.
 

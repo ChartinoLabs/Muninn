@@ -1,12 +1,16 @@
 """Parser for 'dmidecode -t memory' command on Linux."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.dmidecode_t_memory import DmidecodeMemoryResultWithNulls
 
 # Sentinel values that should be omitted from output rather than carried through.
 _OMIT_VALUES = frozenset(
@@ -60,6 +64,10 @@ _DEVICE_STRING_FIELDS: tuple[tuple[str, str], ...] = (
 )
 
 
+ArrayLocation = Annotated[str, SchemaDoc("Physical memory array location.")]
+DeviceLocator = Annotated[str, SchemaDoc("Memory device locator.")]
+
+
 class PhysicalMemoryArray(TypedDict):
     """Schema for a Physical Memory Array section."""
 
@@ -95,8 +103,8 @@ class MemoryDevice(TypedDict):
 class DmidecodeMemoryResult(TypedDict):
     """Schema for 'dmidecode -t memory' parsed output."""
 
-    physical_memory_arrays: dict[str, PhysicalMemoryArray]
-    memory_devices: dict[str, MemoryDevice]
+    physical_memory_arrays: NotRequired[dict[ArrayLocation, PhysicalMemoryArray]]
+    memory_devices: NotRequired[dict[DeviceLocator, MemoryDevice]]
 
 
 def _parse_kv_pairs(lines: list[str]) -> dict[str, str]:
@@ -214,7 +222,9 @@ def _set_numeric_fields(kv: dict[str, str], device: dict[str, Any]) -> None:
 
 
 @register(OS.LINUX, "dmidecode -t memory")
-class DmidecodeMemoryParser(BaseParser[DmidecodeMemoryResult]):
+class DmidecodeMemoryParser(
+    BaseParser[DmidecodeMemoryResult, "DmidecodeMemoryResultWithNulls"]
+):
     """Parser for 'dmidecode -t memory' command on Linux.
 
     Parses Physical Memory Array and Memory Device sections from
@@ -253,7 +263,11 @@ class DmidecodeMemoryParser(BaseParser[DmidecodeMemoryResult]):
             msg = "No memory information found in output"
             raise ValueError(msg)
 
-        return DmidecodeMemoryResult(
-            physical_memory_arrays=arrays,
-            memory_devices=devices,
-        )
+        result: DmidecodeMemoryResult = {}
+        if arrays:
+            result["physical_memory_arrays"] = arrays
+        if devices or (
+            arrays and all(a["number_of_devices"] == 0 for a in arrays.values())
+        ):
+            result["memory_devices"] = devices
+        return result

@@ -1,20 +1,27 @@
 """Parser for 'show bfd sessions' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bfd_sessions import (
+        ShowBfdSessionsResultWithNulls,
+    )
+
+DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 
 
 class BfdSessionEntry(TypedDict):
     """Schema for a single BFD session entry."""
 
-    interface: str
     state: str
     echo_detect_time_ms: NotRequired[int]
     echo_interval_ms: NotRequired[int]
@@ -22,8 +29,11 @@ class BfdSessionEntry(TypedDict):
     async_detect_time_ms: NotRequired[int]
     async_interval_ms: NotRequired[int]
     async_multiplier: NotRequired[int]
-    hardware_offload: bool
+    hardware_offload: NotRequired[bool]
     npu: NotRequired[str]
+
+
+ShowBfdSessionsResult = dict[InterfaceName, dict[DestinationIPv4, BfdSessionEntry]]
 
 
 # Detect time column: "45ms(15ms*3)", bare "0s", or "n/a" (no timer data).
@@ -79,39 +89,45 @@ def _apply_timer(entry: BfdSessionEntry, match: re.Match[str], prefix: str) -> N
 
 @register(OS.CISCO_IOSXR, "show bfd sessions")
 @register(OS.CISCO_IOSXR, "show bfd session")
-class ShowBfdSessionsParser(BaseParser["dict[str, BfdSessionEntry]"]):
+class ShowBfdSessionsParser(
+    BaseParser[ShowBfdSessionsResult, "ShowBfdSessionsResultWithNulls"]
+):
     """Parser for 'show bfd sessions' command on IOS-XR.
 
     Parses BFD session information including timers, state, and
-    hardware offload status. Sessions are keyed by destination address.
+    hardware offload status. Sessions are keyed by the expanded
+    interface name and then by destination address.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BFD})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, BfdSessionEntry]:
+    def parse(cls, output: str) -> ShowBfdSessionsResult:
         """Parse 'show bfd sessions' output.
 
         Args:
             output: Raw CLI output from command.
 
         Returns:
-            Dict of BFD sessions keyed by destination address.
+            BFD sessions by interface and destination address.
 
         Raises:
             ValueError: If no BFD sessions found in output.
         """
-        sessions: dict[str, BfdSessionEntry] = {}
-        pending_dest: str | None = None
+        sessions: ShowBfdSessionsResult = {}
         pending_entry: BfdSessionEntry | None = None
 
         for line in output.splitlines():
-            result = cls._process_line(line, sessions, pending_dest, pending_entry)
-            pending_dest, pending_entry = result
-
-        # Flush final pending entry
-        if pending_dest is not None and pending_entry is not None:
-            sessions[pending_dest] = pending_entry
+            if match := _SESSION_LINE_PATTERN.match(line):
+                interface = canonical_interface_name(
+                    match.group("interface"), os=OS.CISCO_IOSXR
+                )
+                destination = match.group("dest_addr")
+                pending_entry = cls._build_session(match)
+                sessions.setdefault(interface, {})[destination] = pending_entry
+            elif pending_entry is not None and (hw := _HW_LINE_PATTERN.match(line)):
+                cls._apply_hw_info(pending_entry, hw)
+                pending_entry = None
 
         if not sessions:
             msg = "No BFD sessions found in output"
@@ -119,47 +135,13 @@ class ShowBfdSessionsParser(BaseParser["dict[str, BfdSessionEntry]"]):
 
         return sessions
 
-    @classmethod
-    def _process_line(
-        cls,
-        line: str,
-        sessions: dict[str, BfdSessionEntry],
-        pending_dest: str | None,
-        pending_entry: BfdSessionEntry | None,
-    ) -> tuple[str | None, BfdSessionEntry | None]:
-        """Process a single line, returning updated pending state."""
-        session_match = _SESSION_LINE_PATTERN.match(line)
-        if session_match is not None:
-            if pending_dest is not None and pending_entry is not None:
-                sessions[pending_dest] = pending_entry
-            return cls._build_session(session_match)
-
-        hw_match = _HW_LINE_PATTERN.match(line)
-        if hw_match is not None and pending_entry is not None:
-            cls._apply_hw_info(pending_entry, hw_match)
-            if pending_dest is not None:
-                sessions[pending_dest] = pending_entry
-            return None, None
-
-        return pending_dest, pending_entry
-
     @staticmethod
-    def _build_session(
-        match: re.Match[str],
-    ) -> tuple[str, BfdSessionEntry]:
+    def _build_session(match: re.Match[str]) -> BfdSessionEntry:
         """Build a BFD session entry from a regex match on the first line."""
-        interface_raw = match.group("interface")
-        interface = canonical_interface_name(interface_raw, os=OS.CISCO_IOSXR)
-        dest_addr = match.group("dest_addr")
-
-        entry = BfdSessionEntry(
-            interface=interface,
-            state=match.group("state").upper(),
-            hardware_offload=False,
-        )
+        entry = BfdSessionEntry(state=match.group("state").upper())
         for prefix in ("echo", "async"):
             _apply_timer(entry, match, prefix)
-        return dest_addr, entry
+        return entry
 
     @staticmethod
     def _apply_hw_info(
@@ -167,8 +149,9 @@ class ShowBfdSessionsParser(BaseParser["dict[str, BfdSessionEntry]"]):
         match: re.Match[str],
     ) -> None:
         """Apply hardware offload and NPU info from the second line."""
-        hw_raw = match.group("hw").strip()
-        entry["hardware_offload"] = hw_raw.lower() == "yes"
+        hw_raw = match.group("hw").strip().lower()
+        if hw_raw in {"yes", "no", "disabled", "off"}:
+            entry["hardware_offload"] = hw_raw == "yes"
 
         npu_raw = match.group("npu").strip()
         if npu_raw not in _NPU_NA_VALUES:

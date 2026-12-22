@@ -1,13 +1,23 @@
 """Parser for 'show ip ospf summary-address' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_summary_address import (
+        ShowIpOspfSummaryAddressResultWithNulls,
+    )
+
+SummaryAddress = Annotated[
+    str, SchemaDoc("IPv4 network address and dotted decimal mask separated by a slash.")
+]
 
 _PROCESS_HEADER_RE = re.compile(
     rf"^\s*OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -34,15 +44,17 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     mtid: NotRequired[int]
-    addresses: dict[str, SummaryAddressEntry]
+    addresses: NotRequired[dict[SummaryAddress, SummaryAddressEntry]]
 
 
-ShowIpOspfSummaryAddressResult = dict[str, ProcessEntry]
+ShowIpOspfSummaryAddressResult = dict[OspfProcessId, ProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf summary-address")
 class ShowIpOspfSummaryAddressParser(
-    BaseParser[ShowIpOspfSummaryAddressResult],
+    BaseParser[
+        ShowIpOspfSummaryAddressResult, "ShowIpOspfSummaryAddressResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf summary-address' on IOS-XE.
 
@@ -80,7 +92,6 @@ class ShowIpOspfSummaryAddressParser(
                 current_pid = proc_match.group("pid")
                 result[current_pid] = {
                     "router_id": proc_match.group("router_id"),
-                    "addresses": {},
                 }
                 continue
 
@@ -95,7 +106,7 @@ class ShowIpOspfSummaryAddressParser(
             addr_match = _ADDRESS_RE.match(line)
             if addr_match:
                 prefix_key = f"{addr_match.group('prefix')}/{addr_match.group('mask')}"
-                result[current_pid]["addresses"][prefix_key] = {
+                result[current_pid].setdefault("addresses", {})[prefix_key] = {
                     "metric": int(addr_match.group("metric")),
                     "tag": int(addr_match.group("tag")),
                 }

@@ -1,14 +1,28 @@
 """IOS XR VPLS, VPN and VRF IPv4 BGP tables, grouped by RD, prefix and next hop."""
 
 import re
-from collections.abc import Callable, Mapping
-from typing import ClassVar, NotRequired, TypedDict, TypeVar
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, TypeVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr.show_bgp_l2vpn_evpn import split_rd_sections
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_tables import (
+        UnicastResultWithNulls,
+        VplsResultWithNulls,
+        VpnResultWithNulls,
+    )
+
+VplsNetwork = Annotated[
+    str, SchemaDoc("VPLS network from the Network column, such as `1:1/32`.")
+]
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
 
 
 class VplsPath(TypedDict):
@@ -31,35 +45,35 @@ class UnicastPath(TypedDict):
 
 
 class VplsSection(TypedDict):
-    """VPLS routes by network, next hop and occurrence."""
+    """VPLS routes by network and next hop, with paths in printed order."""
 
     default_vrf: NotRequired[str]
-    routes: dict[str, dict[str, dict[str, VplsPath]]]
+    routes: dict[VplsNetwork, dict[NextHopAddress, list[VplsPath]]]
 
 
 class VplsResult(TypedDict):
     """VPLS routes by route distinguisher."""
 
-    route_distinguishers: dict[str, VplsSection]
+    route_distinguishers: dict[RouteDistinguisher, VplsSection]
 
 
 class VpnSection(TypedDict):
-    """VPNv4 or VPNv6 routes by network, next hop and occurrence."""
+    """VPNv4 or VPNv6 routes by network and next hop, with paths in printed order."""
 
     default_vrf: NotRequired[str]
-    routes: dict[str, dict[str, dict[str, UnicastPath]]]
+    routes: dict[Prefix, dict[NextHopAddress, list[UnicastPath]]]
 
 
 class VpnResult(TypedDict):
     """VPNv4 or VPNv6 routes by route distinguisher."""
 
-    route_distinguishers: dict[str, VpnSection]
+    route_distinguishers: dict[RouteDistinguisher, VpnSection]
 
 
 class UnicastResult(TypedDict):
-    """Single VRF routes by network, next hop and occurrence."""
+    """Single VRF routes by network and next hop, with paths in printed order."""
 
-    routes: dict[str, dict[str, dict[str, UnicastPath]]]
+    routes: dict[Prefix, dict[NextHopAddress, list[UnicastPath]]]
 
 
 def _unicast(line: str) -> UnicastPath:
@@ -89,12 +103,12 @@ def _vpls(line: str) -> VplsPath:
     }
 
 
-T = TypeVar("T", bound=Mapping[str, object])
+T = TypeVar("T")
 
 
 def _routes(
     lines: list[str], parse_path: Callable[[str], T]
-) -> dict[str, dict[str, dict[str, T]]]:
+) -> dict[str, dict[str, list[T]]]:
     """Retain repeated next hops, including indistinguishable reflected paths."""
     groups: dict[str, dict[str, list[T]]] = {}
     network = ""
@@ -120,33 +134,11 @@ def _routes(
             raise ValueError(msg)
         groups.setdefault(network, {}).setdefault(hop, []).append(parse_path(line))
 
-    # Number within a single next hop, independent of display order or MPLS labels.
-    return {
-        prefix: {
-            hop: {str(i): row for i, row in enumerate(sorted(rows, key=_path_order), 1)}
-            for hop, rows in hops.items()
-        }
-        for prefix, hops in groups.items()
-    }
-
-
-def _path_order(row: Mapping[str, object]) -> tuple[str, ...]:
-    """Exclude router-assigned labels from path ordering."""
-    return tuple(
-        str(row.get(field, ""))
-        for field in (
-            "as_path",
-            "origin",
-            "metric",
-            "local_preference",
-            "weight",
-            "status_codes",
-        )
-    )
+    return groups
 
 
 @register(OS.CISCO_IOSXR, "show bgp l2vpn vpls")
-class ShowBgpL2vpnVplsParser(BaseParser["VplsResult"]):
+class ShowBgpL2vpnVplsParser(BaseParser["VplsResult", "VplsResultWithNulls"]):
     """Parse the label view, including imported routes under the local RD."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
@@ -173,7 +165,7 @@ class ShowBgpL2vpnVplsParser(BaseParser["VplsResult"]):
 @register(OS.CISCO_IOSXR, "show bgp vpnv4 unicast")
 @register(OS.CISCO_IOSXR, "show bgp vpnv6 unicast")
 @register(OS.CISCO_IOSXR, "show bgp instance all vrf default vpnv4 unicast")
-class ShowBgpVpnUnicastParser(BaseParser["VpnResult"]):
+class ShowBgpVpnUnicastParser(BaseParser["VpnResult", "VpnResultWithNulls"]):
     """Parse VPNv4 or VPNv6 unicast routes in every route distinguisher.
 
     Each RD block keeps the VRF it is the default for, when the header names one.
@@ -214,7 +206,9 @@ class ShowBgpVpnUnicastParser(BaseParser["VpnResult"]):
     r"show bgp vrf (?P<vrf>(?!all )\S+) ipv4 unicast",
     doc_template="show bgp vrf <vrf> ipv4 unicast",
 )
-class ShowBgpVrfIpv4UnicastParser(BaseParser["UnicastResult"]):
+class ShowBgpVrfIpv4UnicastParser(
+    BaseParser["UnicastResult", "UnicastResultWithNulls"]
+):
     """Parse IPv4 unicast routes in one named VRF.
 
     Also registered for 'show bgp vpnv4 unicast vrf <vrf>', which prints the
@@ -237,7 +231,9 @@ _COLUMNS = re.compile(r"^\s*Network\s+Next Hop\s+Metric\s+LocPrf\s+Weight\s+Path
 
 
 @register(OS.CISCO_IOSXR, "show bgp instance all vrf default ipv4 unicast")
-class ShowBgpInstanceAllVrfDefaultIpv4UnicastParser(BaseParser["UnicastResult"]):
+class ShowBgpInstanceAllVrfDefaultIpv4UnicastParser(
+    BaseParser["UnicastResult", "UnicastResultWithNulls"]
+):
     """Parse IPv4 unicast routes of the default VRF in every BGP instance.
 
     The default VRF's table has no Route Distinguisher block: its routes

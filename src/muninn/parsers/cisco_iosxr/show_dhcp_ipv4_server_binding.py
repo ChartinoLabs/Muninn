@@ -1,13 +1,20 @@
 """Parse IOS-XR show dhcp ipv4 server binding."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE, MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_dhcp_ipv4_server_binding import BindingsWithNulls
+
+ClientMac = Annotated[str, SchemaDoc("Client's MAC address.")]
+ClientAddress = Annotated[str, SchemaDoc("IPv4 address assigned to the DHCP client.")]
 
 
 class Binding(TypedDict):
@@ -22,7 +29,7 @@ class Binding(TypedDict):
 class Bindings(TypedDict):
     """Bindings by VRF, MAC address and leased IP."""
 
-    vrfs: dict[str, dict[str, dict[str, Binding]]]
+    vrfs: dict[VrfName, dict[ClientMac, dict[ClientAddress, Binding]]]
 
 
 _HEADER = "MAC Address IP Address State Remaining Interface VRF Sublabel".split()
@@ -33,7 +40,7 @@ _HEADER = "MAC Address IP Address State Remaining Interface VRF Sublabel".split(
     r"show dhcp ipv4 server binding(?: interface (?P<interface>\S+))?",
     doc_template="show dhcp ipv4 server binding [interface <interface>]",
 )
-class ShowDhcpIpv4ServerBindingParser(BaseParser[Bindings]):
+class ShowDhcpIpv4ServerBindingParser(BaseParser[Bindings, "BindingsWithNulls"]):
     """Parse show dhcp ipv4 server binding."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.DHCP})

@@ -1,13 +1,17 @@
 """Parse IOS-XE show ptp brief output."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ptp_brief import ShowPtpBriefResultWithNulls
 
 
 class Port(TypedDict):
@@ -20,11 +24,11 @@ class Port(TypedDict):
 class ShowPtpBriefResult(TypedDict):
     """Ports by interface."""
 
-    interfaces: dict[str, Port]
+    interfaces: dict[InterfaceName, Port]
 
 
 @register(OS.CISCO_IOSXE, r"show ptp brief")
-class ShowPtpBriefParser(BaseParser[ShowPtpBriefResult]):
+class ShowPtpBriefParser(BaseParser[ShowPtpBriefResult, "ShowPtpBriefResultWithNulls"]):
     """Parse ptp brief data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

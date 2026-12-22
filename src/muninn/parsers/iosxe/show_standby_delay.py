@@ -1,12 +1,16 @@
 """Parser for 'show standby delay' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypeAlias, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypeAlias, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_standby_delay import ShowStandbyDelayResultWithNulls
 
 
 class DelayInfo(TypedDict):
@@ -22,11 +26,13 @@ class InterfaceDelay(TypedDict):
     delay: DelayInfo
 
 
-ShowStandbyDelayResult: TypeAlias = dict[str, InterfaceDelay]
+ShowStandbyDelayResult: TypeAlias = dict[InterfaceName, InterfaceDelay]
 
 
 @register(OS.CISCO_IOSXE, "show standby delay")
-class ShowStandbyDelayParser(BaseParser[ShowStandbyDelayResult]):
+class ShowStandbyDelayParser(
+    BaseParser[ShowStandbyDelayResult, "ShowStandbyDelayResultWithNulls"]
+):
     """Parser for 'show standby delay' command.
 
     Example output:

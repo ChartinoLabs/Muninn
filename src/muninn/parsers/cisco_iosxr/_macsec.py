@@ -12,9 +12,9 @@ _Row = TypeVar("_Row")
 
 def session_rows(
     output: str, pattern: re.Pattern[str]
-) -> Iterator[tuple[str, str, dict[str, str]]]:
+) -> Iterator[tuple[str | None, str, dict[str, str]]]:
     """Join wrapped PSK and CKN columns before grouping rows by interface."""
-    node = "default"
+    node: str | None = None
     pending: dict[str, str] = {}
     for line in output.splitlines():
         line = line.strip()

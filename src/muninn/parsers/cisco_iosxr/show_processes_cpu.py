@@ -1,12 +1,20 @@
 """Parser for 'show processes cpu' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_processes_cpu import (
+        ShowProcessesCpuResultWithNulls,
+    )
+
+Pid = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class ProcessCpuEntry(TypedDict):
@@ -31,11 +39,13 @@ class ShowProcessesCpuResult(TypedDict):
     cpu_utilization_one_minute: int
     cpu_utilization_five_minutes: int
     cpu_utilization_fifteen_minutes: int
-    processes: dict[str, ProcessCpuEntry]
+    processes: NotRequired[dict[Pid, ProcessCpuEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show processes cpu")
-class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
+class ShowProcessesCpuParser(
+    BaseParser[ShowProcessesCpuResult, "ShowProcessesCpuResultWithNulls"]
+):
     """Parser for 'show processes cpu' command on Cisco IOS-XR.
 
     Parses the CPU utilization summary line and per-process CPU usage table.
@@ -74,6 +84,7 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
         cpu_five = 0
         cpu_fifteen = 0
         summary_found = False
+        table_header = False
         processes: dict[str, ProcessCpuEntry] = {}
 
         for line in output.splitlines():
@@ -90,6 +101,8 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
                     summary_found = True
                     continue
 
+            if stripped.split() == ["PID", "1Min", "5Min", "15Min", "Process"]:
+                table_header = True
             match = cls._PROCESS_PATTERN.match(stripped)
             if match:
                 pid = match.group("pid")
@@ -105,9 +118,11 @@ class ShowProcessesCpuParser(BaseParser[ShowProcessesCpuResult]):
             msg = "CPU utilization summary line not found in output"
             raise ValueError(msg)
 
-        return ShowProcessesCpuResult(
+        result = ShowProcessesCpuResult(
             cpu_utilization_one_minute=cpu_one,
             cpu_utilization_five_minutes=cpu_five,
             cpu_utilization_fifteen_minutes=cpu_fifteen,
-            processes=processes,
         )
+        if processes or table_header:
+            result["processes"] = processes
+        return result

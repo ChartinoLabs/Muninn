@@ -1,13 +1,19 @@
 """Parser for 'show stackwise-virtual neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stackwise_virtual_neighbors import (
+        ShowStackwiseVirtualNeighborsResultWithNulls,
+    )
 
 
 class NeighborPortRemote(TypedDict):
@@ -20,13 +26,13 @@ class NeighborSwitchEntry(TypedDict):
     """SVL neighbor information for one switch."""
 
     svl: str
-    ports: dict[str, NeighborPortRemote]
+    ports: dict[LocalInterface, NeighborPortRemote]
 
 
 class ShowStackwiseVirtualNeighborsResult(TypedDict):
     """Schema for 'show stackwise-virtual neighbors' parsed output."""
 
-    switches: dict[str, NeighborSwitchEntry]
+    switches: dict[SwitchNumber, NeighborSwitchEntry]
 
 
 _FULL_ROW = re.compile(
@@ -97,7 +103,10 @@ def _parse_neighbors_table(lines: list[str]) -> dict[str, NeighborSwitchEntry]:
 
 @register(OS.CISCO_IOSXE, "show stackwise-virtual neighbors")
 class ShowStackwiseVirtualNeighborsParser(
-    BaseParser[ShowStackwiseVirtualNeighborsResult],
+    BaseParser[
+        ShowStackwiseVirtualNeighborsResult,
+        "ShowStackwiseVirtualNeighborsResultWithNulls",
+    ],
 ):
     """Parser for 'show stackwise-virtual neighbors' command."""
 

@@ -2,13 +2,27 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import (
+    AddressFamily,
+    InterfaceName,
+    IsisInstance as InstanceId,
+    SchemaDoc,
+)
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis import ShowIsisResultWithNulls
+
+LevelLabel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
+LocatorName = Annotated[str, SchemaDoc("SRv6 locator name.")]
 
 
 class IsisTopologyLevel(TypedDict):
@@ -16,27 +30,27 @@ class IsisTopologyLevel(TypedDict):
 
     metric_style_generate: NotRequired[str]
     metric_style_accept: NotRequired[str]
-    metric: int
+    metric: NotRequired[int]
     te_enabled: NotRequired[bool]
 
 
 class IsisTopology(TypedDict):
     """Schema for a topology (e.g., IPv4 Unicast) within an IS-IS instance."""
 
-    rib_connected: bool
-    levels: dict[str, IsisTopologyLevel]
-    redistributed_protocols: list[str]
-    distance: int
-    advertise_passive_only: bool
+    rib_connected: NotRequired[bool]
+    levels: NotRequired[dict[LevelLabel, IsisTopologyLevel]]
+    redistributed_protocols: NotRequired[list[str]]
+    distance: NotRequired[int]
+    advertise_passive_only: NotRequired[bool]
 
 
 class IsisSrMpls(TypedDict):
     """Schema for SR-MPLS configuration."""
 
-    srlb_start: int
-    srlb_end: int
-    srgb_start: int
-    srgb_end: int
+    srlb_start: NotRequired[int]
+    srlb_end: NotRequired[int]
+    srgb_start: NotRequired[int]
+    srgb_end: NotRequired[int]
 
 
 class IsisSrv6Locator(TypedDict):
@@ -48,7 +62,7 @@ class IsisSrv6Locator(TypedDict):
 class IsisSrv6(TypedDict):
     """Schema for SRv6 configuration."""
 
-    locators: dict[str, IsisSrv6Locator]
+    locators: dict[LocatorName, IsisSrv6Locator]
 
 
 class IsisInterface(TypedDict):
@@ -62,36 +76,36 @@ class IsisInstance(TypedDict):
     """Schema for a single IS-IS instance."""
 
     instance_id: str
-    system_id: str
+    system_id: NotRequired[str]
     hostname: NotRequired[str]
-    is_levels: str
-    manual_area_addresses: list[str]
-    routing_area_addresses: list[str]
-    multi_instance_id: int
-    job_id: int
-    pid: int
-    respawn_count: int
-    started: str
-    null0_ready: str
-    lsp_mtu: int
-    lsp_full_level1: bool
-    lsp_full_level2: bool
-    non_stop_forwarding: str
-    most_recent_startup_mode: str
-    te_connection_status: str
-    xtc_connection_status: str
-    overload_bit: str
-    maximum_metric: str
-    topologies: dict[str, IsisTopology]
+    is_levels: NotRequired[str]
+    manual_area_addresses: NotRequired[list[str]]
+    routing_area_addresses: NotRequired[list[str]]
+    multi_instance_id: NotRequired[int]
+    job_id: NotRequired[int]
+    pid: NotRequired[int]
+    respawn_count: NotRequired[int]
+    started: NotRequired[str]
+    null0_ready: NotRequired[str]
+    lsp_mtu: NotRequired[int]
+    lsp_full_level1: NotRequired[bool]
+    lsp_full_level2: NotRequired[bool]
+    non_stop_forwarding: NotRequired[str]
+    most_recent_startup_mode: NotRequired[str]
+    te_connection_status: NotRequired[str]
+    xtc_connection_status: NotRequired[str]
+    overload_bit: NotRequired[str]
+    maximum_metric: NotRequired[str]
+    topologies: NotRequired[dict[AddressFamily, IsisTopology]]
     sr_mpls: NotRequired[IsisSrMpls]
     srv6: NotRequired[IsisSrv6]
-    interfaces: dict[str, IsisInterface]
+    interfaces: NotRequired[dict[InterfaceName, IsisInterface]]
 
 
 class ShowIsisResult(TypedDict):
     """Schema for 'show isis' parsed output."""
 
-    instances: dict[str, IsisInstance]
+    instances: dict[InstanceId, IsisInstance]
 
 
 # Patterns
@@ -195,11 +209,11 @@ class _ParseState:
     in_interfaces: bool = False
     in_manual_area: bool = False
     in_routing_area: bool = False
-    sr_mpls_data: dict[str, int] = field(default_factory=dict)
+    sr_mpls_data: IsisSrMpls = field(default_factory=IsisSrMpls)
 
 
 @register(OS.CISCO_IOSXR, "show isis")
-class ShowIsisParser(BaseParser["ShowIsisResult"]):
+class ShowIsisParser(BaseParser["ShowIsisResult", "ShowIsisResultWithNulls"]):
     """Parser for 'show isis' command on IOS-XR.
 
     Parses IS-IS instance overview information including system ID,
@@ -301,30 +315,7 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         cls._save_pending_sr_mpls(state)
 
         instance_id = m.group("instance")
-        state.current = IsisInstance(
-            instance_id=instance_id,
-            system_id="",
-            is_levels="",
-            manual_area_addresses=[],
-            routing_area_addresses=[],
-            multi_instance_id=0,
-            job_id=0,
-            pid=0,
-            respawn_count=0,
-            started="",
-            null0_ready="",
-            lsp_mtu=0,
-            lsp_full_level1=False,
-            lsp_full_level2=False,
-            non_stop_forwarding="",
-            most_recent_startup_mode="",
-            te_connection_status="",
-            xtc_connection_status="",
-            overload_bit="",
-            maximum_metric="",
-            topologies={},
-            interfaces={},
-        )
+        state.current = IsisInstance(instance_id=instance_id)
         state.instances[instance_id] = state.current
         cls._reset_section_flags(state)
 
@@ -378,13 +369,7 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         """Start a new topology, saving any pending one."""
         cls._save_pending_topology(state)
         state.current_topology_name = m.group("name")
-        state.current_topology = IsisTopology(
-            rib_connected=False,
-            levels={},
-            redistributed_protocols=[],
-            distance=0,
-            advertise_passive_only=False,
-        )
+        state.current_topology = IsisTopology()
         state.current_level = None
         state.current_level_entry = None
 
@@ -404,8 +389,10 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         m = _LEVEL_HEADER_PATTERN.match(line)
         if m:
             state.current_level = f"Level-{m.group('level')}"
-            state.current_level_entry = IsisTopologyLevel(metric=0)
-            topo["levels"][state.current_level] = state.current_level_entry
+            state.current_level_entry = IsisTopologyLevel()
+            topo.setdefault("levels", {})[state.current_level] = (
+                state.current_level_entry
+            )
             return True
 
         if state.current_level_entry is not None:
@@ -413,11 +400,12 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
                 return True
 
         if _NO_REDISTRIBUTED_PATTERN.match(line):
+            topo.setdefault("redistributed_protocols", [])
             return True
 
         m = _REDISTRIBUTED_PATTERN.match(line)
         if m:
-            topo["redistributed_protocols"].append(m.group("protocol"))
+            topo.setdefault("redistributed_protocols", []).append(m.group("protocol"))
             return True
 
         m = _DISTANCE_PATTERN.match(line)
@@ -439,12 +427,13 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         """Handle "Redistributing:" and the protocols indented below it."""
         m = _REDISTRIBUTING_PATTERN.match(line)
         if m:
+            topo.setdefault("redistributed_protocols", [])
             state.redistributing_indent = len(m.group("indent"))
             return True
         if state.redistributing_indent is None:
             return False
         if len(line) - len(line.lstrip()) > state.redistributing_indent:
-            topo["redistributed_protocols"].append(line.strip())
+            topo.setdefault("redistributed_protocols", []).append(line.strip())
             return True
         state.redistributing_indent = None
         return False
@@ -536,17 +525,21 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         cls, line: str, stripped: str, state: _ParseState
     ) -> bool:
         """Handle section header transitions. Returns True if consumed."""
+        assert state.current is not None  # noqa: S101  # nosec B101
         if stripped == "Manual area address(es):":
+            state.current.setdefault("manual_area_addresses", [])
             state.in_manual_area = True
             state.in_routing_area = False
             return True
 
         if stripped == "Routing for area address(es):":
+            state.current.setdefault("routing_area_addresses", [])
             state.in_routing_area = True
             state.in_manual_area = False
             return True
 
         if stripped == "Topologies supported by IS-IS:":
+            state.current.setdefault("topologies", {})
             state.section = "topologies"
             state.in_interfaces = False
             state.in_sr_mpls = False
@@ -570,6 +563,7 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
 
         if _INTERFACES_HEADER_PATTERN.match(line):
             cls._save_pending_sr_mpls(state)
+            state.current.setdefault("interfaces", {})
             state.in_interfaces = True
             state.in_sr_mpls = False
             state.in_srv6 = False
@@ -604,7 +598,7 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
         if (
             state.current is not None
             and state.current_topology_name
-            and state.current_topology
+            and state.current_topology is not None
         ):
             state.current["topologies"][state.current_topology_name] = (
                 state.current_topology
@@ -621,10 +615,5 @@ class ShowIsisParser(BaseParser["ShowIsisResult"]):
             and state.sr_mpls_data
             and "sr_mpls" not in state.current
         ):
-            state.current["sr_mpls"] = IsisSrMpls(
-                srlb_start=state.sr_mpls_data.get("srlb_start", 0),
-                srlb_end=state.sr_mpls_data.get("srlb_end", 0),
-                srgb_start=state.sr_mpls_data.get("srgb_start", 0),
-                srgb_end=state.sr_mpls_data.get("srgb_end", 0),
-            )
+            state.current["sr_mpls"] = state.sr_mpls_data.copy()
             state.in_sr_mpls = False

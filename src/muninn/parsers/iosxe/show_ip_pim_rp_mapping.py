@@ -1,14 +1,26 @@
 """Parse IOS-XE show ip pim rp mapping."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX_RE
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_pim_rp_mapping import (
+        ShowIpPimRpMappingResultWithNulls,
+    )
+
+SelectionMethod = Annotated[
+    str, SchemaDoc("Rendezvous point selection method, such as `Auto-RP` or `Static`.")
+]
+RpAddress = Annotated[str, SchemaDoc("Rendezvous point's IP address.")]
+AccessList = Annotated[str, SchemaDoc("Access list name or number.")]
 
 
 class Mapping(TypedDict, total=False):
@@ -24,14 +36,14 @@ class Mapping(TypedDict, total=False):
     expires: str
 
 
-Methods = dict[str, dict[str, Mapping]]
+Methods = dict[SelectionMethod, dict[RpAddress, Mapping]]
 
 
 class ShowIpPimRpMappingResult(TypedDict):
     """Mappings by range or ACL, selection method and RP."""
 
-    groups: dict[str, Methods]
-    acls: dict[str, Methods]
+    groups: NotRequired[dict[Prefix, Methods]]
+    acls: NotRequired[dict[AccessList, Methods]]
 
 
 def _source(line: str, entry: Mapping) -> str:
@@ -63,7 +75,11 @@ def _header(
     label, key, method, mode = match.groups()
     if label != "Acl:" and not IPV4_PREFIX_RE.fullmatch(key):
         raise ValueError(f"Invalid group range: {key}")
-    table = result["acls"] if label == "Acl:" else result["groups"]
+    table = (
+        result.setdefault("acls", {})
+        if label == "Acl:"
+        else result.setdefault("groups", {})
+    )
     return table.setdefault(key, {}), method, mode
 
 
@@ -108,7 +124,9 @@ def _validate(
 
 @register(OS.CISCO_IOSXE, "show ip pim rp mapping")
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) rp mapping")
-class ShowIpPimRpMappingParser(BaseParser[ShowIpPimRpMappingResult]):
+class ShowIpPimRpMappingParser(
+    BaseParser[ShowIpPimRpMappingResult, "ShowIpPimRpMappingResultWithNulls"]
+):
     """Parse show ip pim rp mapping."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})
@@ -116,7 +134,7 @@ class ShowIpPimRpMappingParser(BaseParser[ShowIpPimRpMappingResult]):
     @classmethod
     def parse(cls, output: str) -> ShowIpPimRpMappingResult:
         """Extract show ip pim rp mapping data."""
-        result = ShowIpPimRpMappingResult(groups={}, acls={})
+        result = ShowIpPimRpMappingResult()
         methods = None
         static = mode = entry = None
         address = ""

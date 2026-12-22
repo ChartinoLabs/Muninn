@@ -1,12 +1,20 @@
 """Parser for 'show controller fabric plane all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controller_fabric_plane_all import (
+        ShowControllerFabricPlaneAllResultWithNulls,
+    )
+
+PlaneId = Annotated[str, SchemaDoc("Fabric plane ID.")]
 
 
 class FabricPlaneEntry(TypedDict):
@@ -18,12 +26,15 @@ class FabricPlaneEntry(TypedDict):
     up_to_mcast_counter: int
 
 
-ShowControllerFabricPlaneAllResult = dict[str, FabricPlaneEntry]
+ShowControllerFabricPlaneAllResult = dict[PlaneId, FabricPlaneEntry]
 
 
 @register(OS.CISCO_IOSXR, "show controller fabric plane all")
 class ShowControllerFabricPlaneAllParser(
-    BaseParser[ShowControllerFabricPlaneAllResult],
+    BaseParser[
+        ShowControllerFabricPlaneAllResult,
+        "ShowControllerFabricPlaneAllResultWithNulls",
+    ],
 ):
     """Parser for 'show controller fabric plane all' command.
 

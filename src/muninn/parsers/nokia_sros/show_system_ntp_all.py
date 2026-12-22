@@ -1,12 +1,21 @@
 """Parser for 'show system ntp all' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_system_ntp_all import (
+        ShowSystemNtpAllResultWithNulls,
+    )
+
+
+NtpPeer = Annotated[str, SchemaDoc("NTP peer address.")]
 
 
 class NtpAssociationEntry(TypedDict):
@@ -40,11 +49,13 @@ class ShowSystemNtpAllResult(TypedDict):
     """Schema for 'show system ntp all' parsed output."""
 
     status: NtpStatusSection
-    associations: dict[str, NtpAssociationEntry]
+    associations: NotRequired[dict[NtpPeer, NtpAssociationEntry]]
 
 
 @register(OS.NOKIA_SROS, "show system ntp all")
-class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
+class ShowSystemNtpAllParser(
+    BaseParser[ShowSystemNtpAllResult, "ShowSystemNtpAllResultWithNulls"]
+):
     """Parser for 'show system ntp all' command on Nokia SR OS.
 
     Parses the NTP status section and active associations table,
@@ -194,6 +205,7 @@ class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
         # Identify section boundaries by separator blocks
         status_lines: list[str] = []
         assoc_lines: list[str] = []
+        has_associations_table = False
         current_section: str | None = None
 
         for line in all_lines:
@@ -204,6 +216,7 @@ class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
                     current_section = "status"
                 elif "active associations" in title_lower:
                     current_section = "associations"
+                    has_associations_table = True
                 elif "clients" in title_lower:
                     current_section = "clients"
                 continue
@@ -218,9 +231,7 @@ class ShowSystemNtpAllParser(BaseParser[ShowSystemNtpAllResult]):
             msg = "No NTP status information found in output"
             raise ValueError(msg)
 
-        associations = cls._parse_associations_section(assoc_lines)
-
-        return ShowSystemNtpAllResult(
-            status=status,
-            associations=associations,
-        )
+        result = ShowSystemNtpAllResult(status=status)
+        if has_associations_table:
+            result["associations"] = cls._parse_associations_section(assoc_lines)
+        return result

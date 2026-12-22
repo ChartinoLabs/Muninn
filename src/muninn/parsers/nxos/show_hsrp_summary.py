@@ -1,12 +1,15 @@
 """Parser for 'show hsrp summary' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_hsrp_summary import ShowHsrpSummaryResultWithNulls
 
 
 class GroupStats(TypedDict):
@@ -137,7 +140,9 @@ def _parse_packets(line: str, packets: dict) -> None:
 
 
 @register(OS.CISCO_NXOS, "show hsrp summary")
-class ShowHsrpSummaryParser(BaseParser[ShowHsrpSummaryResult]):
+class ShowHsrpSummaryParser(
+    BaseParser[ShowHsrpSummaryResult, "ShowHsrpSummaryResultWithNulls"]
+):
     """Parser for 'show hsrp summary' command.
 
     Example output:

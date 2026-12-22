@@ -1,12 +1,15 @@
 """Parser for 'show ip arp summary' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_arp_summary import ShowIpArpSummaryResultWithNulls
 
 
 class ShowIpArpSummaryResult(TypedDict):
@@ -47,7 +50,9 @@ def _match_arp_line(line: str, result: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_NXOS, "show ip arp summary")
-class ShowIpArpSummaryParser(BaseParser[ShowIpArpSummaryResult]):
+class ShowIpArpSummaryParser(
+    BaseParser[ShowIpArpSummaryResult, "ShowIpArpSummaryResultWithNulls"]
+):
     """Parser for 'show ip arp summary' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})

@@ -1,14 +1,21 @@
 """Parser for 'show ip ospf request-list' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborRouterId, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_request_list import (
+        ShowIpOspfRequestListResultWithNulls,
+    )
+
 
 # Module-level compiled regexes
 _PROCESS_RE = re.compile(
@@ -40,13 +47,15 @@ class OspfProcessRequestList(TypedDict):
     """Schema for an OSPF process request-list section."""
 
     router_id: str
-    neighbors: dict[str, dict[str, RequestListEntry]]
+    neighbors: NotRequired[
+        dict[LocalInterface, dict[NeighborRouterId, RequestListEntry]]
+    ]
 
 
 class ShowIpOspfRequestListResult(TypedDict):
     """Schema for 'show ip ospf request-list' parsed output."""
 
-    processes: dict[str, OspfProcessRequestList]
+    processes: dict[OspfProcessId, OspfProcessRequestList]
 
 
 def _try_process_header(
@@ -61,7 +70,6 @@ def _try_process_header(
     if process_id not in result:
         result[process_id] = {
             "router_id": match.group("router_id"),
-            "neighbors": {},
         }
     return process_id
 
@@ -86,7 +94,7 @@ def _store_request_entry(
     if not match:
         return False
     neighbor_id, interface, address = neighbor
-    neighbors = result[process_id]["neighbors"]
+    neighbors = result[process_id].setdefault("neighbors", {})
     neighbors.setdefault(interface, {})[neighbor_id] = {
         "address": address,
         "request_list_size": int(match.group("request_list_size")),
@@ -96,7 +104,9 @@ def _store_request_entry(
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf request-list")
-class ShowIpOspfRequestListParser(BaseParser[ShowIpOspfRequestListResult]):
+class ShowIpOspfRequestListParser(
+    BaseParser[ShowIpOspfRequestListResult, "ShowIpOspfRequestListResultWithNulls"]
+):
     """Parser for 'show ip ospf request-list' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

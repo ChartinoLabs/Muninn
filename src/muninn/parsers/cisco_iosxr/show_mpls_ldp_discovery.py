@@ -1,17 +1,26 @@
 """Parse IOS-XR show mpls ldp discovery."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName, LdpPeerId, SchemaDoc, SourceAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._ldp import parse_vrf
 from ._mpls import IP_ADDRESS
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_discovery import DiscoveryWithNulls
+
+FailureTime = Annotated[
+    str, SchemaDoc("Date and time of the session connection failure.")
+]
+TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
 
 
 class Failure(TypedDict):
@@ -32,7 +41,7 @@ class Peer(TypedDict, total=False):
     expires_in_seconds: float
     established: str
     age: str
-    failures: dict[str, Failure]
+    failures: dict[FailureTime, Failure]
 
 
 class Source(TypedDict):
@@ -47,15 +56,15 @@ class Source(TypedDict):
     hello_due_in: NotRequired[str]
     quick_start: NotRequired[str]
     mode: NotRequired[str]
-    peers: NotRequired[dict[str, Peer]]
+    peers: NotRequired[dict[LdpPeerId, Peer]]
 
 
 class Discovery(TypedDict):
     """Local identifier and discovery sources."""
 
     local_ldp_id: str
-    vrfs: dict[str, dict[str, Source]]
-    targeted_hellos: NotRequired[dict[str, dict[str, Source]]]
+    vrfs: NotRequired[dict[VrfName, dict[InterfaceName, Source]]]
+    targeted_hellos: NotRequired[dict[SourceAddress, dict[TargetAddress, Source]]]
 
 
 _INTERFACE = re.compile(rf"({INTERFACE_NAME})(?: \((0x[\da-fA-F]+)\))? : (.+)")
@@ -124,20 +133,23 @@ def _interface(
     result: Discovery, source: Source, pending: str | None, line: str
 ) -> None:
     vrf, identifier = parse_vrf(line)
-    interfaces = result["vrfs"].setdefault(vrf, {})
+    interfaces = result.setdefault("vrfs", {}).setdefault(vrf, {})
     if not pending or pending in interfaces:
         raise ValueError("Missing or duplicate discovery interface")
     interfaces[pending] = source
     source["vrf_id"] = identifier
 
 
-def _local_id(output: str) -> str:
+def _discovery(output: str) -> Discovery:
     identifiers = re.findall(
         rf"(?m)^[ \t]*Local LDP Identifier: ({IP_ADDRESS}:\d+)\s*$", output
     )
     if len(identifiers) != 1:
         raise ValueError("Expected one local LDP identifier")
-    return identifiers[0]
+    result = Discovery(local_ldp_id=identifiers[0])
+    if any(line.strip() == "Interfaces:" for line in output.splitlines()):
+        result["vrfs"] = {}
+    return result
 
 
 def _target(result: Discovery, pending: str | None, line: str) -> Source:
@@ -162,7 +174,7 @@ def _target(result: Discovery, pending: str | None, line: str) -> Source:
     r"show mpls ldp(?: vrf (?P<vrf>\S+))? discovery detail",
     doc_template="show mpls ldp [vrf <vrf>] discovery detail",
 )
-class ShowMplsLdpDiscoveryParser(BaseParser[Discovery]):
+class ShowMplsLdpDiscoveryParser(BaseParser[Discovery, "DiscoveryWithNulls"]):
     """Parse mpls ldp discovery output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})
@@ -170,7 +182,7 @@ class ShowMplsLdpDiscoveryParser(BaseParser[Discovery]):
     @classmethod
     def parse(cls, output: str) -> Discovery:
         """Return structured mpls ldp discovery data."""
-        result = Discovery(local_ldp_id=_local_id(output), vrfs={})
+        result = _discovery(output)
         source = None
         peer = None
         pending = None

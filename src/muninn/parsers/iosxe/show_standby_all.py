@@ -2,13 +2,19 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_standby_all import ShowStandbyAllResultWithNulls
+
+HsrpGroup = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class PreemptionDelay(TypedDict):
@@ -29,11 +35,11 @@ class TrackObjectEntry(TypedDict):
 class HsrpGroupEntry(TypedDict):
     """Schema for a single HSRP group entry."""
 
-    state: str
-    hello_time: int
-    hold_time: int
-    preemption: bool
-    priority: int
+    state: NotRequired[str]
+    hello_time: NotRequired[int]
+    hold_time: NotRequired[int]
+    preemption: NotRequired[bool]
+    priority: NotRequired[int]
     version: NotRequired[int]
     state_changes: NotRequired[int]
     last_state_change: NotRequired[str]
@@ -53,13 +59,13 @@ class HsrpGroupEntry(TypedDict):
 class HsrpInterfaceEntry(TypedDict):
     """Schema for HSRP groups under a single interface."""
 
-    groups: dict[str, HsrpGroupEntry]
+    groups: dict[HsrpGroup, HsrpGroupEntry]
 
 
 class ShowStandbyAllResult(TypedDict):
     """Schema for 'show standby all' parsed output."""
 
-    interfaces: dict[str, HsrpInterfaceEntry]
+    interfaces: dict[InterfaceName, HsrpInterfaceEntry]
 
 
 _SECTION_HEADER_RE = re.compile(
@@ -238,13 +244,7 @@ def _parse_section_lines(
     interfaces: dict[str, HsrpInterfaceEntry],
 ) -> None:
     """Parse a single HSRP section into the nested result structure."""
-    entry: HsrpGroupEntry = {
-        "state": "",
-        "hello_time": 0,
-        "hold_time": 0,
-        "preemption": False,
-        "priority": 0,
-    }
+    entry: HsrpGroupEntry = {}
     if version is not None:
         entry["version"] = version
 
@@ -294,7 +294,9 @@ def _split_sections(output: str) -> list[tuple[str, str, int | None, list[str]]]
 
 
 @register(OS.CISCO_IOSXE, "show standby all")
-class ShowStandbyAllParser(BaseParser[ShowStandbyAllResult]):
+class ShowStandbyAllParser(
+    BaseParser[ShowStandbyAllResult, "ShowStandbyAllResultWithNulls"]
+):
     """Parser for 'show standby all' command.
 
     Example output:

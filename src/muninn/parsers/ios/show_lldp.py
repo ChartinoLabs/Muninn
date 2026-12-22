@@ -1,12 +1,15 @@
 """Parser for 'show lldp' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_lldp import ShowLldpResultWithNulls
 
 
 class ShowLldpResult(TypedDict):
@@ -135,7 +138,7 @@ def _consume_line(line: str, result: ShowLldpResult, state: _ParseState) -> None
 
 @register(OS.CISCO_IOS, "show lldp")
 @register(OS.CISCO_IOSXE, "show lldp")
-class ShowLldpParser(BaseParser[ShowLldpResult]):
+class ShowLldpParser(BaseParser[ShowLldpResult, "ShowLldpResultWithNulls"]):
     """Parser for 'show lldp' command on Cisco IOS and IOS-XE.
 
     Parses global LLDP configuration. The command may report either that

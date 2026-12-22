@@ -1,14 +1,22 @@
 """Parse IOS-XE MST region and instance summaries."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_interfaces
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_spanning_tree_mst import (
+        ShowSpanningTreeMstResultWithNulls,
+    )
+
+MstInstanceNumber = Annotated[str, SchemaDoc("MST instance number.")]
 
 
 class MstInstance(TypedDict):
@@ -26,13 +34,13 @@ class MstInstance(TypedDict):
     internal_cost: NotRequired[int]
     remaining_hops: NotRequired[int]
     max_hops: NotRequired[int]
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 class ShowSpanningTreeMstResult(TypedDict):
     """Instances keyed by decimal instance number."""
 
-    instances: dict[str, MstInstance]
+    instances: dict[MstInstanceNumber, MstInstance]
 
 
 def _instance(ranges: str, body: str) -> MstInstance:
@@ -53,8 +61,10 @@ def _instance(ranges: str, body: str) -> MstInstance:
         bridge_priority=priority,
         root_address=root,
         root_priority=root_priority,
-        interfaces=parse_interfaces(body.splitlines()),
     )
+    interfaces = parse_interfaces(body.splitlines())
+    if interfaces or re.search(r"(?m)^\s*Interface\s+Role\s+Sts", body):
+        entry["interfaces"] = interfaces
     if "Regional Root" in ids:
         entry["regional_root_address"], entry["regional_root_priority"] = ids[
             "Regional Root"
@@ -73,7 +83,9 @@ def _instance(ranges: str, body: str) -> MstInstance:
 
 @register(OS.CISCO_IOSXE, "show spanning-tree mst")
 @register(OS.CISCO_IOSXE, r"show spanning-tree mst (?P<instance>\d+)")
-class ShowSpanningTreeMstParser(BaseParser[ShowSpanningTreeMstResult]):
+class ShowSpanningTreeMstParser(
+    BaseParser[ShowSpanningTreeMstResult, "ShowSpanningTreeMstResultWithNulls"]
+):
     """Parse all MST instances or a single selected tree."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.STP})

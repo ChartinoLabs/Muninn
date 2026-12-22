@@ -1,13 +1,19 @@
 """Parser for 'show ip bgp neighbors' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_bgp_neighbors import (
+        ShowIpBgpNeighborsResultWithNulls,
+    )
 
 
 class MessageStats(TypedDict, total=False):
@@ -86,7 +92,7 @@ class NeighborEntry(TypedDict):
     last_reset_by_peer: NotRequired[str]
     last_reset_by_peer_reason: NotRequired[str]
     message_stats: NotRequired[MessageStats]
-    address_families: dict[str, AddressFamilyInfo]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -97,7 +103,7 @@ class NeighborEntry(TypedDict):
 class ShowIpBgpNeighborsResult(TypedDict):
     """Schema for 'show ip bgp neighbors' parsed output on NX-OS."""
 
-    neighbors: dict[str, NeighborEntry]
+    neighbors: dict[NeighborAddress, NeighborEntry]
 
 
 # --- Compiled regex patterns ---
@@ -471,7 +477,9 @@ def _try_parse_transport_fields(line: str, entry: NeighborEntry) -> bool:
 
     m = _BFD_RE.match(line)
     if m:
-        entry["bfd_enabled"] = True
+        admin = m.group("admin").lower()
+        if admin in ("enabled", "disabled"):
+            entry["bfd_enabled"] = admin == "enabled"
         entry["bfd_state"] = m.group("state")
         return True
 
@@ -538,7 +546,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
         "peer_index": int(header_m.group("peer_index")),
-        "address_families": {},
     }
 
 
@@ -591,7 +598,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 
 
 @register(OS.CISCO_NXOS, "show ip bgp neighbors")
-class ShowIpBgpNeighborsParser(BaseParser["ShowIpBgpNeighborsResult"]):
+class ShowIpBgpNeighborsParser(
+    BaseParser["ShowIpBgpNeighborsResult", "ShowIpBgpNeighborsResultWithNulls"]
+):
     """Parser for 'show ip bgp neighbors' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

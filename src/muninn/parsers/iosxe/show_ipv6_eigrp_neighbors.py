@@ -1,13 +1,20 @@
 """Parser for 'show ipv6 eigrp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._eigrp import unwrap_neighbors
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_eigrp_neighbors import (
+        ShowIpv6EigrpNeighborsResultWithNulls,
+    )
 
 
 class Ipv6EigrpNeighborEntry(TypedDict):
@@ -25,11 +32,13 @@ class Ipv6EigrpNeighborEntry(TypedDict):
 class ShowIpv6EigrpNeighborsResult(TypedDict):
     """Schema for 'show ipv6 eigrp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, Ipv6EigrpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborAddress, Ipv6EigrpNeighborEntry]]
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp neighbors")
-class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
+class ShowIpv6EigrpNeighborsParser(
+    BaseParser[ShowIpv6EigrpNeighborsResult, "ShowIpv6EigrpNeighborsResultWithNulls"]
+):
     """Parser for 'show ipv6 eigrp neighbors' command.
 
     Example output::
@@ -74,13 +83,7 @@ class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
         """
         neighbors: dict[str, dict[str, Ipv6EigrpNeighborEntry]] = {}
 
-        # IOS-XE also prints the link-local address below the timer columns.
-        output = re.sub(
-            r"(?m)^[ \t]*\d+[ \t]+Link-local address:([^\n]+)\n\s*([\da-fA-F:]+)\s*$",
-            r"\2 \1",
-            output,
-        )
-        for line in output.splitlines():
+        for line in unwrap_neighbors(output).splitlines():
             line = line.strip()
             if not line:
                 continue
@@ -109,8 +112,6 @@ class ShowIpv6EigrpNeighborsParser(BaseParser[ShowIpv6EigrpNeighborsResult]):
                 sequence_number=int(match.group("seq_num")),
             )
 
-            # Keep the legacy single-line result compatible. Wrapped rows
-            # do not need a router-assigned handle to identify the peer.
             if match.group("handle") is not None:
                 entry["handle"] = int(match.group("handle"))
             neighbors[interface][address] = entry

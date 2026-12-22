@@ -1,12 +1,24 @@
 """Parser for 'show ip ospf database summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+)
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_summary import (
+        ShowIpOspfDatabaseSummaryResultWithNulls,
+    )
 
 
 class LsaEntry(TypedDict):
@@ -22,20 +34,20 @@ class LsaTypeSection(TypedDict):
     """Schema for a section of Summary Net LSAs within an area."""
 
     area: NotRequired[str]
-    lsas: dict[str, dict[str, LsaEntry]]
+    lsas: dict[LinkStateId, dict[AdvertisingRouter, LsaEntry]]
 
 
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    sections: NotRequired[list[LsaTypeSection]]
+    sections: NotRequired[dict[AreaId, LsaTypeSection]]
 
 
 class ShowIpOspfDatabaseSummaryResult(TypedDict):
     """Schema for 'show ip ospf database summary' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 # --- Regex patterns ---
@@ -80,8 +92,8 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
         m = _SECTION_HEADER_RE.match(line)
         if m:
             area = m.group(1)
-            current_section = {"area": area, "lsas": {}}
-            current_process.setdefault("sections", []).append(current_section)
+            sections = current_process.setdefault("sections", {})
+            current_section = sections.setdefault(area, {"area": area, "lsas": {}})
             in_table = False
             continue
 
@@ -100,14 +112,16 @@ def _parse_lines(output: str) -> dict[str, ProcessEntry]:
                     "checksum": m.group(5),
                 }
                 lsas = current_section["lsas"]
-                lsas.setdefault(link_id, {})[lsa_entry["adv_router"]] = lsa_entry
+                add_lsa(lsas, link_id, lsa_entry["adv_router"], lsa_entry)
 
     return processes
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf database summary")
 class ShowIpOspfDatabaseSummaryParser(
-    BaseParser["ShowIpOspfDatabaseSummaryResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseSummaryResult", "ShowIpOspfDatabaseSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf database summary' on IOS-XE."""
 

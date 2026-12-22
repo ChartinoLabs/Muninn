@@ -1,12 +1,16 @@
 """Parser for 'show ip' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_ip import ShowIpResultWithNulls
 
 
 class IpEntry(TypedDict):
@@ -21,12 +25,12 @@ class IpEntry(TypedDict):
 class ShowIpResult(TypedDict):
     """Schema for 'show ip' parsed output."""
 
-    system_addresses: dict[str, IpEntry]
-    current_addresses: dict[str, IpEntry]
+    system_addresses: NotRequired[dict[InterfaceName, IpEntry]]
+    current_addresses: NotRequired[dict[InterfaceName, IpEntry]]
 
 
 @register(OS.CISCO_FTD, "show ip")
-class ShowIpParser(BaseParser[ShowIpResult]):
+class ShowIpParser(BaseParser[ShowIpResult, "ShowIpResultWithNulls"]):
     """Parser for 'show ip' command on Cisco FTD.
 
     Parses system and current IP address tables showing interface IP
@@ -131,28 +135,32 @@ class ShowIpParser(BaseParser[ShowIpResult]):
         Raises:
             ValueError: If no IP entries found in output.
         """
-        system_lines: list[str] = []
-        current_lines: list[str] = []
+        system_lines: list[str] | None = None
+        current_lines: list[str] | None = None
         active: list[str] | None = None
 
         for line in output.splitlines():
             if line.startswith("System IP Addresses"):
+                if system_lines is None:
+                    system_lines = []
                 active = system_lines
                 continue
             if line.startswith("Current IP Addresses"):
+                if current_lines is None:
+                    current_lines = []
                 active = current_lines
                 continue
             if active is not None:
                 active.append(line)
 
-        system_addresses = cls._parse_section(system_lines)
-        current_addresses = cls._parse_section(current_lines)
+        result: ShowIpResult = {}
+        if system_lines is not None:
+            result["system_addresses"] = cls._parse_section(system_lines)
+        if current_lines is not None:
+            result["current_addresses"] = cls._parse_section(current_lines)
 
-        if not system_addresses and not current_addresses:
+        if not any(result.values()):
             msg = "No IP address entries found in output"
             raise ValueError(msg)
 
-        return ShowIpResult(
-            system_addresses=system_addresses,
-            current_addresses=current_addresses,
-        )
+        return result

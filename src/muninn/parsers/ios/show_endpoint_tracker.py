@@ -1,14 +1,28 @@
 """Parser for 'show endpoint-tracker' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_endpoint_tracker import (
+        ShowEndpointTrackerResultWithNulls,
+    )
+
+RecordName = Annotated[str, SchemaDoc("Endpoint tracker record name.")]
+TrackerInterface = Annotated[
+    str,
+    SchemaDoc(
+        "Interface name or colon-separated identifier from the Interface column."
+    ),
+]
 
 # Data line: interface, record name, status, RTT, probe ID, next hop
 _DATA_RE = re.compile(
@@ -39,19 +53,19 @@ class EndpointTrackerEntry(TypedDict):
 class InterfaceTrackersEntry(TypedDict):
     """Schema for endpoint trackers on a specific interface."""
 
-    trackers: dict[str, EndpointTrackerEntry]
+    trackers: dict[RecordName, EndpointTrackerEntry]
 
 
 class ShowEndpointTrackerResult(TypedDict):
     """Schema for 'show endpoint-tracker' parsed output."""
 
-    interfaces: dict[str, InterfaceTrackersEntry]
+    interfaces: dict[TrackerInterface, InterfaceTrackersEntry]
 
 
 @register(OS.CISCO_IOSXE, "show endpoint-tracker")
 @register(OS.CISCO_IOS, "show endpoint-tracker")
 class ShowEndpointTrackerParser(
-    BaseParser[ShowEndpointTrackerResult],
+    BaseParser[ShowEndpointTrackerResult, "ShowEndpointTrackerResultWithNulls"],
 ):
     """Parser for 'show endpoint-tracker' on IOS and IOS-XE.
 

@@ -1,12 +1,16 @@
 """Parser for 'ip vrf show' command on Linux."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.ip_vrf_show import IpVrfShowResultWithNulls
 
 
 class VrfEntry(TypedDict):
@@ -19,7 +23,7 @@ class VrfEntry(TypedDict):
 class IpVrfShowResult(TypedDict):
     """Top-level schema for 'ip vrf show' output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 _VRF_LINE_RE = re.compile(r"^(?P<name>\S+)\s+(?P<table_id>\d+)\s*$")
@@ -27,7 +31,7 @@ _NO_VRF_SENTINEL = "No VRF has been configured"
 
 
 @register(OS.LINUX, "ip vrf show")
-class IpVrfShowParser(BaseParser[IpVrfShowResult]):
+class IpVrfShowParser(BaseParser[IpVrfShowResult, "IpVrfShowResultWithNulls"]):
     """Parser for 'ip vrf show' command on Linux.
 
     Parses VRF information into a top-level dict with a 'vrfs' key, which

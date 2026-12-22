@@ -1,12 +1,21 @@
 """Parser for 'debug swm status' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.debug_swm_status import (
+        DebugSwmStatusResultWithNulls,
+    )
+
+
+PartitionName = Annotated[str, SchemaDoc("Partition name.")]
 
 
 class PartitionEntry(TypedDict):
@@ -17,7 +26,7 @@ class PartitionEntry(TypedDict):
 
 
 # Top-level result keyed by partition name.
-DebugSwmStatusResult = dict[str, PartitionEntry]
+DebugSwmStatusResult = dict[PartitionName, PartitionEntry]
 
 
 _HEADER_SEPARATOR = re.compile(r"^-{3,}$")
@@ -36,7 +45,9 @@ def _extract_table_lines(output: str) -> list[str]:
 
 
 @register(OS.PALOALTO_PANOS, "debug swm status")
-class DebugSwmStatusParser(BaseParser[DebugSwmStatusResult]):
+class DebugSwmStatusParser(
+    BaseParser[DebugSwmStatusResult, "DebugSwmStatusResultWithNulls"]
+):
     """Parser for 'debug swm status' on Palo Alto PAN-OS.
 
     Parses the software manager partition table into a dict-of-dicts

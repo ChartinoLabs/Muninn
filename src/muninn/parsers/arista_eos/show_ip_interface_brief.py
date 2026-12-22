@@ -1,13 +1,19 @@
 """Parser for 'show ip interface brief' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_interface_brief import (
+        ShowIpInterfaceBriefResultWithNulls,
+    )
 
 
 class IpInterfaceBriefEntry(TypedDict):
@@ -22,11 +28,13 @@ class IpInterfaceBriefEntry(TypedDict):
 class ShowIpInterfaceBriefResult(TypedDict):
     """Schema for 'show ip interface brief' parsed output on Arista EOS."""
 
-    interfaces: dict[str, IpInterfaceBriefEntry]
+    interfaces: dict[InterfaceName, IpInterfaceBriefEntry]
 
 
 @register(OS.ARISTA_EOS, "show ip interface brief")
-class ShowIpInterfaceBriefParser(BaseParser[ShowIpInterfaceBriefResult]):
+class ShowIpInterfaceBriefParser(
+    BaseParser[ShowIpInterfaceBriefResult, "ShowIpInterfaceBriefResultWithNulls"]
+):
     """Parser for 'show ip interface brief' command on Arista EOS.
 
     Parses interface name, IP address, status, protocol, and MTU.

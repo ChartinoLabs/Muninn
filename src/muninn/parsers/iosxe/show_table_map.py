@@ -1,12 +1,19 @@
 """Parser for 'show table-map' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_table_map import ShowTableMapResultWithNulls
+
+FromValue = Annotated[str, SchemaDoc("Input value from the table map.")]
+TableMapName = Annotated[str, SchemaDoc("Table map name.")]
 
 
 class MappingEntry(TypedDict):
@@ -23,7 +30,7 @@ class TableMapEntry(TypedDict):
     """
 
     default: NotRequired[str]
-    mappings: NotRequired[dict[str, MappingEntry]]
+    mappings: NotRequired[dict[FromValue, MappingEntry]]
 
 
 class ShowTableMapResult(TypedDict):
@@ -32,7 +39,7 @@ class ShowTableMapResult(TypedDict):
     Keyed by table-map name.
     """
 
-    table_maps: dict[str, TableMapEntry]
+    table_maps: dict[TableMapName, TableMapEntry]
 
 
 # Table Map <name>
@@ -74,7 +81,7 @@ def _parse_default(line: str, entry: TableMapEntry) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show table-map")
-class ShowTableMapParser(BaseParser[ShowTableMapResult]):
+class ShowTableMapParser(BaseParser[ShowTableMapResult, "ShowTableMapResultWithNulls"]):
     """Parser for 'show table-map' command.
 
     Parses QoS table-map configurations showing name, from/to value

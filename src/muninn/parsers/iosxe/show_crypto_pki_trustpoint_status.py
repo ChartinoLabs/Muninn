@@ -1,12 +1,22 @@
 """Parser for 'show crypto pki trustpoint status' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, TrustpointName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_trustpoint_status import (
+        ShowCryptoPkiTrustpointStatusResultWithNulls,
+    )
+
+CertificateKey = Annotated[
+    str, SchemaDoc("Certificate type in lowercase with underscores in place of spaces.")
+]
 
 # Trustpoint header, e.g. ``Trustpoint TP-self-signed-4032138694:``
 _TRUSTPOINT_HEADER_RE = re.compile(r"^Trustpoint\s+(?P<name>\S+)\s*:\s*$")
@@ -68,7 +78,7 @@ class TrustpointEntry(TypedDict):
     """Schema for a single trustpoint entry."""
 
     name: str
-    certificates: NotRequired[dict[str, CertificateInfo]]
+    certificates: NotRequired[dict[CertificateKey, CertificateInfo]]
     state: NotRequired[TrustpointState]
 
 
@@ -78,7 +88,7 @@ class ShowCryptoPkiTrustpointStatusResult(TypedDict):
     Keyed by trustpoint name.
     """
 
-    trustpoints: dict[str, TrustpointEntry]
+    trustpoints: dict[TrustpointName, TrustpointEntry]
 
 
 def _normalize_cert_type(raw: str) -> str:
@@ -234,7 +244,10 @@ def _try_parse_state_section(
 
 @register(OS.CISCO_IOSXE, "show crypto pki trustpoint status")
 class ShowCryptoPkiTrustpointStatusParser(
-    BaseParser["ShowCryptoPkiTrustpointStatusResult"],
+    BaseParser[
+        "ShowCryptoPkiTrustpointStatusResult",
+        "ShowCryptoPkiTrustpointStatusResultWithNulls",
+    ],
 ):
     """Parser for 'show crypto pki trustpoint status' on IOS-XE."""
 

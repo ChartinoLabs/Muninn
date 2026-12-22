@@ -1,12 +1,17 @@
 """Parser for 'show interfaces summary vlan' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_interfaces_summary_vlan import (
+        ShowInterfacesSummaryVlanResultWithNulls,
+    )
 
 # Matches "Total number of Vlan interfaces: <N>"
 _TOTAL_RE = re.compile(
@@ -32,7 +37,7 @@ class ShowInterfacesSummaryVlanResult(TypedDict):
     """
 
     total: int
-    configured_vlans: list[int]
+    configured_vlans: NotRequired[list[int]]
 
 
 def _parse_vlan_ids(lines: list[str], start: int) -> list[int]:
@@ -56,7 +61,9 @@ def _parse_vlan_ids(lines: list[str], start: int) -> list[int]:
 
 @register(OS.CISCO_IOSXE, "show interfaces summary vlan")
 class ShowInterfacesSummaryVlanParser(
-    BaseParser[ShowInterfacesSummaryVlanResult],
+    BaseParser[
+        ShowInterfacesSummaryVlanResult, "ShowInterfacesSummaryVlanResultWithNulls"
+    ],
 ):
     """Parser for 'show interfaces summary vlan' on Cisco IOS-XE."""
 
@@ -80,7 +87,7 @@ class ShowInterfacesSummaryVlanParser(
         """
         lines = output.splitlines()
         total: int | None = None
-        configured_vlans: list[int] = []
+        configured_vlans: list[int] | None = None
 
         for idx, line in enumerate(lines):
             total_match = _TOTAL_RE.match(line)
@@ -96,7 +103,7 @@ class ShowInterfacesSummaryVlanParser(
             msg = "Missing 'Total number of Vlan interfaces' line in output"
             raise ValueError(msg)
 
-        return ShowInterfacesSummaryVlanResult(
-            total=total,
-            configured_vlans=configured_vlans,
-        )
+        result = ShowInterfacesSummaryVlanResult(total=total)
+        if configured_vlans is not None or total == 0:
+            result["configured_vlans"] = configured_vlans or []
+        return result

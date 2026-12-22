@@ -1,14 +1,20 @@
 """Parser for 'show rsvp neighbors' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rsvp_neighbors import (
+        ShowRsvpNeighborsResultWithNulls,
+    )
 
 
 class RsvpInterfaceNeighborEntry(TypedDict):
@@ -20,11 +26,11 @@ class RsvpInterfaceNeighborEntry(TypedDict):
 class RsvpGlobalNeighborEntry(TypedDict):
     """Schema for a single RSVP global neighbor."""
 
-    interfaces: dict[str, RsvpInterfaceNeighborEntry]
+    interfaces: NotRequired[dict[LocalInterface, RsvpInterfaceNeighborEntry]]
 
 
 # Top-level result keyed by global neighbor address.
-ShowRsvpNeighborsResult = dict[str, RsvpGlobalNeighborEntry]
+ShowRsvpNeighborsResult = dict[NeighborAddress, RsvpGlobalNeighborEntry]
 
 # "Global Neighbor: 10.100.100.120"
 _GLOBAL_NEIGHBOR_PATTERN = re.compile(
@@ -38,7 +44,9 @@ _INTERFACE_NEIGHBOR_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show rsvp neighbors")
-class ShowRsvpNeighborsParser(BaseParser["ShowRsvpNeighborsResult"]):
+class ShowRsvpNeighborsParser(
+    BaseParser["ShowRsvpNeighborsResult", "ShowRsvpNeighborsResultWithNulls"]
+):
     """Parser for 'show rsvp neighbors' command on IOS-XR.
 
     Parses RSVP neighbor information, grouping interface neighbors
@@ -68,10 +76,14 @@ class ShowRsvpNeighborsParser(BaseParser["ShowRsvpNeighborsResult"]):
             global_match = _GLOBAL_NEIGHBOR_PATTERN.match(line.strip())
             if global_match:
                 current_global = global_match.group("global_neighbor")
-                result.setdefault(current_global, {"interfaces": {}})
+                result.setdefault(current_global, {})
                 continue
 
             if current_global is None:
+                continue
+
+            if line.split() == ["Interface", "Neighbor", "Interface"]:
+                result[current_global].setdefault("interfaces", {})
                 continue
 
             intf_match = _INTERFACE_NEIGHBOR_PATTERN.match(line)
@@ -79,10 +91,11 @@ class ShowRsvpNeighborsParser(BaseParser["ShowRsvpNeighborsResult"]):
                 interface_raw = intf_match.group("interface").strip()
                 interface = canonical_interface_name(interface_raw, os=OS.CISCO_IOSXR)
                 intf_neighbor = intf_match.group("intf_neighbor")
-                if interface in result[current_global]["interfaces"]:
+                interfaces = result[current_global].setdefault("interfaces", {})
+                if interface in interfaces:
                     msg = "Duplicate RSVP interface for global neighbor"
                     raise ValueError(msg)
-                result[current_global]["interfaces"][interface] = {
+                interfaces[interface] = {
                     "interface_neighbor": intf_neighbor,
                 }
 

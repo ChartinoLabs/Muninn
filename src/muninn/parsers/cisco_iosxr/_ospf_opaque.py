@@ -1,11 +1,21 @@
 """OSPF opaque area traffic engineering and segment routing data."""
 
 import re
-from typing import Required, TypedDict, cast
+from typing import Annotated, Required, TypedDict, cast
 
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE, IPV4_PREFIX
+from muninn.schema import SchemaDoc
 
 from ._ospf import fields, insert, sections
+
+Priority = Annotated[str, SchemaDoc("Bandwidth priority number.")]
+EagIndex = Annotated[str, SchemaDoc("Extended administrative group index.")]
+TlvType = Annotated[str, SchemaDoc("TLV or sub-TLV name.")]
+PrefixOrLabel = Annotated[str, SchemaDoc("IP prefix or segment routing label.")]
+LinkOrTopology = Annotated[str, SchemaDoc("Link ID or OSPF multi-topology ID.")]
+DataOrAlgorithm = Annotated[
+    str, SchemaDoc("Link data or segment routing algorithm number.")
+]
 
 
 class TeLink(TypedDict, total=False):
@@ -23,8 +33,8 @@ class TeLink(TypedDict, total=False):
     remote_id: int
     eag_length: int
     network_type: Required[str]
-    priority_bandwidth_bytes_per_second: dict[str, int]
-    eag: dict[str, int]
+    priority_bandwidth_bytes_per_second: dict[Priority, int]
+    eag: dict[EagIndex, int]
 
 
 _TELINK = {
@@ -75,7 +85,10 @@ class Tlv(TypedDict, total=False):
     sub_tlvs: "TlvTable"
 
 
-TlvTable = dict[str, Tlv | dict[str, Tlv] | dict[str, dict[str, Tlv]]]
+TlvTable = dict[
+    TlvType,
+    Tlv | dict[PrefixOrLabel, Tlv] | dict[LinkOrTopology, dict[DataOrAlgorithm, Tlv]],
+]
 
 
 _TLV = {

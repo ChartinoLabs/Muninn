@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_vrf_all_all_nexthop_database import (
+        ShowBgpVrfAllAllNexthopDatabaseResultWithNulls,
+    )
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -26,33 +34,33 @@ class NextHopEntry(TypedDict):
 
     refcount: int
     igp_cost: int
-    igp_route_type: int
-    igp_preference: int
-    attached: bool
-    local: bool
-    reachable: bool
-    labeled: bool
-    filtered: bool
-    pending_update: bool
-    resolve_time: str
-    rib_route: str
-    metric_next_advertise: str
-    rnh_epoch: int
-    attached_nexthops: NotRequired[dict[str, AttachedNexthopEntry]]
+    igp_route_type: NotRequired[int]
+    igp_preference: NotRequired[int]
+    attached: NotRequired[bool]
+    local: NotRequired[bool]
+    reachable: NotRequired[bool]
+    labeled: NotRequired[bool]
+    filtered: NotRequired[bool]
+    pending_update: NotRequired[bool]
+    resolve_time: NotRequired[str]
+    rib_route: NotRequired[str]
+    metric_next_advertise: NotRequired[str]
+    rnh_epoch: NotRequired[int]
+    attached_nexthops: NotRequired[dict[NextHopAddress, AttachedNexthopEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
     """Schema for an address family within a VRF."""
 
-    trigger_delay_critical: int
-    trigger_delay_non_critical: int
-    next_hops: NotRequired[dict[str, NextHopEntry]]
+    trigger_delay_critical: NotRequired[int]
+    trigger_delay_non_critical: NotRequired[int]
+    next_hops: NotRequired[dict[NextHopAddress, NextHopEntry]]
 
 
 class ShowBgpVrfAllAllNexthopDatabaseResult(TypedDict):
     """Schema for 'show bgp vrf all all nexthop-database' parsed output."""
 
-    vrfs: dict[str, dict[str, AddressFamilyEntry]]
+    vrfs: dict[VrfName, dict[AddressFamily, AddressFamilyEntry]]
 
 
 # ---------------------------------------------------------------------------
@@ -102,14 +110,7 @@ _FLAG_NEGATIVE: dict[str, str] = {
 
 def _parse_flags(flags_str: str) -> dict[str, bool]:
     """Parse the nexthop flags string into boolean fields."""
-    flags: dict[str, bool] = {
-        "attached": False,
-        "local": False,
-        "reachable": False,
-        "labeled": False,
-        "filtered": False,
-        "pending_update": False,
-    }
+    flags: dict[str, bool] = {}
     tokens = flags_str.split()
     for token in tokens:
         if token in _FLAG_POSITIVE:
@@ -119,29 +120,6 @@ def _parse_flags(flags_str: str) -> dict[str, bool]:
     return flags
 
 
-def _finalize_nexthop(nh_entry: dict[str, Any]) -> NextHopEntry:
-    """Build a NextHopEntry from collected fields, applying defaults."""
-    result: NextHopEntry = {
-        "refcount": int(nh_entry.get("refcount", 0)),
-        "igp_cost": int(nh_entry.get("igp_cost", 0)),
-        "igp_route_type": int(nh_entry.get("igp_route_type", 0)),
-        "igp_preference": int(nh_entry.get("igp_preference", 0)),
-        "attached": bool(nh_entry.get("attached", False)),
-        "local": bool(nh_entry.get("local", False)),
-        "reachable": bool(nh_entry.get("reachable", False)),
-        "labeled": bool(nh_entry.get("labeled", False)),
-        "filtered": bool(nh_entry.get("filtered", False)),
-        "pending_update": bool(nh_entry.get("pending_update", False)),
-        "resolve_time": str(nh_entry.get("resolve_time", "")),
-        "rib_route": str(nh_entry.get("rib_route", "")),
-        "metric_next_advertise": str(nh_entry.get("metric_next_advertise", "")),
-        "rnh_epoch": int(nh_entry.get("rnh_epoch", 0)),
-    }
-    if "attached_nexthops" in nh_entry:
-        result["attached_nexthops"] = nh_entry["attached_nexthops"]
-    return result
-
-
 def _flush_nexthop(
     current_nh_addr: str | None,
     current_nh: dict[str, Any],
@@ -149,7 +127,7 @@ def _flush_nexthop(
 ) -> None:
     """Flush the current next-hop entry into the next_hops dict."""
     if current_nh_addr is not None:
-        next_hops[current_nh_addr] = _finalize_nexthop(current_nh)
+        next_hops[current_nh_addr] = cast(NextHopEntry, current_nh)
 
 
 def _flush_af(
@@ -237,10 +215,7 @@ def _handle_vrf_af_header(
 
     state.vrf = m.group(1)
     state.af_name = m.group(2).lower()
-    state.af_entry = {
-        "trigger_delay_critical": 0,
-        "trigger_delay_non_critical": 0,
-    }
+    state.af_entry = {}
     state.next_hops = {}
 
 
@@ -280,7 +255,10 @@ def _process_line(
 
 @register(OS.CISCO_NXOS, "show bgp vrf all all nexthop-database")
 class ShowBgpVrfAllAllNexthopDatabaseParser(
-    BaseParser["ShowBgpVrfAllAllNexthopDatabaseResult"],
+    BaseParser[
+        "ShowBgpVrfAllAllNexthopDatabaseResult",
+        "ShowBgpVrfAllAllNexthopDatabaseResultWithNulls",
+    ],
 ):
     """Parser for 'show bgp vrf all all nexthop-database' on NX-OS.
 

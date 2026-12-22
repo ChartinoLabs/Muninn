@@ -1,19 +1,28 @@
 """Parser for 'show controllers fabric fia errors ingress location' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_fabric_fia_errors_ingress_location import (  # noqa: E501
+        ShowControllersFabricFiaErrorsIngressLocationResultWithNulls,
+    )
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
+FiaNumber = Annotated[str, SchemaDoc("FIA instance number.")]
 
 
 class FiaErrorCounter(TypedDict):
     """Schema for a single FIA error counter."""
 
     category: str
-    counters: dict[str, int]
+    counters: dict[CounterName, int]
 
 
 class ShowControllersFabricFiaErrorsIngressLocationResult(TypedDict):
@@ -23,7 +32,7 @@ class ShowControllersFabricFiaErrorsIngressLocationResult(TypedDict):
     Each FIA instance contains a category string and a dict of counter name to value.
     """
 
-    fia_instances: dict[str, FiaErrorCounter]
+    fia_instances: dict[FiaNumber, FiaErrorCounter]
 
 
 @register(
@@ -31,7 +40,10 @@ class ShowControllersFabricFiaErrorsIngressLocationResult(TypedDict):
     r"show controllers fabric fia errors ingress location (?P<location>\S+)",
 )
 class ShowControllersFabricFiaErrorsIngressLocationParser(
-    BaseParser[ShowControllersFabricFiaErrorsIngressLocationResult],
+    BaseParser[
+        ShowControllersFabricFiaErrorsIngressLocationResult,
+        "ShowControllersFabricFiaErrorsIngressLocationResultWithNulls",
+    ],
 ):
     """Parser for 'show controllers fabric fia errors ingress location' on IOS-XR.
 

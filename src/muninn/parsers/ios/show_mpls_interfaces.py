@@ -1,14 +1,18 @@
 """Parser for 'show mpls interfaces' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_mpls_interfaces import ShowMplsInterfacesResultWithNulls
 
 
 class MplsInterfaceEntry(TypedDict):
@@ -25,7 +29,7 @@ class MplsInterfaceEntry(TypedDict):
 class ShowMplsInterfacesResult(TypedDict):
     """Schema for 'show mpls interfaces' parsed output."""
 
-    interfaces: dict[str, MplsInterfaceEntry]
+    interfaces: dict[InterfaceName, MplsInterfaceEntry]
 
 
 # Data row: interface, Yes/No (optional protocol), four Yes/No fields
@@ -48,7 +52,9 @@ def _to_bool(value: str) -> bool:
 @register(OS.CISCO_IOSXE, "show mpls interfaces")
 @register(OS.CISCO_IOSXE, rf"show mpls interfaces (?P<interface>{INTERFACE_NAME})")
 @register(OS.CISCO_IOS, "show mpls interfaces")
-class ShowMplsInterfacesParser(BaseParser[ShowMplsInterfacesResult]):
+class ShowMplsInterfacesParser(
+    BaseParser[ShowMplsInterfacesResult, "ShowMplsInterfacesResultWithNulls"]
+):
     """Parser for 'show mpls interfaces' on IOS and IOS-XE.
 
     Parses the tabular output into a dict keyed by canonical interface name.

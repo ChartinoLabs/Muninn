@@ -1,13 +1,17 @@
 """Parser for 'show standby brief' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_standby_brief import ShowStandbyBriefResultWithNulls
 
 # Header line that marks the start of tabular data
 _HEADER_RE = re.compile(
@@ -32,27 +36,34 @@ _CONTINUATION_RE = re.compile(r"^\s{10,}(?P<virtual_ip>\S+)\s*$")
 _UNKNOWN_VALUE = "unknown"
 
 
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
+
+
 class HsrpGroupEntry(TypedDict):
     """Schema for a single HSRP group entry."""
 
     priority: int
     preempt: bool
     state: str
-    active: NotRequired[str]
-    standby: NotRequired[str]
+    active: NotRequired[
+        Annotated[str, SchemaDoc("Active router's IP address or `local`.")]
+    ]
+    standby: NotRequired[
+        Annotated[str, SchemaDoc("Standby router's IP address or `local`.")]
+    ]
     virtual_ip: NotRequired[str]
 
 
 class HsrpInterfaceBriefEntry(TypedDict):
     """HSRP groups keyed by group number under one interface."""
 
-    groups: dict[str, HsrpGroupEntry]
+    groups: dict[GroupNumber, HsrpGroupEntry]
 
 
 class ShowStandbyBriefResult(TypedDict):
     """Schema for 'show standby brief' parsed output."""
 
-    interfaces: dict[str, HsrpInterfaceBriefEntry]
+    interfaces: dict[InterfaceName, HsrpInterfaceBriefEntry]
 
 
 def _is_known(value: str | None) -> bool:
@@ -142,7 +153,9 @@ def _parse_data_lines(lines: list[str]) -> dict[str, HsrpInterfaceBriefEntry]:
 
 @register(OS.CISCO_IOS, "show standby brief")
 @register(OS.CISCO_IOSXE, "show standby brief")
-class ShowStandbyBriefParser(BaseParser[ShowStandbyBriefResult]):
+class ShowStandbyBriefParser(
+    BaseParser[ShowStandbyBriefResult, "ShowStandbyBriefResultWithNulls"]
+):
     """Parser for 'show standby brief' on IOS/IOS-XE.
 
     Parses the HSRP group summary table showing interface, group number,

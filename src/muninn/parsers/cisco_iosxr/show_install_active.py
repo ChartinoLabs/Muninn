@@ -1,12 +1,18 @@
 """Parser for 'show install active' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_active import (
+        ShowInstallActiveResultWithNulls,
+    )
 
 
 class NodeInfo(TypedDict):
@@ -14,7 +20,7 @@ class NodeInfo(TypedDict):
 
     node_type: str
     boot_partition: NotRequired[str]
-    active_packages: list[str]
+    active_packages: NotRequired[list[str]]
 
 
 class ShowInstallActiveResult(TypedDict):
@@ -27,11 +33,13 @@ class ShowInstallActiveResult(TypedDict):
     """
 
     label: NotRequired[str]
-    nodes: dict[str, NodeInfo]
+    nodes: dict[NodeLocation, NodeInfo]
 
 
 @register(OS.CISCO_IOSXR, "show install active")
-class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
+class ShowInstallActiveParser(
+    BaseParser[ShowInstallActiveResult, "ShowInstallActiveResultWithNulls"]
+):
     """Parser for 'show install active' command on Cisco IOS-XR.
 
     Parses the active installed packages per node/location, including
@@ -43,7 +51,7 @@ class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
     _LABEL = re.compile(r"^Label\s*:\s*(?P<label>\S+)")
     _NODE = re.compile(r"^Node\s+(?P<location>\S+)\s+\[(?P<node_type>[^\]]+)\]")
     _BOOT_PARTITION = re.compile(r"^\s+Boot Partition:\s+(?P<partition>\S+)")
-    _ACTIVE_PACKAGES_COUNT = re.compile(r"^\s+Active Packages:\s+\d+")
+    _ACTIVE_PACKAGES_COUNT = re.compile(r"^\s+Active Packages:\s+(?P<count>\d+)")
     _PACKAGE = re.compile(r"^\s{8}(?P<package>.+\S)")
 
     @classmethod
@@ -64,12 +72,16 @@ class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
                 nodes[current_node]["boot_partition"] = match.group("partition")
             return current_node, in_packages
 
-        if cls._ACTIVE_PACKAGES_COUNT.match(line):
+        if count := cls._ACTIVE_PACKAGES_COUNT.match(line):
+            if current_node is not None and int(count["count"]) == 0:
+                nodes[current_node].setdefault("active_packages", [])
             return current_node, True
 
         if in_packages and current_node is not None:
             if match := cls._PACKAGE.match(line):
-                nodes[current_node]["active_packages"].append(match.group("package"))
+                nodes[current_node].setdefault("active_packages", []).append(
+                    match.group("package")
+                )
 
         return current_node, in_packages
 
@@ -104,7 +116,6 @@ class ShowInstallActiveParser(BaseParser[ShowInstallActiveResult]):
                 current_node = match.group("location")
                 nodes[current_node] = NodeInfo(
                     node_type=match.group("node_type"),
-                    active_packages=[],
                 )
                 in_packages = False
                 continue

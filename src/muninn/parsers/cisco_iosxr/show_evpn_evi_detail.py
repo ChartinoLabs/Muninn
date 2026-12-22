@@ -2,12 +2,18 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Evi
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_evi_detail import (
+        ShowEvpnEviDetailResultWithNulls,
+    )
 
 
 class MulticastSettings(TypedDict):
@@ -62,7 +68,7 @@ class ShowEvpnEviDetailResult(TypedDict):
     its corresponding detail entry.
     """
 
-    evi_entries: dict[str, EvpnEviDetailEntry]
+    evi_entries: dict[Evi, EvpnEviDetailEntry]
 
 
 # EVI header row pattern (same as brief output header):
@@ -314,7 +320,9 @@ def _parse_evi_block(
 
 @register(OS.CISCO_IOSXR, r"show evpn evi vpn-id (?P<evi>\d+) detail")
 @register(OS.CISCO_IOSXR, "show evpn evi detail")
-class ShowEvpnEviDetailParser(BaseParser["ShowEvpnEviDetailResult"]):
+class ShowEvpnEviDetailParser(
+    BaseParser["ShowEvpnEviDetailResult", "ShowEvpnEviDetailResultWithNulls"]
+):
     """Parser for 'show evpn evi detail' command on IOS-XR.
 
     Parses the detailed EVPN EVI output including per-EVI settings such as

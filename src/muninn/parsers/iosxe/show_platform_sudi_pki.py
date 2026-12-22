@@ -1,13 +1,22 @@
 """Parser for 'show platform sudi pki' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_sudi_pki import (
+        ShowPlatformSudiPkiResultWithNulls,
+    )
+
+
+IssuerName = Annotated[str, SchemaDoc("SUDI certificate issuer's common name.")]
 
 
 class SudiIssuerEntry(TypedDict):
@@ -23,7 +32,7 @@ class ShowPlatformSudiPkiResult(TypedDict):
     """
 
     certificate_status: NotRequired[str]
-    issuers: dict[str, SudiIssuerEntry]
+    issuers: NotRequired[dict[IssuerName, SudiIssuerEntry]]
 
 
 # 'Cisco Manufacturing CA III' certificate : Enabled
@@ -67,7 +76,9 @@ def _extract_issuer(line: str) -> tuple[str, SudiIssuerEntry] | None:
 
 
 @register(OS.CISCO_IOSXE, "show platform sudi pki")
-class ShowPlatformSudiPkiParser(BaseParser["ShowPlatformSudiPkiResult"]):
+class ShowPlatformSudiPkiParser(
+    BaseParser["ShowPlatformSudiPkiResult", "ShowPlatformSudiPkiResultWithNulls"]
+):
     """Parser for 'show platform sudi pki' command.
 
     Example output::
@@ -102,10 +113,12 @@ class ShowPlatformSudiPkiParser(BaseParser["ShowPlatformSudiPkiResult"]):
             ValueError: If no SUDI PKI data is found.
         """
         issuers: dict[str, SudiIssuerEntry] = {}
-        result = ShowPlatformSudiPkiResult(issuers=issuers)
+        result = ShowPlatformSudiPkiResult()
 
         for line in output.splitlines():
             stripped = line.strip()
+            if stripped.startswith(_TABLE_HEADER_PREFIX):
+                result["issuers"] = issuers
             if _is_skippable(stripped):
                 continue
 
@@ -118,7 +131,9 @@ class ShowPlatformSudiPkiParser(BaseParser["ShowPlatformSudiPkiResult"]):
             if issuer:
                 issuers[issuer[0]] = issuer[1]
 
-        if not issuers and "certificate_status" not in result:
+        if issuers:
+            result["issuers"] = issuers
+        elif "certificate_status" not in result:
             msg = "No SUDI PKI data found in output"
             raise ValueError(msg)
 

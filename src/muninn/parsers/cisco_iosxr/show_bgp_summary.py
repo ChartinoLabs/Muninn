@@ -4,34 +4,38 @@ IOS-XR ``show bgp summary`` displays BGP process information followed by a
 neighbor table.  The output may be preceded by an optional timestamp line and
 may contain one or more Address Family sections within a BGP instance.
 
-This parser produces a flat structure when no address-family sections are
-present (the common ``show bgp summary`` case) or a per-address-family
-structure when multiple AF blocks appear.
+Printed address family headings take precedence over the command family.
 """
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_summary import ShowBgpSummaryResultWithNulls
 
 
 class NeighborEntry(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 
-    spk: int
+    spk: NotRequired[int]
     remote_as: str
-    msg_rcvd: int
-    msg_sent: int
-    tbl_ver: int
-    in_queue: int
-    out_queue: int
+    msg_rcvd: NotRequired[int]
+    msg_sent: NotRequired[int]
+    tbl_ver: NotRequired[int]
+    in_queue: NotRequired[int]
+    out_queue: NotRequired[int]
     up_down: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class ProcessEntry(TypedDict):
@@ -61,13 +65,13 @@ class AddressFamilyEntry(TypedDict):
     scan_interval: NotRequired[int]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowBgpSummaryResult(TypedDict):
     """Schema for 'show bgp summary' parsed output on IOS-XR."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 # ---------------------------------------------------------------------------
@@ -172,19 +176,6 @@ def _parse_process_line(line: str) -> ProcessEntry | None:
     }
 
 
-def _safe_int(value: str) -> int:
-    """Convert a string to int, treating non-numeric placeholders as 0.
-
-    IOS-XR displays ``--`` for numeric fields (TblVer, MsgRcvd, MsgSent, etc.)
-    when a BGP neighbor is not in Established state.  This helper treats any
-    non-numeric token as 0.
-    """
-    try:
-        return int(value)
-    except ValueError:
-        return 0
-
-
 def _complete_neighbor(
     neighbors: dict[str, NeighborEntry],
     address: str,
@@ -199,17 +190,25 @@ def _complete_neighbor(
     min_tokens = 9
     if len(tokens) < min_tokens:
         return
-    neighbors[address] = {
-        "spk": _safe_int(tokens[0]),
+    entry: NeighborEntry = {
         "remote_as": tokens[1],
-        "msg_rcvd": _safe_int(tokens[2]),
-        "msg_sent": _safe_int(tokens[3]),
-        "tbl_ver": _safe_int(tokens[4]),
-        "in_queue": _safe_int(tokens[5]),
-        "out_queue": _safe_int(tokens[6]),
         "up_down": tokens[7],
         "state_pfxrcd": " ".join(tokens[8:]),
     }
+    # Inactive neighbors can have "--" in place of numeric counters.
+    for key, index in (
+        ("spk", 0),
+        ("msg_rcvd", 2),
+        ("msg_sent", 3),
+        ("tbl_ver", 4),
+        ("in_queue", 5),
+        ("out_queue", 6),
+    ):
+        try:
+            entry[key] = int(tokens[index])
+        except ValueError:
+            continue
+    neighbors[address] = entry
 
 
 def _flush_neighbor(
@@ -232,7 +231,7 @@ def _is_section_boundary(stripped: str) -> bool:
     )
 
 
-def _extract_neighbor_lines(lines: list[str]) -> list[str]:
+def _extract_neighbor_lines(lines: list[str]) -> list[str] | None:
     """Extract only the raw lines belonging to the neighbor table."""
     result: list[str] = []
     in_section = False
@@ -246,10 +245,10 @@ def _extract_neighbor_lines(lines: list[str]) -> list[str]:
         if _is_section_boundary(stripped):
             break
         result.append(line)
-    return result
+    return result if in_section else None
 
 
-def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry] | None:
     """Parse neighbor table lines.
 
     Handles IOS-XR wrapping patterns:
@@ -264,7 +263,10 @@ def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
     current_addr: str | None = None
     current_tokens: list[str] = []
 
-    for line in _extract_neighbor_lines(lines):
+    rows = _extract_neighbor_lines(lines)
+    if rows is None:
+        return None
+    for line in rows:
         stripped = line.strip()
         if not stripped:
             _flush_neighbor(neighbors, current_addr, current_tokens)
@@ -387,8 +389,9 @@ def _parse_af_block(lines: list[str]) -> AddressFamilyEntry:
         "router_id": str(router_id),
         "local_as": str(local_as),
         "main_routing_table_version": int(str(main_rt_version)),
-        "neighbors": neighbors,
     }
+    if neighbors is not None:
+        result["neighbors"] = neighbors
 
     # Add optional fields
     optional_keys = (
@@ -410,18 +413,11 @@ def _parse_af_block(lines: list[str]) -> AddressFamilyEntry:
     return result
 
 
-def _split_af_sections(
+def split_af_sections(
     lines: list[str],
+    command_family: str,
 ) -> list[tuple[str, list[str]]]:
-    """Split lines into address-family sections.
-
-    Returns a list of (af_name, lines) tuples.  If no explicit
-    ``Address Family:`` headers exist, the entire block is treated as
-    a single section named ``default``.
-    """
-    # Default AF name used when there is no explicit Address Family header
-    default_af_name = "default"
-
+    """Use the command family only when the output has no family headings."""
     sections: list[tuple[str, list[str]]] = []
     current_af: str | None = None
     current_lines: list[str] = []
@@ -442,24 +438,15 @@ def _split_af_sections(
     if has_af_header and current_af is not None:
         sections.append((current_af, current_lines))
     elif not has_af_header:
-        # No AF headers found — treat everything as default
-        sections.append((default_af_name, lines))
+        sections.append((command_family, lines))
 
     return sections
 
 
-@register(OS.CISCO_IOSXR, "show bgp ipv4 labeled-unicast summary")
-@register(OS.CISCO_IOSXR, "show bgp l2vpn vpws summary")
-@register(OS.CISCO_IOSXR, "show bgp l2vpn vpls summary")
-@register(OS.CISCO_IOSXR, "show bgp summary")
-class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
-    """Parser for 'show bgp summary' on Cisco IOS-XR.
+class BgpSummaryMixin:
+    """Parse IOS-XR summary tables with or without address family headings."""
 
-    Parses BGP process information, speaker table, and neighbor summary
-    table.  Supports both single-AF and multi-AF output formats, as well
-    as IPv6 neighbor address wrapping.
-    """
-
+    command_family: ClassVar[str]
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
 
     # Compiled regex patterns as class attributes
@@ -496,7 +483,7 @@ class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
                 continue
             cleaned.append(line)
 
-        af_sections = _split_af_sections(cleaned)
+        af_sections = split_af_sections(cleaned, cls.command_family)
 
         if not af_sections:
             msg = "No BGP summary data found in output"
@@ -508,3 +495,39 @@ class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
             address_families[af_name] = af_entry
 
         return {"address_families": address_families}
+
+
+@register(OS.CISCO_IOSXR, "show bgp summary")
+class ShowBgpSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp summary' on Cisco IOS-XR."""
+
+    command_family = "IPv4 Unicast"
+
+
+@register(OS.CISCO_IOSXR, "show bgp ipv4 labeled-unicast summary")
+class ShowBgpIpv4LabeledUnicastSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp ipv4 labeled-unicast summary' on Cisco IOS-XR."""
+
+    command_family = "IPv4 Labeled-unicast"
+
+
+@register(OS.CISCO_IOSXR, "show bgp l2vpn vpws summary")
+class ShowBgpL2vpnVpwsSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp l2vpn vpws summary' on Cisco IOS-XR."""
+
+    command_family = "L2VPN VPWS"
+
+
+@register(OS.CISCO_IOSXR, "show bgp l2vpn vpls summary")
+class ShowBgpL2vpnVplsSummaryParser(
+    BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
+    """Parse 'show bgp l2vpn vpls summary' on Cisco IOS-XR."""
+
+    command_family = "L2VPN VPLS"

@@ -1,14 +1,35 @@
 """Parser for 'show ip nat statistics' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_nat_statistics import (
+        ShowIpNatStatisticsResultWithNulls,
+    )
+
+FirstAddress = Annotated[str, SchemaDoc("First IP address in the range.")]
+MappingDirection = Annotated[
+    str,
+    SchemaDoc(
+        "NAT mapping direction, such as `inside_source`, or `unknown` if omitted."
+    ),
+]
+MappingKey = Annotated[
+    str,
+    SchemaDoc(
+        "Mapping ID or, if absent, the access list or route map keyword and name."
+    ),
+]
+NatPoolName = Annotated[str, SchemaDoc("NAT pool name.")]
 
 
 class AddressRange(TypedDict):
@@ -23,7 +44,7 @@ class NatPool(TypedDict):
 
     id: NotRequired[int]
     netmask: str
-    address_ranges: NotRequired[dict[str, AddressRange]]
+    address_ranges: NotRequired[dict[FirstAddress, AddressRange]]
     type: NotRequired[str]
     total_addresses: NotRequired[int]
     allocated_addresses: NotRequired[int]
@@ -84,8 +105,10 @@ class ShowIpNatStatisticsResult(TypedDict):
     expired_translations: NotRequired[int]
     # Keyed by direction, then by ``[Id: N]``; older IOS omits the id, in which
     # case the mapping is keyed by its reference (e.g. ``access-list 1``).
-    dynamic_mappings: NotRequired[dict[str, dict[str, DynamicMapping]]]
-    pools: NotRequired[dict[str, NatPool]]
+    dynamic_mappings: NotRequired[
+        dict[MappingDirection, dict[MappingKey, DynamicMapping]]
+    ]
+    pools: NotRequired[dict[NatPoolName, NatPool]]
     total_doors: NotRequired[int]
     appl_doors: NotRequired[int]
     normal_doors: NotRequired[int]
@@ -329,7 +352,9 @@ def _parse_line(line: str, state: _State, result: dict) -> None:
 
 @register(OS.CISCO_IOS, "show ip nat statistics")
 @register(OS.CISCO_IOSXE, "show ip nat statistics")
-class ShowIpNatStatisticsParser(BaseParser[ShowIpNatStatisticsResult]):
+class ShowIpNatStatisticsParser(
+    BaseParser[ShowIpNatStatisticsResult, "ShowIpNatStatisticsResultWithNulls"]
+):
     """Parser for 'show ip nat statistics' on IOS and IOS-XE.
 
     Example output::

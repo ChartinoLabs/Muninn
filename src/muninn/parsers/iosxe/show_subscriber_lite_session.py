@@ -1,13 +1,19 @@
 """Parser for 'show subscriber lite-session' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SourceAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_subscriber_lite_session import (
+        ShowSubscriberLiteSessionResultWithNulls,
+    )
 
 
 class SubscriberLiteSessionEntry(TypedDict):
@@ -24,8 +30,8 @@ class SubscriberLiteSessionEntry(TypedDict):
 class ShowSubscriberLiteSessionResult(TypedDict):
     """Schema for 'show subscriber lite-session' parsed output."""
 
-    total_lite_sessions_up: int
-    sessions: dict[str, SubscriberLiteSessionEntry]
+    total_lite_sessions_up: NotRequired[int]
+    sessions: NotRequired[dict[SourceAddress, SubscriberLiteSessionEntry]]
 
 
 _TOTAL_RE = re.compile(r"^Total lite sessions up:\s*(\d+)\s*$", re.I)
@@ -50,7 +56,11 @@ def _parse_lite_row(line: str) -> SubscriberLiteSessionEntry | None:
 
 
 @register(OS.CISCO_IOSXE, "show subscriber lite-session")
-class ShowSubscriberLiteSessionParser(BaseParser[ShowSubscriberLiteSessionResult]):
+class ShowSubscriberLiteSessionParser(
+    BaseParser[
+        ShowSubscriberLiteSessionResult, "ShowSubscriberLiteSessionResultWithNulls"
+    ]
+):
     """Parser for 'show subscriber lite-session' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -58,7 +68,7 @@ class ShowSubscriberLiteSessionParser(BaseParser[ShowSubscriberLiteSessionResult
     @classmethod
     def parse(cls, output: str) -> ShowSubscriberLiteSessionResult:
         """Parse 'show subscriber lite-session' output."""
-        total = 0
+        total = None
         sessions: dict[str, SubscriberLiteSessionEntry] = {}
         for line in output.splitlines():
             line = line.strip()
@@ -73,7 +83,12 @@ class ShowSubscriberLiteSessionParser(BaseParser[ShowSubscriberLiteSessionResult
             row = _parse_lite_row(line)
             if row:
                 sessions[row["src_ip"]] = row
-        if total == 0 and not sessions:
+        if total is None and not sessions:
             msg = "No lite session data parsed"
             raise ValueError(msg)
-        return {"total_lite_sessions_up": total, "sessions": sessions}
+        result = ShowSubscriberLiteSessionResult()
+        if total is not None:
+            result["total_lite_sessions_up"] = total
+        if sessions or total == 0:
+            result["sessions"] = sessions
+        return result

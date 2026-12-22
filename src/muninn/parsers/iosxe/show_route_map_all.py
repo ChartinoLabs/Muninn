@@ -1,12 +1,18 @@
 """Parser for 'show route-map all' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_route_map_all import ShowRouteMapAllResultWithNulls
+
+RouteMapName = Annotated[str, SchemaDoc("Route map name.")]
 
 
 class RouteMapClauseEntry(TypedDict):
@@ -27,7 +33,7 @@ class ShowRouteMapAllResult(TypedDict):
     mapped to their clause entries.
     """
 
-    route_maps: dict[str, dict[str, RouteMapClauseEntry]]
+    route_maps: dict[RouteMapName, dict[SequenceNumber, RouteMapClauseEntry]]
 
 
 # Route-map header: route-map NAME, permit/deny, sequence N
@@ -145,7 +151,9 @@ def _parse_entry(
 
 
 @register(OS.CISCO_IOSXE, "show route-map all")
-class ShowRouteMapAllParser(BaseParser[ShowRouteMapAllResult]):
+class ShowRouteMapAllParser(
+    BaseParser[ShowRouteMapAllResult, "ShowRouteMapAllResultWithNulls"]
+):
     """Parser for 'show route-map all' command.
 
     Example output:

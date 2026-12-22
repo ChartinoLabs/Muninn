@@ -1,12 +1,19 @@
 """Parse IOS-XE show sdm prefer output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdm_prefer import ShowSdmPreferResultWithNulls
+
+FeatureName = Annotated[str, SchemaDoc("Feature name.")]
+ResourceName = Annotated[str, SchemaDoc("Resource name.")]
 
 
 class Scale(TypedDict):
@@ -24,8 +31,8 @@ class ShowSdmPreferResult(TypedDict):
     """Template features, resource totals and footnotes."""
 
     template: str
-    features: dict[str, Scale]
-    resources: NotRequired[dict[str, int]]
+    features: dict[FeatureName, Scale]
+    resources: NotRequired[dict[ResourceName, int]]
     notes: NotRequired[list[str]]
 
 
@@ -73,6 +80,13 @@ def _resource(line: str, resources: dict[str, int]) -> None:
     resources[name] = int(value)
 
 
+def _programmed(line: str, current: Scale | None) -> None:
+    if not current or "resource_programmed" in current:
+        raise ValueError(f"Unmatched resource: {line}")
+    if value := line.partition(":")[2].strip():
+        current["resource_programmed"] = value
+
+
 def _rows(lines: list[str], result: ShowSdmPreferResult) -> None:
     features = result["features"]
     column = None
@@ -86,9 +100,7 @@ def _rows(lines: list[str], result: ShowSdmPreferResult) -> None:
             column = None
             result["resources"] = {}
         elif line.startswith("Resource-Programmed:"):
-            if not current or "resource_programmed" in current:
-                raise ValueError(f"Unmatched resource: {line}")
-            current["resource_programmed"] = line.partition(":")[2].strip()
+            _programmed(line, current)
         elif "resources" in result and re.match(
             r"[A-Za-z][\w-]*(?: [\w-]+)*\s{2,}", line
         ):
@@ -101,7 +113,9 @@ def _rows(lines: list[str], result: ShowSdmPreferResult) -> None:
 
 
 @register(OS.CISCO_IOSXE, r"show sdm prefer")
-class ShowSdmPreferParser(BaseParser[ShowSdmPreferResult]):
+class ShowSdmPreferParser(
+    BaseParser[ShowSdmPreferResult, "ShowSdmPreferResultWithNulls"]
+):
     """Parse sdm prefer data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})

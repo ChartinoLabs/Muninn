@@ -1,13 +1,19 @@
 """Parser for 'show adjacency' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_adjacency import ShowAdjacencyResultWithNulls
+
+NextHop = Annotated[str, SchemaDoc("Next-hop address.")]
 
 
 class AdjacencyEntry(TypedDict):
@@ -23,7 +29,7 @@ class ShowAdjacencyResult(TypedDict):
     Keyed by next-hop address, then interface name.
     """
 
-    adjacencies: dict[str, dict[str, AdjacencyEntry]]
+    adjacencies: dict[NextHop, dict[InterfaceName, AdjacencyEntry]]
 
 
 # Matches an adjacency table entry line:
@@ -40,7 +46,9 @@ _ENTRY_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOS, "show adjacency")
-class ShowAdjacencyParser(BaseParser[ShowAdjacencyResult]):
+class ShowAdjacencyParser(
+    BaseParser[ShowAdjacencyResult, "ShowAdjacencyResultWithNulls"]
+):
     """Parser for 'show adjacency' command.
 
     Parses adjacency table entries showing protocol, interface, and

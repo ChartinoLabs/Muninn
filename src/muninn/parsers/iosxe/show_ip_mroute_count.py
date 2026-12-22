@@ -1,14 +1,18 @@
 """Parse IOS-XE show ip mroute count."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import GroupAddress, Prefix
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_mroute_count import ShowIpMrouteCountResultWithNulls
 
 
 class ForwardingCounts(TypedDict, total=False):
@@ -53,7 +57,7 @@ class Group(TypedDict):
     packets_forwarded: int
     packets_received: int
     rp_tree: NotRequired[ForwardingCounts]
-    sources: dict[str, ForwardingCounts]
+    sources: NotRequired[dict[Prefix, ForwardingCounts]]
 
 
 class ShowIpMrouteCountResult(TypedDict):
@@ -63,7 +67,7 @@ class ShowIpMrouteCountResult(TypedDict):
     memory_bytes: int
     group_count: int
     average_sources_per_group: float
-    groups: dict[str, Group]
+    groups: NotRequired[dict[GroupAddress, Group]]
 
 
 def _group(line: str) -> tuple[str, Group]:
@@ -74,16 +78,20 @@ def _group(line: str) -> tuple[str, Group]:
     )
     if not match:
         raise ValueError(f"Invalid multicast group: {line}")
-    return match[1], Group(
+    group = Group(
         source_count=int(match[2]),
         packets_forwarded=int(match[3]),
         packets_received=int(match[4]),
-        sources={},
     )
+    if group["source_count"] == 0:
+        group["sources"] = {}
+    return match[1], group
 
 
 @register(OS.CISCO_IOSXE, "show ip mroute count")
-class ShowIpMrouteCountParser(BaseParser[ShowIpMrouteCountResult]):
+class ShowIpMrouteCountParser(
+    BaseParser[ShowIpMrouteCountResult, "ShowIpMrouteCountResultWithNulls"]
+):
     """Parse show ip mroute count."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})
@@ -112,15 +120,17 @@ class ShowIpMrouteCountParser(BaseParser[ShowIpMrouteCountResult]):
                 if group is None or not match:
                     raise ValueError(f"Invalid multicast counts: {line}")
                 if match[1]:
-                    group["sources"][match[1]] = parse_counts(match[2])
+                    group.setdefault("sources", {})[match[1]] = parse_counts(match[2])
                 else:
                     group["rp_tree"] = parse_counts(match[2])
         if not routes or not summary:
             raise ValueError("Missing multicast statistics")
-        return ShowIpMrouteCountResult(
+        result = ShowIpMrouteCountResult(
             routes=int(routes[1]),
             memory_bytes=int(routes[2]),
             group_count=int(summary[1]),
             average_sources_per_group=float(summary[2]),
-            groups=groups,
         )
+        if groups or result["group_count"] == 0:
+            result["groups"] = groups
+        return result

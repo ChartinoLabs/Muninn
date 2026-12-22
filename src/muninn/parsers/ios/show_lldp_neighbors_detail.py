@@ -1,15 +1,30 @@
 """Parser for 'show lldp neighbors detail' command on IOS/IOS-XE."""
 
 import re
-from typing import Any, ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    Any,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
 from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress, PortId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_lldp_neighbors_detail import (
+        ShowLldpNeighborsDetailResultWithNulls,
+    )
 
 _NOT_ADVERTISED = "- not advertised"
 
@@ -31,6 +46,22 @@ _OPTIONAL_FIELD_PREFIXES = (
     "Enabled Capabilities",
     "Management Addresses",
 )
+
+
+ApplicationName = Annotated[
+    str,
+    SchemaDoc(
+        "LLDP-MED application name in lowercase with underscores in place of spaces."
+    ),
+]
+PowerField = Annotated[
+    str, SchemaDoc("Power via MDI field, such as `device_type` or `requested_mw`.")
+]
+InterfaceOrPort = Annotated[
+    str,
+    SchemaDoc("Local interface name or, if absent, the neighbor's port ID."),
+]
+ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
 
 
 class LldpMedInventory(TypedDict):
@@ -72,7 +103,7 @@ class LldpMedInfo(TypedDict):
     capabilities: list[str]
     device_type: str
     inventory: NotRequired[LldpMedInventory]
-    network_policies: NotRequired[dict[str, LldpMedNetworkPolicy]]
+    network_policies: NotRequired[dict[ApplicationName, LldpMedNetworkPolicy]]
     power: NotRequired[LldpMedPower]
 
 
@@ -96,15 +127,17 @@ class LldpNeighborDetailEntry(TypedDict):
     peer_source_mac: NotRequired[str]
     age_seconds: NotRequired[int]
     time_since_last_update_seconds: NotRequired[int]
-    management_oids: NotRequired[dict[str, str]]
-    power_via_mdi: NotRequired[dict[str, str | int]]
+    management_oids: NotRequired[dict[NeighborAddress, str]]
+    power_via_mdi: NotRequired[dict[PowerField, str | int]]
     med: NotRequired[LldpMedInfo]
 
 
 class ShowLldpNeighborsDetailResult(TypedDict):
     """Schema for 'show lldp neighbors detail' parsed output."""
 
-    neighbors: dict[str, dict[str, dict[str, LldpNeighborDetailEntry]]]
+    neighbors: dict[
+        InterfaceOrPort, dict[ChassisId, dict[PortId, LldpNeighborDetailEntry]]
+    ]
     total_entries: NotRequired[int]
 
 
@@ -303,7 +336,7 @@ def _add_link_fields(
 @register(OS.CISCO_IOS, "show lldp neighbors detail")
 @register(OS.CISCO_IOSXE, "show lldp neighbors detail")
 class ShowLldpNeighborsDetailParser(
-    BaseParser[ShowLldpNeighborsDetailResult],
+    BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"],
 ):
     """Parser for 'show lldp neighbors detail' command on IOS/IOS-XE.
 

@@ -1,14 +1,20 @@
 """Parser for 'show interfaces summary' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_interfaces_summary import (
+        ShowInterfacesSummaryResultWithNulls,
+    )
 
 # Matches an interface data row.  The leading '*' indicates the interface
 # is up; absence means the interface is down or administratively down.
@@ -60,11 +66,13 @@ class ShowInterfacesSummaryResult(TypedDict):
     Keyed by canonical interface name.
     """
 
-    interfaces: dict[str, InterfaceSummaryEntry]
+    interfaces: dict[InterfaceName, InterfaceSummaryEntry]
 
 
 @register(OS.CISCO_IOSXE, "show interfaces summary")
-class ShowInterfacesSummaryParser(BaseParser[ShowInterfacesSummaryResult]):
+class ShowInterfacesSummaryParser(
+    BaseParser[ShowInterfacesSummaryResult, "ShowInterfacesSummaryResultWithNulls"]
+):
     """Parser for 'show interfaces summary' on Cisco IOS-XE.
 
     The command emits a tabular listing of all interfaces with their

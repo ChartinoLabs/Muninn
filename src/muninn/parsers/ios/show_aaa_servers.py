@@ -1,12 +1,27 @@
 """IOS RADIUS server status."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_servers import ShowAaaServersResultWithNulls
+
+ServiceName = Annotated[
+    str, SchemaDoc("RADIUS service label, such as `Authen`, `Author` or `Account`.")
+]
+ServerHost = Annotated[str, SchemaDoc("RADIUS server address or hostname.")]
+ServerPorts = Annotated[
+    str,
+    SchemaDoc(
+        "Authentication and accounting ports separated by a slash, such as `1812/1813`."
+    ),
+]
 
 
 class ServiceErrors(TypedDict):
@@ -21,7 +36,7 @@ class ServiceErrors(TypedDict):
 class RadiusServer(TypedDict):
     """Endpoint and operational state."""
 
-    services: NotRequired[dict[str, ServiceErrors]]
+    services: NotRequired[dict[ServiceName, ServiceErrors]]
     auth_port: int
     acct_port: int
     state: NotRequired[str]
@@ -32,7 +47,7 @@ class RadiusServer(TypedDict):
 class ShowAaaServersResult(TypedDict):
     """RADIUS servers by host and authentication/accounting port pair."""
 
-    servers: dict[str, dict[str, RadiusServer]]
+    servers: dict[ServerHost, dict[ServerPorts, RadiusServer]]
 
 
 _HEADER = re.compile(
@@ -70,7 +85,9 @@ def _parse_server(header: re.Match[str], body: str) -> RadiusServer:
 
 
 @register(OS.CISCO_IOS, "show aaa servers")
-class ShowAaaServersParser(BaseParser[ShowAaaServersResult]):
+class ShowAaaServersParser(
+    BaseParser[ShowAaaServersResult, "ShowAaaServersResultWithNulls"]
+):
     """Parse IOS AAA server summaries."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.AAA})

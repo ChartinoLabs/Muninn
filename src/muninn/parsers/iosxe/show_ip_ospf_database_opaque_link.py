@@ -1,12 +1,24 @@
 """Parser for 'show ip ospf database opaque-link' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios._ospf_database import add_lsa
 from muninn.registry import register
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+)
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_opaque_link import (
+        ShowIpOspfDatabaseOpaqueLinkResultWithNulls,
+    )
 
 
 class OpaqueLinkLsaEntry(TypedDict):
@@ -24,20 +36,20 @@ class OpaqueLinkAreaSection(TypedDict):
     """Schema for an area section containing opaque-link LSAs."""
 
     area: str
-    lsas: dict[str, dict[str, OpaqueLinkLsaEntry]]
+    lsas: dict[LinkStateId, dict[AdvertisingRouter, OpaqueLinkLsaEntry]]
 
 
 class ProcessEntry(TypedDict):
     """Schema for an OSPF process."""
 
     router_id: str
-    areas: NotRequired[list[OpaqueLinkAreaSection]]
+    areas: NotRequired[dict[AreaId, OpaqueLinkAreaSection]]
 
 
 class ShowIpOspfDatabaseOpaqueLinkResult(TypedDict):
     """Schema for 'show ip ospf database opaque-link' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 _PROCESS_RE = re.compile(
@@ -87,21 +99,20 @@ def _try_area_header(
     line: str,
     processes: dict[str, ProcessEntry],
     current_process_id: str,
-) -> str | None:
-    """Try to match an area header line. Returns area ID or None."""
+) -> OpaqueLinkAreaSection | None:
+    """Find or start the section for this area."""
     m = _AREA_RE.match(line)
     if not m:
         return None
     area = m.group(1)
     proc = processes[current_process_id]
-    areas: list[OpaqueLinkAreaSection] = proc.setdefault("areas", [])
-    areas.append({"area": area, "lsas": {}})
-    return area
+    areas = proc.setdefault("areas", {})
+    return areas.setdefault(area, {"area": area, "lsas": {}})
 
 
 def _process_row(
     row_m: re.Match[str],
-    process: ProcessEntry,
+    current_section: OpaqueLinkAreaSection,
 ) -> None:
     """Process a single LSA table row into the process areas."""
     link_id = row_m.group(1)
@@ -110,7 +121,7 @@ def _process_row(
     seq = row_m.group(4)
     checksum = row_m.group(5)
 
-    entry: dict[str, object] = {
+    entry: OpaqueLinkLsaEntry = {
         "adv_router": adv_router,
         "age": age,
         "seq": seq,
@@ -122,18 +133,15 @@ def _process_row(
         entry["opaque_type"] = opaque_parts[0]
         entry["opaque_id"] = opaque_parts[1]
 
-    areas = process.get("areas")
-    if areas:
-        current_section = areas[-1]
-        lsas = current_section["lsas"]
-        lsas.setdefault(link_id, {})[adv_router] = cast(OpaqueLinkLsaEntry, entry)
+    lsas = current_section["lsas"]
+    add_lsa(lsas, link_id, adv_router, entry)
 
 
 def _parse_output(output: str) -> dict[str, ProcessEntry]:
     """Parse all lines and return processes dict."""
     processes: dict[str, ProcessEntry] = {}
     current_process_id: str | None = None
-    current_area: str | None = None
+    current_area: OpaqueLinkAreaSection | None = None
     in_table = False
 
     for line in output.splitlines():
@@ -157,17 +165,20 @@ def _parse_output(output: str) -> dict[str, ProcessEntry]:
             in_table = True
             continue
 
-        if in_table and current_area:
+        if in_table and current_area is not None:
             row_m = _ROW_RE.match(line.strip())
             if row_m:
-                _process_row(row_m, processes[current_process_id])
+                _process_row(row_m, current_area)
 
     return processes
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf database opaque-link")
 class ShowIpOspfDatabaseOpaqueLinkParser(
-    BaseParser["ShowIpOspfDatabaseOpaqueLinkResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseOpaqueLinkResult",
+        "ShowIpOspfDatabaseOpaqueLinkResultWithNulls",
+    ],
 ):
     """Parser for 'show ip ospf database opaque-link' on IOS-XE."""
 

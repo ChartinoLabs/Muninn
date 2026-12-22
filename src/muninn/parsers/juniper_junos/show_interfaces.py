@@ -1,13 +1,17 @@
 """Parser for 'show interfaces' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_interfaces import ShowInterfacesResultWithNulls
 
 
 class LogicalInterfaceEntry(TypedDict):
@@ -48,7 +52,7 @@ class PhysicalInterfaceEntry(TypedDict):
     input_rate_pps: NotRequired[int]
     output_rate_bps: NotRequired[int]
     output_rate_pps: NotRequired[int]
-    logical_interfaces: NotRequired[dict[str, LogicalInterfaceEntry]]
+    logical_interfaces: NotRequired[dict[InterfaceName, LogicalInterfaceEntry]]
 
 
 class ShowInterfacesResult(TypedDict):
@@ -58,11 +62,13 @@ class ShowInterfacesResult(TypedDict):
     from Juniper Junos devices.
     """
 
-    interfaces: dict[str, PhysicalInterfaceEntry]
+    interfaces: dict[InterfaceName, PhysicalInterfaceEntry]
 
 
 @register(OS.JUNIPER_JUNOS, "show interfaces")
-class ShowInterfacesParser(BaseParser[ShowInterfacesResult]):
+class ShowInterfacesParser(
+    BaseParser[ShowInterfacesResult, "ShowInterfacesResultWithNulls"]
+):
     """Parser for 'show interfaces' command on Juniper Junos.
 
     Parses physical interfaces and their logical units, including status,

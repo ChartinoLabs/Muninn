@@ -9,7 +9,7 @@ The parser produces a dict-of-dicts keyed by neighbor IP address (IPv4 or
 IPv6).
 """
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -21,11 +21,18 @@ from muninn.parsers.cisco_iosxr.show_bgp_neighbors import (
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_l2vpn_evpn_neighbors import (
+        ShowBgpL2vpnEvpnNeighborsResultWithNulls,
+    )
+
 __all__ = ["ShowBgpL2vpnEvpnNeighborsParser"]
 
 
 @register(OS.CISCO_IOSXR, "show bgp l2vpn evpn neighbors")
-class ShowBgpL2vpnEvpnNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
+class ShowBgpL2vpnEvpnNeighborsParser(
+    BaseParser[ShowBgpNeighborsResult, "ShowBgpL2vpnEvpnNeighborsResultWithNulls"]
+):
     """Parser for 'show bgp l2vpn evpn neighbors' on Cisco IOS-XR.
 
     Parses detailed BGP neighbor information for L2VPN EVPN peers including

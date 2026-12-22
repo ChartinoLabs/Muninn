@@ -1,13 +1,17 @@
 """Parser for 'show lldp interface' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_lldp_interface import ShowLldpInterfaceResultWithNulls
 
 
 class InterfaceEntry(TypedDict):
@@ -23,11 +27,8 @@ class ShowLldpInterfaceResult(TypedDict):
     """Schema for 'show lldp interface' parsed output."""
 
     lldp_enabled: bool
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
-
-# % LLDP is not enabled
-_NOT_ENABLED_RE = re.compile(r"^%\s*LLDP\s+is\s+not\s+enabled\s*$", re.IGNORECASE)
 
 # GigabitEthernet1/0/1:
 _INTERFACE_HEADER_RE = re.compile(r"^(?P<interface>\S+):\s*$")
@@ -108,13 +109,13 @@ def _finalize_interface(
 
 @register(OS.CISCO_IOSXE, "show lldp interface")
 @register(OS.CISCO_IOS, "show lldp interface")
-class ShowLldpInterfaceParser(BaseParser[ShowLldpInterfaceResult]):
+class ShowLldpInterfaceParser(
+    BaseParser[ShowLldpInterfaceResult, "ShowLldpInterfaceResultWithNulls"]
+):
     """Parser for 'show lldp interface' command on IOS and IOS-XE.
 
     The command exposes per-interface LLDP Tx/Rx enable state and the
-    current Tx/Rx state machine values. When LLDP is globally disabled,
-    the device returns a single ``% LLDP is not enabled`` line, which
-    yields ``lldp_enabled=False`` and an empty ``interfaces`` map.
+    current Tx/Rx state machine values.
 
     Example block::
 
@@ -145,17 +146,12 @@ class ShowLldpInterfaceParser(BaseParser[ShowLldpInterfaceResult]):
         current_interface: str | None = None
         current_entry: dict[str, bool | str] | None = None
         saw_any_content = False
-        saw_not_enabled = False
 
         for raw_line in output.splitlines():
             line = raw_line.rstrip()
             if not line.strip():
                 continue
             saw_any_content = True
-
-            if _NOT_ENABLED_RE.match(line.strip()):
-                saw_not_enabled = True
-                continue
 
             new_interface, new_entry = _try_parse_line(line, current_entry)
             if new_interface is not None:
@@ -164,9 +160,6 @@ class ShowLldpInterfaceParser(BaseParser[ShowLldpInterfaceResult]):
                 current_entry = new_entry
 
         _finalize_interface(interfaces, current_interface, current_entry)
-
-        if saw_not_enabled and not interfaces:
-            return ShowLldpInterfaceResult(lldp_enabled=False, interfaces={})
 
         if not saw_any_content:
             msg = "No content found in 'show lldp interface' output"

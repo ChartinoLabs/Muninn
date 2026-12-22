@@ -1,14 +1,26 @@
 """Parser for 'show mac address-table' command on NX-OS."""
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_mac_address_table import (
+        ShowMacAddressTableResultWithNulls,
+    )
+
+VlanKey = Annotated[str, SchemaDoc("VLAN ID or `none` when no VLAN is listed.")]
+MacAddress = Annotated[str, SchemaDoc("MAC address in lowercase.")]
+PortLabel = Annotated[
+    str, SchemaDoc("Interface name or other text from the port column, such as `Drop`.")
+]
 
 # Entry flag character to descriptive string mapping
 _ENTRY_FLAG_MAP: dict[str, str] = {
@@ -40,7 +52,7 @@ class MacTableEntry(TypedDict):
 
 
 class MacTableRow(TypedDict, total=False):
-    """Leaf under ``mac_table[vlan_key][mac_key]``."""
+    """Leaf under ``mac_table[vlan_key][mac_key][port]``."""
 
     kind: Literal["unicast"]
     type: str
@@ -55,7 +67,7 @@ class MacTableRow(TypedDict, total=False):
 class ShowMacAddressTableResult(TypedDict):
     """Schema for 'show mac address-table' parsed output."""
 
-    mac_table: dict[str, dict[str, MacTableRow]]
+    mac_table: dict[VlanKey, dict[MacAddress, dict[PortLabel, MacTableRow]]]
 
 
 def _vlan_segment_key(entry: MacTableEntry) -> str:
@@ -68,7 +80,6 @@ def _vlan_segment_key(entry: MacTableEntry) -> str:
 def _row_from_entry(entry: MacTableEntry) -> MacTableRow:
     """Strip ``vlan`` / ``mac_address``; they appear only as parent keys."""
     row: MacTableRow = {
-        "kind": "unicast",
         "type": entry["type"],
         "secure": entry["secure"],
         "ntfy": entry["ntfy"],
@@ -82,18 +93,24 @@ def _row_from_entry(entry: MacTableEntry) -> MacTableRow:
     return row
 
 
-def _nest_mac_table(entries: list[MacTableEntry]) -> dict[str, dict[str, MacTableRow]]:
-    """Build ``vlan -> mac -> row`` (last row wins on duplicate keys)."""
-    mac_table: dict[str, dict[str, MacTableRow]] = {}
+def _nest_mac_table(
+    entries: list[MacTableEntry],
+) -> dict[str, dict[str, dict[str, MacTableRow]]]:
+    """Build ``vlan -> mac -> port -> row``."""
+    mac_table: dict[str, dict[str, dict[str, MacTableRow]]] = {}
     for entry in entries:
         vk = _vlan_segment_key(entry)
         mk = entry["mac_address"]
-        mac_table.setdefault(vk, {})[mk] = _row_from_entry(entry)
+        mac_table.setdefault(vk, {}).setdefault(mk, {})[entry["port"]] = (
+            _row_from_entry(entry)
+        )
     return mac_table
 
 
 @register(OS.CISCO_NXOS, "show mac address-table")
-class ShowMacAddressTableParser(BaseParser[ShowMacAddressTableResult]):
+class ShowMacAddressTableParser(
+    BaseParser[ShowMacAddressTableResult, "ShowMacAddressTableResultWithNulls"]
+):
     """Parser for 'show mac address-table' command on NX-OS.
 
     Parses the MAC address table showing L2 forwarding entries including

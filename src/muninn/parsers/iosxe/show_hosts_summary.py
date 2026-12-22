@@ -1,12 +1,15 @@
 """Parser for 'show hosts summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_hosts_summary import ShowHostsSummaryResultWithNulls
 
 _DEFAULT_DOMAIN_RE = re.compile(r"^Default domain is\s+(?P<domain>\S+)\s*$")
 _DOMAIN_LIST_RE = re.compile(r"^Domain list:\s*(?P<domains>.+?)\s*$")
@@ -20,7 +23,7 @@ class ShowHostsSummaryResult(TypedDict):
 
     default_domain: NotRequired[str]
     domain_list: NotRequired[list[str]]
-    name_servers: list[str]
+    name_servers: NotRequired[list[str]]
     local_cache_entries: int
     dynamic_cache_entries: int
 
@@ -94,7 +97,9 @@ def _try_cache_counts(line: str, result: dict) -> str | None:
 
 
 @register(OS.CISCO_IOSXE, "show hosts summary")
-class ShowHostsSummaryParser(BaseParser[ShowHostsSummaryResult]):
+class ShowHostsSummaryParser(
+    BaseParser[ShowHostsSummaryResult, "ShowHostsSummaryResultWithNulls"]
+):
     """Parser for 'show hosts summary' command on IOS-XE.
 
     Extracts DNS resolver configuration (default domain, optional domain
@@ -124,7 +129,7 @@ class ShowHostsSummaryParser(BaseParser[ShowHostsSummaryResult]):
             ValueError: If either cache-entry count line is missing from
                 the output.
         """
-        result: dict = {"name_servers": []}
+        result: dict = {}
         saw_local = False
         saw_dynamic = False
 

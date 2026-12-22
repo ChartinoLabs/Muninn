@@ -8,12 +8,17 @@ name change.
 
 import re
 from collections.abc import Mapping
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_api_statistics import (
+        ShowL2vpnApiStatisticsResultWithNulls,
+    )
 
 
 class CallDetailEntry(TypedDict):
@@ -65,22 +70,22 @@ class ShowL2vpnApiStatisticsResult(TypedDict):
     subsystem: str
     api_name: str
     mode: str
-    calls_all: int
-    calls_ok: int
-    calls_fail: int
-    size_min: int
-    size_max: int
-    size_avg: int
+    calls_all: NotRequired[int]
+    calls_ok: NotRequired[int]
+    calls_fail: NotRequired[int]
+    size_min: NotRequired[int]
+    size_max: NotRequired[int]
+    size_avg: NotRequired[int]
     avg_time_all_ms: NotRequired[float]
     avg_time_ok_ms: NotRequired[float]
     avg_time_fail_ms: NotRequired[float]
-    last_success: CallDetailEntry
-    last_bulk_fail: CallDetailEntry
-    last_indv_fail: CallDetailEntry
-    last_long_call: CallDetailEntry
-    longest_call: CallDetailEntry
-    smallest_bulk: CallDetailEntry
-    largest_bulk: CallDetailEntry
+    last_success: NotRequired[CallDetailEntry]
+    last_bulk_fail: NotRequired[CallDetailEntry]
+    last_indv_fail: NotRequired[CallDetailEntry]
+    last_long_call: NotRequired[CallDetailEntry]
+    longest_call: NotRequired[CallDetailEntry]
+    smallest_bulk: NotRequired[CallDetailEntry]
+    largest_bulk: NotRequired[CallDetailEntry]
 
 
 # Header line: "SysDB API stats" or "IM API stats" etc.
@@ -142,7 +147,6 @@ _LABEL_TO_KEY: dict[str, str] = {
     "Largest bulk": "largest_bulk",
 }
 
-_ALL_DETAIL_KEYS = tuple(_LABEL_TO_KEY.values())
 
 # Command registration pattern (split for readability)
 _CMD_PATTERN = (
@@ -188,12 +192,12 @@ def _parse_counters(
     str | None,
     str | None,
     str | None,
-    int,
-    int,
-    int,
-    int,
-    int,
-    int,
+    int | None,
+    int | None,
+    int | None,
+    int | None,
+    int | None,
+    int | None,
     float | None,
     float | None,
     float | None,
@@ -208,8 +212,8 @@ def _parse_counters(
     subsystem: str | None = None
     api_name: str | None = None
     mode: str | None = None
-    calls_all = calls_ok = calls_fail = 0
-    size_min = size_max = size_avg = 0
+    calls_all = calls_ok = calls_fail = None
+    size_min = size_max = size_avg = None
     avg_all: float | None = None
     avg_ok: float | None = None
     avg_fail: float | None = None
@@ -335,7 +339,7 @@ def _parse_details(lines: list[str]) -> dict[str, CallDetailEntry]:
 
 @register(OS.CISCO_IOSXR, _CMD_PATTERN)
 class ShowL2vpnApiStatisticsParser(
-    BaseParser["ShowL2vpnApiStatisticsResult"],
+    BaseParser["ShowL2vpnApiStatisticsResult", "ShowL2vpnApiStatisticsResultWithNulls"],
 ):
     """Parser for 'show l2vpn api-statistics' on Cisco IOS-XR.
 
@@ -382,33 +386,24 @@ class ShowL2vpnApiStatisticsParser(
 
         detail_entries = _parse_details(lines)
 
-        # Fill missing detail keys with default "Never" entry
-        for dk in _ALL_DETAIL_KEYS:
-            if dk not in detail_entries:
-                detail_entries[dk] = {"timestamp": "Never"}
-
-        # Filter None values from detail entries
         def _clean(d: Mapping[str, Any]) -> dict[str, Any]:
             return {k: v for k, v in d.items() if v is not None}
 
-        result: dict = {
-            "subsystem": subsystem,
-            "api_name": api_name,
-            "mode": mode or "async",
-            "calls_all": calls_all,
-            "calls_ok": calls_ok,
-            "calls_fail": calls_fail,
-            "size_min": size_min,
-            "size_max": size_max,
-            "size_avg": size_avg,
-            "last_success": _clean(detail_entries["last_success"]),
-            "last_bulk_fail": _clean(detail_entries["last_bulk_fail"]),
-            "last_indv_fail": _clean(detail_entries["last_indv_fail"]),
-            "last_long_call": _clean(detail_entries["last_long_call"]),
-            "longest_call": _clean(detail_entries["longest_call"]),
-            "smallest_bulk": _clean(detail_entries["smallest_bulk"]),
-            "largest_bulk": _clean(detail_entries["largest_bulk"]),
-        }
+        result = _clean(
+            {
+                "subsystem": subsystem,
+                "api_name": api_name,
+                "mode": mode,
+                "calls_all": calls_all,
+                "calls_ok": calls_ok,
+                "calls_fail": calls_fail,
+                "size_min": size_min,
+                "size_max": size_max,
+                "size_avg": size_avg,
+            }
+        )
+        result.update({key: _clean(entry) for key, entry in detail_entries.items()})
+
         if avg_all is not None:
             result["avg_time_all_ms"] = avg_all
         if avg_ok is not None:

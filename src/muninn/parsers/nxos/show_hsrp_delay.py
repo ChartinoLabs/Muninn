@@ -1,12 +1,16 @@
 """Parser for 'show hsrp delay' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypeAlias, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypeAlias, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_hsrp_delay import ShowHsrpDelayResultWithNulls
 
 
 class DelayInfo(TypedDict):
@@ -22,11 +26,13 @@ class InterfaceDelay(TypedDict):
     delay: DelayInfo
 
 
-ShowHsrpDelayResult: TypeAlias = dict[str, InterfaceDelay]
+ShowHsrpDelayResult: TypeAlias = dict[InterfaceName, InterfaceDelay]
 
 
 @register(OS.CISCO_NXOS, "show hsrp delay")
-class ShowHsrpDelayParser(BaseParser[ShowHsrpDelayResult]):
+class ShowHsrpDelayParser(
+    BaseParser[ShowHsrpDelayResult, "ShowHsrpDelayResultWithNulls"]
+):
     """Parser for 'show hsrp delay' command.
 
     Example output:

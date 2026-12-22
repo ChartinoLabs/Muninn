@@ -1,12 +1,20 @@
 """Parser for 'show environment cooling' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_environment_cooling import (
+        ShowEnvironmentCoolingResultWithNulls,
+    )
+
+FanLocation = Annotated[str, SchemaDoc("Fan location or empty power supply bay label.")]
 
 
 class FanEntry(TypedDict):
@@ -28,7 +36,7 @@ class ShowEnvironmentCoolingResult(TypedDict):
     system_status: str
     ambient_temperature_celsius: int
     airflow: str
-    fans: dict[str, FanEntry]
+    fans: NotRequired[dict[FanLocation, FanEntry]]
 
 
 _PERCENT_OR_NA = r"\d+%|N/A"
@@ -36,7 +44,9 @@ _FAN_STATUS = r"Ok|Not Inserted|Failed|Unknown"
 
 
 @register(OS.ARISTA_EOS, "show environment cooling")
-class ShowEnvironmentCoolingParser(BaseParser[ShowEnvironmentCoolingResult]):
+class ShowEnvironmentCoolingParser(
+    BaseParser[ShowEnvironmentCoolingResult, "ShowEnvironmentCoolingResultWithNulls"]
+):
     """Parser for 'show environment cooling' command on Arista EOS.
 
     Parses system cooling status, ambient temperature, airflow direction,
@@ -114,6 +124,7 @@ class ShowEnvironmentCoolingParser(BaseParser[ShowEnvironmentCoolingResult]):
         result: dict[str, object] = {}
         fans: dict[str, FanEntry] = {}
 
+        has_fan_table = False
         for line in output.splitlines():
             stripped = line.strip()
             if not stripped:
@@ -122,13 +133,17 @@ class ShowEnvironmentCoolingParser(BaseParser[ShowEnvironmentCoolingResult]):
             if cls._parse_header(stripped, result):
                 continue
 
+            if stripped.split()[:2] == ["Fan", "Status"]:
+                has_fan_table = True
+                continue
             fan_pair = cls._parse_fan_line(stripped)
             if fan_pair:
                 fans[fan_pair[0]] = fan_pair[1]
 
-        result["fans"] = fans
+        if has_fan_table or fans:
+            result["fans"] = fans
 
-        required = ["system_status", "ambient_temperature_celsius", "airflow", "fans"]
+        required = ["system_status", "ambient_temperature_celsius", "airflow"]
         missing = [f for f in required if f not in result]
         if missing:
             msg = f"Missing required fields: {', '.join(missing)}"

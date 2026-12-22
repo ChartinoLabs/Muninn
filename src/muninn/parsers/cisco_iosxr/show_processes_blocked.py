@@ -1,13 +1,20 @@
 """Parse IOS-XR show processes blocked."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._process_locations import process_locations
 from muninn.registry import register
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_processes_blocked import BlockedJobsWithNulls
+
+JobId = Annotated[str, SchemaDoc("Job ID.")]
+ThreadId = Annotated[str, SchemaDoc("Thread ID.")]
 
 
 class BlockedThread(TypedDict):
@@ -24,12 +31,12 @@ class BlockedThread(TypedDict):
 class BlockedJobs(TypedDict, total=False):
     """Threads by job and thread ID."""
 
-    locations: dict[str, "BlockedJobs"]
-    jobs: dict[str, dict[str, BlockedThread]]
+    locations: dict[NodeLocation, "BlockedJobs"]
+    jobs: dict[JobId, dict[ThreadId, BlockedThread]]
 
 
 @register(OS.CISCO_IOSXR, "show processes blocked")
-class ShowProcessesBlockedParser(BaseParser[BlockedJobs]):
+class ShowProcessesBlockedParser(BaseParser[BlockedJobs, "BlockedJobsWithNulls"]):
     """Parse show processes blocked."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

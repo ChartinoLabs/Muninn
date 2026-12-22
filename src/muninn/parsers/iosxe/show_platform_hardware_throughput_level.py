@@ -1,12 +1,17 @@
 """Parser for 'show platform hardware throughput level' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_hardware_throughput_level import (
+        ShowPlatformHardwareThroughputLevelResultWithNulls,
+    )
 
 
 class ShowPlatformHardwareThroughputLevelResult(TypedDict):
@@ -25,7 +30,10 @@ _THROUGHPUT_PATTERN = re.compile(
 
 @register(OS.CISCO_IOSXE, "show platform hardware throughput level")
 class ShowPlatformHardwareThroughputLevelParser(
-    BaseParser[ShowPlatformHardwareThroughputLevelResult],
+    BaseParser[
+        ShowPlatformHardwareThroughputLevelResult,
+        "ShowPlatformHardwareThroughputLevelResultWithNulls",
+    ],
 ):
     """Parser for 'show platform hardware throughput level' command.
 

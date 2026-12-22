@@ -1,14 +1,20 @@
 """Parser for 'show arp' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_arp import ShowArpResultWithNulls
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 _LOAD_RE = re.compile(
     r"Load for five secs:\s*(\d+)%/(\d+)%;"
@@ -30,7 +36,7 @@ class ArpEntry(TypedDict):
 class ShowArpResult(TypedDict):
     """Schema for 'show arp' parsed output."""
 
-    arp_entries: dict[str, ArpEntry]
+    arp_entries: dict[ArpAddress, ArpEntry]
     load_five_sec: NotRequired[int]
     load_five_sec_interrupt: NotRequired[int]
     load_one_min: NotRequired[int]
@@ -45,7 +51,7 @@ class ShowArpResult(TypedDict):
     doc_template="show arp [<interface-or-ip>]",
 )
 @register(OS.CISCO_IOS, "show arp")
-class ShowArpParser(BaseParser[ShowArpResult]):
+class ShowArpParser(BaseParser[ShowArpResult, "ShowArpResultWithNulls"]):
     """Parser for 'show arp' command.
 
     Example output:

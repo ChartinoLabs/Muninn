@@ -1,13 +1,23 @@
 """Parser for 'show track' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_track import ShowTrackResultWithNulls
+
+ProtocolName = Annotated[str, SchemaDoc("Tracking protocol, such as `HSRP` or `VRRP`.")]
+GroupNumber = Annotated[
+    str, SchemaDoc("Group number of the protocol tracking the object.")
+]
+TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
 
 
 class DelayedInfo(TypedDict):
@@ -29,10 +39,10 @@ class TrackedByEntry(TypedDict):
 class TrackEntry(TypedDict):
     """Schema for a single track entry."""
 
-    track_type: str
-    state: str
-    change_count: int
-    last_change: str
+    track_type: NotRequired[str]
+    state: NotRequired[str]
+    change_count: NotRequired[int]
+    last_change: NotRequired[str]
     object_name: NotRequired[str]
     address: NotRequired[str]
     mask: NotRequired[str]
@@ -47,13 +57,15 @@ class TrackEntry(TypedDict):
     threshold_up: NotRequired[int]
     latest_op_return_code: NotRequired[str]
     latest_rtt_ms: NotRequired[int]
-    tracked_by: NotRequired[dict[str, dict[str, dict[str, TrackedByEntry]]]]
+    tracked_by: NotRequired[
+        dict[ProtocolName, dict[GroupNumber, dict[InterfaceName, TrackedByEntry]]]
+    ]
 
 
 class ShowTrackResult(TypedDict):
     """Schema for 'show track' parsed output."""
 
-    tracks: dict[str, TrackEntry]
+    tracks: dict[TrackId, TrackEntry]
 
 
 # --- Compiled regex patterns ---
@@ -247,7 +259,7 @@ def _parse_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool
 
 
 @register(OS.CISCO_IOSXE, "show track")
-class ShowTrackParser(BaseParser[ShowTrackResult]):
+class ShowTrackParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
     """Parser for 'show track' command.
 
     Example output:
@@ -285,9 +297,7 @@ class ShowTrackParser(BaseParser[ShowTrackResult]):
             match = _TRACK_HEADER.match(line)
             if match:
                 track_id = match.group("track_id")
-                current_entry = TrackEntry(
-                    track_type="", state="", change_count=0, last_change=""
-                )
+                current_entry = TrackEntry()
                 tracks[track_id] = current_entry
                 in_tracked_by = False
                 continue

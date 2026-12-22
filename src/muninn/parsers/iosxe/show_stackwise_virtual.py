@@ -1,13 +1,21 @@
 """Parser for 'show stackwise-virtual' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stackwise_virtual import (
+        ShowStackwiseVirtualResultWithNulls,
+    )
+
+LinkNumber = Annotated[str, SchemaDoc("StackWise Virtual link number.")]
 
 
 class SVLLink(TypedDict):
@@ -19,7 +27,7 @@ class SVLLink(TypedDict):
 class SwitchEntry(TypedDict):
     """Schema for a single switch in the StackWise Virtual configuration."""
 
-    links: dict[str, SVLLink]
+    links: dict[LinkNumber, SVLLink]
 
 
 class ShowStackwiseVirtualResult(TypedDict):
@@ -27,7 +35,7 @@ class ShowStackwiseVirtualResult(TypedDict):
 
     stackwise_virtual: str
     domain_number: int
-    switches: NotRequired[dict[str, SwitchEntry]]
+    switches: NotRequired[dict[SwitchNumber, SwitchEntry]]
 
 
 # Stackwise Virtual : Enabled
@@ -162,7 +170,9 @@ def _validate_domain(domain: int | None) -> int:
 
 
 @register(OS.CISCO_IOSXE, "show stackwise-virtual")
-class ShowStackwiseVirtualParser(BaseParser[ShowStackwiseVirtualResult]):
+class ShowStackwiseVirtualParser(
+    BaseParser[ShowStackwiseVirtualResult, "ShowStackwiseVirtualResultWithNulls"]
+):
     """Parser for 'show stackwise-virtual' command.
 
     Example output::

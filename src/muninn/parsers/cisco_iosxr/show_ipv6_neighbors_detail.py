@@ -2,14 +2,25 @@
 
 from collections.abc import Iterator
 from ipaddress import IPv6Address
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import (
+    InterfaceName,
+    LocalInterface,
+    NeighborAddress,
+    NodeLocation,
+)
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv6_neighbors_detail import (
+        ShowIpv6NeighborsDetailResultWithNulls,
+    )
 
 
 class Neighbor(TypedDict):
@@ -27,8 +38,12 @@ class Neighbor(TypedDict):
 class ShowIpv6NeighborsDetailResult(TypedDict):
     """Neighbors by address, interface and location."""
 
-    neighbors: dict[str, dict[str, dict[str, Neighbor]]]
-    multicast_adjacencies: dict[str, dict[str, Neighbor]]
+    neighbors: NotRequired[
+        dict[NeighborAddress, dict[LocalInterface, dict[NodeLocation, Neighbor]]]
+    ]
+    multicast_adjacencies: NotRequired[
+        dict[InterfaceName, dict[NodeLocation, Neighbor]]
+    ]
 
 
 def _entry(fields: list[str]) -> tuple[str, str, Neighbor]:
@@ -88,7 +103,9 @@ def _rows(output: str) -> Iterator[list[str]]:
 
 
 @register(OS.CISCO_IOSXR, "show ipv6 neighbors detail")
-class ShowIpv6NeighborsDetailParser(BaseParser[ShowIpv6NeighborsDetailResult]):
+class ShowIpv6NeighborsDetailParser(
+    BaseParser[ShowIpv6NeighborsDetailResult, "ShowIpv6NeighborsDetailResultWithNulls"]
+):
     """Parse show ipv6 neighbors detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})
@@ -118,4 +135,9 @@ class ShowIpv6NeighborsDetailParser(BaseParser[ShowIpv6NeighborsDetailResult]):
             locations[location] = entry
         if not (header or neighbors or multicast):
             raise ValueError("Missing IPv6 neighbor table")
-        return {"neighbors": neighbors, "multicast_adjacencies": multicast}
+        result: ShowIpv6NeighborsDetailResult = {}
+        if header or neighbors:
+            result["neighbors"] = neighbors
+        if multicast:
+            result["multicast_adjacencies"] = multicast
+        return result

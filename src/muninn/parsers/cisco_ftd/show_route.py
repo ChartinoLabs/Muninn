@@ -8,13 +8,17 @@ the "is directly connected" portion to wrap to the next line.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_route import ShowRouteResultWithNulls
 
 
 class NextHopEntry(TypedDict):
@@ -37,8 +41,8 @@ class RouteEntry(TypedDict):
 class ShowRouteResult(TypedDict):
     """Schema for 'show route' parsed output on Cisco FTD."""
 
-    gateway_of_last_resort: str | None
-    routes: dict[str, RouteEntry]
+    gateway_of_last_resort: NotRequired[str | None]
+    routes: dict[Prefix, RouteEntry]
 
 
 def _mask_to_prefix_length(mask: str) -> int:
@@ -110,8 +114,6 @@ def _parse_gateway_line(line: str) -> str | None:
     m = _GATEWAY_RE.match(line)
     if m:
         return m.group(1)
-    if _GATEWAY_NOT_SET_RE.match(line):
-        return None
     return None
 
 
@@ -191,10 +193,9 @@ def _is_codes_section_line(line: str, in_codes: bool) -> bool:
 class _ParseState:
     """Mutable state for the route parsing loop."""
 
-    __slots__ = ("gateway", "routes", "current_prefix", "in_codes", "pending_route")
+    __slots__ = ("routes", "current_prefix", "in_codes", "pending_route")
 
     def __init__(self) -> None:
-        self.gateway: str | None = None
         self.routes: dict[str, RouteEntry] = {}
         self.current_prefix: str | None = None
         self.in_codes: bool = False
@@ -274,6 +275,7 @@ def _handle_route_entry(stripped: str, state: _ParseState) -> bool:
 def _parse_lines(lines: list[str]) -> ShowRouteResult:
     """Parse all lines of 'show route' output into structured data."""
     state = _ParseState()
+    result = ShowRouteResult(routes=state.routes)
 
     for line in lines:
         stripped = line.strip()
@@ -291,7 +293,9 @@ def _parse_lines(lines: list[str]) -> ShowRouteResult:
 
         # Handle gateway of last resort
         if stripped.startswith("Gateway of last resort"):
-            state.gateway = _parse_gateway_line(stripped)
+            gateway = _parse_gateway_line(stripped)
+            if gateway is not None or _GATEWAY_NOT_SET_RE.match(stripped):
+                result["gateway_of_last_resort"] = gateway
             continue
 
         # Dispatch to line-type handlers
@@ -305,14 +309,11 @@ def _parse_lines(lines: list[str]) -> ShowRouteResult:
         msg = "No route entries found in output"
         raise ValueError(msg)
 
-    return {
-        "gateway_of_last_resort": state.gateway,
-        "routes": state.routes,
-    }
+    return result
 
 
 @register(OS.CISCO_FTD, "show route")
-class ShowRouteParser(BaseParser["ShowRouteResult"]):
+class ShowRouteParser(BaseParser["ShowRouteResult", "ShowRouteResultWithNulls"]):
     """Parser for 'show route' command on Cisco FTD.
 
     Parses the FTD routing table including BGP, connected, local, and

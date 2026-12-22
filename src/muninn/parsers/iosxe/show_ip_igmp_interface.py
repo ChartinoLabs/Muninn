@@ -1,15 +1,21 @@
 """Parse IOS-XE show ip igmp interface."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import GroupAddress, InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_igmp_interface import (
+        ShowIpIgmpInterfaceResultWithNulls,
+    )
 
 
 class StateLimit(TypedDict):
@@ -48,14 +54,14 @@ class Interface(TypedDict):
     designated_router_local: NotRequired[bool]
     querying_router: NotRequired[str]
     querying_router_local: NotRequired[bool]
-    joined_groups: NotRequired[dict[str, int]]
+    joined_groups: NotRequired[dict[GroupAddress, int]]
 
 
 class ShowIpIgmpInterfaceResult(TypedDict):
     """Interface details and global limits."""
 
     global_state_limit: NotRequired[StateLimit]
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 def _limit(line: str) -> StateLimit:
@@ -168,7 +174,9 @@ def _memberships(entry: Interface, line: str) -> None:
 @register(OS.CISCO_IOSXE, "show ip igmp interface")
 @register(OS.CISCO_IOSXE, rf"show ip igmp interface (?P<interface>{INTERFACE_NAME})")
 @register(OS.CISCO_IOSXE, r"show ip igmp vrf (?P<vrf>\S+) interface")
-class ShowIpIgmpInterfaceParser(BaseParser[ShowIpIgmpInterfaceResult]):
+class ShowIpIgmpInterfaceParser(
+    BaseParser[ShowIpIgmpInterfaceResult, "ShowIpIgmpInterfaceResultWithNulls"]
+):
     """Parse show ip igmp interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

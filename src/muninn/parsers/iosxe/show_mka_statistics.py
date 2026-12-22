@@ -1,15 +1,18 @@
 """Parser for 'show mka statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mka_statistics import ShowMkaStatisticsResultWithNulls
 
-class MkaSessionTotals(TypedDict):
+
+class MkaSessionTotals(TypedDict, total=False):
     """Schema for the MKA Session Totals block."""
 
     secured: int
@@ -19,7 +22,7 @@ class MkaSessionTotals(TypedDict):
     keepalive_timeouts: int
 
 
-class MkaCaStatistics(TypedDict):
+class MkaCaStatistics(TypedDict, total=False):
     """Schema for the CA Statistics block."""
 
     pairwise_caks_derived: int
@@ -28,7 +31,7 @@ class MkaCaStatistics(TypedDict):
     group_caks_received: int
 
 
-class MkaSaStatistics(TypedDict):
+class MkaSaStatistics(TypedDict, total=False):
     """Schema for the SA Statistics block.
 
     ``sak_rekeyed_as_kn_mismatch`` is emitted on some IOS-XE images and is
@@ -42,14 +45,14 @@ class MkaSaStatistics(TypedDict):
     sak_rekeyed_as_kn_mismatch: NotRequired[int]
 
 
-class MkaDistributedCounters(TypedDict):
+class MkaDistributedCounters(TypedDict, total=False):
     """Schema for distributed SAK/CAK MKPDU counters."""
 
     distributed_sak: int
     distributed_cak: int
 
 
-class MkaMkpduStatistics(TypedDict):
+class MkaMkpduStatistics(TypedDict, total=False):
     """Schema for the MKPDU Statistics block."""
 
     mkpdus_validated_and_received: int
@@ -58,7 +61,7 @@ class MkaMkpduStatistics(TypedDict):
     mkpdus_transmitted_breakdown: MkaDistributedCounters
 
 
-class MkaSessionFailures(TypedDict):
+class MkaSessionFailures(TypedDict, total=False):
     """Schema for the Session Failures error block."""
 
     bring_up_failures: int
@@ -66,7 +69,7 @@ class MkaSessionFailures(TypedDict):
     duplicate_auth_mgr_handle: NotRequired[int]
 
 
-class MkaSakFailures(TypedDict):
+class MkaSakFailures(TypedDict, total=False):
     """Schema for the SAK Failures error block."""
 
     sak_generation: int
@@ -76,7 +79,7 @@ class MkaSakFailures(TypedDict):
     sak_cipher_mismatch: NotRequired[int]
 
 
-class MkaCaFailures(TypedDict):
+class MkaCaFailures(TypedDict, total=False):
     """Schema for the CA Failures error block."""
 
     group_cak_generation: int
@@ -89,7 +92,7 @@ class MkaCaFailures(TypedDict):
     invalid_peer_macsec_capability: int
 
 
-class MkaMacsecFailures(TypedDict):
+class MkaMacsecFailures(TypedDict, total=False):
     """Schema for the MACsec Failures error block."""
 
     rx_sc_creation: int
@@ -98,7 +101,7 @@ class MkaMacsecFailures(TypedDict):
     tx_sa_installation: int
 
 
-class MkaMkpduFailures(TypedDict):
+class MkaMkpduFailures(TypedDict, total=False):
     """Schema for the MKPDU Failures error block."""
 
     mkpdu_tx: int
@@ -109,7 +112,7 @@ class MkaMkpduFailures(TypedDict):
     mkpdu_rx_non_recent_peerlist_mn: int
 
 
-class MkaSakUseFailures(TypedDict):
+class MkaSakUseFailures(TypedDict, total=False):
     """Schema for the SAK USE Failures error block.
 
     This block is not present on every IOS-XE image.
@@ -119,7 +122,7 @@ class MkaSakUseFailures(TypedDict):
     sak_use_latest_an_not_in_use: int
 
 
-class MkaErrorCounterTotals(TypedDict):
+class MkaErrorCounterTotals(TypedDict, total=False):
     """Schema for the MKA Error Counter Totals section."""
 
     session_failures: MkaSessionFailures
@@ -127,10 +130,10 @@ class MkaErrorCounterTotals(TypedDict):
     ca_failures: MkaCaFailures
     macsec_failures: MkaMacsecFailures
     mkpdu_failures: MkaMkpduFailures
-    sak_use_failures: NotRequired[MkaSakUseFailures]
+    sak_use_failures: MkaSakUseFailures
 
 
-class ShowMkaStatisticsResult(TypedDict):
+class ShowMkaStatisticsResult(TypedDict, total=False):
     """Schema for 'show mka statistics' parsed output."""
 
     mka_session_totals: MkaSessionTotals
@@ -353,72 +356,19 @@ def _build_result(
     data: dict[str, dict[str, int | dict[str, int]]],
 ) -> ShowMkaStatisticsResult:
     """Assemble the final TypedDict result from accumulated section data."""
-    error_totals: dict[str, dict[str, int]] = {
-        "session_failures": _as_int_dict(data.get("session_failures", {})),
-        "sak_failures": _as_int_dict(data.get("sak_failures", {})),
-        "ca_failures": _as_int_dict(data.get("ca_failures", {})),
-        "macsec_failures": _as_int_dict(data.get("macsec_failures", {})),
-        "mkpdu_failures": _as_int_dict(data.get("mkpdu_failures", {})),
+    result: dict[str, object] = {
+        key: value for key, value in data.items() if not key.endswith("_failures")
     }
-    if "sak_use_failures" in data:
-        error_totals["sak_use_failures"] = _as_int_dict(data["sak_use_failures"])
-
-    return ShowMkaStatisticsResult(
-        mka_session_totals=cast(
-            MkaSessionTotals, _as_int_dict(data.get("mka_session_totals", {}))
-        ),
-        ca_statistics=cast(
-            MkaCaStatistics, _as_int_dict(data.get("ca_statistics", {}))
-        ),
-        sa_statistics=cast(
-            MkaSaStatistics, _as_int_dict(data.get("sa_statistics", {}))
-        ),
-        mkpdu_statistics=_build_mkpdu_section(data.get("mkpdu_statistics", {})),
-        mka_error_counter_totals=cast(MkaErrorCounterTotals, error_totals),
-    )
-
-
-def _as_int_dict(section: dict[str, int | dict[str, int]]) -> dict[str, int]:
-    """Return a flat int dict, skipping any nested sub-dicts."""
-    return {k: v for k, v in section.items() if isinstance(v, int)}
-
-
-def _breakdown(value: object) -> MkaDistributedCounters:
-    """Build a distributed SAK/CAK counter dict, defaulting missing keys to 0."""
-    if not isinstance(value, dict):
-        return {"distributed_sak": 0, "distributed_cak": 0}
-    typed = cast(dict[str, int], value)
-    return {
-        "distributed_sak": _int(typed.get("distributed_sak")),
-        "distributed_cak": _int(typed.get("distributed_cak")),
-    }
-
-
-def _build_mkpdu_section(
-    section: dict[str, int | dict[str, int]],
-) -> MkaMkpduStatistics:
-    """Build the MKPDU statistics block with empty breakdowns when missing."""
-    return {
-        "mkpdus_validated_and_received": _int(
-            section.get("mkpdus_validated_and_received")
-        ),
-        "mkpdus_validated_and_received_breakdown": _breakdown(
-            section.get("mkpdus_validated_and_received_breakdown")
-        ),
-        "mkpdus_transmitted": _int(section.get("mkpdus_transmitted")),
-        "mkpdus_transmitted_breakdown": _breakdown(
-            section.get("mkpdus_transmitted_breakdown")
-        ),
-    }
-
-
-def _int(value: object) -> int:
-    """Return ``value`` as int, defaulting to 0 when missing."""
-    return value if isinstance(value, int) else 0
+    failures = {key: value for key, value in data.items() if key.endswith("_failures")}
+    if failures:
+        result["mka_error_counter_totals"] = failures
+    return cast(ShowMkaStatisticsResult, result)
 
 
 @register(OS.CISCO_IOSXE, "show mka statistics")
-class ShowMkaStatisticsParser(BaseParser[ShowMkaStatisticsResult]):
+class ShowMkaStatisticsParser(
+    BaseParser[ShowMkaStatisticsResult, "ShowMkaStatisticsResultWithNulls"]
+):
     """Parser for 'show mka statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MACSEC})

@@ -1,13 +1,19 @@
 """Parser for 'show hsrp all' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_hsrp_all import ShowHsrpAllResultWithNulls
+
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class PreemptionDelay(TypedDict):
@@ -35,39 +41,43 @@ class ActiveRouter(TypedDict):
 class HsrpGroupEntry(TypedDict):
     """Schema for a single HSRP group entry."""
 
-    interface: str
-    group: int
     version: int
     address_family: str
-    local_state: str
-    priority: int
-    configured_priority: int
-    preempt: bool
-    forwarding_threshold_lower: int
-    forwarding_threshold_upper: int
+    local_state: NotRequired[str]
+    priority: NotRequired[int]
+    configured_priority: NotRequired[int]
+    preempt: NotRequired[bool]
+    forwarding_threshold_lower: NotRequired[int]
+    forwarding_threshold_upper: NotRequired[int]
     preemption_delay: NotRequired[PreemptionDelay]
-    hellotime: int
-    holdtime: int
-    virtual_ip: str
+    hellotime: NotRequired[int]
+    holdtime: NotRequired[int]
+    virtual_ip: NotRequired[str]
     secondary_virtual_ips: NotRequired[list[str]]
-    active_router: ActiveRouter
-    standby_router: StandbyRouter
+    active_router: NotRequired[ActiveRouter]
+    standby_router: NotRequired[StandbyRouter]
     authentication_type: NotRequired[str]
     authentication_value: NotRequired[str]
-    virtual_mac_address: str
-    state_changes: int
-    last_state_change: str
-    ip_redundancy_name: str
+    virtual_mac_address: NotRequired[str]
+    state_changes: NotRequired[int]
+    last_state_change: NotRequired[str]
+    ip_redundancy_name: NotRequired[str]
+
+
+class HsrpInterface(TypedDict):
+    """HSRP groups on one interface."""
+
+    groups: dict[GroupNumber, HsrpGroupEntry]
 
 
 class ShowHsrpAllResult(TypedDict):
     """Schema for 'show hsrp all' parsed output."""
 
-    groups: dict[str, HsrpGroupEntry]
+    interfaces: dict[InterfaceName, HsrpInterface]
 
 
 @register(OS.CISCO_NXOS, "show hsrp all")
-class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
+class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult, "ShowHsrpAllResultWithNulls"]):
     """Parser for 'show hsrp all' command on NX-OS.
 
     Parses operational HSRP state including group priorities, virtual IPs,
@@ -86,7 +96,7 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
     _STATE_PATTERN = re.compile(
         r"Local state is (?P<state>.+?),\s+priority\s+(?P<priority>\d+)\s+"
         r"\(Cfged\s+(?P<cfged_priority>\d+)\)"
-        r"(?P<preempt>,\s+may preempt)?"
+        r"(?:,\s+(?P<preempt>may preempt|may not preempt|cannot preempt))?"
     )
 
     # Forwarding threshold(for vPC), lower: 1 upper: 250
@@ -154,25 +164,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
     def _new_entry(cls, match: re.Match[str]) -> HsrpGroupEntry:
         """Create a new HSRP group entry from a header match."""
         return HsrpGroupEntry(
-            interface=match.group("interface"),
-            group=int(match.group("group")),
             version=int(match.group("version")),
             address_family=match.group("af"),
-            local_state="",
-            priority=0,
-            configured_priority=0,
-            preempt=False,
-            forwarding_threshold_lower=0,
-            forwarding_threshold_upper=0,
-            hellotime=0,
-            holdtime=0,
-            virtual_ip="",
-            active_router=ActiveRouter(address=""),
-            standby_router=StandbyRouter(address=""),
-            virtual_mac_address="",
-            state_changes=0,
-            last_state_change="",
-            ip_redundancy_name="",
         )
 
     @classmethod
@@ -228,7 +221,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
             entry["local_state"] = state_match.group("state")
             entry["priority"] = int(state_match.group("priority"))
             entry["configured_priority"] = int(state_match.group("cfged_priority"))
-            entry["preempt"] = state_match.group("preempt") is not None
+            if preempt := state_match.group("preempt"):
+                entry["preempt"] = preempt == "may preempt"
             return True
 
         threshold_match = cls._THRESHOLD_PATTERN.search(stripped)
@@ -332,12 +326,12 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
             output: Raw CLI output from command.
 
         Returns:
-            Parsed HSRP groups keyed by 'Interface/Group'.
+            Parsed HSRP groups keyed by interface name and group number.
 
         Raises:
             ValueError: If no HSRP groups found in output.
         """
-        groups: dict[str, HsrpGroupEntry] = {}
+        interfaces: dict[str, HsrpInterface] = {}
         current_entry: HsrpGroupEntry | None = None
         in_secondary_vip_section = False
 
@@ -353,7 +347,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
                 current_entry = cls._new_entry(header_match)
                 intf = header_match.group("interface")
                 grp = header_match.group("group")
-                groups[f"{intf}/{grp}"] = current_entry
+                interface = interfaces.setdefault(intf, {"groups": {}})
+                interface["groups"][grp] = current_entry
                 continue
 
             if current_entry is None:
@@ -372,8 +367,8 @@ class ShowHsrpAllParser(BaseParser[ShowHsrpAllResult]):
 
             cls._parse_entry_line(stripped, current_entry)
 
-        if not groups:
+        if not interfaces:
             msg = "No HSRP groups found in output"
             raise ValueError(msg)
 
-        return ShowHsrpAllResult(groups=groups)
+        return ShowHsrpAllResult(interfaces=interfaces)

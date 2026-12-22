@@ -1,13 +1,17 @@
 """Parser for 'show ip route' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ip_route import ShowIpRouteResultWithNulls
 
 
 class NextHop(TypedDict):
@@ -33,7 +37,7 @@ class Route(TypedDict):
 class ShowIpRouteResult(TypedDict):
     """Schema for 'show ip route' parsed output on IOS-XR."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
 
 
 # Route with [distance/metric] via next_hop
@@ -217,7 +221,7 @@ def _process_connected_route(
 
 
 @register(OS.CISCO_IOSXR, "show ip route")
-class ShowIpRouteParser(BaseParser[ShowIpRouteResult]):
+class ShowIpRouteParser(BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]):
     """Parser for 'show ip route' on Cisco IOS-XR.
 
     Parses the IPv4 routing table including connected, static,

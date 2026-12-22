@@ -2,13 +2,30 @@
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_neighbors_detail import (
+        ShowIsisNeighborsDetailResultWithNulls,
+    )
+
+
+AdjacencySidValue = Annotated[str, SchemaDoc("Adjacency SID value.")]
+EndXSid = Annotated[
+    str, SchemaDoc("SRv6 End.X SID including the prefix length when shown.")
+]
+AdjacencyType = Annotated[str, SchemaDoc("IS-IS adjacency type, either `L1` or `L2`.")]
+InstanceTag = Annotated[
+    str, SchemaDoc("IS-IS instance tag or `null` for an untagged process.")
+]
+NeighborSystem = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
 class AdjacencySid(TypedDict):
@@ -40,37 +57,37 @@ class IsisAdjacencyDetail(TypedDict):
     state: str
     holdtime: int
     circuit_id: str
-    area_addresses: list[str]
-    snpa: str
+    area_addresses: NotRequired[list[str]]
+    snpa: NotRequired[str]
     ipv6_addresses: NotRequired[list[str]]
     ipv6_global_address: NotRequired[str]
-    state_changed: str
-    format: str
-    remote_tid: list[int]
-    local_tid: list[int]
-    interface_name: str
-    neighbor_circuit_id: int
-    adjacency_sids: NotRequired[dict[str, AdjacencySid]]
-    srv6_endx_sids: NotRequired[dict[str, Srv6EndxSid]]
+    state_changed: NotRequired[str]
+    format: NotRequired[str]
+    remote_tid: NotRequired[list[int]]
+    local_tid: NotRequired[list[int]]
+    interface_name: NotRequired[str]
+    neighbor_circuit_id: NotRequired[int]
+    adjacency_sids: NotRequired[dict[AdjacencySidValue, AdjacencySid]]
+    srv6_endx_sids: NotRequired[dict[EndXSid, Srv6EndxSid]]
     adj_sync: NotRequired[str]
 
 
 class IsisInterfaceDetail(TypedDict):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
-    adjacencies: dict[str, IsisAdjacencyDetail]
+    adjacencies: dict[AdjacencyType, IsisAdjacencyDetail]
 
 
 class IsisNeighborDetail(TypedDict):
     """Schema for an IS-IS neighbor, keyed by interface."""
 
-    interfaces: dict[str, IsisInterfaceDetail]
+    interfaces: dict[LocalInterface, IsisInterfaceDetail]
 
 
 class ShowIsisNeighborsDetailResult(TypedDict):
     """Schema for 'show isis neighbors detail' parsed output."""
 
-    tags: dict[str, dict[str, IsisNeighborDetail]]
+    tags: dict[InstanceTag, dict[NeighborSystem, IsisNeighborDetail]]
 
 
 _TAG_PATTERN = re.compile(r"^Tag\s+(?P<tag>\S+):$")
@@ -317,33 +334,13 @@ def _build_adjacency_detail(
     details: dict[str, Any],
 ) -> IsisAdjacencyDetail:
     """Assemble an IsisAdjacencyDetail from summary match and parsed details."""
-    entry = IsisAdjacencyDetail(
+    return IsisAdjacencyDetail(
         ip_address=neighbor_match.group("ip_address"),
         state=neighbor_match.group("state"),
         holdtime=int(neighbor_match.group("holdtime")),
         circuit_id=neighbor_match.group("circuit_id"),
-        area_addresses=details.get("area_addresses", []),
-        snpa=details.get("snpa", ""),
-        state_changed=details.get("state_changed", ""),
-        format=details.get("format", ""),
-        remote_tid=details.get("remote_tid", []),
-        local_tid=details.get("local_tid", []),
-        interface_name=details.get("interface_name", ""),
-        neighbor_circuit_id=details.get("neighbor_circuit_id", 0),
+        **details,
     )
-
-    if "ipv6_addresses" in details:
-        entry["ipv6_addresses"] = details["ipv6_addresses"]
-    if "ipv6_global_address" in details:
-        entry["ipv6_global_address"] = details["ipv6_global_address"]
-    if "adjacency_sids" in details:
-        entry["adjacency_sids"] = details["adjacency_sids"]
-    if "srv6_endx_sids" in details:
-        entry["srv6_endx_sids"] = details["srv6_endx_sids"]
-    if "adj_sync" in details:
-        entry["adj_sync"] = details["adj_sync"]
-
-    return entry
 
 
 def _insert_adjacency(
@@ -412,7 +409,9 @@ def _process_lines(lines: list[str]) -> dict[str, dict[str, IsisNeighborDetail]]
 
 @register(OS.CISCO_IOSXE, "show isis neighbors detail")
 class ShowIsisNeighborsDetailParser(
-    BaseParser["ShowIsisNeighborsDetailResult"],
+    BaseParser[
+        "ShowIsisNeighborsDetailResult", "ShowIsisNeighborsDetailResultWithNulls"
+    ],
 ):
     """Parser for 'show isis neighbors detail' on IOS-XE.
 

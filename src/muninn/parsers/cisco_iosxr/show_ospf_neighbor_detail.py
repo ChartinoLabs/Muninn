@@ -1,6 +1,6 @@
 """IOS-XR show ospf neighbor detail."""
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,6 +9,9 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._ospf_detail import Neighbors, parse_neighbors
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_neighbor_detail import NeighborsWithNulls
 
 
 @register(
@@ -24,7 +27,7 @@ from ._ospf_detail import Neighbors, parse_neighbors
     doc_template="show ospf [<process-id>] [vrf <vrf>] neighbor [<neighbor>]"
     " detail [<interface>]",
 )
-class ShowOspfNeighborDetailParser(BaseParser[Neighbors]):
+class ShowOspfNeighborDetailParser(BaseParser[Neighbors, "NeighborsWithNulls"]):
     """Parse show ospf neighbor detail output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

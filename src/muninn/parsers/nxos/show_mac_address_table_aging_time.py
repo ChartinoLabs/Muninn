@@ -1,12 +1,17 @@
 """Parser for 'show mac address-table aging-time' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_mac_address_table_aging_time import (
+        ShowMacAddressTableAgingTimeResultWithNulls,
+    )
 
 
 class ShowMacAddressTableAgingTimeResult(TypedDict):
@@ -17,7 +22,10 @@ class ShowMacAddressTableAgingTimeResult(TypedDict):
 
 @register(OS.CISCO_NXOS, "show mac address-table aging-time")
 class ShowMacAddressTableAgingTimeParser(
-    BaseParser[ShowMacAddressTableAgingTimeResult]
+    BaseParser[
+        ShowMacAddressTableAgingTimeResult,
+        "ShowMacAddressTableAgingTimeResultWithNulls",
+    ]
 ):
     """Parser for 'show mac address-table aging-time' command."""
 

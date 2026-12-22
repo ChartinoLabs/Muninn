@@ -1,13 +1,19 @@
 """Parser for 'show reload cause' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_reload_cause import ShowReloadCauseResultWithNulls
+
+CauseIndex = Annotated[str, SchemaDoc("Reload cause number from the heading.")]
 
 
 class ReloadCauseEntry(TypedDict):
@@ -22,7 +28,7 @@ class ReloadCauseEntry(TypedDict):
 class ShowReloadCauseResult(TypedDict):
     """Schema for 'show reload cause' parsed output on Arista EOS."""
 
-    causes: dict[str, ReloadCauseEntry]
+    causes: dict[CauseIndex, ReloadCauseEntry]
 
 
 _RELOAD_CAUSE_HEADER_RE = re.compile(r"^Reload Cause (?P<index>\d+):")
@@ -45,7 +51,9 @@ _NO_VALUE_SENTINELS = frozenset({"none available", "no information available"})
 
 
 @register(OS.ARISTA_EOS, "show reload cause")
-class ShowReloadCauseParser(BaseParser[ShowReloadCauseResult]):
+class ShowReloadCauseParser(
+    BaseParser[ShowReloadCauseResult, "ShowReloadCauseResultWithNulls"]
+):
     """Parser for 'show reload cause' command on Arista EOS.
 
     Parses one or more reload-cause records.  Each record carries a numeric

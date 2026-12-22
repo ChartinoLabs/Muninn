@@ -94,6 +94,61 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 # IDE autocompletion and type checking work here
 ```
 
+### Handling Unreported Fields
+
+By default, `parse()` omits any field that the CLI output from a device did not report. For example, given an IOS-XE `show ip interface` snippet for an interface with IP processing disabled:
+
+```text
+GigabitEthernet4 is administratively down, line protocol is down
+  Internet protocol processing disabled
+```
+
+Calling `parse()` (or its explicit alias `parse_without_nulls()`) returns only the fields present in the output:
+
+```python
+from muninn.parsers.iosxe.show_ip_interface import ShowIpInterfaceParser
+
+ShowIpInterfaceParser.parse(raw_output)
+# {
+#     "interfaces": {
+#         "GigabitEthernet4": {
+#             "status": "administratively down",
+#             "line_protocol": "down",
+#             # ip_address, mtu, proxy_arp, etc. are omitted
+#         }
+#     }
+# }
+```
+
+If you prefer a fixed set of keys with `None` for unreported fields, call `parse_with_nulls()` instead (available on every parser and on `Muninn`):
+
+```python
+ShowIpInterfaceParser.parse_with_nulls(raw_output)
+# {
+#     "interfaces": {
+#         "GigabitEthernet4": {
+#             "status": "administratively down",
+#             "line_protocol": "down",
+#             "ip_address": None,
+#             "mtu": None,
+#             "proxy_arp": None,
+#             # ...remaining unreported fields set to None
+#         }
+#     }
+# }
+```
+
+Parsers also provide a generated Pydantic model with the same null behavior, plus attribute access and schema validation:
+
+```python
+from muninn.models.iosxe.show_ip_interface import ShowIpInterfaceModel
+
+result = ShowIpInterfaceModel.parse(raw_output)
+result.interfaces["GigabitEthernet4"].mtu  # None (int | None)
+```
+
+In both cases, only fields on entries present in the CLI output (such as `mtu` or `ip_address`) are set to `None`. Entries that do not appear in the CLI output (such as other interfaces, VRFs, or address families) are never added. See [Output Strategies](docs/user-guide/output-strategies.md) for a full comparison and performance trade-offs.
+
 ## Documentation
 
 Full documentation is available at **[chartinolabs.github.io/Muninn](https://chartinolabs.github.io/Muninn/)**.

@@ -1,12 +1,23 @@
 """Parser for 'show router bgp summary family' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_router_bgp_summary_family import (
+        ShowRouterBgpSummaryFamilyResultWithNulls,
+    )
+
+
+BgpCounter = Annotated[
+    str, SchemaDoc("BGP counter name in lowercase with words separated by underscores.")
+]
 
 
 class BgpNeighborEntry(TypedDict):
@@ -30,21 +41,23 @@ class ShowRouterBgpSummaryFamilyResult(TypedDict):
     router_id: str
     autonomous_system: int
     local_as: int
-    admin_state: str
-    oper_state: str
-    total_peer_groups: int
-    total_peers: int
-    total_vpn_peer_groups: int
-    total_vpn_peers: int
-    total_bgp_paths: int
-    total_path_memory: int
-    counters: dict[str, int]
-    neighbors: dict[str, BgpNeighborEntry]
+    admin_state: NotRequired[str]
+    oper_state: NotRequired[str]
+    total_peer_groups: NotRequired[int]
+    total_peers: NotRequired[int]
+    total_vpn_peer_groups: NotRequired[int]
+    total_vpn_peers: NotRequired[int]
+    total_bgp_paths: NotRequired[int]
+    total_path_memory: NotRequired[int]
+    counters: NotRequired[dict[BgpCounter, int]]
+    neighbors: dict[NeighborAddress, BgpNeighborEntry]
 
 
 @register(OS.NOKIA_SROS, "show router bgp summary family")
 class ShowRouterBgpSummaryFamilyParser(
-    BaseParser[ShowRouterBgpSummaryFamilyResult],
+    BaseParser[
+        ShowRouterBgpSummaryFamilyResult, "ShowRouterBgpSummaryFamilyResultWithNulls"
+    ],
 ):
     """Parser for 'show router bgp summary family' on Nokia SR OS.
 
@@ -287,21 +300,9 @@ class ShowRouterBgpSummaryFamilyParser(
             msg = "No BGP neighbor entries found in output"
             raise ValueError(msg)
 
-        return cast(
-            ShowRouterBgpSummaryFamilyResult,
-            {
-                "router_id": header.get("router_id"),
-                "autonomous_system": header.get("autonomous_system"),
-                "local_as": header.get("local_as"),
-                "admin_state": header.get("admin_state", ""),
-                "oper_state": header.get("oper_state", ""),
-                "total_peer_groups": header.get("total_peer_groups", 0),
-                "total_peers": header.get("total_peers", 0),
-                "total_vpn_peer_groups": header.get("total_vpn_peer_groups", 0),
-                "total_vpn_peers": header.get("total_vpn_peers", 0),
-                "total_bgp_paths": header.get("total_bgp_paths", 0),
-                "total_path_memory": header.get("total_path_memory", 0),
-                "counters": counters,
-                "neighbors": neighbors,
-            },
+        result = cast(
+            ShowRouterBgpSummaryFamilyResult, {**header, "neighbors": neighbors}
         )
+        if counters:
+            result["counters"] = counters
+        return result

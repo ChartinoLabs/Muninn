@@ -1,12 +1,15 @@
 """Parse the ISE time zone name."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_timezone import ShowTimezoneResultWithNulls
 
 
 class ShowTimezoneResult(TypedDict):
@@ -16,7 +19,7 @@ class ShowTimezoneResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show timezone")
-class ShowTimezoneParser(BaseParser[ShowTimezoneResult]):
+class ShowTimezoneParser(BaseParser[ShowTimezoneResult, "ShowTimezoneResultWithNulls"]):
     """Read a single time zone, including region names."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

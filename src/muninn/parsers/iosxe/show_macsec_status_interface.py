@@ -1,18 +1,23 @@
 """Parser for 'show macsec status interface <interface>' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_macsec_status_interface import (
+        ShowMacsecStatusInterfaceResultWithNulls,
+    )
+
 
 class TransmitSA(TypedDict):
     """Schema for MACsec Transmit SA details."""
 
-    next_pn: int
+    next_pn: NotRequired[int]
     delay_protect_an: NotRequired[int]
     delay_protect_next_pn: NotRequired[int]
 
@@ -20,16 +25,16 @@ class TransmitSA(TypedDict):
 class TransmitSC(TypedDict):
     """Schema for MACsec Transmit SC details."""
 
-    sci: str
+    sci: NotRequired[str]
     transmitting: NotRequired[bool]
-    transmit_sa: TransmitSA
+    transmit_sa: NotRequired[TransmitSA]
 
 
 class ReceiveSA(TypedDict):
     """Schema for MACsec Receive SA details."""
 
-    next_pn: int
-    an: int
+    next_pn: NotRequired[int]
+    an: NotRequired[int]
     delay_protect_an: NotRequired[int]
     delay_protect_lpn: NotRequired[int]
 
@@ -37,20 +42,20 @@ class ReceiveSA(TypedDict):
 class ReceiveSC(TypedDict):
     """Schema for MACsec Receive SC details."""
 
-    sci: str
+    sci: NotRequired[str]
     receiving: NotRequired[bool]
-    receive_sa: ReceiveSA
+    receive_sa: NotRequired[ReceiveSA]
 
 
 class ShowMacsecStatusInterfaceResult(TypedDict):
     """Schema for 'show macsec status interface' parsed output."""
 
-    ciphers_supported: list[str]
-    cipher: str
+    ciphers_supported: NotRequired[list[str]]
+    cipher: NotRequired[str]
     confidentiality_offset: NotRequired[int]
     replay_window: NotRequired[int]
     delay_protect_enable: NotRequired[bool]
-    access_control: str
+    access_control: NotRequired[str]
     dot1q_in_clear: NotRequired[str]
     include_sci: NotRequired[bool]
     transmit_sc: NotRequired[TransmitSC]
@@ -58,7 +63,6 @@ class ShowMacsecStatusInterfaceResult(TypedDict):
 
 
 _KV_PATTERN = re.compile(r"^\s*(?P<key>[^:]+):\s+(?P<value>.+)$")
-_BOOL_TRUE = {"TRUE", "true", "True"}
 
 _SECTION_TRANSMIT_SC = re.compile(r"^\s*Transmit\s+SC\s*:", re.I)
 _SECTION_TRANSMIT_SA = re.compile(r"^\s*Transmit\s+SA\s*:", re.I)
@@ -67,9 +71,14 @@ _SECTION_RECEIVE_SA = re.compile(r"^\s*Receive\s+SA\s*:", re.I)
 _SECTION_CAPABILITIES = re.compile(r"^\s*Capabilities\s*:", re.I)
 
 
-def _parse_bool(value: str) -> bool:
+def _parse_bool(value: str) -> bool | None:
     """Parse a boolean value from CLI output."""
-    return value.strip() in _BOOL_TRUE
+    token = value.strip().lower()
+    if token in {"true", "yes", "enabled"}:
+        return True
+    if token in {"false", "no", "disabled", "not set", "0", "off"}:
+        return False
+    return None
 
 
 def _detect_section(line: str) -> str | None:
@@ -87,19 +96,19 @@ def _detect_section(line: str) -> str | None:
     return None
 
 
-def _parse_delay_protect_tx(value: str) -> tuple[str, int]:
+def _parse_delay_protect_tx(value: str) -> tuple[str, int | None]:
     """Parse 'Delay Protect AN/nextPN: NA/0' into (an, next_pn)."""
     parts = value.split("/", 1)
     an = parts[0].strip()
-    next_pn = int(parts[1].strip()) if len(parts) > 1 else 0
+    next_pn = int(parts[1].strip()) if len(parts) > 1 else None
     return an, next_pn
 
 
-def _parse_delay_protect_rx(value: str) -> tuple[int, int]:
+def _parse_delay_protect_rx(value: str) -> tuple[int, int | None]:
     """Parse 'Delay Protect AN/LPN: 0/0' into (an, lpn)."""
     parts = value.split("/", 1)
     an = int(parts[0].strip())
-    lpn = int(parts[1].strip()) if len(parts) > 1 else 0
+    lpn = int(parts[1].strip()) if len(parts) > 1 else None
     return an, lpn
 
 
@@ -108,11 +117,11 @@ class _CapabilitiesState:
 
     def __init__(self) -> None:
         self.ciphers_supported: list[str] = []
-        self.cipher: str = ""
+        self.cipher: str | None = None
         self.confidentiality_offset: int | None = None
         self.replay_window: int | None = None
         self.delay_protect_enable: bool | None = None
-        self.access_control: str = ""
+        self.access_control: str | None = None
         self.dot1q_in_clear: str | None = None
         self.include_sci: bool | None = None
         self.collecting_ciphers: bool = False
@@ -155,9 +164,9 @@ class _TransmitState:
     """Mutable state for transmit SC/SA section parsing."""
 
     def __init__(self) -> None:
-        self.sci: str = ""
+        self.sci: str | None = None
         self.transmitting: bool | None = None
-        self.next_pn: int = 0
+        self.next_pn: int | None = None
         self.delay_an: str | None = None
         self.delay_next_pn: int | None = None
 
@@ -177,9 +186,14 @@ class _TransmitState:
 
     def build_sa(self) -> TransmitSA:
         """Build the TransmitSA TypedDict."""
-        sa: TransmitSA = {"next_pn": self.next_pn}
+        sa: TransmitSA = {}
+        if self.next_pn is not None:
+            sa["next_pn"] = self.next_pn
         if self.delay_an is not None and self.delay_an.upper() != "NA":
-            sa["delay_protect_an"] = int(self.delay_an)
+            try:
+                sa["delay_protect_an"] = int(self.delay_an)
+            except ValueError:
+                return sa
             if self.delay_next_pn is not None:
                 sa["delay_protect_next_pn"] = self.delay_next_pn
         return sa
@@ -189,10 +203,10 @@ class _ReceiveState:
     """Mutable state for receive SC/SA section parsing."""
 
     def __init__(self) -> None:
-        self.sci: str = ""
+        self.sci: str | None = None
         self.receiving: bool | None = None
-        self.next_pn: int = 0
-        self.an: int = 0
+        self.next_pn: int | None = None
+        self.an: int | None = None
         self.delay_an: int | None = None
         self.delay_lpn: int | None = None
 
@@ -214,7 +228,11 @@ class _ReceiveState:
 
     def build_sa(self) -> ReceiveSA:
         """Build the ReceiveSA TypedDict."""
-        sa: ReceiveSA = {"next_pn": self.next_pn, "an": self.an}
+        sa: ReceiveSA = {}
+        if self.next_pn is not None:
+            sa["next_pn"] = self.next_pn
+        if self.an is not None:
+            sa["an"] = self.an
         if self.delay_an is not None:
             sa["delay_protect_an"] = self.delay_an
         if self.delay_lpn is not None:
@@ -243,28 +261,47 @@ def _dispatch_kv(
         rx.handle_sa_kv(key_lower, value)
 
 
+def _add_channels(
+    result: ShowMacsecStatusInterfaceResult,
+    tx: _TransmitState,
+    rx: _ReceiveState,
+) -> None:
+    """Add reported secure channels and their association fields."""
+    channel: TransmitSC = {}
+    if tx.sci:
+        channel["sci"] = tx.sci
+    if tx.transmitting is not None:
+        channel["transmitting"] = tx.transmitting
+    if transmit_sa := tx.build_sa():
+        channel["transmit_sa"] = transmit_sa
+    if channel:
+        result["transmit_sc"] = channel
+
+    peer: ReceiveSC = {}
+    if rx.sci:
+        peer["sci"] = rx.sci
+    if rx.receiving is not None:
+        peer["receiving"] = rx.receiving
+    if receive_sa := rx.build_sa():
+        peer["receive_sa"] = receive_sa
+    if peer:
+        result["receive_sc"] = peer
+
+
 def _build_result(
     caps: _CapabilitiesState,
     tx: _TransmitState,
     rx: _ReceiveState,
 ) -> ShowMacsecStatusInterfaceResult:
     """Assemble the final result TypedDict from parsed state."""
-    result: ShowMacsecStatusInterfaceResult = {
-        "ciphers_supported": caps.ciphers_supported,
-        "cipher": caps.cipher,
-        "access_control": caps.access_control,
-    }
-    if tx.sci or tx.transmitting is not None:
-        channel = TransmitSC(sci=tx.sci, transmit_sa=tx.build_sa())
-        if tx.transmitting is not None:
-            channel["transmitting"] = tx.transmitting
-        result["transmit_sc"] = channel
-    if rx.sci or rx.receiving is not None:
-        peer = ReceiveSC(sci=rx.sci, receive_sa=rx.build_sa())
-        if rx.receiving is not None:
-            peer["receiving"] = rx.receiving
-        result["receive_sc"] = peer
-
+    result: ShowMacsecStatusInterfaceResult = {}
+    if caps.ciphers_supported:
+        result["ciphers_supported"] = caps.ciphers_supported
+    if caps.cipher:
+        result["cipher"] = caps.cipher
+    if caps.access_control:
+        result["access_control"] = caps.access_control
+    _add_channels(result, tx, rx)
     if caps.confidentiality_offset is not None:
         result["confidentiality_offset"] = caps.confidentiality_offset
     if caps.replay_window is not None:
@@ -281,7 +318,9 @@ def _build_result(
 
 @register(OS.CISCO_IOSXE, r"show macsec status interface (?P<interface>\S+)")
 class ShowMacsecStatusInterfaceParser(
-    BaseParser["ShowMacsecStatusInterfaceResult"],
+    BaseParser[
+        "ShowMacsecStatusInterfaceResult", "ShowMacsecStatusInterfaceResultWithNulls"
+    ],
 ):
     """Parser for 'show macsec status interface <interface>' on IOS-XE.
 

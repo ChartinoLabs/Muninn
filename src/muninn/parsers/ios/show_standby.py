@@ -3,13 +3,24 @@
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_standby import ShowStandbyResultWithNulls
+
+
+TrackType = Annotated[
+    str, SchemaDoc("Type of tracking target, either `interface` or `object`.")
+]
+TrackTarget = Annotated[str, SchemaDoc("Tracked interface name or object number.")]
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class TrackEntry(TypedDict):
@@ -49,19 +60,19 @@ class StandbyGroupEntry(TypedDict):
     priority: int
     configured_priority: int
     group_name: NotRequired[str]
-    tracks: NotRequired[dict[str, dict[str, TrackEntry]]]
+    tracks: NotRequired[dict[TrackType, dict[TrackTarget, TrackEntry]]]
 
 
 class StandbyInterfaceEntry(TypedDict):
     """Schema for HSRP groups under a single interface."""
 
-    groups: dict[str, StandbyGroupEntry]
+    groups: dict[GroupNumber, StandbyGroupEntry]
 
 
 class ShowStandbyResult(TypedDict):
     """Schema for 'show standby' parsed output."""
 
-    interfaces: dict[str, StandbyInterfaceEntry]
+    interfaces: dict[InterfaceName, StandbyInterfaceEntry]
 
 
 # Block header: "Vlan50 - Group 50 (version 2)" or "Vlan50 - Group 50"
@@ -406,7 +417,7 @@ def _parse_standby(output: str, os: OS) -> ShowStandbyResult:
 
 
 @register(OS.CISCO_IOS, "show standby")
-class ShowStandbyParser(BaseParser[ShowStandbyResult]):
+class ShowStandbyParser(BaseParser[ShowStandbyResult, "ShowStandbyResultWithNulls"]):
     """Parser for 'show standby' on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})
@@ -418,7 +429,9 @@ class ShowStandbyParser(BaseParser[ShowStandbyResult]):
 
 
 @register(OS.CISCO_IOSXE, "show standby")
-class IOSXEShowStandbyParser(BaseParser[ShowStandbyResult]):
+class IOSXEShowStandbyParser(
+    BaseParser[ShowStandbyResult, "ShowStandbyResultWithNulls"]
+):
     """Parser for 'show standby' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.FHRP})

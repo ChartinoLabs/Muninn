@@ -1,12 +1,18 @@
 """Parser for 'show license usage' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_license_usage import ShowLicenseUsageResultWithNulls
+
+LicensedFeature = Annotated[str, SchemaDoc("Licensed feature name.")]
 
 
 class LicenseEntry(TypedDict):
@@ -22,7 +28,7 @@ class LicenseEntry(TypedDict):
 class ShowLicenseUsageResult(TypedDict):
     """Schema for 'show license usage' parsed output."""
 
-    licenses: dict[str, LicenseEntry]
+    licenses: dict[LicensedFeature, LicenseEntry]
 
 
 # Column header variations seen across NX-OS platforms:
@@ -80,7 +86,9 @@ def _clean_comments(text: str) -> str | None:
 
 
 @register(OS.CISCO_NXOS, "show license usage")
-class ShowLicenseUsageParser(BaseParser["ShowLicenseUsageResult"]):
+class ShowLicenseUsageParser(
+    BaseParser["ShowLicenseUsageResult", "ShowLicenseUsageResultWithNulls"]
+):
     """Parser for 'show license usage' command.
 
     Example output:

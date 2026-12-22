@@ -1,16 +1,38 @@
 """Parse IOS-XR 'show evpn ethernet-segment detail'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
-from .show_evpn_ethernet_segment import Segment, is_address, segment_row
+from .show_evpn_ethernet_segment import Segment, SegmentPort, is_address, segment_row
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_evpn_ethernet_segment_detail import (
+        ShowEvpnEthernetSegmentDetailResultWithNulls,
+    )
+
+AttributeName = Annotated[str, SchemaDoc("Ethernet segment attribute name.")]
+TimerName = Annotated[str, SchemaDoc("Timer name.")]
+CarvingField = Annotated[
+    str,
+    SchemaDoc(
+        "Service carving count or list name, such as `elected` or `elected_evis`."
+    ),
+]
+VpwsRole = Annotated[
+    str, SchemaDoc("VPWS forwarding role, such as `primary`, `backup` or `non_df`.")
+]
+NextHopIPv4 = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
+FilterType = Annotated[
+    str, SchemaDoc("Split horizon group filter type, such as `mpls` or `srv6`.")
+]
 
 
 class Timer(TypedDict):
@@ -23,15 +45,15 @@ class Timer(TypedDict):
 class SegmentDetail(Segment):
     """Per-interface segment configuration and election state."""
 
-    attributes: NotRequired[dict[str, str | int]]
-    timers: NotRequired[dict[str, Timer]]
-    peers: NotRequired[dict[str, str]]
-    peer_updates: NotRequired[dict[str, str]]
-    carving: NotRequired[dict[str, int | list[int]]]
-    vpws: NotRequired[dict[str, int]]
-    remote_labels: NotRequired[dict[str, int]]
-    local_filters: NotRequired[dict[str, int | str]]
-    remote_filters: NotRequired[dict[str, dict[str, int | str]]]
+    attributes: NotRequired[dict[AttributeName, str | int]]
+    timers: NotRequired[dict[TimerName, Timer]]
+    peers: NotRequired[dict[NeighborAddress, str]]
+    peer_updates: NotRequired[dict[NeighborAddress, str]]
+    carving: NotRequired[dict[CarvingField, int | list[int]]]
+    vpws: NotRequired[dict[VpwsRole, int]]
+    remote_labels: NotRequired[dict[NextHopIPv4, int]]
+    local_filters: NotRequired[dict[FilterType, int | str]]
+    remote_filters: NotRequired[dict[NextHopIPv4, dict[FilterType, int | str]]]
 
 
 _TEXT = {
@@ -166,9 +188,9 @@ def _continuation(entry: SegmentDetail, line: str) -> None:
             _attribute(entry, key.strip(), value.strip())
 
 
-def parse_segments(output: str) -> dict[str, SegmentDetail]:
+def parse_segments(output: str) -> dict[SegmentPort, SegmentDetail]:
     """Read the detail blocks shared by both service-carving views."""
-    rows: dict[str, SegmentDetail] = {}
+    rows: dict[SegmentPort, SegmentDetail] = {}
     current: SegmentDetail | None = None
     in_filters = False
     for raw in output.splitlines():
@@ -194,12 +216,16 @@ def parse_segments(output: str) -> dict[str, SegmentDetail]:
 
 @register(OS.CISCO_IOSXR, r"show evpn ethernet-segment esi (?P<esi>\S+) detail")
 @register(OS.CISCO_IOSXR, "show evpn ethernet-segment detail")
-class ShowEvpnEthernetSegmentDetailParser(BaseParser[dict[str, SegmentDetail]]):
+class ShowEvpnEthernetSegmentDetailParser(
+    BaseParser[
+        dict[SegmentPort, SegmentDetail], "ShowEvpnEthernetSegmentDetailResultWithNulls"
+    ]
+):
     """Parse evpn ethernet-segment detail output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, SegmentDetail]:
+    def parse(cls, output: str) -> dict[SegmentPort, SegmentDetail]:
         """Extract evpn ethernet-segment detail data."""
         return parse_segments(output)

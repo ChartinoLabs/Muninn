@@ -6,10 +6,10 @@ from functools import cache
 from types import UnionType
 from typing import (
     TYPE_CHECKING,
+    Annotated,
     Any,
     Literal,
     NotRequired,
-    Required,
     TypedDict,
     Union,
     get_args,
@@ -20,6 +20,8 @@ from typing import (
 
 import pytest
 
+from muninn.nulls import required_fields
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -29,19 +31,11 @@ if TYPE_CHECKING:
 
 @cache
 def _fields(schema: Any) -> dict[str, tuple[Any, bool]]:  # noqa: ANN401
-    """Map each field of a TypedDict to its type and whether it is required.
-
-    ``__required_keys__`` alone is not enough: it ignores ``NotRequired`` in
-    modules that use ``from __future__ import annotations``.
-    """
-    fields = {}
-    for name, hint in get_type_hints(schema, include_extras=True).items():
-        required = name in schema.__required_keys__
-        if get_origin(hint) in (NotRequired, Required):
-            required = get_origin(hint) is Required
-            (hint,) = get_args(hint)
-        fields[name] = (hint, required)
-    return fields
+    """Map each field of a TypedDict to its type and whether it is required."""
+    required = required_fields(schema)
+    return {
+        name: (hint, name in required) for name, hint in get_type_hints(schema).items()
+    }
 
 
 def _typeddict_problems(value: object, schema: Any, path: str) -> Iterator[str]:  # noqa: ANN401
@@ -108,7 +102,7 @@ class _Entry(TypedDict):
     """Schema whose annotations are strings, like many parser modules."""
 
     name: str
-    count: NotRequired[int]
+    count: NotRequired[Annotated[int, "a description"]]
 
 
 def test_expected_output_matches_schema(

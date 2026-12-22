@@ -1,12 +1,20 @@
 """Parse ``show orchestrator local-properties`` on a Cisco SD-WAN Validator."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.viptela._common import EMPTY, key_values, tables
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_orchestrator_local_properties import (
+        ShowOrchestratorLocalPropertiesResultWithNulls,
+    )
+
+Instance = Annotated[str, SchemaDoc("Orchestrator instance number.")]
 
 
 class OrchestratorInstance(TypedDict):
@@ -36,7 +44,7 @@ class ShowOrchestratorLocalPropertiesResult(TypedDict):
     serial_number: NotRequired[str]
     number_active_wan_interfaces: NotRequired[int]
     protocol: NotRequired[str]
-    instances: NotRequired[dict[str, OrchestratorInstance]]
+    instances: NotRequired[dict[Instance, OrchestratorInstance]]
 
 
 _RENAME = {"chassis-num/unique-id": "chassis_number", "serial-num": "serial_number"}
@@ -45,7 +53,10 @@ _FIELDS = frozenset(ShowOrchestratorLocalPropertiesResult.__annotations__)
 
 @register(OS.CISCO_VIPTELA, "show orchestrator local-properties")
 class ShowOrchestratorLocalPropertiesParser(
-    BaseParser[ShowOrchestratorLocalPropertiesResult]
+    BaseParser[
+        ShowOrchestratorLocalPropertiesResult,
+        "ShowOrchestratorLocalPropertiesResultWithNulls",
+    ]
 ):
     """Read the Validator's properties and its orchestrator instances."""
 
@@ -77,8 +88,7 @@ class ShowOrchestratorLocalPropertiesParser(
                     for row in rows
                     if len(row) == 6
                 }
-                if instances:
-                    result["instances"] = instances
+                result["instances"] = instances
         if "personality" not in result and "system_ip" not in result:
             raise ValueError("No orchestrator properties in the output")
         return cast("ShowOrchestratorLocalPropertiesResult", result)

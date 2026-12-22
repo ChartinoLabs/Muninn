@@ -1,12 +1,23 @@
 """Parser for 'show ip ospf database nssa-external' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+)
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_database_nssa_external import (
+        ShowIpOspfDatabaseNssaExternalResultWithNulls,
+    )
 
 
 class NssaExternalLsaEntry(TypedDict):
@@ -31,20 +42,20 @@ class NssaExternalLsaEntry(TypedDict):
 class AreaEntry(TypedDict):
     """NSSA external LSAs within a single OSPF area."""
 
-    lsas: dict[str, dict[str, NssaExternalLsaEntry]]
+    lsas: dict[LinkStateId, dict[AdvertisingRouter, NssaExternalLsaEntry]]
 
 
 class ProcessEntry(TypedDict):
     """A single OSPF process with its NSSA external LSAs."""
 
     router_id: str
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
 class ShowIpOspfDatabaseNssaExternalResult(TypedDict):
     """Schema for 'show ip ospf database nssa-external' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 # --- Header patterns ---
@@ -169,14 +180,14 @@ def _parse_processes(
             current_area = None
             processes[process_id] = {
                 "router_id": router_id,
-                "areas": {},
             }
             continue
 
         m = _AREA_RE.match(line)
-        if m:
+        if m and current_process_id is not None:
             _flush_lsa()
             current_area = m.group(1)
+            processes[current_process_id].setdefault("areas", {})
             continue
 
         if _LS_AGE_RE.match(line):
@@ -193,7 +204,10 @@ def _parse_processes(
 
 @register(OS.CISCO_IOSXE, "show ip ospf database nssa-external")
 class ShowIpOspfDatabaseNssaExternalParser(
-    BaseParser["ShowIpOspfDatabaseNssaExternalResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseNssaExternalResult",
+        "ShowIpOspfDatabaseNssaExternalResultWithNulls",
+    ],
 ):
     """Parser for 'show ip ospf database nssa-external' on IOS-XE."""
 

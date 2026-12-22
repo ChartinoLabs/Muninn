@@ -1,12 +1,18 @@
 """Parser for 'show ntp associations' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ntp_associations import (
+        ShowNtpAssociationsResultWithNulls,
+    )
 
 # NTP tally code meanings:
 #   * = sys.peer (current sync source)
@@ -25,6 +31,9 @@ _TALLY_CODES: dict[str, str] = {
     "#": "selected",
     " ": "reject",
 }
+
+
+NtpPeer = Annotated[str, SchemaDoc("NTP peer address.")]
 
 
 class NtpPeerEntry(TypedDict):
@@ -53,11 +62,13 @@ class NtpPeerEntry(TypedDict):
 
 
 # Parsed output keyed by remote peer address.
-ShowNtpAssociationsResult = dict[str, NtpPeerEntry]
+ShowNtpAssociationsResult = dict[NtpPeer, NtpPeerEntry]
 
 
 @register(OS.JUNIPER_JUNOS, "show ntp associations")
-class ShowNtpAssociationsParser(BaseParser[ShowNtpAssociationsResult]):
+class ShowNtpAssociationsParser(
+    BaseParser[ShowNtpAssociationsResult, "ShowNtpAssociationsResultWithNulls"]
+):
     """Parser for 'show ntp associations' command on Juniper Junos.
 
     Parses NTP peer association table including tally code, reference ID,

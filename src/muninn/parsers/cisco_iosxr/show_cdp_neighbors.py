@@ -1,13 +1,19 @@
 """Parse Cisco IOS-XR `show cdp neighbors`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cdp_neighbors import (
+        ShowCdpNeighborsResultWithNulls,
+    )
 
 
 class CdpNeighbor(TypedDict):
@@ -21,11 +27,13 @@ class CdpNeighbor(TypedDict):
 class ShowCdpNeighborsResult(TypedDict):
     """Neighbors by local port, advertised device ID, and remote port."""
 
-    neighbors: dict[str, dict[str, dict[str, CdpNeighbor]]]
+    neighbors: dict[LocalInterface, dict[DeviceId, dict[PortId, CdpNeighbor]]]
 
 
 @register(OS.CISCO_IOSXR, "show cdp neighbors")
-class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
+class ShowCdpNeighborsParser(
+    BaseParser[ShowCdpNeighborsResult, "ShowCdpNeighborsResultWithNulls"]
+):
     """Read show cdp neighbors on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.CDP})

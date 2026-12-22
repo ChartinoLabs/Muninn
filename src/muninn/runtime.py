@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
 import logging
 import pkgutil
@@ -13,10 +14,24 @@ from types import ModuleType
 from typing import Any, Protocol, cast
 
 from muninn.config import Configuration, ExecutionMode
-from muninn.exceptions import EmptyOutputError, ParseError, ParserNotFoundError
+from muninn.exceptions import (
+    CommandRejectedError,
+    EmptyOutputError,
+    FeatureNotEnabledError,
+    MuninnError,
+    ParseError,
+    ParserNotFoundError,
+)
+from muninn.nulls import fill_nulls
 from muninn.os import OS, OperatingSystem, resolve_os
-from muninn.parser import BaseParser
-from muninn.registry import ParserCandidate, ParserSource, RuntimeRegistry
+from muninn.parser import BaseParser, run_parser
+from muninn.registry import (
+    ParserCandidate,
+    ParserSource,
+    Registration,
+    RuntimeRegistry,
+    _build_command_spec,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +80,6 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
 
 
 _IOSXE_EMPTY_HEADERS = {
-    "show netconf-yang sessions": r"Number of sessions\s*:\s*0",
     "show crypto isakmp sa": r"(?:IPv[46] Crypto ISAKMP SA\s*(?:"
     r"dst\s+src\s+state\s+conn-id\s+status\s*)?)+",
     "show crypto isakmp key": r"Keyring\s+Hostname/Address\s+Preshared Key",
@@ -255,15 +269,6 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
     # Other CDP commands can return a structured disabled state.
     if command == "show cdp interface":
         return text == "% CDP is not enabled"
-    if re.fullmatch(r"show ip route(?: isis| vrf [^\s*]+)?", command):
-        return bool(
-            re.fullmatch(
-                r"(?:Routing Table: [^\n]+\s+)?(?:Codes:[^\n]*(?:\n[ \t][^\n]*)*\s+)?"
-                r"Gateway of last resort is [^\n]+"
-                r"(?:\s+[\d./]+ is (?:variably )?subnetted[^\n]*)*",
-                text,
-            )
-        )
     if command in {"show isis neighbors", "show isis database"}:
         return bool(
             re.fullmatch(
@@ -315,7 +320,6 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
-        r"|no spanning tree instance exists\.?"
         r"|(?:%\s*)?not (?:active|running)\.?"
         r"|port-security feature is not supported on this interface \S+"
         r"|(?:%\s*)?(?:VTP|spanning[ -]tree|port-security|EtherChannel) "
@@ -327,13 +331,10 @@ _NOTHING_TO_REPORT = {
         r"|Name\s+Interface\s+Inconsistency|VLAN\s+Name\s+Status\s+Ports"
         r"|Name\s+Blocking\s+Listening\s+Learning\s+Forwarding\s+STP Active"
         r"|(?:Flags:[^\n]*\n(?:[ \t][^\n]*\n|\n)*)?"
-        r"(?:Number of channel-groups in use:\s+0\s+Number of aggregators:\s+0\s+)?"
         r"Group\s+Port-channel\s+Protocol\s+Ports)(?:\s+[-+ ]+)?"
         r"|Name:\s+\S+|(?:VLAN|MST)\d+"
         r"|VTP statistics:|Mac Entries for Vlan \d+:(?:\s+-+)?"
         r"|% No conditions found"
-        r"|(?:Routing Table: +\S+\s+)?(?:Codes: [^\n]*(?:\n[ \t][^\n]*)*\s+)?"
-        r"Gateway of last resort is not set"
         r"|(?:IP routing table name is [^\n]+\n\s*)?"
         r"(?:IP routing table maximum-paths is \d+\s+)?"
         r"Route Source\s+Networks\s+Subnets\s+Replicates\s+Overhead\s+Memory \(bytes\)"
@@ -350,7 +351,7 @@ _NOTHING_TO_REPORT = {
         r"(?:\s+Interface\s+User\s+Mode\s+Idle\s+Peer Address)?"
         r"|(?:Capability [Cc]odes:[^\n]*(?:\n[ \t][^\n]*)*\s+)?"
         r"Device ID\s+Local Int(?:rfce|f)\s+Hold(?:tme|-time)\s+Capability"
-        r"(?:\s+Platform)?\s+Port ID(?:\s+Total (?:cdp )?entries displayed *: *0)?"
+        r"(?:\s+Platform)?\s+Port ID"
         r"|address\s+ref clock\s+st\s+when\s+poll\s+reach\s+delay\s+offset\s+disp"
         r"(?:\s+\* sys.peer,[^\n]+)?"
         r"|(?:(?:authen|author|acct) queue=\S+\s*)+(?:permanent lists)?",
@@ -377,7 +378,7 @@ _NOTHING_TO_REPORT = {
         r"|The process for the command is not responding or is otherwise unavailable"
         r"|(?i:(?:%\s*)?NETCONF(?:-YANG)? (?:is )?not (?:active|running)\.?)"
         r"|(?:[RCS]: Global-lock on \w+ datastore\s+)*"
-        r"(?:Number of sessions\s*:\s*0\s+)?session-id\s+transport\s+username\s+"
+        r"session-id\s+transport\s+username\s+"
         r"source-host\s+global-lock(?:\s+-+)?"
         r"|Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
         r"(?:\s+<redacted>)*"
@@ -500,6 +501,8 @@ _NOTHING_TO_REPORT = {
         r"(?:active|running|enabled)\.?"
         r"|(?:Requested neighbor name '\S+' not found in "
         r"hostname table of IS-IS \S+\s*)+"
+        r"|id\s+chan\s+pty\s+location\s+userid\s+host\s+ver\s+authentication"
+        r"\s+connection type(?:\s+-+)?"
         r"|Global CDP information:|[-\s]*SSH Server Parameters[-\s]*"
         r"|Statistics for interface [^\n]+(?:\s+(?:Ingress|Egress):)*"
         r"|(?:Capability Codes:[^\n]+\s+[^\n]+\s+)?Device ID\s+Local Intrfce\s+"
@@ -535,12 +538,200 @@ _NOTHING_TO_REPORT = {
 }
 
 
+# These replies can follow the echoed command, a timestamp and a caret line, and
+# come before the next prompt.
+_BEFORE_REPLY = r"(?:[^\n]*\n){0,3}\s*"
+_AFTER_REPLY = r"[ \t]*(?:\n\s*[^\n]*)?"
+
+_REJECTED = re.compile(
+    _BEFORE_REPLY + r"(?P<reply>% ?(?:Invalid input|Invalid command"
+    r"|Incomplete command|Ambiguous command)[^\n]*)" + _AFTER_REPLY,
+    re.I,
+)
+_FEATURE_OFF = re.compile(
+    _BEFORE_REPLY + r"(?P<reply>(?:% ?)?(?P<feature>[\w-]+)(?: [\w-]+)?(?: is)?"
+    r" not (?:active|running|enabled)\.?)" + _AFTER_REPLY,
+    re.I,
+)
+# Within a reply already known to be empty, these words mean a feature is off.
+_OFF_WORDS = re.compile(
+    r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?"
+    r"(?P<reply>[^\n]*\bnot (?:active|running|enabled|configured)\b[^\n]*)",
+    re.I,
+)
+
+# Commands that report whether a feature is on, so "not enabled" is their data.
+_STATUS_COMMANDS = {"show cdp", "show lldp", "show cisp summary"}
+
+
 def _source_order_for_mode(mode: ExecutionMode) -> tuple[ParserSource, ...]:
     if mode is ExecutionMode.CENTRALIZED_FIRST_FALLBACK:
         return ("built_in", "local")
     if mode is ExecutionMode.LOCAL_FIRST_FALLBACK:
         return ("local", "built_in")
     return ("local",)
+
+
+def _is_empty_reply(os: OS, command: str, text: str) -> bool:
+    """Recognize replies with nothing to report, such as bare table headings."""
+    if os is OS.CISCO_ACI and _empty_table(_ACI_HEADERS, command, text):
+        return True
+    if os is OS.CISCO_ISE and _empty_table(_ISE_HEADERS, command, text):
+        return True
+    if (
+        os is OS.CISCO_IOS
+        and re.fullmatch(
+            r"show policy-map interface \S+ (?:input|output)",
+            " ".join(command.lower().split()),
+        )
+        and re.fullmatch(r"[A-Za-z][\w-]*\d[\d/.:]*", text)
+    ):
+        return True
+    if os is OS.CISCO_IOSXE and _empty_iosxe_table(command, text):
+        return True
+    if os is OS.CISCO_IOSXR and _empty_xr_macsec(command, text):
+        return True
+    nothing = _NOTHING_TO_REPORT.get(os)
+    return bool(nothing and nothing.fullmatch(text))
+
+
+def _feature_off_reply(command: str, text: str) -> str | None:
+    """Return the line that says the command's own feature is off, if any."""
+    words = command.lower().split()
+    match = _FEATURE_OFF.fullmatch(text)
+    if (
+        match
+        and match["feature"].lower() in words
+        and " ".join(words) not in _STATUS_COMMANDS
+    ):
+        return match["reply"]
+    return None
+
+
+def output_error(os: OS, command: str, output: str) -> MuninnError | None:
+    """Return the exception that fits output without data, None if it may have some.
+
+    Muninn raises it before running a parser, so it doesn't depend on which one runs.
+    """
+    text = output.strip()
+    os_name = os.value.name
+    if not text:
+        return EmptyOutputError(os_name, command)
+    # These replies are short; the patterns never run on long ones.
+    if len(text) > _MAX_EMPTY_REPLY:
+        return None
+    if rejected := _REJECTED.fullmatch(text):
+        msg = f"the device rejected the command: {rejected['reply']!r}"
+        return CommandRejectedError(os_name, command, msg)
+    if reply := _feature_off_reply(command, text):
+        return FeatureNotEnabledError(os_name, command, reply)
+    if _is_empty_reply(os, command, text):
+        if off := _OFF_WORDS.fullmatch(text):
+            return FeatureNotEnabledError(os_name, command, off["reply"])
+        return EmptyOutputError(os_name, command)
+    return None
+
+
+@functools.cache
+def _registered_commands(
+    parser_cls: type[BaseParser[Any, Any]],
+) -> list[tuple[OS, str]]:
+    """Return each OS and command of a parser, the primary registration first."""
+    registrations: list[Registration] = vars(parser_cls).get(
+        "_muninn_registrations", []
+    )
+    return [
+        (
+            registration.os,
+            _build_command_spec(
+                os=registration.os,
+                command=registration.command,
+                doc_template=registration.doc_template,
+                parser_cls=parser_cls,
+                source="built_in",
+            ).doc_template,
+        )
+        for registration in registrations
+    ]
+
+
+@functools.cache
+def _direct_runtime() -> MuninnRuntime | None:
+    """Return the runtime direct calls use for local parsers, None if none are set.
+
+    The configuration is read once per process: reading it costs about 60 times
+    as much as a typical parse.
+    """
+    runtime = MuninnRuntime()
+    if not runtime.configuration.get_autoload_parser_paths():
+        return None
+    runtime.reload_configuration = False
+    runtime.load_builtin_parsers()
+    return runtime
+
+
+@functools.cache
+def _local_route(parser_cls: type[BaseParser[Any, Any]]) -> tuple[OS, str] | None:
+    """Return the first registration a local parser also handles, if any."""
+    runtime = _direct_runtime()
+    if runtime is None:
+        return None
+    runtime.load_configured_parsers()
+    order = _source_order_for_mode(runtime.configuration.get_execution_mode())
+    # ponytail: looks up pattern registrations by their doc template, so a local
+    # override of a pattern command whose template doesn't match its own regex is
+    # missed; compare registrations directly if that comes up.
+    for os, command in _registered_commands(parser_cls):
+        try:
+            candidates = runtime.registry.get_parser_candidates(os, command, order)
+        except ParserNotFoundError:
+            continue
+        if any(candidate.source == "local" for candidate in candidates):
+            return os, command
+    return None
+
+
+def select_directly(
+    parser_cls: type[BaseParser[Any, Any]], output: str
+) -> tuple[type[BaseParser[Any, Any]], object]:
+    """Run a direct call the way ``Muninn`` would, and say which parser answered.
+
+    When a configured local parser handles one of the parser's commands, the call
+    goes through ``Muninn``'s selection, with its execution mode and fallback.
+    Otherwise only this parser runs. The call doesn't say which OS the output came
+    from. If the OSes the parser is registered for disagree on whether the output
+    has data, the parser decides.
+    """
+    runtime = _direct_runtime()
+    if runtime and (route := _local_route(parser_cls)):
+        return runtime._select(*route, output)
+
+    commands = _registered_commands(parser_cls)
+    errors = [output_error(os, command, output) for os, command in commands]
+    known = next((error for error in errors if error), None)
+    if known and all(errors):
+        raise known
+
+    os, command = commands[0]
+    name = parser_cls.__name__
+    try:
+        result = run_parser(parser_cls, output)
+    except (EmptyOutputError, CommandRejectedError):
+        raise
+    except Exception as exc:
+        msg = f"{name} raised {type(exc).__name__}: {exc}"
+        raise known or ParseError(os.value.name, command, msg) from exc
+    if result is None or (_is_invalid_result(result) and _fallback_on_invalid()):
+        msg = f"{name} returned an invalid result ({result!r})"
+        raise known or ParseError(os.value.name, command, msg)
+    return parser_cls, result
+
+
+@functools.cache
+def _fallback_on_invalid() -> bool:
+    runtime = _direct_runtime()
+    configuration = runtime.configuration if runtime else Configuration()
+    return configuration.get_fallback_on_invalid_result()
 
 
 def _is_invalid_result(result: object) -> bool:
@@ -607,6 +798,39 @@ def _shared_builtin_registry() -> tuple[RuntimeRegistry, tuple[str, ...]]:
         return _builtin_registry
 
 
+def _import_local_parsers(
+    registry: RuntimeRegistry,
+    paths: list[str | Path] | tuple[str | Path, ...],
+) -> list[str]:
+    """Import the modules under each path and register their parsers as local."""
+    imported_modules: list[str] = []
+    for path in paths:
+        resolved_path = Path(path).expanduser().resolve()
+        if not resolved_path.exists() or not resolved_path.is_dir():
+            msg = f"Parser path does not exist or is not a directory: {resolved_path}"
+            raise ValueError(msg)
+
+        path_str = str(resolved_path)
+        if path_str not in sys.path:
+            sys.path.insert(0, path_str)
+
+        for module_info in pkgutil.walk_packages([path_str]):
+            module = importlib.import_module(module_info.name)
+            _register_module_parsers(registry, module, source="local")
+            imported_modules.append(module_info.name)
+    return imported_modules
+
+
+@functools.cache
+def _shared_local_registry(
+    paths: tuple[Path, ...], builtins: RuntimeRegistry | None
+) -> RuntimeRegistry:
+    """Return the configured local parsers, registered once per process."""
+    registry = RuntimeRegistry(base=builtins)
+    _import_local_parsers(registry, paths)
+    return registry
+
+
 class MuninnRuntime:
     """Runtime with its own configuration and parser registry.
 
@@ -622,8 +846,10 @@ class MuninnRuntime:
         """Create a runtime with its own configuration and registry."""
         self.configuration = configuration or Configuration()
         self.registry = RuntimeRegistry()
+        self.reload_configuration = True
         self._autoload_builtins = autoload_builtins
         self._builtins_loaded = False
+        self._configured_paths: tuple[Path, ...] | None = None
 
     def load_builtin_parsers(self) -> list[str]:
         """Make the built-in parsers available to this runtime.
@@ -631,9 +857,9 @@ class MuninnRuntime:
         The first call in a process imports and registers them; later calls,
         from this or any other runtime, reuse that registry.
         """
-        builtin_registry, imported_modules = _shared_builtin_registry()
-        self.registry.set_base(builtin_registry)
+        imported_modules = _shared_builtin_registry()[1]
         self._builtins_loaded = True
+        self.registry.set_base(self._shared_base())
         return list(imported_modules)
 
     def load_local_parsers(
@@ -644,26 +870,23 @@ class MuninnRuntime:
         overlay_paths = (
             self.configuration.get_parser_paths() if paths is None else paths
         )
-        imported_modules: list[str] = []
+        return _import_local_parsers(self.registry, overlay_paths)
 
-        for path in overlay_paths:
-            resolved_path = Path(path).expanduser().resolve()
-            if not resolved_path.exists() or not resolved_path.is_dir():
-                msg = (
-                    f"Parser path does not exist or is not a directory: {resolved_path}"
-                )
-                raise ValueError(msg)
+    def load_configured_parsers(self) -> None:
+        """Use the parser paths set by env var or API, once; later calls do nothing.
 
-            path_str = str(resolved_path)
-            if path_str not in sys.path:
-                sys.path.insert(0, path_str)
+        The parsers come from a registry shared by every runtime with the same
+        paths, so a new runtime doesn't import and register them again.
+        """
+        if self._configured_paths is None:
+            self._configured_paths = self.configuration.get_autoload_parser_paths()
+            self.registry.set_base(self._shared_base())
 
-            for module_info in pkgutil.walk_packages([path_str]):
-                module = importlib.import_module(module_info.name)
-                _register_module_parsers(self.registry, module, source="local")
-                imported_modules.append(module_info.name)
-
-        return imported_modules
+    def _shared_base(self) -> RuntimeRegistry | None:
+        builtins = _shared_builtin_registry()[0] if self._builtins_loaded else None
+        if not self._configured_paths:
+            return builtins
+        return _shared_local_registry(self._configured_paths, builtins)
 
     def _prepare_parse_candidates(
         self,
@@ -675,7 +898,9 @@ class MuninnRuntime:
         if self._autoload_builtins and not self._builtins_loaded:
             self.load_builtin_parsers()
 
-        self.configuration.reload()
+        if self.reload_configuration:
+            self.configuration.reload()
+        self.load_configured_parsers()
         execution_mode = self.configuration.get_execution_mode()
         source_order = _source_order_for_mode(execution_mode)
         candidates = self.registry.get_parser_candidates(
@@ -727,7 +952,10 @@ class MuninnRuntime:
         )
 
         try:
-            result = parser_cls.parse(output)
+            result = run_parser(parser_cls, output)
+        except (EmptyOutputError, CommandRejectedError):
+            # These describe the output, so another parser can't do better.
+            raise
         except Exception as exc:
             reason = f"exception:{type(exc).__name__}"
             logger.debug(
@@ -775,45 +1003,28 @@ class MuninnRuntime:
         output: str,
     ) -> dict[str, Any]:
         """Parse CLI output into structured data with policy-based fallback."""
+        return self._select(os, command, output)[1]
+
+    def parse_with_nulls(
+        self,
+        os: str | OS | type[OperatingSystem],
+        command: str,
+        output: str,
+    ) -> dict[str, Any]:
+        """Like ``parse``, with fields the device did not report set to ``None``."""
+        parser_cls, result = self._select(os, command, output)
+        return fill_nulls(result, parser_cls.result_schema())
+
+    def _select(
+        self,
+        os: str | OS | type[OperatingSystem],
+        command: str,
+        output: str,
+    ) -> tuple[type[BaseParser[object, object]], dict[str, Any]]:
+        """Return the first parser that handles the output, and its result."""
         resolved_os = resolve_os(os)
-        nothing = _NOTHING_TO_REPORT.get(resolved_os)
-        text = output.strip()
-        # Empty replies are short; the patterns never run on long ones.
-        short = len(text) <= _MAX_EMPTY_REPLY
-        if (
-            not text
-            or (
-                short
-                and resolved_os is OS.CISCO_ACI
-                and _empty_table(_ACI_HEADERS, command, text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_ISE
-                and _empty_table(_ISE_HEADERS, command, text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_IOS
-                and re.fullmatch(
-                    r"show policy-map interface \S+ (?:input|output)",
-                    " ".join(command.lower().split()),
-                )
-                and re.fullmatch(r"[A-Za-z][\w-]*\d[\d/.:]*", text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_IOSXE
-                and _empty_iosxe_table(command, text)
-            )
-            or (
-                short
-                and resolved_os is OS.CISCO_IOSXR
-                and _empty_xr_macsec(command, text)
-            )
-            or (short and nothing and nothing.fullmatch(text))
-        ):
-            raise EmptyOutputError(resolved_os.value.name, command)
+        if error := output_error(resolved_os, command, output):
+            raise error
 
         execution_mode, candidate_order, candidates, fallback_on_invalid_result = (
             self._prepare_parse_candidates(os, command)
@@ -835,7 +1046,7 @@ class MuninnRuntime:
                 fallback_on_invalid_result,
             )
             if failure_reason is None and result is not None:
-                return result
+                return candidate.parser_cls, result
             label = f"{candidate.source}:{candidate.parser_cls.__name__}"
             attempts.append(f"{label} -> {failure_reason or 'no result'}")
 
@@ -862,6 +1073,9 @@ class ParseCallable(Protocol):
 class _ParseDispatcher:
     """Descriptor enabling `Muninn.parse(...)` and `mn.parse(...)` usage."""
 
+    def __init__(self, method: str) -> None:
+        self._method = method
+
     def __get__(
         self,
         instance: Muninn | None,
@@ -874,17 +1088,19 @@ class _ParseDispatcher:
                 command: str,
                 output: str,
             ) -> dict[str, Any]:
-                return owner()._parse(os, command, output)
+                return getattr(owner(), self._method)(os, command, output)
 
             return parse_via_class
 
-        return instance._parse
+        return getattr(instance, self._method)
 
 
 class Muninn(MuninnRuntime):
     """User-facing parser engine for local and built-in parsers."""
 
-    parse = _ParseDispatcher()
+    parse = _ParseDispatcher("_parse")
+    parse_without_nulls = _ParseDispatcher("_parse")
+    parse_with_nulls = _ParseDispatcher("_parse_with_nulls")
 
     def _parse(
         self,
@@ -893,3 +1109,11 @@ class Muninn(MuninnRuntime):
         output: str,
     ) -> dict[str, Any]:
         return super().parse(os, command, output)
+
+    def _parse_with_nulls(
+        self,
+        os: str | OS | type[OperatingSystem],
+        command: str,
+        output: str,
+    ) -> dict[str, Any]:
+        return super().parse_with_nulls(os, command, output)

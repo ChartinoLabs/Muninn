@@ -1,12 +1,18 @@
 """Parse IOS XR show qos interface <interface> input."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_qos_interface_input import InputPolicyWithNulls
+
+ClassName = Annotated[str, SchemaDoc("Class map name.")]
 
 
 class QosClass(TypedDict, total=False):
@@ -25,8 +31,8 @@ class InputPolicy(TypedDict, total=False):
 
     policy: str
     accounting: str
-    classes: dict[str, QosClass]
-    children: dict[str, dict[str, QosClass]]
+    classes: dict[ClassName, QosClass]
+    children: dict[ClassName, dict[ClassName, QosClass]]
 
 
 def _setting(item: QosClass, line: str) -> None:
@@ -48,7 +54,7 @@ def _setting(item: QosClass, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, r"show qos interface (?P<interface>\S+) input")
-class ShowQosInterfaceInputParser(BaseParser[InputPolicy]):
+class ShowQosInterfaceInputParser(BaseParser[InputPolicy, "InputPolicyWithNulls"]):
     """Read hierarchical ingress classes, markings and policers."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.QOS})

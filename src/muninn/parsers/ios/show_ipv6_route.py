@@ -1,13 +1,17 @@
 """Parser for 'show ipv6 route' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ipv6_route import ShowIpv6RouteResultWithNulls
 
 # Header: "IPv6 Routing Table - {vrf} - {count} entries"
 _HEADER_RE = re.compile(r"^IPv6 Routing Table\s*-\s*(\S+)\s*-\s*(\d+)\s+entries\s*$")
@@ -28,7 +32,10 @@ _VIA_RE = re.compile(r"^\s+via\s+(.+?)\s*$")
 class NextHopEntry(TypedDict):
     """Schema for a single next-hop entry."""
 
-    type: str
+    type: Annotated[
+        str,
+        SchemaDoc("Next-hop type, either `via`, `directly connected` or `receive`."),
+    ]
     next_hop: NotRequired[str]
     interface: NotRequired[str]
     next_hop_vrf: NotRequired[str]
@@ -43,15 +50,15 @@ class RouteEntry(TypedDict):
     admin_distance: int
     metric: int
     tag: NotRequired[int]
-    next_hops: list[NextHopEntry]
+    next_hops: NotRequired[list[NextHopEntry]]
 
 
 class ShowIpv6RouteResult(TypedDict):
     """Schema for 'show ipv6 route' parsed output."""
 
-    vrf: str
-    entry_count: int
-    routes: dict[str, RouteEntry]
+    vrf: NotRequired[str]
+    entry_count: NotRequired[int]
+    routes: NotRequired[dict[Prefix, RouteEntry]]
 
 
 def _parse_via(via_text: str) -> NextHopEntry:
@@ -125,7 +132,6 @@ def _parse_route_line(line: str) -> RouteEntry | None:
         "network": m.group(2),
         "admin_distance": int(m.group(3)),
         "metric": int(m.group(4)),
-        "next_hops": [],
     }
     if m.group(5) is not None:
         route["tag"] = int(m.group(5))
@@ -136,7 +142,9 @@ def _parse_route_line(line: str) -> RouteEntry | None:
 @register(OS.CISCO_IOSXE, "show ipv6 route")
 @register(OS.CISCO_IOSXE, "show ipv6 route bgp")
 @register(OS.CISCO_IOSXE, "show ipv6 route ospf")
-class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
+class ShowIpv6RouteParser(
+    BaseParser[ShowIpv6RouteResult, "ShowIpv6RouteResultWithNulls"]
+):
     """Parser for 'show ipv6 route' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -144,8 +152,7 @@ class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
     @classmethod
     def parse(cls, output: str) -> ShowIpv6RouteResult:
         """Parse 'show ipv6 route' output into structured data."""
-        vrf = "default"
-        entry_count = 0
+        result: ShowIpv6RouteResult = {}
         routes: dict[str, RouteEntry] = {}
         current_route: RouteEntry | None = None
 
@@ -153,7 +160,7 @@ class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
             # Try header
             header = _parse_header(line)
             if header is not None:
-                vrf, entry_count = header
+                result["vrf"], result["entry_count"] = header
                 continue
 
             # Try route line
@@ -167,11 +174,9 @@ class ShowIpv6RouteParser(BaseParser[ShowIpv6RouteResult]):
             m = _VIA_RE.match(line)
             if m and current_route is not None:
                 hop = _parse_via(m.group(1))
-                current_route["next_hops"].append(hop)
+                current_route.setdefault("next_hops", []).append(hop)
                 continue
 
-        return {
-            "vrf": vrf,
-            "entry_count": entry_count,
-            "routes": routes,
-        }
+        if routes or result.get("entry_count") == 0:
+            result["routes"] = routes
+        return result

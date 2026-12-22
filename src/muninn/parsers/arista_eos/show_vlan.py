@@ -1,29 +1,33 @@
 """Parser for 'show vlan' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_vlan import ShowVlanResultWithNulls
 
 
 class VlanEntry(TypedDict):
     """Schema for a single VLAN entry."""
 
     vlan_id: int
-    name: str
-    status: str
+    name: NotRequired[str]
+    status: NotRequired[str]
     ports: list[str]
 
 
 class ShowVlanResult(TypedDict):
     """Schema for 'show vlan' parsed output."""
 
-    vlans: dict[str, VlanEntry]
+    vlans: dict[VlanId, VlanEntry]
 
 
 _BASIC_HEADER = re.compile(r"^VLAN\s+Name\s+Status\s+Ports\s*$")
@@ -67,10 +71,12 @@ def _parse_basic_line(line: str) -> tuple[str, VlanEntry] | None:
     ports_str = _col_field(line, _PORTS_COL)
     entry: VlanEntry = {
         "vlan_id": int(vlan_field),
-        "name": name,
-        "status": status,
         "ports": _normalize_ports(ports_str),
     }
+    if name:
+        entry["name"] = name
+    if status:
+        entry["status"] = status
     return vlan_field, entry
 
 
@@ -99,7 +105,7 @@ def _parse_basic_table(lines: list[str]) -> dict[str, VlanEntry]:
 
 
 @register(OS.ARISTA_EOS, "show vlan")
-class ShowVlanParser(BaseParser[ShowVlanResult]):
+class ShowVlanParser(BaseParser[ShowVlanResult, "ShowVlanResultWithNulls"]):
     """Parser for 'show vlan' command on Arista EOS.
 
     Parses the VLAN table into a wrapper dict containing ``vlans`` keyed by

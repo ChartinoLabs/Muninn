@@ -1,12 +1,18 @@
 """Parse IOS-XR `show bgp neighbor brief`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_neighbor_brief import (
+        ShowBgpNeighborBriefResultWithNulls,
+    )
 
 
 class BriefPeer(TypedDict):
@@ -18,7 +24,7 @@ class BriefPeer(TypedDict):
     state: str
 
 
-ShowBgpNeighborBriefResult = dict[str, BriefPeer]
+ShowBgpNeighborBriefResult = dict[NeighborAddress, BriefPeer]
 
 _ROW = re.compile(
     r"^([\da-fA-F:.]+)\s+\d+\s+([\d.]+)[ \t]+(?:(.+)[ \t]+)?"
@@ -28,7 +34,9 @@ _ROW = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show bgp neighbor brief")
-class ShowBgpNeighborBriefParser(BaseParser[ShowBgpNeighborBriefResult]):
+class ShowBgpNeighborBriefParser(
+    BaseParser[ShowBgpNeighborBriefResult, "ShowBgpNeighborBriefResultWithNulls"]
+):
     """Parse default VRF session summaries keyed by peer address."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})

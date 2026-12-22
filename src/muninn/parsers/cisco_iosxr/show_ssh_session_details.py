@@ -1,12 +1,18 @@
 """Parse IOS-XR show ssh session details."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ssh_session_details import SessionsWithNulls
+
+SessionId = Annotated[str, SchemaDoc("SSH session ID.")]
 
 
 class Algorithms(TypedDict):
@@ -24,12 +30,12 @@ class Sessions(TypedDict):
     """SSH sessions by direction and ID."""
 
     version: NotRequired[str]
-    incoming: dict[str, Algorithms]
-    outgoing: dict[str, Algorithms]
+    incoming: NotRequired[dict[SessionId, Algorithms]]
+    outgoing: NotRequired[dict[SessionId, Algorithms]]
 
 
 @register(OS.CISCO_IOSXR, "show ssh session details")
-class ShowSshSessionDetailsParser(BaseParser[Sessions]):
+class ShowSshSessionDetailsParser(BaseParser[Sessions, "SessionsWithNulls"]):
     """Parse show ssh session details."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})
@@ -37,7 +43,7 @@ class ShowSshSessionDetailsParser(BaseParser[Sessions]):
     @classmethod
     def parse(cls, output: str) -> Sessions:
         """Read IOS-XR ssh session details output."""
-        result = Sessions(incoming={}, outgoing={})
+        result = Sessions()
         sessions = None
         header = False
         for raw in output.splitlines():
@@ -47,9 +53,9 @@ class ShowSshSessionDetailsParser(BaseParser[Sessions]):
             elif line.split()[:2] == ["id", "key-exchange"]:
                 header = True
             elif line == "Incoming Session":
-                sessions = result["incoming"]
+                sessions = result.setdefault("incoming", {})
             elif line == "Outgoing connection":
-                sessions = result["outgoing"]
+                sessions = result.setdefault("outgoing", {})
             elif line.lower().endswith((" session", " connection")):
                 sessions = None
             elif header and sessions is not None and re.match(r"\d+(?:\s|$)", line):
@@ -66,4 +72,5 @@ class ShowSshSessionDetailsParser(BaseParser[Sessions]):
                 )
         if not header and sessions is None and "version" not in result:
             raise ValueError("No SSH session data")
-        return result
+        # Preserve the empty table result for a bare column header.
+        return result or Sessions(incoming={}, outgoing={})

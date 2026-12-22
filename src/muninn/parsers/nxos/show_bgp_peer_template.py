@@ -1,13 +1,21 @@
 """Parser for 'show bgp peer-template' command on NX-OS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_peer_template import (
+        ShowBgpPeerTemplateResultWithNulls,
+    )
+
+TemplateName = Annotated[str, SchemaDoc("BGP peer template name.")]
 
 
 class PeerTemplateEntry(TypedDict):
@@ -32,7 +40,7 @@ class PeerTemplateEntry(TypedDict):
 class ShowBgpPeerTemplateResult(TypedDict):
     """Schema for 'show bgp peer-template' parsed output."""
 
-    peer_templates: dict[str, PeerTemplateEntry]
+    peer_templates: dict[TemplateName, PeerTemplateEntry]
 
 
 _TEMPLATE_HEADER_RE = re.compile(r"^BGP peer-template is (\S+)")
@@ -131,7 +139,9 @@ def _parse_template_block(lines: list[str]) -> PeerTemplateEntry:
 
 
 @register(OS.CISCO_NXOS, "show bgp peer-template")
-class ShowBgpPeerTemplateParser(BaseParser["ShowBgpPeerTemplateResult"]):
+class ShowBgpPeerTemplateParser(
+    BaseParser["ShowBgpPeerTemplateResult", "ShowBgpPeerTemplateResultWithNulls"]
+):
     """Parser for 'show bgp peer-template' command.
 
     Example output:

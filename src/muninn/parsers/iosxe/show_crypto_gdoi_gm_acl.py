@@ -1,12 +1,21 @@
 """Group-member downloaded and local GDOI ACLs."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_gdoi_gm_acl import GroupAclResultWithNulls
+
+KeyServerAddress = Annotated[
+    str, SchemaDoc("IP address of the key server that supplied the ACL.")
+]
+GroupName = Annotated[str, SchemaDoc("GDOI group name.")]
 
 
 class Download(TypedDict):
@@ -18,7 +27,7 @@ class Download(TypedDict):
 class GroupAcl(TypedDict, total=False):
     """Local policy and policy received from each key server."""
 
-    downloaded: dict[str, Download]
+    downloaded: dict[KeyServerAddress, Download]
     local_policy: str
     default_bypass: bool
 
@@ -26,7 +35,7 @@ class GroupAcl(TypedDict, total=False):
 class GroupAclResult(TypedDict):
     """ACLs indexed by configured group name."""
 
-    groups: dict[str, GroupAcl]
+    groups: dict[GroupName, GroupAcl]
 
 
 def _section(group: GroupAcl, section: str) -> None:
@@ -54,7 +63,7 @@ def _section(group: GroupAcl, section: str) -> None:
 
 @register(OS.CISCO_IOSXE, "show crypto gdoi gm acl download")
 @register(OS.CISCO_IOSXE, "show crypto gdoi gm acl local")
-class ShowCryptoGdoiGmAclParser(BaseParser[GroupAclResult]):
+class ShowCryptoGdoiGmAclParser(BaseParser[GroupAclResult, "GroupAclResultWithNulls"]):
     """Parse both filtered forms of the GM ACL display."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VPN})

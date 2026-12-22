@@ -1,14 +1,22 @@
 """Parse IOS-XR show pce lsp."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._mpls import IP_ADDRESS, binding_sid
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pce_lsp import ShowPceLspResultWithNulls
+
+PccAddress = Annotated[str, SchemaDoc("Path computation client's IP address.")]
+TunnelName = Annotated[str, SchemaDoc("Tunnel name.")]
+LspIndex = Annotated[str, SchemaDoc("LSP index in brackets under the tunnel name.")]
 
 
 class Lsp(TypedDict, total=False):
@@ -24,7 +32,7 @@ class Lsp(TypedDict, total=False):
     binding_sid: int | str
 
 
-Tunnels = dict[str, dict[str, dict[str, Lsp]]]
+Tunnels = dict[PccAddress, dict[TunnelName, dict[LspIndex, Lsp]]]
 
 
 def _field(entry: Lsp, line: str) -> None:
@@ -59,7 +67,7 @@ def _pcc(line: str) -> str:
 
 
 @register(OS.CISCO_IOSXR, "show pce lsp")
-class ShowPceLspParser(BaseParser[Tunnels]):
+class ShowPceLspParser(BaseParser[Tunnels, "ShowPceLspResultWithNulls"]):
     """Parse pce lsp output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

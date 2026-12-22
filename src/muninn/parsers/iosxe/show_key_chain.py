@@ -1,12 +1,23 @@
 """Parse IOS-XE 'show key chain' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_key_chain import KeyChainResultWithNulls
+
+
+MktField = Annotated[str, SchemaDoc("TCP master key tuple field, such as `send_id`.")]
+KeyId = Annotated[
+    str, SchemaDoc("Key identifier as printed, including any leading zeros.")
+]
+ChainName = Annotated[str, SchemaDoc("Key chain name.")]
 
 
 class Lifetime(TypedDict):
@@ -29,7 +40,7 @@ class Key(TypedDict):
     recv_id: NotRequired[int]
     include_tcp_options: NotRequired[bool]
     accept_ao_mismatch: NotRequired[bool]
-    mkt: NotRequired[dict[str, int | bool]]
+    mkt: NotRequired[dict[MktField, int | bool]]
 
 
 class KeyChain(TypedDict):
@@ -37,13 +48,13 @@ class KeyChain(TypedDict):
 
     type: NotRequired[str]
     preferred_mkt_id: NotRequired[int]
-    keys: dict[str, Key]
+    keys: NotRequired[dict[KeyId, Key]]
 
 
 class KeyChainResult(TypedDict):
     """Key chains by name."""
 
-    key_chains: dict[str, KeyChain]
+    key_chains: dict[ChainName, KeyChain]
 
 
 _LIFETIME = re.compile(
@@ -96,7 +107,7 @@ def _tcp_field(line: str, key: Key) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show key chain")
-class ShowKeyChainParser(BaseParser[KeyChainResult]):
+class ShowKeyChainParser(BaseParser[KeyChainResult, "KeyChainResultWithNulls"]):
     """Parse key chains, including MacSEC and TCP chains."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})
@@ -113,7 +124,7 @@ class ShowKeyChainParser(BaseParser[KeyChainResult]):
                 m = re.fullmatch(r"Key-chain (\S+):", line)
                 if not m:
                     raise ValueError("Malformed key chain header")
-                chain = {"keys": {}}
+                chain = {}
                 chains[m[1]] = chain
                 key = None
             elif chain is None:
@@ -126,7 +137,7 @@ class ShowKeyChainParser(BaseParser[KeyChainResult]):
                 chain["preferred_mkt_id"] = int(line.split()[-1])
             elif re.match(r"key \S+ --", line):
                 key_id, key = _parse_key(line)
-                chain["keys"][key_id] = key
+                chain.setdefault("keys", {})[key_id] = key
             elif key is not None:
                 _key_field(line, key)
         if not chains:

@@ -1,12 +1,16 @@
 """Parser for 'ip link show' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.ip_link_show import IpLinkShowResultWithNulls
 
 
 class LinkEntry(TypedDict):
@@ -17,18 +21,18 @@ class LinkEntry(TypedDict):
     flags: list[str]
     mtu: int
     qdisc: NotRequired[str]
-    state: str
+    state: NotRequired[str]
     group: NotRequired[str]
     qlen: NotRequired[int]
     master: NotRequired[str]
-    link_type: str
+    link_type: NotRequired[str]
     mac_address: NotRequired[str]
     broadcast_mac: NotRequired[str]
     permaddr: NotRequired[str]
     altname: NotRequired[str]
 
 
-IpLinkShowResult = dict[str, LinkEntry]
+IpLinkShowResult = dict[InterfaceName, LinkEntry]
 
 
 # Pattern for the interface header line:
@@ -38,8 +42,8 @@ _IFACE_HEADER_RE = re.compile(
     r"<(?P<flags>[^>]*)>\s+"
     r"mtu\s+(?P<mtu>\d+)\s+"
     r"qdisc\s+(?P<qdisc>\S+)\s+"
-    r"(?:(?P<state_label>state)\s+(?P<state>\S+)\s*)?"
 )
+_STATE_RE = re.compile(r"(?:master\s+\S+\s+)?state\s+(\S+)")
 
 # Pattern for master keyword in the header line
 _MASTER_RE = re.compile(r"\bmaster\s+(\S+)")
@@ -74,11 +78,14 @@ def _parse_header(line: str) -> LinkEntry | None:
     entry: LinkEntry = {
         "index": int(header_match.group("index")),
         "name": header_match.group("name"),
-        "flags": header_match.group("flags").split(","),
+        "flags": header_match.group("flags").split(",")
+        if header_match.group("flags")
+        else [],
         "mtu": int(header_match.group("mtu")),
-        "state": header_match.group("state") or "UNKNOWN",
-        "link_type": "",
     }
+
+    if state := _STATE_RE.match(line, header_match.end()):
+        entry["state"] = state.group(1)
 
     qdisc = header_match.group("qdisc")
     if qdisc:
@@ -125,7 +132,7 @@ def _parse_altname(line: str, entry: LinkEntry) -> bool:
 
 
 @register(OS.LINUX, "ip link show")
-class IpLinkShowParser(BaseParser[IpLinkShowResult]):
+class IpLinkShowParser(BaseParser[IpLinkShowResult, "IpLinkShowResultWithNulls"]):
     """Parser for 'ip link show' command on Linux.
 
     Parses interface link-layer information including flags, MTU, state,

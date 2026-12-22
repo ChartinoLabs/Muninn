@@ -1,12 +1,20 @@
 """Parse Layer 2 consistency checker results on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_consistency_checker_l2_module import (
+        ShowConsistencyCheckerL2ModuleResultWithNulls,
+    )
+
+CheckName = Annotated[str, SchemaDoc("Consistency check name.")]
 
 
 class Check(TypedDict):
@@ -18,13 +26,16 @@ class Check(TypedDict):
 class ShowConsistencyCheckerL2ModuleResult(TypedDict):
     """Named results and ordered diagnostics, including repeated errors."""
 
-    checks: dict[str, Check]
-    diagnostics: list[str]
+    checks: dict[CheckName, Check]
+    diagnostics: NotRequired[list[str]]
 
 
 @register(OS.CISCO_NXOS, r"show consistency-checker l2 module (?P<module>\d+)")
 class ShowConsistencyCheckerL2ModuleParser(
-    BaseParser[ShowConsistencyCheckerL2ModuleResult]
+    BaseParser[
+        ShowConsistencyCheckerL2ModuleResult,
+        "ShowConsistencyCheckerL2ModuleResultWithNulls",
+    ]
 ):
     """Retain aborted checks even when the hardware unit is unavailable."""
 
@@ -50,6 +61,7 @@ class ShowConsistencyCheckerL2ModuleParser(
                 diagnostics.append(line)
         if not checks:
             raise ValueError("Missing L2 consistency check result")
-        return ShowConsistencyCheckerL2ModuleResult(
-            checks=checks, diagnostics=diagnostics
-        )
+        result = ShowConsistencyCheckerL2ModuleResult(checks=checks)
+        if diagnostics:
+            result["diagnostics"] = diagnostics
+        return result

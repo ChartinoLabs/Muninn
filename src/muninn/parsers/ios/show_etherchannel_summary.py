@@ -1,13 +1,21 @@
 """Parser for 'show etherchannel summary' command on IOS / IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_etherchannel_summary import (
+        ShowEtherchannelSummaryResultWithNulls,
+    )
+
+GroupNumber = Annotated[str, SchemaDoc("EtherChannel group number.")]
 
 
 class MemberPort(TypedDict):
@@ -24,7 +32,7 @@ class PortChannelEntry(TypedDict):
     port_channel_status: str
     layer: str
     protocol: NotRequired[str]
-    members: NotRequired[dict[str, MemberPort]]
+    members: NotRequired[dict[InterfaceName, MemberPort]]
 
 
 class ShowEtherchannelSummaryResult(TypedDict):
@@ -32,7 +40,7 @@ class ShowEtherchannelSummaryResult(TypedDict):
 
     num_channel_groups: int
     num_aggregators: int
-    port_channels: dict[str, PortChannelEntry]
+    port_channels: dict[GroupNumber, PortChannelEntry]
 
 
 _STATUS_MAP: dict[str, str] = {
@@ -159,7 +167,9 @@ def _validate_required_fields(
 
 @register(OS.CISCO_IOS, "show etherchannel summary")
 @register(OS.CISCO_IOSXE, "show etherchannel summary")
-class ShowEtherchannelSummaryParser(BaseParser[ShowEtherchannelSummaryResult]):
+class ShowEtherchannelSummaryParser(
+    BaseParser[ShowEtherchannelSummaryResult, "ShowEtherchannelSummaryResultWithNulls"]
+):
     """Parser for 'show etherchannel summary' command on IOS / IOS-XE.
 
     Example output:

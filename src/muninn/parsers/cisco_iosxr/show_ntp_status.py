@@ -2,12 +2,15 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ntp_status import ShowNtpStatusResultWithNulls
 
 
 class ShowNtpStatusResult(TypedDict):
@@ -109,7 +112,9 @@ def _parse_line(line: str) -> dict[str, object]:
 
 @register(OS.CISCO_IOSXE, "show ntp status")
 @register(OS.CISCO_IOSXR, "show ntp status")
-class ShowNtpStatusParser(BaseParser[ShowNtpStatusResult]):
+class ShowNtpStatusParser(
+    BaseParser[ShowNtpStatusResult, "ShowNtpStatusResultWithNulls"]
+):
     """Parser for 'show ntp status' command on Cisco IOS-XR and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

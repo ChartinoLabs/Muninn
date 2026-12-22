@@ -1,12 +1,20 @@
 """Parser for 'show sdwan tenant-summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_tenant_summary import (
+        ShowSdwanTenantSummaryResultWithNulls,
+    )
+
+OrganizationName = Annotated[str, SchemaDoc("Tenant organization name.")]
 
 
 class SdwanTenantRow(TypedDict):
@@ -20,9 +28,9 @@ class SdwanTenantRow(TypedDict):
 class ShowSdwanTenantSummaryResult(TypedDict):
     """Schema for 'show sdwan tenant-summary' parsed output."""
 
-    max_tenants: int
-    num_active_tenants: int
-    tenants: dict[str, SdwanTenantRow]
+    max_tenants: NotRequired[int]
+    num_active_tenants: NotRequired[int]
+    tenants: NotRequired[dict[OrganizationName, SdwanTenantRow]]
 
 
 _MAX_RE = re.compile(r"^tenants-summary\s+max-tenants\s+(\d+)\s*$", re.I)
@@ -49,8 +57,8 @@ class _SdwanTenantAcc:
     __slots__ = ("max_t", "active", "tenants")
 
     def __init__(self) -> None:
-        self.max_t = 0
-        self.active = 0
+        self.max_t: int | None = None
+        self.active: int | None = None
         self.tenants: dict[str, SdwanTenantRow] = {}
 
     def feed(self, line: str) -> None:
@@ -72,14 +80,17 @@ class _SdwanTenantAcc:
             self.tenants[row["org_name"]] = row
 
     def result(self) -> ShowSdwanTenantSummaryResult:
-        if not self.tenants and self.max_t == 0 and self.active == 0:
+        if not self.tenants and self.max_t is None and self.active is None:
             msg = "No SD-WAN tenant summary data"
             raise ValueError(msg)
-        return {
-            "max_tenants": self.max_t,
-            "num_active_tenants": self.active,
-            "tenants": self.tenants,
-        }
+        result = ShowSdwanTenantSummaryResult()
+        if self.max_t is not None:
+            result["max_tenants"] = self.max_t
+        if self.active is not None:
+            result["num_active_tenants"] = self.active
+        if self.tenants or self.active == 0:
+            result["tenants"] = self.tenants
+        return result
 
 
 def _parse_sdwan_tenant_summary(output: str) -> ShowSdwanTenantSummaryResult:
@@ -90,7 +101,9 @@ def _parse_sdwan_tenant_summary(output: str) -> ShowSdwanTenantSummaryResult:
 
 
 @register(OS.CISCO_IOSXE, "show sdwan tenant-summary")
-class ShowSdwanTenantSummaryParser(BaseParser[ShowSdwanTenantSummaryResult]):
+class ShowSdwanTenantSummaryParser(
+    BaseParser[ShowSdwanTenantSummaryResult, "ShowSdwanTenantSummaryResultWithNulls"]
+):
     """Parser for 'show sdwan tenant-summary' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SDWAN})

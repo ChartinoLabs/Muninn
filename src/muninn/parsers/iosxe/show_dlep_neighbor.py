@@ -1,26 +1,40 @@
 """Parser for 'show dlep neighbor' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dlep_neighbor import ShowDlepNeighborResultWithNulls
+
+NeighborSid = Annotated[str, SchemaDoc("Neighbor ID from the SID field.")]
+NeighborField = Annotated[
+    str,
+    SchemaDoc(
+        "Neighbor field name or metric label, such as `remote_mac` or `RLQ RX Metric`."
+    ),
+]
 
 
 class DlepNeighborBlock(TypedDict):
     """DLEP neighbors for one interface."""
 
     interface: str
-    local_ip: str
-    neighbors: dict[str, dict[str, str]]
+    local_ip: NotRequired[
+        Annotated[str, SchemaDoc("Local IP address and port separated by a colon.")]
+    ]
+    neighbors: dict[NeighborSid, dict[NeighborField, str]]
 
 
 class ShowDlepNeighborResult(TypedDict):
     """Schema for 'show dlep neighbor' parsed output."""
 
-    blocks: dict[str, DlepNeighborBlock]
+    blocks: dict[LocalInterface, DlepNeighborBlock]
 
 
 _IF_RE = re.compile(
@@ -49,7 +63,7 @@ class _DlepNeighborChunk:
 
     def __init__(self, iface: str) -> None:
         self.iface = iface
-        self.local = ""
+        self.local: str | None = None
         self.neighbors: dict[str, dict[str, str]] = {}
         self.current: dict[str, str] | None = None
 
@@ -99,11 +113,10 @@ class _DlepNeighborChunk:
     def build(self) -> DlepNeighborBlock | None:
         if not self.local and not self.neighbors:
             return None
-        return DlepNeighborBlock(
-            interface=self.iface,
-            local_ip=self.local,
-            neighbors=self.neighbors,
-        )
+        block = DlepNeighborBlock(interface=self.iface, neighbors=self.neighbors)
+        if self.local is not None:
+            block["local_ip"] = self.local
+        return block
 
 
 def _parse_dlep_neighbor_block(text: str, iface: str) -> DlepNeighborBlock | None:
@@ -114,7 +127,9 @@ def _parse_dlep_neighbor_block(text: str, iface: str) -> DlepNeighborBlock | Non
 
 
 @register(OS.CISCO_IOSXE, "show dlep neighbor")
-class ShowDlepNeighborParser(BaseParser[ShowDlepNeighborResult]):
+class ShowDlepNeighborParser(
+    BaseParser[ShowDlepNeighborResult, "ShowDlepNeighborResultWithNulls"]
+):
     """Parser for 'show dlep neighbor' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

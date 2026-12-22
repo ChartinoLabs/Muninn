@@ -1,12 +1,18 @@
 """Parser for 'show ip prefix-list' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_prefix_list import ShowIpPrefixListResultWithNulls
+
+PrefixListName = Annotated[str, SchemaDoc("Prefix list name.")]
 
 
 class PrefixEntry(TypedDict):
@@ -23,17 +29,19 @@ class PrefixListInfo(TypedDict):
     """Schema for a single prefix-list."""
 
     count: int
-    entries: dict[str, PrefixEntry]
+    entries: dict[SequenceNumber, PrefixEntry]
 
 
 class ShowIpPrefixListResult(TypedDict):
     """Schema for 'show ip prefix-list' parsed output."""
 
-    prefix_lists: dict[str, PrefixListInfo]
+    prefix_lists: dict[PrefixListName, PrefixListInfo]
 
 
 @register(OS.CISCO_IOS, "show ip prefix-list")
-class ShowIpPrefixListParser(BaseParser[ShowIpPrefixListResult]):
+class ShowIpPrefixListParser(
+    BaseParser[ShowIpPrefixListResult, "ShowIpPrefixListResultWithNulls"]
+):
     """Parser for 'show ip prefix-list' command.
 
     Example output:

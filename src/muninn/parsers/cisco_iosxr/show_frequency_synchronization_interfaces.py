@@ -1,14 +1,20 @@
 """Parse IOS-XR show frequency synchronization interfaces."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_frequency_synchronization_interfaces import (
+        SynchronizationWithNulls,
+    )
 
 
 class Counters(TypedDict):
@@ -63,7 +69,7 @@ class Interface(TypedDict):
 class Synchronization(TypedDict):
     """Synchronization data keyed by interface."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 def _input(line: str, entry: Input) -> None:
@@ -172,7 +178,9 @@ def _detail(entry: Interface, section: str, line: str) -> str:
     r"show frequency synchronization interfaces(?: (?P<interface>(?!brief$)\S+))?",
     doc_template="show frequency synchronization interfaces [<interface>]",
 )
-class ShowFrequencySynchronizationInterfacesParser(BaseParser[Synchronization]):
+class ShowFrequencySynchronizationInterfacesParser(
+    BaseParser[Synchronization, "SynchronizationWithNulls"]
+):
     """Parse show frequency synchronization interfaces."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

@@ -1,12 +1,17 @@
 """Parser for 'show platform software multicast stats' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_multicast_stats import (
+        ShowPlatformSoftwareMulticastStatsResultWithNulls,
+    )
 
 
 class ShowPlatformSoftwareMulticastStatsResult(TypedDict):
@@ -167,7 +172,10 @@ _DESCRIPTION_TO_KEY: dict[str, str] = {
 
 @register(OS.CISCO_IOSXE, "show platform software multicast stats")
 class ShowPlatformSoftwareMulticastStatsParser(
-    BaseParser[ShowPlatformSoftwareMulticastStatsResult],
+    BaseParser[
+        ShowPlatformSoftwareMulticastStatsResult,
+        "ShowPlatformSoftwareMulticastStatsResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software multicast stats' command.
 

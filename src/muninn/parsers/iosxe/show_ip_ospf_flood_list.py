@@ -1,14 +1,21 @@
 """Parser for 'show ip ospf flood-list' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_flood_list import (
+        ShowIpOspfFloodListResultWithNulls,
+    )
+
 
 _PROCESS_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -42,15 +49,17 @@ class OspfFloodListProcessEntry(TypedDict):
     """Schema for a single OSPF process flood-list."""
 
     router_id: str
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 # Top-level result keyed by OSPF process ID.
-ShowIpOspfFloodListResult = dict[str, OspfFloodListProcessEntry]
+ShowIpOspfFloodListResult = dict[OspfProcessId, OspfFloodListProcessEntry]
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf flood-list")
-class ShowIpOspfFloodListParser(BaseParser[ShowIpOspfFloodListResult]):
+class ShowIpOspfFloodListParser(
+    BaseParser[ShowIpOspfFloodListResult, "ShowIpOspfFloodListResultWithNulls"]
+):
     """Parser for 'show ip ospf flood-list' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -80,7 +89,6 @@ class ShowIpOspfFloodListParser(BaseParser[ShowIpOspfFloodListResult]):
                 router_id = process_match.group("router_id")
                 result[current_process_id] = {
                     "router_id": router_id,
-                    "interfaces": {},
                 }
                 continue
 
@@ -94,7 +102,9 @@ class ShowIpOspfFloodListParser(BaseParser[ShowIpOspfFloodListResult]):
                 )
                 queue_length = int(intf_match.group("queue_length"))
                 entry: InterfaceEntry = {"queue_length": queue_length}
-                result[current_process_id]["interfaces"][intf_name] = entry
+                result[current_process_id].setdefault("interfaces", {})[intf_name] = (
+                    entry
+                )
 
         if not result:
             msg = "No OSPF processes found in output"

@@ -1,12 +1,21 @@
 """Parser for 'show controllers fabric fia drops ingress location' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_fabric_fia_drops_ingress_location import (  # noqa: E501
+        ShowControllersFabricFiaDropsIngressLocationResultWithNulls,
+    )
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
+FiaLabel = Annotated[str, SchemaDoc("FIA instance label, such as `FIA-0`.")]
 
 
 class FiaCounterEntry(TypedDict):
@@ -22,12 +31,12 @@ class FiaInstanceEntry(TypedDict):
     Values are dicts with a ``count`` field.
     """
 
-    category: str
-    counters: dict[str, FiaCounterEntry]
+    category: NotRequired[str]
+    counters: NotRequired[dict[CounterName, FiaCounterEntry]]
 
 
 # Top-level result keyed by FIA instance name (e.g. "FIA-0", "FIA-1").
-ShowControllersFabricFiaDropsIngressLocationResult = dict[str, FiaInstanceEntry]
+ShowControllersFabricFiaDropsIngressLocationResult = dict[FiaLabel, FiaInstanceEntry]
 
 
 @register(
@@ -35,7 +44,10 @@ ShowControllersFabricFiaDropsIngressLocationResult = dict[str, FiaInstanceEntry]
     r"show controllers fabric fia drops ingress location (?P<location>\S+)",
 )
 class ShowControllersFabricFiaDropsIngressLocationParser(
-    BaseParser[ShowControllersFabricFiaDropsIngressLocationResult],
+    BaseParser[
+        ShowControllersFabricFiaDropsIngressLocationResult,
+        "ShowControllersFabricFiaDropsIngressLocationResultWithNulls",
+    ],
 ):
     """Parser for 'show controllers fabric fia drops ingress location'.
 
@@ -71,7 +83,7 @@ class ShowControllersFabricFiaDropsIngressLocationParser(
             # Check for FIA header
             if match := cls._FIA_HEADER.match(line):
                 current_fia = match.group("fia")
-                current_entry = FiaInstanceEntry(category="", counters={})
+                current_entry = FiaInstanceEntry()
                 result[current_fia] = current_entry
                 continue
 
@@ -91,8 +103,10 @@ class ShowControllersFabricFiaDropsIngressLocationParser(
             if match := cls._COUNTER.match(stripped):
                 counter_name = match.group("name").strip()
                 counter_value = int(match.group("count"))
-                current_entry["counters"][counter_name] = FiaCounterEntry(
-                    count=counter_value,
+                current_entry.setdefault("counters", {})[counter_name] = (
+                    FiaCounterEntry(
+                        count=counter_value,
+                    )
                 )
 
         if not result:

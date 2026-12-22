@@ -1,13 +1,18 @@
 """Parser for 'show crypto ikev2 stats' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_ikev2_stats import (
+        ShowCryptoIkev2StatsResultWithNulls,
+    )
 
 # --- Resource / SA limits ---
 _SYSTEM_RESOURCE_LIMIT_RE = re.compile(r"System Resource Limit:\s*(?P<val>\d+)")
@@ -168,7 +173,9 @@ class ShowCryptoIkev2StatsResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show crypto ikev2 stats")
-class ShowCryptoIkev2StatsParser(BaseParser[ShowCryptoIkev2StatsResult]):
+class ShowCryptoIkev2StatsParser(
+    BaseParser[ShowCryptoIkev2StatsResult, "ShowCryptoIkev2StatsResultWithNulls"]
+):
     """Parser for 'show crypto ikev2 stats' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

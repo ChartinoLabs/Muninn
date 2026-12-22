@@ -1,12 +1,18 @@
 """Parser for 'show track brief' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_track_brief import ShowTrackBriefResultWithNulls
+
+TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
 
 
 class TrackBriefEntry(TypedDict):
@@ -22,11 +28,13 @@ class TrackBriefEntry(TypedDict):
 class ShowTrackBriefResult(TypedDict):
     """Schema for 'show track brief' parsed output."""
 
-    track: dict[str, TrackBriefEntry]
+    track: dict[TrackId, TrackBriefEntry]
 
 
 @register(OS.CISCO_NXOS, "show track brief")
-class ShowTrackBriefParser(BaseParser[ShowTrackBriefResult]):
+class ShowTrackBriefParser(
+    BaseParser[ShowTrackBriefResult, "ShowTrackBriefResultWithNulls"]
+):
     """Parser for 'show track brief' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})

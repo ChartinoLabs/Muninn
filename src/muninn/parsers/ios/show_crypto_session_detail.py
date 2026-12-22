@@ -1,13 +1,28 @@
 """Parse crypto sessions and session details on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_crypto_session_detail import (
+        ShowCryptoSessionDetailResultWithNulls,
+    )
+
+LocalAddress = Annotated[str, SchemaDoc("Local IKE endpoint's IP address.")]
+LocalPort = Annotated[str, SchemaDoc("Local IKE port number.")]
+RemoteAddress = Annotated[str, SchemaDoc("Remote IKE endpoint's IP address.")]
+RemotePort = Annotated[str, SchemaDoc("Remote IKE port number.")]
+CounterName = Annotated[str, SchemaDoc("IPsec packet or error counter name.")]
+Spi = Annotated[str, SchemaDoc("ESP security parameter index in hexadecimal.")]
+FlowRule = Annotated[str, SchemaDoc("Access rule defining the IPsec flow.")]
+PeerAddress = Annotated[str, SchemaDoc("Crypto peer's IP address.")]
 
 
 class IkeSaEntry(TypedDict):
@@ -25,7 +40,9 @@ class IkeSaEntry(TypedDict):
     lifetime: NotRequired[str]
 
 
-IkeSaTree = dict[str, dict[str, dict[str, dict[str, IkeSaEntry]]]]
+IkeSaTree = dict[
+    LocalAddress, dict[LocalPort, dict[RemoteAddress, dict[RemotePort, IkeSaEntry]]]
+]
 
 
 class IpsecSaEntry(TypedDict):
@@ -59,7 +76,7 @@ class IpsecFlowEntry(TypedDict):
     origin: NotRequired[str]
     inbound: NotRequired[FlowTraffic]
     outbound: NotRequired[FlowTraffic]
-    counters: NotRequired[dict[str, int]]
+    counters: NotRequired[dict[CounterName, int]]
     ip_mtu_idb: NotRequired[str]
     pkts_encaps: NotRequired[int]
     pkts_encrypt: NotRequired[int]
@@ -72,8 +89,8 @@ class IpsecFlowEntry(TypedDict):
     path_mtu: NotRequired[int]
     ip_mtu: NotRequired[int]
     current_outbound_spi: NotRequired[str]
-    inbound_esp_sas: NotRequired[list[IpsecSaEntry]]
-    outbound_esp_sas: NotRequired[list[IpsecSaEntry]]
+    inbound_esp_sas: NotRequired[dict[Spi, IpsecSaEntry]]
+    outbound_esp_sas: NotRequired[dict[Spi, IpsecSaEntry]]
 
 
 class CryptoSessionEntry(TypedDict):
@@ -82,7 +99,7 @@ class CryptoSessionEntry(TypedDict):
     peer_address: str
     peer_port: int
     session_id: NotRequired[int]
-    status: str
+    status: NotRequired[str]
     interface: NotRequired[str]
     uptime: NotRequired[str]
     session_status: NotRequired[str]
@@ -97,13 +114,13 @@ class CryptoSessionEntry(TypedDict):
     profile: NotRequired[str]
     ivrf: NotRequired[str]
     ike_sa: NotRequired[IkeSaTree]
-    ipsec_flow: NotRequired[dict[str, IpsecFlowEntry]]
+    ipsec_flow: NotRequired[dict[FlowRule, IpsecFlowEntry]]
 
 
 class ShowCryptoSessionDetailResult(TypedDict):
     """Schema for 'show crypto session detail' parsed output."""
 
-    sessions: dict[str, CryptoSessionEntry]
+    sessions: dict[PeerAddress, CryptoSessionEntry]
 
 
 # --- Regex patterns ---
@@ -292,7 +309,7 @@ def _parse_ipsec_sa_block(
     lines: list[str], idx: int, flow: dict, direction: str
 ) -> int:
     """Parse an ESP section up to the next flow or association header."""
-    sas: list[IpsecSaEntry] = []
+    sa: IpsecSaEntry | None = None
     while idx < len(lines):
         line = lines[idx]
         if (
@@ -303,14 +320,17 @@ def _parse_ipsec_sa_block(
             break
         if match := _SPI_RE.match(line):
             spi = _normalize_spi(match[1])
-            sas.append(IpsecSaEntry(spi=spi))
+            sa = IpsecSaEntry(spi=spi)
+            sas = flow.setdefault(f"{direction}_esp_sas", {})
+            if spi in sas:
+                msg = f"Duplicate {direction} ESP SPI {spi}"
+                raise ValueError(msg)
+            sas[spi] = sa
             if match[2]:
-                sas[-1]["spi_decimal"] = int(match[2])
-        elif sas:
-            _parse_sa_field(line, sas[-1])
+                sa["spi_decimal"] = int(match[2])
+        elif sa is not None:
+            _parse_sa_field(line, sa)
         idx += 1
-    if sas:
-        flow[f"{direction}_esp_sas"] = sas
     return idx
 
 
@@ -628,7 +648,6 @@ def _parse_session_block(
     entry: dict = {
         "peer_address": header.group(1),
         "peer_port": int(header.group(2)),
-        "status": "UP-ACTIVE",
     }
     for key, value in zip(("fvrf", "ivrf"), header.groups()[2:], strict=True):
         if value and value != "(none)":
@@ -646,7 +665,7 @@ def _parse_session_block(
 @register(OS.CISCO_IOSXE, "show crypto session detail")
 @register(OS.CISCO_IOS, "show crypto session detail")
 class ShowCryptoSessionDetailParser(
-    BaseParser[ShowCryptoSessionDetailResult],
+    BaseParser[ShowCryptoSessionDetailResult, "ShowCryptoSessionDetailResultWithNulls"],
 ):
     """Parser for 'show crypto session detail' on IOS."""
 

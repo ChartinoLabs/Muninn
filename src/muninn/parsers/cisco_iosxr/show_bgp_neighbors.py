@@ -10,12 +10,19 @@ IPv6).
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_neighbors import (
+        ShowBgpNeighborResultWithNulls,
+        ShowBgpNeighborsResultWithNulls,
+    )
 
 
 class AddressFamilyDetail(TypedDict, total=False):
@@ -67,10 +74,10 @@ class NeighborDetail(TypedDict):
     foreign_port: int
     last_reset: NotRequired[str]
     last_reset_reason: NotRequired[str]
-    address_families: dict[str, AddressFamilyDetail]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyDetail]]
 
 
-ShowBgpNeighborsResult = dict[str, NeighborDetail]
+ShowBgpNeighborsResult = dict[NeighborAddress, NeighborDetail]
 
 # ---------------------------------------------------------------------------
 # Regex patterns
@@ -296,8 +303,9 @@ def _build_neighbor_entry(
         "local_port": header["local_port"],
         "foreign_host": header["foreign_host"],
         "foreign_port": header["foreign_port"],
-        "address_families": address_families,
     }
+    if address_families:
+        result["address_families"] = address_families
 
     _copy_optional_fields(header, result)
     return result
@@ -324,7 +332,9 @@ def _copy_optional_fields(header: dict, result: NeighborDetail) -> None:
 
 @register(OS.CISCO_IOSXR, "show bgp neighbors")
 @register(OS.CISCO_IOSXR, "show bgp vrf default ipv4 unicast neighbors")
-class ShowBgpNeighborsParser(BaseParser[ShowBgpNeighborsResult]):
+class ShowBgpNeighborsParser(
+    BaseParser[ShowBgpNeighborsResult, "ShowBgpNeighborsResultWithNulls"]
+):
     """Parser for 'show bgp neighbors' on Cisco IOS-XR.
 
     Parses detailed BGP neighbor information including session state,
@@ -367,7 +377,9 @@ def _parse_blocks(blocks: list[tuple[str, list[str]]]) -> ShowBgpNeighborsResult
 
 
 @register(OS.CISCO_IOSXR, r"show bgp neighbor (?P<neighbor>[a-fA-F\d:.]+)")
-class ShowBgpNeighborParser(BaseParser[ShowBgpNeighborsResult]):
+class ShowBgpNeighborParser(
+    BaseParser[ShowBgpNeighborsResult, "ShowBgpNeighborResultWithNulls"]
+):
     """Include configured timers alongside the peer's negotiated values."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP})

@@ -1,7 +1,7 @@
 """Parser for 'show access-list' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -12,7 +12,13 @@ from muninn.parsers.ios._acl_common import (
     parse_standard_ace_body,
 )
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_access_list import ShowAccessListResultWithNulls
+
+AccessListId = Annotated[str, SchemaDoc("Access list name or number.")]
 
 
 class AccessListEntry(TypedDict):
@@ -29,13 +35,13 @@ class AccessList(TypedDict):
     """Schema for a single access list."""
 
     type: str
-    entries: dict[str, AccessListEntry]
+    entries: dict[SequenceNumber, AccessListEntry]
 
 
 class ShowAccessListResult(TypedDict):
     """Schema for 'show access-list' parsed output."""
 
-    access_lists: dict[str, AccessList]
+    access_lists: dict[AccessListId, AccessList]
 
 
 # Header pattern: "Extended IP access list <name>" or "Standard IP access list <name>"
@@ -98,7 +104,9 @@ def _parse_ace_body(full_line: str, acl_type: str) -> AclParsedFields:
 @register(OS.CISCO_IOS, r"show access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, "show access-list")
-class ShowAccessListParser(BaseParser[ShowAccessListResult]):
+class ShowAccessListParser(
+    BaseParser[ShowAccessListResult, "ShowAccessListResultWithNulls"]
+):
     """Parser for 'show access-list' command.
 
     Example output:

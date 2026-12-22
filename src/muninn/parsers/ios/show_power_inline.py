@@ -1,13 +1,17 @@
 """Parser for 'show power inline' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, ModuleNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_power_inline import ShowPowerInlineResultWithNulls
 
 # Null-equivalent values for device and class fields
 _NULL_VALUES = frozenset({"n/a", "none", ""})
@@ -39,8 +43,8 @@ class ShowPowerInlineResult(TypedDict):
     watts_available: NotRequired[float]
     watts_used: NotRequired[float]
     watts_remaining: NotRequired[float]
-    modules: NotRequired[dict[str, ModuleEntry]]
-    interfaces: dict[str, InterfaceEntry]
+    modules: NotRequired[dict[ModuleNumber, ModuleEntry]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 # Module header line: "1          1550.0      147.0      1403.0"
@@ -137,8 +141,6 @@ def _is_skip_line(line: str) -> bool:
         return True
     if stripped.startswith("---"):
         return True
-    if stripped.startswith("Interface") and "Admin" in stripped:
-        return True
     if stripped.startswith("Module") and "Available" in stripped:
         return True
     if stripped.startswith("(Watts)"):
@@ -148,11 +150,14 @@ def _is_skip_line(line: str) -> bool:
 
 def _parse_lines(lines: list[str]) -> ShowPowerInlineResult:
     """Parse all lines of show power inline output."""
-    result: ShowPowerInlineResult = {"interfaces": {}}
+    result: ShowPowerInlineResult = {}
     modules: dict[str, ModuleEntry] = {}
     current_module: int | None = None
 
     for line in lines:
+        if line.lstrip().startswith("Interface") and "Admin" in line:
+            result.setdefault("interfaces", {})
+            continue
         if _is_skip_line(line):
             continue
 
@@ -180,17 +185,22 @@ def _parse_lines(lines: list[str]) -> ShowPowerInlineResult:
         parsed = _parse_interface_line(line, current_module)
         if parsed is not None:
             intf_name, intf_entry = parsed
-            result["interfaces"][intf_name] = intf_entry
+            result.setdefault("interfaces", {})[intf_name] = intf_entry
 
     if modules:
         result["modules"] = modules
+    # Preserve the existing empty response for output with no observations.
+    if not result:
+        return {"interfaces": {}}
 
     return result
 
 
 @register(OS.CISCO_IOS, "show power inline")
 @register(OS.CISCO_IOSXE, "show power inline")
-class ShowPowerInlineParser(BaseParser[ShowPowerInlineResult]):
+class ShowPowerInlineParser(
+    BaseParser[ShowPowerInlineResult, "ShowPowerInlineResultWithNulls"]
+):
     """Parser for 'show power inline' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.POE, ParserTag.SYSTEM})

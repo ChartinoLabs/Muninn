@@ -14,13 +14,22 @@ multiple ``Address Family:`` sections.  Within each AF section, an optional
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr.show_bgp_summary import split_af_sections
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, VrfNameOrDefault
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_instance_all_summary import (
+        ShowBgpInstanceAllSummaryResultWithNulls,
+    )
+
+InstanceName = Annotated[str, SchemaDoc("BGP instance name.")]
 
 
 class NeighborEntry(TypedDict):
@@ -34,7 +43,9 @@ class NeighborEntry(TypedDict):
     in_queue: int
     out_queue: int
     up_down: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class ProcessEntry(TypedDict):
@@ -64,25 +75,25 @@ class VrfEntry(TypedDict):
     scan_interval: NotRequired[int]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class AddressFamilyEntry(TypedDict):
     """Schema for an address-family section, containing one or more VRFs."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfNameOrDefault, VrfEntry]
 
 
 class InstanceEntry(TypedDict):
     """Schema for a single BGP instance."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ShowBgpInstanceAllSummaryResult(TypedDict):
     """Schema for 'show bgp instance all summary' parsed output on IOS-XR."""
 
-    instances: dict[str, InstanceEntry]
+    instances: dict[InstanceName, InstanceEntry]
 
 
 # ---------------------------------------------------------------------------
@@ -255,7 +266,7 @@ def _is_section_boundary(stripped: str) -> bool:
     )
 
 
-def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
+def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry] | None:
     """Parse neighbor table lines from a block."""
     neighbors: dict[str, NeighborEntry] = {}
     current_addr: str | None = None
@@ -286,7 +297,7 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
             current_tokens.extend(stripped.split())
 
     _flush_neighbor(neighbors, current_addr, current_tokens)
-    return neighbors
+    return neighbors if in_section else None
 
 
 # ---------------------------------------------------------------------------
@@ -311,7 +322,7 @@ _OPTIONAL_KEYS = (
 
 def _build_vrf_entry(
     fields: dict[str, Any],
-    neighbors: dict[str, NeighborEntry],
+    neighbors: dict[str, NeighborEntry] | None,
 ) -> VrfEntry:
     """Construct a VrfEntry from extracted header fields and neighbors."""
     router_id = fields.get("router_id")
@@ -329,8 +340,9 @@ def _build_vrf_entry(
         "router_id": str(router_id),
         "local_as": str(local_as),
         "main_routing_table_version": int(str(main_rt_version)),
-        "neighbors": neighbors,
     }
+    if neighbors is not None:
+        result["neighbors"] = neighbors
 
     for key in _OPTIONAL_KEYS:
         if key in fields:
@@ -385,39 +397,6 @@ def _split_instance_sections(
     return sections
 
 
-def _split_af_sections(
-    lines: list[str],
-) -> list[tuple[str, list[str]]]:
-    """Split lines into address-family sections within an instance.
-
-    Returns a list of (af_name, lines) tuples.  If no explicit
-    ``Address Family:`` headers exist, treats everything as ``default``.
-    """
-    sections: list[tuple[str, list[str]]] = []
-    current_af: str | None = None
-    current_lines: list[str] = []
-    has_af_header = False
-
-    for line in lines:
-        stripped = line.strip()
-        m = _ADDRESS_FAMILY_RE.match(stripped)
-        if m:
-            has_af_header = True
-            if current_af is not None:
-                sections.append((current_af, current_lines))
-            current_af = m.group(1)
-            current_lines = []
-        else:
-            current_lines.append(line)
-
-    if has_af_header and current_af is not None:
-        sections.append((current_af, current_lines))
-    elif not has_af_header:
-        sections.append(("default", lines))
-
-    return sections
-
-
 def _split_vrf_sections(
     lines: list[str],
 ) -> list[tuple[str, list[str]]]:
@@ -453,7 +432,7 @@ def _split_vrf_sections(
 
 def _parse_instance_block(lines: list[str]) -> InstanceEntry:
     """Parse all AF/VRF sections within a single BGP instance."""
-    af_sections = _split_af_sections(lines)
+    af_sections = split_af_sections(lines, "IPv4 Unicast")
     address_families: dict[str, AddressFamilyEntry] = {}
 
     for af_name, af_lines in af_sections:
@@ -468,7 +447,9 @@ def _parse_instance_block(lines: list[str]) -> InstanceEntry:
 
 @register(OS.CISCO_IOSXR, "show bgp instance all summary")
 class ShowBgpInstanceAllSummaryParser(
-    BaseParser["ShowBgpInstanceAllSummaryResult"],
+    BaseParser[
+        "ShowBgpInstanceAllSummaryResult", "ShowBgpInstanceAllSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show bgp instance all summary' on Cisco IOS-XR.
 

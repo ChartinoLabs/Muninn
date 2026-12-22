@@ -2,20 +2,30 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar
+from typing import TYPE_CHECKING, Annotated, ClassVar
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from .show_evpn_ethernet_segment import is_address
 
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2route_evpn_mac_all import (
+        ShowL2routeEvpnMacAllResultWithNulls,
+    )
+
+Producer = Annotated[str, SchemaDoc("Route producer, such as `LOCAL` or `L2VPN`.")]
+TopologyId = Annotated[str, SchemaDoc("Layer 2 topology ID.")]
+MacAddress = Annotated[str, SchemaDoc("MAC address as printed.")]
+
 # A binding can have several producers, each advertising several next hops.
-Producers = dict[str, list[str]]
-Routes = dict[str, dict[str, Producers]]
+Producers = dict[Producer, list[str]]
+Routes = dict[TopologyId, dict[MacAddress, Producers]]
 
 
 def route_lines(output: str) -> Iterator[tuple[list[str], list[str]]]:
@@ -59,7 +69,9 @@ def add_route(routes: Producers, producer: str, hops: list[str]) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show l2route evpn mac all")
-class ShowL2routeEvpnMacAllParser(BaseParser[Routes]):
+class ShowL2routeEvpnMacAllParser(
+    BaseParser[Routes, "ShowL2routeEvpnMacAllResultWithNulls"]
+):
     """Parse l2route evpn mac all output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

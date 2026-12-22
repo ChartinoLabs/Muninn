@@ -5,26 +5,44 @@ separated by dashed lines.  Each block contains the local interface, chassis
 ID, port ID, port description, system name, a multi-line system description,
 timers, capabilities, and management addresses.
 
-Output is keyed by canonical local interface name.
+Output is keyed by local interface, chassis ID and remote port ID.
 """
 
 import re
-from typing import ClassVar, Literal, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp_neighbors_detail import (
+        ShowLldpNeighborsDetailResultWithNulls,
+    )
+
+ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
+
+RemotePortId = Annotated[
+    str, SchemaDoc("Remote port ID with interface names expanded.")
+]
 
 
 class LldpNeighborDetailEntry(TypedDict):
     """Schema for a single LLDP neighbor detail entry on IOS-XR."""
 
     parent_interface: NotRequired[str]
-    chassis_id: str
-    port_id: str
     port_description: NotRequired[str]
     system_name: NotRequired[str]
     system_description: NotRequired[str]
@@ -40,11 +58,17 @@ class LldpNeighborDetailEntry(TypedDict):
 class ShowLldpNeighborsDetailResult(TypedDict):
     """Schema for 'show lldp neighbors detail' parsed output on IOS-XR."""
 
-    neighbors: dict[str, LldpNeighborDetailEntry]
-    additional_neighbors: NotRequired[
-        dict[str, dict[str, dict[str, LldpNeighborDetailEntry]]]
+    neighbors: dict[
+        LocalInterface, dict[ChassisId, dict[RemotePortId, LldpNeighborDetailEntry]]
     ]
     total_entries: NotRequired[int]
+
+
+class _Advertisement(LldpNeighborDetailEntry):
+    """LLDP fields and identifiers shared by both IOS-XR detail commands."""
+
+    chassis_id: str
+    port_id: str
 
 
 # ---------------------------------------------------------------------------
@@ -268,7 +292,7 @@ _REQUIRED_KEYS: tuple[str, ...] = (
 
 def _build_entry(
     fields: dict[str, str | int | list[str] | None],
-) -> tuple[str | None, LldpNeighborDetailEntry | None]:
+) -> tuple[str | None, _Advertisement | None]:
     """Build a typed entry dict from parsed fields.
 
     Returns:
@@ -285,7 +309,7 @@ def _build_entry(
         else None
     )
 
-    entry: LldpNeighborDetailEntry = {
+    entry: _Advertisement = {
         "chassis_id": str(fields["chassis_id"]),
         "port_id": _canonicalize_if_interface(str(fields["port_id"])),
         "time_remaining": int(str(fields["time_remaining"])),
@@ -370,7 +394,7 @@ def _split_blocks(
 
 def _parse_block(
     lines: list[str],
-) -> tuple[str | None, LldpNeighborDetailEntry | None]:
+) -> tuple[str | None, _Advertisement | None]:
     """Parse a single neighbor block.
 
     Returns:
@@ -385,7 +409,7 @@ def _parse_block(
 
 def read_neighbors(
     output: str,
-) -> tuple[list[tuple[str, LldpNeighborDetailEntry]], int | None]:
+) -> tuple[list[tuple[str, _Advertisement]], int | None]:
     """Return all complete advertisements before indexing by command."""
     blocks, total = _split_blocks(output)
     entries = []
@@ -399,12 +423,14 @@ def read_neighbors(
 
 
 @register(OS.CISCO_IOSXR, "show lldp neighbors detail")
-class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
+class ShowLldpNeighborsDetailParser(
+    BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"]
+):
     """Parser for 'show lldp neighbors detail' on Cisco IOS-XR.
 
     Parses detailed LLDP neighbor information including chassis ID,
     port descriptions, system capabilities, and management addresses.
-    Output is keyed by canonical local interface name.
+    Output is keyed by local interface, chassis ID and remote port ID.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})
@@ -417,27 +443,20 @@ class ShowLldpNeighborsDetailParser(BaseParser[ShowLldpNeighborsDetailResult]):
             output: Raw CLI output from command.
 
         Returns:
-            Parsed LLDP neighbor details keyed by local interface.
+            LLDP details keyed by local interface, chassis ID and port ID.
 
         Raises:
             ValueError: If no LLDP neighbor entries found.
         """
         entries, total_entries = read_neighbors(output)
-        neighbors: dict[str, LldpNeighborDetailEntry] = {}
-        result: ShowLldpNeighborsDetailResult = {"neighbors": neighbors}
-        # Keep the last advertisement at the legacy path on shared segments.
+        result = ShowLldpNeighborsDetailResult(neighbors={})
         for local, entry in entries:
-            neighbors[local] = entry
-        for local, entry in entries:
-            last = neighbors[local]
-            if (entry["chassis_id"], entry["port_id"]) != (
-                last["chassis_id"],
-                last["port_id"],
-            ):
-                others = result.setdefault("additional_neighbors", {}).setdefault(
-                    local, {}
-                )
-                others.setdefault(entry["chassis_id"], {})[entry["port_id"]] = entry
+            chassis = result["neighbors"].setdefault(local, {})
+            ports = chassis.setdefault(entry["chassis_id"], {})
+            ports[entry["port_id"]] = cast(
+                LldpNeighborDetailEntry,
+                {k: v for k, v in entry.items() if k not in {"chassis_id", "port_id"}},
+            )
         if total_entries is not None:
             result["total_entries"] = total_entries
         return result

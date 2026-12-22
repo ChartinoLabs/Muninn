@@ -5,7 +5,7 @@ that parser reads them. Addressing, area, DR and IPsec lines are OSPFv3's own.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -17,8 +17,14 @@ from muninn.parsers.ios.show_ip_ospf_interface import (
     _split_blocks,
 )
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborRouterId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_interface import (
+        ShowIpv6OspfInterfaceResultWithNulls,
+    )
 
 
 class IpsecEntry(TypedDict):
@@ -69,13 +75,13 @@ class Ospfv3InterfaceEntry(TypedDict):
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
     suppress_hello_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[dict[NeighborRouterId, NeighborEntry]]
 
 
 class ShowIpv6OspfInterfaceResult(TypedDict):
     """Schema for 'show ipv6 ospf interface' parsed output."""
 
-    interfaces: dict[str, Ospfv3InterfaceEntry]
+    interfaces: dict[InterfaceName, Ospfv3InterfaceEntry]
 
 
 # Each named group is the result field it fills.
@@ -157,7 +163,9 @@ def _parse_interface(lines: list[str]) -> Ospfv3InterfaceEntry:
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 ospf interface")
-class ShowIpv6OspfInterfaceParser(BaseParser[ShowIpv6OspfInterfaceResult]):
+class ShowIpv6OspfInterfaceParser(
+    BaseParser[ShowIpv6OspfInterfaceResult, "ShowIpv6OspfInterfaceResultWithNulls"]
+):
     """Parser for 'show ipv6 ospf interface' command on IOS-XE.
 
     Example output:

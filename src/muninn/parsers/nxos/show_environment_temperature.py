@@ -1,12 +1,18 @@
 """Parser for 'show environment temperature' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import ModuleNumber, SensorName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_environment_temperature import (
+        ShowEnvironmentTemperatureResultWithNulls,
+    )
 
 
 class TemperatureSensorEntry(TypedDict):
@@ -21,7 +27,7 @@ class TemperatureSensorEntry(TypedDict):
 class ShowEnvironmentTemperatureResult(TypedDict):
     """Schema for 'show environment temperature' parsed output."""
 
-    temperatures: dict[str, dict[str, TemperatureSensorEntry]]
+    temperatures: dict[ModuleNumber, dict[SensorName, TemperatureSensorEntry]]
 
 
 _SEPARATOR = re.compile(r"^-{3,}")
@@ -35,7 +41,9 @@ _TEMP_ROW = re.compile(
 
 @register(OS.CISCO_NXOS, "show environment temperature")
 class ShowEnvironmentTemperatureParser(
-    BaseParser[ShowEnvironmentTemperatureResult],
+    BaseParser[
+        ShowEnvironmentTemperatureResult, "ShowEnvironmentTemperatureResultWithNulls"
+    ],
 ):
     """Parser for 'show environment temperature' command.
 

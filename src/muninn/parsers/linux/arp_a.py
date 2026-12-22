@@ -1,13 +1,20 @@
 """Parser for 'arp -a' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.arp_a import ArpAResultWithNulls
+
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpEntry(TypedDict):
@@ -20,7 +27,7 @@ class ArpEntry(TypedDict):
     permanent: NotRequired[bool]
 
 
-ArpResult = dict[str, ArpEntry]
+ArpResult = dict[ArpAddress, ArpEntry]
 
 # Pattern for arp -a output lines:
 # hostname (ip_address) at mac_address [hw_type] on interface
@@ -40,7 +47,7 @@ _INCOMPLETE_MAC = "<incomplete>"
 
 
 @register(OS.LINUX, "arp -a")
-class ArpAParser(BaseParser[ArpResult]):
+class ArpAParser(BaseParser[ArpResult, "ArpAResultWithNulls"]):
     """Parser for 'arp -a' command on Linux.
 
     Parses ARP table entries including hostname, MAC address,

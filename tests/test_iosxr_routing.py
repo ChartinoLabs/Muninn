@@ -572,3 +572,22 @@ def test_bfd_unknown_interval_wording(runtime: Muninn) -> None:
     stats = session["statistics"]["async"]
     assert stats["Tx"] == {"last_packet_ago": "48 ms"}
     assert stats["Rx"]["intervals"] == 100
+
+
+def test_cef_named_vrf_adjacency(runtime: Muninn) -> None:
+    """Keep a host adjacency in its named VRF."""
+    text = _capture("show_cef_vrf_all_brief").replace(
+        "VRF: RED", "10.1.1.2/32         10.1.1.2/32         Loopback1\nVRF: RED"
+    )
+    result = runtime.parse("ios-xr", "show cef vrf all brief", text)
+    assert result["vrfs"]["BLUE"]["adjacencies"]["10.1.1.2/32"] == ["Loopback1"]
+
+
+def test_carving_remote_label(runtime: Muninn) -> None:
+    """Index remote split horizon labels by next hop in the carving view."""
+    text = _capture("show_evpn_ethernet-segment_carving_detail").replace(
+        "  Local SHG filters",
+        "  Remote SHG labels : 1\n    24012 : nexthop 10.99.99.4\n  Local SHG filters",
+    )
+    result = runtime.parse("ios-xr", "show evpn ethernet-segment carving detail", text)
+    assert result["Bundle-Ether601"]["remote_labels"] == {"10.99.99.4": 24012}

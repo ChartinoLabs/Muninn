@@ -1,13 +1,19 @@
 """Parser for 'show dot1x all' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_dot1x_all import ShowDot1xAllResultWithNulls
+
+SessionId = Annotated[str, SchemaDoc("Client's session ID.")]
 
 
 class Dot1xClientEntry(TypedDict):
@@ -43,7 +49,7 @@ class Dot1xInterfaceEntry(TypedDict):
     max_start: NotRequired[int]
     credentials_profile: NotRequired[str]
     eap_profile: NotRequired[str]
-    clients: NotRequired[dict[str, Dot1xClientEntry]]
+    clients: NotRequired[dict[SessionId, Dot1xClientEntry]]
 
 
 class ShowDot1xAllResult(TypedDict):
@@ -53,7 +59,7 @@ class ShowDot1xAllResult(TypedDict):
     protocol_version: NotRequired[int]
     critical_recovery_delay: NotRequired[int]
     critical_eapol: NotRequired[str]
-    interfaces: dict[str, Dot1xInterfaceEntry]
+    interfaces: dict[InterfaceName, Dot1xInterfaceEntry]
 
 
 # --- Global setting patterns ---
@@ -314,7 +320,7 @@ def _parse_interface_block(raw_name: str, block: str) -> Dot1xInterfaceEntry:
 
 @register(OS.CISCO_IOSXE, "show dot1x all details")
 @register(OS.CISCO_IOS, "show dot1x all")
-class ShowDot1xAllParser(BaseParser[ShowDot1xAllResult]):
+class ShowDot1xAllParser(BaseParser[ShowDot1xAllResult, "ShowDot1xAllResultWithNulls"]):
     """Parser for 'show dot1x all' on IOS.
 
     Parses global dot1x system settings and per-interface dot1x

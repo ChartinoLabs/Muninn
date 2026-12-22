@@ -2,17 +2,23 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_bfd_neighbors_details import (
+        ShowBfdNeighborsDetailsResultWithNulls,
+    )
 
-class BfdTimers(TypedDict):
+
+class BfdTimers(TypedDict, total=False):
     """BFD timer negotiated values."""
 
     tx_interval_ms: int
@@ -34,11 +40,12 @@ class LastPacket(TypedDict):
 
     version: int
     diagnostic: int
-    state_bit: str
+    state_bit: NotRequired[str]
+    i_hear_you_bit: NotRequired[int]
     demand_bit: int
     poll_bit: int
     final_bit: int
-    c_bit: int
+    c_bit: NotRequired[int]
     multiplier: int
     length: int
     my_discriminator: int
@@ -51,7 +58,7 @@ class LastPacket(TypedDict):
 class BfdSessionEntry(TypedDict):
     """Schema for a single BFD session on an interface."""
 
-    local_address: str
+    local_address: NotRequired[str]
     neighbor_address: str
     interface: str
     state: str
@@ -99,7 +106,7 @@ class ShowBfdNeighborsDetailsResult(TypedDict):
     Keyed by neighbor address, then by interface name.
     """
 
-    neighbors: dict[str, dict[str, BfdSessionEntry]]
+    neighbors: dict[NeighborAddress, dict[LocalInterface, BfdSessionEntry]]
 
 
 _SUMMARY = re.compile(
@@ -135,7 +142,7 @@ _NUMERIC_FIELDS = (
     ),
     (
         re.compile(
-            r"Holddown \(hits\): (\d+)\((\d+)\), Hello \(hits\): (\d+)\((\d+)\)"
+            r"Holdd?own \(hits\): (\d+)\((\d+)\), Hello \(hits\): (\d+)\((\d+)\)"
         ),
         ("holddown_ms", "holddown_hits", "hello", "hello_hits"),
     ),
@@ -146,12 +153,17 @@ _NUMERIC_FIELDS = (
     ),
 )
 _PACKET = re.compile(
-    r"Last packet: Version: (\d+) - Diagnostic: (\d+) "
-    r"State bit: (\S+) - Demand bit: (\d+) "
-    r"Poll bit: (\d+) - Final bit: (\d+) C bit: (\d+) "
-    r"Multiplier: (\d+) - Length: (\d+) "
-    r"My Discr\.: (\d+) - Your Discr\.: (\d+) "
-    r"Min tx interval: (\d+) - Min rx interval: (\d+) Min Echo interval: (\d+)"
+    r"Last packet: Version: (?P<version>\d+) - Diagnostic: (?P<diagnostic>\d+) "
+    r"(?:State bit: (?P<state>\S+)|I Hear You bit: (?P<hear>\d+))"
+    r" - Demand bit: (?P<demand_bit>\d+) "
+    r"Poll bit: (?P<poll_bit>\d+) - Final bit: (?P<final_bit>\d+)"
+    r" (?:C bit: (?P<c_bit>\d+) )?"
+    r"Multiplier: (?P<multiplier>\d+) - Length: (?P<length>\d+) "
+    r"My Discr\.: (?P<my_discriminator>\d+) "
+    r"- Your Discr\.: (?P<your_discriminator>\d+) "
+    r"Min tx interval: (?P<min_tx_interval>\d+) "
+    r"- Min rx interval: (?P<min_rx_interval>\d+)"
+    r" Min Echo interval: (?P<min_echo_interval>\d+)"
 )
 
 
@@ -163,6 +175,7 @@ def _parse_packet(lines: list[str]) -> LastPacket:
             (
                 "Last packet:",
                 "State bit:",
+                "I Hear You bit:",
                 "Poll bit:",
                 "C bit:",
                 "Multiplier:",
@@ -176,22 +189,27 @@ def _parse_packet(lines: list[str]) -> LastPacket:
     if not match:
         msg = "Invalid BFD last packet"
         raise ValueError(msg)
-    return LastPacket(
-        version=int(match[1]),
-        diagnostic=int(match[2]),
-        state_bit=match[3],
-        demand_bit=int(match[4]),
-        poll_bit=int(match[5]),
-        final_bit=int(match[6]),
-        c_bit=int(match[7]),
-        multiplier=int(match[8]),
-        length=int(match[9]),
-        my_discriminator=int(match[10]),
-        your_discriminator=int(match[11]),
-        min_tx_interval=int(match[12]),
-        min_rx_interval=int(match[13]),
-        min_echo_interval=int(match[14]),
+    packet = LastPacket(
+        version=int(match["version"]),
+        diagnostic=int(match["diagnostic"]),
+        demand_bit=int(match["demand_bit"]),
+        poll_bit=int(match["poll_bit"]),
+        final_bit=int(match["final_bit"]),
+        multiplier=int(match["multiplier"]),
+        length=int(match["length"]),
+        my_discriminator=int(match["my_discriminator"]),
+        your_discriminator=int(match["your_discriminator"]),
+        min_tx_interval=int(match["min_tx_interval"]),
+        min_rx_interval=int(match["min_rx_interval"]),
+        min_echo_interval=int(match["min_echo_interval"]),
     )
+    if match["state"] is not None:
+        packet["state_bit"] = match["state"]
+    else:
+        packet["i_hear_you_bit"] = int(match["hear"])
+    if match["c_bit"] is not None:
+        packet["c_bit"] = int(match["c_bit"])
+    return packet
 
 
 def _parse_timers(line: str, entry: dict) -> None:
@@ -201,10 +219,7 @@ def _parse_timers(line: str, entry: dict) -> None:
         # Keep the raw MinTxInt and MinRxInt values under the legacy IOS keys.
         for pattern, name in _TIMERS:
             if m := pattern.search(line):
-                timers = entry.setdefault(
-                    "timers",
-                    BfdTimers(tx_interval_ms=0, rx_interval_ms=0, multiplier=0),
-                )
+                timers = entry.setdefault("timers", {})
                 timers[name] = int(m[1])
 
 
@@ -285,7 +300,6 @@ def _parse_session(
         entry["holdown"] = int(summary["hold"])
         entry["holdown_multiplier"] = int(summary["mult"])
     _parse_details(lines, entry)
-    entry.setdefault("local_address", summary["neighbor"])
     return cast(BfdSessionEntry, entry)
 
 
@@ -320,7 +334,7 @@ def _sessions(output: str) -> Iterator[BfdSessionEntry]:
 @register(OS.CISCO_IOSXE, "show bfd neighbors details")
 @register(OS.CISCO_IOS, "show bfd neighbors details")
 class ShowBfdNeighborsDetailsParser(
-    BaseParser[ShowBfdNeighborsDetailsResult],
+    BaseParser[ShowBfdNeighborsDetailsResult, "ShowBfdNeighborsDetailsResultWithNulls"],
 ):
     """Parser for 'show bfd neighbors details' on IOS and IOS-XE.
 

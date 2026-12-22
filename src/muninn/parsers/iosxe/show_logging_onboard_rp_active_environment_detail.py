@@ -1,13 +1,25 @@
 """Parser for 'show logging onboard rp active environment detail' on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_logging_onboard_rp_active_environment_detail import (
+        ShowLoggingOnboardRpActiveEnvironmentDetailResultWithNulls,
+    )
+
+
+Timestamp = Annotated[
+    str,
+    SchemaDoc("Date and time separated by a space, with a numeric suffix for repeats."),
+]
 
 
 class HardwareInfo(TypedDict):
@@ -46,8 +58,8 @@ class ContinuousEntry(TypedDict):
 class ShowLoggingOnboardRpActiveEnvironmentDetailResult(TypedDict):
     """Schema for 'show logging onboard rp active environment detail' output."""
 
-    summary: dict[str, SummaryEntry]
-    continuous: dict[str, ContinuousEntry]
+    summary: NotRequired[dict[Timestamp, SummaryEntry]]
+    continuous: NotRequired[dict[Timestamp, ContinuousEntry]]
 
 
 # Section headers
@@ -130,7 +142,10 @@ def _is_skip_line(line: str) -> bool:
 
 @register(OS.CISCO_IOSXE, "show logging onboard rp active environment detail")
 class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
-    BaseParser[ShowLoggingOnboardRpActiveEnvironmentDetailResult],
+    BaseParser[
+        ShowLoggingOnboardRpActiveEnvironmentDetailResult,
+        "ShowLoggingOnboardRpActiveEnvironmentDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show logging onboard rp active environment detail'.
 
@@ -178,6 +193,7 @@ class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
         Raises:
             ValueError: If no environment data is found in the output.
         """
+        result = ShowLoggingOnboardRpActiveEnvironmentDetailResult()
         summary: dict[str, SummaryEntry] = {}
         continuous: dict[str, ContinuousEntry] = {}
         current_section: str | None = None
@@ -188,10 +204,12 @@ class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
             stripped = line.strip()
 
             if _SUMMARY_HEADER.match(stripped):
+                result["summary"] = summary
                 current_section = _SECTION_SUMMARY
                 continue
 
             if _CONTINUOUS_HEADER.match(stripped):
+                result["continuous"] = continuous
                 current_section = _SECTION_CONTINUOUS
                 continue
 
@@ -211,10 +229,7 @@ class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
             msg = "No environment data found in output"
             raise ValueError(msg)
 
-        return ShowLoggingOnboardRpActiveEnvironmentDetailResult(
-            summary=summary,
-            continuous=continuous,
-        )
+        return result
 
 
 def _process_summary_line(

@@ -1,12 +1,18 @@
 """Parser for 'dir' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.dir import DirResultWithNulls
+
+FileName = Annotated[str, SchemaDoc("File or directory name.")]
 
 
 class FileEntry(TypedDict):
@@ -22,13 +28,13 @@ class DirResult(TypedDict):
     """Schema for 'dir' parsed output on Arista EOS."""
 
     directory: str
-    files: dict[str, FileEntry]
+    files: dict[FileName, FileEntry]
     total_bytes: int
     free_bytes: int
 
 
 @register(OS.ARISTA_EOS, "dir")
-class DirParser(BaseParser[DirResult]):
+class DirParser(BaseParser[DirResult, "DirResultWithNulls"]):
     """Parser for 'dir' command on Arista EOS.
 
     Parses directory listing including file entries with permissions,

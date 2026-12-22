@@ -1,13 +1,19 @@
 """Parser for 'show pim ipv4 interface' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_pim_ipv4_interface import (
+        ShowPimIpv4InterfaceResultWithNulls,
+    )
 
 
 class PimInterfaceEntry(TypedDict):
@@ -23,11 +29,13 @@ class PimInterfaceEntry(TypedDict):
     packets_dropped: int
 
 
-ShowPimIpv4InterfaceResult = dict[str, PimInterfaceEntry]
+ShowPimIpv4InterfaceResult = dict[InterfaceName, PimInterfaceEntry]
 
 
 @register(OS.ARISTA_EOS, "show pim ipv4 interface")
-class ShowPimIpv4InterfaceParser(BaseParser[ShowPimIpv4InterfaceResult]):
+class ShowPimIpv4InterfaceParser(
+    BaseParser[ShowPimIpv4InterfaceResult, "ShowPimIpv4InterfaceResultWithNulls"]
+):
     """Parser for 'show pim ipv4 interface' command on Arista EOS.
 
     Parses PIM IPv4 interface information including neighbor counts,

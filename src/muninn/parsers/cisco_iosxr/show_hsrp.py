@@ -1,13 +1,19 @@
 """Parser for 'show hsrp' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_hsrp import ShowHsrpResultWithNulls
+
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class HsrpGroupEntry(TypedDict):
@@ -30,15 +36,15 @@ class HsrpInterfaceEntry(TypedDict):
     number may appear under both IPv4 and IPv6.
     """
 
-    ipv4_groups: NotRequired[dict[str, HsrpGroupEntry]]
-    ipv6_groups: NotRequired[dict[str, HsrpGroupEntry]]
+    ipv4_groups: NotRequired[dict[GroupNumber, HsrpGroupEntry]]
+    ipv6_groups: NotRequired[dict[GroupNumber, HsrpGroupEntry]]
 
 
-ShowHsrpResult = dict[str, HsrpInterfaceEntry]
+ShowHsrpResult = dict[InterfaceName, HsrpInterfaceEntry]
 
 
 @register(OS.CISCO_IOSXR, "show hsrp")
-class ShowHsrpParser(BaseParser[ShowHsrpResult]):
+class ShowHsrpParser(BaseParser[ShowHsrpResult, "ShowHsrpResultWithNulls"]):
     """Parser for 'show hsrp' command on Cisco IOS-XR.
 
     Parses the summary table output of ``show hsrp``, extracting interface,

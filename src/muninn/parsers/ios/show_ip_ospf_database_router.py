@@ -2,13 +2,25 @@
 
 import re
 from itertools import pairwise
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_ospf_database_router import (
+        ShowIpOspfDatabaseRouterResultWithNulls,
+    )
+
+TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
+LinkId = Annotated[
+    str,
+    SchemaDoc("Neighbor's router ID, designated router's address or subnet number."),
+]
 
 
 class LinkEntry(TypedDict):
@@ -16,11 +28,11 @@ class LinkEntry(TypedDict):
 
     type: str
     link_id: str
-    link_data: str
+    link_data: NotRequired[str]
     tos_metrics: NotRequired[int]
     mtid_count: NotRequired[int]
-    mtid_metrics: NotRequired[dict[str, int]]
-    metric: int
+    mtid_metrics: NotRequired[dict[TopologyId, int]]
+    metric: NotRequired[int]
 
 
 class RouterLsaEntry(TypedDict):
@@ -37,27 +49,26 @@ class RouterLsaEntry(TypedDict):
     num_links: NotRequired[int]
     area_border_router: NotRequired[bool]
     as_boundary_router: NotRequired[bool]
-    links: dict[str, LinkEntry]
+    links: NotRequired[dict[LinkId, LinkEntry]]
 
 
 class AreaEntry(TypedDict):
     """Router LSAs within a single OSPF area."""
 
-    routers: dict[str, RouterLsaEntry]
+    routers: dict[AdvertisingRouter, RouterLsaEntry]
 
 
 class ProcessEntry(TypedDict):
-    """Schema for 'show ip ospf database router' parsed output."""
+    """Router LSAs for one OSPF process."""
 
     router_id: str
-    process_id: int
-    areas: dict[str, AreaEntry]
+    areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
-class ShowIpOspfDatabaseRouterResult(ProcessEntry):
-    """First process and any further processes keyed by ID."""
+class ShowIpOspfDatabaseRouterResult(TypedDict):
+    """OSPF processes keyed by process ID."""
 
-    additional_processes: NotRequired[dict[str, ProcessEntry]]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 _AREA_HEADER_RE = re.compile(
@@ -116,14 +127,6 @@ def _normalize_link_type(raw_type: str) -> str:
     return raw_type.lower().replace(" ", "_")
 
 
-def _normalize_area(area: str) -> str:
-    """Normalize area to dotted notation. '0' -> '0.0.0.0'."""
-    if "." in area:
-        return area
-    num = int(area)
-    return f"{(num >> 24) & 0xFF}.{(num >> 16) & 0xFF}.{(num >> 8) & 0xFF}.{num & 0xFF}"
-
-
 def _split_lsa_blocks(lines: list[str]) -> list[list[str]]:
     """Split lines into individual LSA blocks based on LS age markers."""
     blocks: list[list[str]] = []
@@ -176,10 +179,6 @@ def _parse_link(lines: list[str]) -> LinkEntry | None:
             fields.setdefault("mtid_metrics", {})[m[1]] = int(m[2])
     if "link_id" not in fields:
         return None
-    fields.setdefault("link_data", "")
-    fields.setdefault("metric", 0)
-    if "mtid_count" not in fields:
-        fields.setdefault("tos_metrics", 0)
     return cast(LinkEntry, fields)
 
 
@@ -193,7 +192,8 @@ def _parse_single_lsa(lines: list[str]) -> RouterLsaEntry:
         link = _parse_link(lines[start:end])
         if link:
             links[link["link_id"]] = link
-    entry["links"] = links
+    if links or entry.get("num_links") == 0:
+        entry["links"] = links
     return cast(RouterLsaEntry, entry)
 
 
@@ -210,7 +210,7 @@ def _split_area_sections(
         if m:
             if current_area is not None:
                 sections.append((current_area, area_lines))
-            current_area = _normalize_area(m.group(1))
+            current_area = m.group(1)
             area_lines = []
         elif current_area is not None:
             area_lines.append(line)
@@ -235,7 +235,9 @@ def _parse_areas(lines: list[str]) -> dict[str, AreaEntry]:
 @register(OS.CISCO_IOSXE, "show ip ospf database router")
 @register(OS.CISCO_IOS, "show ip ospf database router")
 class ShowIpOspfDatabaseRouterParser(
-    BaseParser["ShowIpOspfDatabaseRouterResult"],
+    BaseParser[
+        "ShowIpOspfDatabaseRouterResult", "ShowIpOspfDatabaseRouterResultWithNulls"
+    ],
 ):
     """Parser for 'show ip ospf database router' on IOS and IOS-XE."""
 
@@ -251,11 +253,8 @@ class ShowIpOspfDatabaseRouterParser(
         """Parse 'show ip ospf database router' output."""
         processes: dict[str, ProcessEntry] = {}
         for router_id, pid, lines in split_processes(output):
-            areas = _parse_areas(lines)
-            processes[str(pid)] = ProcessEntry(
-                router_id=router_id, process_id=pid, areas=areas
-            )
-        result = ShowIpOspfDatabaseRouterResult(**processes.pop(next(iter(processes))))
-        if processes:
-            result["additional_processes"] = processes
-        return result
+            process = ProcessEntry(router_id=router_id)
+            if areas := _parse_areas(lines):
+                process["areas"] = areas
+            processes[str(pid)] = process
+        return ShowIpOspfDatabaseRouterResult(processes=processes)

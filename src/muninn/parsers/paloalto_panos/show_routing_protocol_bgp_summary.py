@@ -1,12 +1,18 @@
 """Parser for 'show routing protocol bgp summary' on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_routing_protocol_bgp_summary import (
+        ShowRoutingProtocolBgpSummaryResultWithNulls,
+    )
 
 
 class BgpNeighborEntry(TypedDict):
@@ -43,7 +49,7 @@ class ShowRoutingProtocolBgpSummaryResult(TypedDict):
     afi_safi_ipv4_unicast: bool
     rib_out_current: int
     rib_out_peak: int
-    peers: dict[str, BgpNeighborEntry]
+    peers: dict[NeighborAddress, BgpNeighborEntry]
 
 
 # Regex patterns for parsing the output
@@ -95,7 +101,10 @@ _SCALAR_RE = re.compile(
 
 @register(OS.PALOALTO_PANOS, "show routing protocol bgp summary")
 class ShowRoutingProtocolBgpSummaryParser(
-    BaseParser[ShowRoutingProtocolBgpSummaryResult],
+    BaseParser[
+        ShowRoutingProtocolBgpSummaryResult,
+        "ShowRoutingProtocolBgpSummaryResultWithNulls",
+    ],
 ):
     """Parser for 'show routing protocol bgp summary' on Palo Alto PAN-OS.
 

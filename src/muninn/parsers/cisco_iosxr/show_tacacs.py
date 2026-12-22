@@ -1,12 +1,21 @@
 """Parse IOS-XR show tacacs."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_tacacs import TacacsWithNulls
+
+ServerAddress = Annotated[
+    str,
+    SchemaDoc("TACACS+ server address or hostname with an optional slash and mask."),
+]
 
 
 class Server(TypedDict, total=False):
@@ -27,8 +36,8 @@ class Server(TypedDict, total=False):
 class Tacacs(TypedDict):
     """Servers with and without an explicit VRF."""
 
-    vrfs: NotRequired[dict[str, dict[str, Server]]]
-    servers: NotRequired[dict[str, Server]]
+    vrfs: NotRequired[dict[VrfName, dict[ServerAddress, Server]]]
+    servers: NotRequired[dict[ServerAddress, Server]]
 
 
 _HEADER = re.compile(
@@ -55,7 +64,7 @@ def _read_stats(line: str, server: Server) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show tacacs")
-class ShowTacacsParser(BaseParser[Tacacs]):
+class ShowTacacsParser(BaseParser[Tacacs, "TacacsWithNulls"]):
     """Parse show tacacs."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.AAA})

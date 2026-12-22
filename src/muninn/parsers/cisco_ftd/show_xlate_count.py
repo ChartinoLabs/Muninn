@@ -1,12 +1,15 @@
 """Parser for 'show xlate count' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_xlate_count import ShowXlateCountResultWithNulls
 
 
 class ShowXlateCountResult(TypedDict):
@@ -17,7 +20,9 @@ class ShowXlateCountResult(TypedDict):
 
 
 @register(OS.CISCO_FTD, "show xlate count")
-class ShowXlateCountParser(BaseParser[ShowXlateCountResult]):
+class ShowXlateCountParser(
+    BaseParser[ShowXlateCountResult, "ShowXlateCountResultWithNulls"]
+):
     """Parser for 'show xlate count' command on Cisco FTD.
 
     Parses NAT translation count showing current active translations

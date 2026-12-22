@@ -1,13 +1,27 @@
 """Parser for 'show ipv6 ospf database' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_database import (
+        ShowIpv6OspfDatabaseResultWithNulls,
+    )
+
+
+LsaId = Annotated[
+    str, SchemaDoc("Fragment ID, link ID or prefix from the column after Seq#.")
+]
+LsaType = Annotated[
+    str, SchemaDoc("LSA type in lowercase with underscores in place of spaces.")
+]
 
 
 class Ospfv3LsaEntry(TypedDict):
@@ -26,21 +40,21 @@ class Ospfv3LsaEntry(TypedDict):
 
 
 # Advertising router -> link-state ID (prefix, link ID or fragment ID) -> LSA
-LsaTable = dict[str, dict[str, Ospfv3LsaEntry]]
+LsaTable = dict[AdvertisingRouter, dict[LsaId, Ospfv3LsaEntry]]
 
 
 class Ospfv3ProcessEntry(TypedDict):
     """Schema for an OSPFv3 process."""
 
     router_id: str
-    areas: dict[str, dict[str, LsaTable]]
+    areas: NotRequired[dict[AreaId, dict[LsaType, LsaTable]]]
     as_external: NotRequired[LsaTable]
 
 
 class ShowIpv6OspfDatabaseResult(TypedDict):
     """Schema for 'show ipv6 ospf database' parsed output."""
 
-    processes: dict[str, Ospfv3ProcessEntry]
+    processes: dict[OspfProcessId, Ospfv3ProcessEntry]
 
 
 _PROCESS_RE = re.compile(
@@ -92,11 +106,13 @@ def _open_section(process: Ospfv3ProcessEntry, m: re.Match[str]) -> LsaTable:
     if area is None:
         return process.setdefault("as_external", {})
     lsa_type = m.group(1).lower().replace(" ", "_")
-    return process["areas"].setdefault(area, {}).setdefault(lsa_type, {})
+    return process.setdefault("areas", {}).setdefault(area, {}).setdefault(lsa_type, {})
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 ospf database")
-class ShowIpv6OspfDatabaseParser(BaseParser[ShowIpv6OspfDatabaseResult]):
+class ShowIpv6OspfDatabaseParser(
+    BaseParser[ShowIpv6OspfDatabaseResult, "ShowIpv6OspfDatabaseResultWithNulls"]
+):
     """Parser for 'show ipv6 ospf database' command on IOS-XE.
 
     Example output:
@@ -133,7 +149,7 @@ class ShowIpv6OspfDatabaseParser(BaseParser[ShowIpv6OspfDatabaseResult]):
 
         for line in output.splitlines():
             if m := _PROCESS_RE.match(line):
-                process = {"router_id": m.group(1), "areas": {}}
+                process = {"router_id": m.group(1)}
                 processes[m.group(2)] = process
             elif process is None:
                 continue

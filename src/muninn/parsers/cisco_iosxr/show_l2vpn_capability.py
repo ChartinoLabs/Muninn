@@ -1,12 +1,20 @@
 """Parser for 'show l2vpn capability' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_capability import (
+        ShowL2vpnCapabilityResultWithNulls,
+    )
+
+CapabilityName = Annotated[str, SchemaDoc("Capability name.")]
 
 
 class CapabilityEntry(TypedDict):
@@ -31,9 +39,11 @@ class ShowL2vpnCapabilityResult(TypedDict):
     and per-node capabilities keyed by node ID (e.g., "0/0/CPU0").
     """
 
-    capability_mode: str
-    system_capabilities: dict[str, CapabilityEntry]
-    node_capabilities: dict[str, dict[str, CapabilityEntry]]
+    capability_mode: NotRequired[str]
+    system_capabilities: NotRequired[dict[CapabilityName, CapabilityEntry]]
+    node_capabilities: NotRequired[
+        dict[NodeLocation, dict[CapabilityName, CapabilityEntry]]
+    ]
 
 
 # Capability mode line: "Capability mode: mixed-mode"
@@ -125,7 +135,7 @@ class _ParserState:
 
     def __init__(self) -> None:
         self.capability_mode: str | None = None
-        self.system_capabilities: dict[str, CapabilityEntry] = {}
+        self.system_capabilities: dict[str, CapabilityEntry] | None = None
         self.node_capabilities: dict[str, dict[str, CapabilityEntry]] = {}
         self.current_section: dict[str, CapabilityEntry] | None = None
         self.pending_key: str | None = None
@@ -193,7 +203,9 @@ def _process_kv_line(state: _ParserState, line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXR, "show l2vpn capability")
-class ShowL2vpnCapabilityParser(BaseParser["ShowL2vpnCapabilityResult"]):
+class ShowL2vpnCapabilityParser(
+    BaseParser["ShowL2vpnCapabilityResult", "ShowL2vpnCapabilityResultWithNulls"]
+):
     """Parser for 'show l2vpn capability' command on IOS-XR.
 
     Parses L2VPN system and per-node capabilities including numeric limits,
@@ -243,11 +255,14 @@ class ShowL2vpnCapabilityParser(BaseParser["ShowL2vpnCapabilityResult"]):
             msg = "No L2VPN capability data found in output"
             raise ValueError(msg)
 
-        return {
-            "capability_mode": state.capability_mode or "",
-            "system_capabilities": state.system_capabilities,
-            "node_capabilities": state.node_capabilities,
-        }
+        result: ShowL2vpnCapabilityResult = {}
+        if state.capability_mode is not None:
+            result["capability_mode"] = state.capability_mode
+        if state.system_capabilities is not None:
+            result["system_capabilities"] = state.system_capabilities
+        if state.node_capabilities:
+            result["node_capabilities"] = state.node_capabilities
+        return result
 
     @staticmethod
     def _process_header(state: _ParserState, stripped: str) -> bool:
@@ -261,6 +276,8 @@ class ShowL2vpnCapabilityParser(BaseParser["ShowL2vpnCapabilityResult"]):
             return True
 
         if _SYSTEM_HEADER_PATTERN.match(stripped):
+            if state.system_capabilities is None:
+                state.system_capabilities = {}
             state.current_section = state.system_capabilities
             return True
 

@@ -1,22 +1,26 @@
 """Parser for 'show module' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import ModuleNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_module import ShowModuleResultWithNulls
 
 
 class ModuleEntry(TypedDict):
     """Schema for a single module entry."""
 
     module_number: int
-    ports: int
-    module_type: str
-    status: str
+    ports: NotRequired[int]
+    module_type: NotRequired[str]
+    status: NotRequired[str]
     model: NotRequired[str]
     software_version: NotRequired[str]
     hardware_version: NotRequired[str]
@@ -30,9 +34,9 @@ class ModuleEntry(TypedDict):
 class ShowModuleResult(TypedDict):
     """Schema for 'show module' parsed output."""
 
-    modules: dict[str, ModuleEntry]
-    xbar_modules: NotRequired[dict[str, ModuleEntry]]
-    fabric_modules: NotRequired[dict[str, ModuleEntry]]
+    modules: dict[ModuleNumber, ModuleEntry]
+    xbar_modules: NotRequired[dict[ModuleNumber, ModuleEntry]]
+    fabric_modules: NotRequired[dict[ModuleNumber, ModuleEntry]]
 
 
 # Section header patterns
@@ -143,10 +147,13 @@ def _build_mod_entry(
 
     entry: ModuleEntry = {
         "module_number": int(mod_str),
-        "ports": int(ports_str) if ports_str.isdigit() else 0,
-        "module_type": module_type,
-        "status": status,
     }
+    if ports_str.isdigit():
+        entry["ports"] = int(ports_str)
+    if module_type:
+        entry["module_type"] = module_type
+    if status:
+        entry["status"] = status
     model_normalized = _normalize(model)
     if model_normalized:
         entry["model"] = model_normalized
@@ -326,7 +333,7 @@ def _process_header(
 
 @register(OS.CISCO_ACI, "show module")
 @register(OS.CISCO_NXOS, "show module")
-class ShowModuleParser(BaseParser[ShowModuleResult]):
+class ShowModuleParser(BaseParser[ShowModuleResult, "ShowModuleResultWithNulls"]):
     """Parser for 'show module' command.
 
     Example output:

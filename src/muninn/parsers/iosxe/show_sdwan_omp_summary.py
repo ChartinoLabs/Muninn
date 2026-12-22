@@ -1,12 +1,17 @@
 """Parser for 'show sdwan omp summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_omp_summary import (
+        ShowSdwanOmpSummaryResultWithNulls,
+    )
 
 
 class ShowSdwanOmpSummaryResult(TypedDict):
@@ -60,7 +65,9 @@ _LINE_RE = re.compile(r"^(?P<key>[a-z][a-z0-9-]*)\s+(?P<value>\S.*?)\s*$")
 
 
 @register(OS.CISCO_IOSXE, "show sdwan omp summary")
-class ShowSdwanOmpSummaryParser(BaseParser[ShowSdwanOmpSummaryResult]):
+class ShowSdwanOmpSummaryParser(
+    BaseParser[ShowSdwanOmpSummaryResult, "ShowSdwanOmpSummaryResultWithNulls"]
+):
     """Parser for 'show sdwan omp summary' command.
 
     Example output:
@@ -84,7 +91,8 @@ class ShowSdwanOmpSummaryParser(BaseParser[ShowSdwanOmpSummaryResult]):
                 if key not in ShowSdwanOmpSummaryResult.__annotations__:
                     continue
                 value = match["value"]
-                result[key] = int(value) if value.isdigit() else value
+                if value not in {"-", "--", "N/A"}:
+                    result[key] = int(value) if value.isdigit() else value
         if not result:
             msg = "No OMP summary fields parsed"
             raise ValueError(msg)

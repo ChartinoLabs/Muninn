@@ -1,12 +1,19 @@
 """Parser for 'show crypto eli all' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_eli_all import ShowCryptoEliAllResultWithNulls
+
+ProtocolVersion = Annotated[str, SchemaDoc("Protocol and version, such as `TLSv1.0`.")]
+EngineName = Annotated[str, SchemaDoc("Crypto engine name.")]
 
 # Hardware Encryption : INACTIVE
 _HW_ENCRYPTION_RE = re.compile(
@@ -163,7 +170,7 @@ class DHCalculations(TypedDict):
 class CryptoEngineEntry(TypedDict):
     """Details of a single crypto engine."""
 
-    state: str
+    state: NotRequired[str]
     capabilities: NotRequired[list[str]]
     ike_sessions: NotRequired[SessionCounters]
     ikev2_sessions: NotRequired[SessionCounters]
@@ -173,7 +180,7 @@ class CryptoEngineEntry(TypedDict):
     ssl_versions: NotRequired[list[str]]
     max_ssl_connections: NotRequired[int]
     ssl_namespace: NotRequired[int]
-    cipher_suites: NotRequired[dict[str, list[str]]]
+    cipher_suites: NotRequired[dict[ProtocolVersion, list[str]]]
     dh_usage: NotRequired[DHUsage]
 
 
@@ -190,7 +197,7 @@ class ShowCryptoEliAllResult(TypedDict):
 
     hardware_encryption: str
     number_of_crypto_engines: int
-    engines: dict[str, CryptoEngineEntry]
+    engines: NotRequired[dict[EngineName, CryptoEngineEntry]]
     dh_pregeneration: NotRequired[DHPregeneration]
 
 
@@ -372,7 +379,7 @@ def _handle_engine_summary(state: _ParseState, line: str) -> bool:
     else:
         state.current_engine = state.engines.get(summary_name)
         if state.current_engine is None:
-            state.current_engine = {"state": "Active"}
+            state.current_engine = {}
             state.engines[summary_name] = state.current_engine
     state.reset_continuation()
     return True
@@ -536,7 +543,9 @@ def _parse_engines(
 
 
 @register(OS.CISCO_IOSXE, "show crypto eli all")
-class ShowCryptoEliAllParser(BaseParser[ShowCryptoEliAllResult]):
+class ShowCryptoEliAllParser(
+    BaseParser[ShowCryptoEliAllResult, "ShowCryptoEliAllResultWithNulls"]
+):
     """Parser for 'show crypto eli all' on IOS-XE.
 
     Extracts hardware encryption status, crypto engine details
@@ -581,7 +590,8 @@ class ShowCryptoEliAllParser(BaseParser[ShowCryptoEliAllResult]):
                 raise ValueError(msg)
 
         engines, dh_pregen = _parse_engines(lines)
-        result["engines"] = engines
+        if engines or result["number_of_crypto_engines"] == 0:
+            result["engines"] = engines
 
         if dh_pregen is not None:
             result["dh_pregeneration"] = dh_pregen

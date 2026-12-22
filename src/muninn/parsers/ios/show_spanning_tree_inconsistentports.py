@@ -1,14 +1,20 @@
 """Parser for 'show spanning-tree inconsistentports' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree_inconsistentports import (
+        ShowSpanningTreeInconsistentPortsResultWithNulls,
+    )
 
 _HEADER_RE = re.compile(r"^\s*Name\s+Interface\s+Inconsistency\s*$", re.IGNORECASE)
 _ROW_RE = re.compile(
@@ -21,11 +27,14 @@ _COUNT_RE = re.compile(
 )
 
 
+GroupId = Annotated[str, SchemaDoc("Group prefix before the VLAN name, such as `G0`.")]
+
+
 class ShowSpanningTreeInconsistentPortsResult(TypedDict):
     """Schema for 'show spanning-tree inconsistentports' parsed output."""
 
-    vlans: dict[str, dict[str, str]]
-    groups: NotRequired[dict[str, dict[str, dict[str, str]]]]
+    vlans: NotRequired[dict[VlanId, dict[InterfaceName, str]]]
+    groups: NotRequired[dict[GroupId, dict[VlanId, dict[InterfaceName, str]]]]
     inconsistent_count: NotRequired[int]
 
 
@@ -36,9 +45,10 @@ def _try_row(line: str, result: ShowSpanningTreeInconsistentPortsResult) -> bool
         return False
     vlan_id = str(int(match.group("vlan")))
     interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_IOS)
-    vlans = result["vlans"]
     if group := match.group("group"):
         vlans = result.setdefault("groups", {}).setdefault(group, {})
+    else:
+        vlans = result.setdefault("vlans", {})
     vlans.setdefault(vlan_id, {})[interface] = match.group("inconsistency").strip()
     return True
 
@@ -46,7 +56,10 @@ def _try_row(line: str, result: ShowSpanningTreeInconsistentPortsResult) -> bool
 @register(OS.CISCO_IOSXE, "show spanning-tree inconsistentports")
 @register(OS.CISCO_IOS, "show spanning-tree inconsistentports")
 class ShowSpanningTreeInconsistentPortsParser(
-    BaseParser[ShowSpanningTreeInconsistentPortsResult]
+    BaseParser[
+        ShowSpanningTreeInconsistentPortsResult,
+        "ShowSpanningTreeInconsistentPortsResultWithNulls",
+    ]
 ):
     """Parser for 'show spanning-tree inconsistentports' on IOS and IOS-XE."""
 
@@ -71,7 +84,7 @@ class ShowSpanningTreeInconsistentPortsParser(
         Raises:
             ValueError: If neither rows nor a footer are present.
         """
-        result: ShowSpanningTreeInconsistentPortsResult = {"vlans": {}}
+        result: ShowSpanningTreeInconsistentPortsResult = {}
 
         for line in output.splitlines():
             if (
@@ -88,11 +101,9 @@ class ShowSpanningTreeInconsistentPortsParser(
 
             _try_row(line, result)
 
-        if (
-            not result["vlans"]
-            and "groups" not in result
-            and "inconsistent_count" not in result
-        ):
+        if result.get("inconsistent_count") == 0 and "groups" not in result:
+            result.setdefault("vlans", {})
+        if not result:
             msg = "No inconsistent port data found"
             raise ValueError(msg)
 

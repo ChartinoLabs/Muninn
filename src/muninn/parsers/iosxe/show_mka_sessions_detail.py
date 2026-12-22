@@ -1,13 +1,22 @@
 """Parser for 'show mka sessions detail' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mka_sessions_detail import (
+        ShowMkaSessionsDetailResultWithNulls,
+    )
+
+MemberIdentifier = Annotated[str, SchemaDoc("MKA peer member identifier (MI).")]
+CakName = Annotated[str, SchemaDoc("Connectivity association key name (CKN).")]
 
 
 class MkaSak(TypedDict):
@@ -28,7 +37,7 @@ class MkaSak(TypedDict):
 class MkaTimer(TypedDict):
     """A timer as printed, such as ``0s``, and the remark in parentheses."""
 
-    time: str
+    time: NotRequired[str]
     detail: NotRequired[str]
 
 
@@ -86,9 +95,9 @@ class MkaSessionDetail(TypedDict):
     macsec_desired: NotRequired[str]
     macsec_capable_live_peers: NotRequired[int]
     macsec_capable_live_peers_responded: NotRequired[int]
-    live_peers: NotRequired[dict[str, MkaPeer]]
-    potential_peers: NotRequired[dict[str, MkaPeer]]
-    dormant_peers: NotRequired[dict[str, MkaPeer]]
+    live_peers: NotRequired[dict[MemberIdentifier, MkaPeer]]
+    potential_peers: NotRequired[dict[MemberIdentifier, MkaPeer]]
+    dormant_peers: NotRequired[dict[MemberIdentifier, MkaPeer]]
 
 
 class ShowMkaSessionsDetailResult(TypedDict):
@@ -100,9 +109,10 @@ class ShowMkaSessionsDetailResult(TypedDict):
     identifier is random and changes when a session restarts; the CKN does not.
     """
 
-    sessions: dict[str, dict[str, MkaSessionDetail]]
+    sessions: dict[InterfaceName, dict[CakName, MkaSessionDetail]]
 
 
+_ABSENT = {"", "-", "--", "N/A"}
 _TEXT_FIELDS = {
     "TX-SSCI": "tx_ssci",
     "Local Tx-SCI": "local_tx_sci",
@@ -183,7 +193,9 @@ def _parse_sak(fields: dict[str, str], age: str) -> MkaSak:
 
 def _parse_timer(text: str) -> MkaTimer:
     time, remark = _split_remark(text)
-    timer: MkaTimer = {"time": time}
+    timer: MkaTimer = {}
+    if time:
+        timer["time"] = time
     if remark:
         timer["detail"] = remark
     return timer
@@ -202,8 +214,9 @@ def _add_peer(peers: dict[str, MkaPeer], line: str) -> None:
         "rx_sci": match["rx_sci"],
         "key_server_priority": int(match["priority"]),
     }
-    if match["ssci"]:
+    if match["rx_sa"] and match["rx_sa"] not in _ABSENT:
         peer["rx_sa_installed"] = match["rx_sa"]
+    if match["ssci"] and match["ssci"] not in _ABSENT:
         peer["ssci"] = match["ssci"]
     peers[match["mi"]] = peer
 
@@ -232,7 +245,7 @@ def _read_block(block: str) -> tuple[dict[str, str], dict[str, dict[str, MkaPeer
         elif peers is not None:
             _add_peer(peers, line)
     # A blank or "-" means the device has no value for the field.
-    return {k: v for k, v in fields.items() if v not in ("", "-")}, lists
+    return {k: v for k, v in fields.items() if v not in _ABSENT}, lists
 
 
 def _add_split_fields(entry: dict[str, object], fields: dict[str, str]) -> None:
@@ -281,7 +294,9 @@ def _build_session(
     r" details?",
     doc_template="show mka sessions [interface <interface>] detail",
 )
-class ShowMkaSessionsDetailParser(BaseParser[ShowMkaSessionsDetailResult]):
+class ShowMkaSessionsDetailParser(
+    BaseParser[ShowMkaSessionsDetailResult, "ShowMkaSessionsDetailResultWithNulls"]
+):
     """Parser for 'show mka sessions [interface <interface>] detail' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

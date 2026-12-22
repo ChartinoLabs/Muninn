@@ -12,7 +12,7 @@ per-VRF metadata and a nested dict of neighbors keyed by address.
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,7 +22,13 @@ from muninn.parsers.cisco_iosxr.show_bgp_summary import (
 )
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_ipv4_unicast_summary import (
+        ShowBgpVrfAllIpv4UnicastSummaryResultWithNulls,
+    )
 
 
 class ProcessEntry(TypedDict):
@@ -53,10 +59,10 @@ class VrfEntry(TypedDict):
     nsr_issu_sync_group_versions: NotRequired[str]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
-ShowBgpVrfAllIpv4UnicastSummaryResult = dict[str, VrfEntry]
+ShowBgpVrfAllIpv4UnicastSummaryResult = dict[VrfName, VrfEntry]
 
 # ---------------------------------------------------------------------------
 # Regex patterns
@@ -228,8 +234,9 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
     result: VrfEntry = {
         "router_id": str(router_id),
         "local_as": str(local_as),
-        "neighbors": parse_summary_neighbors(lines),
     }
+    if (neighbors := parse_summary_neighbors(lines)) is not None:
+        result["neighbors"] = neighbors
 
     optional_keys = (
         "state",
@@ -255,7 +262,10 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
 @register(OS.CISCO_IOSXR, "show bgp vrf all ipv4 labeled-unicast summary")
 @register(OS.CISCO_IOSXR, "show bgp vrf all ipv4 unicast summary")
 class ShowBgpVrfAllIpv4UnicastSummaryParser(
-    BaseParser["ShowBgpVrfAllIpv4UnicastSummaryResult"],
+    BaseParser[
+        "ShowBgpVrfAllIpv4UnicastSummaryResult",
+        "ShowBgpVrfAllIpv4UnicastSummaryResultWithNulls",
+    ],
 ):
     """Parse IOS XR IPv4 unicast or labeled-unicast summaries across VRFs.
 

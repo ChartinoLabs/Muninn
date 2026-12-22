@@ -1,12 +1,15 @@
 """IOS XR LDP summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_summary import LdpSummaryWithNulls
 
 
 class LdpSummary(TypedDict):
@@ -17,7 +20,7 @@ class LdpSummary(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show mpls ldp summary")
-class ShowMplsLdpSummaryParser(BaseParser[LdpSummary]):
+class ShowMplsLdpSummaryParser(BaseParser[LdpSummary, "LdpSummaryWithNulls"]):
     """Read configured scope independently of dynamic binding totals."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

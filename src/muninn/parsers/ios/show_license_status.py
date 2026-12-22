@@ -2,12 +2,16 @@
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_license_status import ShowLicenseStatusResultWithNulls
 
 # --- Section header constants ---
 _SECTION_LICENSE_TYPE = "license type supported"
@@ -15,6 +19,13 @@ _SECTION_LICENSE_OPERATION = "license operation supported"
 _SECTION_CALLHOME_OPERATION = "call-home operation supported"
 _SECTION_DEVICE_STATUS = "device status"
 _SECTION_SWIFT_URL_STATUS = "swift url status"
+
+
+LicenseType = Annotated[str, SchemaDoc("License type, such as `evaluation`.")]
+LicenseOperation = Annotated[str, SchemaDoc("License operation, such as `install`.")]
+CallHomeOperation = Annotated[
+    str, SchemaDoc("Call Home operation, such as `show pak`.")
+]
 
 
 class LicenseTypeEntry(TypedDict):
@@ -46,9 +57,9 @@ class DeviceStatusEntry(TypedDict):
 class ShowLicenseStatusResult(TypedDict):
     """Schema for 'show license status' parsed output."""
 
-    license_types: NotRequired[dict[str, LicenseTypeEntry]]
-    license_operations: NotRequired[dict[str, LicenseOperationEntry]]
-    callhome_operations: NotRequired[dict[str, CallHomeOperationEntry]]
+    license_types: NotRequired[dict[LicenseType, LicenseTypeEntry]]
+    license_operations: NotRequired[dict[LicenseOperation, LicenseOperationEntry]]
+    callhome_operations: NotRequired[dict[CallHomeOperation, CallHomeOperationEntry]]
     device_status: NotRequired[DeviceStatusEntry]
     swift_url: NotRequired[str]
 
@@ -243,7 +254,9 @@ def _dispatch_section(section: str, lines: list[str], idx: int, result: dict) ->
 
 
 @register(OS.CISCO_IOS, "show license status")
-class ShowLicenseStatusParser(BaseParser["ShowLicenseStatusResult"]):
+class ShowLicenseStatusParser(
+    BaseParser["ShowLicenseStatusResult", "ShowLicenseStatusResultWithNulls"]
+):
     """Parser for 'show license status' on IOS.
 
     Parses license type support, license operations, call-home operations,

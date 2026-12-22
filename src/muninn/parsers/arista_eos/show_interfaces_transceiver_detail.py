@@ -1,13 +1,19 @@
 """Parser for 'show interfaces transceiver detail' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_interfaces_transceiver_detail import (
+        ShowInterfacesTransceiverDetailResultWithNulls,
+    )
 
 
 class ThresholdInfo(TypedDict):
@@ -37,7 +43,7 @@ class TransceiverEntry(TypedDict):
 class ShowInterfacesTransceiverDetailResult(TypedDict):
     """Schema for 'show interfaces transceiver detail' parsed output."""
 
-    interfaces: dict[str, TransceiverEntry]
+    interfaces: dict[InterfaceName, TransceiverEntry]
 
 
 # Section names as they appear in the CLI output, mapped to field prefixes.
@@ -52,7 +58,10 @@ _SECTION_MAP: dict[str, tuple[str, str]] = {
 
 @register(OS.ARISTA_EOS, "show interfaces transceiver detail")
 class ShowInterfacesTransceiverDetailParser(
-    BaseParser[ShowInterfacesTransceiverDetailResult],
+    BaseParser[
+        ShowInterfacesTransceiverDetailResult,
+        "ShowInterfacesTransceiverDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show interfaces transceiver detail' command on Arista EOS.
 

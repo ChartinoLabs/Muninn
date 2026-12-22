@@ -1,12 +1,18 @@
 """Parser for 'show asp drop' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_asp_drop import ShowAspDropResultWithNulls
+
+DropReason = Annotated[str, SchemaDoc("Reason for dropping packets.")]
 
 
 class DropEntry(TypedDict):
@@ -19,15 +25,15 @@ class DropEntry(TypedDict):
 class DropSection(TypedDict):
     """Schema for a drop section (frame or flow)."""
 
-    drops: dict[str, DropEntry]
-    last_clearing: str
+    drops: dict[DropReason, DropEntry]
+    last_clearing: NotRequired[str]
 
 
 class ShowAspDropResult(TypedDict):
     """Schema for 'show asp drop' parsed output."""
 
-    frame_drops: DropSection
-    flow_drops: DropSection
+    frame_drops: NotRequired[DropSection]
+    flow_drops: NotRequired[DropSection]
 
 
 # Pattern matches lines like:
@@ -46,7 +52,7 @@ _SECTION_HEADERS = {"Frame drop:": "frame", "Flow drop:": "flow"}
 
 
 @register(OS.CISCO_FTD, "show asp drop")
-class ShowAspDropParser(BaseParser[ShowAspDropResult]):
+class ShowAspDropParser(BaseParser[ShowAspDropResult, "ShowAspDropResultWithNulls"]):
     """Parser for 'show asp drop' command on Cisco FTD.
 
     Parses ASP (Accelerated Security Path) drop counters showing
@@ -56,47 +62,42 @@ class ShowAspDropParser(BaseParser[ShowAspDropResult]):
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SECURITY})
 
     @classmethod
-    def _parse_lines(
-        cls, output: str
-    ) -> tuple[dict[str, DropEntry], str, dict[str, DropEntry], str]:
-        """Extract drop entries and last-clearing timestamps from raw output.
-
-        Returns:
-            Tuple of (frame_drops, frame_last_clearing, flow_drops, flow_last_clearing).
-        """
-        sections: dict[str, dict[str, DropEntry]] = {"frame": {}, "flow": {}}
-        last_clearings: dict[str, str] = {"frame": "", "flow": ""}
-        current_section: str | None = None
+    def _parse_lines(cls, output: str) -> ShowAspDropResult:
+        """Collect only the drop sections whose headings appeared."""
+        sections: ShowAspDropResult = {}
+        current_section: DropSection | None = None
 
         for line in output.splitlines():
             stripped = line.strip()
 
             # Detect section headers
             if stripped in _SECTION_HEADERS:
-                current_section = _SECTION_HEADERS[stripped]
+                if _SECTION_HEADERS[stripped] == "frame":
+                    current_section = sections.setdefault(
+                        "frame_drops", DropSection(drops={})
+                    )
+                else:
+                    current_section = sections.setdefault(
+                        "flow_drops", DropSection(drops={})
+                    )
                 continue
 
             # Match last clearing line
             clearing_match = _LAST_CLEARING_PATTERN.match(stripped)
             if clearing_match and current_section:
-                last_clearings[current_section] = clearing_match.group(1)
+                current_section["last_clearing"] = clearing_match.group(1)
                 continue
 
             # Match drop entry lines
             entry_match = _DROP_ENTRY_PATTERN.match(line)
             if entry_match and current_section:
                 reason = entry_match.group("reason")
-                sections[current_section][reason] = DropEntry(
+                current_section["drops"][reason] = DropEntry(
                     description=entry_match.group("description"),
                     count=int(entry_match.group("count")),
                 )
 
-        return (
-            sections["frame"],
-            last_clearings["frame"],
-            sections["flow"],
-            last_clearings["flow"],
-        )
+        return sections
 
     @classmethod
     def parse(cls, output: str) -> ShowAspDropResult:
@@ -111,21 +112,9 @@ class ShowAspDropParser(BaseParser[ShowAspDropResult]):
         Raises:
             ValueError: If no drop sections found in output.
         """
-        frame_drops, frame_clearing, flow_drops, flow_clearing = cls._parse_lines(
-            output
-        )
-
-        if not frame_drops and not flow_drops:
+        sections = cls._parse_lines(output)
+        if not sections:
             msg = "No ASP drop entries found in output"
             raise ValueError(msg)
 
-        return ShowAspDropResult(
-            frame_drops=DropSection(
-                drops=frame_drops,
-                last_clearing=frame_clearing,
-            ),
-            flow_drops=DropSection(
-                drops=flow_drops,
-                last_clearing=flow_clearing,
-            ),
-        )
+        return sections

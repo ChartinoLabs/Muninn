@@ -6,12 +6,16 @@ executed from the active switch (showing both active and standby).
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SwitchNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_switch_virtual import ShowSwitchVirtualResultWithNulls
 
 
 class SwitchMemberEntry(TypedDict):
@@ -30,7 +34,7 @@ class ShowSwitchVirtualResult(TypedDict):
     Keyed by switch number (as string).
     """
 
-    switches: dict[str, SwitchMemberEntry]
+    switches: dict[SwitchNumber, SwitchMemberEntry]
 
 
 # --- Regex patterns ---
@@ -125,7 +129,9 @@ def _split_sections(lines: list[str]) -> list[list[str]]:
 
 
 @register(OS.CISCO_IOS, "show switch virtual")
-class ShowSwitchVirtualParser(BaseParser[ShowSwitchVirtualResult]):
+class ShowSwitchVirtualParser(
+    BaseParser[ShowSwitchVirtualResult, "ShowSwitchVirtualResultWithNulls"]
+):
     """Parser for 'show switch virtual' on IOS.
 
     Example output::

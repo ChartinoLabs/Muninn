@@ -1,13 +1,22 @@
 """Parse IOS-XE IKEv2 associations, including session tunnel blocks."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_ikev2_sa import ShowCryptoIkev2SaResultWithNulls
+
+SubnetAddress = Annotated[
+    str, SchemaDoc("Remote IPv4 subnet address without the mask.")
+]
+TunnelId = Annotated[str, SchemaDoc("IKEv2 tunnel ID.")]
 
 
 class Endpoint(TypedDict):
@@ -55,7 +64,7 @@ class Tunnel(TypedDict):
     cisco_trust_security_sgt: NotRequired[str]
     initiator: NotRequired[str]
     pushed_ip_address: NotRequired[str]
-    remote_subnets: NotRequired[dict[str, str]]
+    remote_subnets: NotRequired[dict[SubnetAddress, str]]
     peer_type: NotRequired[str]
     quantum_encryption: NotRequired[str]
 
@@ -63,7 +72,7 @@ class Tunnel(TypedDict):
 class ShowCryptoIkev2SaResult(TypedDict):
     """Associations by inside VRF, address family and tunnel ID."""
 
-    vrfs: dict[str, dict[str, dict[str, Tunnel]]]
+    vrfs: dict[VrfName, dict[AddressFamily, dict[TunnelId, Tunnel]]]
 
 
 _ROW = re.compile(r"(\d+) (?:(\S+/\d+) (\S+/\d+) )?([^ /]+)/([^ /]+) (\S+)")
@@ -267,7 +276,9 @@ def family_sections(output: str) -> dict[str, list[str]]:
 
 @register(OS.CISCO_IOSXE, "show crypto ikev2 sa")
 @register(OS.CISCO_IOSXE, "show crypto ikev2 sa detail")
-class ShowCryptoIkev2SaParser(BaseParser[ShowCryptoIkev2SaResult]):
+class ShowCryptoIkev2SaParser(
+    BaseParser[ShowCryptoIkev2SaResult, "ShowCryptoIkev2SaResultWithNulls"]
+):
     """Read summary and detailed IKEv2 SAs."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

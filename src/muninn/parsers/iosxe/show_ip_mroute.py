@@ -1,13 +1,22 @@
 """Parser for 'show ip mroute' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import GroupAddress, InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_mroute import ShowIpMrouteResultWithNulls
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
+SourceAddress = Annotated[
+    str, SchemaDoc("Multicast source address or `*` for any source.")
+]
 
 # (*, 239.1.1.1), 00:05:14/stopped, RP 192.168.19.1, flags: SPF
 # (50.50.50.2, 239.0.0.13), 00:00:39/00:02:20, flags:
@@ -97,7 +106,7 @@ class OutgoingInterfaceEntry(TypedDict):
     flags: NotRequired[str]
     vxlan_encap: NotRequired[VxlanEncap]
     lisp_underlay: NotRequired[LispUnderlay]
-    next_hops: NotRequired[dict[str, NextHopEntry]]
+    next_hops: NotRequired[dict[NextHopAddress, NextHopEntry]]
 
 
 class ExtranetReceiverEntry(TypedDict):
@@ -122,20 +131,20 @@ class SourceEntry(TypedDict):
     incoming_interface: NotRequired[str]
     rpf_info: NotRequired[str]
     rp: NotRequired[str]
-    outgoing_interfaces: NotRequired[dict[str, OutgoingInterfaceEntry]]
-    extranet_receivers: NotRequired[dict[str, ExtranetReceiverEntry]]
+    outgoing_interfaces: NotRequired[dict[InterfaceName, OutgoingInterfaceEntry]]
+    extranet_receivers: NotRequired[dict[VrfName, ExtranetReceiverEntry]]
 
 
 class GroupEntry(TypedDict):
     """Schema for a multicast group."""
 
-    sources: dict[str, SourceEntry]
+    sources: dict[SourceAddress, SourceEntry]
 
 
 class ShowIpMrouteResult(TypedDict):
     """Schema for 'show ip mroute' parsed output."""
 
-    groups: dict[str, GroupEntry]
+    groups: dict[GroupAddress, GroupEntry]
 
 
 def _state(m: re.Match[str]) -> dict[str, object]:
@@ -231,7 +240,7 @@ def _parse_body_line(line: str, entry: dict[str, object], state: dict) -> None:
     OS.CISCO_IOSXE,
     r"show ip mroute vrf (?P<vrf>\S+) (?P<group>\d+\.\d+\.\d+\.\d+)",
 )
-class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult]):
+class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult, "ShowIpMrouteResultWithNulls"]):
     """Parser for 'show ip mroute' on IOS-XE.
 
     Parses IP multicast routing table entries with group/source

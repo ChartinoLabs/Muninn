@@ -1,21 +1,24 @@
 """Parser for 'show version' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_version import ShowVersionResultWithNulls
+
 
 class UptimeInfo(TypedDict):
     """Schema for uptime information."""
 
     weeks: NotRequired[int]
-    days: int
-    hours: int
-    minutes: int
+    days: NotRequired[int]
+    hours: NotRequired[int]
+    minutes: NotRequired[int]
 
 
 class ShowVersionResult(TypedDict):
@@ -49,7 +52,7 @@ class ShowVersionResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show version")
-class ShowVersionParser(BaseParser[ShowVersionResult]):
+class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNulls"]):
     """Parser for 'show version' command on Arista EOS.
 
     Parses system version, hardware, and uptime information.
@@ -110,15 +113,12 @@ class ShowVersionParser(BaseParser[ShowVersionResult]):
         if match := cls._UPTIME_WEEKS.search(uptime_str):
             result["weeks"] = int(match.group("weeks"))
 
-        days_match = cls._UPTIME_DAYS.search(uptime_str)
-        result["days"] = int(days_match.group("days")) if days_match else 0
-
-        hours_match = cls._UPTIME_HOURS.search(uptime_str)
-        result["hours"] = int(hours_match.group("hours")) if hours_match else 0
-
-        minutes_match = cls._UPTIME_MINUTES.search(uptime_str)
-        result["minutes"] = int(minutes_match.group("minutes")) if minutes_match else 0
-
+        if match := cls._UPTIME_DAYS.search(uptime_str):
+            result["days"] = int(match.group("days"))
+        if match := cls._UPTIME_HOURS.search(uptime_str):
+            result["hours"] = int(match.group("hours"))
+        if match := cls._UPTIME_MINUTES.search(uptime_str):
+            result["minutes"] = int(match.group("minutes"))
         return cast(UptimeInfo, result)
 
     @classmethod

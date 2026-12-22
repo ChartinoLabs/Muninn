@@ -1,13 +1,17 @@
 """Parse IOS-XE UDLD port settings, excluding the neighbor cache."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_udld import ShowUdldResultWithNulls
 
 
 class UdldPort(TypedDict, total=False):
@@ -27,7 +31,7 @@ class UdldPort(TypedDict, total=False):
 class ShowUdldResult(TypedDict):
     """UDLD ports by local name."""
 
-    interfaces: dict[str, UdldPort]
+    interfaces: dict[InterfaceName, UdldPort]
 
 
 def _port(fields: dict[str, str]) -> UdldPort:
@@ -52,7 +56,7 @@ def _port(fields: dict[str, str]) -> UdldPort:
 
 
 @register(OS.CISCO_IOSXE, "show udld")
-class ShowUdldParser(BaseParser[ShowUdldResult]):
+class ShowUdldParser(BaseParser[ShowUdldResult, "ShowUdldResultWithNulls"]):
     """Parse each local port independently of its neighbors."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

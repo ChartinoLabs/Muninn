@@ -1,12 +1,21 @@
 """Parser for 'show running nat-policy' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_running_nat_policy import (
+        ShowRunningNatPolicyResultWithNulls,
+    )
+
+
+NatRuleName = Annotated[str, SchemaDoc("NAT rule name.")]
 
 
 class NatPolicyEntry(TypedDict):
@@ -23,7 +32,7 @@ class NatPolicyEntry(TypedDict):
     to_interface: NotRequired[str]
 
 
-ShowRunningNatPolicyResult = dict[str, NatPolicyEntry]
+ShowRunningNatPolicyResult = dict[NatRuleName, NatPolicyEntry]
 
 # Rule block opening: rule name followed by opening brace
 _RULE_START_PATTERN = re.compile(r"^(.+?)\s*\{$")
@@ -98,7 +107,9 @@ def _parse_value(key: str, raw_value: str) -> str | bool:
 
 
 @register(OS.PALOALTO_PANOS, "show running nat-policy")
-class ShowRunningNatPolicyParser(BaseParser[ShowRunningNatPolicyResult]):
+class ShowRunningNatPolicyParser(
+    BaseParser[ShowRunningNatPolicyResult, "ShowRunningNatPolicyResultWithNulls"]
+):
     """Parser for 'show running nat-policy' command on Palo Alto PAN-OS.
 
     Parses NAT policy rules into a dict-of-dicts keyed by rule name.

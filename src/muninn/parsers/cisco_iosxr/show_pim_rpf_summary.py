@@ -1,13 +1,19 @@
 """Parse IOS-XR `show pim rpf summary`."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._multicast import blocks, labels, present
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_rpf_summary import ResultWithNulls
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
 
 
 class Table(TypedDict, total=False):
@@ -20,7 +26,7 @@ class Table(TypedDict, total=False):
 class Result(TypedDict):
     """RPF settings and RIB convergence."""
 
-    tables: dict[str, Table]
+    tables: NotRequired[dict[TableName, Table]]
     isis_mcast_topology: NotRequired[str]
     mofrr_flow_based: NotRequired[str]
     mofrr_rib: NotRequired[str]
@@ -34,7 +40,7 @@ class Result(TypedDict):
 def _settings(output: str) -> Result:
     lines = [line.strip() for line in output.splitlines()]
     fields = labels(lines)
-    result: Result = {"tables": {}}
+    result: Result = {}
     if "Default RPF Table" in fields:
         result["default_rpf_table"] = fields["Default RPF Table"]
     if "RIB Convergence Timeout Value" in fields:
@@ -64,7 +70,7 @@ def _settings(output: str) -> Result:
     r"show pim(?: vrf (?P<vrf_name>\S+))?(?: (?P<af>ipv4|ipv6))? rpf summary",
     doc_template="show pim [vrf <vrf-name>] [<af>] rpf summary",
 )
-class ShowPimRpfSummaryParser(BaseParser[Result]):
+class ShowPimRpfSummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show pim rpf summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})
@@ -73,11 +79,10 @@ class ShowPimRpfSummaryParser(BaseParser[Result]):
     def parse(cls, output: str) -> Result:
         """Extract pim rpf summary data."""
         result = _settings(output)
-        allow_empty = (
-            len(result) > 1 or "PIM RPFs registered with Unicast RIB table" in output
-        )
+        if "PIM RPFs registered with Unicast RIB table" in output:
+            result["tables"] = {}
         for match, lines in blocks(
-            output, r"Table:\s+(.+)", "Table:", allow_empty=allow_empty
+            output, r"Table:\s+(.+)", "Table:", allow_empty=bool(result)
         ):
             table: Table = {}
             for line in lines:
@@ -89,7 +94,7 @@ class ShowPimRpfSummaryParser(BaseParser[Result]):
                         table["registrations"] = int(count)
                 elif line.startswith("RIB Table "):
                     table["rib_state"] = line.removeprefix("RIB Table ")
-            if not table or match[1] in result["tables"]:
+            if not table or match[1] in result.setdefault("tables", {}):
                 raise ValueError("Empty or duplicate RPF table")
             result["tables"][match[1]] = table
         return result

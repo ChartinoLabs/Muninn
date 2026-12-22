@@ -1,12 +1,23 @@
 """Parser for 'show platform software meraki-service' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_meraki_service import (
+        ShowPlatformSoftwareMerakiServiceResultWithNulls,
+    )
+
+
+MerakiProcess = Annotated[
+    str, SchemaDoc("Process name in lowercase with underscores in place of spaces.")
+]
 
 
 class ProcessEntry(TypedDict):
@@ -22,7 +33,7 @@ class ShowPlatformSoftwareMerakiServiceResult(TypedDict):
     Each entry contains a boolean indicating whether the process is running.
     """
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[MerakiProcess, ProcessEntry]
 
 
 # Pattern matches lines like:
@@ -50,7 +61,10 @@ def _is_running(status: str) -> bool:
 
 @register(OS.CISCO_IOSXE, "show platform software meraki-service")
 class ShowPlatformSoftwareMerakiServiceParser(
-    BaseParser[ShowPlatformSoftwareMerakiServiceResult],
+    BaseParser[
+        ShowPlatformSoftwareMerakiServiceResult,
+        "ShowPlatformSoftwareMerakiServiceResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software meraki-service' command.
 

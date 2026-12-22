@@ -1,33 +1,40 @@
 """Parser for 'show vlan' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_vlan import ShowVlanResultWithNulls
+
+
+SecondaryVlanId = Annotated[str, SchemaDoc("Secondary VLAN ID.")]
 
 
 class VlanEntry(TypedDict):
     """Schema for a single VLAN entry."""
 
     vlan_id: int
-    name: str
-    status: str
+    name: NotRequired[str]
+    status: NotRequired[str]
     ports: list[str]
     type: NotRequired[str]
-    said: int
-    mtu: int
+    said: NotRequired[int]
+    mtu: NotRequired[int]
     parent: NotRequired[int]
     ring_no: NotRequired[int]
     bridge_no: NotRequired[int]
     stp: NotRequired[str]
     bridge_mode: NotRequired[str]
-    trans1: int
-    trans2: int
+    trans1: NotRequired[int]
+    trans2: NotRequired[int]
     are_hops: NotRequired[int]
     ste_hops: NotRequired[int]
     backup_crf: NotRequired[str]
@@ -38,16 +45,16 @@ class PrivateVlanEntry(TypedDict):
 
     primary: NotRequired[int]
     secondary: int
-    type: str
+    type: NotRequired[str]
     ports: list[str]
 
 
 class ShowVlanResult(TypedDict):
     """Schema for 'show vlan' parsed output."""
 
-    vlans: dict[str, VlanEntry]
+    vlans: dict[VlanId, VlanEntry]
     remote_span_vlans: NotRequired[list[int]]
-    private_vlans: NotRequired[dict[str, PrivateVlanEntry]]
+    private_vlans: NotRequired[dict[SecondaryVlanId, PrivateVlanEntry]]
 
 
 # Section header patterns
@@ -162,14 +169,12 @@ def _parse_vlan_line(line: str, lines: list[str], i: int) -> tuple[str, VlanEntr
 
     entry: VlanEntry = {
         "vlan_id": int(vlan_field),
-        "name": name,
-        "status": status,
         "ports": _normalize_ports(ports_str),
-        "said": 0,
-        "mtu": 0,
-        "trans1": 0,
-        "trans2": 0,
     }
+    if name:
+        entry["name"] = name
+    if status:
+        entry["status"] = status
     return vlan_field, entry, i
 
 
@@ -295,9 +300,10 @@ def _parse_private_vlan_line(
 
     entry: PrivateVlanEntry = {
         "secondary": int(sec_str),
-        "type": type_str,
         "ports": _normalize_ports(ports_str),
     }
+    if type_str:
+        entry["type"] = type_str
     if pri_str and pri_str.lower() != "none":
         entry["primary"] = int(pri_str)
 
@@ -366,7 +372,7 @@ def _find_sections(lines: list[str]) -> dict[str, tuple[int, int]]:
 
 @register(OS.CISCO_IOS, "show vlan")
 @register(OS.CISCO_IOSXE, "show vlan")
-class ShowVlanParser(BaseParser[ShowVlanResult]):
+class ShowVlanParser(BaseParser[ShowVlanResult, "ShowVlanResultWithNulls"]):
     """Parser for 'show vlan' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -386,7 +392,7 @@ class ShowVlanParser(BaseParser[ShowVlanResult]):
         basic_start, basic_end = sections["basic"]
         vlans = _parse_basic_table(lines[basic_start + 2 : basic_end])
 
-        # Parse extended table (always present)
+        # Parse extended table (optional)
         if "extended" in sections:
             ext_start, ext_end = sections["extended"]
             _parse_extended_table(lines[ext_start:ext_end], vlans)

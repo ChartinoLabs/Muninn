@@ -1,14 +1,18 @@
 """Parse IOS-XE show ip igmp groups."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE, IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import GroupAddress, InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_igmp_groups import ShowIpIgmpGroupsResultWithNulls
 
 
 class Membership(TypedDict, total=False):
@@ -23,13 +27,15 @@ class Membership(TypedDict, total=False):
 class ShowIpIgmpGroupsResult(TypedDict):
     """Memberships by group and interface."""
 
-    groups: dict[str, dict[str, Membership]]
+    groups: dict[GroupAddress, dict[InterfaceName, Membership]]
 
 
 @register(OS.CISCO_IOSXE, "show ip igmp groups")
 @register(OS.CISCO_IOSXE, rf"show ip igmp groups (?P<interface>{INTERFACE_NAME})")
 @register(OS.CISCO_IOSXE, r"show ip igmp vrf (?P<vrf>\S+) groups")
-class ShowIpIgmpGroupsParser(BaseParser[ShowIpIgmpGroupsResult]):
+class ShowIpIgmpGroupsParser(
+    BaseParser[ShowIpIgmpGroupsResult, "ShowIpIgmpGroupsResultWithNulls"]
+):
     """Parse show ip igmp groups."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

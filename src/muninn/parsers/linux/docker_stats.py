@@ -1,12 +1,19 @@
 """Parser for 'docker stats --no-stream' command on Linux."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.docker_stats import DockerStatsResultWithNulls
+
+
+ContainerName = Annotated[str, SchemaDoc("Container name.")]
 
 
 class ContainerStatsEntry(TypedDict):
@@ -24,7 +31,7 @@ class ContainerStatsEntry(TypedDict):
     pids: int
 
 
-DockerStatsResult = dict[str, ContainerStatsEntry]
+DockerStatsResult = dict[ContainerName, ContainerStatsEntry]
 
 # Pattern to parse each data row of docker stats output.
 # Example: a3f78cb32a8e  foo-bar  0.06%  55.69MiB / 1.025GiB  ...
@@ -41,7 +48,7 @@ _ROW_PATTERN = re.compile(
 
 
 @register(OS.LINUX, "docker stats --no-stream")
-class DockerStatsParser(BaseParser[DockerStatsResult]):
+class DockerStatsParser(BaseParser[DockerStatsResult, "DockerStatsResultWithNulls"]):
     """Parser for 'docker stats --no-stream' command on Linux.
 
     Returns a dict keyed by container name, each value containing

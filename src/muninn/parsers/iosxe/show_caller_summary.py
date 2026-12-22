@@ -1,15 +1,18 @@
 """Parser for 'show caller summary' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_caller_summary import ShowCallerSummaryResultWithNulls
 
-class ShowCallerSummaryResult(TypedDict):
+
+class ShowCallerSummaryResult(TypedDict, total=False):
     """Schema for 'show caller summary' parsed output.
 
     Each field represents a count of active calls or sessions
@@ -82,7 +85,9 @@ def _match_line(line: str, result: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show caller summary")
-class ShowCallerSummaryParser(BaseParser[ShowCallerSummaryResult]):
+class ShowCallerSummaryParser(
+    BaseParser[ShowCallerSummaryResult, "ShowCallerSummaryResultWithNulls"]
+):
     """Parser for 'show caller summary' command.
 
     Parses call count statistics from the summary output.
@@ -130,13 +135,4 @@ class ShowCallerSummaryParser(BaseParser[ShowCallerSummaryResult]):
             msg = "No caller summary data found in output"
             raise ValueError(msg)
 
-        return ShowCallerSummaryResult(
-            analog_calls=result.get("analog_calls", 0),
-            vpdn_analog_calls=result.get("vpdn_analog_calls", 0),
-            isdn_calls=result.get("isdn_calls", 0),
-            vpdn_isdn_calls=result.get("vpdn_isdn_calls", 0),
-            vpdn_calls=result.get("vpdn_calls", 0),
-            pppoa_calls=result.get("pppoa_calls", 0),
-            pppoe_calls=result.get("pppoe_calls", 0),
-            total_unique_users_logged_in=result.get("total_unique_users_logged_in", 0),
-        )
+        return cast(ShowCallerSummaryResult, result)

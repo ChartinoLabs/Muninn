@@ -2,15 +2,38 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_interfaces_transceiver_detail import (
+        ShowInterfacesTransceiverDetailResultWithNulls,
+    )
+
+ReadingField = Annotated[
+    str,
+    SchemaDoc(
+        "Measured value or threshold with its unit, such as `high_alarm_celsius`."
+    ),
+]
+LinkMode = Annotated[
+    str, SchemaDoc("Optical mode from the link reach field, such as `SR`.")
+]
+Measurement = Annotated[str, SchemaDoc("Transceiver measurement name.")]
+LaneNumber = Annotated[
+    str, SchemaDoc("Lane number as printed, including leading zeros.")
+]
+IdpromField = Annotated[str, SchemaDoc("Field label in the transceiver IDPROM.")]
+PageAddress = Annotated[str, SchemaDoc("IDPROM page address in hexadecimal.")]
+PageOffset = Annotated[str, SchemaDoc("Three-digit byte offset within the page.")]
 
 
 class LinkReach(TypedDict):
@@ -20,17 +43,17 @@ class LinkReach(TypedDict):
     encoded_value: int
 
 
-Reading = dict[str, float]
-IdpromValue = str | int | float | dict[str, LinkReach]
+Reading = dict[ReadingField, float]
+IdpromValue = str | int | float | dict[LinkMode, LinkReach]
 
 
 class Transceiver(TypedDict):
     """Module readings and optional lane and IDPROM data."""
 
-    module: dict[str, Reading]
-    lanes: NotRequired[dict[str, dict[str, Reading]]]
-    idprom: NotRequired[dict[str, IdpromValue]]
-    pages: NotRequired[dict[str, dict[str, str]]]
+    module: NotRequired[dict[Measurement, Reading]]
+    lanes: NotRequired[dict[LaneNumber, dict[Measurement, Reading]]]
+    idprom: NotRequired[dict[IdpromField, IdpromValue]]
+    pages: NotRequired[dict[PageAddress, dict[PageOffset, str]]]
 
 
 _METRICS = {
@@ -46,7 +69,7 @@ def _add_reading(
     entry: Transceiver, metric: str, units: list[str], parts: list[str]
 ) -> None:
     key = _METRICS[metric]
-    readings = entry["module"]
+    readings = entry.get("module")
     if metric in {"Current", "Transmit Power", "Receive Power"}:
         if len(parts) != 6 or not (is_placeholder(parts[0]) or parts[0].isdecimal()):
             msg = "Invalid transceiver lane row"
@@ -54,6 +77,8 @@ def _add_reading(
         lane, *parts = parts
         if not is_placeholder(lane):
             readings = entry.setdefault("lanes", {}).setdefault(lane, {})
+    if readings is None:
+        readings = entry.setdefault("module", {})
     if key in readings or len(parts) != 5:
         msg = f"Duplicate or malformed {metric} row"
         raise ValueError(msg)
@@ -136,7 +161,7 @@ def _idprom_interface(line: str, interfaces: dict[str, Transceiver]) -> str:
 
 def _idprom(lines: Iterator[str]) -> Transceiver:
     """Read through the IDPROM section up to the measurement legend."""
-    entry = Transceiver(module={})
+    entry = Transceiver()
     fields: dict[str, str] = {}
     pages: dict[str, dict[str, str]] = {}
     page = None
@@ -179,14 +204,17 @@ def _idprom(lines: Iterator[str]) -> Transceiver:
 class ShowInterfacesTransceiverDetailResult(TypedDict):
     """Parsed interfaces transceiver detail data."""
 
-    interfaces: dict[str, Transceiver]
+    interfaces: dict[InterfaceName, Transceiver]
     calibration: NotRequired[str]
     thresholds_calibrated: NotRequired[bool]
 
 
 @register(OS.CISCO_IOSXE, "show interfaces transceiver detail")
 class ShowInterfacesTransceiverDetailParser(
-    BaseParser[ShowInterfacesTransceiverDetailResult]
+    BaseParser[
+        ShowInterfacesTransceiverDetailResult,
+        "ShowInterfacesTransceiverDetailResultWithNulls",
+    ]
 ):
     """Parse 'show interfaces transceiver detail'."""
 
@@ -223,7 +251,7 @@ class ShowInterfacesTransceiverDetailParser(
                 port, *parts = line.split()
                 name = canonical_interface_name(port, os=OS.CISCO_IOSXE)
                 _add_reading(
-                    interfaces.setdefault(name, Transceiver(module={})),
+                    interfaces.setdefault(name, Transceiver()),
                     metric,
                     units,
                     parts,

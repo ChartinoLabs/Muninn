@@ -1,13 +1,19 @@
 """Parser for 'show stackwise-virtual dual-active-detection' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SwitchNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stackwise_virtual_dual_active_detection import (
+        ShowStackwiseVirtualDualActiveDetectionResultWithNulls,
+    )
 
 
 class DadPortStatus(TypedDict):
@@ -19,8 +25,8 @@ class DadPortStatus(TypedDict):
 class ShowStackwiseVirtualDualActiveDetectionResult(TypedDict):
     """Schema for 'show stackwise-virtual dual-active-detection' parsed output."""
 
-    switches: dict[str, dict[str, DadPortStatus]]
-    recovery_reload: NotRequired[dict[str, bool]]
+    switches: NotRequired[dict[SwitchNumber, dict[InterfaceName, DadPortStatus]]]
+    recovery_reload: NotRequired[dict[SwitchNumber, bool]]
     in_recovery: NotRequired[bool]
 
 
@@ -85,10 +91,12 @@ def _dad_append_cont(
 def _parse_dad_output(output: str) -> ShowStackwiseVirtualDualActiveDetectionResult:
     switches: dict[str, dict[str, DadPortStatus]] = {}
     current_switch: str | None = None
+    table_seen = False
 
     for raw in output.splitlines():
         line = raw.rstrip()
         stripped = line.strip()
+        table_seen = table_seen or bool(_HEADER.match(stripped))
         if _dad_skip_line(stripped):
             continue
 
@@ -107,7 +115,9 @@ def _parse_dad_output(output: str) -> ShowStackwiseVirtualDualActiveDetectionRes
         msg = "No dual-active-detection data found in output"
         raise ValueError(msg)
 
-    result = ShowStackwiseVirtualDualActiveDetectionResult(switches=switches)
+    result = ShowStackwiseVirtualDualActiveDetectionResult()
+    if switches or table_seen:
+        result["switches"] = switches
     if reloads:
         result["recovery_reload"] = reloads
     if recovery is not None:
@@ -117,7 +127,10 @@ def _parse_dad_output(output: str) -> ShowStackwiseVirtualDualActiveDetectionRes
 
 @register(OS.CISCO_IOSXE, "show stackwise-virtual dual-active-detection")
 class ShowStackwiseVirtualDualActiveDetectionParser(
-    BaseParser[ShowStackwiseVirtualDualActiveDetectionResult],
+    BaseParser[
+        ShowStackwiseVirtualDualActiveDetectionResult,
+        "ShowStackwiseVirtualDualActiveDetectionResultWithNulls",
+    ],
 ):
     """Parser for 'show stackwise-virtual dual-active-detection' command."""
 

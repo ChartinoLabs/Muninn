@@ -1,12 +1,22 @@
 """Parser for 'show bgp neighbors <ip> routes' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_bgp_neighbors_routes import (
+        ShowBgpNeighborsRoutesResultWithNulls,
+    )
+
+BgpNetwork = Annotated[
+    str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
+]
 
 
 class RouteEntry(TypedDict):
@@ -26,8 +36,8 @@ class ShowBgpNeighborsRoutesResult(TypedDict):
     bgp_operational: bool
     table_version: NotRequired[int]
     router_id: NotRequired[str]
-    total_prefixes: int
-    routes: dict[str, RouteEntry]
+    total_prefixes: NotRequired[int]
+    routes: NotRequired[dict[BgpNetwork, RouteEntry]]
 
 
 # --- Header patterns ---
@@ -259,7 +269,9 @@ def _process_line(state: _ParseState, line: str) -> None:
 
 
 @register(OS.CISCO_FTD, r"show bgp neighbors (?P<neighbor_ip>\S+) routes")
-class ShowBgpNeighborsRoutesParser(BaseParser["ShowBgpNeighborsRoutesResult"]):
+class ShowBgpNeighborsRoutesParser(
+    BaseParser["ShowBgpNeighborsRoutesResult", "ShowBgpNeighborsRoutesResultWithNulls"]
+):
     """Parser for 'show bgp neighbors <ip> routes' on Cisco FTD."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP})
@@ -273,13 +285,12 @@ class ShowBgpNeighborsRoutesParser(BaseParser["ShowBgpNeighborsRoutesResult"]):
             _process_line(state, line)
 
         if not state.bgp_operational:
-            return {
-                "bgp_operational": False,
-                "total_prefixes": state.total_prefixes
-                if state.total_prefixes is not None
-                else 0,
-                "routes": {},
-            }
+            result = ShowBgpNeighborsRoutesResult(bgp_operational=False)
+            if state.total_prefixes is not None:
+                result["total_prefixes"] = state.total_prefixes
+            if state.in_routes_section or state.total_prefixes == 0:
+                result["routes"] = state.routes
+            return result
 
         if state.table_version is None or state.router_id is None:
             msg = "Could not parse BGP table version or router ID from output"
@@ -289,10 +300,12 @@ class ShowBgpNeighborsRoutesParser(BaseParser["ShowBgpNeighborsRoutesResult"]):
             msg = "Could not parse total number of prefixes from output"
             raise ValueError(msg)
 
-        return {
-            "bgp_operational": True,
-            "table_version": state.table_version,
-            "router_id": state.router_id,
-            "total_prefixes": state.total_prefixes,
-            "routes": state.routes,
-        }
+        result = ShowBgpNeighborsRoutesResult(
+            bgp_operational=True,
+            table_version=state.table_version,
+            router_id=state.router_id,
+            total_prefixes=state.total_prefixes,
+        )
+        if state.in_routes_section or state.total_prefixes == 0:
+            result["routes"] = state.routes
+        return result

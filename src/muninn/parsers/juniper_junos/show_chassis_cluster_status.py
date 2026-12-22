@@ -1,15 +1,25 @@
 """Parser for 'show chassis cluster status' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_chassis_cluster_status import (
+        ShowChassisClusterStatusResultWithNulls,
+    )
 
 # Sentinel values that mean "no data" in chassis cluster output.
 _NO_VALUE_SENTINELS = frozenset({"n/a", "N/A", "none", "None", "NONE"})
+
+
+ClusterNode = Annotated[str, SchemaDoc("Chassis cluster node name.")]
+GroupNumber = Annotated[str, SchemaDoc("Redundancy group number.")]
 
 
 class RedundancyGroupNode(TypedDict):
@@ -26,7 +36,7 @@ class RedundancyGroup(TypedDict):
     """Schema for a single redundancy group."""
 
     failover_count: int
-    nodes: dict[str, RedundancyGroupNode]
+    nodes: NotRequired[dict[ClusterNode, RedundancyGroupNode]]
 
 
 class ShowChassisClusterStatusResult(TypedDict):
@@ -37,12 +47,14 @@ class ShowChassisClusterStatusResult(TypedDict):
     """
 
     cluster_id: int
-    redundancy_groups: dict[str, RedundancyGroup]
+    redundancy_groups: dict[GroupNumber, RedundancyGroup]
 
 
 @register(OS.JUNIPER_JUNOS, "show chassis cluster status")
 class ShowChassisClusterStatusParser(
-    BaseParser[ShowChassisClusterStatusResult],
+    BaseParser[
+        ShowChassisClusterStatusResult, "ShowChassisClusterStatusResultWithNulls"
+    ],
 ):
     """Parser for 'show chassis cluster status' command on Juniper Junos.
 
@@ -120,9 +132,11 @@ class ShowChassisClusterStatusParser(
         redundancy_groups: dict[str, RedundancyGroup] = {}
         current_group: str | None = None
 
+        has_node_table = False
         for line in output.splitlines():
             stripped = line.strip()
-            if not stripped:
+            if stripped.split()[:2] == ["Node", "Priority"]:
+                has_node_table = True
                 continue
 
             if match := cls._CLUSTER_ID.match(stripped):
@@ -133,13 +147,15 @@ class ShowChassisClusterStatusParser(
                 current_group = match.group("group")
                 redundancy_groups[current_group] = RedundancyGroup(
                     failover_count=int(match.group("failover")),
-                    nodes={},
                 )
+                if has_node_table:
+                    redundancy_groups[current_group]["nodes"] = {}
                 continue
 
             if current_group is not None and (match := cls._NODE_LINE.match(stripped)):
                 node = cls._build_node(match)
-                redundancy_groups[current_group]["nodes"][match.group("node")] = node
+                nodes = redundancy_groups[current_group].setdefault("nodes", {})
+                nodes[match.group("node")] = node
 
         if cluster_id is None:
             msg = "No cluster ID found in output"

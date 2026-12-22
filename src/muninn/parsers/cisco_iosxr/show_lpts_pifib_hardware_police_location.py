@@ -9,12 +9,20 @@ statistics for deleted entries.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lpts_pifib_hardware_police_location import (
+        ShowLptsPifibHardwarePoliceLocationResultWithNulls,
+    )
+
+FlowType = Annotated[str, SchemaDoc("LPTS flow type.")]
 
 
 class FlowTypeEntry(TypedDict):
@@ -29,7 +37,7 @@ class FlowTypeEntry(TypedDict):
     tos_value: str
 
 
-class StatisticsEntry(TypedDict):
+class StatisticsEntry(TypedDict, total=False):
     """Schema for the summary statistics block."""
 
     packets_accepted_by_deleted_entries: int
@@ -42,7 +50,7 @@ class ShowLptsPifibHardwarePoliceLocationResult(TypedDict):
 
     node: str
     burst_ms: int
-    flow_types: dict[str, FlowTypeEntry]
+    flow_types: dict[FlowType, FlowTypeEntry]
     statistics: NotRequired[StatisticsEntry]
 
 
@@ -122,7 +130,10 @@ def _parse_statistics_line(
     r"show lpts pifib hardware police location (?P<location>\S+)",
 )
 class ShowLptsPifibHardwarePoliceLocationParser(
-    BaseParser["ShowLptsPifibHardwarePoliceLocationResult"],
+    BaseParser[
+        "ShowLptsPifibHardwarePoliceLocationResult",
+        "ShowLptsPifibHardwarePoliceLocationResultWithNulls",
+    ],
 ):
     """Parser for 'show lpts pifib hardware police location' on IOS-XR.
 
@@ -184,12 +195,7 @@ class ShowLptsPifibHardwarePoliceLocationParser(
         node, burst_ms = cls._parse_header(lines)
 
         flow_types: dict[str, FlowTypeEntry] = {}
-        statistics: dict[str, int] = {
-            "packets_accepted_by_deleted_entries": 0,
-            "packets_dropped_by_deleted_entries": 0,
-            "run_out_of_statistics_counter_errors": 0,
-        }
-        has_statistics = False
+        statistics: dict[str, int] = {}
 
         for line in lines:
             stripped = line.strip()
@@ -197,8 +203,7 @@ class ShowLptsPifibHardwarePoliceLocationParser(
                 continue
             if _parse_flow_entry(stripped, flow_types):
                 continue
-            if _parse_statistics_line(stripped, statistics):
-                has_statistics = True
+            _parse_statistics_line(stripped, statistics)
 
         if not flow_types:
             msg = "No flow type entries found in output"
@@ -210,7 +215,7 @@ class ShowLptsPifibHardwarePoliceLocationParser(
             "flow_types": flow_types,
         }
 
-        if has_statistics:
+        if statistics:
             result["statistics"] = cast(StatisticsEntry, statistics)
 
         return result

@@ -1,14 +1,25 @@
 """Parser for 'show ip ospf neighbor' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import (
+    LocalInterface,
+    NeighborRouterId,
+    OspfProcessId,
+    VrfName,
+)
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_ospf_neighbor import (
+        ShowIpOspfNeighborResultWithNulls,
+    )
 
 
 class OspfNeighborEntry(TypedDict):
@@ -24,19 +35,21 @@ class OspfNeighborEntry(TypedDict):
 class OspfProcessEntry(TypedDict):
     """Schema for an OSPF process within a VRF."""
 
-    neighbors: dict[str, dict[str, OspfNeighborEntry]]
+    neighbors: NotRequired[
+        dict[LocalInterface, dict[NeighborRouterId, OspfNeighborEntry]]
+    ]
 
 
 class OspfVrfEntry(TypedDict):
     """Schema for a VRF containing one or more OSPF processes."""
 
-    processes: dict[str, OspfProcessEntry]
+    processes: dict[OspfProcessId, OspfProcessEntry]
 
 
 class ShowIpOspfNeighborResult(TypedDict):
     """Schema for 'show ip ospf neighbor' parsed output."""
 
-    vrfs: dict[str, OspfVrfEntry]
+    vrfs: dict[VrfName, OspfVrfEntry]
 
 
 # Pattern for neighbor table rows on NX-OS:
@@ -59,7 +72,9 @@ _SECTION_PATTERN = re.compile(
 
 
 @register(OS.CISCO_NXOS, "show ip ospf neighbor")
-class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
+class ShowIpOspfNeighborParser(
+    BaseParser[ShowIpOspfNeighborResult, "ShowIpOspfNeighborResultWithNulls"]
+):
     """Parser for 'show ip ospf neighbor' command on NX-OS.
 
     Parses OSPF neighbor adjacency information from the neighbor table.
@@ -100,6 +115,17 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
                 current_vrf, current_process_id = section
                 continue
 
+            if (
+                current_vrf is not None
+                and current_process_id is not None
+                and (
+                    re.fullmatch(r"Total number of neighbors:\s*0", line)
+                    or re.match(r"Neighbor\s+ID\b", line)
+                )
+            ):
+                vrfs[current_vrf]["processes"][current_process_id].setdefault(
+                    "neighbors", {}
+                )
             cls._parse_neighbor_line(line, vrfs, current_vrf, current_process_id)
 
         if not vrfs:
@@ -124,7 +150,7 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
 
         processes = vrfs[vrf]["processes"]
         if process_id not in processes:
-            processes[process_id] = {"neighbors": {}}
+            processes[process_id] = {}
 
         return vrf, process_id
 
@@ -145,7 +171,9 @@ class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
 
         interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_NXOS)
         neighbor_id = match.group("neighbor_id")
-        neighbors = vrfs[current_vrf]["processes"][current_process_id]["neighbors"]
+        neighbors = vrfs[current_vrf]["processes"][current_process_id].setdefault(
+            "neighbors", {}
+        )
 
         if interface not in neighbors:
             neighbors[interface] = {}

@@ -1,13 +1,21 @@
 """Parser for 'show ip ospf max-metric' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_max_metric import (
+        ShowIpOspfMaxMetricResultWithNulls,
+    )
+
+TopologyId = Annotated[str, SchemaDoc("OSPF multi-topology ID.")]
 
 _PROCESS_HEADER_RE = re.compile(
     rf"OSPF Router with ID \((?P<router_id>{IPV4_ADDRESS})\)"
@@ -44,7 +52,7 @@ class TopologyEntry(TypedDict):
 
     start_time: NotRequired[str]
     time_elapsed: NotRequired[str]
-    max_metric_active: bool
+    max_metric_active: NotRequired[bool]
     condition: NotRequired[str]
     state: NotRequired[str]
     advertise_stub_links: NotRequired[bool]
@@ -58,10 +66,10 @@ class ProcessEntry(TypedDict):
     """Schema for a single OSPF process."""
 
     router_id: str
-    topologies: dict[str, TopologyEntry]
+    topologies: NotRequired[dict[TopologyId, TopologyEntry]]
 
 
-ShowIpOspfMaxMetricResult = dict[str, ProcessEntry]
+ShowIpOspfMaxMetricResult = dict[OspfProcessId, ProcessEntry]
 
 
 def _try_topology_line(line: str, topo: dict) -> bool:
@@ -130,7 +138,7 @@ def _finalize_process(
     if process is None or process_id is None:
         return
     if topo is not None and mtid is not None:
-        process["topologies"][mtid] = topo
+        process.setdefault("topologies", {})[mtid] = topo
     result[process_id] = cast(ProcessEntry, process)
 
 
@@ -159,7 +167,6 @@ def _parse_output(output: str) -> ShowIpOspfMaxMetricResult:
             current_process_id = process_match.group("process_id")
             current_process = {
                 "router_id": process_match.group("router_id"),
-                "topologies": {},
             }
             current_topo = None
             current_mtid = None
@@ -171,9 +178,11 @@ def _parse_output(output: str) -> ShowIpOspfMaxMetricResult:
         mtid_match = _MTID_RE.search(stripped)
         if mtid_match:
             if current_topo is not None and current_mtid is not None:
-                current_process["topologies"][current_mtid] = current_topo
+                current_process.setdefault("topologies", {})[current_mtid] = (
+                    current_topo
+                )
             current_mtid = mtid_match.group("mtid")
-            current_topo = {"max_metric_active": False}
+            current_topo = {}
             continue
 
         if current_topo is not None:
@@ -195,7 +204,9 @@ def _parse_output(output: str) -> ShowIpOspfMaxMetricResult:
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf max-metric")
-class ShowIpOspfMaxMetricParser(BaseParser[ShowIpOspfMaxMetricResult]):
+class ShowIpOspfMaxMetricParser(
+    BaseParser[ShowIpOspfMaxMetricResult, "ShowIpOspfMaxMetricResultWithNulls"]
+):
     """Parser for 'show ip ospf max-metric' on IOS-XE.
 
     Parses max-metric status per OSPF process and topology.

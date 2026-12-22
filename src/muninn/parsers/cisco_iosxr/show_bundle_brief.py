@@ -1,13 +1,19 @@
 """Parse Cisco IOS-XR `show bundle brief`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bundle_brief import (
+        ShowBundleBriefResultWithNulls,
+    )
 
 
 class BriefBundle(TypedDict):
@@ -26,11 +32,13 @@ class BriefBundle(TypedDict):
 class ShowBundleBriefResult(TypedDict):
     """Bundle summaries by canonical interface."""
 
-    bundles: dict[str, BriefBundle]
+    bundles: dict[InterfaceName, BriefBundle]
 
 
 @register(OS.CISCO_IOSXR, "show bundle brief")
-class ShowBundleBriefParser(BaseParser[ShowBundleBriefResult]):
+class ShowBundleBriefParser(
+    BaseParser[ShowBundleBriefResult, "ShowBundleBriefResultWithNulls"]
+):
     """Read show bundle brief on IOS-XR."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LAG})

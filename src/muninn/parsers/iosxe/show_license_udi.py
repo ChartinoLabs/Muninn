@@ -1,12 +1,19 @@
 """Parse IOS-XE show license udi output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_udi import ShowLicenseUdiResultWithNulls
+
+
+SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
 
 
 class Device(TypedDict):
@@ -29,7 +36,7 @@ class ShowLicenseUdiResult(TypedDict):
     """Local UDI and HA members."""
 
     device: Device
-    ha_udi: NotRequired[dict[str, Member]]
+    ha_udi: NotRequired[dict[SerialNumber, Member]]
 
 
 _ID = re.compile(r"([^:]+):\s*PID:([^,\s]+),SN:(\S+)")
@@ -46,7 +53,9 @@ def _slot(line: str) -> Device:
 
 
 @register(OS.CISCO_IOSXE, r"show license udi")
-class ShowLicenseUdiParser(BaseParser[ShowLicenseUdiResult]):
+class ShowLicenseUdiParser(
+    BaseParser[ShowLicenseUdiResult, "ShowLicenseUdiResultWithNulls"]
+):
     """Parse license udi data."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

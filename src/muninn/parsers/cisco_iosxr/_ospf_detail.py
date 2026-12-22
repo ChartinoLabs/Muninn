@@ -5,6 +5,12 @@ from typing import NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.patterns import IPV4_ADDRESS
+from muninn.schema import (
+    LocalInterface,
+    NeighborRouterId,
+    OspfProcessId,
+    VrfNameOrDefault,
+)
 from muninn.utils import canonical_interface_name
 
 from ._ospf import fields, insert, logical_lines, sections
@@ -83,14 +89,14 @@ _NEIGHBOR = {
 class Process(TypedDict):
     """Neighbors by interface and router ID."""
 
-    neighbors: dict[str, dict[str, Neighbor]]
+    neighbors: dict[LocalInterface, dict[NeighborRouterId, Neighbor]]
     total_neighbor_count: NotRequired[int]
 
 
 class Neighbors(TypedDict):
     """VRFs by name, then process ID."""
 
-    vrfs: dict[str, dict[str, Process]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Process]]
 
 
 def _neighbor(process: Process, header: re.Match[str], body: list[str]) -> None:

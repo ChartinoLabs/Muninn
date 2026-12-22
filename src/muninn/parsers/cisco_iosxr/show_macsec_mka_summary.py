@@ -1,13 +1,19 @@
 """Parser for 'show macsec mka summary' on IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._macsec import add_role, session_rows
 from muninn.registry import register
+from muninn.schema import InterfaceName, NodeLocation
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_macsec_mka_summary import (
+        MacsecMkaSummaryResultWithNulls,
+    )
 
 
 class SummaryFields(TypedDict):
@@ -29,7 +35,7 @@ class MacsecMkaSessionEntry(SummaryFields):
 class MacsecMkaSummaryResult(TypedDict):
     """Sessions by node and canonical interface, plus reported totals."""
 
-    nodes: dict[str, dict[str, MacsecMkaSessionEntry]]
+    nodes: dict[NodeLocation, dict[InterfaceName, MacsecMkaSessionEntry]]
     total_sessions: int
     secured_sessions: NotRequired[int]
     pending_sessions: NotRequired[int]
@@ -53,6 +59,8 @@ _TOTAL = re.compile(
 def _sessions(output: str) -> dict[str, dict[str, MacsecMkaSessionEntry]]:
     ports: dict[tuple[str, str], dict[str, MacsecMkaSessionEntry]] = {}
     for node, port, row in session_rows(output, _ROW):
+        if not node:
+            raise ValueError("Missing node heading for MACsec session")
         entry = MacsecMkaSessionEntry(
             status=row["status"],
             cipher_suite=row["cipher_suite"],
@@ -74,7 +82,9 @@ def _sessions(output: str) -> dict[str, dict[str, MacsecMkaSessionEntry]]:
 
 
 @register(OS.CISCO_IOSXR, "show macsec mka summary")
-class ShowMacsecMkaSummaryParser(BaseParser[MacsecMkaSummaryResult]):
+class ShowMacsecMkaSummaryParser(
+    BaseParser[MacsecMkaSummaryResult, "MacsecMkaSummaryResultWithNulls"]
+):
     """Parse MKA summary tables with and without active fallback."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -96,6 +106,6 @@ class ShowMacsecMkaSummaryParser(BaseParser[MacsecMkaSummaryResult]):
         if totals["total_sessions"] and not nodes:
             raise ValueError("No rows for reported MACsec sessions")
         result = cast(MacsecMkaSummaryResult, {"nodes": nodes, **totals})
-        if names := [node for node in nodes if node != "default"]:
-            result["node_names"] = names
+        if nodes:
+            result["node_names"] = list(nodes)
         return result

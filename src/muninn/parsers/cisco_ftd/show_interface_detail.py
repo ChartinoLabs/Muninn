@@ -1,12 +1,28 @@
 """Parser for 'show interface detail' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_interface_detail import (
+        ShowInterfaceDetailResultWithNulls,
+    )
+
+
+class TrafficStatistics(TypedDict, total=False):
+    """Logical counters from the Traffic Statistics section."""
+
+    packets_input: int
+    bytes_input: int
+    packets_output: int
+    bytes_output: int
+    packets_dropped: int
 
 
 class InterfaceEntry(TypedDict):
@@ -27,7 +43,7 @@ class InterfaceEntry(TypedDict):
     bytes_input: NotRequired[int]
     packets_output: NotRequired[int]
     bytes_output: NotRequired[int]
-    packets_dropped: NotRequired[int]
+    traffic_statistics: NotRequired[TrafficStatistics]
     input_errors: NotRequired[int]
     output_errors: NotRequired[int]
 
@@ -35,7 +51,7 @@ class InterfaceEntry(TypedDict):
 class ShowInterfaceDetailResult(TypedDict):
     """Schema for 'show interface detail' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # --- Interface header line ---
@@ -233,6 +249,7 @@ def _parse_counters(lines: list[str], entry: dict) -> None:
     - Data-plane raw counters (packets input, N bytes, N no buffer)
     - Logical interface Traffic Statistics (packets input, N bytes)
     """
+    traffic: dict[str, int] = {}
     in_traffic_stats = False
 
     for line in lines:
@@ -241,12 +258,14 @@ def _parse_counters(lines: list[str], entry: dict) -> None:
             continue
 
         if in_traffic_stats:
-            if _parse_traffic_stats_line(line, entry):
+            if _parse_traffic_stats_line(line, traffic):
                 continue
             if "Control Point" in line:
                 in_traffic_stats = False
         else:
             _parse_raw_counter_line(line, entry)
+    if traffic:
+        entry["traffic_statistics"] = traffic
 
 
 def _parse_block(name: str, nameif: str, lines: list[str]) -> InterfaceEntry:
@@ -263,7 +282,9 @@ def _parse_block(name: str, nameif: str, lines: list[str]) -> InterfaceEntry:
 
 
 @register(OS.CISCO_FTD, "show interface detail")
-class ShowInterfaceDetailParser(BaseParser[ShowInterfaceDetailResult]):
+class ShowInterfaceDetailParser(
+    BaseParser[ShowInterfaceDetailResult, "ShowInterfaceDetailResultWithNulls"]
+):
     """Parser for 'show interface detail' command on Cisco FTD.
 
     Parses detailed interface information including status, hardware,

@@ -1,12 +1,18 @@
 """Parser for 'show filesystem location all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_filesystem import ShowFilesystemResultWithNulls
+
+FileSystemPrefix = Annotated[str, SchemaDoc("File system prefix or mount path.")]
 
 
 class FileSystem(TypedDict):
@@ -21,13 +27,13 @@ class FileSystem(TypedDict):
 class NodeFileSystems(TypedDict):
     """Schema for one node's file systems, keyed by prefix."""
 
-    filesystems: dict[str, FileSystem]
+    filesystems: NotRequired[dict[FileSystemPrefix, FileSystem]]
 
 
 class ShowFilesystemResult(TypedDict):
     """Schema for 'show filesystem location all' parsed output."""
 
-    nodes: dict[str, NodeFileSystems]
+    nodes: dict[NodeLocation, NodeFileSystems]
 
 
 _NODE_RE = re.compile(r"^node:\s+(?P<node>\S+)$")
@@ -37,7 +43,9 @@ _ROW_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show filesystem location all")
-class ShowFilesystemParser(BaseParser[ShowFilesystemResult]):
+class ShowFilesystemParser(
+    BaseParser[ShowFilesystemResult, "ShowFilesystemResultWithNulls"]
+):
     """Parser for 'show filesystem location all' on Cisco IOS-XR.
 
     Returns each node's file systems keyed by prefix (``harddisk:``,
@@ -73,15 +81,17 @@ class ShowFilesystemParser(BaseParser[ShowFilesystemResult]):
         node: NodeFileSystems | None = None
         for line in map(str.strip, output.splitlines()):
             if (match := _NODE_RE.match(line)) is not None:
-                node = nodes.setdefault(match["node"], {"filesystems": {}})
+                node = nodes.setdefault(match["node"], {})
+            elif node is not None and line == "File Systems:":
+                node.setdefault("filesystems", {})
             elif node is not None and (match := _ROW_RE.match(line)) is not None:
-                node["filesystems"][match["prefix"]] = {
+                node.setdefault("filesystems", {})[match["prefix"]] = {
                     "size_bytes": int(match["size"]),
                     "free_bytes": int(match["free"]),
                     "type": match["type"],
                     "flags": match["flags"],
                 }
-        if not any(n["filesystems"] for n in nodes.values()):
+        if not any(n.get("filesystems") for n in nodes.values()):
             msg = "No file systems found in output"
             raise ValueError(msg)
         return {"nodes": nodes}

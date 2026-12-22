@@ -1,12 +1,21 @@
 """Parser for 'show inventory' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_inventory import ShowInventoryResultWithNulls
+
+ComponentName = Annotated[str, SchemaDoc("Inventory component name.")]
+SerialNumber = Annotated[
+    str, SchemaDoc("Serial number of another component with the same name.")
+]
 
 
 class InventoryItem(TypedDict):
@@ -22,7 +31,10 @@ class InventoryItem(TypedDict):
 class ShowInventoryResult(TypedDict):
     """Schema for 'show inventory' parsed output."""
 
-    inventory: dict[str, InventoryItem]
+    inventory: dict[ComponentName, InventoryItem]
+    additional_inventory: NotRequired[
+        dict[ComponentName, dict[SerialNumber, InventoryItem]]
+    ]
 
 
 class _InventoryParser:
@@ -104,6 +116,7 @@ class _InventoryParser:
             ValueError: If no inventory items found.
         """
         inventory: dict[str, InventoryItem] = {}
+        additional: dict[str, dict[str, InventoryItem]] = {}
         current_name: str | None = None
         current_descr: str | None = None
 
@@ -125,9 +138,15 @@ class _InventoryParser:
 
             pid_match = cls._PID_VID_SN_PATTERN.match(line)
             if pid_match and current_name is not None:
-                inventory[current_name] = cls._build_item(
-                    current_name, current_descr or "", pid_match
-                )
+                item = cls._build_item(current_name, current_descr or "", pid_match)
+                previous = inventory.get(current_name)
+                if (
+                    previous
+                    and (serial := previous.get("serial_number"))
+                    and serial != item.get("serial_number")
+                ):
+                    additional.setdefault(current_name, {})[serial] = previous
+                inventory[current_name] = item
                 current_name = None
                 current_descr = None
 
@@ -135,19 +154,26 @@ class _InventoryParser:
             msg = "No inventory items found in output"
             raise ValueError(msg)
 
-        return ShowInventoryResult(inventory=inventory)
+        result = ShowInventoryResult(inventory=inventory)
+        if additional:
+            result["additional_inventory"] = additional
+        return result
 
 
 @register(OS.CISCO_IOS, "show inventory")
 @register(OS.CISCO_IOSXE, "show inventory")
 @register(OS.CISCO_NXOS, "show inventory")
-class ShowInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
+class ShowInventoryParser(
+    _InventoryParser, BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
     """Parse IOS, IOS XE and NX-OS inventory."""
 
 
 @register(OS.CISCO_ISE, "show inventory")
 @register(OS.CISCO_ACI, "show inventory")
-class ShowAciInventoryParser(_InventoryParser, BaseParser[ShowInventoryResult]):
+class ShowAciInventoryParser(
+    _InventoryParser, BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
     """ACI and ISE pad location labels and descriptions inside their quotes."""
 
     _TRIM_PADDING = True

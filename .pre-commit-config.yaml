@@ -24,6 +24,17 @@ repos:
         args: [--allow-missing-credentials]
       - id: detect-private-key
       - id: end-of-file-fixer
+        # Preserve upstream captures byte for byte.
+        exclude: |
+          (?x)^tests/parsers/(
+            iosxe/show_bootvar/002_dual_supervisor|
+            iosxe/show_crypto_gdoi_rekey_sa/002_overlapping_associations|
+            iosxe/show_ipv6_eigrp_neighbors/003_wrapped_neighbors|
+            iosxe/show_ipv6_eigrp_neighbors_detail/002_wrapped_neighbors|
+            iosxe/show_route-map_all/003_policy_sequences|
+            nxos/show_bgp_peer-template/003_default_vrf_member|
+            nxos/show_ip_arp_detail_vrf_all/003_repeated_address
+          )/input[.]txt$
       - id: forbid-submodules
       - id: name-tests-test
         args: [--pytest-test-first]
@@ -31,6 +42,20 @@ repos:
         args: [--no-sort-keys, --indent=4]
       - id: requirements-txt-fixer
       - id: trailing-whitespace
+        # Preserve upstream captures byte for byte.
+        exclude: |
+          (?x)^tests/parsers/(
+            cisco_iosxr/show_lldp_neighbors_detail/002_shared_chassis|
+            ios/show_bfd_neighbors_details/002_packet_versions|
+            ios/show_ip_bgp_neighbors_advertised-routes/002_same_next_hop|
+            iosxe/show_bootvar/002_dual_supervisor|
+            iosxe/show_ipv6_eigrp_neighbors/003_wrapped_neighbors|
+            iosxe/show_ipv6_eigrp_neighbors_detail/002_wrapped_neighbors|
+            iosxe/show_route-map_all/003_policy_sequences|
+            nxos/show_bgp_vrf_all_ipv4_unicast_detail/002_multiple_paths|
+            nxos/show_ip_arp_detail_vrf_all/003_repeated_address|
+            paloalto_panos/show_routing_route/002_host_and_internal_routes
+          )/input[.]txt$
   - repo: local
     hooks:
       - id: ruff-check

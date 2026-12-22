@@ -15,13 +15,19 @@ Both layouts are parsed into the same VRF-keyed structure.
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress, VrfNameOrDefault
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_bgp_summary import (
+        ShowIpBgpSummaryResultWithNulls,
+    )
 
 
 class NeighborEntry(TypedDict):
@@ -44,7 +50,7 @@ class VrfEntry(TypedDict):
 
     router_id: str
     local_as: int
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
@@ -55,7 +61,7 @@ class ShowIpBgpSummaryResult(TypedDict):
     ``"default"``.
     """
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfNameOrDefault, VrfEntry]
 
 
 _VRF_BANNER_RE = re.compile(
@@ -145,7 +151,6 @@ class _ParseState:
         entry: VrfEntry = {
             "router_id": router_id,
             "local_as": local_as,
-            "neighbors": {},
         }
         self.vrfs[self.current_vrf] = entry
         self.current_entry = entry
@@ -162,6 +167,8 @@ def _consume_line(state: _ParseState, line: str) -> None:
         return
     if _NEIGHBOR_HEADER_RE.match(line):
         state.in_neighbor_table = True
+        if state.current_entry is not None:
+            state.current_entry.setdefault("neighbors", {})
         return
     if state.in_neighbor_table and state.current_entry is not None:
         if m := _NEIGHBOR_RE.match(line):
@@ -169,7 +176,9 @@ def _consume_line(state: _ParseState, line: str) -> None:
 
 
 @register(OS.ARISTA_EOS, "show ip bgp summary")
-class ShowIpBgpSummaryParser(BaseParser["ShowIpBgpSummaryResult"]):
+class ShowIpBgpSummaryParser(
+    BaseParser["ShowIpBgpSummaryResult", "ShowIpBgpSummaryResultWithNulls"]
+):
     """Parser for 'show ip bgp summary' on Arista EOS.
 
     Parses one or more VRF blocks into a ``vrfs`` mapping; each VRF entry

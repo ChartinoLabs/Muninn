@@ -1,19 +1,25 @@
 """Parser for 'show ip helper-address' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_helper_address import (
+        ShowIpHelperAddressResultWithNulls,
+    )
 
 
 class HelperAddressEntry(TypedDict):
     """Schema for a single interface's DHCP helper configuration."""
 
-    dhcp_smart_relay: bool
-    dhcp_servers: list[str]
+    dhcp_smart_relay: NotRequired[bool]
+    dhcp_servers: NotRequired[list[str]]
 
 
 class ShowIpHelperAddressResult(TypedDict):
@@ -23,10 +29,10 @@ class ShowIpHelperAddressResult(TypedDict):
     """
 
     dhcp_relay: bool
-    dhcp_relay_option_82: bool
-    dhcpv6_relay_link_layer_option_79: bool
-    dhcp_smart_relay: bool
-    interfaces: dict[str, HelperAddressEntry]
+    dhcp_relay_option_82: NotRequired[bool]
+    dhcpv6_relay_link_layer_option_79: NotRequired[bool]
+    dhcp_smart_relay: NotRequired[bool]
+    interfaces: NotRequired[dict[InterfaceName, HelperAddressEntry]]
 
 
 def _is_enabled(state: str) -> bool:
@@ -35,7 +41,9 @@ def _is_enabled(state: str) -> bool:
 
 
 @register(OS.ARISTA_EOS, "show ip helper-address")
-class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
+class ShowIpHelperAddressParser(
+    BaseParser[ShowIpHelperAddressResult, "ShowIpHelperAddressResultWithNulls"]
+):
     """Parser for 'show ip helper-address' command on Arista EOS.
 
     Parses DHCP relay configuration and per-interface helper addresses.
@@ -60,9 +68,7 @@ class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
     _CONTINUATION_SERVER = re.compile(r"^\s+(\S+)$")
 
     @classmethod
-    def _parse_global_header(
-        cls, stripped: str, globals_: dict[str, bool | None]
-    ) -> bool:
+    def _parse_global_header(cls, stripped: str, globals_: dict[str, bool]) -> bool:
         """Try to match a global-level DHCP setting line.
 
         Returns True if the line was consumed.
@@ -70,11 +76,11 @@ class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
         patterns: list[tuple[str, re.Pattern[str]]] = [
             ("dhcp_relay", cls._DHCP_RELAY_ACTIVE),
             ("dhcp_relay_option_82", cls._DHCP_RELAY_OPTION_82),
-            ("dhcpv6_relay_ll", cls._DHCPV6_RELAY_LL),
-            ("global_smart_relay", cls._GLOBAL_SMART_RELAY),
+            ("dhcpv6_relay_link_layer_option_79", cls._DHCPV6_RELAY_LL),
+            ("dhcp_smart_relay", cls._GLOBAL_SMART_RELAY),
         ]
         for key, pattern in patterns:
-            if globals_[key] is None:
+            if key not in globals_:
                 match = pattern.match(stripped)
                 if match:
                     globals_[key] = _is_enabled(match.group("state"))
@@ -101,9 +107,7 @@ class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
             state["in_servers"] = False
             new_name = match.group("name")
             state["current_intf"] = new_name
-            interfaces[new_name] = HelperAddressEntry(
-                dhcp_smart_relay=False, dhcp_servers=[]
-            )
+            interfaces[new_name] = {}
             return
 
         # Interface-level smart relay
@@ -119,7 +123,9 @@ class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
         match = cls._DHCP_SERVERS_HEADER.match(stripped)
         if match:
             state["in_servers"] = True
-            interfaces[current_intf]["dhcp_servers"].append(match.group("first"))
+            interfaces[current_intf].setdefault("dhcp_servers", []).append(
+                match.group("first")
+            )
             return
 
         # Continuation server lines (indented in original output)
@@ -143,12 +149,7 @@ class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
         Raises:
             ValueError: If global DHCP relay status cannot be determined.
         """
-        globals_: dict[str, bool | None] = {
-            "dhcp_relay": None,
-            "dhcp_relay_option_82": None,
-            "dhcpv6_relay_ll": None,
-            "global_smart_relay": None,
-        }
+        globals_: dict[str, bool] = {}
         interfaces: dict[str, HelperAddressEntry] = {}
         state: dict[str, str | bool | None] = {
             "current_intf": None,
@@ -170,25 +171,16 @@ class ShowIpHelperAddressParser(BaseParser[ShowIpHelperAddressResult]):
             if match:
                 name = match.group("name")
                 state["current_intf"] = name
-                interfaces[name] = HelperAddressEntry(
-                    dhcp_smart_relay=False, dhcp_servers=[]
-                )
+                interfaces[name] = {}
                 continue
 
             cls._parse_global_header(stripped, globals_)
 
-        if globals_["dhcp_relay"] is None:
+        if "dhcp_relay" not in globals_:
             msg = "Could not determine DHCP relay status from output"
             raise ValueError(msg)
 
-        return cast(
-            ShowIpHelperAddressResult,
-            {
-                "dhcp_relay": globals_["dhcp_relay"],
-                "dhcp_relay_option_82": globals_["dhcp_relay_option_82"] or False,
-                "dhcpv6_relay_link_layer_option_79": globals_["dhcpv6_relay_ll"]
-                or False,
-                "dhcp_smart_relay": globals_["global_smart_relay"] or False,
-                "interfaces": interfaces,
-            },
-        )
+        result = cast(ShowIpHelperAddressResult, globals_)
+        if interfaces:
+            result["interfaces"] = interfaces
+        return result

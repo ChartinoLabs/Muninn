@@ -1,13 +1,25 @@
 """Parser for 'show aaa method-lists accounting' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._aaa_lists import ConfiguredList, configured_lists
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_method_lists_accounting import (
+        ShowAaaMethodListsAccountingResultWithNulls,
+    )
+
+QueueSection = Annotated[
+    str,
+    SchemaDoc("AAA queue name with a suffix such as `:2` for repeated sections."),
+]
+MethodListName = Annotated[str, SchemaDoc("AAA method list name.")]
 
 
 class PermanentListEntry(TypedDict):
@@ -22,9 +34,9 @@ class PermanentListEntry(TypedDict):
 class ShowAaaMethodListsAccountingResult(TypedDict):
     """Schema for 'show aaa method-lists accounting' parsed output."""
 
-    acct_queues: list[str]
-    configured: NotRequired[dict[str, dict[str, ConfiguredList]]]
-    permanent_lists: NotRequired[dict[str, PermanentListEntry]]
+    acct_queues: NotRequired[list[str]]
+    configured: NotRequired[dict[QueueSection, dict[MethodListName, ConfiguredList]]]
+    permanent_lists: NotRequired[dict[MethodListName, PermanentListEntry]]
 
 
 _ACCT_QUEUE_RE = re.compile(r"^acct queue=(?P<queue>\S+)\s*$")
@@ -61,7 +73,10 @@ def _try_parse_permanent_entry(line: str) -> tuple[str, PermanentListEntry] | No
 
 @register(OS.CISCO_IOS, "show aaa method-lists accounting")
 class ShowAaaMethodListsAccountingParser(
-    BaseParser[ShowAaaMethodListsAccountingResult]
+    BaseParser[
+        ShowAaaMethodListsAccountingResult,
+        "ShowAaaMethodListsAccountingResultWithNulls",
+    ]
 ):
     """Parser for 'show aaa method-lists accounting' command on IOS.
 
@@ -100,9 +115,6 @@ class ShowAaaMethodListsAccountingParser(
 
         for raw_line in output.splitlines():
             line = raw_line.strip()
-            if not line:
-                continue
-
             queue_match = _ACCT_QUEUE_RE.match(line)
             if queue_match:
                 acct_queues.append(queue_match.group("queue"))
@@ -128,7 +140,9 @@ class ShowAaaMethodListsAccountingParser(
             )
             raise ValueError(msg)
 
-        result: dict = {"acct_queues": acct_queues}
+        result: dict = {}
+        if acct_queues:
+            result["acct_queues"] = acct_queues
         configured = configured_lists(output, "acct")
         if configured:
             result["configured"] = configured

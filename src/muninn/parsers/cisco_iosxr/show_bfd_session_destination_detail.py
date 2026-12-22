@@ -1,15 +1,26 @@
 """Parse IOS-XR show bfd [<afi>] session destination <ip-address> detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._routing_fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bfd_session_destination_detail import (
+        ResultWithNulls,
+    )
+
+PacketType = Annotated[str, SchemaDoc("BFD packet type, such as `async` or `echo`.")]
+Direction = Annotated[str, SchemaDoc("Packet direction, either `Tx` or `Rx`.")]
+OwnerName = Annotated[str, SchemaDoc("Name of the client that owns the BFD session.")]
+Destination = Annotated[str, SchemaDoc("Destination IP address.")]
 
 
 class Parameters(TypedDict, total=False):
@@ -62,18 +73,18 @@ class Session(TypedDict):
     local_echo_tx_ms: NotRequired[int]
     echo_detection_time: NotRequired[str]
     async_detection_time: NotRequired[str]
-    statistics: NotRequired[dict[str, dict[str, Statistics]]]
+    statistics: NotRequired[dict[PacketType, dict[Direction, Statistics]]]
     echo_packets: NotRequired[int]
     min_latency_ms: NotRequired[int]
     max_latency_ms: NotRequired[int]
     avg_latency_ms: NotRequired[int]
-    owners: NotRequired[dict[str, Owner]]
+    owners: NotRequired[dict[OwnerName, Owner]]
 
 
 class Result(TypedDict):
     """Sessions by destination, interface and location."""
 
-    destinations: dict[str, dict[str, dict[str, Session]]]
+    destinations: dict[Destination, dict[InterfaceName, dict[NodeLocation, Session]]]
 
 
 _PARAMS = {
@@ -203,7 +214,7 @@ def _details(session: Session, lines: list[str]) -> None:
     ),
     doc_template="show bfd [<afi>] session destination <ip-address> detail",
 )
-class ShowBfdSessionDestinationDetailParser(BaseParser[Result]):
+class ShowBfdSessionDestinationDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show bfd [<afi>] session destination <ip-address> detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.BFD})

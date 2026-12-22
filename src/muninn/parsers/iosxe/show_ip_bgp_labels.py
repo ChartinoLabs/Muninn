@@ -1,13 +1,19 @@
 """Parser for 'show ip bgp labels' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_bgp_labels import ShowIpBgpLabelsResultWithNulls
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
 
 # Module-level compiled regexes
 _HEADER_RE = re.compile(r"^\s*Network\s+Next\s+Hop\s+In\s+label/Out\s+label")
@@ -40,13 +46,13 @@ class LabelEntry(TypedDict):
 class PrefixEntry(TypedDict):
     """Schema for a single BGP prefix with its next-hop label bindings."""
 
-    next_hops: dict[str, LabelEntry]
+    next_hops: dict[NextHopAddress, LabelEntry]
 
 
 class ShowIpBgpLabelsResult(TypedDict):
     """Schema for 'show ip bgp labels' parsed output."""
 
-    prefixes: dict[str, PrefixEntry]
+    prefixes: dict[Prefix, PrefixEntry]
 
 
 def _parse_label(value: str) -> str | int:
@@ -104,7 +110,9 @@ def _try_continuation_line(
 
 
 @register(OS.CISCO_IOSXE, "show ip bgp labels")
-class ShowIpBgpLabelsParser(BaseParser[ShowIpBgpLabelsResult]):
+class ShowIpBgpLabelsParser(
+    BaseParser[ShowIpBgpLabelsResult, "ShowIpBgpLabelsResultWithNulls"]
+):
     """Parser for 'show ip bgp labels' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.MPLS})

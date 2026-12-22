@@ -1,12 +1,23 @@
 """Parser for 'show environment temperature' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_environment_temperature import (
+        ShowEnvironmentTemperatureResultWithNulls,
+    )
+
+SlotLabel = Annotated[
+    str, SchemaDoc("Slot label, such as `Supervisor 1` or `Linecard 3`.")
+]
+SensorId = Annotated[str, SchemaDoc("Temperature sensor ID within the slot.")]
 
 
 class TemperatureSensorEntry(TypedDict):
@@ -32,13 +43,15 @@ class ShowEnvironmentTemperatureResult(TypedDict):
     ``sensors["Linecard 3"]["6"]``.
     """
 
-    system_status: str
-    sensors: dict[str, dict[str, TemperatureSensorEntry]]
+    system_status: NotRequired[str]
+    sensors: dict[SlotLabel, dict[SensorId, TemperatureSensorEntry]]
 
 
 @register(OS.ARISTA_EOS, "show environment temperature")
 class ShowEnvironmentTemperatureParser(
-    BaseParser[ShowEnvironmentTemperatureResult],
+    BaseParser[
+        ShowEnvironmentTemperatureResult, "ShowEnvironmentTemperatureResultWithNulls"
+    ],
 ):
     """Parser for 'show environment temperature' command on Arista EOS."""
 
@@ -69,7 +82,7 @@ class ShowEnvironmentTemperatureParser(
             ValueError: If no sensor data is found in the output.
         """
         sensors: dict[str, dict[str, TemperatureSensorEntry]] = {}
-        system_status = ""
+        result = ShowEnvironmentTemperatureResult(sensors=sensors)
         current_slot = ""
 
         for line in output.splitlines():
@@ -78,7 +91,7 @@ class ShowEnvironmentTemperatureParser(
                 continue
 
             if status_match := cls._SYSTEM_STATUS.match(stripped):
-                system_status = status_match.group("status").strip()
+                result["system_status"] = status_match.group("status").strip()
                 continue
 
             slot_match = cls._SLOT_HEADER.match(stripped)
@@ -105,4 +118,4 @@ class ShowEnvironmentTemperatureParser(
             msg = "No temperature sensor data found in output"
             raise ValueError(msg)
 
-        return {"system_status": system_status, "sensors": sensors}
+        return result

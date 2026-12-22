@@ -1,12 +1,18 @@
 """Parser for 'show ip bgp neighbors' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_bgp_neighbors import (
+        ShowIpBgpNeighborsResultWithNulls,
+    )
 
 
 class MessageStats(TypedDict, total=False):
@@ -73,7 +79,7 @@ class NeighborEntry(TypedDict):
     connections_established: NotRequired[int]
     connections_dropped: NotRequired[int]
     last_reset: NotRequired[str]
-    address_families: dict[str, AddressFamilyInfo]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -83,7 +89,7 @@ class NeighborEntry(TypedDict):
 class ShowIpBgpNeighborsResult(TypedDict):
     """Schema for 'show ip bgp neighbors' parsed output on IOS-XE."""
 
-    neighbors: dict[str, NeighborEntry]
+    neighbors: dict[NeighborAddress, NeighborEntry]
 
 
 # --- Compiled regex patterns ---
@@ -443,7 +449,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
     entry: NeighborEntry = {
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
-        "address_families": {},
     }
     vrf = header_m.group("vrf")
     if vrf:
@@ -514,7 +519,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")
 @register(OS.CISCO_IOS, "show ip bgp vpnv4 all neighbors")
-class ShowIpBgpNeighborsParser(BaseParser["ShowIpBgpNeighborsResult"]):
+class ShowIpBgpNeighborsParser(
+    BaseParser["ShowIpBgpNeighborsResult", "ShowIpBgpNeighborsResultWithNulls"]
+):
     """Parser for 'show ip bgp neighbors' on IOS-XE.
 
     Example output:

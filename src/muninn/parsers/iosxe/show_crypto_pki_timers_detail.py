@@ -1,12 +1,21 @@
 """Parser for 'show crypto pki timers detail' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_timers_detail import (
+        ShowCryptoPkiTimersDetailResultWithNulls,
+    )
+
+TimerName = Annotated[str, SchemaDoc("Timer name.")]
+TimerSection = Annotated[str, SchemaDoc("Timer section heading, such as `PKI Timers`.")]
 
 # Section header, e.g. "PKI Timers" or "Trustpool Timers"
 _SECTION_RE = re.compile(r"^(?P<section>\S.*Timers)\s*$")
@@ -32,10 +41,10 @@ class SectionEntry(TypedDict):
     """A timer section (e.g. PKI Timers, Trustpool Timers)."""
 
     next_expiry: NotRequired[TimerEntry]
-    timers: NotRequired[dict[str, TimerEntry]]
+    timers: NotRequired[dict[TimerName, TimerEntry]]
 
 
-ShowCryptoPkiTimersDetailResult = dict[str, SectionEntry]
+ShowCryptoPkiTimersDetailResult = dict[TimerSection, SectionEntry]
 
 
 def _make_entry(match: re.Match[str]) -> TimerEntry:
@@ -83,7 +92,9 @@ def _parse_sections(
 
 @register(OS.CISCO_IOSXE, "show crypto pki timers detail")
 class ShowCryptoPkiTimersDetailParser(
-    BaseParser[ShowCryptoPkiTimersDetailResult],
+    BaseParser[
+        ShowCryptoPkiTimersDetailResult, "ShowCryptoPkiTimersDetailResultWithNulls"
+    ],
 ):
     """Parser for 'show crypto pki timers detail' on IOS-XE."""
 

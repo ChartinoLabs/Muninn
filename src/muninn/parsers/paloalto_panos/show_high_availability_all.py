@@ -2,12 +2,18 @@
 
 import re
 from collections.abc import Callable, Mapping
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_high_availability_all import (
+        ShowHighAvailabilityAllResultWithNulls,
+    )
 
 
 class HAElectionOptions(TypedDict):
@@ -122,12 +128,20 @@ class HAPeerInfo(TypedDict):
     version_info: NotRequired[HAVersionInfo]
 
 
+class HAGroupLink(TypedDict):
+    """Settings under Group Link within link monitoring."""
+
+    enabled: NotRequired[bool]
+    failure_condition: NotRequired[str]
+
+
 class HALinkMonitoring(TypedDict):
     """Link monitoring configuration."""
 
     enabled: NotRequired[bool]
     failure_condition: NotRequired[str]
-    interfaces: NotRequired[dict[str, str]]
+    group_link: NotRequired[HAGroupLink]
+    interfaces: NotRequired[dict[InterfaceName, str]]
 
 
 class HAPathMonitoring(TypedDict):
@@ -149,8 +163,8 @@ class ShowHighAvailabilityAllResult(TypedDict):
 
     group_id: int
     mode: str
-    local: HALocalInfo
-    peer: HAPeerInfo
+    local: NotRequired[HALocalInfo]
+    peer: NotRequired[HAPeerInfo]
     link_monitoring: NotRequired[HALinkMonitoring]
     path_monitoring: NotRequired[HAPathMonitoring]
     config_sync: NotRequired[HAConfigSync]
@@ -465,6 +479,7 @@ class _ParseState:
         "peer_ha2",
         "peer_election",
         "peer_version",
+        "group_link",
         "link_interfaces",
         "section",
         "sub_section",
@@ -487,6 +502,7 @@ class _ParseState:
         self.peer_ha2: dict[str, object] = {}
         self.peer_election: dict[str, object] = {}
         self.peer_version: dict[str, str] = {}
+        self.group_link: dict[str, object] = {}
         self.link_interfaces: dict[str, str] = {}
         self.section: str = _SECTION_NONE
         self.sub_section: str = _SUB_NONE
@@ -511,10 +527,11 @@ class _ParseState:
         _attach_if_nonempty(self.peer, "ha2_data_link", self.peer_ha2)
         _attach_if_nonempty(self.peer, "election_options", self.peer_election)
         _attach_if_nonempty(self.peer, "version_info", self.peer_version)
+        _attach_if_nonempty(self.link_mon, "group_link", self.group_link)
         _attach_if_nonempty(self.link_mon, "interfaces", self.link_interfaces)
 
-        self.result["local"] = self.local
-        self.result["peer"] = self.peer
+        _attach_if_nonempty(self.result, "local", self.local)
+        _attach_if_nonempty(self.result, "peer", self.peer)
         _attach_if_nonempty(self.result, "link_monitoring", self.link_mon)
         _attach_if_nonempty(self.result, "path_monitoring", self.path_mon)
         _attach_if_nonempty(self.result, "config_sync", self.config_sync)
@@ -602,7 +619,7 @@ _PEER_SUB_HANDLERS: dict[str, "Callable[[str, _ParseState], None]"] = {
 
 @register(OS.PALOALTO_PANOS, "show high-availability all")
 class ShowHighAvailabilityAllParser(
-    BaseParser[ShowHighAvailabilityAllResult],
+    BaseParser[ShowHighAvailabilityAllResult, "ShowHighAvailabilityAllResultWithNulls"],
 ):
     """Parser for 'show high-availability all' on Palo Alto PAN-OS.
 
@@ -721,7 +738,9 @@ class ShowHighAvailabilityAllParser(
             if m:
                 state.link_interfaces[m.group(1)] = m.group(2)
                 return
-        _parse_enabled_or_condition(line, state.link_mon)
+            _parse_enabled_or_condition(line, state.group_link)
+        else:
+            _parse_enabled_or_condition(line, state.link_mon)
 
     @staticmethod
     def _parse_config_sync_line(

@@ -1,12 +1,17 @@
 """Parser for 'show ddos-protection statistics' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ddos_protection_statistics import (
+        ShowDdosProtectionStatisticsResultWithNulls,
+    )
 
 
 class ShowDdosProtectionStatisticsResult(TypedDict):
@@ -77,7 +82,10 @@ def _coerce(raw: str, typ: type) -> bool | int | str:
 
 @register(OS.JUNIPER_JUNOS, "show ddos-protection statistics")
 class ShowDdosProtectionStatisticsParser(
-    BaseParser[ShowDdosProtectionStatisticsResult],
+    BaseParser[
+        ShowDdosProtectionStatisticsResult,
+        "ShowDdosProtectionStatisticsResultWithNulls",
+    ],
 ):
     """Parser for 'show ddos-protection statistics' on Juniper Junos.
 

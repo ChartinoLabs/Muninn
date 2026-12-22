@@ -2,12 +2,34 @@
 
 import re
 from collections.abc import Iterator
-from typing import NotRequired, Required, TypedDict
+from typing import Annotated, NotRequired, Required, TypedDict
 
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
+from muninn.schema import (
+    AdvertisingRouter,
+    AreaId,
+    LinkStateId,
+    OspfProcessId,
+    SchemaDoc,
+    VrfNameOrDefault,
+)
 
 from ._ospf import fields, insert, logical_lines, sections, tables
 from ._ospf_opaque import TLV_HEADER, TeLink, TlvTable, te_links, tlvs
+
+Tos = Annotated[str, SchemaDoc("Type of service number.")]
+LinkId = Annotated[
+    str,
+    SchemaDoc("Neighbor's router ID, designated router's address or subnet number."),
+]
+LinkData = Annotated[
+    str, SchemaDoc("Interface address or network mask from the Link Data field.")
+]
+TeLinkId = Annotated[str, SchemaDoc("Traffic engineering link ID.")]
+InterfaceAddress = Annotated[str, SchemaDoc("Local interface IP address.")]
+LsaType = Annotated[
+    str, SchemaDoc("LSA type from the area heading, such as `Summary Net`.")
+]
 
 
 class RouterLink(TypedDict, total=False):
@@ -15,7 +37,7 @@ class RouterLink(TypedDict, total=False):
 
     tos_count: int
     connection: Required[str]
-    metrics: dict[str, int]
+    metrics: dict[Tos, int]
 
 
 _ROUTERLINK = {
@@ -51,8 +73,8 @@ class Lsa(TypedDict, total=False):
     as_boundary_router: bool
     area_border_router: bool
     attached_routers: list[str]
-    links: dict[str, dict[str, RouterLink]]
-    te_links: dict[str, dict[str, TeLink]]
+    links: dict[LinkId, dict[LinkData, RouterLink]]
+    te_links: dict[TeLinkId, dict[InterfaceAddress, TeLink]]
     tlvs: TlvTable
 
 
@@ -81,21 +103,21 @@ _LSA = {
 }
 
 
-Table = dict[str, dict[str, Lsa]]
+Table = dict[LinkStateId, dict[AdvertisingRouter, Lsa]]
 
 
 class Database(TypedDict):
     """Area and process-wide tables by link state ID and advertiser."""
 
     router_id: str
-    areas: NotRequired[dict[str, dict[str, Table]]]
+    areas: NotRequired[dict[AreaId, dict[LsaType, Table]]]
     external: NotRequired[Table]
 
 
 class Databases(TypedDict):
     """Databases by VRF and process."""
 
-    vrfs: dict[str, dict[str, Database]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Database]]
 
 
 def _router_links(lines: list[str]) -> dict[str, dict[str, RouterLink]]:

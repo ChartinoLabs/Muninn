@@ -1,12 +1,21 @@
 """Parser for 'show module submodule' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import ModuleNumber, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_module_submodule import (
+        ShowModuleSubmoduleResultWithNulls,
+    )
+
+
+SubmoduleName = Annotated[str, SchemaDoc("Submodule name.")]
 
 
 class SubmoduleDetails(TypedDict):
@@ -21,11 +30,13 @@ class SubmoduleDetails(TypedDict):
 class ShowModuleSubmoduleResult(TypedDict):
     """Schema for 'show module submodule' parsed output."""
 
-    submodules: dict[str, dict[str, SubmoduleDetails]]
+    submodules: dict[ModuleNumber, dict[SubmoduleName, SubmoduleDetails]]
 
 
 @register(OS.CISCO_IOS, "show module submodule")
-class ShowModuleSubmoduleParser(BaseParser[ShowModuleSubmoduleResult]):
+class ShowModuleSubmoduleParser(
+    BaseParser[ShowModuleSubmoduleResult, "ShowModuleSubmoduleResultWithNulls"]
+):
     """Parser for 'show module submodule' command.
 
     Example output:

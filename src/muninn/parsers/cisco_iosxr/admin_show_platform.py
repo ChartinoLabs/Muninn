@@ -1,12 +1,19 @@
 """Parser for 'admin show platform' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.admin_show_platform import (
+        AdminShowPlatformResultWithNulls,
+    )
+
 
 # Sentinel values that mean "no value" and should be omitted from output.
 _NA_SENTINELS = frozenset({"N/A", "n/a", "NA"})
@@ -21,11 +28,13 @@ class AdminShowPlatformEntry(TypedDict):
     config_state: str
 
 
-AdminShowPlatformResult = dict[str, AdminShowPlatformEntry]
+AdminShowPlatformResult = dict[NodeLocation, AdminShowPlatformEntry]
 
 
 @register(OS.CISCO_IOSXR, "admin show platform")
-class AdminShowPlatformParser(BaseParser[AdminShowPlatformResult]):
+class AdminShowPlatformParser(
+    BaseParser[AdminShowPlatformResult, "AdminShowPlatformResultWithNulls"]
+):
     """Parser for 'admin show platform' on Cisco IOS-XR.
 
     Returns a dict keyed by node location (e.g. '0/0', '0/RP0').

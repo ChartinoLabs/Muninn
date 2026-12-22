@@ -1,12 +1,23 @@
 """Parser for 'show environment' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import ModuleNumber, SchemaDoc, SensorName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_environment import ShowEnvironmentResultWithNulls
+
+FanName = Annotated[str, SchemaDoc("Fan name.")]
+SupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
+ModuleId = Annotated[
+    str, SchemaDoc("Module number or label, such as `Xb19` or `fan1`.")
+]
+ClockName = Annotated[str, SchemaDoc("Clock module name.")]
 
 
 class FanEntry(TypedDict):
@@ -72,15 +83,17 @@ class TemperatureSensorEntry(TypedDict):
 class ShowEnvironmentResult(TypedDict):
     """Schema for 'show environment' parsed output."""
 
-    fans: NotRequired[dict[str, FanEntry]]
+    fans: NotRequired[dict[FanName, FanEntry]]
     fan_zone_speed: NotRequired[str]
     fan_air_filter: NotRequired[str]
-    power_supplies: NotRequired[dict[str, PowerSupplyEntry]]
+    power_supplies: NotRequired[dict[SupplyNumber, PowerSupplyEntry]]
     voltage: NotRequired[int]
-    modules: NotRequired[dict[str, ModuleEntry]]
+    modules: NotRequired[dict[ModuleId, ModuleEntry]]
     power_summary: NotRequired[PowerSummary]
-    clocks: NotRequired[dict[str, ClockEntry]]
-    temperatures: NotRequired[dict[str, dict[str, TemperatureSensorEntry]]]
+    clocks: NotRequired[dict[ClockName, ClockEntry]]
+    temperatures: NotRequired[
+        dict[ModuleNumber, dict[SensorName, TemperatureSensorEntry]]
+    ]
 
 
 # Section header patterns
@@ -458,7 +471,9 @@ def _parse_temperature_section(lines: list[str], idx: int, result: dict) -> int:
 
 @register(OS.CISCO_ACI, "show environment")
 @register(OS.CISCO_NXOS, "show environment")
-class ShowEnvironmentParser(BaseParser[ShowEnvironmentResult]):
+class ShowEnvironmentParser(
+    BaseParser[ShowEnvironmentResult, "ShowEnvironmentResultWithNulls"]
+):
     """Parser for 'show environment' command on NX-OS.
 
     Parses temperature sensors, fans, power supplies, modules,

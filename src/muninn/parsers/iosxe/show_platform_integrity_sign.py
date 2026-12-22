@@ -1,33 +1,46 @@
 """Parser for 'show platform integrity sign' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_integrity_sign import (
+        ShowPlatformIntegritySignResultWithNulls,
+    )
+
+
+BootSlot = Annotated[str, SchemaDoc("Boot slot number.")]
+ImageFile = Annotated[str, SchemaDoc("OS filename.")]
+RegisterName = Annotated[
+    str, SchemaDoc("Platform configuration register name, such as `PCR0`.")
+]
 
 
 class BootSlotEntry(TypedDict):
     """Schema for a single boot slot (e.g., Boot 0)."""
 
-    version: str
-    hash: str
+    version: NotRequired[str]
+    hash: NotRequired[str]
 
 
 class BootLoaderEntry(TypedDict):
     """Schema for the boot loader."""
 
-    version: str
-    hash: str
+    version: NotRequired[str]
+    hash: NotRequired[str]
 
 
 class BootInfo(TypedDict):
     """Schema for boot information."""
 
-    slots: dict[str, BootSlotEntry]
-    loader: BootLoaderEntry
+    slots: NotRequired[dict[BootSlot, BootSlotEntry]]
+    loader: NotRequired[BootLoaderEntry]
 
 
 class ShowPlatformIntegritySignResult(TypedDict):
@@ -40,8 +53,8 @@ class ShowPlatformIntegritySignResult(TypedDict):
     platform: str
     boot: BootInfo
     os_version: str
-    os_hashes: dict[str, str]
-    pcr_registers: dict[str, str]
+    os_hashes: NotRequired[dict[ImageFile, str]]
+    pcr_registers: NotRequired[dict[RegisterName, str]]
     signature_version: int
     signature: str
     nonce: NotRequired[int]
@@ -75,8 +88,7 @@ def _extract_platform(lines: list[str]) -> str:
 def _extract_boot_info(lines: list[str]) -> BootInfo:
     """Extract boot slot and boot loader information."""
     slots: dict[str, BootSlotEntry] = {}
-    loader_version = ""
-    loader_hash = ""
+    loader = BootLoaderEntry()
 
     for line in lines:
         match = _BOOT_SLOT.match(line)
@@ -85,7 +97,7 @@ def _extract_boot_info(lines: list[str]) -> BootInfo:
             field = match.group("field").lower()
             value = match.group("value").strip()
             if slot_num not in slots:
-                slots[slot_num] = BootSlotEntry(version="", hash="")
+                slots[slot_num] = BootSlotEntry()
             if field == "version":
                 slots[slot_num]["version"] = value
             else:
@@ -97,18 +109,20 @@ def _extract_boot_info(lines: list[str]) -> BootInfo:
             field = match.group("field").lower()
             value = match.group("value").strip()
             if field == "version":
-                loader_version = value
+                loader["version"] = value
             else:
-                loader_hash = value
+                loader["hash"] = value
 
-    if not slots and not loader_version:
+    if not slots and not loader:
         msg = "No boot information found in output"
         raise ValueError(msg)
 
-    return BootInfo(
-        slots=slots,
-        loader=BootLoaderEntry(version=loader_version, hash=loader_hash),
-    )
+    boot = BootInfo()
+    if slots:
+        boot["slots"] = slots
+    if loader:
+        boot["loader"] = loader
+    return boot
 
 
 def _extract_os_version(lines: list[str]) -> str:
@@ -206,7 +220,9 @@ def _extract_nonce(lines: list[str]) -> int | None:
 
 @register(OS.CISCO_IOSXE, "show platform integrity sign")
 class ShowPlatformIntegritySignParser(
-    BaseParser[ShowPlatformIntegritySignResult],
+    BaseParser[
+        ShowPlatformIntegritySignResult, "ShowPlatformIntegritySignResultWithNulls"
+    ],
 ):
     """Parser for 'show platform integrity sign' command.
 
@@ -261,12 +277,14 @@ class ShowPlatformIntegritySignParser(
             platform=platform,
             boot=boot,
             os_version=os_version,
-            os_hashes=os_hashes,
-            pcr_registers=pcr_registers,
             signature_version=sig_version,
             signature=signature,
         )
 
+        if os_hashes or "OS Hashes:" in lines:
+            result["os_hashes"] = os_hashes
+        if pcr_registers:
+            result["pcr_registers"] = pcr_registers
         nonce = _extract_nonce(lines)
         if nonce is not None:
             result["nonce"] = nonce

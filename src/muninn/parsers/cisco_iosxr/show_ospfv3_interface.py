@@ -1,18 +1,21 @@
 """IOS-XR OSPFv3 interface detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.cisco_iosxr.show_ospf_interface import (
-    FloodStatsEntry,
-    NeighborEntry,
-)
+from muninn.parsers.cisco_iosxr.show_ospf_interface import FloodStatsEntry
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospfv3_interface import (
+        ShowOspfv3InterfaceResultWithNulls,
+    )
 
 
 class Interface(TypedDict):
@@ -42,7 +45,7 @@ class Interface(TypedDict):
     flood_stats: NotRequired[FloodStatsEntry]
     neighbor_count: NotRequired[int]
     adjacent_neighbor_count: NotRequired[int]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    neighbors: NotRequired[list[str]]
     suppress_hello_count: NotRequired[int]
     reference_count: NotRequired[int]
 
@@ -50,13 +53,13 @@ class Interface(TypedDict):
 class Process(TypedDict):
     """Interfaces in one process."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 class ShowOspfv3InterfaceResult(TypedDict):
     """OSPFv3 interfaces by process ID."""
 
-    processes: dict[str, Process]
+    processes: dict[OspfProcessId, Process]
 
 
 _HEADER = re.compile(
@@ -120,7 +123,7 @@ def _detail(entry: Interface, line: str) -> None:
         entry["neighbor_count"] = int(m[1])
         entry["adjacent_neighbor_count"] = int(m[2])
     elif m := re.fullmatch(rf"Adjacent with neighbor ({IPV4_ADDRESS})", line):
-        entry.setdefault("neighbors", {})[m[1]] = {}
+        entry.setdefault("neighbors", []).append(m[1])
     elif m := re.fullmatch(r"Suppress hello for (\d+) neighbor\(s\)", line):
         entry["suppress_hello_count"] = int(m[1])
     elif m := re.fullmatch(r"Reference count is (\d+)", line):
@@ -135,7 +138,9 @@ def _detail(entry: Interface, line: str) -> None:
     r"(?: (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*))?",
     doc_template="show ospfv3 [<process-id>] [vrf <vrf>] interface [<interface>]",
 )
-class ShowOspfv3InterfaceParser(BaseParser[ShowOspfv3InterfaceResult]):
+class ShowOspfv3InterfaceParser(
+    BaseParser[ShowOspfv3InterfaceResult, "ShowOspfv3InterfaceResultWithNulls"]
+):
     """Parse OSPFv3 interface blocks."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

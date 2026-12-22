@@ -1,14 +1,20 @@
 """Parser for 'show ospf neighbor' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborRouterId, OspfProcessId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_neighbor import (
+        ShowOspfNeighborResultWithNulls,
+    )
 
 
 class OspfNeighborEntry(TypedDict):
@@ -25,13 +31,13 @@ class OspfNeighborEntry(TypedDict):
 class OspfProcessEntry(TypedDict):
     """Schema for neighbors within an OSPF process."""
 
-    neighbors: dict[str, dict[str, OspfNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborRouterId, OspfNeighborEntry]]
 
 
 class ShowOspfNeighborResult(TypedDict):
     """Schema for 'show ospf neighbor' parsed output."""
 
-    processes: dict[str, OspfProcessEntry]
+    processes: dict[OspfProcessId, OspfProcessEntry]
 
 
 # Section header pattern: "Neighbors for OSPF <process_id>"
@@ -54,12 +60,11 @@ _NEIGHBOR_PATTERN = re.compile(
 # "Neighbor is up for <duration>" line following a neighbor row.
 _UPTIME_PATTERN = re.compile(r"^\s+Neighbor is up for (?P<up_time>\S+)\s*$")
 
-# Default process ID when the section header has no explicit ID.
-_DEFAULT_PROCESS_ID = "default"
-
 
 @register(OS.CISCO_IOSXR, "show ospf neighbor")
-class ShowOspfNeighborParser(BaseParser["ShowOspfNeighborResult"]):
+class ShowOspfNeighborParser(
+    BaseParser["ShowOspfNeighborResult", "ShowOspfNeighborResultWithNulls"]
+):
     """Parser for 'show ospf neighbor' command on IOS-XR.
 
     Parses OSPF neighbor adjacency information from the neighbor table.
@@ -163,7 +168,9 @@ class ShowOspfNeighborParser(BaseParser["ShowOspfNeighborResult"]):
         if match is None:
             return None
 
-        process_id = match.group("process_id") or _DEFAULT_PROCESS_ID
+        process_id = match.group("process_id")
+        if not process_id:
+            raise ValueError("Missing process ID in OSPF neighbor heading")
         if process_id not in processes:
             processes[process_id] = {"neighbors": {}}
         return process_id

@@ -1,13 +1,25 @@
 """Parser for 'show interfaces transceiver' command on IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_interface_transceiver import (
+        ShowInterfaceTransceiverResultWithNulls,
+    )
+
+Measurement = Annotated[str, SchemaDoc("Transceiver measurement name.")]
+LaneNumber = Annotated[
+    str, SchemaDoc("Lane number as printed, including leading zeros.")
+]
+IdpromField = Annotated[str, SchemaDoc("Field label in the transceiver IDPROM.")]
 
 
 class Reading(TypedDict):
@@ -27,9 +39,9 @@ class Diagnostics(TypedDict):
     subslot: int
     port: int
     state: str
-    module: dict[str, Reading]
-    lanes: dict[str, dict[str, Reading]]
-    idprom: dict[str, str]
+    module: NotRequired[dict[Measurement, Reading]]
+    lanes: NotRequired[dict[LaneNumber, dict[Measurement, Reading]]]
+    idprom: NotRequired[dict[IdpromField, str]]
 
 
 class TransceiverEntry(TypedDict):
@@ -48,7 +60,7 @@ class TransceiverEntry(TypedDict):
 class ShowInterfaceTransceiverResult(TypedDict):
     """Schema for 'show interfaces transceiver' parsed output."""
 
-    interfaces: dict[str, TransceiverEntry]
+    interfaces: dict[InterfaceName, TransceiverEntry]
 
 
 _NUMBER = r"[+-]?\d+(?:\.\d+)?"
@@ -92,10 +104,10 @@ def _reading(match: re.Match[str]) -> Reading:
 
 def _add_reading(result: Diagnostics, label: str, match: re.Match[str]) -> None:
     if lane := _LANE.fullmatch(label):
-        readings = result["lanes"].setdefault(lane[2], {})
+        readings = result.setdefault("lanes", {}).setdefault(lane[2], {})
         label = lane[1]
     else:
-        readings = result["module"]
+        readings = result.setdefault("module", {})
     readings[label] = _reading(match)
 
 
@@ -108,9 +120,6 @@ def _diagnostics(
         "subslot": int(subslot),
         "port": int(port),
         "state": state,
-        "module": {},
-        "lanes": {},
-        "idprom": {},
     }
     # IDPROM and summary can use different prefixes for the same physical port.
     physical_port = re.compile(rf"[A-Za-z-]+{slot}/{subslot}/{port}")
@@ -124,6 +133,7 @@ def _diagnostics(
                 canonical_interface_name(port_name, os=OS.CISCO_IOS)
             ):
                 return None
+            result["idprom"] = {}
             in_idprom = True
             continue
         label, sep, raw = line.partition("=")
@@ -234,7 +244,9 @@ def _parse_preamble(lines: list[str], interfaces: dict[str, TransceiverEntry]) -
 )
 @register(OS.CISCO_IOS, "show interfaces transceiver")
 class ShowInterfaceTransceiverParser(
-    BaseParser[ShowInterfaceTransceiverResult],
+    BaseParser[
+        ShowInterfaceTransceiverResult, "ShowInterfaceTransceiverResultWithNulls"
+    ],
 ):
     """Parser for 'show interfaces transceiver' on IOS and IOS-XE.
 

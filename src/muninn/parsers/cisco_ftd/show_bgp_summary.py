@@ -1,12 +1,16 @@
 """Parser for 'show bgp summary' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_bgp_summary import ShowBgpSummaryResultWithNulls
 
 
 class NeighborEntry(TypedDict):
@@ -27,10 +31,10 @@ class NeighborEntry(TypedDict):
 class ShowBgpSummaryResult(TypedDict):
     """Schema for 'show bgp summary' parsed output."""
 
-    bgp_operational: bool
+    bgp_operational: NotRequired[bool]
     router_id: str
     local_as: int
-    neighbors: dict[str, NeighborEntry]
+    neighbors: dict[NeighborAddress, NeighborEntry]
 
 
 def _parse_local_as(raw: str) -> int:
@@ -153,7 +157,9 @@ def _parse_neighbors(
 
 
 @register(OS.CISCO_FTD, "show bgp summary")
-class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
+class ShowBgpSummaryParser(
+    BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]
+):
     """Parser for 'show bgp summary' command on Cisco FTD.
 
     Example output::
@@ -183,8 +189,6 @@ class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
         """
         lines = output.splitlines()
 
-        bgp_operational = "% BGP cannot run" not in output
-
         router_id, local_as = _find_router_id(lines)
         if router_id is None or local_as is None:
             msg = "Could not find BGP router identifier in output"
@@ -195,9 +199,16 @@ class ShowBgpSummaryParser(BaseParser["ShowBgpSummaryResult"]):
             msg = "No BGP neighbors found in output"
             raise ValueError(msg)
 
-        return ShowBgpSummaryResult(
-            bgp_operational=bgp_operational,
+        result = ShowBgpSummaryResult(
             router_id=router_id,
             local_as=local_as,
             neighbors=neighbors,
         )
+        if "% BGP cannot run" in output:
+            result["bgp_operational"] = False
+        elif any(
+            "prefixes_received" in peer or peer.get("state") == "Established"
+            for peer in neighbors.values()
+        ):
+            result["bgp_operational"] = True
+        return result

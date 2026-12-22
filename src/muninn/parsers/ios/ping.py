@@ -1,12 +1,18 @@
 """Parser for 'ping' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.ping import PingResultWithNulls
+
+PacketNumber = Annotated[str, SchemaDoc("Packet number in send order, starting at 1.")]
 
 
 class PingPacketData(TypedDict):
@@ -24,7 +30,7 @@ class PingResult(TypedDict):
     packets_sent: int
     packets_received: int
     success_rate_percent: int
-    packet_data: dict[str, PingPacketData]
+    packet_data: NotRequired[dict[PacketNumber, PingPacketData]]
     rtt_min_ms: NotRequired[int]
     rtt_avg_ms: NotRequired[int]
     rtt_max_ms: NotRequired[int]
@@ -60,7 +66,7 @@ _PACKET_RESULT_MAP = {
 @register(OS.CISCO_IOSXE, "ping")
 @register(OS.CISCO_IOS, r"ping (?P<destination>\S+)")
 @register(OS.CISCO_IOS, "ping")
-class PingParser(BaseParser["PingResult"]):
+class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
     """Parser for 'ping' command.
 
     Example output:
@@ -95,14 +101,12 @@ class PingParser(BaseParser["PingResult"]):
                     "success_rate_percent": int(match.group("success_rate")),
                     "packets_received": int(match.group("received")),
                     "packets_sent": int(match.group("sent")),
-                    "packet_data": {
-                        str(index): {
-                            "result": _PACKET_RESULT_MAP.get(symbol, "unknown")
-                        }
-                        for index, symbol in enumerate(packet_symbols, start=1)
-                    },
                 }
-
+                if packet_symbols or result["packets_sent"] == 0:
+                    result["packet_data"] = {
+                        str(index): {"result": _PACKET_RESULT_MAP[symbol]}
+                        for index, symbol in enumerate(packet_symbols, start=1)
+                    }
                 if match.group("rtt_min") is not None:
                     result["rtt_min_ms"] = int(match.group("rtt_min"))
                     result["rtt_avg_ms"] = int(match.group("rtt_avg"))

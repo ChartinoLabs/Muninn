@@ -1,16 +1,35 @@
 """Parser for 'show ted database extensive' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ted_database_extensive import (
+        ShowTedDatabaseExtensiveResultWithNulls,
+    )
 
 # Sentinel for unknown node type (displayed as "---" by Junos)
 _UNKNOWN_TYPE = "---"
+
+
+DescriptorIndex = Annotated[
+    str, SchemaDoc("Interface switching capability descriptor index.")
+]
+AdjacencySid = Annotated[str, SchemaDoc("Adjacency SID value.")]
+LinkDestination = Annotated[str, SchemaDoc("Link destination from the To field.")]
+BlockStart = Annotated[
+    str, SchemaDoc("First label in the segment routing global block.")
+]
+NodeId = Annotated[
+    str, SchemaDoc("Router or network node ID from the traffic engineering database.")
+]
 
 
 class ISCDEntry(TypedDict):
@@ -64,8 +83,8 @@ class LinkEntry(TypedDict):
     static_bw_bps: NotRequired[int]
     reservable_bw_bps: NotRequired[int]
     available_bw_bps: NotRequired[list[int]]
-    iscd: NotRequired[dict[str, ISCDEntry]]
-    adjacency_sids: NotRequired[dict[str, AdjacencySID]]
+    iscd: NotRequired[dict[DescriptorIndex, ISCDEntry]]
+    adjacency_sids: NotRequired[dict[AdjacencySid, AdjacencySID]]
 
 
 class TedSummary(TypedDict):
@@ -83,9 +102,9 @@ class NodeEntry(TypedDict):
     link_in: int
     link_out: int
     protocol: NotRequired[str]
-    links: NotRequired[dict[str, LinkEntry]]
-    prefixes: NotRequired[dict[str, PrefixEntry]]
-    srgb_blocks: NotRequired[dict[str, SRGBBlock]]
+    links: NotRequired[dict[LinkDestination, LinkEntry]]
+    prefixes: NotRequired[dict[Prefix, PrefixEntry]]
+    srgb_blocks: NotRequired[dict[BlockStart, SRGBBlock]]
     spring_algorithms: NotRequired[list[int]]
 
 
@@ -93,7 +112,7 @@ class ShowTedDatabaseExtensiveResult(TypedDict):
     """Top-level result for 'show ted database extensive'."""
 
     summary: NotRequired[TedSummary]
-    nodes: dict[str, NodeEntry]
+    nodes: dict[NodeId, NodeEntry]
 
 
 # -- Compiled patterns --
@@ -624,7 +643,9 @@ def _parse_node(
 
 @register(OS.JUNIPER_JUNOS, "show ted database extensive")
 class ShowTedDatabaseExtensiveParser(
-    BaseParser[ShowTedDatabaseExtensiveResult],
+    BaseParser[
+        ShowTedDatabaseExtensiveResult, "ShowTedDatabaseExtensiveResultWithNulls"
+    ],
 ):
     """Parser for 'show ted database extensive' command on Juniper Junos.
 

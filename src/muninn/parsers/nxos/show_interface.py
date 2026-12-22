@@ -1,13 +1,17 @@
 """Parser for 'show interface' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface import ShowInterfaceResultWithNulls
 
 
 class RxCountersEntry(TypedDict):
@@ -58,6 +62,15 @@ class TxCountersEntry(TypedDict):
     pause: NotRequired[int]
 
 
+class IntervalRates(TypedDict, total=False):
+    """Rates printed under a load interval."""
+
+    input_rate_bps: int
+    input_rate_pps: int
+    output_rate_bps: int
+    output_rate_pps: int
+
+
 class InterfaceEntry(TypedDict):
     """Schema for a single NX-OS interface entry."""
 
@@ -84,6 +97,7 @@ class InterfaceEntry(TypedDict):
     medium: NotRequired[str]
     beacon: NotRequired[str]
     interface_type: NotRequired[str]
+    ether_type: NotRequired[str]
     switchport_monitor: NotRequired[str]
     last_link_flapped: NotRequired[str]
     last_clearing: NotRequired[str]
@@ -94,6 +108,7 @@ class InterfaceEntry(TypedDict):
     output_rate_pps: NotRequired[int]
     load_interval_1: NotRequired[int]
     load_interval_2: NotRequired[int]
+    load_interval_2_rates: NotRequired[IntervalRates]
     rx_counters: NotRequired[RxCountersEntry]
     tx_counters: NotRequired[TxCountersEntry]
 
@@ -101,7 +116,7 @@ class InterfaceEntry(TypedDict):
 class ShowInterfaceResult(TypedDict):
     """Schema for 'show interface' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # --- Block delimiter: interface status line ---
@@ -147,7 +162,7 @@ _AUTO_SPEED_RE = re.compile(r"^\s*auto-speed,\s*(.+?)(?:,\s*media type is (.+))?
 _BEACON_RE = re.compile(r"^\s*Beacon is turned (\S+)\s*$")
 
 # --- Interface type ---
-_INTF_TYPE_RE = re.compile(r"^\s*(?:Interface type|EtherType) is (.+?)\s*$")
+_INTF_TYPE_RE = re.compile(r"^\s*(Interface type|EtherType) is (.+?)\s*$")
 
 # --- Switchport monitor ---
 _SWITCHPORT_MON_RE = re.compile(r"^\s*Switchport monitor is (.+?)\s*$")
@@ -364,7 +379,8 @@ def _parse_port_attributes(line: str, entry: dict) -> bool:
 
     m = _INTF_TYPE_RE.match(line)
     if m:
-        entry["interface_type"] = m.group(1)
+        key = "ether_type" if m.group(1) == "EtherType" else "interface_type"
+        entry[key] = m.group(2)
         return True
 
     m = _SWITCHPORT_MON_RE.match(line)
@@ -395,33 +411,18 @@ def _parse_history_fields(line: str, entry: dict) -> bool:
     return False
 
 
-def _parse_rate_fields(line: str, entry: dict) -> bool:
-    """Parse load interval and input/output rate fields."""
-    m = _LOAD_INTERVAL_RE.match(line)
-    if m:
-        interval_num = int(m.group(1))
-        interval_sec = int(m.group(2))
-        key = f"load_interval_{interval_num}"
-        if key in ("load_interval_1", "load_interval_2"):
-            entry[key] = interval_sec
-        return True
-
-    m = _RATE_INPUT_RE.match(line)
-    if m:
-        # Only capture rates from the first load interval
-        if "input_rate_bps" not in entry:
-            entry["input_rate_bps"] = int(m.group(1))
-            entry["input_rate_pps"] = int(m.group(2))
-        return True
-
-    m = _RATE_OUTPUT_RE.match(line)
-    if m:
-        if "output_rate_bps" not in entry:
-            entry["output_rate_bps"] = int(m.group(1))
-            entry["output_rate_pps"] = int(m.group(2))
-        return True
-
-    return False
+def _parse_rate_fields(line: str, entry: dict, interval: str | None) -> None:
+    """Keep the first interval's rate fields and collect the second separately."""
+    for direction, pattern in (("input", _RATE_INPUT_RE), ("output", _RATE_OUTPUT_RE)):
+        if match := pattern.match(line):
+            rates = (
+                entry.setdefault("load_interval_2_rates", {})
+                if interval == "2"
+                else entry
+            )
+            rates.setdefault(f"{direction}_rate_bps", int(match.group(1)))
+            rates.setdefault(f"{direction}_rate_pps", int(match.group(2)))
+            return
 
 
 def _parse_counter_values(
@@ -480,18 +481,25 @@ _LINE_PARSERS = (
     _parse_encap_and_speed,
     _parse_port_attributes,
     _parse_history_fields,
-    _parse_rate_fields,
 )
 
 
 def _parse_body_lines(lines: list[str], entry: dict) -> None:
     """Apply all line parsers to the body of an interface block."""
+    interval = None
     for line in lines:
         if not line.strip():
+            continue
+        if match := _LOAD_INTERVAL_RE.match(line):
+            interval = match.group(1)
+            if interval in ("1", "2"):
+                entry[f"load_interval_{interval}"] = int(match.group(2))
             continue
         for parser_fn in _LINE_PARSERS:
             if parser_fn(line, entry):
                 break
+        else:
+            _parse_rate_fields(line, entry, interval)
 
 
 def _parse_block(lines: list[str]) -> InterfaceEntry | None:
@@ -517,7 +525,9 @@ def _parse_block(lines: list[str]) -> InterfaceEntry | None:
 
 @register(OS.CISCO_ACI, "show interface")
 @register(OS.CISCO_NXOS, "show interface")
-class ShowInterfaceParser(BaseParser[ShowInterfaceResult]):
+class ShowInterfaceParser(
+    BaseParser[ShowInterfaceResult, "ShowInterfaceResultWithNulls"]
+):
     """Parser for 'show interface' command on NX-OS.
 
     Parses detailed interface information including status, hardware,

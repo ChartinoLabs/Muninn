@@ -1,12 +1,15 @@
 """Parse IOS-XR show terminal."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_terminal import TerminalWithNulls
 
 
 class Terminal(TypedDict, total=False):
@@ -41,7 +44,7 @@ def _transports(line: str, result: Terminal) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show terminal")
-class ShowTerminalParser(BaseParser[Terminal]):
+class ShowTerminalParser(BaseParser[Terminal, "TerminalWithNulls"]):
     """Parse show terminal."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

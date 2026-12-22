@@ -2,14 +2,23 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME, SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_authentication_sessions_method_details import (
+        ShowAuthenticationSessionsMethodDetailsResultWithNulls,
+    )
+
+MethodName = Annotated[str, SchemaDoc("Authentication method name.")]
+CommonSessionId = Annotated[str, SchemaDoc("Common session ID.")]
 
 
 class MethodEntry(TypedDict):
@@ -35,9 +44,10 @@ class SessionEntry(TypedDict):
     common_session_id: str
     acct_session_id: NotRequired[str]
     handle: NotRequired[str]
-    methods: dict[str, MethodEntry]
-    ipv6_address: NotRequired[str]
-    additional_ipv6_addresses: NotRequired[list[str]]
+    methods: NotRequired[dict[MethodName, MethodEntry]]
+    ipv6_addresses: NotRequired[
+        Annotated[list[str], SchemaDoc("IPv6 addresses in printed order.")]
+    ]
     blocked_on: NotRequired[list[str]]
     session_timeout_source: NotRequired[str]
     acct_update_source: NotRequired[str]
@@ -72,7 +82,9 @@ class SessionEntry(TypedDict):
     resultant_policy_sgt: NotRequired[int]
 
 
-ShowAuthenticationSessionsMethodDetailsResult = dict[str, dict[str, SessionEntry]]
+ShowAuthenticationSessionsMethodDetailsResult = dict[
+    InterfaceName, dict[CommonSessionId, SessionEntry]
+]
 
 
 # --- Session block separator ---
@@ -118,6 +130,7 @@ _METHOD_RE = re.compile(r"^\s*(\S+)\s+((?:Authc|Authz)\s+\S+|[\w-]+)\s*$")
 _SERVER_POLICIES_RE = re.compile(r"^Server Policies:\s*$")
 _RESULTANT_POLICIES_RE = re.compile(r"^Resultant Policies:\s*$")
 _METHOD_STATUS_RE = re.compile(r"^Method status list:\s*$")
+_EMPTY_METHOD_STATUS_RE = re.compile(r"^Method status list:\s*empty$", re.IGNORECASE)
 _METHOD_HEADER_RE = re.compile(r"^\s*Method\s+State\s*$")
 
 _UNKNOWN_IPV6 = "Unknown"
@@ -128,9 +141,9 @@ def _store_interface(m: re.Match[str], entry: dict) -> None:
     entry["interface"] = canonical_interface_name(m.group(1), os=OS.CISCO_IOS)
 
 
-def _store_ipv6(m: re.Match[str], entry: dict) -> None:
-    if m.group(1) != _UNKNOWN_IPV6:
-        entry["ipv6_address"] = m.group(1)
+def _store_ipv6(line: str, entry: dict) -> None:
+    if (address := _IPV6_RE.match(line)) and address[1] != _UNKNOWN_IPV6:
+        entry.setdefault("ipv6_addresses", []).append(address[1])
 
 
 def _store_device_name(m: re.Match[str], entry: dict) -> None:
@@ -168,7 +181,6 @@ _SESSION_FIELD_DISPATCH: list[
     (_INTERFACE_RE, _store_interface),
     (_IIF_ID_RE, _store_str("iif_id")),
     (_MAC_RE, _store_str("mac_address")),
-    (_IPV6_RE, _store_ipv6),
     (_IPV4_RE, _store_str("ipv4_address")),
     (_USER_RE, _store_str("user_name")),
     (_DEVICE_TYPE_RE, _store_str("device_type")),
@@ -217,10 +229,11 @@ def _parse_extra_fields(lines: list[str], entry: dict) -> None:
     for raw in lines:
         line = raw.strip()
         if reading_ipv6 and re.fullmatch(r"[\da-fA-F]*:[\da-fA-F:]+", line):
-            entry.setdefault("additional_ipv6_addresses", []).append(line)
+            entry.setdefault("ipv6_addresses", []).append(line)
             continue
         if line.startswith(("IPv6 Address:", "IPv4 Address:")):
             reading_ipv6 = line.startswith("IPv6")
+            _store_ipv6(line, entry)
         if timer := _SHORT_TIMER.fullmatch(line):
             key = timer[1].lower()
             entry[f"{key}_timeout_seconds"] = int(timer[2])
@@ -254,6 +267,7 @@ def _is_section_boundary(stripped: str) -> bool:
         stripped == "Local Policies:"
         or _SERVER_POLICIES_RE.match(stripped)
         or _RESULTANT_POLICIES_RE.match(stripped)
+        or _EMPTY_METHOD_STATUS_RE.match(stripped)
         or _METHOD_STATUS_RE.match(stripped)
     )
 
@@ -366,11 +380,10 @@ def _parse_sections(lines: list[str], entry: dict) -> None:
 
         if _METHOD_STATUS_RE.match(stripped) and "methods" not in entry:
             _parse_methods(lines, idx + 1, entry)
+        elif _EMPTY_METHOD_STATUS_RE.match(stripped):
+            entry.setdefault("methods", {})
 
         idx += 1
-
-    if "methods" not in entry:
-        entry["methods"] = {}
 
 
 def _parse_block(lines: list[str]) -> tuple[str, str, SessionEntry] | None:
@@ -411,7 +424,10 @@ _INTF_PATTERN = rf"{INTERFACE_NAME}|GigabitEthernet \d+(?:/\d+)+"
 )
 @register(OS.CISCO_IOS, "show authentication sessions method details")
 class ShowAuthenticationSessionsMethodDetailsParser(
-    BaseParser[ShowAuthenticationSessionsMethodDetailsResult],
+    BaseParser[
+        ShowAuthenticationSessionsMethodDetailsResult,
+        "ShowAuthenticationSessionsMethodDetailsResultWithNulls",
+    ],
 ):
     """Parser for 'show authentication sessions method details' on IOS."""
 

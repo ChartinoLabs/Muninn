@@ -1,12 +1,17 @@
 """Parser for 'show sdwan certificate installed' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_sdwan_certificate_installed import (
+        ShowSdwanCertificateInstalledResultWithNulls,
+    )
 
 
 class ShowSdwanCertificateInstalledResult(TypedDict):
@@ -40,7 +45,10 @@ def _list(value: str) -> list[str]:
 
 @register(OS.CISCO_IOSXE, "show sdwan certificate installed")
 class ShowSdwanCertificateInstalledParser(
-    BaseParser[ShowSdwanCertificateInstalledResult]
+    BaseParser[
+        ShowSdwanCertificateInstalledResult,
+        "ShowSdwanCertificateInstalledResultWithNulls",
+    ]
 ):
     """Parser for 'show sdwan certificate installed' command.
 
@@ -68,10 +76,15 @@ class ShowSdwanCertificateInstalledParser(
         pending = ""
         for line in output.splitlines():
             if pending == "serial" and (match := _SERIAL_RE.match(line)):
-                result["serial_number"] = match["serial"].replace(":", "").upper()
+                result["serial_number"] = match["serial"]
                 pending = ""
                 continue
-            if pending in {"key_usage", "extended_key_usage"} and line.strip():
+            if not line.strip():
+                continue
+            if pending in {"key_usage", "extended_key_usage"} and ":" not in line:
+                if line.strip() in {"-", "--", "N/A"}:
+                    pending = ""
+                    continue
                 values = _list(line)
                 if pending == "key_usage":
                     result["key_usage"] = values
@@ -79,6 +92,7 @@ class ShowSdwanCertificateInstalledParser(
                     result["extended_key_usage"] = values
                 pending = ""
                 continue
+            pending = ""
             if match := _BITS_RE.search(line):
                 result["public_key_bits"] = int(match[1])
                 continue
@@ -93,11 +107,15 @@ class ShowSdwanCertificateInstalledParser(
             if not match:
                 continue
             key, value = match["key"], match["value"]
+            if value in {"-", "--", "N/A"}:
+                continue
             if key == "Serial Number":
                 if value:  # a short serial on the same line: "17 (0x11)"
                     result["serial_number"] = value
                 else:
                     pending = "serial"
+            elif not value:
+                continue
             elif key == "Version" and (version := re.match(r"(\d+)", value)):
                 result["version"] = int(version[1])
             elif key == "Signature Algorithm" and "signature_algorithm" not in result:

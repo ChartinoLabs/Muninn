@@ -1,12 +1,16 @@
 """Parser for 'show processes cpu' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_processes_cpu import ShowProcessesCpuResultWithNulls
 
 # --- Summary line ---
 # "CPU utilization for five seconds: 1%/0%; one minute: 2%; five minutes: 3%"
@@ -36,13 +40,16 @@ _PROCESS_RE = re.compile(
 )
 
 
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
+
+
 class ProcessEntry(TypedDict):
     """Schema for a single process entry."""
 
     pid: int
     runtime_ms: int
     invoked: int
-    usecs: int
+    usecs: Annotated[int, SchemaDoc("Average CPU time per invocation in microseconds.")]
     cpu_five_sec: float
     cpu_one_min: float
     cpu_five_min: float
@@ -63,7 +70,7 @@ class ShowProcessesCpuResult(TypedDict):
     load_five_min: NotRequired[int]
     time_source: NotRequired[str]
     time: NotRequired[str]
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 def _parse_summary(lines: list[str], result: dict) -> None:
@@ -114,7 +121,9 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
 
 @register(OS.CISCO_IOS, "show processes cpu")
 @register(OS.CISCO_IOSXE, "show processes cpu")
-class ShowProcessesCpuParser(BaseParser["ShowProcessesCpuResult"]):
+class ShowProcessesCpuParser(
+    BaseParser["ShowProcessesCpuResult", "ShowProcessesCpuResultWithNulls"]
+):
     """Parser for 'show processes cpu' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -126,6 +135,12 @@ class ShowProcessesCpuParser(BaseParser["ShowProcessesCpuResult"]):
         result: dict = {}
 
         _parse_summary(lines, result)
-        result["processes"] = _parse_processes(lines)
+        processes = _parse_processes(lines)
+        if (
+            not result
+            or processes
+            or any(line.split()[:2] == ["PID", "Runtime(ms)"] for line in lines)
+        ):
+            result["processes"] = processes
 
         return cast(ShowProcessesCpuResult, result)

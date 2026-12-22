@@ -1,21 +1,34 @@
 """Parser for 'show route summary' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_route_summary import (
+        ShowRouteSummaryResultWithNulls,
+    )
+
+RouteSource = Annotated[
+    str,
+    SchemaDoc(
+        "Route source including the AS number when shown, or `Total` for all sources."
+    ),
+]
 
 
 class RouteSourceEntry(TypedDict):
     """Schema for a single route source entry."""
 
     networks: int
-    subnets: int
-    replicates: int
-    overhead: int
+    subnets: NotRequired[int]
+    replicates: NotRequired[int]
+    overhead: NotRequired[int]
     memory_bytes: int
     external: NotRequired[int]
     internal: NotRequired[int]
@@ -26,7 +39,7 @@ class ShowRouteSummaryResult(TypedDict):
     """Schema for 'show route summary' parsed output on Cisco FTD."""
 
     maximum_paths: int
-    route_sources: dict[str, RouteSourceEntry]
+    route_sources: dict[RouteSource, RouteSourceEntry]
 
 
 # --- Compiled regex patterns ---
@@ -53,7 +66,9 @@ _BGP_DETAIL_RE = re.compile(
 
 
 @register(OS.CISCO_FTD, "show route summary")
-class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
+class ShowRouteSummaryParser(
+    BaseParser["ShowRouteSummaryResult", "ShowRouteSummaryResultWithNulls"]
+):
     """Parser for 'show route summary' command on Cisco FTD.
 
     Example output:
@@ -99,9 +114,6 @@ class ShowRouteSummaryParser(BaseParser["ShowRouteSummaryResult"]):
             return None
         return {
             "networks": int(m.group("networks")),
-            "subnets": 0,
-            "replicates": 0,
-            "overhead": 0,
             "memory_bytes": int(m.group("memory")),
         }
 

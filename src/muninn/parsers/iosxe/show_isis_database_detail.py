@@ -1,12 +1,24 @@
 """Parser for 'show isis database detail' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_database_detail import (
+        ShowIsisDatabaseDetailResultWithNulls,
+    )
+
+
+DatabaseLevel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
+LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
 
 
 class IsisIsNeighborEntry(TypedDict):
@@ -119,8 +131,8 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     Top-level keys: tag (IS-IS instance tag) and levels containing LSP entries.
     """
 
-    tag: str
-    levels: dict[str, dict[str, IsisLspEntry]]
+    tag: NotRequired[str]
+    levels: dict[DatabaseLevel, dict[LspId, IsisLspEntry]]
 
 
 # "Tag 64512:" at start of output
@@ -387,7 +399,7 @@ class _ParseState:
     )
 
     def __init__(self) -> None:
-        self.tag: str = "null"
+        self.tag: str | None = None
         self.levels: dict[str, dict[str, IsisLspEntry]] = {}
         self.current_level: str | None = None
         self.current_lsp: IsisLspEntry | None = None
@@ -649,7 +661,9 @@ def _parse_srv6_tlv(line: str, state: _ParseState) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show isis database detail")
-class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
+class ShowIsisDatabaseDetailParser(
+    BaseParser["ShowIsisDatabaseDetailResult", "ShowIsisDatabaseDetailResultWithNulls"]
+):
     """Parser for 'show isis database detail' command on IOS-XE.
 
     Parses the IS-IS link state database detail output including LSP headers
@@ -689,6 +703,8 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
             msg = "No IS-IS LSP entries found in output"
             raise ValueError(msg)
 
+        if state.tag is None:
+            return {"levels": state.levels}
         return {"tag": state.tag, "levels": state.levels}
 
     @classmethod

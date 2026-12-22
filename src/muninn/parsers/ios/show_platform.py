@@ -6,23 +6,31 @@ Handles two fundamentally different output formats:
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_platform import ShowPlatformResultWithNulls
+
 # --- TypedDict schema ---
+
+
+SubslotNumber = Annotated[str, SchemaDoc("Subslot number within the slot.")]
+SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
 
 
 class SubslotEntry(TypedDict):
     """Schema for a subslot within a chassis slot."""
 
-    type: str
+    type: NotRequired[str]
     state: NotRequired[str]
-    insert_time: str
+    insert_time: NotRequired[str]
 
 
 class SlotEntry(TypedDict):
@@ -33,7 +41,7 @@ class SlotEntry(TypedDict):
     insert_time: NotRequired[str]
     cpld_version: NotRequired[str]
     firmware_version: NotRequired[str]
-    subslots: NotRequired[dict[str, SubslotEntry]]
+    subslots: NotRequired[dict[SubslotNumber, SubslotEntry]]
 
 
 class SwitchEntry(TypedDict):
@@ -60,15 +68,15 @@ class StackInfo(TypedDict):
 
     mac_address: NotRequired[str]
     mac_persistency_wait_time: NotRequired[str]
-    members: dict[str, StackMemberEntry]
+    members: dict[SwitchNumber, StackMemberEntry]
 
 
 class ShowPlatformResult(TypedDict):
     """Schema for 'show platform' parsed output."""
 
     chassis_type: NotRequired[str]
-    slots: NotRequired[dict[str, SlotEntry]]
-    switches: NotRequired[dict[str, SwitchEntry]]
+    slots: NotRequired[dict[SlotId, SlotEntry]]
+    switches: NotRequired[dict[SwitchNumber, SwitchEntry]]
     stack: NotRequired[StackInfo]
 
 
@@ -167,11 +175,12 @@ def _add_subslot(
     parent_num = m.group(1)
     sub_num = m.group(2)
     _, sub_type, sub_state, sub_insert = _parse_slot_row(line, cols)
-    subslot_entry: SubslotEntry = {
-        "type": sub_type,
-        "insert_time": sub_insert,
-    }
-    if not _omit_na_state_for_empty_module(sub_type, sub_state):
+    subslot_entry: SubslotEntry = {}
+    if sub_type:
+        subslot_entry["type"] = sub_type
+    if sub_insert:
+        subslot_entry["insert_time"] = sub_insert
+    if sub_state and not _omit_na_state_for_empty_module(sub_type, sub_state):
         subslot_entry["state"] = sub_state
     if parent_num in slots:
         current_parent = parent_num
@@ -373,7 +382,7 @@ def _parse_stack(lines: list[str]) -> ShowPlatformResult:
 
 @register(OS.CISCO_IOS, "show platform")
 @register(OS.CISCO_IOSXE, "show platform")
-class ShowPlatformParser(BaseParser[ShowPlatformResult]):
+class ShowPlatformParser(BaseParser[ShowPlatformResult, "ShowPlatformResultWithNulls"]):
     """Parser for 'show platform' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

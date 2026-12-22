@@ -1,15 +1,24 @@
 """Parser for 'show version' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_version import ShowVersionResultWithNulls
 
 # --- Constants ---
 BYTES_PER_KB = 1024
+
+
+InterfaceType = Annotated[
+    str, SchemaDoc("Interface type in lowercase with words separated by underscores.")
+]
 
 
 class MemoryEntry(TypedDict):
@@ -64,8 +73,8 @@ class ShowVersionResult(TypedDict):
     mac_address: NotRequired[str]
     model_number: NotRequired[str]
     motherboard_serial: NotRequired[str]
-    interfaces: NotRequired[dict[str, int]]
-    switch_stack: NotRequired[list[SwitchStackEntry]]
+    interfaces: NotRequired[dict[InterfaceType, int]]
+    switch_stack: NotRequired[dict[SwitchNumber, SwitchStackEntry]]
     config_register_next: NotRequired[str]
 
 
@@ -449,8 +458,6 @@ def _parse_switch_stack(lines: list[str], result: dict) -> None:
         if in_table:
             m = _SWITCH_STACK_RE.match(stripped)
             if m:
-                if "switch_stack" not in result:
-                    result["switch_stack"] = []
                 entry: SwitchStackEntry = {
                     "switch_number": int(m.group(2)),
                     "ports": int(m.group(3)),
@@ -461,7 +468,11 @@ def _parse_switch_stack(lines: list[str], result: dict) -> None:
                 }
                 if m.group(7):
                     entry["mode"] = m.group(7)
-                result["switch_stack"].append(entry)
+                stack = result.setdefault("switch_stack", {})
+                number = m.group(2)
+                if stack.setdefault(number, entry) != entry:
+                    msg = f"Conflicting rows for switch {number}"
+                    raise ValueError(msg)
             else:
                 in_table = False
 
@@ -518,7 +529,7 @@ def _parse_single_line(line: str, result: dict) -> None:
 
 @register(OS.CISCO_IOS, "show version")
 @register(OS.CISCO_IOSXE, "show version")
-class ShowVersionParser(BaseParser["ShowVersionResult"]):
+class ShowVersionParser(BaseParser["ShowVersionResult", "ShowVersionResultWithNulls"]):
     """Parser for 'show version' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,14 +1,22 @@
 """Parser for 'show ip arp detail vrf all' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_ip_arp_detail_vrf_all import (
+        ShowIpArpDetailVrfAllResultWithNulls,
+    )
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpDetailEntry(TypedDict):
@@ -25,7 +33,7 @@ class ArpDetailEntry(TypedDict):
 class ShowIpArpDetailVrfAllResult(TypedDict):
     """Schema for 'show ip arp detail vrf all' parsed output."""
 
-    arp_entries: dict[str, ArpDetailEntry]
+    interfaces: dict[InterfaceName, dict[ArpAddress, ArpDetailEntry]]
 
 
 _ARP_DETAIL_PATTERN = re.compile(
@@ -72,7 +80,9 @@ def _build_entry(match: re.Match[str]) -> ArpDetailEntry:
 
 
 @register(OS.CISCO_NXOS, "show ip arp detail vrf all")
-class ShowIpArpDetailVrfAllParser(BaseParser[ShowIpArpDetailVrfAllResult]):
+class ShowIpArpDetailVrfAllParser(
+    BaseParser[ShowIpArpDetailVrfAllResult, "ShowIpArpDetailVrfAllResultWithNulls"]
+):
     """Parser for 'show ip arp detail vrf all' command on NX-OS.
 
     Example output:
@@ -91,12 +101,12 @@ class ShowIpArpDetailVrfAllParser(BaseParser[ShowIpArpDetailVrfAllResult]):
             output: Raw CLI output from command.
 
         Returns:
-            Parsed ARP detail entries keyed by IP address.
+            Parsed ARP detail entries keyed by interface and IP address.
 
         Raises:
             ValueError: If no ARP entries found.
         """
-        arp_entries: dict[str, ArpDetailEntry] = {}
+        interfaces: dict[str, dict[str, ArpDetailEntry]] = {}
 
         for line in output.splitlines():
             line = line.strip()
@@ -105,10 +115,12 @@ class ShowIpArpDetailVrfAllParser(BaseParser[ShowIpArpDetailVrfAllResult]):
 
             match = _ARP_DETAIL_PATTERN.match(line)
             if match:
-                arp_entries[match.group("address")] = _build_entry(match)
+                entry = _build_entry(match)
+                addresses = interfaces.setdefault(entry["interface"], {})
+                addresses[match.group("address")] = entry
 
-        if not arp_entries:
+        if not interfaces:
             msg = "No ARP entries found in output"
             raise ValueError(msg)
 
-        return ShowIpArpDetailVrfAllResult(arp_entries=arp_entries)
+        return ShowIpArpDetailVrfAllResult(interfaces=interfaces)

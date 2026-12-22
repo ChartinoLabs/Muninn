@@ -1,22 +1,32 @@
 """Parse IOS-XR show cef [vrf <vrf>] [<afi>] <prefix> detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._routing_fields import read_fields
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cef_prefix_detail import ResultWithNulls
+
+LevelPathIndex = Annotated[str, SchemaDoc("Path index in brackets within the level.")]
+LevelNumber = Annotated[str, SchemaDoc("Recursive forwarding level number.")]
+PathIndex = Annotated[str, SchemaDoc("Forwarding path index from the path-idx field.")]
+HashBucket = Annotated[str, SchemaDoc("Load distribution hash bucket number.")]
+WeightSlot = Annotated[str, SchemaDoc("Slot number from the weight table.")]
 
 
 class Resolution(TypedDict, total=False):
     """Resolution and imposed labels by outgoing interface."""
 
     resolved_via: str
-    interfaces: dict[str, list[str]]
+    interfaces: dict[InterfaceName, list[str]]
 
 
 class Path(TypedDict):
@@ -34,7 +44,7 @@ class Path(TypedDict):
     unresolved: NotRequired[bool]
     next_hop_vrf: NotRequired[str]
     next_hop_table: NotRequired[str]
-    next_hops: NotRequired[dict[str, Resolution]]
+    next_hops: NotRequired[dict[Prefix, Resolution]]
     srv6_behavior: NotRequired[str]
     sid_list: NotRequired[list[str]]
     remote_adjacency: NotRequired[bool]
@@ -69,7 +79,7 @@ class Level(TypedDict):
     """Recursive forwarding level."""
 
     load_distribution: str
-    paths: dict[str, LevelPath]
+    paths: NotRequired[dict[LevelPathIndex, LevelPath]]
 
 
 class Result(TypedDict):
@@ -100,12 +110,12 @@ class Result(TypedDict):
     gateway_update_time: NotRequired[str]
     ldi_update_time: NotRequired[str]
     ldi_timestamp: NotRequired[str]
-    levels: NotRequired[dict[str, Level]]
-    paths: dict[str, Path]
+    levels: NotRequired[dict[LevelNumber, Level]]
+    paths: NotRequired[dict[PathIndex, Path]]
     load_distribution: NotRequired[str]
     load_reference_count: NotRequired[int]
-    hashes: dict[str, Hash]
-    weights: NotRequired[dict[str, Weight]]
+    hashes: NotRequired[dict[HashBucket, Hash]]
+    weights: NotRequired[dict[WeightSlot, Weight]]
 
 
 _FIELDS = {
@@ -268,6 +278,18 @@ def _weight(result: Result, line: str) -> None:
     )
 
 
+def _hash_row(result: Result, line: str) -> None:
+    bucket, ok, interface, address = line.split()
+    hashes = result.setdefault("hashes", {})
+    if bucket in hashes:
+        raise ValueError(line)
+    hashes[bucket] = Hash(
+        ok=ok,
+        interface=canonical_interface_name(interface, os=OS.CISCO_IOSXR),
+        address=address,
+    )
+
+
 def _metadata(result: Result, lines: list[str]) -> None:
     level = None
     for line in lines:
@@ -280,23 +302,19 @@ def _metadata(result: Result, lines: list[str]) -> None:
         elif re.match(r"\[\d+ type ", line):
             result["gateway_info"] = line[1:-1]
         elif m := re.fullmatch(r"Level (\d+) - Load distribution: (.+)", line):
-            level = Level(load_distribution=m[2], paths={})
+            level = Level(load_distribution=m[2])
             result.setdefault("levels", {})[m[1]] = level
         elif level is not None and (
             m := re.fullmatch(r"\[(\d+)\] via (\S+), (.+)", line)
         ):
-            if m[1] in level["paths"]:
+            paths = level.setdefault("paths", {})
+            if m[1] in paths:
                 raise ValueError(line)
-            level["paths"][m[1]] = LevelPath(via=m[2], path_type=m[3])
+            paths[m[1]] = LevelPath(via=m[2], path_type=m[3])
+        elif line.split() == ["Hash", "OK", "Interface", "Address"]:
+            result.setdefault("hashes", {})
         elif re.match(r"\d+\s", line):
-            bucket, ok, interface, address = line.split()
-            if bucket in result["hashes"]:
-                raise ValueError(line)
-            result["hashes"][bucket] = Hash(
-                ok=ok,
-                interface=canonical_interface_name(interface, os=OS.CISCO_IOSXR),
-                address=address,
-            )
+            _hash_row(result, line)
         else:
             read_fields(result, line, _FIELDS, _NUMERIC)
 
@@ -317,12 +335,13 @@ def _paths(result: Result, lines: list[str]) -> None:
                 path = None
                 continue
             index, path = parsed
-            if index in result["paths"]:
+            paths = result.setdefault("paths", {})
+            if index in paths:
                 raise ValueError(line)
-            result["paths"][index] = path
+            paths[index] = path
         elif path is not None:
             _detail(path, line)
-    if saw_via and not result["paths"]:
+    if saw_via and "paths" not in result:
         raise ValueError("No usable CEF paths")
 
 
@@ -334,7 +353,7 @@ def _paths(result: Result, lines: list[str]) -> None:
     ),
     doc_template="show cef [vrf <vrf>] [<afi>] <prefix> detail",
 )
-class ShowCefPrefixDetailParser(BaseParser[Result]):
+class ShowCefPrefixDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show cef [vrf <vrf>] [<afi>] <prefix> detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -347,9 +366,7 @@ class ShowCefPrefixDetailParser(BaseParser[Result]):
             if m := re.fullmatch(
                 r"([\da-fA-F.:]+/\d+), version (\d+), (?:(.+), )?internal (.+)", line
             ):
-                result = Result(
-                    prefix=m[1], version=int(m[2]), internal=m[4], paths={}, hashes={}
-                )
+                result = Result(prefix=m[1], version=int(m[2]), internal=m[4])
                 if m[3]:
                     result["action"] = m[3]
                 _metadata(result, lines[i + 1 :])

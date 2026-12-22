@@ -1,12 +1,24 @@
 """Parser for 'show router isis adjacency' command on Nokia SR OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nokia_sros.show_router_isis_adjacency import (
+        ShowRouterIsisAdjacencyResultWithNulls,
+    )
+
+
+SystemId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
+AdjacencyType = Annotated[
+    str, SchemaDoc("IS-IS adjacency type, either `L1`, `L2` or `L1L2`.")
+]
 
 
 class IsisAdjacencyEntry(TypedDict):
@@ -29,11 +41,13 @@ class ShowRouterIsisAdjacencyResult(TypedDict):
 
     router_context: str
     isis_instance: int
-    adjacencies: dict[str, dict[str, IsisAdjacencyEntry]]
+    adjacencies: dict[SystemId, dict[AdjacencyType, IsisAdjacencyEntry]]
 
 
 @register(OS.NOKIA_SROS, "show router isis adjacency")
-class ShowRouterIsisAdjacencyParser(BaseParser[ShowRouterIsisAdjacencyResult]):
+class ShowRouterIsisAdjacencyParser(
+    BaseParser[ShowRouterIsisAdjacencyResult, "ShowRouterIsisAdjacencyResultWithNulls"]
+):
     """Parser for 'show router isis adjacency' command on Nokia SR OS.
 
     Parses the IS-IS adjacency table output. Captures the router context

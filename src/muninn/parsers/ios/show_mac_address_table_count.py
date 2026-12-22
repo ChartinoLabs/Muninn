@@ -1,12 +1,18 @@
 """Parser for 'show mac address-table count' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_mac_address_table_count import (
+        ShowMacAddressTableCountResultWithNulls,
+    )
 
 _VLAN_HEADER_RE = re.compile(
     r"^\s*Mac\s+Entries\s+for\s+Vlan\s+(?P<vlan>\d+)\s*:\s*$",
@@ -51,7 +57,7 @@ class VlanMacCount(TypedDict):
 class ShowMacAddressTableCountResult(TypedDict):
     """Schema for 'show mac address-table count' parsed output."""
 
-    vlans: dict[str, VlanMacCount]
+    vlans: dict[VlanId, VlanMacCount]
     total_mac_address_space_available: NotRequired[int]
 
 
@@ -66,7 +72,11 @@ def _try_count_line(line: str, current_entry: dict[str, int]) -> bool:
 
 
 @register(OS.CISCO_IOS, "show mac address-table count")
-class ShowMacAddressTableCountParser(BaseParser[ShowMacAddressTableCountResult]):
+class ShowMacAddressTableCountParser(
+    BaseParser[
+        ShowMacAddressTableCountResult, "ShowMacAddressTableCountResultWithNulls"
+    ]
+):
     """Parser for 'show mac address-table count' command on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

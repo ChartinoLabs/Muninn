@@ -1,12 +1,16 @@
 """Parser for 'show route bgp' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_route_bgp import ShowRouteBgpResultWithNulls
 
 
 class NextHopEntry(TypedDict):
@@ -28,8 +32,8 @@ class RouteEntry(TypedDict):
 class ShowRouteBgpResult(TypedDict):
     """Schema for 'show route bgp' parsed output on Cisco FTD."""
 
-    gateway_of_last_resort: str
-    routes: dict[str, RouteEntry]
+    gateway_of_last_resort: NotRequired[str]
+    routes: dict[Prefix, RouteEntry]
 
 
 # Route line: B*  0.0.0.0 0.0.0.0 [20/0] via 172.16.2.135, 20:41:31
@@ -110,7 +114,7 @@ def _handle_route(line: str, routes: dict[str, RouteEntry]) -> str | None:
 @register(
     OS.CISCO_FTD, r"show route bgp\s*(?P<asn>\d*)", doc_template="show route bgp <asn>"
 )
-class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
+class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult, "ShowRouteBgpResultWithNulls"]):
     """Parser for 'show route bgp' on Cisco FTD.
 
     Parses BGP routes including ECMP paths with admin distance,
@@ -133,7 +137,7 @@ class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
             ValueError: If no BGP routes found in output.
         """
         routes: dict[str, RouteEntry] = {}
-        gateway_of_last_resort = ""
+        result = ShowRouteBgpResult(routes=routes)
         current_route_key: str | None = None
 
         for line in output.splitlines():
@@ -143,7 +147,7 @@ class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
             # Check for gateway of last resort
             gw_match = _GATEWAY_PATTERN.match(line)
             if gw_match:
-                gateway_of_last_resort = gw_match.group("gateway")
+                result["gateway_of_last_resort"] = gw_match.group("gateway")
                 continue
 
             # Check for ECMP continuation line
@@ -159,7 +163,4 @@ class ShowRouteBgpParser(BaseParser[ShowRouteBgpResult]):
             msg = "No BGP routes found in output"
             raise ValueError(msg)
 
-        return ShowRouteBgpResult(
-            gateway_of_last_resort=gateway_of_last_resort,
-            routes=routes,
-        )
+        return result

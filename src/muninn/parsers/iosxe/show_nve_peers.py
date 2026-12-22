@@ -1,13 +1,20 @@
 """Parser for 'show nve peers' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_nve_peers import ShowNvePeersResultWithNulls
+
+
+Vni = Annotated[str, SchemaDoc("VXLAN network identifier.")]
 
 
 class NvePeerVniEntry(TypedDict):
@@ -24,11 +31,11 @@ class NvePeerVniEntry(TypedDict):
 class ShowNvePeersResult(TypedDict):
     """Schema for 'show nve peers' parsed output."""
 
-    peers: dict[str, dict[str, dict[str, NvePeerVniEntry]]]
+    peers: dict[LocalInterface, dict[NeighborAddress, dict[Vni, NvePeerVniEntry]]]
 
 
 @register(OS.CISCO_IOSXE, "show nve peers")
-class ShowNvePeersParser(BaseParser[ShowNvePeersResult]):
+class ShowNvePeersParser(BaseParser[ShowNvePeersResult, "ShowNvePeersResultWithNulls"]):
     """Parser for 'show nve peers' command.
 
     Example output::

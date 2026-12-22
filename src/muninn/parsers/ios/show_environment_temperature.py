@@ -1,12 +1,20 @@
 """Parser for 'show environment temperature' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_environment_temperature import (
+        ShowEnvironmentTemperatureResultWithNulls,
+    )
+
+SensorNumber = Annotated[str, SchemaDoc("External temperature sensor number.")]
 
 
 class TemperatureSensorEntry(TypedDict):
@@ -24,7 +32,7 @@ class SwitchTemperatureEntry(TypedDict):
     system_temperature: str
     inlet: NotRequired[TemperatureSensorEntry]
     outlet: NotRequired[TemperatureSensorEntry]
-    external: NotRequired[dict[str, TemperatureSensorEntry]]
+    external: NotRequired[dict[SensorNumber, TemperatureSensorEntry]]
     hotspot: NotRequired[TemperatureSensorEntry]
 
 
@@ -37,7 +45,7 @@ class SupervisorTemperatureEntry(TemperatureSensorEntry):
 class ShowEnvironmentTemperatureResult(TypedDict):
     """Schema for 'show environment temperature' parsed output."""
 
-    switches: NotRequired[dict[str, SwitchTemperatureEntry]]
+    switches: NotRequired[dict[SwitchNumber, SwitchTemperatureEntry]]
     supervisor: NotRequired[SupervisorTemperatureEntry]
 
 
@@ -133,7 +141,9 @@ def _extract_field(
 @register(OS.CISCO_IOSXE, "show env temperature")
 @register(OS.CISCO_IOS, "show environment temperature")
 class ShowEnvironmentTemperatureParser(
-    BaseParser[ShowEnvironmentTemperatureResult],
+    BaseParser[
+        ShowEnvironmentTemperatureResult, "ShowEnvironmentTemperatureResultWithNulls"
+    ],
 ):
     """Parser for 'show environment temperature' command.
 

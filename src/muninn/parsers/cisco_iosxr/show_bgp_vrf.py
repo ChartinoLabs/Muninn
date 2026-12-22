@@ -15,12 +15,19 @@ network field.
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf import ShowBgpVrfResultWithNulls
+
+RouteDistinguisher = Annotated[str, SchemaDoc("BGP route distinguisher.")]
+
 
 __all__ = ["ShowBgpVrfParser"]
 
@@ -50,9 +57,9 @@ class RouteEntry(TypedDict):
     label: NotRequired[str]
     metric: NotRequired[int]
     locprf: NotRequired[int]
-    weight: int
+    weight: NotRequired[int]
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteDistinguisherEntry(TypedDict):
@@ -79,7 +86,7 @@ class ShowBgpVrfResult(TypedDict):
     main_routing_table_version: int
     nsr_initial_initsync_version: NotRequired[str]
     nsr_issu_sync_group_versions: NotRequired[str]
-    route_distinguishers: dict[str, RouteDistinguisherEntry]
+    route_distinguishers: NotRequired[dict[RouteDistinguisher, RouteDistinguisherEntry]]
     total_prefixes: NotRequired[int]
     total_paths: NotRequired[int]
 
@@ -185,10 +192,10 @@ def _parse_vrf_from_rd_annotation(annotation: str) -> str | None:
 
 def _split_middle_ebgp(
     middle: list[str],
-) -> tuple[int | None, int | None, int, list[str]]:
+) -> tuple[int | None, int | None, int | None, list[str]]:
     """Split middle tokens for eBGP/local routes (no locprf column)."""
     if len(middle) == 0:
-        return (None, None, 0, [])
+        return (None, None, None, [])
     if len(middle) == 1:
         return (None, None, int(middle[0]), [])
     if len(middle) == 2:
@@ -199,10 +206,10 @@ def _split_middle_ebgp(
 
 def _split_middle_ibgp(
     middle: list[str],
-) -> tuple[int | None, int | None, int, list[str]]:
+) -> tuple[int | None, int | None, int | None, list[str]]:
     """Split middle tokens for iBGP routes (locprf column present)."""
     if len(middle) == 0:
-        return (None, None, 0, [])
+        return (None, None, None, [])
     if len(middle) == 1:
         return (None, None, int(middle[0]), [])
     if len(middle) == 2:
@@ -216,7 +223,7 @@ def _split_middle_ibgp(
 def _parse_data_fields(
     tokens: list[str],
     has_locprf: bool = True,
-) -> tuple[str, str | None, int | None, int | None, int, str, str]:
+) -> tuple[str, str | None, int | None, int | None, int | None, str, str | None]:
     """Parse the data portion of a route line into individual fields.
 
     Args:
@@ -244,16 +251,18 @@ def _parse_data_fields(
         label = tokens[idx]
         idx += 1
 
-    # Last token is always the origin code
+    # A row may end after the weight, without an origin code.
     if idx >= len(tokens):
         msg = "Insufficient tokens for route data"
         raise ValueError(msg)
 
     origin_char = tokens[-1]
-    origin = _ORIGIN_MAP.get(origin_char, "incomplete")
+    origin = _ORIGIN_MAP.get(origin_char)
 
     # Remaining tokens between (next_hop/label) and origin code
     middle = tokens[idx:-1]
+    if not middle and origin_char.isdecimal():
+        middle = [origin_char]
 
     # Parse middle tokens based on whether locprf is expected.
     # iBGP routes (has_locprf=True): metric, locprf, weight, [as_path...]
@@ -296,9 +305,11 @@ def _build_route_entry(
         "status_codes": status,
         "network": network,
         "next_hop": next_hop,
-        "weight": weight,
-        "origin": origin,
     }
+    if weight is not None:
+        entry["weight"] = weight
+    if origin is not None:
+        entry["origin"] = origin
     if as_path:
         entry["as_path"] = as_path
     if label is not None:
@@ -602,7 +613,7 @@ def _apply_optional_fields(
 
 
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+)")
-class ShowBgpVrfParser(BaseParser["ShowBgpVrfResult"]):
+class ShowBgpVrfParser(BaseParser["ShowBgpVrfResult", "ShowBgpVrfResultWithNulls"]):
     """Parser for 'show bgp vrf <vrf>' on Cisco IOS-XR.
 
     Parses the full BGP routing table for a specific VRF including BGP process
@@ -669,8 +680,13 @@ class ShowBgpVrfParser(BaseParser["ShowBgpVrfResult"]):
             "router_id": str(router_id),
             "local_as": str(local_as),
             "main_routing_table_version": int(str(main_rt_version)),
-            "route_distinguishers": route_distinguishers,
         }
+        if (
+            route_distinguishers
+            or total_prefixes == 0
+            or any(_COLUMN_HEADER_RE.match(line) for line in header_lines)
+        ):
+            result["route_distinguishers"] = route_distinguishers
 
         _apply_optional_fields(result, header, total_prefixes, total_paths)
         return result

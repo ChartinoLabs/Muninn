@@ -1,26 +1,32 @@
 """Parser for 'show cdp neighbors detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_cdp_neighbors_detail import (
+        ShowCdpNeighborsDetailResultWithNulls,
+    )
 
 
 class CdpNeighborDetailEntry(TypedDict):
     """Schema for a single CDP neighbor detail entry."""
 
     device_id: str
-    entry_addresses: list[str]
-    platform: str
-    capabilities: str
+    entry_addresses: NotRequired[list[str]]
+    platform: NotRequired[str]
+    capabilities: NotRequired[str]
     port_id: str
     hold_time: int
-    version: str
+    version: NotRequired[str]
     system_name: NotRequired[str]
     advertisement_version: NotRequired[int]
     native_vlan: NotRequired[int]
@@ -30,11 +36,15 @@ class CdpNeighborDetailEntry(TypedDict):
 class ShowCdpNeighborsDetailResult(TypedDict):
     """Schema for 'show cdp neighbors detail' parsed output."""
 
-    neighbors: dict[str, dict[str, dict[str, CdpNeighborDetailEntry]]]
+    neighbors: dict[
+        LocalInterface, dict[DeviceId, dict[PortId, CdpNeighborDetailEntry]]
+    ]
 
 
 @register(OS.CISCO_IOSXR, "show cdp neighbors detail")
-class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
+class ShowCdpNeighborsDetailParser(
+    BaseParser[ShowCdpNeighborsDetailResult, "ShowCdpNeighborsDetailResultWithNulls"]
+):
     """Parser for 'show cdp neighbors detail' on IOS-XR.
 
     Parses detailed CDP neighbor information including software version,
@@ -82,21 +92,23 @@ class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
         ]
 
     @classmethod
-    def _extract_entry_addresses(cls, block: str) -> list[str]:
+    def _extract_entry_addresses(cls, block: str) -> list[str] | None:
         """Extract IP addresses following the Entry address(es) header."""
-        addresses: list[str] = []
+        addresses: list[str] | None = None
         collecting = False
 
         for line in block.splitlines():
             stripped = line.strip()
             if cls._ENTRY_ADDR_HEADER.match(stripped):
                 collecting = True
+                if addresses is None:
+                    addresses = []
                 ip_match = cls._IP_ADDRESS_PATTERN.search(stripped)
                 if ip_match:
                     addresses.append(ip_match.group(1))
                 continue
 
-            if collecting:
+            if collecting and addresses is not None:
                 ip_match = cls._IP_ADDRESS_PATTERN.match(stripped)
                 if ip_match:
                     addresses.append(ip_match.group(1))
@@ -159,7 +171,6 @@ class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
         if not intf_match:
             return None
 
-        platform, capabilities = cls._extract_platform_capabilities(block)
         hold_match = cls._HOLDTIME_PATTERN.search(block)
         if not hold_match:
             return None
@@ -171,13 +182,25 @@ class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
 
         entry: CdpNeighborDetailEntry = {
             "device_id": device_match.group(1).strip(),
-            "entry_addresses": cls._extract_entry_addresses(block),
-            "platform": platform,
-            "capabilities": capabilities,
             "port_id": port_id,
             "hold_time": int(hold_match.group(1)),
-            "version": cls._extract_version(block),
         }
+        cls._add_details(block, entry)
+        return local_interface, entry
+
+    @classmethod
+    def _add_details(cls, block: str, entry: CdpNeighborDetailEntry) -> None:
+        """Add fields present in the neighbor block."""
+        addresses = cls._extract_entry_addresses(block)
+        if addresses is not None:
+            entry["entry_addresses"] = addresses
+        platform, capabilities = cls._extract_platform_capabilities(block)
+        if platform:
+            entry["platform"] = platform
+        if capabilities:
+            entry["capabilities"] = capabilities
+        if version := cls._extract_version(block):
+            entry["version"] = version
 
         sysname_match = cls._SYSNAME_PATTERN.search(block)
         if sysname_match:
@@ -196,8 +219,6 @@ class ShowCdpNeighborsDetailParser(BaseParser[ShowCdpNeighborsDetailResult]):
         duplex_match = cls._DUPLEX_PATTERN.search(block)
         if duplex_match:
             entry["duplex"] = duplex_match.group(1)
-
-        return local_interface, entry
 
     @classmethod
     def parse(cls, output: str) -> ShowCdpNeighborsDetailResult:

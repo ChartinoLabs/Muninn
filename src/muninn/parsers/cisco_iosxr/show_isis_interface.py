@@ -2,13 +2,19 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, InterfaceName, IsisInstance
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_interface import (
+        ShowIsisInterfaceResultWithNulls,
+    )
 
 
 class IsisTopologyEntry(TypedDict):
@@ -52,7 +58,7 @@ class IsisInterfaceEntry(TypedDict):
     clns_protocol_state: NotRequired[str]
     clns_mtu: NotRequired[int]
     clns_snpa: NotRequired[str]
-    topologies: NotRequired[dict[str, IsisTopologyEntry]]
+    topologies: NotRequired[dict[AddressFamily, IsisTopologyEntry]]
 
 
 class ShowIsisInterfaceResult(TypedDict):
@@ -62,7 +68,7 @@ class ShowIsisInterfaceResult(TypedDict):
     names to their IS-IS interface details.
     """
 
-    instances: dict[str, dict[str, IsisInterfaceEntry]]
+    instances: dict[IsisInstance, dict[InterfaceName, IsisInterfaceEntry]]
 
 
 # Instance header: "IS-IS <tag> Interfaces"
@@ -122,9 +128,6 @@ _HELLO_MULTIPLIER_PATTERN = re.compile(
 _SECTION_BOUNDARY = re.compile(r"^  \S")
 _DEEP_INDENT = re.compile(r"^    ")
 
-# Default instance ID when no header is found.
-_DEFAULT_INSTANCE = "default"
-
 
 @dataclass
 class _ParseState:
@@ -140,7 +143,9 @@ class _ParseState:
 
 
 @register(OS.CISCO_IOSXR, "show isis interface")
-class ShowIsisInterfaceParser(BaseParser["ShowIsisInterfaceResult"]):
+class ShowIsisInterfaceParser(
+    BaseParser["ShowIsisInterfaceResult", "ShowIsisInterfaceResultWithNulls"]
+):
     """Parser for 'show isis interface' command on IOS-XR.
 
     Parses IS-IS interface configuration and state information.
@@ -238,8 +243,7 @@ class ShowIsisInterfaceParser(BaseParser["ShowIsisInterfaceResult"]):
             return
 
         if state.current_instance is None:
-            state.current_instance = _DEFAULT_INSTANCE
-            state.instances[state.current_instance] = {}
+            raise ValueError("Interface before IS-IS instance heading")
 
         cls._save_topology(state)
 

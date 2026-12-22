@@ -1,13 +1,17 @@
 """Parser for 'show platform' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_platform import ShowPlatformResultWithNulls
 
 
 class ShowPlatformNodeEntry(TypedDict):
@@ -19,11 +23,11 @@ class ShowPlatformNodeEntry(TypedDict):
 
 
 # Dict keyed by node name (e.g. '0/RSP0/CPU0') -> node details.
-ShowPlatformResult = dict[str, ShowPlatformNodeEntry]
+ShowPlatformResult = dict[NodeLocation, ShowPlatformNodeEntry]
 
 
 @register(OS.CISCO_IOSXR, "show platform")
-class ShowPlatformParser(BaseParser[ShowPlatformResult]):
+class ShowPlatformParser(BaseParser[ShowPlatformResult, "ShowPlatformResultWithNulls"]):
     """Parser for 'show platform' command on Cisco IOS-XR.
 
     Parses the tabular output of node/slot inventory with type, state,

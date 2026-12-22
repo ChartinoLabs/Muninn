@@ -1,13 +1,19 @@
 """Parse IOS-XR `show ethernet tags`."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ethernet_tags import (
+        ShowEthernetTagsResultWithNulls,
+    )
 
 
 class Tags(TypedDict):
@@ -26,7 +32,7 @@ class Tags(TypedDict):
 class ShowEthernetTagsResult(TypedDict):
     """Tagging by interface."""
 
-    interfaces: dict[str, Tags]
+    interfaces: dict[InterfaceName, Tags]
 
 
 @register(
@@ -34,7 +40,9 @@ class ShowEthernetTagsResult(TypedDict):
     r"show ethernet tags(?: (?P<interface>[a-zA-Z-]+ ?\d\S*))?",
     doc_template="show ethernet tags [<interface>]",
 )
-class ShowEthernetTagsParser(BaseParser[ShowEthernetTagsResult]):
+class ShowEthernetTagsParser(
+    BaseParser[ShowEthernetTagsResult, "ShowEthernetTagsResultWithNulls"]
+):
     """Parse show ethernet tags."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VLAN})

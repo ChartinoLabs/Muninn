@@ -1,13 +1,19 @@
 """Parser for 'show ip ospf summary' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, OspfProcessId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_ospf_summary import (
+        ShowIpOspfSummaryResultWithNulls,
+    )
 
 
 class OspfAreaInfo(TypedDict):
@@ -34,14 +40,16 @@ class OspfInstanceInfo(TypedDict):
     max_lsas: NotRequired[int]
     total_lsas: NotRequired[int]
     type5_external_lsas: NotRequired[int]
-    areas: dict[str, OspfAreaInfo]
+    areas: NotRequired[dict[AreaId, OspfAreaInfo]]
 
 
-ShowIpOspfSummaryResult = dict[str, OspfInstanceInfo]
+ShowIpOspfSummaryResult = dict[OspfProcessId, OspfInstanceInfo]
 
 
 @register(OS.ARISTA_EOS, "show ip ospf summary")
-class ShowIpOspfSummaryParser(BaseParser[ShowIpOspfSummaryResult]):
+class ShowIpOspfSummaryParser(
+    BaseParser[ShowIpOspfSummaryResult, "ShowIpOspfSummaryResultWithNulls"]
+):
     """Parser for 'show ip ospf summary' command on Arista EOS.
 
     Parses OSPF process summary including instance info, SPF timing,
@@ -95,7 +103,6 @@ class ShowIpOspfSummaryParser(BaseParser[ShowIpOspfSummaryResult]):
         info: OspfInstanceInfo = {
             "router_id": match.group("router_id"),
             "vrf": match.group("vrf"),
-            "areas": {},
         }
         if role := match.group("role"):
             info["role"] = role
@@ -105,6 +112,7 @@ class ShowIpOspfSummaryParser(BaseParser[ShowIpOspfSummaryResult]):
     def _parse_instance_detail(cls, line: str, inst: OspfInstanceInfo) -> None:
         """Parse SPF timing, LSA counts, and area lines into an instance dict."""
         if cls._AREA_HEADER.match(line):
+            inst.setdefault("areas", {})
             return
 
         if match := cls._TIME_SINCE_SPF.match(line):
@@ -122,7 +130,7 @@ class ShowIpOspfSummaryParser(BaseParser[ShowIpOspfSummaryResult]):
 
         if match := cls._AREA_LINE.match(line):
             area_id = match.group("area_id")
-            inst["areas"][area_id] = OspfAreaInfo(
+            inst.setdefault("areas", {})[area_id] = OspfAreaInfo(
                 type=match.group("type"),
                 interfaces=int(match.group("intf")),
                 neighbors=int(match.group("nbrs")),

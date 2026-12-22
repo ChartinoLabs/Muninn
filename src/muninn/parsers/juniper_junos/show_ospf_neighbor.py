@@ -1,13 +1,19 @@
 """Parser for 'show ospf neighbor' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ospf_neighbor import (
+        ShowOspfNeighborResultWithNulls,
+    )
 
 
 class OspfNeighborEntry(TypedDict):
@@ -36,7 +42,7 @@ class ShowOspfNeighborResult(TypedDict):
     Top-level dict-of-dicts keyed by neighbor address.
     """
 
-    neighbors: dict[str, OspfNeighborEntry]
+    neighbors: dict[NeighborAddress, OspfNeighborEntry]
 
 
 # Junos 'show ospf neighbor' output format:
@@ -56,7 +62,9 @@ _PROMPT_PATTERN = re.compile(r"^\{.+\}\s*$")
 
 
 @register(OS.JUNIPER_JUNOS, "show ospf neighbor")
-class ShowOspfNeighborParser(BaseParser[ShowOspfNeighborResult]):
+class ShowOspfNeighborParser(
+    BaseParser[ShowOspfNeighborResult, "ShowOspfNeighborResultWithNulls"]
+):
     """Parser for 'show ospf neighbor' command on Juniper Junos.
 
     Parses OSPF neighbor adjacency information from the neighbor table.

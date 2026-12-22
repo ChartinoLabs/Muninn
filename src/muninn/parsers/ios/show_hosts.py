@@ -1,12 +1,18 @@
 """Parser for 'show hosts' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_hosts import ShowHostsResultWithNulls
+
+HostName = Annotated[str, SchemaDoc("Hostname.")]
 
 _VIEW_RE = re.compile(r"^Name lookup view:\s*(?P<view>.+?)\s*$")
 _DEFAULT_DOMAIN_RE = re.compile(r"^Default domain is\s+(?P<domain>\S+)\s*$")
@@ -55,13 +61,13 @@ class HostEntry(TypedDict):
 class ShowHostsResult(TypedDict):
     """Schema for 'show hosts' parsed output."""
 
-    permanent_hosts: NotRequired[dict[str, HostEntry]]
+    permanent_hosts: NotRequired[dict[HostName, HostEntry]]
     name_lookup_view: NotRequired[str]
     default_domain: NotRequired[str]
     domain_list: NotRequired[list[str]]
-    domain_lookup_enabled: bool
-    name_servers: list[str]
-    hosts: dict[str, HostEntry]
+    domain_lookup_enabled: NotRequired[bool]
+    name_servers: NotRequired[list[str]]
+    hosts: NotRequired[dict[HostName, HostEntry]]
 
 
 def _parse_name_servers(raw: str) -> list[str]:
@@ -133,11 +139,7 @@ class _ParseState:
     )
 
     def __init__(self) -> None:
-        self.result: dict = {
-            "domain_lookup_enabled": False,
-            "name_servers": [],
-            "hosts": {},
-        }
+        self.result: dict = {}
         self.hosts: dict[str, HostEntry] = {}
         self.last_host: str | None = None
         self.in_codes_block = False
@@ -232,7 +234,7 @@ def _try_host_row(
 
 
 @register(OS.CISCO_IOS, "show hosts")
-class ShowHostsParser(BaseParser[ShowHostsResult]):
+class ShowHostsParser(BaseParser[ShowHostsResult, "ShowHostsResultWithNulls"]):
     r"""Parser for 'show hosts' command on IOS.
 
     Extracts DNS resolver configuration (view name, default domain, name
@@ -283,7 +285,8 @@ class ShowHostsParser(BaseParser[ShowHostsResult]):
             msg = "No 'show hosts' content recognized in output"
             raise ValueError(msg)
 
-        state.result["hosts"] = state.hosts
+        if state.in_host_table:
+            state.result["hosts"] = state.hosts
         permanent = {
             name: row for name, row in state.hosts.items() if "perm" in row["flags"]
         }

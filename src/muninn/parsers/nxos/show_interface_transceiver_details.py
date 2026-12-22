@@ -2,13 +2,21 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_transceiver_details import (
+        ShowInterfaceTransceiverDetailsResultWithNulls,
+    )
+
+FiberType = Annotated[str, SchemaDoc("Fiber type, such as `50/125um OM3 fiber`.")]
 
 
 class DiagnosticReading(TypedDict):
@@ -25,12 +33,12 @@ class TransceiverDetailEntry(TypedDict):
     """Schema for a single interface transceiver detail entry."""
 
     type: str
-    name: str
-    part_number: str
-    revision: str
-    serial_number: str
+    name: NotRequired[str]
+    part_number: NotRequired[str]
+    revision: NotRequired[str]
+    serial_number: NotRequired[str]
     nominal_bitrate_mbps: NotRequired[int]
-    link_lengths: NotRequired[dict[str, str]]
+    link_lengths: NotRequired[dict[FiberType, str]]
     cisco_id: NotRequired[str]
     cisco_extended_id: NotRequired[str]
     cisco_part_number: NotRequired[str]
@@ -48,7 +56,7 @@ class TransceiverDetailEntry(TypedDict):
 class ShowInterfaceTransceiverDetailsResult(TypedDict):
     """Schema for 'show interface transceiver details' parsed output."""
 
-    interfaces: dict[str, TransceiverDetailEntry]
+    interfaces: dict[InterfaceName, TransceiverDetailEntry]
 
 
 # Pattern to match interface header lines like "Ethernet1/1" or "Eth1/17"
@@ -286,13 +294,7 @@ def _handle_identification(
 
     # "type" initialises the entry
     if mapped_key == "type" and state.current_entry is None:
-        state.current_entry = TransceiverDetailEntry(
-            type=raw_value,
-            name="",
-            part_number="",
-            revision="",
-            serial_number="",
-        )
+        state.current_entry = TransceiverDetailEntry(type=raw_value)
         return True
 
     if state.current_entry is None:
@@ -326,7 +328,10 @@ def _process_line(stripped: str, state: _ParseState) -> None:
 
 @register(OS.CISCO_NXOS, "show interface transceiver details")
 class ShowInterfaceTransceiverDetailsParser(
-    BaseParser[ShowInterfaceTransceiverDetailsResult],
+    BaseParser[
+        ShowInterfaceTransceiverDetailsResult,
+        "ShowInterfaceTransceiverDetailsResultWithNulls",
+    ],
 ):
     """Parser for 'show interface transceiver details' on NX-OS.
 

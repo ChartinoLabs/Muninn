@@ -2,12 +2,18 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_arp_traffic_detail import (
+        ShowArpTrafficDetailResultWithNulls,
+    )
 
 
 class Statistics(TypedDict, total=False):
@@ -42,7 +48,7 @@ class Statistics(TypedDict, total=False):
 class ShowArpTrafficDetailResult(TypedDict):
     """ARP statistics by location."""
 
-    nodes: dict[str, Statistics]
+    nodes: dict[NodeLocation, Statistics]
 
 
 _CACHE = {"Dynamic", "Alias", "Interface", "Standby", "Static", "DHCP"}
@@ -122,7 +128,9 @@ def _named_counts(label: str, values: str, stats: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show arp traffic detail")
-class ShowArpTrafficDetailParser(BaseParser[ShowArpTrafficDetailResult]):
+class ShowArpTrafficDetailParser(
+    BaseParser[ShowArpTrafficDetailResult, "ShowArpTrafficDetailResultWithNulls"]
+):
     """Parse show arp traffic detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})

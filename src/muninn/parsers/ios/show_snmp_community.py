@@ -1,12 +1,19 @@
 """Parser for 'show snmp community' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_snmp_community import ShowSnmpCommunityResultWithNulls
+
+
+CommunityName = Annotated[str, SchemaDoc("SNMP community name.")]
 
 
 class SnmpCommunityEntry(TypedDict):
@@ -21,7 +28,7 @@ class SnmpCommunityEntry(TypedDict):
 class ShowSnmpCommunityResult(TypedDict):
     """Schema for 'show snmp community' parsed output."""
 
-    communities: dict[str, SnmpCommunityEntry]
+    communities: dict[CommunityName, SnmpCommunityEntry]
 
 
 _NAME_PATTERN = re.compile(r"^Community\s+name:\s*(?P<name>\S+)$")
@@ -72,7 +79,9 @@ def parse_snmp_community_block(block: str) -> tuple[str, SnmpCommunityEntry] | N
 
 
 @register(OS.CISCO_IOS, "show snmp community")
-class ShowSnmpCommunityParser(BaseParser[ShowSnmpCommunityResult]):
+class ShowSnmpCommunityParser(
+    BaseParser[ShowSnmpCommunityResult, "ShowSnmpCommunityResultWithNulls"]
+):
     """Parser for 'show snmp community' command.
 
     Example output:

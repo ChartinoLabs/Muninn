@@ -1,12 +1,23 @@
 """Parse IOS-XR NP traffic manager counters for one location."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_np_tm_counters_all_location import (
+        ShowControllersNpTmCountersResultWithNulls,
+    )
+
+TrafficManager = Annotated[
+    str,
+    SchemaDoc("Network processor and traffic manager numbers, such as `NP 0 TM 0`."),
+]
 
 
 class TmCounters(TypedDict):
@@ -18,14 +29,14 @@ class TmCounters(TypedDict):
 
 
 class ShowControllersNpTmCountersResult(TypedDict):
-    """Traffic managers keyed as ``NP<n> TM<n>``."""
+    """Traffic managers keyed as ``NP <n> TM <n>``."""
 
-    node: str
-    tms: dict[str, TmCounters]
+    node: NotRequired[str]
+    tms: dict[TrafficManager, TmCounters]
 
 
 _NODE = re.compile(r"Node: (?P<node>\S+?):?")
-_BLOCK = re.compile(r"==== TM Counters \(NP (?P<np>\d+) TM (?P<tm>\d+)\) ====")
+_BLOCK = re.compile(r"==== TM Counters \((?P<name>NP\s+\d+\s+TM\s+\d+)\) ====")
 _XMT = re.compile(r"xmt paks: (?P<packets>\d+),\s+xmt bytes: (?P<bytes>\d+)")
 _FIELDS = ("xmt_packets", "xmt_bytes", "drop_packets")
 _DROP = re.compile(r"drop paks: (?P<packets>\d+)")
@@ -36,7 +47,9 @@ _DROP = re.compile(r"drop paks: (?P<packets>\d+)")
     r"show controllers np tm counters all location (?P<location>\S+)",
 )
 class ShowControllersNpTmCountersAllLocationParser(
-    BaseParser[ShowControllersNpTmCountersResult],
+    BaseParser[
+        ShowControllersNpTmCountersResult, "ShowControllersNpTmCountersResultWithNulls"
+    ],
 ):
     """Parse each ``TM Counters (NP n TM n)`` block."""
 
@@ -45,7 +58,7 @@ class ShowControllersNpTmCountersAllLocationParser(
     @classmethod
     def parse(cls, output: str) -> ShowControllersNpTmCountersResult:
         """Parse the node and every traffic manager block."""
-        node = ""
+        node = None
         blocks: dict[str, dict[str, int]] = {}
         current: dict[str, int] | None = None
         for raw in output.splitlines():
@@ -54,7 +67,7 @@ class ShowControllersNpTmCountersAllLocationParser(
                 node = match["node"]
             elif match := _BLOCK.fullmatch(line):
                 current = {}
-                blocks[f"NP{match['np']} TM{match['tm']}"] = current
+                blocks[match["name"]] = current
             elif current is None:
                 continue
             elif match := _XMT.fullmatch(line):
@@ -77,4 +90,7 @@ class ShowControllersNpTmCountersAllLocationParser(
             )
             for key, v in blocks.items()
         }
-        return ShowControllersNpTmCountersResult(node=node, tms=tms)
+        result = ShowControllersNpTmCountersResult(tms=tms)
+        if node is not None:
+            result["node"] = node
+        return result

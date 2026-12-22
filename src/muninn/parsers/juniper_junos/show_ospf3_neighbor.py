@@ -1,13 +1,19 @@
 """Parser for 'show ospf3 neighbor' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import NeighborRouterId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_ospf3_neighbor import (
+        ShowOspf3NeighborResultWithNulls,
+    )
 
 
 class Ospf3NeighborEntry(TypedDict):
@@ -38,7 +44,7 @@ class ShowOspf3NeighborResult(TypedDict):
     Top-level dict-of-dicts keyed by neighbor router ID.
     """
 
-    neighbors: dict[str, Ospf3NeighborEntry]
+    neighbors: dict[NeighborRouterId, Ospf3NeighborEntry]
 
 
 # Junos 'show ospf3 neighbor' output format:
@@ -62,7 +68,9 @@ _PROMPT_PATTERN = re.compile(r"^\{.+\}\s*$")
 
 
 @register(OS.JUNIPER_JUNOS, "show ospf3 neighbor")
-class ShowOspf3NeighborParser(BaseParser[ShowOspf3NeighborResult]):
+class ShowOspf3NeighborParser(
+    BaseParser[ShowOspf3NeighborResult, "ShowOspf3NeighborResultWithNulls"]
+):
     """Parser for 'show ospf3 neighbor' command on Juniper Junos.
 
     Parses OSPFv3 neighbor adjacency information from the neighbor table.

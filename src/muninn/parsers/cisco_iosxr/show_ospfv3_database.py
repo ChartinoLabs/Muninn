@@ -1,16 +1,23 @@
 """IOS-XR OSPFv3 database tables."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._ospf import insert, logical_lines, sections, tables
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospfv3_database import DatabasesWithNulls
+
+LsaId = Annotated[str, SchemaDoc("Fragment ID or link ID from the column after Seq#.")]
+LsaType = Annotated[str, SchemaDoc("LSA type from the area heading, such as `Router`.")]
 
 
 class Lsa(TypedDict):
@@ -25,20 +32,20 @@ class Lsa(TypedDict):
     reference_ls_id: NotRequired[int]
 
 
-Table = dict[str, dict[str, Lsa]]
+Table = dict[AdvertisingRouter, dict[LsaId, Lsa]]
 
 
 class Database(TypedDict):
     """Area tables by type, advertising router and fragment or link ID."""
 
     router_id: str
-    areas: dict[str, dict[str, Table]]
+    areas: NotRequired[dict[AreaId, dict[LsaType, Table]]]
 
 
 class Databases(TypedDict):
     """OSPFv3 databases by process."""
 
-    processes: dict[str, Database]
+    processes: dict[OspfProcessId, Database]
 
 
 def _columns(kind: str, line: str) -> list[str]:
@@ -93,14 +100,14 @@ def parse_database(output: str) -> Databases:
         "OSPFv3 Router with ID",
         rf"OSPFv3 Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\S+)\)",
     ):
-        db = Database(router_id=header[1], areas={})
+        db = Database(router_id=header[1])
         insert(result["processes"], header[2], db)
         for kind, area, rows in tables(body):
             if kind not in {"Router", "Link (Type-8)", "Intra Area Prefix"}:
                 continue
             if not area:
                 raise ValueError(f"Missing area for {kind}")
-            table = db["areas"].setdefault(area, {}).setdefault(kind, {})
+            table = db.setdefault("areas", {}).setdefault(area, {}).setdefault(kind, {})
             for line in rows:
                 if re.match(
                     rf"{IPV4_ADDRESS}(?:\s|$)|\S+\s+\d+\s+0x[\da-fA-F]+\s+\d+(?:\s|$)",
@@ -117,7 +124,7 @@ def parse_database(output: str) -> Databases:
     r"show ospfv3(?: (?P<process_id>\S+))? database",
     doc_template="show ospfv3 [<process-id>] database",
 )
-class ShowOspfv3DatabaseParser(BaseParser[Databases]):
+class ShowOspfv3DatabaseParser(BaseParser[Databases, "DatabasesWithNulls"]):
     """Parse show ospfv3 database output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

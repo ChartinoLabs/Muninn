@@ -1,12 +1,18 @@
 """Parser for 'show vlan id 1-4093 vn-segment' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vlan_id_vn_segment import (
+        ShowVlanIdVnSegmentResultWithNulls,
+    )
 
 
 class VlanSegmentEntry(TypedDict):
@@ -19,11 +25,13 @@ class VlanSegmentEntry(TypedDict):
 class ShowVlanIdVnSegmentResult(TypedDict):
     """Schema for 'show vlan id 1-4093 vn-segment' parsed output."""
 
-    vlans: dict[str, VlanSegmentEntry]
+    vlans: dict[VlanId, VlanSegmentEntry]
 
 
 @register(OS.CISCO_NXOS, "show vlan id 1-4093 vn-segment")
-class ShowVlanIdVnSegmentParser(BaseParser[ShowVlanIdVnSegmentResult]):
+class ShowVlanIdVnSegmentParser(
+    BaseParser[ShowVlanIdVnSegmentResult, "ShowVlanIdVnSegmentResultWithNulls"]
+):
     """Parser for 'show vlan id 1-4093 vn-segment' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

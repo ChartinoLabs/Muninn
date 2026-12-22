@@ -1,13 +1,21 @@
 """Parse IOS XR show flow monitor-map <map>."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._flow import fields as _fields
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_flow_monitor_map import (
+        ShowFlowMonitorMapResultWithNulls,
+    )
+
+MonitorName = Annotated[str, SchemaDoc("Flow monitor name.")]
 
 
 class MonitorMap(TypedDict, total=False):
@@ -51,13 +59,15 @@ def _monitor(block: str) -> MonitorMap:
 
 @register(OS.CISCO_IOSXR, "show flow monitor-map")
 @register(OS.CISCO_IOSXR, r"show flow monitor-map (?P<map>\S+)")
-class ShowFlowMonitorMapParser(BaseParser[dict[str, MonitorMap]]):
+class ShowFlowMonitorMapParser(
+    BaseParser[dict[MonitorName, MonitorMap], "ShowFlowMonitorMapResultWithNulls"]
+):
     """Read flow records, exporter bindings and cache settings."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, MonitorMap]:
+    def parse(cls, output: str) -> dict[MonitorName, MonitorMap]:
         """Read flow records, exporter bindings and cache settings."""
         result: dict[str, MonitorMap] = {}
         for block in re.split(r"(?m)(?=^Flow Monitor Map\s*:)", output):

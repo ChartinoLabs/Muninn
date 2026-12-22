@@ -1,12 +1,29 @@
 """Parser for 'show isis database detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import IsisInstance, Prefix, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_database_detail import (
+        ShowIsisDatabaseDetailResultWithNulls,
+    )
+
+MetricTopology = Annotated[
+    str, SchemaDoc("IS-IS topology name or `Standard` when no topology is shown.")
+]
+LspOrigin = Annotated[
+    str, SchemaDoc("IS-IS system ID or hostname followed by the pseudonode ID.")
+]
+LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
+LevelLabel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
 
 
 class IsisIsNeighborEntry(TypedDict):
@@ -49,9 +66,15 @@ class IsisLspEntry(IsisLspHeader):
     hostname: NotRequired[str]
     lsp_mtu: NotRequired[int]
     mt: NotRequired[list[str]]
-    is_neighbors: NotRequired[dict[str, dict[str, IsisIsNeighborEntry]]]
-    ip_reachability: NotRequired[dict[str, dict[str, IsisReachabilityEntry]]]
-    ipv6_reachability: NotRequired[dict[str, dict[str, IsisReachabilityEntry]]]
+    is_neighbors: NotRequired[
+        dict[MetricTopology, dict[LspOrigin, IsisIsNeighborEntry]]
+    ]
+    ip_reachability: NotRequired[
+        dict[MetricTopology, dict[Prefix, IsisReachabilityEntry]]
+    ]
+    ipv6_reachability: NotRequired[
+        dict[MetricTopology, dict[Prefix, IsisReachabilityEntry]]
+    ]
 
 
 class ShowIsisDatabaseDetailResult(TypedDict):
@@ -61,9 +84,9 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     and LSP entries keyed by LSPID. LSP counts are keyed by instance and level.
     """
 
-    instances: dict[str, dict[str, dict[str, IsisLspEntry]]]
-    total_lsp_count: NotRequired[dict[str, dict[str, int]]]
-    local_lsp_count: NotRequired[dict[str, dict[str, int]]]
+    instances: dict[IsisInstance, dict[LevelLabel, dict[LspId, IsisLspEntry]]]
+    total_lsp_count: NotRequired[dict[IsisInstance, dict[LevelLabel, int]]]
+    local_lsp_count: NotRequired[dict[IsisInstance, dict[LevelLabel, int]]]
 
 
 # Database header: "IS-IS <instance> (Level-X) Link State Database"
@@ -206,11 +229,13 @@ def _parse_metric_tlv(line: str, lsp: IsisLspEntry) -> bool:
 
 def _record_lsp_counts(
     match: re.Match[str],
-    instance: str,
+    instance: str | None,
     total_counts: dict[str, dict[str, int]],
     local_counts: dict[str, dict[str, int]],
 ) -> None:
     """Record total and local LSP counts from a footer match."""
+    if instance is None:
+        raise ValueError("LSP count before IS-IS database heading")
     level = match.group("level")
     total_counts.setdefault(instance, {})[level] = int(match.group("count"))
     local_raw = match.group("local_count")
@@ -219,7 +244,9 @@ def _record_lsp_counts(
 
 
 @register(OS.CISCO_IOSXR, "show isis database detail")
-class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
+class ShowIsisDatabaseDetailParser(
+    BaseParser["ShowIsisDatabaseDetailResult", "ShowIsisDatabaseDetailResultWithNulls"]
+):
     """Parser for 'show isis database detail' command on IOS-XR.
 
     Parses the IS-IS link state database detail output including LSP headers
@@ -268,9 +295,8 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
 
             lsp_match = _LSP_PATTERN.match(line)
             if lsp_match:
-                current_instance, current_level = cls._ensure_context(
-                    current_instance, current_level, instances
-                )
+                if current_instance is None or current_level is None:
+                    raise ValueError("LSP before IS-IS database heading")
                 lsp_id, current_lsp = _build_lsp_entry(lsp_match)
                 if lsp_id in instances[current_instance][current_level]:
                     msg = f"Duplicate LSP ID {lsp_id}"
@@ -282,7 +308,7 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
             if total_match:
                 _record_lsp_counts(
                     total_match,
-                    current_instance or "default",
+                    current_instance,
                     total_lsp_count,
                     local_lsp_count,
                 )
@@ -314,16 +340,3 @@ class ShowIsisDatabaseDetailParser(BaseParser["ShowIsisDatabaseDetailResult"]):
         if local_lsp_count:
             result["local_lsp_count"] = local_lsp_count
         return result
-
-    @staticmethod
-    def _ensure_context(
-        current_instance: str | None,
-        current_level: str | None,
-        instances: dict[str, dict[str, dict[str, IsisLspEntry]]],
-    ) -> tuple[str, str]:
-        """Ensure instance/level context exists, defaulting if needed."""
-        if current_instance is None or current_level is None:
-            current_instance = "default"
-            current_level = "Level-2"
-            instances.setdefault(current_instance, {}).setdefault(current_level, {})
-        return current_instance, current_level

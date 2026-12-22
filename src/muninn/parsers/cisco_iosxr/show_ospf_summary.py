@@ -1,14 +1,22 @@
 """OSPF summary counts."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import OspfProcessId, SchemaDoc, VrfNameOrDefault
 from muninn.tags import ParserTag
 
 from ._ospf import fields, insert, logical_lines, sections
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ospf_summary import SummariesWithNulls
+
+SummaryType = Annotated[
+    str, SchemaDoc("LSA type from the summary table, such as `Summary Net`.")
+]
 
 
 class Summary(TypedDict, total=False):
@@ -21,7 +29,7 @@ class Summary(TypedDict, total=False):
     adjacent_neighbors: int
     neighbors: int
     areas: int
-    lsa_counts: dict[str, int]
+    lsa_counts: dict[SummaryType, int]
 
 
 _SUMMARY = {
@@ -38,7 +46,7 @@ _SUMMARY = {
 class Summaries(TypedDict):
     """Summaries by VRF and process."""
 
-    vrfs: dict[str, dict[str, Summary]]
+    vrfs: dict[VrfNameOrDefault, dict[OspfProcessId, Summary]]
 
 
 def _counts(entry: Summary, body: list[str]) -> None:
@@ -82,7 +90,7 @@ def parse_summary(output: str) -> Summaries:
     r"show ospf (?P<process_id>(?!database )\S+)(?: vrf (?P<vrf>\S+))? summary",
     doc_template="show ospf <process-id> [vrf <vrf>] summary",
 )
-class ShowOspfSummaryParser(BaseParser[Summaries]):
+class ShowOspfSummaryParser(BaseParser[Summaries, "SummariesWithNulls"]):
     """Parse show ospf summary output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

@@ -1,12 +1,24 @@
 """Parser for 'show ip sla responder' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_sla_responder import (
+        ShowIpSlaResponderResultWithNulls,
+    )
+
+ResponderProtocol = Annotated[
+    str, SchemaDoc("Responder protocol, either `udpEcho` or `tcpConnect`.")
+]
+ListenerAddress = Annotated[str, SchemaDoc("IP address the responder listens on.")]
+ListenerPort = Annotated[str, SchemaDoc("Port number the responder listens on.")]
 
 
 class PermanentResponder(TypedDict):
@@ -48,7 +60,10 @@ class ShowIpSlaResponderResult(TypedDict):
     control_v2_messages_received: NotRequired[int]
     control_v2_errors: NotRequired[int]
     permanent_responders: NotRequired[
-        dict[str, dict[str, dict[str, PermanentResponder]]]
+        dict[
+            ResponderProtocol,
+            dict[ListenerAddress, dict[ListenerPort, PermanentResponder]],
+        ]
     ]
     general_responder_enabled: bool
     general_responder_control_port: NotRequired[int]
@@ -57,7 +72,9 @@ class ShowIpSlaResponderResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ip sla responder")
-class ShowIpSlaResponderParser(BaseParser[ShowIpSlaResponderResult]):
+class ShowIpSlaResponderParser(
+    BaseParser[ShowIpSlaResponderResult, "ShowIpSlaResponderResultWithNulls"]
+):
     """Parser for 'show ip sla responder' command on IOS-XE.
 
     Parses the IP SLA responder global status output. The command reports

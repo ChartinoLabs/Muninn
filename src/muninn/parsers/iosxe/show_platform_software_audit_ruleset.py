@@ -1,12 +1,21 @@
 """Parser for 'show platform software audit ruleset' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_software_audit_ruleset import (
+        ShowPlatformSoftwareAuditRulesetResultWithNulls,
+    )
+
+
+RulesetName = Annotated[str, SchemaDoc("Audit ruleset name.")]
 
 
 class RulesetEntry(TypedDict):
@@ -18,7 +27,7 @@ class RulesetEntry(TypedDict):
 class ShowPlatformSoftwareAuditRulesetResult(TypedDict):
     """Schema for 'show platform software audit ruleset' parsed output."""
 
-    rulesets: dict[str, RulesetEntry]
+    rulesets: dict[RulesetName, RulesetEntry]
 
 
 # Matches a ruleset name line, e.g. "    user_group_config_files :"
@@ -30,7 +39,10 @@ _RULE_LINE = re.compile(r"^\s+:\s{4}(?P<rule>.+?)\s*$")
 
 @register(OS.CISCO_IOSXE, "show platform software audit ruleset")
 class ShowPlatformSoftwareAuditRulesetParser(
-    BaseParser[ShowPlatformSoftwareAuditRulesetResult],
+    BaseParser[
+        ShowPlatformSoftwareAuditRulesetResult,
+        "ShowPlatformSoftwareAuditRulesetResultWithNulls",
+    ],
 ):
     """Parser for 'show platform software audit ruleset' command.
 

@@ -1,14 +1,20 @@
 """Parse IOS-XR `show lldp interface`."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp_interface import (
+        ShowLldpInterfaceResultWithNulls,
+    )
 
 
 class Interface(TypedDict, total=False):
@@ -23,7 +29,7 @@ class Interface(TypedDict, total=False):
 class ShowLldpInterfaceResult(TypedDict):
     """LLDP settings by interface."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 def _is_interface(name: str) -> bool:
@@ -38,7 +44,9 @@ def _is_interface(name: str) -> bool:
     r"show lldp interface(?: (?P<interface>[a-zA-Z-]+ ?\d\S*))?",
     doc_template="show lldp interface [<interface>]",
 )
-class ShowLldpInterfaceParser(BaseParser[ShowLldpInterfaceResult]):
+class ShowLldpInterfaceParser(
+    BaseParser[ShowLldpInterfaceResult, "ShowLldpInterfaceResultWithNulls"]
+):
     """Parse show lldp interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

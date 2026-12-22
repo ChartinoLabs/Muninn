@@ -1,13 +1,21 @@
 """Parser for 'show ip bgp' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_bgp import ShowIpBgpResultWithNulls
+
+Network = Annotated[
+    str, SchemaDoc("Advertised IPv4 network with or without a prefix length.")
+]
 
 
 class PathEntry(TypedDict):
@@ -20,7 +28,7 @@ class PathEntry(TypedDict):
     locprf: NotRequired[int]
     weight: int
     as_path: NotRequired[str]
-    origin: str
+    origin: NotRequired[str]
 
 
 class RouteEntry(TypedDict):
@@ -34,19 +42,19 @@ class AddressFamilyEntry(TypedDict):
 
     table_version: int
     router_id: str
-    routes: dict[str, RouteEntry]
+    routes: dict[Network, RouteEntry]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 class ShowIpBgpResult(TypedDict):
     """Schema for 'show ip bgp' parsed output on IOS-XE."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # --- Header and column patterns ---
@@ -216,8 +224,9 @@ def _build_path_entry(
         "status_codes": status_codes,
         "next_hop": next_hop,
         "weight": weight,
-        "origin": origin,
     }
+    if origin:
+        entry["origin"] = origin
     if path_type:
         entry["path_type"] = path_type
     if as_path:
@@ -391,7 +400,7 @@ def _parse_routes(
 
 @register(OS.CISCO_IOSXE, "show ip bgp")
 @register(OS.CISCO_IOSXE, r"show ip bgp regexp (?P<pattern>.*)")
-class ShowIpBgpParser(BaseParser["ShowIpBgpResult"]):
+class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):
     """Parser for 'show ip bgp' command on IOS-XE.
 
     Example output:

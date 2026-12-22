@@ -1,13 +1,20 @@
 """Parser for 'show mac all' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_mac_all import ShowMacAllResultWithNulls
+
+
+MacAddress = Annotated[str, SchemaDoc("MAC address as printed.")]
 
 
 class MacEntry(TypedDict):
@@ -24,11 +31,11 @@ class MacEntry(TypedDict):
 class ShowMacAllResult(TypedDict):
     """Schema for 'show mac all' parsed output."""
 
-    max_entries: int
-    default_timeout: int
-    total_entries: int
-    total_entries_shown: int
-    entries: dict[str, MacEntry]
+    max_entries: NotRequired[int]
+    default_timeout: NotRequired[int]
+    total_entries: NotRequired[int]
+    total_entries_shown: NotRequired[int]
+    entries: dict[MacAddress, MacEntry]
 
 
 # Map single-character status codes to human-readable descriptions
@@ -40,7 +47,7 @@ _STATUS_MAP: dict[str, str] = {
 
 
 @register(OS.PALOALTO_PANOS, "show mac all")
-class ShowMacAllParser(BaseParser[ShowMacAllResult]):
+class ShowMacAllParser(BaseParser[ShowMacAllResult, "ShowMacAllResultWithNulls"]):
     """Parser for 'show mac all' command on Palo Alto PAN-OS.
 
     Parses the tabular MAC address output into a dictionary keyed by
@@ -125,10 +132,4 @@ class ShowMacAllParser(BaseParser[ShowMacAllResult]):
             msg = "No valid MAC entries found in output"
             raise ValueError(msg)
 
-        return ShowMacAllResult(
-            max_entries=header.get("max_entries", 0),
-            default_timeout=header.get("default_timeout", 0),
-            total_entries=header.get("total_entries", 0),
-            total_entries_shown=header.get("total_entries_shown", 0),
-            entries=entries,
-        )
+        return {**header, "entries": entries}

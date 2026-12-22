@@ -1,12 +1,15 @@
 """Parser for 'show logging' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_logging import ShowLoggingResultWithNulls
 
 
 class LogEntry(TypedDict):
@@ -29,7 +32,7 @@ class ShowLoggingResult(TypedDict):
     overruns: int
 
     # Console logging
-    console_logging_enabled: bool
+    console_logging_enabled: NotRequired[bool]
     console_logging_level: NotRequired[str]
     console_logging_messages_logged: NotRequired[int]
 
@@ -47,11 +50,11 @@ class ShowLoggingResult(TypedDict):
     buffer_size_bytes: NotRequired[int]
 
     # Log entries from the buffer
-    log_entries: list[LogEntry]
+    log_entries: NotRequired[list[LogEntry]]
 
 
 @register(OS.CISCO_IOSXR, "show logging")
-class ShowLoggingParser(BaseParser[ShowLoggingResult]):
+class ShowLoggingParser(BaseParser[ShowLoggingResult, "ShowLoggingResultWithNulls"]):
     """Parser for 'show logging' command on Cisco IOS-XR.
 
     Parses logging configuration (console, monitor, trap, buffer levels)
@@ -196,6 +199,11 @@ class ShowLoggingParser(BaseParser[ShowLoggingResult]):
             msg = "Could not parse syslog logging status from output"
             raise ValueError(msg)
 
-        result["log_entries"] = log_entries
+        if (
+            log_entries
+            or "buffer_size_bytes" in result
+            or result.get("buffer_logging_messages_logged") == 0
+        ):
+            result["log_entries"] = log_entries
 
         return cast(ShowLoggingResult, result)

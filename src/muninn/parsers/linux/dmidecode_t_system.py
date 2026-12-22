@@ -1,12 +1,15 @@
 """Parser for 'dmidecode -t system' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.dmidecode_t_system import DmidecodeSystemResultWithNulls
 
 # Sentinels that mean "no value" in dmidecode output.
 _NO_VALUE_SENTINELS = frozenset({"Not Specified", "Not Present", "Unknown", ""})
@@ -237,7 +240,9 @@ def _build_result(sections: dict[str, list[str]]) -> dict[str, object]:
 
 
 @register(OS.LINUX, "dmidecode -t system")
-class DmidecodeSystemParser(BaseParser[DmidecodeSystemResult]):
+class DmidecodeSystemParser(
+    BaseParser[DmidecodeSystemResult, "DmidecodeSystemResultWithNulls"]
+):
     """Parser for 'dmidecode -t system' command on Linux.
 
     Parses system hardware information including manufacturer, product name,

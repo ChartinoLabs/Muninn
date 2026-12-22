@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_vrf_all_all_neighbors import (
+        ShowBgpVrfAllAllNeighborsResultWithNulls,
+    )
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -93,7 +99,7 @@ class NeighborEntry(TypedDict):
     last_reset_by_peer: NotRequired[str]
     last_reset_by_peer_reason: NotRequired[str]
     message_stats: NotRequired[MessageStats]
-    address_families: dict[str, AddressFamilyInfo]
+    address_families: NotRequired[dict[AddressFamily, AddressFamilyInfo]]
     local_host: NotRequired[str]
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
@@ -104,7 +110,7 @@ class NeighborEntry(TypedDict):
 class ShowBgpVrfAllAllNeighborsResult(TypedDict):
     """Schema for 'show bgp vrf all all neighbors' parsed output on NX-OS."""
 
-    vrfs: dict[str, dict[str, NeighborEntry]]
+    vrfs: dict[VrfName, dict[NeighborAddress, NeighborEntry]]
 
 
 # ---------------------------------------------------------------------------
@@ -452,7 +458,9 @@ def _try_parse_transport_fields(line: str, entry: NeighborEntry) -> bool:
 
     m = _BFD_CONFIGURED_STATE_RE.match(line)
     if m:
-        entry["bfd_enabled"] = True
+        admin = m.group("admin").lower()
+        if admin in ("enabled", "disabled"):
+            entry["bfd_enabled"] = admin == "enabled"
         entry["bfd_state"] = m.group("state")
         return True
 
@@ -550,7 +558,6 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
         "remote_as": int(header_m.group("remote_as")),
         "link_type": header_m.group("link_type"),
         "peer_index": int(header_m.group("peer_index")),
-        "address_families": {},
     }
     if header_m.group("local_as"):
         entry["local_as"] = int(header_m.group("local_as"))
@@ -670,7 +677,9 @@ def _split_neighbor_blocks(
 
 @register(OS.CISCO_NXOS, "show bgp vrf all all neighbors")
 class ShowBgpVrfAllAllNeighborsParser(
-    BaseParser["ShowBgpVrfAllAllNeighborsResult"],
+    BaseParser[
+        "ShowBgpVrfAllAllNeighborsResult", "ShowBgpVrfAllAllNeighborsResultWithNulls"
+    ],
 ):
     """Parser for 'show bgp vrf all all neighbors' on NX-OS.
 

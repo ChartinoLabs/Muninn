@@ -1,13 +1,21 @@
 """Parser for 'show ip ospf fast-reroute' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_fast_reroute import (
+        ShowIpOspfFastRerouteResultWithNulls,
+    )
+
+TiebreakerName = Annotated[str, SchemaDoc("Fast reroute tiebreaker name.")]
 
 # Header line: OSPF Router with ID (X.X.X.X) (Process ID N)
 _PROCESS_HEADER_RE = re.compile(
@@ -42,21 +50,21 @@ class AreaFrrEntry(TypedDict):
     """Schema for per-area fast-reroute configuration."""
 
     topology: NotRequired[str]
-    tiebreakers: NotRequired[dict[str, TiebreakerEntry]]
+    tiebreakers: NotRequired[dict[TiebreakerName, TiebreakerEntry]]
 
 
 class ProcessEntry(TypedDict):
     """Schema for a single OSPF process fast-reroute state."""
 
     router_id: str
-    configured: bool
-    areas: NotRequired[dict[str, AreaFrrEntry]]
+    configured: NotRequired[bool]
+    areas: NotRequired[dict[AreaId, AreaFrrEntry]]
 
 
 class ShowIpOspfFastRerouteResult(TypedDict):
     """Schema for 'show ip ospf fast-reroute' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 def _try_area_detail(
@@ -98,19 +106,20 @@ def _try_area_detail(
 def _finalize_process(
     processes: dict[str, ProcessEntry],
     pid: str,
-    configured: bool,
+    configured: bool | None,
     areas: dict[str, AreaFrrEntry],
 ) -> None:
     """Finalize a process entry with its configured state and areas."""
     entry = processes[pid]
-    entry["configured"] = configured
+    if configured is not None:
+        entry["configured"] = configured
     if areas:
         entry["areas"] = areas
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf fast-reroute")
 class ShowIpOspfFastRerouteParser(
-    BaseParser[ShowIpOspfFastRerouteResult],
+    BaseParser[ShowIpOspfFastRerouteResult, "ShowIpOspfFastRerouteResultWithNulls"],
 ):
     """Parser for 'show ip ospf fast-reroute' on IOS-XE.
 
@@ -137,7 +146,7 @@ class ShowIpOspfFastRerouteParser(
         current_pid: str | None = None
         current_area: str | None = None
         current_areas: dict[str, AreaFrrEntry] = {}
-        configured = False
+        configured: bool | None = None
 
         for line in output.splitlines():
             header_match = _PROCESS_HEADER_RE.search(line)
@@ -147,17 +156,17 @@ class ShowIpOspfFastRerouteParser(
                 current_pid = header_match.group("process_id")
                 processes[current_pid] = {
                     "router_id": header_match.group("router_id"),
-                    "configured": False,
                 }
                 current_area = None
                 current_areas = {}
-                configured = False
+                configured = None
                 continue
 
             if current_pid is None:
                 continue
 
             if _NOT_CONFIGURED_RE.match(line):
+                configured = False
                 continue
 
             current_area, consumed = _try_area_detail(line, current_area, current_areas)

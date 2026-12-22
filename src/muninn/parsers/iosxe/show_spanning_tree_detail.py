@@ -2,13 +2,23 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_spanning_tree_detail import (
+        ShowSpanningTreeDetailResultWithNulls,
+    )
+
+InstanceName = Annotated[
+    str, SchemaDoc("Spanning tree instance name including the VLAN or MST prefix.")
+]
 
 # --- Per-instance regex patterns ---
 
@@ -169,12 +179,12 @@ _BPDU_RE = re.compile(
 class StpTimes(TypedDict):
     """Schema for the 'Times:' configured/operational time values."""
 
-    hold: int
-    topology_change: int
-    notification: int
-    hello: int
-    max_age: int
-    forward_delay: int
+    hold: NotRequired[int]
+    topology_change: NotRequired[int]
+    notification: NotRequired[int]
+    hello: NotRequired[int]
+    max_age: NotRequired[int]
+    forward_delay: NotRequired[int]
 
 
 class StpTimers(TypedDict):
@@ -189,8 +199,8 @@ class StpTimers(TypedDict):
 class RootInfo(TypedDict):
     """Schema for the 'Current root' / 'Root port' section (non-root only)."""
 
-    priority: int
-    address: str
+    priority: NotRequired[int]
+    address: NotRequired[str]
     cost: NotRequired[int]
     port_num: NotRequired[int]
     port_name: NotRequired[str]
@@ -218,23 +228,23 @@ class PortEntry(TypedDict):
     port_num: int
     status: str
     extra_status: NotRequired[str]
-    port_path_cost: int
-    port_priority: int
-    port_identifier: str
-    designated_root_priority: int
-    designated_root_address: str
-    designated_bridge_priority: int
-    designated_bridge_address: str
-    designated_port_id: str
-    designated_path_cost: int
-    timers: PortTimers
-    forwarding_transitions: int
-    link_type: str
+    port_path_cost: NotRequired[int]
+    port_priority: NotRequired[int]
+    port_identifier: NotRequired[str]
+    designated_root_priority: NotRequired[int]
+    designated_root_address: NotRequired[str]
+    designated_bridge_priority: NotRequired[int]
+    designated_bridge_address: NotRequired[str]
+    designated_port_id: NotRequired[str]
+    designated_path_cost: NotRequired[int]
+    timers: NotRequired[PortTimers]
+    forwarding_transitions: NotRequired[int]
+    link_type: NotRequired[str]
     link_type_extras: NotRequired[list[str]]
     peer: NotRequired[str]
     portfast_mode: NotRequired[str]
     loop_guard: NotRequired[str]
-    bpdu: PortBpdu
+    bpdu: NotRequired[PortBpdu]
 
 
 class InstanceEntry(TypedDict):
@@ -242,29 +252,29 @@ class InstanceEntry(TypedDict):
 
     name: str
     protocol: str
-    bridge_priority: int
-    sys_id_ext: int
-    bridge_address: str
-    hello_time: int
-    max_age: int
-    forward_delay: int
+    bridge_priority: NotRequired[int]
+    sys_id_ext: NotRequired[int]
+    bridge_address: NotRequired[str]
+    hello_time: NotRequired[int]
+    max_age: NotRequired[int]
+    forward_delay: NotRequired[int]
     transmit_hold_count: NotRequired[int]
-    is_root: bool
+    is_root: NotRequired[bool]
     root_info: NotRequired[RootInfo]
-    topology_change_flag: bool
-    topology_detected_flag: bool
-    topology_changes: int
-    last_change: str
+    topology_change_flag: NotRequired[bool]
+    topology_detected_flag: NotRequired[bool]
+    topology_changes: NotRequired[int]
+    last_change: NotRequired[str]
     topology_change_from: NotRequired[str]
-    times: StpTimes
-    timers: StpTimers
-    ports: dict[str, PortEntry]
+    times: NotRequired[StpTimes]
+    timers: NotRequired[StpTimers]
+    ports: NotRequired[dict[InterfaceName, PortEntry]]
 
 
 class ShowSpanningTreeDetailResult(TypedDict):
     """Schema for 'show spanning-tree detail' parsed output."""
 
-    instances: dict[str, InstanceEntry]
+    instances: dict[InstanceName, InstanceEntry]
 
 
 def _split_instance_blocks(output: str) -> list[tuple[str, str, list[str]]]:
@@ -449,7 +459,8 @@ def _consume_instance_line(line: str, instance: dict) -> bool:
         instance["is_root"] = True
         return True
 
-    if _try_parse_root_info(line, instance, is_root=instance["is_root"]):
+    if _try_parse_root_info(line, instance, is_root=instance.get("is_root", False)):
+        instance["is_root"] = False
         return True
 
     for pattern, handler in _INSTANCE_HANDLERS:
@@ -466,8 +477,6 @@ def _parse_instance_header(name: str, protocol: str, lines: list[str]) -> dict:
     instance: dict = {
         "name": name,
         "protocol": protocol,
-        "is_root": False,
-        "ports": {},
     }
 
     for raw_line in lines:
@@ -630,7 +639,9 @@ def _is_no_instance_output(output: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show spanning-tree detail")
-class ShowSpanningTreeDetailParser(BaseParser[ShowSpanningTreeDetailResult]):
+class ShowSpanningTreeDetailParser(
+    BaseParser[ShowSpanningTreeDetailResult, "ShowSpanningTreeDetailResultWithNulls"]
+):
     """Parser for 'show spanning-tree detail' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -666,7 +677,8 @@ class ShowSpanningTreeDetailParser(BaseParser[ShowSpanningTreeDetailResult]):
                 entry = _parse_port_block(block)
                 if entry is not None:
                     ports[entry["name"]] = entry
-            instance["ports"] = ports
+            if ports:
+                instance["ports"] = ports
 
             instances[name] = cast(InstanceEntry, instance)
 

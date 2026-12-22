@@ -1,14 +1,23 @@
 """Parser for 'show isis segment-routing label table' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import IsisInstance, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_segment_routing_label_table import (
+        ShowIsisSegmentRoutingLabelTableResultWithNulls,
+    )
+
+Label = Annotated[str, SchemaDoc("Local MPLS label.")]
+Algorithm = Annotated[str, SchemaDoc("Routing algorithm, such as `SPF`.")]
 
 
 class IsisSegmentRoutingLabelEntry(TypedDict):
@@ -33,10 +42,12 @@ class ShowIsisSegmentRoutingLabelTableResult(TypedDict):
     of label entries keyed by label number (as string).
     """
 
-    instances: dict[str, dict[str, IsisSegmentRoutingLabelEntry]]
+    instances: dict[IsisInstance, dict[Label, IsisSegmentRoutingLabelEntry]]
     # Algorithm tables also expose the set of prefixes without local labels.
-    prefixes: NotRequired[dict[str, dict[str, list[str]]]]
-    local_interfaces: NotRequired[dict[str, dict[str, dict[str, list[str]]]]]
+    prefixes: NotRequired[dict[IsisInstance, dict[Algorithm, list[str]]]]
+    local_interfaces: NotRequired[
+        dict[IsisInstance, dict[Algorithm, dict[Prefix, list[str]]]]
+    ]
 
 
 # Instance header: "IS-IS <instance> IS Label Table"
@@ -77,7 +88,10 @@ def _build_entry(match: re.Match[str]) -> IsisSegmentRoutingLabelEntry:
 
 @register(OS.CISCO_IOSXR, "show isis segment-routing label table")
 class ShowIsisSegmentRoutingLabelTableParser(
-    BaseParser["ShowIsisSegmentRoutingLabelTableResult"],
+    BaseParser[
+        "ShowIsisSegmentRoutingLabelTableResult",
+        "ShowIsisSegmentRoutingLabelTableResultWithNulls",
+    ],
 ):
     """Parser for 'show isis segment-routing label table' command on IOS-XR.
 

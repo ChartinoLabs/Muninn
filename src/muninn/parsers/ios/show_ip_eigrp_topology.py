@@ -2,13 +2,27 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_eigrp_topology import (
+        ShowIpEigrpTopologyResultWithNulls,
+    )
+
+PathSource = Annotated[
+    str,
+    SchemaDoc(
+        "Next-hop address or route origin, such as `Connected` or `+Redistributed`."
+    ),
+]
+AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class PathEntry(TypedDict):
@@ -38,7 +52,7 @@ class TopologyEntry(RouteFields):
 class VrfRoute(RouteFields):
     """Paths for a VRF route keyed by next hop."""
 
-    paths: dict[str, PathEntry]
+    paths: dict[PathSource, PathEntry]
 
 
 class AutonomousSystemEntry(TypedDict):
@@ -46,14 +60,14 @@ class AutonomousSystemEntry(TypedDict):
 
     as_number: int
     router_id: str
-    routes: dict[str, TopologyEntry]
+    routes: dict[Prefix, TopologyEntry]
 
 
 class VrfSystem(TypedDict):
     """One autonomous system in a VRF."""
 
     router_id: str
-    routes: dict[str, VrfRoute]
+    routes: dict[Prefix, VrfRoute]
     virtual_router: NotRequired[str]
     topology: NotRequired[str]
     topology_id: NotRequired[int]
@@ -62,19 +76,14 @@ class VrfSystem(TypedDict):
 class VrfTopology(TypedDict):
     """Autonomous systems in one VRF."""
 
-    autonomous_systems: dict[str, VrfSystem]
-
-
-class VrfTopologyResult(TypedDict):
-    """Topology tables grouped by VRF name."""
-
-    vrfs: dict[str, VrfTopology]
+    autonomous_systems: dict[AsNumber, VrfSystem]
 
 
 class ShowIpEigrpTopologyResult(TypedDict):
-    """Schema for 'show ip eigrp topology' parsed output."""
+    """Topology sections grouped by whether they name a VRF."""
 
-    autonomous_systems: dict[str, AutonomousSystemEntry]
+    autonomous_systems: NotRequired[dict[AsNumber, AutonomousSystemEntry]]
+    vrfs: NotRequired[dict[VrfName, VrfTopology]]
 
 
 # Header line identifying AS and router ID
@@ -243,7 +252,7 @@ def _parse_section(
 @register(OS.CISCO_IOSXE, "show ip eigrp topology")
 @register(OS.CISCO_IOS, "show ip eigrp topology")
 class ShowIpEigrpTopologyParser(
-    BaseParser[ShowIpEigrpTopologyResult | VrfTopologyResult]
+    BaseParser[ShowIpEigrpTopologyResult, "ShowIpEigrpTopologyResultWithNulls"]
 ):
     """Parser for 'show ip eigrp topology' command.
 
@@ -261,7 +270,7 @@ class ShowIpEigrpTopologyParser(
     )
 
     @classmethod
-    def parse(cls, output: str) -> ShowIpEigrpTopologyResult | VrfTopologyResult:
+    def parse(cls, output: str) -> ShowIpEigrpTopologyResult:
         """Parse 'show ip eigrp topology' output.
 
         Args:
@@ -277,14 +286,13 @@ class ShowIpEigrpTopologyParser(
         vrfs: dict[str, VrfTopology] = {}
         for header, lines in _sections(output.splitlines()):
             _parse_section(header, lines, autonomous_systems, vrfs)
-        if vrfs:
-            if autonomous_systems:
-                msg = "Mixed scoped and unscoped EIGRP sections"
-                raise ValueError(msg)
-            return VrfTopologyResult(vrfs=vrfs)
 
-        if not autonomous_systems:
+        result: ShowIpEigrpTopologyResult = {}
+        if autonomous_systems:
+            result["autonomous_systems"] = autonomous_systems
+        if vrfs:
+            result["vrfs"] = vrfs
+        if not result:
             msg = "No EIGRP topology data found in output"
             raise ValueError(msg)
-
-        return {"autonomous_systems": autonomous_systems}
+        return result

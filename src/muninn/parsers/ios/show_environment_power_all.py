@@ -1,14 +1,26 @@
 """Parser for 'show environment power all' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SensorName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_environment_power_all import (
+        ShowEnvironmentPowerAllResultWithNulls,
+    )
+
+SupplyId = Annotated[
+    str,
+    SchemaDoc("Power supply number or switch number and slot letter, such as `1A`."),
+]
+SourceName = Annotated[str, SchemaDoc("Power source label or interface name.")]
 
 
 class SensorReading(TypedDict):
@@ -26,7 +38,7 @@ class PowerSupplyEntry(TypedDict):
     status: str
     sys_pwr: NotRequired[str]
     poe_pwr: NotRequired[str]
-    sensors: NotRequired[dict[str, SensorReading]]
+    sensors: NotRequired[dict[SensorName, SensorReading]]
     watts: NotRequired[int]
 
 
@@ -41,10 +53,10 @@ class PowerSource(TypedDict):
 class ShowEnvironmentPowerAllResult(TypedDict):
     """Schema for 'show environment power all' parsed output."""
 
-    power_supplies: dict[str, PowerSupplyEntry]
+    power_supplies: NotRequired[dict[SupplyId, PowerSupplyEntry]]
     switch: NotRequired[str]
     available_poe_watts: NotRequired[int]
-    power_sources: NotRequired[dict[str, PowerSource]]
+    power_sources: NotRequired[dict[SourceName, PowerSource]]
 
 
 _ROW_PATTERN = re.compile(
@@ -137,7 +149,9 @@ def _power_sources(output: str, result: ShowEnvironmentPowerAllResult) -> None:
 @register(OS.CISCO_IOSXE, "show environment power all")
 @register(OS.CISCO_IOSXE, "show env power all")
 @register(OS.CISCO_IOS, "show environment power all")
-class ShowEnvironmentPowerAllParser(BaseParser[ShowEnvironmentPowerAllResult]):
+class ShowEnvironmentPowerAllParser(
+    BaseParser[ShowEnvironmentPowerAllResult, "ShowEnvironmentPowerAllResultWithNulls"]
+):
     """Parser for 'show environment power all' command.
 
     Example output:
@@ -166,8 +180,8 @@ class ShowEnvironmentPowerAllParser(BaseParser[ShowEnvironmentPowerAllResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        result = ShowEnvironmentPowerAllResult(power_supplies={})
-        supplies = result["power_supplies"]
+        result = ShowEnvironmentPowerAllResult()
+        supplies: dict[str, PowerSupplyEntry] = {}
         for raw in output.splitlines():
             line = raw.strip()
             if match := re.fullmatch(r"Switch:(\d+)", line):
@@ -187,7 +201,9 @@ class ShowEnvironmentPowerAllParser(BaseParser[ShowEnvironmentPowerAllResult]):
                 ):
                     supplies[key] = entry
 
-        if not supplies:
+        if supplies:
+            result["power_supplies"] = supplies
+        else:
             _power_sources(output, result)
         if not supplies and not result.get("power_sources"):
             msg = "No power supply entries found in output"

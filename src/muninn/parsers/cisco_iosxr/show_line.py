@@ -1,12 +1,20 @@
 """Parse IOS-XR show line."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_line import LinesWithNulls
+
+LineName = Annotated[
+    str, SchemaDoc("Terminal line name, such as `con0/RP0/CPU0` or `vty0`.")
+]
 
 
 class Line(TypedDict):
@@ -22,11 +30,11 @@ class Line(TypedDict):
 class Lines(TypedDict):
     """Lines by TTY name."""
 
-    lines: dict[str, Line]
+    lines: dict[LineName, Line]
 
 
 @register(OS.CISCO_IOSXR, "show line")
-class ShowLineParser(BaseParser[Lines]):
+class ShowLineParser(BaseParser[Lines, "LinesWithNulls"]):
     """Parse show line."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

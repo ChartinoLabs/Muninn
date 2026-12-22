@@ -1,22 +1,28 @@
 """Parser for 'show logging onboard rp active message detail' on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SequenceNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_logging_onboard_rp_active_message_detail import (
+        ShowLoggingOnboardRpActiveMessageDetailResultWithNulls,
+    )
 
 
 class SummaryMessageEntry(TypedDict):
     """Schema for a single summary message entry."""
 
     timestamp: str
-    facility: str
-    severity: int
-    mnemonic: str
+    facility: NotRequired[str]
+    severity: NotRequired[int]
+    mnemonic: NotRequired[str]
     count: NotRequired[int]
     count_exceeded: NotRequired[bool]
     persistence_flag: NotRequired[str]
@@ -27,9 +33,9 @@ class ContinuousMessageEntry(TypedDict):
     """Schema for a single continuous message entry."""
 
     timestamp: str
-    facility: str
-    severity: int
-    mnemonic: str
+    facility: NotRequired[str]
+    severity: NotRequired[int]
+    mnemonic: NotRequired[str]
     description: str
 
 
@@ -40,8 +46,8 @@ class ShowLoggingOnboardRpActiveMessageDetailResult(TypedDict):
     each section.
     """
 
-    summary_messages: NotRequired[dict[str, SummaryMessageEntry]]
-    continuous_messages: NotRequired[dict[str, ContinuousMessageEntry]]
+    summary_messages: NotRequired[dict[SequenceNumber, SummaryMessageEntry]]
+    continuous_messages: NotRequired[dict[SequenceNumber, ContinuousMessageEntry]]
 
 
 # -- Section headers --
@@ -88,10 +94,6 @@ _CONTINUOUS_UNRECOGNIZED = re.compile(
 _SEPARATOR = SEPARATOR_DASH_RE
 _COLUMN_HEADER = re.compile(r"^MM/DD/YYYY", re.IGNORECASE)
 
-_UNRECOGNIZED_FACILITY = "SYSTEM"
-_UNRECOGNIZED_MNEMONIC = "UNRECOGNIZED_MSG_ID"
-_UNRECOGNIZED_SEVERITY = 0
-
 
 def _is_skip_line(line: str) -> bool:
     """Return True for lines that should be skipped."""
@@ -136,9 +138,6 @@ def _parse_summary_line(line: str) -> SummaryMessageEntry | None:
     if match:
         return SummaryMessageEntry(
             timestamp=match.group("ts"),
-            facility=_UNRECOGNIZED_FACILITY,
-            severity=_UNRECOGNIZED_SEVERITY,
-            mnemonic=_UNRECOGNIZED_MNEMONIC,
             description=f"Unrecognized message ID {match.group('id')}",
         )
 
@@ -161,9 +160,6 @@ def _parse_continuous_line(line: str) -> ContinuousMessageEntry | None:
     if match:
         return ContinuousMessageEntry(
             timestamp=match.group("ts"),
-            facility=_UNRECOGNIZED_FACILITY,
-            severity=_UNRECOGNIZED_SEVERITY,
-            mnemonic=_UNRECOGNIZED_MNEMONIC,
             description=f"Unrecognized message ID {match.group('id')}",
         )
 
@@ -238,7 +234,10 @@ def _build_result(
 
 @register(OS.CISCO_IOSXE, "show logging onboard rp active message detail")
 class ShowLoggingOnboardRpActiveMessageDetailParser(
-    BaseParser[ShowLoggingOnboardRpActiveMessageDetailResult],
+    BaseParser[
+        ShowLoggingOnboardRpActiveMessageDetailResult,
+        "ShowLoggingOnboardRpActiveMessageDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show logging onboard rp active message detail' command.
 

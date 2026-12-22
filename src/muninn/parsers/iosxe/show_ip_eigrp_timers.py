@@ -1,13 +1,23 @@
 """Parser for 'show ip eigrp timers' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_eigrp_timers import ShowIpEigrpTimersResultWithNulls
+
+TimerName = Annotated[str, SchemaDoc("Timer name.")]
+ProcessName = Annotated[
+    str, SchemaDoc("EIGRP process name in lowercase, such as `hello` or `sia`.")
+]
+AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class TimerAttributes(TypedDict):
@@ -19,7 +29,7 @@ class TimerAttributes(TypedDict):
 class InterfaceTimers(TypedDict):
     """Schema for interface-scoped timers."""
 
-    interfaces: dict[str, TimerAttributes]
+    interfaces: dict[InterfaceName, TimerAttributes]
 
 
 class TimerEntries(TypedDict):
@@ -31,19 +41,19 @@ class TimerEntries(TypedDict):
 class EigrpProcessTimers(TypedDict):
     """Schema for timers within a single EIGRP process section."""
 
-    timers: dict[str, InterfaceTimers | TimerEntries]
+    timers: NotRequired[dict[TimerName, InterfaceTimers | TimerEntries]]
 
 
 class EigrpInstanceTimers(TypedDict):
     """Schema for timers within a single EIGRP AS instance."""
 
-    processes: dict[str, EigrpProcessTimers]
+    processes: NotRequired[dict[ProcessName, EigrpProcessTimers]]
 
 
 class ShowIpEigrpTimersResult(TypedDict):
     """Schema for 'show ip eigrp timers' parsed output."""
 
-    instances: dict[str, EigrpInstanceTimers]
+    instances: dict[AsNumber, EigrpInstanceTimers]
 
 
 _COMMAND_LINE = "show ip eigrp timers"
@@ -73,7 +83,7 @@ class _ParserState:
 def _handle_as_line(match: re.Match[str], state: _ParserState) -> None:
     """Handle an AS header line."""
     state.current_as = match.group("as_number")
-    state.instances[state.current_as] = EigrpInstanceTimers(processes={})
+    state.instances[state.current_as] = EigrpInstanceTimers()
     state.current_section = None
 
 
@@ -82,8 +92,8 @@ def _handle_section_line(match: re.Match[str], state: _ParserState) -> None:
     if state.current_as is None:
         return
     state.current_section = match.group("section").lower()
-    processes = state.instances[state.current_as]["processes"]
-    processes[state.current_section] = EigrpProcessTimers(timers={})
+    processes = state.instances[state.current_as].setdefault("processes", {})
+    processes[state.current_section] = EigrpProcessTimers()
 
 
 def _normalize_timer_name(timer_type: str) -> str:
@@ -98,7 +108,7 @@ def _handle_timer_line(match: re.Match[str], state: _ParserState) -> None:
     timer_type = match.group("type").strip()
     timer_data = TimerAttributes(expiration=float(match.group("expiration")))
     processes = state.instances[state.current_as]["processes"]
-    timers = processes[state.current_section]["timers"]
+    timers = processes[state.current_section].setdefault("timers", {})
 
     interface_match = _INTERFACE_TIMER_PATTERN.match(timer_type)
     if interface_match and interface_match.group("interface") != "parent":
@@ -119,7 +129,9 @@ def _handle_timer_line(match: re.Match[str], state: _ParserState) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp timers")
-class ShowIpEigrpTimersParser(BaseParser[ShowIpEigrpTimersResult]):
+class ShowIpEigrpTimersParser(
+    BaseParser[ShowIpEigrpTimersResult, "ShowIpEigrpTimersResultWithNulls"]
+):
     """Parser for 'show ip eigrp timers' command.
 
     Example output:
@@ -154,6 +166,14 @@ class ShowIpEigrpTimersParser(BaseParser[ShowIpEigrpTimersResult]):
 
         for line in output.splitlines():
             stripped = line.strip()
+            if (
+                stripped.startswith("Expiration")
+                and state.current_as
+                and state.current_section
+            ):
+                state.instances[state.current_as]["processes"][
+                    state.current_section
+                ].setdefault("timers", {})
             if _is_skip_line(stripped):
                 continue
 

@@ -1,12 +1,18 @@
 """Parser for 'show stack-power' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stack_power import ShowStackPowerResultWithNulls
+
+PowerStackName = Annotated[str, SchemaDoc("Power stack name.")]
 
 
 class SwitchPowerEntry(TypedDict):
@@ -32,13 +38,13 @@ class PowerStackEntry(TypedDict):
     available_power: int
     num_switches: int
     num_power_supplies: int
-    switches: NotRequired[dict[str, SwitchPowerEntry]]
+    switches: NotRequired[dict[SwitchNumber, SwitchPowerEntry]]
 
 
 class ShowStackPowerResult(TypedDict):
     """Schema for 'show stack-power' parsed output."""
 
-    power_stacks: dict[str, PowerStackEntry]
+    power_stacks: dict[PowerStackName, PowerStackEntry]
 
 
 # Summary table row pattern:
@@ -88,7 +94,9 @@ def _is_skip_line(line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show stack-power")
-class ShowStackPowerParser(BaseParser[ShowStackPowerResult]):
+class ShowStackPowerParser(
+    BaseParser[ShowStackPowerResult, "ShowStackPowerResultWithNulls"]
+):
     """Parser for 'show stack-power' command.
 
     Example output:

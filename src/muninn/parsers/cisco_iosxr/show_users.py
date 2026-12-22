@@ -1,18 +1,26 @@
 """Parser for 'show users' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_users import ShowUsersResultWithNulls
+
+LineName = Annotated[str, SchemaDoc("Terminal line name, such as `vty0`.")]
 
 
 class UserSession(TypedDict):
     """Schema for one logged-in session."""
 
-    active: bool
+    active: Annotated[
+        bool, SchemaDoc("Whether an asterisk marks this as the current session.")
+    ]
     user: str
     service: str
     connections: int
@@ -26,11 +34,11 @@ class ShowUsersResult(TypedDict):
     current_line: NotRequired[str]
     current_user: NotRequired[str]
     current_service: NotRequired[str]
-    lines: dict[str, UserSession]
+    lines: dict[LineName, UserSession]
 
 
 @register(OS.CISCO_IOSXR, "show users")
-class ShowUsersParser(BaseParser[ShowUsersResult]):
+class ShowUsersParser(BaseParser[ShowUsersResult, "ShowUsersResultWithNulls"]):
     """Parser for 'show users' on Cisco IOS-XR.
 
     Parses the session table keyed by line (``con0``, ``vty0``, ...). The

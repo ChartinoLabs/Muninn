@@ -1,11 +1,16 @@
 """Parse ISE internal logging settings."""
 
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_logging_internal import (
+        ShowLoggingInternalResultWithNulls,
+    )
 
 
 class ShowLoggingInternalResult(TypedDict):
@@ -17,7 +22,9 @@ class ShowLoggingInternalResult(TypedDict):
 
 
 @register(OS.CISCO_ISE, "show logging internal")
-class ShowLoggingInternalParser(BaseParser[ShowLoggingInternalResult]):
+class ShowLoggingInternalParser(
+    BaseParser[ShowLoggingInternalResult, "ShowLoggingInternalResultWithNulls"]
+):
     """Read the appliance's internal logging settings."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LOGGING})

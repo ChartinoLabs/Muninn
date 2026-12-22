@@ -1,12 +1,19 @@
 """Parse IOS-XE show snmp."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_snmp import ShowSnmpResultWithNulls
+
+NotificationHost = Annotated[str, SchemaDoc("Host address or hostname.")]
+DestinationPort = Annotated[str, SchemaDoc("Destination port number.")]
 
 _SETTINGS = {
     "Contact": "contact",
@@ -59,11 +66,11 @@ class ShowSnmpResult(TypedDict):
     bad_values: NotRequired[int]
     general_errors: NotRequired[int]
     traps: NotRequired[int]
-    notification_drops: NotRequired[dict[str, dict[str, int]]]
+    notification_drops: NotRequired[dict[NotificationHost, dict[DestinationPort, int]]]
 
 
 @register(OS.CISCO_IOSXE, r"show snmp")
-class ShowSnmpParser(BaseParser[ShowSnmpResult]):
+class ShowSnmpParser(BaseParser[ShowSnmpResult, "ShowSnmpResultWithNulls"]):
     """Parse show snmp."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})
@@ -74,7 +81,7 @@ class ShowSnmpParser(BaseParser[ShowSnmpResult]):
         result: dict[str, str | int] = {}
         for line in output.splitlines():
             label, _, value = line.partition(":")
-            if label.strip() in _SETTINGS:
+            if label.strip() in _SETTINGS and value.strip():
                 result[_SETTINGS[label.strip()]] = value.strip()
             counter = re.match(
                 r"\s*(\d+) (.+?)(?: \(Maximum (?:queue|packet) size (\d+)\))?\s*$", line

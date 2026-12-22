@@ -10,12 +10,19 @@ neighbor" from "VRF not present".
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_neighbors_advertised_routes import (
+        ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls,
+    )
+
 
 # ---------------------------------------------------------------------------
 # Origin code at the end of the AS path
@@ -32,21 +39,21 @@ class PrefixEntry(TypedDict):
 
     next_hop: str
     source: str
-    as_path: str
-    origin: str
+    as_path: NotRequired[str]
+    origin: NotRequired[str]
 
 
 class VrfEntry(TypedDict):
     """Schema for a single VRF section."""
 
     route_distinguisher: NotRequired[str]
-    prefixes: dict[str, PrefixEntry]
+    prefixes: NotRequired[dict[Prefix, PrefixEntry]]
 
 
 class ShowBgpVrfAllNeighborsAdvertisedRoutesResult(TypedDict):
     """Schema for 'show bgp vrf all neighbors advertised-routes' parsed output."""
 
-    vrfs: dict[str, VrfEntry]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 # ---------------------------------------------------------------------------
@@ -85,19 +92,14 @@ _ROUTE_RE = re.compile(
 )
 
 
-def _parse_as_path_and_origin(raw: str) -> tuple[str, str]:
+def _parse_as_path_and_origin(raw: str) -> tuple[str, str | None]:
     """Split a raw AS path string into the path and origin code.
 
     The last character of the AS path field is the origin code (i, e, ?).
     """
     raw = raw.strip()
-    if not raw:
-        return ("", "incomplete")
-
-    origin_char = raw[-1]
-    origin = _ORIGIN_MAP.get(origin_char, "incomplete")
-    as_path = raw[:-1].strip()
-    return (as_path, origin)
+    origin = _ORIGIN_MAP.get(raw[-1:])
+    return (raw[:-1].strip() if origin else raw, origin)
 
 
 def _is_noise_line(stripped: str) -> bool:
@@ -139,14 +141,21 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
             source = route_match.group(3)
             as_path_raw = route_match.group(4)
             as_path, origin = _parse_as_path_and_origin(as_path_raw)
-            prefixes[network] = PrefixEntry(
-                next_hop=next_hop,
-                source=source,
-                as_path=as_path,
-                origin=origin,
-            )
+            prefix = PrefixEntry(next_hop=next_hop, source=source)
+            if as_path:
+                prefix["as_path"] = as_path
+            if origin is not None:
+                prefix["origin"] = origin
+            prefixes[network] = prefix
 
-    entry = VrfEntry(prefixes=prefixes)
+    entry = VrfEntry()
+    if prefixes or any(
+        _COLUMN_HEADER_RE.match(line.strip())
+        or _NO_NEIGHBOR_RE.match(line.strip())
+        or _PROCESSED_RE.match(line.strip())
+        for line in lines
+    ):
+        entry["prefixes"] = prefixes
     if rd is not None:
         entry["route_distinguisher"] = rd
     return entry
@@ -167,18 +176,16 @@ def _split_vrf_sections(
 
     Returns a list of (vrf_name, lines) tuples.  When no explicit ``VRF:``
     headers are present, attempts to derive the VRF name from the Route
-    Distinguisher line, falling back to ``default``.
+    Distinguisher line.
     """
     sections: list[tuple[str, list[str]]] = []
     current_vrf: str | None = None
     current_lines: list[str] = []
-    has_vrf_headers = False
 
     for line in lines:
         stripped = line.strip()
         vrf_match = _VRF_HEADER_RE.match(stripped)
         if vrf_match:
-            has_vrf_headers = True
             if current_vrf is not None:
                 sections.append((current_vrf, current_lines))
             current_vrf = vrf_match.group(1)
@@ -186,18 +193,21 @@ def _split_vrf_sections(
         else:
             current_lines.append(line)
 
-    if has_vrf_headers and current_vrf is not None:
+    if current_vrf is not None:
         sections.append((current_vrf, current_lines))
-    elif not has_vrf_headers:
+    elif any(_COLUMN_HEADER_RE.match(line.strip()) for line in lines) and all(
+        _is_noise_line(line.strip()) for line in lines
+    ):
+        # A table heading alone reports no VRF sections.
+        return []
+    else:
         # No VRF headers: try to find VRF name from RD line
-        vrf_name = "default"
-        for line in current_lines:
-            stripped = line.strip()
-            if _RD_RE.match(stripped):
-                extracted = _extract_vrf_name_from_rd(stripped)
-                if extracted:
-                    vrf_name = extracted
-                break
+        rd = next(
+            (line.strip() for line in current_lines if _RD_RE.match(line.strip())), ""
+        )
+        vrf_name = _extract_vrf_name_from_rd(rd)
+        if not vrf_name:
+            raise ValueError("Missing VRF for BGP advertised routes")
         sections.append((vrf_name, current_lines))
 
     return sections
@@ -208,7 +218,10 @@ def _split_vrf_sections(
     r"show bgp vrf all neighbors (?P<neighbor>\S+) advertised-routes",
 )
 class ShowBgpVrfAllNeighborsAdvertisedRoutesParser(
-    BaseParser["ShowBgpVrfAllNeighborsAdvertisedRoutesResult"],
+    BaseParser[
+        "ShowBgpVrfAllNeighborsAdvertisedRoutesResult",
+        "ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls",
+    ],
 ):
     """Parser for 'show bgp vrf all neighbors advertised-routes' on IOS-XR.
 
@@ -236,10 +249,6 @@ class ShowBgpVrfAllNeighborsAdvertisedRoutesParser(
         """
         raw_lines = output.splitlines()
         vrf_sections = _split_vrf_sections(raw_lines)
-
-        if not vrf_sections:
-            msg = "No BGP advertised routes data found in output"
-            raise ValueError(msg)
 
         vrfs: dict[str, VrfEntry] = {}
         for vrf_name, section_lines in vrf_sections:

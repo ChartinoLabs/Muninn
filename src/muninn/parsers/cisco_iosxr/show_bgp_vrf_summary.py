@@ -16,7 +16,7 @@ the same pattern (regex matchers, speaker/neighbor table extraction).
 
 import re
 from collections.abc import Callable
-from typing import Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -26,7 +26,13 @@ from muninn.parsers.cisco_iosxr.show_bgp_summary import (
 )
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_vrf_summary import (
+        ShowBgpVrfSummaryResultWithNulls,
+    )
 
 
 class ProcessEntry(TypedDict):
@@ -58,7 +64,7 @@ class ShowBgpVrfSummaryResult(TypedDict):
     nsr_issu_sync_group_versions: NotRequired[str]
     operation_mode: NotRequired[str]
     process: NotRequired[ProcessEntry]
-    neighbors: dict[str, NeighborEntry]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +217,7 @@ def _match_header_line(stripped: str, fields: dict[str, Any]) -> bool:
 
 def _parse_vrf_output(
     output: str,
-) -> tuple[dict[str, Any], dict[str, NeighborEntry]]:
+) -> tuple[dict[str, Any], dict[str, NeighborEntry] | None]:
     """Parse all lines from a single-VRF BGP summary output.
 
     Returns:
@@ -247,7 +253,7 @@ def _parse_vrf_output(
 
 def _build_result(
     fields: dict[str, Any],
-    neighbors: dict[str, NeighborEntry],
+    neighbors: dict[str, NeighborEntry] | None,
 ) -> ShowBgpVrfSummaryResult:
     """Build the typed result dict from parsed fields and neighbors.
 
@@ -269,8 +275,9 @@ def _build_result(
         "vrf": str(vrf_name),
         "router_id": str(router_id),
         "local_as": str(local_as),
-        "neighbors": neighbors,
     }
+    if neighbors is not None:
+        result["neighbors"] = neighbors
 
     optional_keys = (
         "state",
@@ -297,7 +304,9 @@ def _build_result(
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv4 unicast summary")
 @register(OS.CISCO_IOSXR, r"show bgp vrf (?P<vrf>\S+) ipv6 unicast summary")
-class ShowBgpVrfSummaryParser(BaseParser["ShowBgpVrfSummaryResult"]):
+class ShowBgpVrfSummaryParser(
+    BaseParser["ShowBgpVrfSummaryResult", "ShowBgpVrfSummaryResultWithNulls"]
+):
     """Parser for 'show bgp vrf <vrf> [ipv4|ipv6 unicast] summary' on IOS-XR.
 
     Parses single-VRF BGP summary information including VRF state, route

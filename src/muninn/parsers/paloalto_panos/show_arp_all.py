@@ -1,13 +1,20 @@
 """Parser for 'show arp all' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_arp_all import ShowArpAllResultWithNulls
+
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpEntry(TypedDict):
@@ -25,11 +32,11 @@ class ArpEntry(TypedDict):
 class ShowArpAllResult(TypedDict):
     """Schema for 'show arp all' parsed output."""
 
-    max_entries: int
-    default_timeout: int
-    total_entries: int
-    total_entries_shown: int
-    entries: dict[str, ArpEntry]
+    max_entries: NotRequired[int]
+    default_timeout: NotRequired[int]
+    total_entries: NotRequired[int]
+    total_entries_shown: NotRequired[int]
+    entries: dict[ArpAddress, ArpEntry]
 
 
 # Map single-character status codes to human-readable descriptions
@@ -42,7 +49,7 @@ _STATUS_MAP: dict[str, str] = {
 
 
 @register(OS.PALOALTO_PANOS, "show arp all")
-class ShowArpAllParser(BaseParser[ShowArpAllResult]):
+class ShowArpAllParser(BaseParser[ShowArpAllResult, "ShowArpAllResultWithNulls"]):
     """Parser for 'show arp all' command on Palo Alto PAN-OS.
 
     Parses the tabular ARP output into a dictionary keyed by IP address,
@@ -132,10 +139,4 @@ class ShowArpAllParser(BaseParser[ShowArpAllResult]):
             msg = "No valid ARP entries found in output"
             raise ValueError(msg)
 
-        return ShowArpAllResult(
-            max_entries=header.get("max_entries", 0),
-            default_timeout=header.get("default_timeout", 0),
-            total_entries=header.get("total_entries", 0),
-            total_entries_shown=header.get("total_entries_shown", 0),
-            entries=entries,
-        )
+        return {**header, "entries": entries}

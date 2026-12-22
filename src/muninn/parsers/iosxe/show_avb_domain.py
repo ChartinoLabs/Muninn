@@ -1,22 +1,26 @@
 """Parser for 'show avb domain' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_avb_domain import ShowAvbDomainResultWithNulls
 
 
 class AvbClassSummary(TypedDict):
     """Schema for an AVB traffic class summary (Class-A or Class-B)."""
 
-    priority_code_point: int
-    vlan: int
-    core_ports: int
-    boundary_ports: int
+    priority_code_point: NotRequired[int]
+    vlan: NotRequired[int]
+    core_ports: NotRequired[int]
+    boundary_ports: NotRequired[int]
 
 
 class AvbInterfaceClassEntry(TypedDict):
@@ -42,7 +46,7 @@ class ShowAvbDomainResult(TypedDict):
 
     class_a: AvbClassSummary
     class_b: AvbClassSummary
-    interfaces: dict[str, AvbInterfaceEntry]
+    interfaces: NotRequired[dict[InterfaceName, AvbInterfaceEntry]]
 
 
 # -- Summary section patterns --
@@ -99,16 +103,6 @@ def _class_key(label: str) -> str:
     return "class_a" if label == "CLASS-A" else "class_b"
 
 
-def _build_summary(fields: dict[str, int]) -> AvbClassSummary:
-    """Build an AvbClassSummary from collected field values."""
-    return AvbClassSummary(
-        priority_code_point=fields.get("priority_code_point", 0),
-        vlan=fields.get("vlan", 0),
-        core_ports=fields.get("core_ports", 0),
-        boundary_ports=fields.get("boundary_ports", 0),
-    )
-
-
 def _match_summary_field(line: str, fields: dict[str, int]) -> None:
     """Try each summary field pattern against a line, updating fields."""
     for pattern, key in _SUMMARY_FIELD_PATTERNS:
@@ -131,7 +125,7 @@ def _parse_summary(lines: list[str]) -> dict[str, AvbClassSummary]:
         match = _CLASS_HEADER_RE.match(line.strip())
         if match:
             if current_key is not None:
-                summaries[current_key] = _build_summary(fields)
+                summaries[current_key] = cast(AvbClassSummary, fields)
             current_key = _class_key(match.group("cls").upper())
             fields = {}
             continue
@@ -141,7 +135,7 @@ def _parse_summary(lines: list[str]) -> dict[str, AvbClassSummary]:
 
     # Save last class
     if current_key is not None:
-        summaries[current_key] = _build_summary(fields)
+        summaries[current_key] = cast(AvbClassSummary, fields)
 
     return summaries
 
@@ -236,7 +230,9 @@ def _extract_summaries(lines: list[str]) -> dict[str, Any]:
 
 
 @register(OS.CISCO_IOSXE, "show avb domain")
-class ShowAvbDomainParser(BaseParser[ShowAvbDomainResult]):
+class ShowAvbDomainParser(
+    BaseParser[ShowAvbDomainResult, "ShowAvbDomainResultWithNulls"]
+):
     """Parser for 'show avb domain' command.
 
     Parses Audio Video Bridging (AVB) domain status including
@@ -286,8 +282,12 @@ class ShowAvbDomainParser(BaseParser[ShowAvbDomainResult]):
         summaries = _extract_summaries(lines[:separator_idx])
         interfaces = _parse_interfaces(lines[separator_idx:])
 
-        return ShowAvbDomainResult(
+        result = ShowAvbDomainResult(
             class_a=summaries["class_a"],
             class_b=summaries["class_b"],
-            interfaces=interfaces,
         )
+        if interfaces or any(
+            re.match(r"^\s*Interface\s+", line, re.I) for line in lines[separator_idx:]
+        ):
+            result["interfaces"] = interfaces
+        return result

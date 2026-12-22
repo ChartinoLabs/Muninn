@@ -1,13 +1,17 @@
 """Parser for 'show interface brief' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypeAlias, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypeAlias, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_interface_brief import ShowInterfaceBriefResultWithNulls
 
 
 class EthernetEntry(TypedDict):
@@ -77,7 +81,7 @@ ShowInterfaceBriefEntry: TypeAlias = (
     | TunnelEntry
 )
 
-ShowInterfaceBriefResult: TypeAlias = dict[str, ShowInterfaceBriefEntry]
+ShowInterfaceBriefResult: TypeAlias = dict[InterfaceName, ShowInterfaceBriefEntry]
 
 
 # Separator line pattern
@@ -86,7 +90,9 @@ _SEPARATOR = re.compile(r"^-{10,}$")
 
 @register(OS.CISCO_ACI, "show interface brief")
 @register(OS.CISCO_NXOS, "show interface brief")
-class ShowInterfaceBriefParser(BaseParser[ShowInterfaceBriefResult]):
+class ShowInterfaceBriefParser(
+    BaseParser[ShowInterfaceBriefResult, "ShowInterfaceBriefResultWithNulls"]
+):
     """Parser for 'show interface brief' command on NX-OS.
 
     Parses multi-section output covering Ethernet, Port-channel,

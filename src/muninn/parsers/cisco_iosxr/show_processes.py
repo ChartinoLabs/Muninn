@@ -2,13 +2,20 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, Literal, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._process_locations import process_locations
 from muninn.registry import register
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_processes import ProcessesWithNulls
+
+ThreadId = Annotated[str, SchemaDoc("Thread ID.")]
+JobId = Annotated[str, SchemaDoc("Job ID.")]
 
 
 class Thread(TypedDict):
@@ -50,14 +57,14 @@ class Job(TypedDict, total=False):
     cpu_user: float
     cpu_kernel: float
     cpu_total: float
-    threads: dict[str, Thread]
+    threads: dict[ThreadId, Thread]
 
 
 class Processes(TypedDict, total=False):
     """Process information by job ID."""
 
-    locations: dict[str, "Processes"]
-    jobs: dict[str, Job]
+    locations: dict[NodeLocation, "Processes"]
+    jobs: dict[JobId, Job]
 
 
 _TEXT: dict[
@@ -163,7 +170,7 @@ def _job_lines(output: str) -> Iterator[str]:
     r"(?: location (?P<location>\S+))?",
     doc_template="show processes [<process>] [location <location>]",
 )
-class ShowProcessesParser(BaseParser[Processes]):
+class ShowProcessesParser(BaseParser[Processes, "ProcessesWithNulls"]):
     """Parse show processes."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

@@ -1,13 +1,25 @@
 """Parser for 'show network-clocks synchronization' command on IOS-XE."""
 
 import re
-from typing import ClassVar, Final, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Final, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_network_clocks_synchronization import (
+        ShowNetworkClocksSynchronizationResultWithNulls,
+    )
+
+
+SettingLabel = Annotated[str, SchemaDoc("Network clock setting label.")]
+ClockSource = Annotated[
+    str, SchemaDoc("Interface name or `Internal` for the internal clock.")
+]
 
 
 class NetworkClockInterfaceRow(TypedDict):
@@ -26,8 +38,8 @@ class NetworkClockInterfaceRow(TypedDict):
 class ShowNetworkClocksSynchronizationResult(TypedDict):
     """Schema for 'show network-clocks synchronization' parsed output."""
 
-    settings: dict[str, str]
-    interfaces: dict[str, NetworkClockInterfaceRow]
+    settings: NotRequired[dict[SettingLabel, str]]
+    interfaces: NotRequired[dict[ClockSource, NetworkClockInterfaceRow]]
 
 
 _ROW_RE = re.compile(
@@ -126,12 +138,20 @@ def _parse_network_clocks_synchronization(
     if not acc.settings and not acc.interfaces:
         msg = "No network-clocks synchronization data parsed"
         raise ValueError(msg)
-    return {"settings": acc.settings, "interfaces": acc.interfaces}
+    result: ShowNetworkClocksSynchronizationResult = {}
+    if acc.settings:
+        result["settings"] = acc.settings
+    if acc.in_table:
+        result["interfaces"] = acc.interfaces
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show network-clocks synchronization")
 class ShowNetworkClocksSynchronizationParser(
-    BaseParser[ShowNetworkClocksSynchronizationResult]
+    BaseParser[
+        ShowNetworkClocksSynchronizationResult,
+        "ShowNetworkClocksSynchronizationResultWithNulls",
+    ]
 ):
     """Parser for 'show network-clocks synchronization' command."""
 

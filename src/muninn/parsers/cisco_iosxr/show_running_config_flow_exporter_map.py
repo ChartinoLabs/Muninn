@@ -1,12 +1,20 @@
 """Parse IOS XR show running-config flow exporter-map."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_running_config_flow_exporter_map import (
+        ShowRunningConfigFlowExporterMapResultWithNulls,
+    )
+
+ExporterName = Annotated[str, SchemaDoc("Flow exporter name.")]
 
 
 class ExportConfig(TypedDict, total=False):
@@ -21,13 +29,18 @@ class ExportConfig(TypedDict, total=False):
 
 
 @register(OS.CISCO_IOSXR, r"show running-config flow exporter-map")
-class ShowRunningConfigFlowExporterMapParser(BaseParser[dict[str, ExportConfig]]):
+class ShowRunningConfigFlowExporterMapParser(
+    BaseParser[
+        dict[ExporterName, ExportConfig],
+        "ShowRunningConfigFlowExporterMapResultWithNulls",
+    ]
+):
     """Read configured exporter maps by name."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
 
     @classmethod
-    def parse(cls, output: str) -> dict[str, ExportConfig]:
+    def parse(cls, output: str) -> dict[ExporterName, ExportConfig]:
         """Read configured exporter maps by name."""
         result: dict[str, ExportConfig] = {}
         for block in re.split(r"(?m)(?=^flow exporter-map )", output):

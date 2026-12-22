@@ -1,15 +1,22 @@
 """Parse IOS-XE 'show lacp neighbor' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_lacp_neighbor import ShowLacpNeighborResultWithNulls
+
+
+ChannelGroup = Annotated[str, SchemaDoc("EtherChannel group number.")]
 
 
 class LacpNeighbor(TypedDict):
@@ -57,11 +64,13 @@ def _neighbor(parts: list[str]) -> LacpNeighbor:
 class ShowLacpNeighborResult(TypedDict):
     """Parsed lacp neighbor data."""
 
-    channel_groups: dict[str, dict[str, LacpNeighbor]]
+    channel_groups: dict[ChannelGroup, dict[LocalInterface, LacpNeighbor]]
 
 
 @register(OS.CISCO_IOSXE, "show lacp neighbor")
-class ShowLacpNeighborParser(BaseParser[ShowLacpNeighborResult]):
+class ShowLacpNeighborParser(
+    BaseParser[ShowLacpNeighborResult, "ShowLacpNeighborResultWithNulls"]
+):
     """Parse 'show lacp neighbor'."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LAG})

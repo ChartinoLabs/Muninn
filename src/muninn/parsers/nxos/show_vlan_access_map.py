@@ -1,12 +1,18 @@
 """Parser for 'show vlan access-map' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vlan_access_map import ShowVlanAccessMapResultWithNulls
+
+AccessMapName = Annotated[str, SchemaDoc("VLAN access map name.")]
 
 
 class AccessMapMatch(TypedDict):
@@ -20,7 +26,7 @@ class AccessMapMatch(TypedDict):
 class ShowVlanAccessMapResult(TypedDict):
     """Schema for 'show vlan access-map' parsed output."""
 
-    access_map_id: dict[str, dict[str, dict[str, AccessMapMatch]]]
+    access_maps: dict[AccessMapName, dict[SequenceNumber, AccessMapMatch]]
 
 
 _MAP_PATTERN = re.compile(r"^Vlan\s+access-map\s+(?P<name>\S+)\s+(?P<seq>\d+)$", re.I)
@@ -28,27 +34,29 @@ _MATCH_PATTERN = re.compile(r"^match\s+(?P<protocol>\S+):\s*(?P<value>\S+)$", re
 _ACTION_PATTERN = re.compile(r"^action:\s+(?P<action>\S+)$", re.I)
 
 
-def _parse_access_map_line(line: str, state: dict[str, str | None]) -> None:
-    """Try matching a line against access-map patterns and update state."""
-    m = _MAP_PATTERN.match(line)
-    if m:
-        state["access_map_name"] = m.group("name")
-        state["sequence"] = m.group("seq")
-        return
+def _parse_entry(lines: list[str]) -> AccessMapMatch:
+    """Require both a match and an action in this sequence."""
+    match = action = None
+    for line in lines:
+        if protocol := _MATCH_PATTERN.match(line):
+            match = protocol
+        elif value := _ACTION_PATTERN.match(line):
+            action = value
 
-    m = _MATCH_PATTERN.match(line)
-    if m:
-        state["match_protocol"] = m.group("protocol")
-        state["match_value"] = m.group("value")
-        return
-
-    m = _ACTION_PATTERN.match(line)
-    if m:
-        state["action_value"] = m.group("action")
+    if match is None or action is None:
+        msg = "Incomplete access-map output"
+        raise ValueError(msg)
+    return {
+        "access_map_action_value": action["action"],
+        "access_map_match_protocol": match["protocol"],
+        "access_map_match_protocol_value": match["value"],
+    }
 
 
 @register(OS.CISCO_NXOS, "show vlan access-map")
-class ShowVlanAccessMapParser(BaseParser[ShowVlanAccessMapResult]):
+class ShowVlanAccessMapParser(
+    BaseParser[ShowVlanAccessMapResult, "ShowVlanAccessMapResultWithNulls"]
+):
     """Parser for 'show vlan access-map' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -71,34 +79,22 @@ class ShowVlanAccessMapParser(BaseParser[ShowVlanAccessMapResult]):
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        state: dict[str, str | None] = {
-            "access_map_name": None,
-            "sequence": None,
-            "match_protocol": None,
-            "match_value": None,
-            "action_value": None,
-        }
+        access_maps: dict[str, dict[str, AccessMapMatch]] = {}
+        header = None
+        lines: list[str] = []
+        for raw in output.splitlines():
+            line = raw.strip()
+            if current := _MAP_PATTERN.match(line):
+                if header:
+                    access_maps[header["name"]][header["seq"]] = _parse_entry(lines)
+                header = current
+                access_maps.setdefault(header["name"], {})
+                lines.clear()
+            elif header and line:
+                lines.append(line)
 
-        for line in output.splitlines():
-            line = line.strip()
-            if line:
-                _parse_access_map_line(line, state)
-
-        if any(v is None for v in state.values()):
+        if header is None:
             msg = "Incomplete access-map output"
             raise ValueError(msg)
-
-        result = {
-            "access_map_id": {
-                state["access_map_name"]: {
-                    "access_map_sequence": {
-                        state["sequence"]: {
-                            "access_map_action_value": state["action_value"],
-                            "access_map_match_protocol": state["match_protocol"],
-                            "access_map_match_protocol_value": state["match_value"],
-                        }
-                    }
-                }
-            }
-        }
-        return cast(ShowVlanAccessMapResult, result)
+        access_maps[header["name"]][header["seq"]] = _parse_entry(lines)
+        return {"access_maps": access_maps}

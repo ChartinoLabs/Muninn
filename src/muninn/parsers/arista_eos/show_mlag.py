@@ -1,7 +1,7 @@
 """Parser for 'show mlag' command on Arista EOS."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,8 +9,11 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_mlag import ShowMlagResultWithNulls
 
-class MlagPortsInfo(TypedDict):
+
+class MlagPortsInfo(TypedDict, total=False):
     """Schema for MLAG port counters."""
 
     disabled: int
@@ -41,7 +44,7 @@ class ShowMlagResult(TypedDict):
 
 
 @register(OS.ARISTA_EOS, "show mlag")
-class ShowMlagParser(BaseParser[ShowMlagResult]):
+class ShowMlagParser(BaseParser[ShowMlagResult, "ShowMlagResultWithNulls"]):
     """Parser for 'show mlag' command on Arista EOS.
 
     Parses MLAG configuration, status, and port counters.
@@ -142,13 +145,7 @@ class ShowMlagParser(BaseParser[ShowMlagResult]):
         result, ports = cls._extract_key_value_pairs(output)
 
         if ports:
-            result["ports"] = MlagPortsInfo(
-                disabled=ports.get("disabled", 0),
-                configured=ports.get("configured", 0),
-                inactive=ports.get("inactive", 0),
-                active_partial=ports.get("active_partial", 0),
-                active_full=ports.get("active_full", 0),
-            )
+            result["ports"] = ports
 
         cls._validate(result)
 

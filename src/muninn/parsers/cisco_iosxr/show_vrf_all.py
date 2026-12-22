@@ -1,26 +1,35 @@
 """Parser for 'show vrf all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_vrf_all import ShowVrfAllResultWithNulls
+
+FamilyKey = Annotated[
+    str,
+    SchemaDoc("Lowercase AFI with an underscore and the lowercase SAFI when shown."),
+]
 
 
 class VrfAddressFamilyTargets(TypedDict):
     """Schema for route targets within an address family."""
 
-    import_route_targets: list[str]
-    export_route_targets: list[str]
+    import_route_targets: NotRequired[list[str]]
+    export_route_targets: NotRequired[list[str]]
 
 
 class VrfSummaryEntry(TypedDict):
     """Schema for a single VRF in the tabular 'show vrf all' output."""
 
     route_distinguisher: NotRequired[str]
-    address_families: dict[str, VrfAddressFamilyTargets]
+    address_families: NotRequired[dict[FamilyKey, VrfAddressFamilyTargets]]
 
 
 class ShowVrfAllResult(TypedDict):
@@ -30,7 +39,7 @@ class ShowVrfAllResult(TypedDict):
     containing the route distinguisher and address-family route targets.
     """
 
-    vrfs: dict[str, VrfSummaryEntry]
+    vrfs: dict[VrfName, VrfSummaryEntry]
 
 
 # VRF header line pattern: starts with non-space VRF name followed by RD
@@ -93,22 +102,18 @@ class _ParseState:
         assert self.pending_rt is not None  # noqa: S101  # nosec B101
         assert self.current_vrf is not None  # noqa: S101  # nosec B101
         vrf_entry = self.vrfs[self.current_vrf]
-        af_dict = vrf_entry["address_families"]
-        if afi_safi not in af_dict:
-            af_dict[afi_safi] = VrfAddressFamilyTargets(
-                import_route_targets=[],
-                export_route_targets=[],
-            )
+        af_dict = vrf_entry.setdefault("address_families", {})
+        targets = af_dict.setdefault(afi_safi, {})
         target_list_key = (
             "import_route_targets"
             if self.pending_rt.rt_type == "import"
             else "export_route_targets"
         )
-        af_dict[afi_safi][target_list_key].append(self.pending_rt.value)
+        targets.setdefault(target_list_key, []).append(self.pending_rt.value)
 
 
 @register(OS.CISCO_IOSXR, "show vrf all")
-class ShowVrfAllParser(BaseParser["ShowVrfAllResult"]):
+class ShowVrfAllParser(BaseParser["ShowVrfAllResult", "ShowVrfAllResultWithNulls"]):
     """Parser for 'show vrf all' tabular command on IOS-XR.
 
     Parses the tabular VRF summary output showing VRF names, route
@@ -184,7 +189,7 @@ class ShowVrfAllParser(BaseParser["ShowVrfAllResult"]):
             rd_raw = vrf_match.group("rd").strip()
             state.current_vrf = name
 
-            entry: VrfSummaryEntry = {"address_families": {}}
+            entry: VrfSummaryEntry = {}
             if rd_raw != "not set":
                 entry["route_distinguisher"] = rd_raw
             state.vrfs[name] = entry

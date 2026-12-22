@@ -2,7 +2,7 @@
 
 import re
 from ipaddress import IPv6Network
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,8 +10,12 @@ from muninn.patterns import (
     IPV4_PREFIX_RE,
 )
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress, Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rip_database import ResultWithNulls
 
 
 class Hop(TypedDict):
@@ -26,10 +30,10 @@ class Route(TypedDict, total=False):
     """Summary, connected, redistributed or learned route."""
 
     auto_summary: bool
-    connected: dict[str, int]
+    connected: dict[InterfaceName, int]
     redistributed_metric: int
     distance: int
-    via: dict[str, dict[str, Hop]]
+    via: dict[NeighborAddress, dict[InterfaceName, Hop]]
     other_paths: list[str]
     flags: str
 
@@ -37,7 +41,7 @@ class Route(TypedDict, total=False):
 class Result(TypedDict):
     """Database keyed by network."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
 
 
 def _prefix(line: str) -> bool:
@@ -79,7 +83,7 @@ def _path(route: Route, line: str) -> None:
     r"show rip(?: vrf (?P<vrf>\S+))? database",
     doc_template="show rip [vrf <vrf>] database",
 )
-class ShowRipDatabaseParser(BaseParser[Result]):
+class ShowRipDatabaseParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show rip [vrf <vrf>] database."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

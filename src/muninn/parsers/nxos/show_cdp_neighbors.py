@@ -1,13 +1,17 @@
 """Parser for 'show cdp neighbors' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_cdp_neighbors import ShowCdpNeighborsResultWithNulls
 
 
 class CdpNeighborEntry(TypedDict):
@@ -22,12 +26,14 @@ class CdpNeighborEntry(TypedDict):
 class ShowCdpNeighborsResult(TypedDict):
     """Schema for 'show cdp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, CdpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, CdpNeighborEntry]]
     total_entries: NotRequired[int]
 
 
 @register(OS.CISCO_NXOS, "show cdp neighbors")
-class ShowCdpNeighborsParser(BaseParser[ShowCdpNeighborsResult]):
+class ShowCdpNeighborsParser(
+    BaseParser[ShowCdpNeighborsResult, "ShowCdpNeighborsResultWithNulls"]
+):
     """Parser for 'show cdp neighbors' command on NX-OS.
 
     Parses CDP neighbor information showing connected devices.

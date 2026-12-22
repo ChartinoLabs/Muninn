@@ -1,18 +1,31 @@
 """Parser for 'show users' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_users import (
+        IosUsersResultWithNulls,
+        ShowUsersResultWithNulls,
+    )
+
+
+LineType = Annotated[str, SchemaDoc("Terminal line type, such as `con` or `vty`.")]
+LineId = Annotated[str, SchemaDoc("Line identifier within the line type.")]
 
 
 class UserEntry(TypedDict):
     """Schema for a single user line entry."""
 
-    active: bool
+    active: Annotated[
+        bool, SchemaDoc("Whether an asterisk marks this as the current session.")
+    ]
     host: NotRequired[str]
     user: NotRequired[str]
     idle: NotRequired[str]
@@ -22,7 +35,7 @@ class UserEntry(TypedDict):
 class ShowUsersResult(TypedDict):
     """Schema for 'show users' parsed output."""
 
-    lines: dict[str, dict[str, UserEntry]]
+    lines: dict[LineType, dict[LineId, UserEntry]]
 
 
 # Matches user table lines such as:
@@ -96,7 +109,7 @@ def _build_entry(match: re.Match[str]) -> tuple[str, str, UserEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show users")
-class ShowUsersParser(BaseParser[ShowUsersResult]):
+class ShowUsersParser(BaseParser[ShowUsersResult, "ShowUsersResultWithNulls"]):
     """Parser for 'show users' on IOS and IOS-XE.
 
     Parses the user session table showing line, user, host, idle time,
@@ -160,7 +173,7 @@ class IosUsersResult(ShowUsersResult):
 
 
 @register(OS.CISCO_IOS, "show users")
-class IosUsersParser(BaseParser[IosUsersResult]):
+class IosUsersParser(BaseParser[IosUsersResult, "IosUsersResultWithNulls"]):
     """Expose the authenticated IOS operator when the starred row has a user."""
 
     tags: ClassVar[frozenset[ParserTag]] = ShowUsersParser.tags

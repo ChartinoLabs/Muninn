@@ -1,12 +1,18 @@
 """Parser for 'show environment' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SensorName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_environment import ShowEnvironmentResultWithNulls
+
+SlotId = Annotated[str, SchemaDoc("Slot identifier, such as `0` or `R0`.")]
 
 
 class ThresholdEntry(TypedDict):
@@ -21,7 +27,7 @@ class ThresholdEntry(TypedDict):
 class SensorEntry(TypedDict):
     """Schema for a single sensor reading."""
 
-    state: str
+    state: NotRequired[str]
     reading: int
     unit: str
     thresholds: NotRequired[ThresholdEntry]
@@ -31,9 +37,9 @@ class ShowEnvironmentResult(TypedDict):
     """Schema for 'show environment' parsed output."""
 
     critical_alarms: int
-    major_alarms: int
-    minor_alarms: int
-    sensors: dict[str, dict[str, SensorEntry]]
+    major_alarms: NotRequired[int]
+    minor_alarms: NotRequired[int]
+    sensors: dict[SlotId, dict[SensorName, SensorEntry]]
 
 
 _ALARM_PATTERN = re.compile(r"Number of (\w+) alarms:\s+(\d+)", re.IGNORECASE)
@@ -85,7 +91,9 @@ def _parse_reading(text: str) -> tuple[int, str]:
 
 @register(OS.CISCO_IOS, "show environment")
 @register(OS.CISCO_IOSXE, "show environment")
-class ShowEnvironmentParser(BaseParser[ShowEnvironmentResult]):
+class ShowEnvironmentParser(
+    BaseParser[ShowEnvironmentResult, "ShowEnvironmentResultWithNulls"]
+):
     """Parser for 'show environment' on IOS/IOS-XE.
 
     Handles two table variants:
@@ -191,11 +199,12 @@ class ShowEnvironmentParser(BaseParser[ShowEnvironmentResult]):
             return None
 
         entry: SensorEntry = {
-            "state": state,
             "reading": reading_val,
             "unit": unit,
         }
 
+        if state:
+            entry["state"] = state
         if threshold_str is not None:
             threshold = _parse_thresholds(threshold_str)
             if threshold is not None:
@@ -281,9 +290,12 @@ class ShowEnvironmentParser(BaseParser[ShowEnvironmentResult]):
             msg = "No sensor data found in output"
             raise ValueError(msg)
 
-        return {
-            "critical_alarms": alarms.get("critical", 0),
-            "major_alarms": alarms.get("major", 0),
-            "minor_alarms": alarms.get("minor", 0),
+        result: ShowEnvironmentResult = {
+            "critical_alarms": alarms["critical"],
             "sensors": sensors,
         }
+        if "major" in alarms:
+            result["major_alarms"] = alarms["major"]
+        if "minor" in alarms:
+            result["minor_alarms"] = alarms["minor"]
+        return result

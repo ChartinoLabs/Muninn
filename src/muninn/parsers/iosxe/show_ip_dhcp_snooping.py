@@ -1,13 +1,19 @@
 """Parse IOS-XE DHCP snooping policy and port overrides."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_dhcp_snooping import (
+        ShowIpDhcpSnoopingResultWithNulls,
+    )
 
 
 class SnoopingPort(TypedDict):
@@ -32,15 +38,17 @@ class ShowIpDhcpSnoopingResult(TypedDict):
     allow_untrusted: NotRequired[bool]
     verify_hwaddr: NotRequired[bool]
     verify_giaddr: NotRequired[bool]
-    interfaces: dict[str, SnoopingPort]
+    interfaces: NotRequired[dict[InterfaceName, SnoopingPort]]
 
 
-def _ranges(output: str, feature: str, state: str) -> list[str]:
+def _ranges(output: str, feature: str, state: str) -> list[str] | None:
     match = re.search(
         rf"{feature} is {state} on (?:the )?following VLANs:\s*((?:[\d,-]+\s*)+|none)",
         output,
     )
-    if not match or match[1] == "none":
+    if not match:
+        return None
+    if match[1] == "none":
         return []
     return [item for item in "".join(match[1].split()).split(",") if item]
 
@@ -62,7 +70,9 @@ def _policy(line: str, result: ShowIpDhcpSnoopingResult) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping")
-class ShowIpDhcpSnoopingParser(BaseParser[ShowIpDhcpSnoopingResult]):
+class ShowIpDhcpSnoopingParser(
+    BaseParser[ShowIpDhcpSnoopingResult, "ShowIpDhcpSnoopingResultWithNulls"]
+):
     """Read switch policy even when no interface overrides exist."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -76,22 +86,27 @@ class ShowIpDhcpSnoopingParser(BaseParser[ShowIpDhcpSnoopingResult]):
         if not status:
             msg = "Missing DHCP snooping status"
             raise ValueError(msg)
-        result = ShowIpDhcpSnoopingResult(
-            enabled=status[1] == "enabled",
-            interfaces={},
-            configured_vlans=_ranges(output, "DHCP snooping", "configured"),
-            operational_vlans=_ranges(output, "DHCP snooping", "operational"),
-            proxy_configured_vlans=_ranges(output, "Proxy bridge", "configured"),
-            proxy_operational_vlans=_ranges(output, "Proxy bridge", "operational"),
-        )
+        result = ShowIpDhcpSnoopingResult(enabled=status[1] == "enabled")
+        if (vlans := _ranges(output, "DHCP snooping", "configured")) is not None:
+            result["configured_vlans"] = vlans
+        if (vlans := _ranges(output, "DHCP snooping", "operational")) is not None:
+            result["operational_vlans"] = vlans
+        if (vlans := _ranges(output, "Proxy bridge", "configured")) is not None:
+            result["proxy_configured_vlans"] = vlans
+        if (vlans := _ranges(output, "Proxy bridge", "operational")) is not None:
+            result["proxy_operational_vlans"] = vlans
         for raw in output.splitlines():
             line = raw.strip()
             _policy(line, result)
+            if line.split()[:2] == ["Interface", "Trusted"] or line.startswith(
+                "DHCP snooping trust/rate is configured on"
+            ):
+                result.setdefault("interfaces", {})
             if match := re.fullmatch(
                 r"(\S+)\s+(yes|no)\s+(yes|no)\s+(\d+|unlimited)", line
             ):
                 name = canonical_interface_name(match[1], os=OS.CISCO_IOSXE)
-                result["interfaces"][name] = SnoopingPort(
+                result.setdefault("interfaces", {})[name] = SnoopingPort(
                     trusted=match[2] == "yes",
                     allow_option=match[3] == "yes",
                     rate_limit=match[4],

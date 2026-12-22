@@ -2,12 +2,16 @@
 
 import re
 from ipaddress import IPv4Interface
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_interface import ShowInterfaceResultWithNulls
 
 
 class Interface(TypedDict):
@@ -16,8 +20,8 @@ class Interface(TypedDict):
     admin_up: bool
     running: bool
     mtu: int
-    ipv4: list[str]
-    ipv6: list[str]
+    ipv4: NotRequired[list[str]]
+    ipv6: NotRequired[list[str]]
     mac_address: NotRequired[str]
     rx_errors: NotRequired[int]
     rx_dropped: NotRequired[int]
@@ -33,7 +37,7 @@ class Interface(TypedDict):
 class ShowInterfaceResult(TypedDict):
     """Interfaces keyed by device name."""
 
-    interfaces: dict[str, Interface]
+    interfaces: dict[InterfaceName, Interface]
 
 
 _HEADER = re.compile(
@@ -53,9 +57,11 @@ def _read_details(interface: Interface, body: str) -> None:
     for line in body.splitlines():
         line = line.strip()
         if match := re.match(r"inet (\S+)\s+netmask (\S+)", line):
-            interface["ipv4"].append(str(IPv4Interface(f"{match[1]}/{match[2]}")))
+            interface.setdefault("ipv4", []).append(
+                str(IPv4Interface(f"{match[1]}/{match[2]}"))
+            )
         elif match := re.match(r"inet6 (\S+)\s+prefixlen (\d+)", line):
-            interface["ipv6"].append(f"{match[1]}/{match[2]}")
+            interface.setdefault("ipv6", []).append(f"{match[1]}/{match[2]}")
         elif match := re.match(r"ether (\S+)", line):
             interface["mac_address"] = match[1]
         elif match := _RX.fullmatch(line):
@@ -72,7 +78,9 @@ def _read_details(interface: Interface, body: str) -> None:
 
 
 @register(OS.CISCO_ISE, "show interface")
-class ShowInterfaceParser(BaseParser[ShowInterfaceResult]):
+class ShowInterfaceParser(
+    BaseParser[ShowInterfaceResult, "ShowInterfaceResultWithNulls"]
+):
     """Read physical, loopback, container bridge and virtual interfaces."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})
@@ -91,8 +99,6 @@ class ShowInterfaceParser(BaseParser[ShowInterfaceResult]):
                 admin_up="UP" in flags,
                 running="RUNNING" in flags,
                 mtu=int(header[4]),
-                ipv4=[],
-                ipv6=[],
             )
             end = (
                 headers[index + 1].start() if index + 1 < len(headers) else len(output)

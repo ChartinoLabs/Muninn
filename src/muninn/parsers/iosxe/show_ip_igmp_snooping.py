@@ -1,13 +1,19 @@
 """Parse IOS-XE show ip igmp snooping."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import missing
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_igmp_snooping import (
+        ShowIpIgmpSnoopingResultWithNulls,
+    )
 
 
 class Settings(TypedDict, total=False):
@@ -33,8 +39,8 @@ class Settings(TypedDict, total=False):
 class ShowIpIgmpSnoopingResult(TypedDict):
     """Snooping configuration by scope."""
 
-    global_settings: Settings
-    vlans: dict[str, Settings]
+    global_settings: NotRequired[Settings]
+    vlans: NotRequired[dict[VlanId, Settings]]
 
 
 def _setting(settings: Settings, key: str, value: str) -> None:
@@ -77,7 +83,9 @@ def _counts(settings: Settings, key: str, value: str) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip igmp snooping")
-class ShowIpIgmpSnoopingParser(BaseParser[ShowIpIgmpSnoopingResult]):
+class ShowIpIgmpSnoopingParser(
+    BaseParser[ShowIpIgmpSnoopingResult, "ShowIpIgmpSnoopingResultWithNulls"]
+):
     """Parse show ip igmp snooping."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})
@@ -103,4 +111,9 @@ class ShowIpIgmpSnoopingParser(BaseParser[ShowIpIgmpSnoopingResult]):
                     _setting(current, key.strip(), value.strip())
         if not global_settings and not any(vlans.values()):
             raise ValueError("No snooping settings found")
-        return {"global_settings": global_settings, "vlans": vlans}
+        result = ShowIpIgmpSnoopingResult()
+        if global_settings:
+            result["global_settings"] = global_settings
+        if vlans:
+            result["vlans"] = vlans
+        return result

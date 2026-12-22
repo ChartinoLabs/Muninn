@@ -1,13 +1,19 @@
 """Parser for 'show mpls interfaces' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_interfaces import (
+        ShowMplsInterfacesResultWithNulls,
+    )
 
 
 class MplsInterfaceEntry(TypedDict):
@@ -19,7 +25,7 @@ class MplsInterfaceEntry(TypedDict):
     enabled: bool
 
 
-ShowMplsInterfacesResult = dict[str, MplsInterfaceEntry]
+ShowMplsInterfacesResult = dict[InterfaceName, MplsInterfaceEntry]
 
 # Matches a data line in the MPLS interfaces table.
 # Example:
@@ -39,7 +45,9 @@ _YES = "yes"
 
 @register(OS.CISCO_IOSXR, "show mpls interfaces")
 @register(OS.CISCO_IOSXR, "show mpls interface")
-class ShowMplsInterfacesParser(BaseParser["ShowMplsInterfacesResult"]):
+class ShowMplsInterfacesParser(
+    BaseParser["ShowMplsInterfacesResult", "ShowMplsInterfacesResultWithNulls"]
+):
     """Parser for 'show mpls interfaces' / 'show mpls interface' on IOS-XR.
 
     Parses the MPLS interface table into a dict keyed by canonical

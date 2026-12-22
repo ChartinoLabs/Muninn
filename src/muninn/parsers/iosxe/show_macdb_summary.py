@@ -2,12 +2,20 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_macdb_summary import ShowMacdbSummaryResultWithNulls
+
+
+ClientOperation = Annotated[str, SchemaDoc("Client operation in lowercase.")]
+ClientName = Annotated[str, SchemaDoc("Registered client name.")]
 
 
 class ClientCounter(TypedDict):
@@ -17,7 +25,7 @@ class ClientCounter(TypedDict):
     failures: int
 
 
-class TableCounters(TypedDict):
+class TableCounters(TypedDict, total=False):
     """Counters describing one MACDB table (software or hardware)."""
 
     interfaces: int
@@ -26,7 +34,7 @@ class TableCounters(TypedDict):
     active_count: int
 
 
-class PlatformCounters(TypedDict):
+class PlatformCounters(TypedDict, total=False):
     """Platform-level MAC counters."""
 
     mac_reserve_count: int
@@ -35,7 +43,7 @@ class PlatformCounters(TypedDict):
     mac_smf_count: int
 
 
-class ClientForwarding(TypedDict):
+class ClientForwarding(TypedDict, total=False):
     """Forwarding-entity counters for one registered MACDB client."""
 
     forwarding_entities: int
@@ -46,19 +54,19 @@ class RegisteredClient(TypedDict):
     """Per-client MACDB summary block (e.g. VRRS)."""
 
     id: int
-    software: ClientForwarding
-    hardware: ClientForwarding
+    software: NotRequired[ClientForwarding]
+    hardware: NotRequired[ClientForwarding]
 
 
 class ShowMacdbSummaryResult(TypedDict):
     """Schema for 'show macdb summary' parsed output."""
 
-    clients: dict[str, ClientCounter]
-    software: TableCounters
-    hardware: TableCounters
-    platform: PlatformCounters
+    clients: NotRequired[dict[ClientOperation, ClientCounter]]
+    software: NotRequired[TableCounters]
+    hardware: NotRequired[TableCounters]
+    platform: NotRequired[PlatformCounters]
     registered_clients_count: int
-    registered_clients: NotRequired[dict[str, RegisteredClient]]
+    registered_clients: NotRequired[dict[ClientName, RegisteredClient]]
 
 
 # Lines like:
@@ -120,43 +128,23 @@ _PLATFORM_FIELD_MAP = {
 }
 
 
-def _empty_table() -> dict[str, int]:
-    return {
-        "interfaces": 0,
-        "mac_addresses": 0,
-        "forwarding_entities": 0,
-        "active_count": 0,
-    }
-
-
-def _empty_platform() -> dict[str, int]:
-    return {
-        "mac_reserve_count": 0,
-        "mac_reserve_fail": 0,
-        "mac_active_count": 0,
-        "mac_smf_count": 0,
-    }
-
-
-def _empty_client_forwarding() -> dict[str, int]:
-    return {"forwarding_entities": 0, "active_count": 0}
-
-
 @dataclass
 class _ParseState:
     """Mutable parse state accumulated while walking ``show macdb summary``."""
 
     clients: dict[str, ClientCounter] = field(default_factory=dict)
-    software: dict[str, int] = field(default_factory=_empty_table)
-    hardware: dict[str, int] = field(default_factory=_empty_table)
-    platform: dict[str, int] = field(default_factory=_empty_platform)
+    software: dict[str, int] = field(default_factory=dict)
+    hardware: dict[str, int] = field(default_factory=dict)
+    platform: dict[str, int] = field(default_factory=dict)
     registered_count: int | None = None
     registered_clients: dict[str, dict[str, object]] = field(default_factory=dict)
-    current_client: dict[str, dict[str, int]] | None = None
+    current_client: dict[str, object] | None = None
 
 
 @register(OS.CISCO_IOSXE, "show macdb summary")
-class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
+class ShowMacdbSummaryParser(
+    BaseParser[ShowMacdbSummaryResult, "ShowMacdbSummaryResultWithNulls"]
+):
     """Parser for 'show macdb summary' command on IOS-XE.
 
     Parses MACDB summary statistics including client operation counters,
@@ -210,7 +198,7 @@ class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
     def _try_client_table(
         cls,
         line: str,
-        current: dict[str, dict[str, int]] | None,
+        current: dict[str, object] | None,
     ) -> bool:
         if current is None:
             return False
@@ -219,7 +207,8 @@ class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
             return False
         scope = m.group("scope").lower()
         field = _TABLE_FIELD_MAP[m.group("field").lower()]
-        current[scope][field] = int(m.group("value"))
+        counters = cast(dict[str, int], current.setdefault(scope, {}))
+        counters[field] = int(m.group("value"))
         return True
 
     @classmethod
@@ -227,7 +216,7 @@ class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
         cls,
         line: str,
         registered_clients: dict[str, dict[str, object]],
-    ) -> dict[str, dict[str, int]] | None:
+    ) -> dict[str, object] | None:
         """Match a per-client header (e.g. ``VRRS ID : 1``) and register it.
 
         Returns the new ``current_client`` reference if matched, else ``None``.
@@ -236,15 +225,8 @@ class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
         if not hdr:
             return None
         name = hdr.group("name").strip()
-        sw = _empty_client_forwarding()
-        hw = _empty_client_forwarding()
-        current_client = {"software": sw, "hardware": hw}
-        registered_clients[name] = {
-            "id": int(hdr.group("id")),
-            "software": sw,
-            "hardware": hw,
-        }
-        return current_client
+        registered_clients[name] = {"id": int(hdr.group("id"))}
+        return registered_clients[name]
 
     @classmethod
     def _process_global_line(
@@ -325,12 +307,16 @@ class ShowMacdbSummaryParser(BaseParser[ShowMacdbSummaryResult]):
             raise ValueError(msg)
 
         result: dict[str, object] = {
-            "clients": state.clients,
-            "software": cast(TableCounters, state.software),
-            "hardware": cast(TableCounters, state.hardware),
-            "platform": cast(PlatformCounters, state.platform),
             "registered_clients_count": state.registered_count,
         }
+        if state.clients:
+            result["clients"] = state.clients
+        if state.software:
+            result["software"] = state.software
+        if state.hardware:
+            result["hardware"] = state.hardware
+        if state.platform:
+            result["platform"] = state.platform
         if state.registered_clients:
             result["registered_clients"] = cast(
                 dict[str, RegisteredClient], state.registered_clients

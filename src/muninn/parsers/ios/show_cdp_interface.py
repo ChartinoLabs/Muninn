@@ -1,13 +1,17 @@
 """Parser for 'show cdp interface' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_cdp_interface import ShowCdpInterfaceResultWithNulls
 
 # Header line for each interface block, e.g.:
 #   GigabitEthernet1/0/1 is up, line protocol is up
@@ -65,7 +69,7 @@ class CdpInterfaceEntry(TypedDict):
 class ShowCdpInterfaceResult(TypedDict):
     """Schema for 'show cdp interface' parsed output."""
 
-    interfaces: dict[str, CdpInterfaceEntry]
+    interfaces: dict[InterfaceName, CdpInterfaceEntry]
     cdp_enabled_interfaces: NotRequired[int]
     interfaces_up: NotRequired[int]
     interfaces_down: NotRequired[int]
@@ -119,7 +123,9 @@ def _try_match_attribute(line: str, entry: CdpInterfaceEntry) -> bool:
 
 @register(OS.CISCO_IOS, "show cdp interface")
 @register(OS.CISCO_IOSXE, "show cdp interface")
-class ShowCdpInterfaceParser(BaseParser[ShowCdpInterfaceResult]):
+class ShowCdpInterfaceParser(
+    BaseParser[ShowCdpInterfaceResult, "ShowCdpInterfaceResultWithNulls"]
+):
     """Parser for 'show cdp interface' on Cisco IOS and IOS-XE.
 
     Output consists of a block per CDP-enabled interface followed by a

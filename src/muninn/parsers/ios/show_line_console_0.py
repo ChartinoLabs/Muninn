@@ -1,12 +1,15 @@
 """Parser for 'show line console 0' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_line_console_0 import ShowLineConsole0ResultWithNulls
 
 
 class TtyTableEntry(TypedDict):
@@ -688,7 +691,9 @@ def _parse_line(
 
 
 @register(OS.CISCO_IOS, "show line console 0")
-class ShowLineConsole0Parser(BaseParser[ShowLineConsole0Result]):
+class ShowLineConsole0Parser(
+    BaseParser[ShowLineConsole0Result, "ShowLineConsole0ResultWithNulls"]
+):
     r"""Parser for 'show line console 0' on Cisco IOS.
 
     Parses the console line summary table and the detailed metadata block

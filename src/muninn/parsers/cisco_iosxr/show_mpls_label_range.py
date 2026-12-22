@@ -1,12 +1,15 @@
 """Parse IOS-XR show mpls label range."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_label_range import LabelRangeWithNulls
 
 
 class LabelRange(TypedDict):
@@ -17,7 +20,7 @@ class LabelRange(TypedDict):
 
 
 @register(OS.CISCO_IOSXR, "show mpls label range")
-class ShowMplsLabelRangeParser(BaseParser[LabelRange]):
+class ShowMplsLabelRangeParser(BaseParser[LabelRange, "LabelRangeWithNulls"]):
     """Parse mpls label range output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MPLS})

@@ -1,14 +1,22 @@
 """Parse IOS-XR bridge-domain MAC forwarding entries by location."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_bridge_domain_mac_address import (  # noqa: E501
+        ShowL2vpnForwardingBridgeDomainMacAddressResultWithNulls,
+    )
+
+MacAddress = Annotated[str, SchemaDoc("MAC address as printed.")]
 
 
 class ForwardingEntry(TypedDict):
@@ -20,7 +28,7 @@ class ForwardingEntry(TypedDict):
     mapped_to: NotRequired[str]
 
 
-ForwardingTable = dict[str, dict[str, ForwardingEntry]]
+ForwardingTable = dict[MacAddress, dict[InterfaceName, ForwardingEntry]]
 _MISSING = {"n/a", "-", "none"}
 
 
@@ -44,7 +52,11 @@ def _entry(kind: str, lc: str, age: list[str], mapped: str) -> ForwardingEntry:
     doc_template="show l2vpn forwarding bridge-domain [<bridge-domain>] "
     "mac-address location <location>",
 )
-class ShowL2vpnForwardingBridgeDomainMacAddressParser(BaseParser[ForwardingTable]):
+class ShowL2vpnForwardingBridgeDomainMacAddressParser(
+    BaseParser[
+        ForwardingTable, "ShowL2vpnForwardingBridgeDomainMacAddressResultWithNulls"
+    ]
+):
     """Parse l2vpn forwarding bridge-domain mac-address output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})

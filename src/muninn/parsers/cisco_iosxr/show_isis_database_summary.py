@@ -1,12 +1,18 @@
 """Parser for 'show isis database summary' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, IsisInstance
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_database_summary import (
+        ShowIsisDatabaseSummaryResultWithNulls,
+    )
 
 
 class LspCounts(TypedDict):
@@ -46,9 +52,9 @@ class FragmentCounts(TypedDict):
         all_lsps: Counts for All LSPs.
     """
 
-    router_lsps: LspCounts
-    pseudo_node_lsps: LspCounts
-    all_lsps: LspCounts
+    router_lsps: NotRequired[LspCounts]
+    pseudo_node_lsps: NotRequired[LspCounts]
+    all_lsps: NotRequired[LspCounts]
 
 
 class TopologyCounts(TypedDict):
@@ -59,8 +65,8 @@ class TopologyCounts(TypedDict):
         ovl_bit_set: Counts for LSPs with OVL bit set.
     """
 
-    att_bit_set: LspCounts
-    ovl_bit_set: LspCounts
+    att_bit_set: NotRequired[LspCounts]
+    ovl_bit_set: NotRequired[LspCounts]
 
 
 class InstanceSummary(TypedDict):
@@ -72,9 +78,9 @@ class InstanceSummary(TypedDict):
         all_fragments: All fragment counts.
     """
 
-    fragment_zero: FragmentCounts
-    topologies: dict[str, TopologyCounts]
-    all_fragments: FragmentCounts
+    fragment_zero: NotRequired[FragmentCounts]
+    topologies: NotRequired[dict[AddressFamily, TopologyCounts]]
+    all_fragments: NotRequired[FragmentCounts]
 
 
 class ShowIsisDatabaseSummaryResult(TypedDict):
@@ -86,7 +92,7 @@ class ShowIsisDatabaseSummaryResult(TypedDict):
         instances: Mapping of instance ID to its database summary.
     """
 
-    instances: dict[str, InstanceSummary]
+    instances: dict[IsisInstance, InstanceSummary]
 
 
 # Instance header: "IS-IS <tag> Database Summary for all LSPs"
@@ -126,30 +132,6 @@ def _parse_counts(values_str: str) -> LspCounts:
     }
 
 
-def _empty_lsp_counts() -> LspCounts:
-    """Return an LspCounts with all zeros."""
-    return {
-        "active_l1": 0,
-        "active_l2": 0,
-        "active_total": 0,
-        "purged_l1": 0,
-        "purged_l2": 0,
-        "purged_total": 0,
-        "all_l1": 0,
-        "all_l2": 0,
-        "all_total": 0,
-    }
-
-
-def _empty_fragment_counts() -> FragmentCounts:
-    """Return a FragmentCounts with all zeros."""
-    return {
-        "router_lsps": _empty_lsp_counts(),
-        "pseudo_node_lsps": _empty_lsp_counts(),
-        "all_lsps": _empty_lsp_counts(),
-    }
-
-
 def _try_fragment_row(stripped: str, section: FragmentCounts) -> bool:
     """Try to match a fragment data row. Returns True if matched."""
     m = _ROUTER_LSPS.match(stripped)
@@ -181,7 +163,11 @@ def _try_topology_row(stripped: str, topo: TopologyCounts) -> bool:
 
 
 @register(OS.CISCO_IOSXR, "show isis database summary")
-class ShowIsisDatabaseSummaryParser(BaseParser["ShowIsisDatabaseSummaryResult"]):
+class ShowIsisDatabaseSummaryParser(
+    BaseParser[
+        "ShowIsisDatabaseSummaryResult", "ShowIsisDatabaseSummaryResultWithNulls"
+    ]
+):
     """Parser for 'show isis database summary' command on IOS-XR.
 
     Parses IS-IS link-state database summary information including fragment
@@ -239,11 +225,7 @@ class ShowIsisDatabaseSummaryParser(BaseParser["ShowIsisDatabaseSummaryResult"])
         m = _INSTANCE_HEADER.match(stripped)
         if m:
             state[0] = m.group("instance")
-            instances[state[0]] = {
-                "fragment_zero": _empty_fragment_counts(),
-                "topologies": {},
-                "all_fragments": _empty_fragment_counts(),
-            }
+            instances[state[0]] = {}
             state[1] = None
             state[2] = None
             state[3] = False
@@ -253,7 +235,7 @@ class ShowIsisDatabaseSummaryParser(BaseParser["ShowIsisDatabaseSummaryResult"])
             return
 
         # Section headers
-        if cls._handle_section_header(stripped, state):
+        if cls._handle_section_header(stripped, state, instances[state[0]]):
             return
 
         # Topology name
@@ -261,32 +243,33 @@ class ShowIsisDatabaseSummaryParser(BaseParser["ShowIsisDatabaseSummaryResult"])
             tm = _TOPOLOGY_NAME.match(stripped)
             if tm:
                 state[2] = tm.group("name").strip()
-                if state[2] not in instances[state[0]]["topologies"]:
-                    instances[state[0]]["topologies"][state[2]] = {
-                        "att_bit_set": _empty_lsp_counts(),
-                        "ovl_bit_set": _empty_lsp_counts(),
-                    }
+                instances[state[0]]["topologies"].setdefault(state[2], {})
                 return
 
         # Data rows
         cls._handle_data_row(stripped, instances, state)
 
     @classmethod
-    def _handle_section_header(cls, stripped: str, state: list) -> bool:
+    def _handle_section_header(
+        cls, stripped: str, state: list, instance: InstanceSummary
+    ) -> bool:
         """Check and handle section header lines. Returns True if matched."""
         if _FRAGMENT_ZERO.match(stripped):
+            instance.setdefault("fragment_zero", {})
             state[1] = "fragment_zero"
             state[2] = None
             state[3] = False
             return True
 
         if _ALL_FRAGMENTS.match(stripped):
+            instance.setdefault("all_fragments", {})
             state[1] = "all_fragments"
             state[2] = None
             state[3] = False
             return True
 
         if _PER_TOPOLOGY.match(stripped):
+            instance.setdefault("topologies", {})
             state[1] = None
             state[3] = True
             return True

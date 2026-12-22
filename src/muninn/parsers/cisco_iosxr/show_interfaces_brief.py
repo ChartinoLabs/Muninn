@@ -1,13 +1,19 @@
 """Parser for 'show interfaces brief' / 'show interface brief' on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_interfaces_brief import (
+        ShowInterfacesBriefResultWithNulls,
+    )
 
 
 class InterfaceBriefEntry(TypedDict):
@@ -26,12 +32,14 @@ class ShowInterfacesBriefResult(TypedDict):
     Dict-of-dicts keyed by interface name.
     """
 
-    interfaces: dict[str, InterfaceBriefEntry]
+    interfaces: dict[InterfaceName, InterfaceBriefEntry]
 
 
 @register(OS.CISCO_IOSXR, "show interfaces brief")
 @register(OS.CISCO_IOSXR, "show interface brief")
-class ShowInterfacesBriefParser(BaseParser[ShowInterfacesBriefResult]):
+class ShowInterfacesBriefParser(
+    BaseParser[ShowInterfacesBriefResult, "ShowInterfacesBriefResultWithNulls"]
+):
     """Parser for 'show interfaces brief' / 'show interface brief' on IOS-XR.
 
     Parses the tabular interface summary output into a dict-of-dicts

@@ -1,12 +1,16 @@
 """Parser for 'show bgp sessions' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_bgp_sessions import ShowBgpSessionsResultWithNulls
 
 # --- State abbreviation mapping ---
 
@@ -39,10 +43,10 @@ class VrfEntry(TypedDict):
     """Schema for a single VRF in BGP sessions."""
 
     local_as: int
-    peers: int
-    established_peers: int
-    router_id: str
-    neighbors: NotRequired[dict[str, NeighborEntry]]
+    peers: NotRequired[int]
+    established_peers: NotRequired[int]
+    router_id: NotRequired[str]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
 
 
 class ShowBgpSessionsResult(TypedDict):
@@ -51,7 +55,7 @@ class ShowBgpSessionsResult(TypedDict):
     total_peers: int
     total_established_peers: int
     local_as: int
-    vrfs: dict[str, VrfEntry]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
 
 
 # --- Compiled regex patterns ---
@@ -190,7 +194,9 @@ def _try_parse_single_neighbor(
 
 
 @register(OS.CISCO_NXOS, "show bgp sessions")
-class ShowBgpSessionsParser(BaseParser["ShowBgpSessionsResult"]):
+class ShowBgpSessionsParser(
+    BaseParser["ShowBgpSessionsResult", "ShowBgpSessionsResultWithNulls"]
+):
     """Parser for 'show bgp sessions' command on NX-OS.
 
     Example output:
@@ -251,12 +257,14 @@ class ShowBgpSessionsParser(BaseParser["ShowBgpSessionsResult"]):
             msg = f"Missing required fields: {', '.join(missing)}"
             raise ValueError(msg)
 
-        return {
+        sessions: ShowBgpSessionsResult = {
             "total_peers": global_info["total_peers"],
             "total_established_peers": global_info["total_established_peers"],
             "local_as": global_info["local_as"],
-            "vrfs": vrfs,
         }
+        if vrfs:
+            sessions["vrfs"] = vrfs
+        return sessions
 
 
 def _save_vrf_entry(
@@ -290,9 +298,6 @@ def _parse_vrf_line(
         vrf_name = m.group("vrf")
         vrf_entry: VrfEntry = {
             "local_as": int(m.group("asn")),
-            "peers": 0,
-            "established_peers": 0,
-            "router_id": "",
         }
         return vrf_name, vrf_entry, False, None
 

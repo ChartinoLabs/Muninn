@@ -2,14 +2,20 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_hsrp_detail import ShowHsrpDetailResultWithNulls
+
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
 
 
 class HsrpStateChangeEntry(TypedDict):
@@ -67,11 +73,11 @@ class HsrpDetailGroupEntry(TypedDict):
 class HsrpDetailInterfaceEntry(TypedDict):
     """Schema for HSRP groups under one interface, bucketed by address family."""
 
-    ipv4_groups: NotRequired[dict[str, HsrpDetailGroupEntry]]
-    ipv6_groups: NotRequired[dict[str, HsrpDetailGroupEntry]]
+    ipv4_groups: NotRequired[dict[GroupNumber, HsrpDetailGroupEntry]]
+    ipv6_groups: NotRequired[dict[GroupNumber, HsrpDetailGroupEntry]]
 
 
-ShowHsrpDetailResult = dict[str, HsrpDetailInterfaceEntry]
+ShowHsrpDetailResult = dict[InterfaceName, HsrpDetailInterfaceEntry]
 
 # GigabitEthernet0/0/0/2 - IPv6 Group 1 (version 2)
 _HEADER_RE = re.compile(
@@ -140,7 +146,8 @@ def _on_local_state(entry: dict, m: re.Match[str]) -> None:
     entry["state"] = m.group("state")
     if m.group("priority"):
         entry["priority"] = int(m.group("priority"))
-        entry["preempt"] = m.group("preempt") is not None
+        if m.group("preempt"):
+            entry["preempt"] = True
 
 
 def _on_timers(entry: dict, m: re.Match[str]) -> None:
@@ -160,7 +167,8 @@ def _on_delay(entry: dict, m: re.Match[str]) -> None:
 
 def _on_virtual_ip(entry: dict, m: re.Match[str]) -> None:
     entry["virtual_ip"] = m.group("ip")
-    entry["virtual_ip_configured"] = m.group("configured") is not None
+    if m.group("configured"):
+        entry["virtual_ip_configured"] = True
 
 
 def _on_router(entry: dict, m: re.Match[str]) -> None:
@@ -176,7 +184,8 @@ def _on_router(entry: dict, m: re.Match[str]) -> None:
 
 def _on_virtual_mac(entry: dict, m: re.Match[str]) -> None:
     entry["virtual_mac"] = m.group("mac")
-    entry["virtual_mac_configured"] = m.group("configured") is not None
+    if m.group("configured"):
+        entry["virtual_mac_configured"] = True
     entry["virtual_mac_state"] = m.group("state")
 
 
@@ -263,7 +272,9 @@ def _validate(result: dict) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show hsrp detail")
-class ShowHsrpDetailParser(BaseParser[ShowHsrpDetailResult]):
+class ShowHsrpDetailParser(
+    BaseParser[ShowHsrpDetailResult, "ShowHsrpDetailResultWithNulls"]
+):
     """Parser for 'show hsrp detail' command on Cisco IOS-XR.
 
     Returns a dict keyed by canonical interface name, then ``ipv4_groups`` /

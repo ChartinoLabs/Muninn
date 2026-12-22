@@ -1,12 +1,18 @@
 """Parser for 'show context location all' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_context import ShowContextResultWithNulls
+
+ContextNumber = Annotated[str, SchemaDoc("Context number.")]
 
 
 class CoreContext(TypedDict):
@@ -27,13 +33,13 @@ class CoreContext(TypedDict):
 class NodeContexts(TypedDict):
     """Schema for one node: its core dumps keyed by context number."""
 
-    contexts: dict[str, CoreContext]
+    contexts: NotRequired[dict[ContextNumber, CoreContext]]
 
 
 class ShowContextResult(TypedDict):
     """Schema for 'show context location all' parsed output."""
 
-    nodes: dict[str, NodeContexts]
+    nodes: dict[NodeLocation, NodeContexts]
 
 
 _NODE_RE = re.compile(r"^node:\s+(?P<node>\S+)$")
@@ -82,7 +88,7 @@ def _record(context: CoreContext, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show context location all")
-class ShowContextParser(BaseParser[ShowContextResult]):
+class ShowContextParser(BaseParser[ShowContextResult, "ShowContextResultWithNulls"]):
     """Parser for 'show context location all' on Cisco IOS-XR.
 
     Returns every node the output lists, each with the core dumps it keeps
@@ -113,10 +119,14 @@ class ShowContextParser(BaseParser[ShowContextResult]):
         context: CoreContext | None = None
         for line in map(str.strip, output.splitlines()):
             if (match := _NODE_RE.match(line)) is not None:
-                node = nodes.setdefault(match["node"], {"contexts": {}})
+                node = nodes.setdefault(match["node"], {})
                 context = None
+            elif node is not None and line == "No context":
+                node.setdefault("contexts", {})
             elif node is not None and (match := _CONTEXT_RE.match(line)) is not None:
-                context = node["contexts"].setdefault(match["number"], {})
+                context = node.setdefault("contexts", {}).setdefault(
+                    match["number"], {}
+                )
             elif context is not None and line:
                 _record(context, line)
         if not nodes:

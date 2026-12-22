@@ -1,13 +1,21 @@
 """Parser for 'show isis neighbors' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import IsisInstance, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_neighbors import (
+        ShowIsisNeighborsResultWithNulls,
+    )
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
 class IsisNeighborEntry(TypedDict):
@@ -27,7 +35,9 @@ class ShowIsisNeighborsResult(TypedDict):
     to a dict of interfaces, each containing the neighbor entry.
     """
 
-    instances: dict[str, dict[str, dict[str, IsisNeighborEntry]]]
+    instances: dict[
+        IsisInstance, dict[NeighborId, dict[LocalInterface, IsisNeighborEntry]]
+    ]
     total_neighbor_count: NotRequired[int]
 
 
@@ -50,12 +60,11 @@ _NEIGHBOR_PATTERN = re.compile(
     r"(?P<ietf_nsf>\S+)?\s*$"
 )
 
-# Default instance ID when no header is found (single-instance output).
-_DEFAULT_INSTANCE = "default"
-
 
 @register(OS.CISCO_IOSXR, "show isis neighbors")
-class ShowIsisNeighborsParser(BaseParser["ShowIsisNeighborsResult"]):
+class ShowIsisNeighborsParser(
+    BaseParser["ShowIsisNeighborsResult", "ShowIsisNeighborsResultWithNulls"]
+):
     """Parser for 'show isis neighbors' command on IOS-XR.
 
     Parses IS-IS neighbor adjacency information. Neighbors are grouped
@@ -107,8 +116,7 @@ class ShowIsisNeighborsParser(BaseParser["ShowIsisNeighborsResult"]):
             neighbor_match = _NEIGHBOR_PATTERN.match(stripped)
             if neighbor_match:
                 if current_instance is None:
-                    current_instance = _DEFAULT_INSTANCE
-                    instances[current_instance] = {}
+                    raise ValueError("Neighbor before IS-IS instance heading")
 
                 cls._add_neighbor(instances, current_instance, neighbor_match)
 

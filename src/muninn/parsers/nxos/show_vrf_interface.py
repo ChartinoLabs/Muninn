@@ -1,13 +1,17 @@
 """Parser for 'show vrf interface' command on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vrf_interface import ShowVrfInterfaceResultWithNulls
 
 
 class VrfInterfaceEntry(TypedDict):
@@ -21,11 +25,13 @@ class VrfInterfaceEntry(TypedDict):
 class ShowVrfInterfaceResult(TypedDict):
     """Schema for 'show vrf interface' parsed output."""
 
-    interfaces: dict[str, VrfInterfaceEntry]
+    interfaces: dict[InterfaceName, VrfInterfaceEntry]
 
 
 @register(OS.CISCO_NXOS, "show vrf interface")
-class ShowVrfInterfaceParser(BaseParser[ShowVrfInterfaceResult]):
+class ShowVrfInterfaceParser(
+    BaseParser[ShowVrfInterfaceResult, "ShowVrfInterfaceResultWithNulls"]
+):
     """Parser for 'show vrf interface' command.
 
     Example output:

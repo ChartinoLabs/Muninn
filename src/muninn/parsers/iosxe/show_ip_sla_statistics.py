@@ -1,12 +1,20 @@
 """Parser for 'show ip sla statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_sla_statistics import (
+        ShowIpSlaStatisticsResultWithNulls,
+    )
+
+OperationId = Annotated[str, SchemaDoc("IP SLA operation number.")]
 
 
 class MulticastStats(TypedDict):
@@ -39,7 +47,7 @@ class IpSlaOperationEntry(TypedDict):
 class ShowIpSlaStatisticsResult(TypedDict):
     """Schema for 'show ip sla statistics' parsed output."""
 
-    operations: dict[str, IpSlaOperationEntry]
+    operations: dict[OperationId, IpSlaOperationEntry]
 
 
 # Module-level compiled regexes
@@ -121,7 +129,9 @@ def _build_mcast_stats(match: re.Match[str]) -> MulticastStats:
 
 @register(OS.CISCO_IOSXE, "show ip sla statistics")
 @register(OS.CISCO_IOSXE, r"show ip sla statistics (?P<probe_id>\d+)")
-class ShowIpSlaStatisticsParser(BaseParser[ShowIpSlaStatisticsResult]):
+class ShowIpSlaStatisticsParser(
+    BaseParser[ShowIpSlaStatisticsResult, "ShowIpSlaStatisticsResultWithNulls"]
+):
     """Parser for 'show ip sla statistics' on IOS-XE.
 
     Output is keyed by IP SLA operation id (string) under ``operations``.

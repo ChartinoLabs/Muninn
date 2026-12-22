@@ -1,12 +1,21 @@
 """Parse IOS-XR show snmp host."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_snmp_host import HostsWithNulls
+
+UserName = Annotated[str, SchemaDoc("SNMP username or community name.")]
+HostAddress = Annotated[str, SchemaDoc("Host address or hostname.")]
+PortNumber = Annotated[str, SchemaDoc("Destination port number.")]
+NotificationType = Annotated[str, SchemaDoc("SNMP notification type, such as `trap`.")]
 
 
 class Security(TypedDict, total=False):
@@ -18,16 +27,16 @@ class Security(TypedDict, total=False):
 class Host(Security, total=False):
     """Notification settings by user."""
 
-    users: dict[str, Security]
+    users: dict[UserName, Security]
 
 
-Destinations = dict[str, dict[str, dict[str, Host]]]
+Destinations = dict[HostAddress, dict[PortNumber, dict[NotificationType, Host]]]
 
 
 class Hosts(TypedDict, total=False):
     """Hosts by address, UDP port and notification type, scoped by VRF."""
 
-    vrfs: dict[str, Destinations]
+    vrfs: dict[VrfName, Destinations]
     hosts: Destinations
 
 
@@ -62,7 +71,7 @@ def _security(line: str, host: Host) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show snmp host")
-class ShowSnmpHostParser(BaseParser[Hosts]):
+class ShowSnmpHostParser(BaseParser[Hosts, "HostsWithNulls"]):
     """Parse show snmp host."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SNMP})

@@ -1,14 +1,20 @@
 """Parser for 'show interfaces status' command on IOS / IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_interfaces_status import (
+        ShowInterfacesStatusResultWithNulls,
+    )
 
 # Recognized status tokens from Cisco IOS 'show interfaces status' output.
 _STATUS_TOKENS = (
@@ -62,7 +68,7 @@ class InterfaceStatusEntry(TypedDict):
 class ShowInterfacesStatusResult(TypedDict):
     """Schema for 'show interfaces status' parsed output on IOS."""
 
-    interfaces: dict[str, InterfaceStatusEntry]
+    interfaces: dict[InterfaceName, InterfaceStatusEntry]
 
 
 def _is_continuation_line(line: str) -> bool:
@@ -151,7 +157,9 @@ def _parse_data_line(line: str) -> tuple[str, InterfaceStatusEntry] | None:
 
 @register(OS.CISCO_IOS, "show interfaces status")
 @register(OS.CISCO_IOSXE, "show interfaces status")
-class ShowInterfacesStatusParser(BaseParser[ShowInterfacesStatusResult]):
+class ShowInterfacesStatusParser(
+    BaseParser[ShowInterfacesStatusResult, "ShowInterfacesStatusResultWithNulls"]
+):
     """Parser for 'show interfaces status' on IOS / IOS-XE.
 
     Parses the columnar status table emitted by Cisco IOS and IOS-XE,

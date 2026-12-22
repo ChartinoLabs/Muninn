@@ -1,12 +1,15 @@
 """Parser for 'show vdc current-vdc' command on NX-OS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_vdc_current import ShowVdcCurrentResultWithNulls
 
 
 class VdcCurrentInfo(TypedDict):
@@ -23,7 +26,9 @@ class ShowVdcCurrentResult(TypedDict):
 
 
 @register(OS.CISCO_NXOS, "show vdc current-vdc")
-class ShowVdcCurrentParser(BaseParser[ShowVdcCurrentResult]):
+class ShowVdcCurrentParser(
+    BaseParser[ShowVdcCurrentResult, "ShowVdcCurrentResultWithNulls"]
+):
     """Parser for 'show vdc current-vdc' command.
 
     Example output:

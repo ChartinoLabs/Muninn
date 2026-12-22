@@ -1,12 +1,18 @@
 """Parse HMM global settings and per-VLAN SVI state on NX-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VlanId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.nxos.show_fabric_forwarding_internal_svi_info import (
+        ShowFabricForwardingInternalSviInfoResultWithNulls,
+    )
 
 
 class Svi(TypedDict):
@@ -70,7 +76,7 @@ class ShowFabricForwardingInternalSviInfoResult(TypedDict):
     hosts_same_mac_bd: int
     l2fm_lookup_pass: int
     l2fm_lookup_fail: int
-    vlans: dict[str, Svi]
+    vlans: NotRequired[dict[VlanId, Svi]]
 
 
 def _boolean(value: str) -> bool:
@@ -163,7 +169,6 @@ def _global(fields: dict[str, str]) -> ShowFabricForwardingInternalSviInfoResult
         hosts_same_mac_bd=int(fields["#Hosts with same mac-bd"]),
         l2fm_lookup_pass=int(passed),
         l2fm_lookup_fail=int(failed),
-        vlans={},
     )
     if fields["Fabric control segment/Notify"] != "-":
         result["fabric_control_segment_notify"] = fields[
@@ -182,7 +187,10 @@ def _global(fields: dict[str, str]) -> ShowFabricForwardingInternalSviInfoResult
     doc_template="show fabric forwarding internal svi-info [vlan <vlan>]",
 )
 class ShowFabricForwardingInternalSviInfoParser(
-    BaseParser[ShowFabricForwardingInternalSviInfoResult]
+    BaseParser[
+        ShowFabricForwardingInternalSviInfoResult,
+        "ShowFabricForwardingInternalSviInfoResultWithNulls",
+    ]
 ):
     """Parse both the full table and the single VLAN command."""
 
@@ -194,7 +202,10 @@ class ShowFabricForwardingInternalSviInfoParser(
         fields: dict[str, str] = {}
         rows: dict[str, dict[str, str]] = {}
         current = fields
+        svi_section = False
         for line in output.splitlines():
+            if line.strip() == "HMM SVI information":
+                svi_section = True
             label, separator, value = line.partition(":")
             if not separator:
                 continue
@@ -207,7 +218,8 @@ class ShowFabricForwardingInternalSviInfoParser(
             current[label] = value
         try:
             result = _global(fields)
-            result["vlans"] = {vlan: _svi(row) for vlan, row in rows.items()}
+            if rows or svi_section:
+                result["vlans"] = {vlan: _svi(row) for vlan, row in rows.items()}
         except KeyError as error:
             raise ValueError(f"Missing or invalid HMM field: {error}") from error
         return result

@@ -1,12 +1,18 @@
 """Parser for 'show control cpu' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_control_cpu import ShowControlCpuResultWithNulls
+
+QueueName = Annotated[str, SchemaDoc("CPU queue name.")]
 
 
 class QueueEntry(TypedDict):
@@ -21,7 +27,7 @@ class QueueEntry(TypedDict):
 class ShowControlCpuResult(TypedDict):
     """Schema for 'show control cpu' parsed output."""
 
-    queues: dict[str, QueueEntry]
+    queues: dict[QueueName, QueueEntry]
 
 
 # Matches data lines: queue name followed by four integer counters.
@@ -40,7 +46,9 @@ _SKIP = re.compile(r"^(?:queue\s|---)")
 
 
 @register(OS.CISCO_IOSXE, "show control cpu")
-class ShowControlCpuParser(BaseParser[ShowControlCpuResult]):
+class ShowControlCpuParser(
+    BaseParser[ShowControlCpuResult, "ShowControlCpuResultWithNulls"]
+):
     """Parser for 'show control cpu' command.
 
     Example output::

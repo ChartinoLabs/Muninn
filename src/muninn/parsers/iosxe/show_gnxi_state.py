@@ -1,12 +1,18 @@
 """Parser for 'show gnxi state' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_gnxi_state import ShowGnxiStateResultWithNulls
+
+GnxiState = Annotated[str, SchemaDoc("gNXI state from the State column.")]
 
 
 class GnxiStateRow(TypedDict):
@@ -19,7 +25,7 @@ class GnxiStateRow(TypedDict):
 class ShowGnxiStateResult(TypedDict):
     """Schema for 'show gnxi state' parsed output."""
 
-    rows: dict[str, GnxiStateRow]
+    rows: dict[GnxiState, GnxiStateRow]
 
 
 _ROW_RE = re.compile(r"^(?P<st>\S+)\s+(?P<s>\S+)\s*$")
@@ -38,7 +44,9 @@ def _parse_gnxi_row(line: str) -> GnxiStateRow | None:
 
 
 @register(OS.CISCO_IOSXE, "show gnxi state")
-class ShowGnxiStateParser(BaseParser[ShowGnxiStateResult]):
+class ShowGnxiStateParser(
+    BaseParser[ShowGnxiStateResult, "ShowGnxiStateResultWithNulls"]
+):
     """Parser for 'show gnxi state' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

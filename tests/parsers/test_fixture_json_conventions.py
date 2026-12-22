@@ -85,18 +85,23 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # (locally originated routes have no next_hop to key on).
         "arista_eos/show_ip_bgp/001_basic/expected.json",
         "arista_eos/show_ip_bgp/002_multipath/expected.json",
-        # next_hops is a list-of-dicts; no natural unique key for ECMP entries.
+        # Different peers can report the same next hop and received path ID.
+        "arista_eos/show_ip_bgp_detail/001_basic/expected.json",
+        # ECMP hops can share an interface and connected hops lack a gateway.
         "arista_eos/show_ip_route/001_bgp_connected_mixed/expected.json",
         "arista_eos/show_ip_route/002_ecmp_ospf_gateway/expected.json",
         # --- IOS ---
-        "ios/show_crypto_session_detail/001_basic/expected.json",
+        # Advertised paths for a prefix can share a next hop.
+        "ios/show_ip_bgp_neighbors_advertised-routes/001_basic/expected.json",
+        "ios/show_ip_bgp_neighbors_advertised-routes/002_same_next_hop/expected.json",
+        # EIGRP paths include redistributed successors with no address or interface.
         "ios/show_ip_eigrp_topology/001_basic/expected.json",
         "ios/show_ip_eigrp_topology/002_multiple_as/expected.json",
-        "ios/show_ip_ospf_database/001_basic/expected.json",
-        "ios/show_ip_ospf_database/002_multiple_processes/expected.json",
+        # IPv4 and IPv6 ECMP paths can share interfaces and lack next-hop addresses.
         "ios/show_ip_route/001_basic_routes/expected.json",
         "ios/show_ip_route/002_mixed_protocols/expected.json",
         "ios/show_ipv6_route/001_mixed_protocols/expected.json",
+        # Source interfaces can recur across VRFs. Log messages can repeat in order.
         "ios/show_logging/001_basic/expected.json",
         "ios/show_logging/002_with_hosts/expected.json",
         "ios/show_logging/004_multiple_source_interfaces_with_vrfs/expected.json",
@@ -104,11 +109,16 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_logging/006_console_alerts_esm_dropped/expected.json",
         "ios/show_logging/007_sequence_numbered_logs_with_timezone/expected.json",
         "ios/show_logging/008_console_enabled_buffer_informational/expected.json",
+        # PID 0 accounting names may repeat. Preserve the printed sort order.
         "ios/show_processes_memory/001_basic/expected.json",
         "ios/show_processes_memory_sorted/001_basic/expected.json",
         "ios/show_processes_memory_sorted/002_single_pool/expected.json",
-        "ios/show_version/001_c3750x_switch/expected.json",
         # --- IOS-XE ---
+        # Advertised paths for a prefix can share a next hop.
+        "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
+        "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",
+        "iosxe/show_ip_bgp_vpnv4_vrf_TEST-VPN_neighbors_10.169.197.252_advertised-routes/001_vrf/expected.json",
+        # Multiple BGP paths for a prefix can share a next hop.
         "iosxe/show_bgp_all/001_basic/expected.json",
         "iosxe/show_bgp_all/001_live_device/expected.json",
         "iosxe/show_bgp_all/002_multiple_rds_and_vrfs/expected.json",
@@ -123,6 +133,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_device-tracking_database/003_repeated_addresses/expected.json",
         "iosxe/show_device-tracking_database/004_vlan_summary/expected.json",
         "iosxe/show_device-tracking_database/005_dhcp_lease/expected.json",
+        # BGP paths can share next hops, even within one address family and RD.
         "iosxe/show_ip_bgp/001_basic/expected.json",
         "iosxe/show_ip_bgp/002_multipath_and_continuations/expected.json",
         "iosxe/show_ip_bgp/003_wrapped_networks/expected.json",
@@ -135,9 +146,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_bgp_all_detail/001_vpnv4_multiple_rds/expected.json",
         "iosxe/show_ip_bgp_all_detail/002_multiple_vrfs_with_no_best_path/expected.json",
         "iosxe/show_ip_bgp_regexp_^$/001_basic/expected.json",
+        # Parent and peer timers repeat with only a changing expiration reading.
         "iosxe/show_ip_eigrp_timers/001_basic/expected.json",
         "iosxe/show_ip_eigrp_timers/002_single_hello_peer/expected.json",
-        "iosxe/show_ip_ospf_database/001_multiple_processes/expected.json",
+        # ECMP paths can share interfaces and connected routes lack next-hop IPs.
         "iosxe/show_ip_route/001_live_device/expected.json",
         "iosxe/show_ip_route/001_vrf_routes/expected.json",
         "iosxe/show_ip_route/002_multi_protocol_ecmp/expected.json",
@@ -147,6 +159,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_route/006_simple_connected_with_timestamp/expected.json",
         # next_hops is a list-of-dicts; no natural unique key for ECMP entries.
         "iosxe/show_ip_route_ospf/001_basic/expected.json",
+        # IPv6 paths can share an interface or omit a next-hop address.
         "iosxe/show_ipv6_route/001_default_vrf_ecmp/expected.json",
         "iosxe/show_ipv6_route/002_vrf_with_tags/expected.json",
         "iosxe/show_ipv6_route/003_vrf1_isis_rip/expected.json",
@@ -161,6 +174,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_mpls_forwarding-table_prefix/001_no_local_label/expected.json",
         "iosxe/show_mpls_forwarding-table_prefix_algo/001_flex_algo/expected.json",
         "iosxe/show_mpls_forwarding-table_vrf/001_mvpn_wrapped/expected.json",
+        # Source interfaces can recur across VRFs. Log messages can repeat in order.
         "iosxe/show_logging/001_basic/expected.json",
         "iosxe/show_logging/001_live_device/expected.json",
         "iosxe/show_logging/002_console_enabled_persistent_enabled/expected.json",
@@ -169,37 +183,44 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # events uses list-of-dicts; no natural unique key for event log entries
         # (same event_type can repeat at the same timestamp).
         "iosxe/show_license_eventlog/001_basic/expected.json",
+        # PID 0 accounting names may repeat. Preserve the printed sort order.
         "iosxe/show_processes_memory/001_basic/expected.json",
         "iosxe/show_processes_memory/001_live_device/expected.json",
         "iosxe/show_processes_memory/003_sorted_two_pools_with_total_line/expected.json",
         "iosxe/show_processes_memory_sorted/001_live_device/expected.json",
-        "iosxe/show_stackwise-virtual_neighbors/001_basic/expected.json",
-        "iosxe/show_track/001_interface_tracking/expected.json",
-        "iosxe/show_track/002_multiple_track_types/expected.json",
-        "iosxe/show_version/001_c3850_stack/expected.json",
-        "iosxe/show_version/003_c9300_switch/expected.json",
         # entries uses list-of-dicts; no natural unique key for redundancy history
         # events (timestamps repeat heavily).
         "iosxe/show_redundancy_history_reverse/001_basic/expected.json",
-        # is_neighbors/ip_reachability/ipv6_reachability use list-of-dicts; no natural
-        # unique key (multiple parallel links to same neighbor with different metrics).
+        # Parallel IS links can repeat a neighbor. Reachability TLVs can repeat
+        # prefixes without a path ID, and locator TLVs can split one prefix
+        # and algorithm across multiple advertisements. End SID sub-TLVs have
+        # no guaranteed unique occurrence within a locator.
         "iosxe/show_isis_database_detail/001_basic/expected.json",
         "iosxe/show_isis_database_detail/002_interarea_external/expected.json",
         # --- Cisco FTD ---
-        # next_hops uses list-of-dicts; no natural unique key for ECMP entries.
+        # BGP paths can share a next hop. No peer or path ID is printed.
         "cisco_ftd/show_route_bgp/001_basic/expected.json",
         # --- Cisco IOS-XR ---
         # MAC events repeat at the same timestamp, including identical flags and names.
         "cisco_iosxr/show_evpn_evi_mac_private/002_legacy_history/expected.json",
         "cisco_iosxr/show_evpn_evi_mac_private/003_multiple_bindings/expected.json",
         "cisco_iosxr/show_evpn_evi_mac_private/004_srv6_history/expected.json",
-        # routes uses list-of-dicts; no natural unique key for multiple BGP paths
-        # (same network with multipath/ECMP entries and different next-hops).
+        # BGP paths can share a network and next hop within one RD, as in
+        # the EVPN capture. These tables do not print a unique path ID.
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
         "cisco_iosxr/show_bgp_l2vpn_evpn/001_basic/expected.json",
+        "cisco_iosxr/show_bgp_instance_all_vrf_default_ipv4_unicast/001_no_rd/expected.json",
+        "cisco_iosxr/show_bgp_instance_all_vrf_default_vpnv4_unicast/001_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_l2vpn_vpls/001_xrd/expected.json",
+        "cisco_iosxr/show_bgp_vpnv4_unicast/001_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_vpnv4_unicast_vrf/001_rd_excerpt/expected.json",
+        "cisco_iosxr/show_bgp_vpnv6_unicast/001_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_vpnv6_unicast/002_xrv9k/expected.json",
+        "cisco_iosxr/show_bgp_vrf_ipv4_unicast/001_xrd/expected.json",
+        # Connected routes omit the gateway and ECMP paths can share an interface.
         "cisco_iosxr/show_ip_route/001_ospf_ecmp_connected/expected.json",
         "cisco_iosxr/show_ip_route/002_mixed_protocols_ecmp/expected.json",
-        # log_entries uses list-of-dicts; no natural unique key for syslog messages.
+        # Syslog timestamps repeat and message order matters.
         "cisco_iosxr/show_logging/001_basic/expected.json",
         # event_trace_history uses list-of-dicts; no natural unique key for event
         # trace entries (same event can repeat at the same timestamp).
@@ -211,12 +232,16 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_hsrp_detail/002_version2_next_hello/expected.json",
         "cisco_iosxr/show_hsrp_detail/003_standby_remote_active_priority/expected.json",
         "cisco_iosxr/show_hsrp_detail/004_label_slave_group/expected.json",
-        # ECMP next-hops have no natural unique key (same interface can appear with
-        # different next-hops in equal-cost multipath).
+        # IS-IS can use several gateways on one LAN or the same next-hop
+        # address on parallel unnumbered links. No path ID is printed.
         "cisco_iosxr/show_route_ipv4_isis/001_basic/expected.json",
-        # next_hops / paths mirror show_route_ipv4_isis: ECMP and connected paths
-        # have no natural unique key (connected paths lack a next-hop address,
-        # the same interface can carry several next hops).
+        # Filtered paths can repeat an address on different links or in different VRFs.
+        "cisco_iosxr/show_route_vrf_all_ipv4_bgp/001_xrd/expected.json",
+        "cisco_iosxr/show_route_vrf_ipv4_static/001_xrd/expected.json",
+        "cisco_iosxr/show_route_vrf_ipv4_static/002_xrd/expected.json",
+        # Connected hops omit the gateway and recursive hops can omit the
+        # interface. Detail paths can include backup descriptors and lack
+        # a consistent ID, even when some blocks print an NHID.
         "cisco_iosxr/show_route_ipv4/001_mixed_protocols_ecmp/expected.json",
         "cisco_iosxr/show_route_ipv4/002_isis_frr_backup/expected.json",
         "cisco_iosxr/show_route_ipv4/003_ospf_external_candidate_default/expected.json",
@@ -240,15 +265,24 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_route_ipv6_prefix_isis_frr/001_protected_ti_lfa_backup/expected.json",
         "cisco_iosxr/show_route_vrf_ipv6_prefix/001_bgp_ipv4_mapped_nexthop/expected.json",
         # --- Cisco FTD ---
-        # next_hops is a list-of-dicts; no natural unique key for ECMP entries.
+        # BGP hops can share a gateway and FTD can omit the interface.
         "cisco_ftd/show_route/001_basic/expected.json",
         # --- NX-OS ---
-        "nxos/show_bgp_all_dampening_flap-statistics/001_basic/expected.json",
+        # Flap damping can track more than one path per prefix and peer
+        # (RFC 2439 section 4.4.3). The final Link-State row also lacks a key.
+        "nxos/show_bgp_all_dampening_flap-statistics/001_route_distinguishers/expected.json",
+        "nxos/show_bgp_all_dampening_flap-statistics/002_best_paths/expected.json",
+        # Both paths for 10.13.13.0/22 share the same next hop and source.
+        "nxos/show_bgp_vrf_all_ipv4_unicast_detail/002_multiple_paths/expected.json",
+        # Both BGP commands report paths that can share a next hop and AS path.
         "nxos/show_bgp_vrf_all_all/001_basic/expected.json",
+        "nxos/show_bgp_vrf_all_all/002_evpn/expected.json",
         "nxos/show_ip_bgp/001_basic_routes/expected.json",
         "nxos/show_ip_bgp/002_multi_vrf/expected.json",
         "nxos/show_ip_bgp/003_route_distinguisher/expected.json",
         "nxos/show_ip_bgp/004_ipv6_wrapped_networks/expected.json",
+        # IPv4 and IPv6 local and direct paths can have the same gateway and
+        # interface. Recursive paths can omit the interface entirely.
         "nxos/show_ip_route/001_ospf_single_vrf/expected.json",
         "nxos/show_ip_route/002_mixed_protocols_vxlan/expected.json",
         "nxos/show_ip_route/003_bgp_cross_vrf_special_names/expected.json",
@@ -260,22 +294,34 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "nxos/show_ipv6_route/002_vxlan_overlay/expected.json",
         "nxos/show_ipv6_route/003_eigrp_subinterfaces/expected.json",
         # --- Cisco ACI (NX-OS parsers registered for ACI) ---
+        # The shared IPv4 parser also handles overlay hops without an interface.
+        # The gateway alone does not identify a path.
         "aci/show_ip_route/001_aci_pervasive_overlay_vrf/expected.json",
         # --- Juniper Junos ---
-        # software_packages uses list-of-dicts because package names are not
-        # unique (real device output can list the same package name twice).
         # routes uses list-of-dicts because a prefix can have multiple routes
         # from the same protocol; next_hops has no natural unique key for ECMP.
         "juniper_junos/show_route/001_basic/expected.json",
+        # The QFX5100 prints the same Crypto Software Suite name and version twice.
         "juniper_junos/show_version/001_mx240/expected.json",
         "juniper_junos/show_version/002_qfx5100/expected.json",
         "juniper_junos/show_version/003_srx_cluster/expected.json",
         "juniper_junos/show_version/004_ex4550_multi_fpc/expected.json",
         # --- Linux ---
-        # next_hops uses list-of-dicts because ECMP routes have multiple
-        # next-hops with no natural unique key.
+        # Two default routes use the same gateway and device in 001_mixed_routes.
+        # Only the onlink flag differs.
         "linux/ip_route_show/001_mixed_routes/expected.json",
         "linux/ip_route_show/002_linkdown_routes/expected.json",
+        # --- Palo Alto PAN-OS ---
+        # Host and internal routes can share a prefix and next hop. Keep printed order.
+        "paloalto_panos/show_routing_route/001_vr_handoff_mixed_routes/expected.json",
+        "paloalto_panos/show_routing_route/002_host_and_internal_routes/expected.json",
+        "paloalto_panos/show_routing_route/003_bgp_and_ospf_routes/expected.json",
+        # --- Viptela ---
+        # Connected paths lack a next-hop address and paths can share an interface.
+        "viptela/show_ip_route/001_lab_manager/expected.json",
+        "viptela/show_ip_route/002_lab_controller/expected.json",
+        "viptela/show_ip_route/003_lab_validator/expected.json",
+        "viptela/show_ip_route_vpn_0/001_lab_validator/expected.json",
     }
 )
 

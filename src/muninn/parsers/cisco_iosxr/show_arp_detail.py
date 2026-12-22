@@ -1,14 +1,20 @@
 """Parse IOS-XR `show arp detail`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS_RE, MAC_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_arp_detail import ShowArpDetailResultWithNulls
+
+ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
 
 class ArpEntry(TypedDict):
@@ -24,7 +30,7 @@ class ArpEntry(TypedDict):
 class ShowArpDetailResult(TypedDict):
     """ARP entries by node, address and interface."""
 
-    nodes: dict[str, dict[str, dict[str, ArpEntry]]]
+    nodes: dict[NodeLocation, dict[ArpAddress, dict[InterfaceName, ArpEntry]]]
 
 
 _NODE = re.compile(r"\d+/\w+/CPU\d+")
@@ -52,7 +58,9 @@ def _entry(fields: list[str]) -> tuple[str, ArpEntry]:
     r"show arp(?: vrf (?P<vrf>\S+))? detail",
     doc_template="show arp [vrf <vrf>] detail",
 )
-class ShowArpDetailParser(BaseParser[ShowArpDetailResult]):
+class ShowArpDetailParser(
+    BaseParser[ShowArpDetailResult, "ShowArpDetailResultWithNulls"]
+):
     """Parse show arp detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})

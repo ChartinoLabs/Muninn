@@ -1,13 +1,21 @@
 """Parser for 'show ip mroute' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import GroupAddress, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_mroute import ShowIpMrouteResultWithNulls
+
+SourceAddress = Annotated[
+    str, SchemaDoc("Multicast source address or `*` for any source.")
+]
 
 # Multicast route entry header:
 # (*, 239.0.0.1), 00:00:58/00:02:02, RP 172.16.2.1, flags: SJC
@@ -66,19 +74,19 @@ class SourceEntry(TypedDict):
     incoming_interface: NotRequired[str]
     rpf_info: NotRequired[str]
     rp: NotRequired[str]
-    outgoing_interfaces: NotRequired[dict[str, OutgoingInterfaceEntry]]
+    outgoing_interfaces: NotRequired[dict[InterfaceName, OutgoingInterfaceEntry]]
 
 
 class GroupEntry(TypedDict):
     """Schema for a multicast group."""
 
-    sources: dict[str, SourceEntry]
+    sources: dict[SourceAddress, SourceEntry]
 
 
 class ShowIpMrouteResult(TypedDict):
     """Schema for 'show ip mroute' parsed output."""
 
-    groups: dict[str, GroupEntry]
+    groups: dict[GroupAddress, GroupEntry]
 
 
 def _parse_route_blocks(output: str) -> list[tuple[re.Match[str], list[str]]]:
@@ -179,7 +187,7 @@ def _parse_source_entry(
 
 
 @register(OS.CISCO_IOS, "show ip mroute")
-class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult]):
+class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult, "ShowIpMrouteResultWithNulls"]):
     """Parser for 'show ip mroute' on IOS.
 
     Parses IP multicast routing table entries with group/source

@@ -1,13 +1,21 @@
 """Parser for 'show processes memory platform sorted' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_processes_memory_platform_sorted import (
+        ShowProcessesMemoryPlatformSortedResultWithNulls,
+    )
+
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class SystemMemory(TypedDict):
@@ -34,7 +42,7 @@ class ShowProcessesMemoryPlatformSortedResult(TypedDict):
     """Schema for 'show processes memory platform sorted' parsed output."""
 
     system_memory: SystemMemory
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 # System memory header line, e.g.:
@@ -104,7 +112,10 @@ def _try_process_line(line: str, processes: dict[str, ProcessEntry]) -> bool:
 
 @register(OS.CISCO_IOSXE, "show processes memory platform sorted")
 class ShowProcessesMemoryPlatformSortedParser(
-    BaseParser[ShowProcessesMemoryPlatformSortedResult]
+    BaseParser[
+        ShowProcessesMemoryPlatformSortedResult,
+        "ShowProcessesMemoryPlatformSortedResultWithNulls",
+    ]
 ):
     """Parser for 'show processes memory platform sorted' on IOS-XE."""
 
@@ -138,8 +149,7 @@ class ShowProcessesMemoryPlatformSortedParser(
                 msg = f"Missing required system memory field: {required}"
                 raise ValueError(msg)
 
-        result: dict[str, object] = {
-            "system_memory": system_memory,
-            "processes": processes,
-        }
+        result: dict[str, object] = {"system_memory": system_memory}
+        if in_table:
+            result["processes"] = processes
         return cast(ShowProcessesMemoryPlatformSortedResult, result)

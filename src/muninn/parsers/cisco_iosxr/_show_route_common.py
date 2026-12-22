@@ -11,10 +11,15 @@ regex:
 
 import re
 from collections.abc import Callable
-from typing import NotRequired, TypedDict
+from typing import Annotated, NotRequired, TypedDict
 
 from muninn.os import OS
+from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.utils import canonical_interface_name
+
+Advertiser = Annotated[
+    str, SchemaDoc("Name of the client the route is redistributed to.")
+]
 
 # ---------------------------------------------------------------------------
 # Schemas
@@ -54,14 +59,14 @@ class GatewayOfLastResort(TypedDict):
 class ShowRouteResult(TypedDict):
     """Routing table of a single VRF, keyed by ``prefix/length``."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
     gateway_of_last_resort: NotRequired[GatewayOfLastResort]
 
 
 class ShowRouteVrfAllResult(TypedDict):
     """``show route vrf all`` output: one routing table per ``VRF: <name>``."""
 
-    vrfs: dict[str, ShowRouteResult]
+    vrfs: dict[VrfName, ShowRouteResult]
 
 
 class RedistAdvertiser(TypedDict):
@@ -104,13 +109,13 @@ class RouteDetail(TypedDict):
     known_via: str
     distance: int
     metric: int
-    candidate_default: bool
-    labeled_sr: bool
+    candidate_default: NotRequired[bool]
+    labeled_sr: NotRequired[bool]
     route_type: NotRequired[str]
     tag: NotRequired[int]
     installed: NotRequired[str]
     installed_age: NotRequired[str]
-    paths: list[RouteDetailPath]
+    paths: NotRequired[list[RouteDetailPath]]
     route_version: NotRequired[int]
     local_label: NotRequired[str]
     ip_precedence: NotRequired[str]
@@ -122,13 +127,13 @@ class RouteDetail(TypedDict):
     svd_type: NotRequired[str]
     download_priority: NotRequired[int]
     download_version: NotRequired[int]
-    redist_advertisers: NotRequired[dict[str, RedistAdvertiser]]
+    redist_advertisers: NotRequired[dict[Advertiser, RedistAdvertiser]]
 
 
 class ShowRouteDetailResult(TypedDict):
     """Detailed route entries keyed by ``prefix/length``."""
 
-    routes: dict[str, RouteDetail]
+    routes: dict[Prefix, RouteDetail]
 
 
 # ---------------------------------------------------------------------------
@@ -402,8 +407,6 @@ def _apply_known_via(match: re.Match[str], route: dict) -> None:
     route["known_via"] = match["known_via"]
     route["distance"] = int(match["distance"])
     route["metric"] = int(match["metric"])
-    route["candidate_default"] = False
-    route["labeled_sr"] = False
     for item in match["rest"].split(","):
         item = item.strip()
         if item == "candidate default path":
@@ -446,7 +449,6 @@ def _start_entry(match: re.Match[str], state: _DetailState) -> None:
     route: dict = {
         "prefix": match["prefix"],
         "mask": int(match["mask"]),
-        "paths": [],
     }
     state.routes[f"{match['prefix']}/{match['mask']}"] = route
     state.route, state.path, state.section = route, None, None
@@ -454,6 +456,7 @@ def _start_entry(match: re.Match[str], state: _DetailState) -> None:
 
 def _handle_section_line(line: str, route: dict, state: _DetailState) -> bool:
     if line == "Routing Descriptor Blocks":
+        route.setdefault("paths", [])
         state.section = "paths"
         return True
     if line == "Redist Advertisers:":

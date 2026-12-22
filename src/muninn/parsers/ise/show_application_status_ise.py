@@ -1,12 +1,20 @@
 """Parse ISE services without restart-dependent process IDs."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ise.show_application_status_ise import (
+        ShowApplicationStatusIseResultWithNulls,
+    )
+
+ProcessName = Annotated[str, SchemaDoc("Process name.")]
 
 
 class Process(TypedDict):
@@ -18,11 +26,15 @@ class Process(TypedDict):
 class ShowApplicationStatusIseResult(TypedDict):
     """ISE services keyed by their full display name."""
 
-    processes: dict[str, Process]
+    processes: dict[ProcessName, Process]
 
 
 @register(OS.CISCO_ISE, "show application status ise")
-class ShowApplicationStatusIseParser(BaseParser[ShowApplicationStatusIseResult]):
+class ShowApplicationStatusIseParser(
+    BaseParser[
+        ShowApplicationStatusIseResult, "ShowApplicationStatusIseResultWithNulls"
+    ]
+):
     """Read the service table, including multiword states."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

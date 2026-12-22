@@ -5,13 +5,19 @@ Also handles 'show ipv6 eigrp interfaces detail'.
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_eigrp_interfaces_detail import (
+        ShowIpEigrpInterfacesDetailResultWithNulls,
+    )
 
 
 class EigrpInterfaceDetailEntry(TypedDict):
@@ -52,7 +58,7 @@ class ShowIpEigrpInterfacesDetailResult(TypedDict):
     """Schema for 'show ip eigrp interfaces detail' parsed output."""
 
     as_number: int
-    interfaces: dict[str, EigrpInterfaceDetailEntry]
+    interfaces: dict[InterfaceName, EigrpInterfaceDetailEntry]
 
 
 _AS_PATTERN = re.compile(r"^EIGRP-IPv[46] Interfaces for AS\((?P<as_number>\d+)\)")
@@ -229,7 +235,9 @@ def _build_entry_from_row(match: re.Match[str]) -> dict[str, object]:
 @register(OS.CISCO_IOSXE, "show ip eigrp interfaces detail")
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp interfaces detail")
 class ShowIpEigrpInterfacesDetailParser(
-    BaseParser[ShowIpEigrpInterfacesDetailResult],
+    BaseParser[
+        ShowIpEigrpInterfacesDetailResult, "ShowIpEigrpInterfacesDetailResultWithNulls"
+    ],
 ):
     """Parser for EIGRP interface detail commands.
 

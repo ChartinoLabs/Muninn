@@ -1,12 +1,21 @@
 """Parser for 'show netconf-yang sessions' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_netconf_yang_sessions import (
+        ShowNetconfYangSessionsResultWithNulls,
+    )
+
+
+SessionId = Annotated[str, SchemaDoc("NETCONF session ID.")]
 
 
 class NetconfYangSessionEntry(TypedDict):
@@ -21,8 +30,8 @@ class NetconfYangSessionEntry(TypedDict):
 class ShowNetconfYangSessionsResult(TypedDict):
     """Schema for 'show netconf-yang sessions' parsed output."""
 
-    session_count: int
-    sessions: dict[str, NetconfYangSessionEntry]
+    session_count: NotRequired[int]
+    sessions: dict[SessionId, NetconfYangSessionEntry]
 
 
 _SESSION_COUNT_PATTERN = re.compile(
@@ -40,7 +49,9 @@ _SESSION_ROW_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show netconf-yang sessions")
-class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
+class ShowNetconfYangSessionsParser(
+    BaseParser[ShowNetconfYangSessionsResult, "ShowNetconfYangSessionsResultWithNulls"]
+):
     """Parser for 'show netconf-yang sessions' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -53,7 +64,7 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
             output: Raw CLI output from 'show netconf-yang sessions'.
 
         Returns:
-            Session count and sessions keyed by session id.
+            The printed session count and sessions keyed by session id.
         """
         session_count: int | None = None
         sessions: dict[str, NetconfYangSessionEntry] = {}
@@ -83,9 +94,9 @@ class ShowNetconfYangSessionsParser(BaseParser[ShowNetconfYangSessionsResult]):
                     "global_lock": row_match.group("lock"),
                 }
 
-        if not sessions:
+        if not sessions and session_count != 0:
             raise ValueError("Missing NETCONF session rows")
-        return ShowNetconfYangSessionsResult(
-            session_count=len(sessions) if session_count is None else session_count,
-            sessions=sessions,
-        )
+        result = ShowNetconfYangSessionsResult(sessions=sessions)
+        if session_count is not None:
+            result["session_count"] = session_count
+        return result

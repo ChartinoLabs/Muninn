@@ -1,15 +1,19 @@
 """Parser for 'show lldp neighbors' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_lldp_neighbors import ShowLldpNeighborsResultWithNulls
 
 
 class LldpNeighborEntry(TypedDict):
@@ -23,13 +27,15 @@ class LldpNeighborEntry(TypedDict):
 class ShowLldpNeighborsResult(TypedDict):
     """Schema for 'show lldp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, LldpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, LldpNeighborEntry]]
     total_entries: int
 
 
 @register(OS.CISCO_IOS, "show lldp neighbors")
 @register(OS.CISCO_IOSXE, "show lldp neighbors")
-class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
+class ShowLldpNeighborsParser(
+    BaseParser[ShowLldpNeighborsResult, "ShowLldpNeighborsResultWithNulls"]
+):
     """Parser for 'show lldp neighbors' command.
 
     Parses LLDP neighbor information showing connected devices.
@@ -54,8 +60,6 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
     # Pattern for total entries line
     _TOTAL_PATTERN = re.compile(r"^Total entries displayed:\s*(?P<total>\d+)", re.I)
 
-    _NOT_ENABLED_PATTERN = re.compile(r"^\s*% LLDP is not enabled\s*$", re.M)
-
     @classmethod
     def _match_neighbor(cls, line: str, column: int) -> re.Match[str] | None:
         """Split a full-width device ID before its last word can join the port."""
@@ -78,15 +82,11 @@ class ShowLldpNeighborsParser(BaseParser[ShowLldpNeighborsResult]):
 
         Returns:
             Parsed LLDP neighbors keyed by local interface, then device_id.
-            Empty when LLDP is off or the device lists no neighbors.
+            Empty when the device lists no neighbors.
 
         Raises:
             ValueError: If no neighbors or total count found.
         """
-        # A neighbor could use this message as its name, so rule out a table.
-        if "Device ID" not in output and cls._NOT_ENABLED_PATTERN.search(output):
-            return {"neighbors": {}, "total_entries": 0}
-
         neighbors: dict[str, dict[str, LldpNeighborEntry]] = {}
         total_entries: int | None = None
 

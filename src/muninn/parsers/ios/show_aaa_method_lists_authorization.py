@@ -1,13 +1,25 @@
 """Parser for 'show aaa method-lists authorization' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._aaa_lists import ConfiguredList, configured_lists
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_method_lists_authorization import (
+        ShowAaaMethodListsAuthorizationResultWithNulls,
+    )
+
+QueueSection = Annotated[
+    str,
+    SchemaDoc("AAA queue name with a suffix such as `:2` for repeated sections."),
+]
+MethodListName = Annotated[str, SchemaDoc("AAA method list name.")]
 
 
 class PermanentListEntry(TypedDict):
@@ -22,9 +34,9 @@ class PermanentListEntry(TypedDict):
 class ShowAaaMethodListsAuthorizationResult(TypedDict):
     """Schema for 'show aaa method-lists authorization' parsed output."""
 
-    author_queues: list[str]
-    configured: NotRequired[dict[str, dict[str, ConfiguredList]]]
-    permanent_lists: NotRequired[dict[str, PermanentListEntry]]
+    author_queues: NotRequired[list[str]]
+    configured: NotRequired[dict[QueueSection, dict[MethodListName, ConfiguredList]]]
+    permanent_lists: NotRequired[dict[MethodListName, PermanentListEntry]]
 
 
 _AUTHOR_QUEUE_RE = re.compile(r"^author queue=(?P<queue>\S+)\s*$")
@@ -62,7 +74,10 @@ def _try_parse_permanent_entry(line: str) -> tuple[str, PermanentListEntry] | No
 
 @register(OS.CISCO_IOS, "show aaa method-lists authorization")
 class ShowAaaMethodListsAuthorizationParser(
-    BaseParser[ShowAaaMethodListsAuthorizationResult]
+    BaseParser[
+        ShowAaaMethodListsAuthorizationResult,
+        "ShowAaaMethodListsAuthorizationResultWithNulls",
+    ]
 ):
     """Parser for 'show aaa method-lists authorization' command on IOS.
 
@@ -100,9 +115,6 @@ class ShowAaaMethodListsAuthorizationParser(
 
         for raw_line in output.splitlines():
             line = raw_line.strip()
-            if not line:
-                continue
-
             queue_match = _AUTHOR_QUEUE_RE.match(line)
             if queue_match:
                 author_queues.append(queue_match.group("queue"))
@@ -128,7 +140,9 @@ class ShowAaaMethodListsAuthorizationParser(
             )
             raise ValueError(msg)
 
-        result: dict = {"author_queues": author_queues}
+        result: dict = {}
+        if author_queues:
+            result["author_queues"] = author_queues
         configured = configured_lists(output, "author")
         if configured:
             result["configured"] = configured

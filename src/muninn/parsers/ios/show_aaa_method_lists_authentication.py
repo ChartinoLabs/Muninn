@@ -2,12 +2,21 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_aaa_method_lists_authentication import (
+        ShowAaaMethodListsAuthenticationResultWithNulls,
+    )
+
+MethodListName = Annotated[str, SchemaDoc("AAA method list name.")]
+QueueName = Annotated[str, SchemaDoc("AAA queue name.")]
 
 _QUEUE_HEADER_RE = re.compile(r"^authen\s+queue=(?P<queue>\S+)\s*$")
 _PERMANENT_HEADER_RE = re.compile(r"^permanent\s+lists\s*$", re.IGNORECASE)
@@ -35,14 +44,14 @@ class QueueEntry(TypedDict):
     The ``lists`` map is keyed by method-list name within the queue.
     """
 
-    lists: dict[str, MethodListEntry]
+    lists: dict[MethodListName, MethodListEntry]
 
 
 class ShowAaaMethodListsAuthenticationResult(TypedDict):
     """Schema for 'show aaa method-lists authentication' parsed output."""
 
-    queues: dict[str, QueueEntry]
-    permanent_lists: dict[str, MethodListEntry]
+    queues: NotRequired[dict[QueueName, QueueEntry]]
+    permanent_lists: NotRequired[dict[MethodListName, MethodListEntry]]
 
 
 @dataclass
@@ -53,6 +62,7 @@ class _ParseState:
     permanent_lists: dict[str, MethodListEntry] = field(default_factory=dict)
     current_queue: str | None = None
     in_permanent: bool = False
+    saw_permanent: bool = False
     last_entry: MethodListEntry | None = None
 
 
@@ -88,6 +98,7 @@ def _try_header(raw_line: str, state: _ParseState) -> bool:
     if _PERMANENT_HEADER_RE.match(raw_line):
         state.current_queue = None
         state.in_permanent = True
+        state.saw_permanent = True
         state.last_entry = None
         return True
     return False
@@ -133,7 +144,10 @@ def _try_continuation(stripped: str, state: _ParseState) -> None:
 
 @register(OS.CISCO_IOS, "show aaa method-lists authentication")
 class ShowAaaMethodListsAuthenticationParser(
-    BaseParser[ShowAaaMethodListsAuthenticationResult]
+    BaseParser[
+        ShowAaaMethodListsAuthenticationResult,
+        "ShowAaaMethodListsAuthenticationResultWithNulls",
+    ]
 ):
     """Parser for 'show aaa method-lists authentication' on IOS.
 
@@ -178,8 +192,9 @@ class ShowAaaMethodListsAuthenticationParser(
             msg = "No AAA authentication queues or permanent lists found in output"
             raise ValueError(msg)
 
-        result: dict = {
-            "queues": state.queues,
-            "permanent_lists": state.permanent_lists,
-        }
+        result: dict = {}
+        if state.queues:
+            result["queues"] = state.queues
+        if state.saw_permanent:
+            result["permanent_lists"] = state.permanent_lists
         return cast(ShowAaaMethodListsAuthenticationResult, result)

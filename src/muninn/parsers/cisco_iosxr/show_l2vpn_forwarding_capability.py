@@ -5,12 +5,17 @@ and numeric limits (e.g., VPLS max MAC addresses).
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_capability import (
+        ShowL2vpnForwardingCapabilityResultWithNulls,
+    )
 
 
 class ShowL2vpnForwardingCapabilityResult(TypedDict):
@@ -204,7 +209,10 @@ def _parse_value(raw: str) -> bool | int | str:
     r"show l2vpn forwarding capability location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingCapabilityParser(
-    BaseParser["ShowL2vpnForwardingCapabilityResult"],
+    BaseParser[
+        "ShowL2vpnForwardingCapabilityResult",
+        "ShowL2vpnForwardingCapabilityResultWithNulls",
+    ],
 ):
     """Parser for 'show l2vpn forwarding capability location' on IOS-XR.
 

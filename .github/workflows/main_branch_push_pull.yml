@@ -1,12 +1,11 @@
 ---
-name: Muninn main branch push or PR
+name: Muninn push or PR
 on: # yamllint disable-line rule:truthy
   push:
     branches:
       - main
+      - experiment
   pull_request:
-    branches:
-      - main
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -115,6 +114,16 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Check type hints with ty
         run: uv run ty check .
+  generated-schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.13"
+      - name: Check that generated schemas are present and up to date
+        run: uv run python scripts/generate_schemas.py --check
   unit-test:
     runs-on: ubuntu-latest
     strategy:

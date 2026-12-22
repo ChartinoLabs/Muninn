@@ -1,12 +1,22 @@
 """Parser for 'show crypto pki trustpoint' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, TrustpointName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_pki_trustpoint import (
+        ShowCryptoPkiTrustpointResultWithNulls,
+    )
+
+DnAttribute = Annotated[
+    str, SchemaDoc("Distinguished name attribute, such as `cn` or `o`.")
+]
 
 # Trustpoint header, e.g. ``Trustpoint TP-self-signed-4032138694:``
 _TRUSTPOINT_HEADER_RE = re.compile(r"^\s*Trustpoint\s+(?P<name>.+?)\s*:\s*$")
@@ -35,7 +45,7 @@ class TrustpointEntry(TypedDict):
             Omitted when not present.
     """
 
-    subject_name: dict[str, str]
+    subject_name: NotRequired[dict[DnAttribute, str]]
     serial_number_hex: NotRequired[str]
     status: NotRequired[str]
     key_label: NotRequired[str]
@@ -47,7 +57,7 @@ class ShowCryptoPkiTrustpointResult(TypedDict):
     Keyed by trustpoint name.
     """
 
-    trustpoints: dict[str, TrustpointEntry]
+    trustpoints: dict[TrustpointName, TrustpointEntry]
 
 
 def _is_subject_name_header(line: str) -> bool:
@@ -86,8 +96,7 @@ def _parse_trustpoint_block(
 
     Expects lines after the ``Trustpoint <name>:`` header.
     """
-    entry: dict[str, object] = {"subject_name": {}}
-    subject_name = cast(dict[str, str], entry["subject_name"])
+    entry: TrustpointEntry = {}
 
     for line in lines:
         serial_m = _SERIAL_RE.match(line)
@@ -97,7 +106,9 @@ def _parse_trustpoint_block(
 
         dn_m = _DN_ATTR_RE.match(line)
         if dn_m:
-            subject_name[dn_m.group("key")] = dn_m.group("value")
+            entry.setdefault("subject_name", {})[dn_m.group("key")] = dn_m.group(
+                "value"
+            )
             continue
 
         key_m = _KEY_LABEL_RE.match(line)
@@ -106,17 +117,20 @@ def _parse_trustpoint_block(
             continue
 
         if _is_subject_name_header(line):
+            entry.setdefault("subject_name", {})
             continue
 
         if _is_status_line(line):
             entry["status"] = line.strip()
 
-    return cast(TrustpointEntry, entry)
+    return entry
 
 
 @register(OS.CISCO_IOSXE, "show crypto pki trustpoint")
 class ShowCryptoPkiTrustpointParser(
-    BaseParser["ShowCryptoPkiTrustpointResult"],
+    BaseParser[
+        "ShowCryptoPkiTrustpointResult", "ShowCryptoPkiTrustpointResultWithNulls"
+    ],
 ):
     """Parser for 'show crypto pki trustpoint' on IOS-XE.
 

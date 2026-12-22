@@ -2,13 +2,24 @@
 
 import re
 from collections.abc import Iterator
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_ipv6_interface import (
+        ShowIpv6InterfaceResultWithNulls,
+    )
+
+GlobalAddress = Annotated[
+    str, SchemaDoc("Global IPv6 address assigned to the interface.")
+]
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
 
 
 class Address(TypedDict):
@@ -28,7 +39,7 @@ class Interface(TypedDict):
     ipv6_status: NotRequired[str]
     link_local: NotRequired[str]
     link_local_flags: NotRequired[list[str]]
-    global_unicast: NotRequired[dict[str, Address]]
+    global_unicast: NotRequired[dict[GlobalAddress, Address]]
     joined_groups: NotRequired[list[str]]
     mtu: NotRequired[int]
     ipv6_mtu: NotRequired[int]
@@ -48,13 +59,13 @@ class Interface(TypedDict):
     inbound_common_acl: NotRequired[str]
     inbound_acl: NotRequired[str]
     table_id: NotRequired[str]
-    counters: NotRequired[dict[str, int]]
+    counters: NotRequired[dict[CounterName, int]]
 
 
 class ShowIpv6InterfaceResult(TypedDict):
     """IPv6 interfaces by VRF."""
 
-    vrfs: dict[str, dict[str, Interface]]
+    vrfs: dict[VrfName, dict[InterfaceName, Interface]]
 
 
 _HEADER = re.compile(
@@ -204,7 +215,9 @@ def _lines(output: str) -> Iterator[str]:
     r"show ipv6(?: vrf (?P<vrf>\S+))? interface(?: (?P<interface>[a-zA-Z-]+ ?\d\S*))?",
     doc_template="show ipv6 [vrf <vrf>] interface [<interface>]",
 )
-class ShowIpv6InterfaceParser(BaseParser[ShowIpv6InterfaceResult]):
+class ShowIpv6InterfaceParser(
+    BaseParser[ShowIpv6InterfaceResult, "ShowIpv6InterfaceResultWithNulls"]
+):
     """Parse show ipv6 interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

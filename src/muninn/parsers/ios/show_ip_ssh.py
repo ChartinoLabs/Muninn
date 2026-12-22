@@ -1,12 +1,15 @@
 """Parser for 'show ip ssh' command on IOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_ip_ssh import ShowIpSshResultWithNulls
 
 # Prefixes that begin a fresh logical line in 'show ip ssh' output. Any line
 # that does not start with one of these (and is not blank) is treated as a
@@ -206,7 +209,7 @@ def _looks_redacted(value: str) -> bool:
 
 
 @register(OS.CISCO_IOS, "show ip ssh")
-class ShowIpSshParser(BaseParser[ShowIpSshResult]):
+class ShowIpSshParser(BaseParser[ShowIpSshResult, "ShowIpSshResultWithNulls"]):
     """Parser for 'show ip ssh' command on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

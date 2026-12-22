@@ -5,12 +5,20 @@ state, shared memory utilization, and per-resource hardware status.
 """
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_resource_detail import (
+        ShowL2vpnForwardingResourceDetailResultWithNulls,
+    )
+
+ResourceName = Annotated[str, SchemaDoc("Resource name.")]
 
 
 class SharedMemoryResource(TypedDict):
@@ -47,8 +55,8 @@ class ShowL2vpnForwardingResourceDetailResult(TypedDict):
     """
 
     summary_state: str
-    shared_memory: SharedMemoryResource
-    hardware_resources: dict[str, HardwareResource]
+    shared_memory: NotRequired[SharedMemoryResource]
+    hardware_resources: NotRequired[dict[ResourceName, HardwareResource]]
 
 
 _SUMMARY_STATE_RE = re.compile(
@@ -71,7 +79,10 @@ _HARDWARE_RESOURCE_RE = re.compile(
     r"show l2vpn forwarding resource detail location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingResourceDetailParser(
-    BaseParser["ShowL2vpnForwardingResourceDetailResult"],
+    BaseParser[
+        "ShowL2vpnForwardingResourceDetailResult",
+        "ShowL2vpnForwardingResourceDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show l2vpn forwarding resource detail location' on IOS-XR.
 
@@ -123,15 +134,9 @@ class ShowL2vpnForwardingResourceDetailParser(
             msg = "No L2VPN forwarding resource data found in output"
             raise ValueError(msg)
 
-        if shared_memory is None:
-            shared_memory = SharedMemoryResource(
-                mode="",
-                current_available_bytes=0,
-                max_available_bytes=0,
-            )
-
-        return ShowL2vpnForwardingResourceDetailResult(
-            summary_state=summary_state,
-            shared_memory=shared_memory,
-            hardware_resources=hardware_resources,
-        )
+        result = ShowL2vpnForwardingResourceDetailResult(summary_state=summary_state)
+        if shared_memory is not None:
+            result["shared_memory"] = shared_memory
+        if hardware_resources:
+            result["hardware_resources"] = hardware_resources
+        return result

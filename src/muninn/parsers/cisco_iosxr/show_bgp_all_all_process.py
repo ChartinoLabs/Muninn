@@ -1,12 +1,18 @@
 """Parse IOS-XR `show bgp all all process`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_bgp_all_all_process import (
+        ShowBgpAllAllProcessResultWithNulls,
+    )
 
 
 class FamilySettings(TypedDict):
@@ -38,25 +44,30 @@ class ShowBgpAllAllProcessResult(TypedDict):
     stale_path_timeout: NotRequired[int]
     rib_purge_timeout: NotRequired[int]
     update_delay: NotRequired[int]
-    address_families: dict[str, FamilySettings]
+    address_families: NotRequired[dict[AddressFamily, FamilySettings]]
 
 
-def _enabled(value: str) -> bool:
-    return value.lower().startswith("enabled")
+def _enabled(line: str, prefix: str) -> bool | None:
+    if not line.startswith(prefix):
+        return None
+    value = line.removeprefix(prefix).strip().lower()
+    if value.startswith("enabled"):
+        return True
+    if re.match(r"(?:disabled|not enabled|not set|not configured|off|no)\b", value):
+        return False
+    return None
 
 
 def _family(body: str) -> FamilySettings:
     result: FamilySettings = {}
     for line in body.splitlines():
         line = line.strip()
-        if line.startswith("Dampening is "):
-            result["dampening"] = _enabled(line.removeprefix("Dampening is "))
-        elif line.startswith("Client reflection is "):
-            result["client_reflection"] = _enabled(
-                line.removeprefix("Client reflection is ")
-            )
-        elif line.startswith("Dynamic MED is "):
-            result["dynamic_med"] = _enabled(line.removeprefix("Dynamic MED is "))
+        if (enabled := _enabled(line, "Dampening is ")) is not None:
+            result["dampening"] = enabled
+        elif (enabled := _enabled(line, "Client reflection is ")) is not None:
+            result["client_reflection"] = enabled
+        elif (enabled := _enabled(line, "Dynamic MED is ")) is not None:
+            result["dynamic_med"] = enabled
         elif match := re.search(r"RIB table prefix-limit reached.*\[(Yes|No)\]", line):
             result["prefix_limit_reached"] = match[1] == "Yes"
         elif line.startswith("Label alloc mode: "):
@@ -72,26 +83,20 @@ def _family(body: str) -> FamilySettings:
 
 def _parse_flags(header: str, result: ShowBgpAllAllProcessResult) -> None:
     for line in header.splitlines():
-        if line.startswith("Fast external fallover "):
-            result["fast_external_fallover"] = _enabled(
-                line.removeprefix("Fast external fallover ")
-            )
-        elif line.startswith("Neighbor logging is "):
-            result["neighbor_logging"] = _enabled(
-                line.removeprefix("Neighbor logging is ")
-            )
-        elif line.startswith("Enforce first AS "):
-            result["enforce_first_as"] = _enabled(
-                line.removeprefix("Enforce first AS ")
-            )
-        elif line.startswith("Graceful restart "):
-            result["graceful_restart"] = _enabled(
-                line.removeprefix("Graceful restart ")
-            )
+        if (enabled := _enabled(line, "Fast external fallover ")) is not None:
+            result["fast_external_fallover"] = enabled
+        elif (enabled := _enabled(line, "Neighbor logging is ")) is not None:
+            result["neighbor_logging"] = enabled
+        elif (enabled := _enabled(line, "Enforce first AS ")) is not None:
+            result["enforce_first_as"] = enabled
+        elif (enabled := _enabled(line, "Graceful restart ")) is not None:
+            result["graceful_restart"] = enabled
 
 
 @register(OS.CISCO_IOSXR, "show bgp all all process")
-class ShowBgpAllAllProcessParser(BaseParser[ShowBgpAllAllProcessResult]):
+class ShowBgpAllAllProcessParser(
+    BaseParser[ShowBgpAllAllProcessResult, "ShowBgpAllAllProcessResultWithNulls"]
+):
     """Parse BGP process settings and per-family limits and distances."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.BGP, ParserTag.ROUTING})
@@ -104,7 +109,6 @@ class ShowBgpAllAllProcessParser(BaseParser[ShowBgpAllAllProcessResult]):
         result: ShowBgpAllAllProcessResult = {
             "router_id": values["Router ID"],
             "local_as": values["Autonomous System"],
-            "address_families": {},
         }
         if "Default Cluster ID" in values:
             result["cluster_id"] = values["Default Cluster ID"]
@@ -124,7 +128,8 @@ class ShowBgpAllAllProcessParser(BaseParser[ShowBgpAllAllProcessResult]):
         for section in sections:
             name, _, body = section.partition("\n")
             name = name.strip()
-            if name in result["address_families"]:
+            families = result.setdefault("address_families", {})
+            if name in families:
                 raise ValueError(f"Duplicate BGP address family {name}")
-            result["address_families"][name] = _family(body)
+            families[name] = _family(body)
         return result

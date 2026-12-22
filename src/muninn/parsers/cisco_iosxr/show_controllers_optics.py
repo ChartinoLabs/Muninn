@@ -1,13 +1,26 @@
 """Parse IOS-XR `show controllers optics`."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_controllers_optics import (
+        ShowControllersOpticsResultWithNulls,
+    )
+
+
+AlarmName = Annotated[str, SchemaDoc("Alarm name.")]
+ThresholdName = Annotated[str, SchemaDoc("Threshold parameter and unit.")]
+MeasurementName = Annotated[str, SchemaDoc("Measurement name and unit.")]
+LaneNumber = Annotated[str, SchemaDoc("Optical lane number.")]
+VendorField = Annotated[str, SchemaDoc("Vendor information field name.")]
 
 
 class Limits(TypedDict, total=False):
@@ -46,12 +59,12 @@ class ShowControllersOpticsResult(TypedDict, total=False):
     performance_monitoring: str
     detected_alarms: list[str]
     detected_los_lol_fault: str
-    alarm_statistics: dict[str, int]
+    alarm_statistics: dict[AlarmName, int]
     polarization_supported: bool
-    thresholds: dict[str, Limits]
-    measurements: dict[str, float]
-    lanes: dict[str, Lane]
-    vendor: dict[str, str]
+    thresholds: dict[ThresholdName, Limits]
+    measurements: dict[MeasurementName, float]
+    lanes: dict[LaneNumber, Lane]
+    vendor: dict[VendorField, str]
     band: str
     msa_itu_channel: int
 
@@ -189,7 +202,9 @@ def _alarm_counts(line: str, result: ShowControllersOpticsResult) -> None:
 
 
 @register(OS.CISCO_IOSXR, r"show controllers optics (?P<port>\d+(?:/\d+)+)")
-class ShowControllersOpticsParser(BaseParser[ShowControllersOpticsResult]):
+class ShowControllersOpticsParser(
+    BaseParser[ShowControllersOpticsResult, "ShowControllersOpticsResultWithNulls"]
+):
     """Parse show controllers optics."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.INTERFACES})

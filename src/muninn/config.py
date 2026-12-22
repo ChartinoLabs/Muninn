@@ -5,11 +5,12 @@ from __future__ import annotations
 import os
 from enum import StrEnum
 from pathlib import Path
-from typing import TypeAlias, cast
+from typing import Annotated, TypeAlias, cast
 
 from pydantic import field_validator
 from pydantic_settings import (
     BaseSettings,
+    NoDecode,
     PydanticBaseSettingsSource,
     PyprojectTomlConfigSettingsSource,
     SettingsConfigDict,
@@ -44,7 +45,8 @@ class _RuntimeSettings(BaseSettings):
 
     parser_execution_mode: ExecutionMode = ExecutionMode.LOCAL_FIRST_FALLBACK
     fallback_on_invalid_result: bool = True
-    parser_paths: tuple[Path, ...] = ()
+    # NoDecode: the env var is a path list joined by os.pathsep, not JSON.
+    parser_paths: Annotated[tuple[Path, ...], NoDecode] = ()
 
     @field_validator("parser_paths", mode="before")
     @classmethod
@@ -129,6 +131,17 @@ class Configuration:
         if override is None:
             return self._settings.parser_paths
         return cast(tuple[Path, ...], override)
+
+    def get_autoload_parser_paths(self) -> tuple[Path, ...]:
+        """Get the parser paths Muninn imports without a ``load_local_parsers()`` call.
+
+        Paths set only in pyproject.toml are left out: it is found by searching up
+        from the working directory, so an untrusted checkout could name code to run.
+        """
+        from_env = any(name.upper() == "MUNINN_PARSER_PATHS" for name in os.environ)
+        if from_env or "parser_paths" in self._overrides:
+            return self.get_parser_paths()
+        return ()
 
     def set_parser_paths(
         self, paths: list[str | Path] | tuple[str | Path, ...]

@@ -3,15 +3,15 @@
 import re
 
 # Values the CLI prints when a field has nothing to show.
-EMPTY = frozenset({"N/A", "-NA-", "-", "None", "."})
+EMPTY = frozenset({"--", "N/A", "-NA-", "-", "None", "."})
 _RULE_RE = re.compile(r"^-{10,}\s*$")
 
 
 def key_values(output: str) -> dict[str, str]:
-    """Return ``key value`` lines (a hyphenated key, two or more spaces, a value)."""
+    """Return ``key value`` lines (a hyphenated key, whitespace, a value)."""
     found: dict[str, str] = {}
     for line in output.splitlines():
-        match = re.match(r"^([a-z][\w/-]*)\s{2,}(\S.*?)\s*$", line)
+        match = re.match(r"^([a-z][\w/-]*)\s+(\S.*?)\s*$", line)
         if match:
             found.setdefault(match[1], match[2])
     return found

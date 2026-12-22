@@ -1,12 +1,34 @@
 """Smart Licensing status on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_license_status import ShowLicenseStatusResultWithNulls
+
+
+LicenseField = Annotated[
+    str,
+    SchemaDoc(
+        "Licensing field label in lowercase with words separated by underscores."
+    ),
+]
+LicenseCategory = Annotated[
+    str, SchemaDoc("License category from the reporting policy heading.")
+]
+RequirementName = Annotated[
+    str,
+    SchemaDoc(
+        "Reporting requirement label in lowercase with underscores in place of spaces."
+    ),
+]
+SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
 
 
 class TrustCode(TypedDict):
@@ -29,23 +51,25 @@ class LicenseStatusSections(TypedDict):
 
     time_source: NotRequired[str]
     smart_licensing: NotRequired[str]
-    utility: NotRequired[dict[str, str]]
-    smart_licensing_using_policy: NotRequired[dict[str, str]]
-    account_information: NotRequired[dict[str, str]]
-    data_privacy: NotRequired[dict[str, str]]
-    transport: NotRequired[dict[str, str]]
-    policy: NotRequired[dict[str, str]]
-    policy_attributes: NotRequired[dict[str, dict[str, ReportingRequirement]]]
-    trust_code_installed: NotRequired[dict[str, TrustCode]]
-    registration: NotRequired[dict[str, str]]
-    license_authorization: NotRequired[dict[str, str]]
+    utility: NotRequired[dict[LicenseField, str]]
+    smart_licensing_using_policy: NotRequired[dict[LicenseField, str]]
+    account_information: NotRequired[dict[LicenseField, str]]
+    data_privacy: NotRequired[dict[LicenseField, str]]
+    transport: NotRequired[dict[LicenseField, str]]
+    policy: NotRequired[dict[LicenseField, str]]
+    policy_attributes: NotRequired[
+        dict[LicenseCategory, dict[RequirementName, ReportingRequirement]]
+    ]
+    trust_code_installed: NotRequired[dict[SerialNumber, TrustCode]]
+    registration: NotRequired[dict[LicenseField, str]]
+    license_authorization: NotRequired[dict[LicenseField, str]]
 
 
 class ShowLicenseStatusResult(LicenseStatusSections):
     """Standalone licensing status report."""
 
     load: NotRequired[str]
-    usage_reporting: NotRequired[dict[str, str]]
+    usage_reporting: NotRequired[dict[LicenseField, str]]
 
 
 _SECTIONS = {
@@ -170,10 +194,12 @@ def _parse_policy(lines: list[str], result: ShowLicenseStatusResult) -> None:
             current = categories[name] = []
         else:
             current.append(line)
-    result["policy"] = _fields(general)
-    result["policy_attributes"] = {
-        key: _requirements(rows) for key, rows in categories.items()
-    }
+    if fields := _fields(general):
+        result["policy"] = fields
+    if categories:
+        result["policy_attributes"] = {
+            key: _requirements(rows) for key, rows in categories.items()
+        }
 
 
 def _parse_section(
@@ -219,7 +245,9 @@ def _is_section_data(section: str, line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show license status")
-class ShowLicenseStatusParser(BaseParser[ShowLicenseStatusResult]):
+class ShowLicenseStatusParser(
+    BaseParser[ShowLicenseStatusResult, "ShowLicenseStatusResultWithNulls"]
+):
     """Parse policy and registration reports."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

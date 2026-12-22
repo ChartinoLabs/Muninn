@@ -1,12 +1,17 @@
 """Parser for 'show redundancy config-sync failures mcl' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_redundancy_config_sync_failures_mcl import (
+        ShowRedundancyConfigSyncFailuresMclResultWithNulls,
+    )
 
 _EMPTY_LIST = re.compile(r"^The\s+list\s+is\s+Empty$", re.IGNORECASE)
 _HEADER = re.compile(r"^Mismatched\s+Command\s+List$", re.IGNORECASE)
@@ -68,7 +73,10 @@ def _extract_failures(lines: list[str]) -> ShowRedundancyConfigSyncFailuresMclRe
 
 @register(OS.CISCO_IOSXE, "show redundancy config-sync failures mcl")
 class ShowRedundancyConfigSyncFailuresMclParser(
-    BaseParser[ShowRedundancyConfigSyncFailuresMclResult],
+    BaseParser[
+        ShowRedundancyConfigSyncFailuresMclResult,
+        "ShowRedundancyConfigSyncFailuresMclResultWithNulls",
+    ],
 ):
     """Parser for 'show redundancy config-sync failures mcl' command.
 

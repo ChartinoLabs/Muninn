@@ -1,12 +1,26 @@
 """Parser for 'show crypto isakmp sa' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_crypto_isakmp_sa import (
+        ShowCryptoIsakmpSaResultWithNulls,
+    )
+
+FirstEndpoint = Annotated[
+    str, SchemaDoc("First peer IP address in lexicographic order.")
+]
+SecondEndpoint = Annotated[
+    str, SchemaDoc("Second peer IP address in lexicographic order.")
+]
+ConnectionId = Annotated[str, SchemaDoc("ISAKMP connection ID.")]
 
 # Section headers
 _IPV4_HEADER_RE = re.compile(r"^\s*IPv4\s+Crypto\s+ISAKMP\s+SA\s*$")
@@ -54,9 +68,11 @@ class ShowCryptoIsakmpSaResult(TypedDict):
     destination address.
     """
 
-    established_peers: NotRequired[dict[str, dict[str, EstablishedPeer]]]
-    ipv4_sa: dict[str, IsakmpSaEntry]
-    ipv6_sa: dict[str, IsakmpSaEntry]
+    established_peers: NotRequired[
+        dict[FirstEndpoint, dict[SecondEndpoint, EstablishedPeer]]
+    ]
+    ipv4_sa: NotRequired[dict[ConnectionId, IsakmpSaEntry]]
+    ipv6_sa: NotRequired[dict[ConnectionId, IsakmpSaEntry]]
 
 
 def _parse_section(lines: list[str]) -> dict[str, IsakmpSaEntry]:
@@ -116,7 +132,9 @@ def _split_sections(output: str) -> tuple[list[str], list[str], bool, bool]:
 
 
 @register(OS.CISCO_IOSXE, "show crypto isakmp sa")
-class ShowCryptoIsakmpSaParser(BaseParser[ShowCryptoIsakmpSaResult]):
+class ShowCryptoIsakmpSaParser(
+    BaseParser[ShowCryptoIsakmpSaResult, "ShowCryptoIsakmpSaResultWithNulls"]
+):
     """Parser for 'show crypto isakmp sa' on Cisco IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -132,9 +150,8 @@ class ShowCryptoIsakmpSaParser(BaseParser[ShowCryptoIsakmpSaResult]):
 
         Returns:
             Parsed structure with separate ``ipv4_sa`` and ``ipv6_sa``
-            dictionaries keyed by ISAKMP connection identifier. Both
-            keys are always present; empty dicts represent address
-            families with no active SAs.
+            dictionaries keyed by ISAKMP connection identifier. Empty dictionaries
+            represent printed sections with no active SAs.
 
         Raises:
             ValueError: If neither the IPv4 nor IPv6 section header is
@@ -146,14 +163,18 @@ class ShowCryptoIsakmpSaParser(BaseParser[ShowCryptoIsakmpSaResult]):
             msg = "No IPv4 or IPv6 Crypto ISAKMP SA section header found in output"
             raise ValueError(msg)
 
-        result: ShowCryptoIsakmpSaResult = {
-            "ipv4_sa": _parse_section(ipv4_lines),
-            "ipv6_sa": _parse_section(ipv6_lines),
-        }
+        result: ShowCryptoIsakmpSaResult = {}
+        ipv4 = _parse_section(ipv4_lines)
+        ipv6 = _parse_section(ipv6_lines)
+        if ipv4_seen:
+            result["ipv4_sa"] = ipv4
+        if ipv6_seen:
+            result["ipv6_sa"] = ipv6
+
         # Initiator and responder can switch after a rekey. Group live
         # associations by unordered endpoint pair, without connection IDs.
         peers: dict[str, dict[str, EstablishedPeer]] = {}
-        for row in (*result["ipv4_sa"].values(), *result["ipv6_sa"].values()):
+        for row in (*ipv4.values(), *ipv6.values()):
             if row["state"] != "QM_IDLE" or row.get("deleted"):
                 continue
             a, b = sorted((row["src"], row["dst"]))

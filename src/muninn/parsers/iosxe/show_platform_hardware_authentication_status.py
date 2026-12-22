@@ -1,12 +1,21 @@
 """Parser for 'show platform hardware authentication status' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_hardware_authentication_status import (
+        ShowPlatformHardwareAuthenticationStatusResultWithNulls,
+    )
+
+
+ComponentName = Annotated[str, SchemaDoc("Hardware component name.")]
 
 
 class ComponentAuthEntry(TypedDict):
@@ -18,13 +27,14 @@ class ComponentAuthEntry(TypedDict):
 class SwitchEntry(TypedDict):
     """Schema for a switch containing component authentication entries."""
 
-    components: dict[str, ComponentAuthEntry]
+    components: dict[ComponentName, ComponentAuthEntry]
 
 
 class ShowPlatformHardwareAuthenticationStatusResult(TypedDict):
     """Schema for 'show platform hardware authentication status' parsed output."""
 
-    switches: dict[str, SwitchEntry]
+    components: NotRequired[dict[ComponentName, ComponentAuthEntry]]
+    switches: NotRequired[dict[SwitchNumber, SwitchEntry]]
 
 
 # Switch header: "Switch 1:" or "Switch 2:"
@@ -41,12 +51,10 @@ _AUTH_LINE = re.compile(
 )
 
 
-def _parse_lines(
-    lines: list[str],
-) -> dict[str, SwitchEntry]:
-    """Parse output lines into switches dict."""
-    switches: dict[str, SwitchEntry] = {}
-    current_switch = "1"
+def _parse_lines(lines: list[str]) -> ShowPlatformHardwareAuthenticationStatusResult:
+    """Group components only under printed switch headings."""
+    result = ShowPlatformHardwareAuthenticationStatusResult()
+    current_switch: str | None = None
 
     for line in lines:
         stripped = line.strip()
@@ -67,19 +75,23 @@ def _parse_lines(
             component = auth_match.group("component").strip()
             status = auth_match.group("status").strip()
 
-            if current_switch not in switches:
-                switches[current_switch] = SwitchEntry(components={})
+            if current_switch is None:
+                components = result.setdefault("components", {})
+            else:
+                switches = result.setdefault("switches", {})
+                switch = switches.setdefault(current_switch, SwitchEntry(components={}))
+                components = switch["components"]
+            components[component] = ComponentAuthEntry(status=status)
 
-            switches[current_switch]["components"][component] = ComponentAuthEntry(
-                status=status,
-            )
-
-    return switches
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show platform hardware authentication status")
 class ShowPlatformHardwareAuthenticationStatusParser(
-    BaseParser[ShowPlatformHardwareAuthenticationStatusResult],
+    BaseParser[
+        ShowPlatformHardwareAuthenticationStatusResult,
+        "ShowPlatformHardwareAuthenticationStatusResultWithNulls",
+    ],
 ):
     """Parser for 'show platform hardware authentication status' command.
 
@@ -112,16 +124,16 @@ class ShowPlatformHardwareAuthenticationStatusParser(
             output: Raw CLI output from the command.
 
         Returns:
-            Parsed hardware authentication status data keyed by switch.
+            Component statuses grouped by switch when headings are present.
 
         Raises:
             ValueError: If no authentication data is found.
         """
         lines = output.splitlines()
-        switches = _parse_lines(lines)
+        result = _parse_lines(lines)
 
-        if not switches:
+        if not result:
             msg = "No hardware authentication status data found in output"
             raise ValueError(msg)
 
-        return ShowPlatformHardwareAuthenticationStatusResult(switches=switches)
+        return result

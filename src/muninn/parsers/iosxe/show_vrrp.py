@@ -1,14 +1,24 @@
-"""Parser for 'show vrrp' command on IOS-XE."""
+"""Parser for 'show vrrp', 'show vrrp all' and 'show vrrp detail' on IOS-XE."""
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vrrp import ShowVrrpResultWithNulls
+
+TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
+VrrpFamily = Annotated[
+    str, SchemaDoc("Address family or `IPv4` when the group heading omits it.")
+]
+VrrpGroup = Annotated[str, SchemaDoc("VRRP group number.")]
 
 
 class TrackObjectEntry(TypedDict):
@@ -21,13 +31,13 @@ class TrackObjectEntry(TypedDict):
 class VrrpGroupEntry(TypedDict):
     """Schema for a single VRRP group entry."""
 
-    state: str
-    virtual_ip_address: str
-    virtual_mac_address: str
-    advertisement_interval_secs: float
-    preemption: str
+    state: NotRequired[str]
+    virtual_ip_address: NotRequired[str]
+    virtual_mac_address: NotRequired[str]
+    advertisement_interval_secs: NotRequired[float]
+    preemption: NotRequired[str]
     preemption_delay_min_secs: NotRequired[int]
-    priority: int
+    priority: NotRequired[int]
     configured_priority: NotRequired[int]
     master_router_ip: NotRequired[str]
     master_router_is_local: NotRequired[bool]
@@ -36,7 +46,7 @@ class VrrpGroupEntry(TypedDict):
     master_down_interval_secs: NotRequired[float]
     master_down_expires_secs: NotRequired[float]
     master_advertisement_expires_msec: NotRequired[int]
-    track_objects: NotRequired[dict[str, TrackObjectEntry]]
+    track_objects: NotRequired[dict[TrackId, TrackObjectEntry]]
     address_family: NotRequired[str]
     description: NotRequired[str]
     flags: NotRequired[str]
@@ -49,19 +59,19 @@ class VrrpGroupEntry(TypedDict):
 class VrrpGroupContainer(TypedDict):
     """Schema for VRRP address families under a group."""
 
-    address_families: dict[str, VrrpGroupEntry]
+    address_families: dict[VrrpFamily, VrrpGroupEntry]
 
 
 class VrrpInterfaceEntry(TypedDict):
     """Schema for VRRP groups under an interface."""
 
-    groups: dict[str, VrrpGroupContainer]
+    groups: dict[VrrpGroup, VrrpGroupContainer]
 
 
 class ShowVrrpResult(TypedDict):
     """Schema for 'show vrrp' parsed output."""
 
-    interfaces: dict[str, VrrpInterfaceEntry]
+    interfaces: dict[InterfaceName, VrrpInterfaceEntry]
 
 
 # Header: "GigabitEthernet3.420 - Group 10" or with address family
@@ -137,7 +147,7 @@ _STATE_DURATION_PATTERN = re.compile(
 _VRRS_PATTERN = re.compile(r"^VRRS\s+Group\s+name\s+(?P<name>\S+)")
 
 _STATE_CHANGE_REASON_PATTERN = re.compile(
-    r"^State\s+change\s+reason\s+is\s+(?P<reason>\S+)",
+    r"^State\s+change\s+reason(?:\s+is\s+|:\s*)(?P<reason>\S+)",
 )
 
 _FIELD_PARSERS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -314,8 +324,10 @@ _FIELD_DISPATCH: dict[str, _FieldApplier] = {
 
 
 @register(OS.CISCO_IOSXE, "show vrrp")
-class ShowVrrpParser(BaseParser[ShowVrrpResult]):
-    """Parser for 'show vrrp' command.
+@register(OS.CISCO_IOSXE, "show vrrp all")
+@register(OS.CISCO_IOSXE, "show vrrp detail")
+class ShowVrrpParser(BaseParser[ShowVrrpResult, "ShowVrrpResultWithNulls"]):
+    """Parser for 'show vrrp', 'show vrrp all' and 'show vrrp detail'.
 
     Example output:
         GigabitEthernet3.420 - Group 10
@@ -373,24 +385,17 @@ def _start_new_entry(
     raw_intf = match.group("interface")
     interface = canonical_interface_name(raw_intf, os=OS.CISCO_IOSXE)
     group = match.group("group")
-    af = match.group("af") or "IPv4"
+    af = match.group("af")
 
-    entry = VrrpGroupEntry(
-        state="",
-        virtual_ip_address="",
-        virtual_mac_address="",
-        advertisement_interval_secs=0.0,
-        preemption="",
-        priority=0,
-    )
-
-    entry["address_family"] = af
+    entry = VrrpGroupEntry()
+    if af:
+        entry["address_family"] = af
 
     if interface not in interfaces:
         interfaces[interface] = VrrpInterfaceEntry(groups={})
     if group not in interfaces[interface]["groups"]:
         interfaces[interface]["groups"][group] = VrrpGroupContainer(address_families={})
-    interfaces[interface]["groups"][group]["address_families"][af] = entry
+    interfaces[interface]["groups"][group]["address_families"][af or "IPv4"] = entry
     return entry
 
 
@@ -403,5 +408,5 @@ def _parse_field_line(line: str, entry: VrrpGroupEntry) -> None:
             _FIELD_DISPATCH[field](entry, match)
             return
     # Some IPv4 groups print an unlabelled description before the state.
-    if not entry["state"] and line == line.lstrip():
+    if "state" not in entry and line == line.lstrip():
         entry["description"] = stripped

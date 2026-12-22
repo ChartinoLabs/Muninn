@@ -1,13 +1,19 @@
 """Parser for 'show isis interface brief' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, IsisInstance
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_interface_brief import (
+        ShowIsisInterfaceBriefResultWithNulls,
+    )
 
 
 class InterfaceBriefEntry(TypedDict):
@@ -33,7 +39,7 @@ class ShowIsisInterfaceBriefResult(TypedDict):
     interface names to their brief IS-IS status.
     """
 
-    instances: dict[str, dict[str, InterfaceBriefEntry]]
+    instances: dict[IsisInstance, dict[InterfaceName, InterfaceBriefEntry]]
 
 
 # Instance header: "IS-IS <tag> Interfaces"
@@ -68,7 +74,7 @@ _SKIP_RE = re.compile(
 
 @register(OS.CISCO_IOSXR, "show isis interface brief")
 class ShowIsisInterfaceBriefParser(
-    BaseParser["ShowIsisInterfaceBriefResult"],
+    BaseParser["ShowIsisInterfaceBriefResult", "ShowIsisInterfaceBriefResultWithNulls"],
 ):
     """Parser for 'show isis interface brief' on IOS-XR.
 

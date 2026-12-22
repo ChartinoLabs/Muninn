@@ -1,12 +1,18 @@
 """Parser for 'show processes cpu sorted' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_processes_cpu_sorted import (
+        ShowProcessesCpuSortedResultWithNulls,
+    )
 
 # --- Summary line ---
 # "CPU utilization for five seconds: 77%/2%; one minute: 44%; five minutes: 39%"
@@ -39,18 +45,21 @@ _PROCESS_RE = re.compile(
 )
 
 
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
+
+
 class ProcessEntry(TypedDict):
     """Schema for a single process entry."""
 
     pid: int
     runtime_ms: int
     invoked: int
-    usecs: int
+    usecs: Annotated[int, SchemaDoc("Average CPU time per invocation in microseconds.")]
     cpu_five_sec: float
     cpu_one_min: float
     cpu_five_min: float
     tty: int
-    process: str
+    process: NotRequired[str]
 
 
 class ShowProcessesCpuSortedResult(TypedDict):
@@ -67,7 +76,7 @@ class ShowProcessesCpuSortedResult(TypedDict):
     load_five_min: NotRequired[int]
     time_source: NotRequired[str]
     time: NotRequired[str]
-    processes: dict[str, ProcessEntry]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 def _parse_summary(lines: list[str], result: dict) -> None:
@@ -130,8 +139,9 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
                 "cpu_one_min": float(m.group(6)),
                 "cpu_five_min": float(m.group(7)),
                 "tty": int(m.group(8)),
-                "process": m.group(9).rstrip(),
             }
+            if name := m.group(9).rstrip():
+                processes[key]["process"] = name
             last_pid = key
             continue
 
@@ -142,7 +152,7 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
         if _is_summary_or_header(line):
             continue
 
-        existing = processes[last_pid]["process"]
+        existing = processes[last_pid].get("process")
         processes[last_pid]["process"] = (
             (existing + " " + stripped).strip() if existing else stripped
         )
@@ -152,7 +162,9 @@ def _parse_processes(lines: list[str]) -> dict[str, ProcessEntry]:
 
 @register(OS.CISCO_IOS, "show processes cpu sorted")
 @register(OS.CISCO_IOSXE, "show processes cpu sorted")
-class ShowProcessesCpuSortedParser(BaseParser[ShowProcessesCpuSortedResult]):
+class ShowProcessesCpuSortedParser(
+    BaseParser[ShowProcessesCpuSortedResult, "ShowProcessesCpuSortedResultWithNulls"]
+):
     """Parser for 'show processes cpu sorted' on IOS/IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -165,11 +177,13 @@ class ShowProcessesCpuSortedParser(BaseParser[ShowProcessesCpuSortedResult]):
 
         _parse_summary(lines, result)
         processes = _parse_processes(lines)
-        result["processes"] = processes
+        if processes or any(_HEADER_RE.match(line) for line in lines):
+            result["processes"] = processes
         tasks = {
             row["process"]
             for row in processes.values()
-            if re.fullmatch(r"OSPF-\d+ (?:Router|Hello)", row["process"])
+            if "process" in row
+            and re.fullmatch(r"OSPF-\d+ (?:Router|Hello)", row["process"])
         }
         if tasks:
             result["ospf_tasks"] = sorted(tasks)

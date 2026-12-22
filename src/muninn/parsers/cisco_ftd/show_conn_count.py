@@ -1,12 +1,15 @@
 """Parser for 'show conn count' command on Cisco FTD."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_ftd.show_conn_count import ShowConnCountResultWithNulls
 
 
 class PreserveConnectionStats(TypedDict):
@@ -27,7 +30,9 @@ class ShowConnCountResult(TypedDict):
 
 
 @register(OS.CISCO_FTD, "show conn count")
-class ShowConnCountParser(BaseParser[ShowConnCountResult]):
+class ShowConnCountParser(
+    BaseParser[ShowConnCountResult, "ShowConnCountResultWithNulls"]
+):
     """Parser for 'show conn count' command on Cisco FTD.
 
     Parses connection count summary showing current and peak connection

@@ -1,13 +1,25 @@
 """Parser for 'show ipv6 eigrp neighbors detail' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._eigrp import unwrap_neighbors
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_eigrp_neighbors_detail import (
+        ShowIpv6EigrpNeighborsDetailResultWithNulls,
+    )
+
+
+NeighborAs = Annotated[
+    str, SchemaDoc("EIGRP autonomous system number from the neighbor heading.")
+]
 
 
 class Ipv6EigrpDetailNeighborEntry(TypedDict):
@@ -21,11 +33,11 @@ class Ipv6EigrpDetailNeighborEntry(TypedDict):
     rto: int
     queue_count: int
     sequence_number: int
-    software_version: str
-    retransmit_count: int
-    retry_count: int
+    software_version: NotRequired[str]
+    retransmit_count: NotRequired[int]
+    retry_count: NotRequired[int]
     prefixes: NotRequired[int]
-    topology_ids_from_peer: int
+    topology_ids_from_peer: NotRequired[int]
     topology_advert_to_peer: NotRequired[str]
 
 
@@ -35,7 +47,7 @@ class ShowIpv6EigrpNeighborsDetailResult(TypedDict):
     Keyed by AS number (str) -> neighbor address -> entry.
     """
 
-    neighbors: dict[str, dict[str, Ipv6EigrpDetailNeighborEntry]]
+    neighbors: dict[NeighborAs, dict[NeighborAddress, Ipv6EigrpDetailNeighborEntry]]
 
 
 # --- Compiled regex patterns ---
@@ -116,16 +128,15 @@ def _build_entry(
         rto=int(match.group("rto")),
         queue_count=int(match.group("q_count")),
         sequence_number=int(match.group("seq_num")),
-        software_version="0.0/0.0",
-        retransmit_count=0,
-        retry_count=0,
-        topology_ids_from_peer=0,
     )
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp neighbors detail")
 class ShowIpv6EigrpNeighborsDetailParser(
-    BaseParser[ShowIpv6EigrpNeighborsDetailResult],
+    BaseParser[
+        ShowIpv6EigrpNeighborsDetailResult,
+        "ShowIpv6EigrpNeighborsDetailResultWithNulls",
+    ],
 ):
     """Parser for 'show ipv6 eigrp neighbors detail' command.
 
@@ -157,7 +168,7 @@ class ShowIpv6EigrpNeighborsDetailParser(
             Parsed neighbor data keyed by AS number then neighbor address.
 
         Raises:
-            ValueError: If no neighbors found in output.
+            ValueError: If a neighbor precedes its AS heading or no neighbors are found.
         """
         neighbors = _parse_neighbors(output)
 
@@ -185,7 +196,7 @@ def _parse_neighbors(
     current_as: str | None = None
     current_entry: Ipv6EigrpDetailNeighborEntry | None = None
 
-    for line in output.splitlines():
+    for line in unwrap_neighbors(output).splitlines():
         stripped = line.strip()
 
         as_match = _AS_HEADER_RE.search(stripped)
@@ -200,8 +211,8 @@ def _parse_neighbors(
         match = _ROW_RE.match(stripped)
         if match:
             if current_as is None:
-                current_as = "0"
-                _ensure_as_bucket(neighbors, current_as)
+                msg = "EIGRP neighbor row before AS heading"
+                raise ValueError(msg)
             current_entry = _build_entry(match)
             neighbors[current_as][match.group("address")] = current_entry
             continue

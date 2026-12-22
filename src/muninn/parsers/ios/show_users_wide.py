@@ -1,12 +1,16 @@
 """Parser for 'show users wide' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_users_wide import ShowUsersWideResultWithNulls
 
 # IOS emits the full wide header; IOS-XE often emits only ``Line  User``
 # because the Host(s)/Idle/Location columns are dropped when those values
@@ -33,10 +37,16 @@ _ROW_SLIM_RE = re.compile(
 )
 
 
+LineType = Annotated[str, SchemaDoc("Terminal line type, such as `con` or `vty`.")]
+LineId = Annotated[str, SchemaDoc("Line identifier within the line type.")]
+
+
 class UserWideEntry(TypedDict):
     """Schema for a single line entry from 'show users wide'."""
 
-    active: bool
+    active: Annotated[
+        bool, SchemaDoc("Whether an asterisk marks this as the current session.")
+    ]
     user: NotRequired[str]
     host: NotRequired[str]
     idle: NotRequired[str]
@@ -46,7 +56,7 @@ class UserWideEntry(TypedDict):
 class ShowUsersWideResult(TypedDict):
     """Schema for 'show users wide' parsed output."""
 
-    lines: dict[str, dict[str, UserWideEntry]]
+    lines: dict[LineType, dict[LineId, UserWideEntry]]
 
 
 _OPTIONAL_FIELDS = ("user", "host", "idle", "location")
@@ -65,7 +75,9 @@ def _build_entry(match: re.Match[str]) -> tuple[str, str, UserWideEntry]:
 
 @register(OS.CISCO_IOSXE, "show users wide")
 @register(OS.CISCO_IOS, "show users wide")
-class ShowUsersWideParser(BaseParser[ShowUsersWideResult]):
+class ShowUsersWideParser(
+    BaseParser[ShowUsersWideResult, "ShowUsersWideResultWithNulls"]
+):
     """Parser for 'show users wide' on Cisco IOS and IOS-XE.
 
     Parses the user session table showing line, user, and (when present)

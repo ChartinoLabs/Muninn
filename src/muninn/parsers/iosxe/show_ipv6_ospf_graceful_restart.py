@@ -1,12 +1,18 @@
 """Parse IOS-XE show ipv6 ospf graceful-restart."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import OspfProcessId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_graceful_restart import (
+        ShowIpv6OspfGracefulRestartResultWithNulls,
+    )
 
 
 class RestartProcess(TypedDict):
@@ -14,18 +20,22 @@ class RestartProcess(TypedDict):
 
     router_id: str
     helper_enabled: bool
-    strict_lsa_checking: bool
+    strict_lsa_checking: NotRequired[bool]
     restarting_neighbors: NotRequired[int]
 
 
 class ShowIpv6OspfGracefulRestartResult(TypedDict):
     """Fields reported by show ipv6 ospf graceful-restart."""
 
-    processes: dict[str, RestartProcess]
+    processes: dict[OspfProcessId, RestartProcess]
 
 
 @register(OS.CISCO_IOSXE, r"show ipv6 ospf graceful-restart")
-class ShowIpv6OspfGracefulRestartParser(BaseParser[ShowIpv6OspfGracefulRestartResult]):
+class ShowIpv6OspfGracefulRestartParser(
+    BaseParser[
+        ShowIpv6OspfGracefulRestartResult, "ShowIpv6OspfGracefulRestartResultWithNulls"
+    ]
+):
     """Parse show ipv6 ospf graceful-restart."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.OSPF})
@@ -43,8 +53,10 @@ class ShowIpv6OspfGracefulRestartParser(BaseParser[ShowIpv6OspfGracefulRestartRe
                 entry = RestartProcess(
                     router_id=header[1],
                     helper_enabled=helper[1] == "enabled",
-                    strict_lsa_checking="strict-lsa-checking enabled" in section,
                 )
+                strict = re.search(r"strict-lsa-checking (enabled|disabled)", section)
+                if strict:
+                    entry["strict_lsa_checking"] = strict[1] == "enabled"
                 count = re.search(
                     r"neighbors performing Graceful Restart is (\d+)", section
                 )

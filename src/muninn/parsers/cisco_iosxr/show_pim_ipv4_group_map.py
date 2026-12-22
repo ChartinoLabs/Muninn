@@ -1,13 +1,19 @@
 """Parser for 'show pim ipv4 group-map' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_ipv4_group_map import (
+        ShowPimIpv4GroupMapResultWithNulls,
+    )
 
 
 class PimGroupMapEntry(TypedDict):
@@ -23,7 +29,7 @@ class PimGroupMapEntry(TypedDict):
 
 
 # Parsed output keyed by group range (e.g. '224.0.1.1/32').
-ShowPimIpv4GroupMapResult = dict[str, PimGroupMapEntry]
+ShowPimIpv4GroupMapResult = dict[Prefix, PimGroupMapEntry]
 
 # Matches a PIM group-map table row.
 # Example: 224.0.1.1/32*       DM    perm     0      0.0.0.0
@@ -40,7 +46,9 @@ _GROUP_MAP_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show pim ipv4 group-map")
-class ShowPimIpv4GroupMapParser(BaseParser["ShowPimIpv4GroupMapResult"]):
+class ShowPimIpv4GroupMapParser(
+    BaseParser["ShowPimIpv4GroupMapResult", "ShowPimIpv4GroupMapResultWithNulls"]
+):
     """Parser for 'show pim ipv4 group-map' command on IOS-XR.
 
     Parses the PIM IPv4 group mapping table. Entries are keyed by

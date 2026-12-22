@@ -1,13 +1,21 @@
 """Parser for 'show inventory' command on Arista EOS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import ModuleNumber, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_inventory import ShowInventoryResultWithNulls
+
+PowerSupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
+PortType = Annotated[str, SchemaDoc("Port type, such as `Management` or `Switched`.")]
+PortNumber = Annotated[str, SchemaDoc("Port number.")]
 
 
 class SystemInfo(TypedDict):
@@ -67,11 +75,11 @@ class ShowInventoryResult(TypedDict):
     """Schema for 'show inventory' parsed output on Arista EOS."""
 
     system: SystemInfo
-    totals: InventoryTotals
-    power_supplies: dict[str, PowerSupplyEntry]
-    fan_modules: dict[str, FanModuleEntry]
-    ports: dict[str, PortSummaryEntry]
-    transceivers: dict[str, TransceiverEntry]
+    totals: NotRequired[InventoryTotals]
+    power_supplies: NotRequired[dict[PowerSupplyNumber, PowerSupplyEntry]]
+    fan_modules: NotRequired[dict[ModuleNumber, FanModuleEntry]]
+    ports: NotRequired[dict[PortType, PortSummaryEntry]]
+    transceivers: NotRequired[dict[PortNumber, TransceiverEntry]]
 
 
 # Sentinel values that should be treated as absent.
@@ -93,7 +101,9 @@ def _clean_optional(value: str) -> str | None:
 
 
 @register(OS.ARISTA_EOS, "show inventory")
-class ShowInventoryParser(BaseParser[ShowInventoryResult]):
+class ShowInventoryParser(
+    BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
     """Parser for 'show inventory' command on Arista EOS.
 
     Parses system information, power supplies, fan modules, port summary,
@@ -367,10 +377,7 @@ class ShowInventoryParser(BaseParser[ShowInventoryResult]):
 
         system: SystemInfo | None = None
         totals: InventoryTotals = {}
-        power_supplies: dict[str, PowerSupplyEntry] = {}
-        fan_modules: dict[str, FanModuleEntry] = {}
-        ports: dict[str, PortSummaryEntry] = {}
-        transceivers: dict[str, TransceiverEntry] = {}
+        result: dict[str, object] = {}
 
         while idx < len(lines):
             stripped = lines[idx].strip()
@@ -386,22 +393,22 @@ class ShowInventoryParser(BaseParser[ShowInventoryResult]):
                 totals["power_supply_slots"] = int(psu_match.group("count"))
                 idx += 1
                 data_lines, idx = cls._parse_table_rows(lines, idx)
-                power_supplies = cls._parse_power_supplies(data_lines)
+                result["power_supplies"] = cls._parse_power_supplies(data_lines)
             elif fan_match := cls._FAN_MODULE_HEADER.match(stripped):
                 totals["fan_modules"] = int(fan_match.group("count"))
                 idx += 1
                 data_lines, idx = cls._parse_table_rows(lines, idx)
-                fan_modules = cls._parse_fan_modules(data_lines)
+                result["fan_modules"] = cls._parse_fan_modules(data_lines)
             elif port_match := cls._PORT_HEADER.match(stripped):
                 totals["ports"] = int(port_match.group("count"))
                 idx += 1
                 data_lines, idx = cls._parse_table_rows(lines, idx)
-                ports = cls._parse_ports(data_lines)
+                result["ports"] = cls._parse_ports(data_lines)
             elif xcvr_match := cls._TRANSCEIVER_HEADER.match(stripped):
                 totals["transceiver_slots"] = int(xcvr_match.group("count"))
                 idx += 1
                 data_lines, idx = cls._parse_table_rows(lines, idx)
-                transceivers = cls._parse_transceivers(data_lines)
+                result["transceivers"] = cls._parse_transceivers(data_lines)
             else:
                 idx += 1
 
@@ -409,11 +416,7 @@ class ShowInventoryParser(BaseParser[ShowInventoryResult]):
             msg = "No system information block found in output"
             raise ValueError(msg)
 
-        return ShowInventoryResult(
-            system=system,
-            totals=totals,
-            power_supplies=power_supplies,
-            fan_modules=fan_modules,
-            ports=ports,
-            transceivers=transceivers,
-        )
+        if totals:
+            result["totals"] = totals
+        result["system"] = system
+        return cast(ShowInventoryResult, result)

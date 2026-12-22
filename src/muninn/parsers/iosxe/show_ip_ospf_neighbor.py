@@ -1,14 +1,20 @@
 """Parser for 'show ip ospf neighbor' command on IOS/IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborRouterId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_ospf_neighbor import (
+        ShowIpOspfNeighborResultWithNulls,
+    )
 
 
 class OspfNeighborEntry(TypedDict):
@@ -24,12 +30,14 @@ class OspfNeighborEntry(TypedDict):
 class ShowIpOspfNeighborResult(TypedDict):
     """Schema for 'show ip ospf neighbor' parsed output."""
 
-    neighbors: dict[str, dict[str, OspfNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborRouterId, OspfNeighborEntry]]
 
 
 @register(OS.CISCO_IOS, "show ip ospf neighbor")
 @register(OS.CISCO_IOSXE, "show ip ospf neighbor")
-class ShowIpOspfNeighborParser(BaseParser[ShowIpOspfNeighborResult]):
+class ShowIpOspfNeighborParser(
+    BaseParser[ShowIpOspfNeighborResult, "ShowIpOspfNeighborResultWithNulls"]
+):
     """Parser for 'show ip ospf neighbor' command.
 
     Parses OSPF neighbor adjacency information.

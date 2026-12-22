@@ -5,14 +5,38 @@ Covers ``show ip nat translations`` (with optional ``vrf`` / ``verbose``) and
 """
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_nat_translations_active import (
+        ShowPlatformNatTranslationsActiveResultWithNulls,
+    )
+
+
+Protocol = Annotated[
+    str,
+    SchemaDoc(
+        "Protocol in lowercase or `static` when the protocol column shows `---`."
+    ),
+]
+InsideGlobal = Annotated[str, SchemaDoc("Inside global IPv4 address.")]
+InsidePort = Annotated[
+    str, SchemaDoc("Inside global port or ICMP identifier, or `no_port` when absent.")
+]
+OutsideGlobal = Annotated[
+    str, SchemaDoc("Outside global IPv4 address or `N/A` when absent.")
+]
+OutsidePort = Annotated[
+    str, SchemaDoc("Outside global port or ICMP identifier, or `no_port` when absent.")
+]
 
 
 class NatTranslationEntry(TypedDict):
@@ -47,8 +71,11 @@ class NatTranslationEntry(TypedDict):
 
 
 NatTranslationTree = dict[
-    str,
-    dict[str, dict[str, dict[str, dict[str, NatTranslationEntry]]]],
+    Protocol,
+    dict[
+        InsideGlobal,
+        dict[InsidePort, dict[OutsideGlobal, dict[OutsidePort, NatTranslationEntry]]],
+    ],
 ]
 
 
@@ -224,7 +251,10 @@ def _store_translation(
 )
 @register(OS.CISCO_IOSXE, "show platform nat translations active")
 class ShowPlatformNatTranslationsActiveParser(
-    BaseParser[ShowPlatformNatTranslationsActiveResult],
+    BaseParser[
+        ShowPlatformNatTranslationsActiveResult,
+        "ShowPlatformNatTranslationsActiveResultWithNulls",
+    ],
 ):
     """Parser for NAT translation table commands on IOS and IOS-XE.
 

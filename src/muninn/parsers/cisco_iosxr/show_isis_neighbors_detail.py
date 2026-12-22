@@ -1,13 +1,21 @@
 """Parser for 'show isis neighbors detail' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import IsisInstance, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_neighbors_detail import (
+        ShowIsisNeighborsDetailResultWithNulls,
+    )
+
+NeighborId = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
 class IsisNeighborDetailEntry(TypedDict):
@@ -18,10 +26,10 @@ class IsisNeighborDetailEntry(TypedDict):
     holdtime: int
     neighbor_type: str
     ietf_nsf: NotRequired[str]
-    area_addresses: list[str]
+    area_addresses: NotRequired[list[str]]
     ipv4_addresses: NotRequired[list[str]]
     ipv6_addresses: NotRequired[list[str]]
-    topologies: list[str]
+    topologies: NotRequired[list[str]]
     uptime: NotRequired[str]
 
 
@@ -32,7 +40,9 @@ class ShowIsisNeighborsDetailResult(TypedDict):
     to a dict of interfaces, each containing the detailed neighbor entry.
     """
 
-    instances: dict[str, dict[str, dict[str, IsisNeighborDetailEntry]]]
+    instances: dict[
+        IsisInstance, dict[NeighborId, dict[LocalInterface, IsisNeighborDetailEntry]]
+    ]
     total_neighbor_count: NotRequired[int]
 
 
@@ -62,9 +72,6 @@ _IPV6_ADDR_PATTERN = re.compile(r"^\s+IPv6 Address\(es\):\s+(?P<addresses>.+)$")
 _TOPOLOGIES_PATTERN = re.compile(r"^\s+Topologies:\s+(?P<topologies>.+)$")
 _UPTIME_PATTERN = re.compile(r"^\s+Uptime:\s+(?P<uptime>\S+)\s*$")
 
-# Default instance ID when no header is found (single-instance output).
-_DEFAULT_INSTANCE = "default"
-
 
 def _parse_address_list(raw: str) -> list[str]:
     """Parse space-separated addresses, stripping trailing asterisks."""
@@ -80,7 +87,11 @@ def _parse_topology_list(raw: str) -> list[str]:
 
 
 @register(OS.CISCO_IOSXR, "show isis neighbors detail")
-class ShowIsisNeighborsDetailParser(BaseParser["ShowIsisNeighborsDetailResult"]):
+class ShowIsisNeighborsDetailParser(
+    BaseParser[
+        "ShowIsisNeighborsDetailResult", "ShowIsisNeighborsDetailResultWithNulls"
+    ]
+):
     """Parser for 'show isis neighbors detail' command on IOS-XR.
 
     Parses detailed IS-IS neighbor adjacency information including area
@@ -166,8 +177,7 @@ class ShowIsisNeighborsDetailParser(BaseParser["ShowIsisNeighborsDetailResult"])
         neighbor_match = _NEIGHBOR_PATTERN.match(stripped)
         if neighbor_match:
             if current_instance is None:
-                current_instance = _DEFAULT_INSTANCE
-                instances[current_instance] = {}
+                raise ValueError("Neighbor before IS-IS instance heading")
             entry = cls._create_neighbor_entry(
                 instances, current_instance, neighbor_match
             )
@@ -200,8 +210,6 @@ class ShowIsisNeighborsDetailParser(BaseParser["ShowIsisNeighborsDetailResult"])
             "state": match.group("state"),
             "holdtime": int(match.group("holdtime")),
             "neighbor_type": match.group("type"),
-            "area_addresses": [],
-            "topologies": [],
         }
 
         ietf_nsf = match.group("ietf_nsf")

@@ -1,12 +1,20 @@
 """Parser for 'show bootvar' command on IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_bootvar import ShowBootvarResultWithNulls
+
+SupervisorRole = Annotated[
+    str, SchemaDoc("Supervisor role, either `active` or `standby`.")
+]
 
 
 class BootvarEntry(TypedDict):
@@ -16,6 +24,7 @@ class BootvarEntry(TypedDict):
     config_file: NotRequired[str]
     bootldr: NotRequired[str]
     configuration_register: NotRequired[str]
+    next_reload_configuration_register: NotRequired[str]
 
 
 class ShowBootvarResult(TypedDict):
@@ -25,7 +34,7 @@ class ShowBootvarResult(TypedDict):
     "standby" for the standby supervisor.
     """
 
-    switches: dict[str, BootvarEntry]
+    switches: dict[SupervisorRole, BootvarEntry]
 
 
 # -- Patterns --
@@ -46,7 +55,8 @@ _BOOTLDR_VAR = re.compile(
 )
 
 _CONFIG_REG = re.compile(
-    r"^(?P<standby>Standby\s+)?Configuration\s+register\s+is\s+(?P<value>\S+)",
+    r"^(?P<standby>Standby\s+)?Configuration\s+register\s+is\s+(?P<value>\S+)"
+    r"(?:\s+\(will be (?P<next_register>\S+) at next reload\))?",
     re.IGNORECASE,
 )
 
@@ -118,12 +128,14 @@ def _process_line(
                 entry = _ensure_entry(switches, key)
                 _d = cast(dict[str, Any], entry)
                 _d[field] = value
+                if pattern is _CONFIG_REG and match["next_register"]:
+                    entry["next_reload_configuration_register"] = match["next_register"]
             return
 
 
 @register(OS.CISCO_IOS, "show bootvar")
 @register(OS.CISCO_IOSXE, "show bootvar")
-class ShowBootvarParser(BaseParser[ShowBootvarResult]):
+class ShowBootvarParser(BaseParser[ShowBootvarResult, "ShowBootvarResultWithNulls"]):
     """Parser for 'show bootvar' command.
 
     Displays the BOOT, CONFIG_FILE, and BOOTLDR environment variables
@@ -176,4 +188,6 @@ class ShowBootvarParser(BaseParser[ShowBootvarResult]):
             msg = "No boot variable information found in output"
             raise ValueError(msg)
 
+        if len(switches) > 1 and switches.get("active") == {}:
+            del switches["active"]
         return ShowBootvarResult(switches=switches)

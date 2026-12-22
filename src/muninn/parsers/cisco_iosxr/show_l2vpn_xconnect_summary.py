@@ -7,12 +7,17 @@ backup PW/interface statistics.
 """
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_summary import (
+        ShowL2vpnXconnectSummaryResultWithNulls,
+    )
 
 
 class XconnectStates(TypedDict):
@@ -44,56 +49,56 @@ class Mp2mpXconnects(TypedDict):
     """MP2MP xconnect summary."""
 
     total: int
-    up: int
-    down: int
-    advertised: int
-    non_advertised: int
+    up: NotRequired[int]
+    down: NotRequired[int]
+    advertised: NotRequired[int]
+    non_advertised: NotRequired[int]
 
 
 class CeConnections(TypedDict):
     """CE connection summary."""
 
     total: int
-    advertised: int
-    non_advertised: int
+    advertised: NotRequired[int]
+    non_advertised: NotRequired[int]
 
 
 class BackupPw(TypedDict):
     """Backup PW statistics."""
 
-    configured: int
-    up: int
-    down: int
-    admin_down: int
-    unresolved: int
-    standby: int
-    standby_ready: int
+    configured: NotRequired[int]
+    up: NotRequired[int]
+    down: NotRequired[int]
+    admin_down: NotRequired[int]
+    unresolved: NotRequired[int]
+    standby: NotRequired[int]
+    standby_ready: NotRequired[int]
 
 
 class BackupInterface(TypedDict):
     """Backup interface statistics."""
 
-    configured: int
-    up: int
-    down: int
-    admin_down: int
-    unresolved: int
-    standby: int
+    configured: NotRequired[int]
+    up: NotRequired[int]
+    down: NotRequired[int]
+    admin_down: NotRequired[int]
+    unresolved: NotRequired[int]
+    standby: NotRequired[int]
 
 
 class ShowL2vpnXconnectSummaryResult(TypedDict):
     """Schema for 'show l2vpn xconnect summary location' parsed output."""
 
-    number_of_groups: int
-    number_of_xconnects: int
-    xconnect_states: XconnectStates
-    xconnect_types: XconnectTypes
-    xconnect_ac_types: XconnectAcTypes
-    number_of_admin_down_segments: int
-    mp2mp_xconnects: Mp2mpXconnects
-    ce_connections: CeConnections
-    backup_pw: BackupPw
-    backup_interface: BackupInterface
+    number_of_groups: NotRequired[int]
+    number_of_xconnects: NotRequired[int]
+    xconnect_states: NotRequired[XconnectStates]
+    xconnect_types: NotRequired[XconnectTypes]
+    xconnect_ac_types: NotRequired[XconnectAcTypes]
+    number_of_admin_down_segments: NotRequired[int]
+    mp2mp_xconnects: NotRequired[Mp2mpXconnects]
+    ce_connections: NotRequired[CeConnections]
+    backup_pw: NotRequired[BackupPw]
+    backup_interface: NotRequired[BackupInterface]
 
 
 # --- Regex patterns ---
@@ -145,7 +150,9 @@ def _parse_backup_section(lines: list[str], start_idx: int) -> dict[str, int]:
     r"show l2vpn xconnect summary location (?P<location>\S+)",
 )
 class ShowL2vpnXconnectSummaryParser(
-    BaseParser["ShowL2vpnXconnectSummaryResult"],
+    BaseParser[
+        "ShowL2vpnXconnectSummaryResult", "ShowL2vpnXconnectSummaryResultWithNulls"
+    ],
 ):
     """Parser for 'show l2vpn xconnect summary location' on IOS-XR.
 
@@ -182,7 +189,7 @@ class ShowL2vpnXconnectSummaryParser(
         backup_pw = cls._parse_backup_pw(lines)
         backup_interface = cls._parse_backup_interface(lines)
 
-        return {
+        fields: dict[str, object] = {
             "number_of_groups": number_of_groups,
             "number_of_xconnects": number_of_xconnects,
             "xconnect_states": xconnect_states,
@@ -194,18 +201,28 @@ class ShowL2vpnXconnectSummaryParser(
             "backup_pw": backup_pw,
             "backup_interface": backup_interface,
         }
+        result = cast(
+            ShowL2vpnXconnectSummaryResult,
+            {
+                key: value
+                for key, value in fields.items()
+                if value is not None and value != {}
+            },
+        )
+
+        return result
 
     @staticmethod
-    def _parse_single_count(lines: list[str], pattern: re.Pattern[str]) -> int:
+    def _parse_single_count(lines: list[str], pattern: re.Pattern[str]) -> int | None:
         """Extract a single integer count from the first matching line."""
         for line in lines:
             m = pattern.search(line)
             if m:
                 return int(m.group("count"))
-        return 0
+        return None
 
     @staticmethod
-    def _parse_xconnect_states(lines: list[str]) -> XconnectStates:
+    def _parse_xconnect_states(lines: list[str]) -> XconnectStates | None:
         """Parse xconnect state counters."""
         for line in lines:
             m = _XCONNECT_STATES_RE.search(line)
@@ -216,10 +233,10 @@ class ShowL2vpnXconnectSummaryParser(
                     "unresolved": int(m.group("unresolved")),
                     "partially_programmed": int(m.group("partial")),
                 }
-        return {"up": 0, "down": 0, "unresolved": 0, "partially_programmed": 0}
+        return None
 
     @staticmethod
-    def _parse_xconnect_types(lines: list[str]) -> XconnectTypes:
+    def _parse_xconnect_types(lines: list[str]) -> XconnectTypes | None:
         """Parse xconnect type counters."""
         for line in lines:
             m = _XCONNECT_TYPES_RE.search(line)
@@ -230,10 +247,10 @@ class ShowL2vpnXconnectSummaryParser(
                     "pw_pw": int(m.group("pw_pw")),
                     "monitor_session_pw": int(m.group("mon")),
                 }
-        return {"ac_pw": 0, "ac_ac": 0, "pw_pw": 0, "monitor_session_pw": 0}
+        return None
 
     @staticmethod
-    def _parse_xconnect_ac_types(lines: list[str]) -> XconnectAcTypes:
+    def _parse_xconnect_ac_types(lines: list[str]) -> XconnectAcTypes | None:
         """Parse AC sub-type counters."""
         for line in lines:
             m = _AC_SUBTYPES_RE.search(line)
@@ -242,127 +259,87 @@ class ShowL2vpnXconnectSummaryParser(
                     "ac_ip_tunnel": int(m.group("ip_tunnel")),
                     "ac_vlan_aware": int(m.group("vlan_aware")),
                 }
-        return {"ac_ip_tunnel": 0, "ac_vlan_aware": 0}
+        return None
 
     @staticmethod
-    def _parse_mp2mp_xconnects(lines: list[str]) -> Mp2mpXconnects:
+    def _parse_mp2mp_xconnects(lines: list[str]) -> Mp2mpXconnects | None:
         """Parse MP2MP xconnect section."""
-        total = 0
-        up = 0
-        down = 0
-        advertised = 0
-        non_advertised = 0
-
-        found_mp2mp = False
-        found_states = False
+        result: Mp2mpXconnects | None = None
 
         for line in lines:
             m = _MP2MP_TOTAL_RE.search(line)
             if m:
-                total = int(m.group("count"))
-                found_mp2mp = True
+                if result is None:
+                    result = Mp2mpXconnects(total=int(m.group("count")))
+                else:
+                    result["total"] = int(m.group("count"))
                 continue
 
-            if found_mp2mp and not found_states:
-                m = _MP2MP_STATES_RE.search(line)
-                if m:
-                    up = int(m.group("up"))
-                    down = int(m.group("down"))
-                    found_states = True
-                    continue
+            if result is None:
+                continue
+            if _CE_CONNECTIONS_RE.search(line):
+                break
+            if (m := _MP2MP_STATES_RE.search(line)) and "up" not in result:
+                result["up"] = int(m.group("up"))
+                result["down"] = int(m.group("down"))
+            elif m := _ADVERTISED_RE.search(line):
+                result["advertised"] = int(m.group("adv"))
+                result["non_advertised"] = int(m.group("non_adv"))
+            if "up" in result and "advertised" in result:
+                break
 
-            if found_states:
-                m = _ADVERTISED_RE.search(line)
-                if m:
-                    advertised = int(m.group("adv"))
-                    non_advertised = int(m.group("non_adv"))
-                    break
-
-        return {
-            "total": total,
-            "up": up,
-            "down": down,
-            "advertised": advertised,
-            "non_advertised": non_advertised,
-        }
+        return result
 
     @staticmethod
-    def _parse_ce_connections(lines: list[str]) -> CeConnections:
+    def _parse_ce_connections(lines: list[str]) -> CeConnections | None:
         """Parse CE connections section."""
-        total = 0
-        advertised = 0
-        non_advertised = 0
-
-        found_ce = False
+        result: CeConnections | None = None
 
         for line in lines:
             m = _CE_CONNECTIONS_RE.search(line)
             if m:
-                total = int(m.group("count"))
-                found_ce = True
+                result = CeConnections(total=int(m.group("count")))
                 continue
 
-            if found_ce:
+            if result is not None:
+                if _MP2MP_TOTAL_RE.search(line):
+                    break
                 m = _ADVERTISED_RE.search(line)
                 if m:
-                    advertised = int(m.group("adv"))
-                    non_advertised = int(m.group("non_adv"))
+                    result["advertised"] = int(m.group("adv"))
+                    result["non_advertised"] = int(m.group("non_adv"))
                     break
 
-        return {
-            "total": total,
-            "advertised": advertised,
-            "non_advertised": non_advertised,
-        }
+        return result
 
     @classmethod
-    def _parse_backup_pw(cls, lines: list[str]) -> BackupPw:
+    def _parse_backup_pw(cls, lines: list[str]) -> BackupPw | None:
         """Parse Backup PW section."""
-        result: BackupPw = {
-            "configured": 0,
-            "up": 0,
-            "down": 0,
-            "admin_down": 0,
-            "unresolved": 0,
-            "standby": 0,
-            "standby_ready": 0,
-        }
-
         for i, line in enumerate(lines):
             if line.strip().startswith("Backup PW:"):
                 raw = _parse_backup_section(lines, i + 1)
-                result["configured"] = raw.get("configured", 0)
-                result["up"] = raw.get("up", 0)
-                result["down"] = raw.get("down", 0)
-                result["admin_down"] = raw.get("admin_down", 0)
-                result["unresolved"] = raw.get("unresolved", 0)
-                result["standby"] = raw.get("standby", 0)
-                result["standby_ready"] = raw.get("standby_ready", 0)
-                break
-
-        return result
+                return cast(
+                    BackupPw,
+                    {
+                        key: value
+                        for key, value in raw.items()
+                        if key in BackupPw.__annotations__
+                    },
+                )
+        return None
 
     @classmethod
-    def _parse_backup_interface(cls, lines: list[str]) -> BackupInterface:
+    def _parse_backup_interface(cls, lines: list[str]) -> BackupInterface | None:
         """Parse Backup Interface section."""
-        result: BackupInterface = {
-            "configured": 0,
-            "up": 0,
-            "down": 0,
-            "admin_down": 0,
-            "unresolved": 0,
-            "standby": 0,
-        }
-
         for i, line in enumerate(lines):
             if line.strip().startswith("Backup Interface:"):
                 raw = _parse_backup_section(lines, i + 1)
-                result["configured"] = raw.get("configured", 0)
-                result["up"] = raw.get("up", 0)
-                result["down"] = raw.get("down", 0)
-                result["admin_down"] = raw.get("admin_down", 0)
-                result["unresolved"] = raw.get("unresolved", 0)
-                result["standby"] = raw.get("standby", 0)
-                break
-
-        return result
+                return cast(
+                    BackupInterface,
+                    {
+                        key: value
+                        for key, value in raw.items()
+                        if key in BackupInterface.__annotations__
+                    },
+                )
+        return None

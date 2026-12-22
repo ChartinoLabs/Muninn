@@ -1,12 +1,28 @@
 """Parser for 'show platform resources' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_platform_resources import (
+        ShowPlatformResourcesResultWithNulls,
+    )
+
+
+ResourceName = Annotated[str, SchemaDoc("Resource name.")]
+SubComponentName = Annotated[str, SchemaDoc("Subcomponent name.")]
+Component = Annotated[
+    str,
+    SchemaDoc(
+        "Platform component name or `system` for resources without a component heading."
+    ),
+]
 
 
 class ResourceEntry(TypedDict):
@@ -26,7 +42,7 @@ class SubComponentEntry(TypedDict):
     """Schema for a sub-component (e.g., QFP) that contains resources."""
 
     state: str
-    resources: NotRequired[dict[str, ResourceEntry]]
+    resources: NotRequired[dict[ResourceName, ResourceEntry]]
 
 
 class ComponentEntry(TypedDict):
@@ -39,14 +55,14 @@ class ComponentEntry(TypedDict):
     status: NotRequired[str]
     role: NotRequired[str]
     state: NotRequired[str]
-    resources: NotRequired[dict[str, ResourceEntry]]
-    sub_components: NotRequired[dict[str, SubComponentEntry]]
+    resources: NotRequired[dict[ResourceName, ResourceEntry]]
+    sub_components: NotRequired[dict[SubComponentName, SubComponentEntry]]
 
 
 class ShowPlatformResourcesResult(TypedDict):
     """Schema for 'show platform resources' parsed output."""
 
-    components: dict[str, ComponentEntry]
+    components: dict[Component, ComponentEntry]
 
 
 # Component header: "RP0 (ok, active)" or "ESP0(ok, active)" or "SIP0"
@@ -155,13 +171,12 @@ def _process_line(
     """Process a single stripped line, returning updated state."""
     if match := _COMPONENT.match(line):
         name = match.group("name")
-        status = match.group("status") or "ok"
-        role = match.group("role") or "unknown"
-        components[name] = ComponentEntry(
-            status=status,
-            role=role,
-            state=match.group("state"),
-        )
+        component = ComponentEntry(state=match.group("state"))
+        if status := match.group("status"):
+            component["status"] = status
+        if role := match.group("role"):
+            component["role"] = role
+        components[name] = component
         return name, None
 
     if current_component is None:
@@ -193,7 +208,9 @@ def _process_line(
 
 
 @register(OS.CISCO_IOSXE, "show platform resources")
-class ShowPlatformResourcesParser(BaseParser[ShowPlatformResourcesResult]):
+class ShowPlatformResourcesParser(
+    BaseParser[ShowPlatformResourcesResult, "ShowPlatformResourcesResultWithNulls"]
+):
     """Parser for 'show platform resources' command.
 
     Example output::

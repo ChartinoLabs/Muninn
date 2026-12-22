@@ -1,12 +1,19 @@
 """Parser for 'ip address show' command on Linux."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.linux.ip_address_show import IpAddressShowResultWithNulls
+
+
+InterfaceAddress = Annotated[str, SchemaDoc("Local interface IP address.")]
 
 
 class AddressEntry(TypedDict):
@@ -31,18 +38,18 @@ class InterfaceEntry(TypedDict):
     flags: list[str]
     mtu: int
     qdisc: NotRequired[str]
-    state: str
+    state: NotRequired[str]
     group: NotRequired[str]
     qlen: NotRequired[int]
     master: NotRequired[str]
-    link_type: str
+    link_type: NotRequired[str]
     mac_address: NotRequired[str]
     broadcast_mac: NotRequired[str]
     altname: NotRequired[str]
-    addresses: dict[str, AddressEntry]
+    addresses: NotRequired[dict[InterfaceAddress, AddressEntry]]
 
 
-IpAddressShowResult = dict[str, InterfaceEntry]
+IpAddressShowResult = dict[InterfaceName, InterfaceEntry]
 
 
 # Pattern for the interface header line:
@@ -52,8 +59,8 @@ _IFACE_HEADER_RE = re.compile(
     r"<(?P<flags>[^>]*)>\s+"
     r"mtu\s+(?P<mtu>\d+)\s+"
     r"qdisc\s+(?P<qdisc>\S+)\s+"
-    r"(?:(?P<state_label>state)\s+(?P<state>\S+)\s*)?"
 )
+_STATE_RE = re.compile(r"(?:master\s+\S+\s+)?state\s+(\S+)")
 
 # Pattern for master keyword in the header line
 _MASTER_RE = re.compile(r"\bmaster\s+(\S+)")
@@ -105,12 +112,14 @@ def _parse_header(line: str) -> InterfaceEntry | None:
     iface: InterfaceEntry = {
         "index": int(header_match.group("index")),
         "name": header_match.group("name"),
-        "flags": header_match.group("flags").split(","),
+        "flags": header_match.group("flags").split(",")
+        if header_match.group("flags")
+        else [],
         "mtu": int(header_match.group("mtu")),
-        "state": header_match.group("state") or "UNKNOWN",
-        "link_type": "",
-        "addresses": {},
     }
+
+    if state := _STATE_RE.match(line, header_match.end()):
+        iface["state"] = state.group(1)
 
     qdisc = header_match.group("qdisc")
     if qdisc:
@@ -234,7 +243,7 @@ class _ParseState:
         if parsed is not None:
             address_key, addr = parsed
             self.current_addr = addr
-            self.current_iface["addresses"][address_key] = addr
+            self.current_iface.setdefault("addresses", {})[address_key] = addr
             return
 
         if self.current_addr is not None:
@@ -242,7 +251,9 @@ class _ParseState:
 
 
 @register(OS.LINUX, "ip address show")
-class IpAddressShowParser(BaseParser[IpAddressShowResult]):
+class IpAddressShowParser(
+    BaseParser[IpAddressShowResult, "IpAddressShowResultWithNulls"]
+):
     """Parser for 'ip address show' command on Linux.
 
     Parses interface information including flags, MTU, state,

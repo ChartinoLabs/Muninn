@@ -1,12 +1,17 @@
 """Parser for 'show config failed startup' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_config_failed_startup import (
+        ShowConfigFailedStartupResultWithNulls,
+    )
 
 
 class ShowConfigFailedStartupResult(TypedDict):
@@ -23,7 +28,9 @@ _TIMESTAMP_RE = re.compile(r"^\w{3} \w{3}\s+\d+ \d{2}:\d{2}:\d{2}\.\d+ \S+$")
 
 
 @register(OS.CISCO_IOSXR, "show config failed startup")
-class ShowConfigFailedStartupParser(BaseParser[ShowConfigFailedStartupResult]):
+class ShowConfigFailedStartupParser(
+    BaseParser[ShowConfigFailedStartupResult, "ShowConfigFailedStartupResultWithNulls"]
+):
     """Parser for 'show config failed startup' on Cisco IOS-XR.
 
     Returns when the startup configuration was applied and the lines that

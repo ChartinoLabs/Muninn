@@ -1,14 +1,20 @@
 """Parse IOS-XE 'show adjacency detail' output."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_adjacency_detail import AdjacencyResultWithNulls
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
 
 
 class AdjacencyDetail(TypedDict):
@@ -35,7 +41,7 @@ class AdjacencyDetail(TypedDict):
 class AdjacencyResult(TypedDict):
     """Adjacencies by next-hop address and interface."""
 
-    adjacencies: dict[str, dict[str, AdjacencyDetail]]
+    adjacencies: dict[NextHopAddress, dict[InterfaceName, AdjacencyDetail]]
 
 
 _HEADER = re.compile(rf"(\S+)\s+({INTERFACE_NAME})\s+(\S+)\((\d+)\)")
@@ -77,7 +83,9 @@ def _validate(entry: AdjacencyDetail) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show adjacency detail")
-class ShowAdjacencyDetailParser(BaseParser[AdjacencyResult]):
+class ShowAdjacencyDetailParser(
+    BaseParser[AdjacencyResult, "AdjacencyResultWithNulls"]
+):
     """Parse detailed adjacencies."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

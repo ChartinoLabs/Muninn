@@ -1,20 +1,32 @@
 """Parser for 'show dlep counters' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_dlep_counters import ShowDlepCountersResultWithNulls
+
+CounterName = Annotated[str, SchemaDoc("DLEP counter name.")]
+WheelField = Annotated[
+    str,
+    SchemaDoc("Timer wheel field label or `wheel_name` for the name in the heading."),
+]
 
 
 class DlepHeaderInfo(TypedDict):
     """Per-interface header fields printed before counter groups."""
 
-    dlep_version: str
-    dlep_local_ip: str
-    dlepv5_tcp_port: int
+    dlep_version: NotRequired[str]
+    dlep_local_ip: NotRequired[
+        Annotated[str, SchemaDoc("Local IP address and port separated by a colon.")]
+    ]
+    dlepv5_tcp_port: NotRequired[int]
     last_clear_time: NotRequired[str]
 
 
@@ -22,15 +34,15 @@ class DlepCounterSection(TypedDict):
     """Counters for one interface or global."""
 
     name: str
-    header: DlepHeaderInfo
-    counters: dict[str, int]
-    timer_wheel: NotRequired[dict[str, str]]
+    header: NotRequired[DlepHeaderInfo]
+    counters: dict[CounterName, int]
+    timer_wheel: NotRequired[dict[WheelField, str]]
 
 
 class ShowDlepCountersResult(TypedDict):
     """Schema for 'show dlep counters' parsed output."""
 
-    sections: dict[str, DlepCounterSection]
+    sections: dict[InterfaceName, DlepCounterSection]
 
 
 _IF_RE = re.compile(r"^DLEP Counters for\s+(.+)$", re.I | re.M)
@@ -76,9 +88,9 @@ def _parse_dlep_header_kv(line: str) -> tuple[str, str | int] | None:
     raw_key, raw_val = s.split("=", 1)
     key = raw_key.strip().casefold()
     val = raw_val.strip()
+    if not val:
+        return None
     if key == "last clear time":
-        if not val:
-            return None
         return ("last_clear_time", val)
     if key == "dlep version":
         return ("dlep_version", val)
@@ -88,16 +100,8 @@ def _parse_dlep_header_kv(line: str) -> tuple[str, str | int] | None:
         try:
             return ("dlepv5_tcp_port", int(val))
         except ValueError:
-            return ("dlepv5_tcp_port", 0)
+            return None
     return None
-
-
-def _empty_header() -> DlepHeaderInfo:
-    return {
-        "dlep_version": "",
-        "dlep_local_ip": "",
-        "dlepv5_tcp_port": 0,
-    }
 
 
 class _DlepCounterChunk:
@@ -107,7 +111,7 @@ class _DlepCounterChunk:
 
     def __init__(self, name: str) -> None:
         self.name = name
-        self.header: DlepHeaderInfo = _empty_header()
+        self.header: DlepHeaderInfo = {}
         self.counters: dict[str, int] = {}
         self.timer_wheel: dict[str, str] | None = None
         self.in_wheel = False
@@ -155,9 +159,10 @@ class _DlepCounterChunk:
     def build(self) -> DlepCounterSection:
         sec: dict[str, object] = {
             "name": self.name,
-            "header": self.header,
             "counters": self.counters,
         }
+        if self.header:
+            sec["header"] = self.header
         if self.timer_wheel is not None:
             sec["timer_wheel"] = self.timer_wheel
         return cast(DlepCounterSection, sec)
@@ -171,7 +176,9 @@ def _parse_dlep_counter_block(text: str, name: str) -> DlepCounterSection:
 
 
 @register(OS.CISCO_IOSXE, "show dlep counters")
-class ShowDlepCountersParser(BaseParser[ShowDlepCountersResult]):
+class ShowDlepCountersParser(
+    BaseParser[ShowDlepCountersResult, "ShowDlepCountersResultWithNulls"]
+):
     """Parser for 'show dlep counters' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

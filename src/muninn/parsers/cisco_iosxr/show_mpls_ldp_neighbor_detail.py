@@ -2,15 +2,25 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, LdpPeerId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._mpls import IP_ADDRESS, IPV6_ADDRESS
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_mpls_ldp_neighbor_detail import (
+        ShowMplsLdpNeighborDetailResultWithNulls,
+    )
+
+
+TargetAddress = Annotated[str, SchemaDoc("Target IP address of the targeted hello.")]
+CapabilityCode = Annotated[str, SchemaDoc("LDP capability code in hexadecimal.")]
 
 
 class LdpTcpConnection(TypedDict):
@@ -20,13 +30,6 @@ class LdpTcpConnection(TypedDict):
     peer_port: int
     local_address: str
     local_port: int
-
-
-class LdpAddressFamilyCounts(TypedDict):
-    """Per address-family counts, as in 'show mpls ldp neighbor brief'."""
-
-    ipv4: NotRequired[int]
-    ipv6: NotRequired[int]
 
 
 class LdpTargetedDiscovery(TypedDict):
@@ -41,14 +44,14 @@ class LdpDiscoverySources(TypedDict):
     """LDP discovery sources for one address family."""
 
     interfaces: NotRequired[list[str]]
-    targeted: NotRequired[dict[str, LdpTargetedDiscovery]]
+    targeted: NotRequired[dict[TargetAddress, LdpTargetedDiscovery]]
 
 
 class LdpSessionProtection(TypedDict):
     """LDP session protection status."""
 
     enabled: bool
-    state: str
+    state: NotRequired[str]
     duration_seconds: NotRequired[int]
 
 
@@ -65,21 +68,21 @@ class LdpNeighborDetailEntry(TypedDict):
     messages_received: NotRequired[int]
     advertisement_mode: NotRequired[str]
     up_time: NotRequired[str]
-    discovery: NotRequired[LdpAddressFamilyCounts]
-    discovery_sources: NotRequired[dict[str, LdpDiscoverySources]]
-    addresses: NotRequired[LdpAddressFamilyCounts]
-    bound_addresses: NotRequired[dict[str, list[str]]]
+    discovery: NotRequired[dict[AddressFamily, int]]
+    discovery_sources: NotRequired[dict[AddressFamily, LdpDiscoverySources]]
+    addresses: NotRequired[dict[AddressFamily, int]]
+    bound_addresses: NotRequired[dict[AddressFamily, list[str]]]
     peer_holdtime_seconds: NotRequired[int]
     keepalive_interval_seconds: NotRequired[int]
     peer_state: NotRequired[str]
     nsr_state: NotRequired[str]
     clients: NotRequired[list[str]]
     session_protection: NotRequired[LdpSessionProtection]
-    capabilities_sent: NotRequired[dict[str, str]]
-    capabilities_received: NotRequired[dict[str, str]]
+    capabilities_sent: NotRequired[dict[CapabilityCode, str]]
+    capabilities_received: NotRequired[dict[CapabilityCode, str]]
 
 
-ShowMplsLdpNeighborDetailResult = dict[str, LdpNeighborDetailEntry]
+ShowMplsLdpNeighborDetailResult = dict[LdpPeerId, LdpNeighborDetailEntry]
 
 
 # Peer LDP Identifier: 192.168.70.6:0
@@ -230,7 +233,7 @@ class _Block:
     def __init__(self) -> None:
         self.entry: dict = {}
         self.section: str | None = None
-        # Address family (``ipv4``/``ipv6``) or capabilities direction field.
+        # Address family (``IPv4``/``IPv6``) or capabilities direction field.
         self.sub: str | None = None
 
     def feed(self, line: str) -> None:
@@ -253,7 +256,7 @@ class _Block:
     def _feed_af_section(self, line: str) -> None:
         section = cast(str, self.section)
         if match := _AF_RE.match(line):
-            self.sub = match.group("af").lower()
+            self.sub = match.group("af")
             counts = self.entry.setdefault(_COUNT_FIELDS[section], {})
             counts[self.sub] = int(match.group("count"))
         elif self.sub is None:
@@ -265,16 +268,19 @@ class _Block:
             self._feed_discovery_source(line)
 
     def _feed_discovery_source(self, line: str) -> None:
+        match = _TARGETED_RE.match(line)
+        if not match and " " in line:
+            return
         sources = self.entry.setdefault("discovery_sources", {})
         af_sources = sources.setdefault(self.sub, {})
-        if match := _TARGETED_RE.match(line):
+        if match:
             flags = set(match.group("flags").split("/"))
             af_sources.setdefault("targeted", {})[match.group("target")] = {
                 "local_address": match.group("local"),
                 "active": "active" in flags,
                 "passive": "passive" in flags,
             }
-        elif " " not in line:
+        else:
             # Only a bare interface name; unseen source formats are skipped.
             intf = canonical_interface_name(line, os=OS.CISCO_IOSXR)
             af_sources.setdefault("interfaces", []).append(intf)
@@ -287,7 +293,9 @@ class _Block:
             caps[match.group("code")] = match.group("desc")
 
     def _feed_session_protection(self, line: str) -> None:
-        if match := _SESSION_PROT_RE.match(line):
+        if line == "Disabled":
+            self.entry["session_protection"] = {"enabled": False}
+        elif match := _SESSION_PROT_RE.match(line):
             self.entry["session_protection"] = {
                 "enabled": match.group("enabled") == "Enabled",
                 "state": match.group("state"),
@@ -317,7 +325,11 @@ class _Block:
     rf"(?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*|{IP_ADDRESS}) detail",
     doc_template="show mpls ldp neighbor <interface> detail",
 )
-class ShowMplsLdpNeighborDetailParser(BaseParser["ShowMplsLdpNeighborDetailResult"]):
+class ShowMplsLdpNeighborDetailParser(
+    BaseParser[
+        "ShowMplsLdpNeighborDetailResult", "ShowMplsLdpNeighborDetailResultWithNulls"
+    ]
+):
     """Parse IOS-XR LDP neighbor sessions with or without detail.
 
     Parses each LDP session block into a dict keyed by peer LDP identifier,

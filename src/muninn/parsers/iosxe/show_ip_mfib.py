@@ -1,7 +1,7 @@
 """Parse IOS-XE show ip mfib."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,8 +9,17 @@ from muninn.parsers.iosxe._multicast import missing
 from muninn.parsers.iosxe.show_ip_mroute_count import ForwardingCounts, parse_counts
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_mfib import ShowIpMfibResultWithNulls
+
+GroupRange = Annotated[str, SchemaDoc("Multicast group address or prefix.")]
+SourceAddress = Annotated[
+    str, SchemaDoc("Multicast source address or `*` for any source.")
+]
 
 
 class Item(TypedDict):
@@ -34,16 +43,16 @@ class Entry(TypedDict):
     oif_a_count: NotRequired[int]
     software: NotRequired[ForwardingCounts]
     hardware: NotRequired[ForwardingCounts]
-    interfaces: dict[str, Item]
+    interfaces: NotRequired[dict[InterfaceName, Item]]
 
 
-Groups = dict[str, dict[str, Entry]]
+Groups = dict[GroupRange, dict[SourceAddress, Entry]]
 
 
 class ShowIpMfibResult(TypedDict):
     """MFIB tables by VRF, group and source."""
 
-    vrfs: dict[str, Groups]
+    vrfs: dict[VrfName, Groups]
 
 
 def _entry(groups: Groups, line: str) -> Entry:
@@ -53,7 +62,7 @@ def _entry(groups: Groups, line: str) -> Entry:
     if not match:
         raise ValueError(f"Invalid MFIB entry: {line}")
     source, group, flags = match.groups()
-    entry = Entry(interfaces={})
+    entry = Entry()
     if not missing(flags.strip()):
         entry["flags"] = flags.split()
     groups.setdefault(group, {})[source] = entry
@@ -70,7 +79,9 @@ def _item(entry: Entry, line: str) -> Item:
         item["flags"] = flags.split()
     if detail and not missing(detail):
         item["detail"] = detail
-    entry["interfaces"][canonical_interface_name(name, os=OS.CISCO_IOSXE)] = item
+    entry.setdefault("interfaces", {})[
+        canonical_interface_name(name, os=OS.CISCO_IOSXE)
+    ] = item
     return item
 
 
@@ -123,7 +134,7 @@ def _counters(entry: Entry, item: Item | None, line: str) -> None:
     OS.CISCO_IOSXE,
     rf"show ip mfib (?P<group>{IPV4_ADDRESS}) (?P<source>{IPV4_ADDRESS})",
 )
-class ShowIpMfibParser(BaseParser[ShowIpMfibResult]):
+class ShowIpMfibParser(BaseParser[ShowIpMfibResult, "ShowIpMfibResultWithNulls"]):
     """Parse show ip mfib."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

@@ -1,13 +1,23 @@
 """Parser for 'show errdisable flap-values' command on IOS."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_errdisable_flap_values import (
+        ShowErrdisableFlapValuesResultWithNulls,
+    )
+
+Reason = Annotated[
+    str, SchemaDoc("Reason for putting a port in the error-disabled state.")
+]
 
 _HEADER_RE = re.compile(
     r"^\s*ErrDisable Reason\s+Flaps\s+Time\s*\(sec\)\s*$",
@@ -26,11 +36,15 @@ class ErrdisableFlapValue(TypedDict):
 class ShowErrdisableFlapValuesResult(TypedDict):
     """Schema for 'show errdisable flap-values' parsed output."""
 
-    reasons: dict[str, ErrdisableFlapValue]
+    reasons: dict[Reason, ErrdisableFlapValue]
 
 
 @register(OS.CISCO_IOS, "show errdisable flap-values")
-class ShowErrdisableFlapValuesParser(BaseParser[ShowErrdisableFlapValuesResult]):
+class ShowErrdisableFlapValuesParser(
+    BaseParser[
+        ShowErrdisableFlapValuesResult, "ShowErrdisableFlapValuesResultWithNulls"
+    ]
+):
     """Parser for 'show errdisable flap-values' on IOS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

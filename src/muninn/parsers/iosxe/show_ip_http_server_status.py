@@ -2,12 +2,17 @@
 
 import re
 from collections.abc import Callable
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_http_server_status import (
+        ShowIpHttpServerStatusResultWithNulls,
+    )
 
 # Prefixes that begin a fresh logical line in 'show ip http server status'
 # output. Any non-blank line that does not start with one of these is treated
@@ -109,7 +114,7 @@ _HTTPS_FIELDS: dict[str, tuple[str, str]] = {
 class HttpServerStatus(TypedDict):
     """Schema for the plaintext HTTP server section."""
 
-    enabled: bool
+    enabled: NotRequired[bool]
     port: NotRequired[int]
     active_supplementary_listener_ports: NotRequired[list[int]]
     authentication_method: NotRequired[str]
@@ -136,7 +141,7 @@ class HttpServerStatus(TypedDict):
 class HttpSecureServerStatus(TypedDict):
     """Schema for the HTTPS (HTTP secure) server section."""
 
-    enabled: bool
+    enabled: NotRequired[bool]
     capability_present: NotRequired[bool]
     port: NotRequired[int]
     ciphersuite: NotRequired[list[str]]
@@ -153,8 +158,8 @@ class HttpSecureServerStatus(TypedDict):
 class ShowIpHttpServerStatusResult(TypedDict):
     """Schema for 'show ip http server status' parsed output."""
 
-    http_server: HttpServerStatus
-    http_secure_server: HttpSecureServerStatus
+    http_server: NotRequired[HttpServerStatus]
+    http_secure_server: NotRequired[HttpSecureServerStatus]
 
 
 _PLACEHOLDERS = {"none", "n/a", "-", ""}
@@ -283,7 +288,9 @@ def _try_field(
 
 
 @register(OS.CISCO_IOSXE, "show ip http server status")
-class ShowIpHttpServerStatusParser(BaseParser[ShowIpHttpServerStatusResult]):
+class ShowIpHttpServerStatusParser(
+    BaseParser[ShowIpHttpServerStatusResult, "ShowIpHttpServerStatusResultWithNulls"]
+):
     """Parser for 'show ip http server status' on Cisco IOS-XE.
 
     Parses the HTTP and HTTPS server configuration and runtime status into
@@ -339,15 +346,9 @@ class ShowIpHttpServerStatusParser(BaseParser[ShowIpHttpServerStatusResult]):
             )
             raise ValueError(msg)
 
-        # Both sub-sections must report an `enabled` field so that the
-        # Required marker on the TypedDict holds. If the device omitted one
-        # (rare on modern IOS-XE), default to False so consumers always have
-        # a known boolean.
-        http_server.setdefault("enabled", False)
-        http_secure_server.setdefault("enabled", False)
-
-        result: dict = {
-            "http_server": http_server,
-            "http_secure_server": http_secure_server,
-        }
+        result: dict = {}
+        if http_server:
+            result["http_server"] = http_server
+        if http_secure_server:
+            result["http_secure_server"] = http_secure_server
         return cast(ShowIpHttpServerStatusResult, result)

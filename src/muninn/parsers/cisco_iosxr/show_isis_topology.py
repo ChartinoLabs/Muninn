@@ -1,13 +1,24 @@
 """Parser for 'show isis topology' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_isis_topology import (
+        ShowIsisTopologyResultWithNulls,
+    )
+
+TopologyTable = Annotated[
+    str, SchemaDoc("Address family and IS-IS level, such as `IPv4 Unicast (Level-2)`.")
+]
+SystemName = Annotated[str, SchemaDoc("IS-IS system ID or hostname.")]
 
 
 class IsisTopologyPath(TypedDict):
@@ -26,7 +37,7 @@ class IsisTopologySystem(TypedDict):
     """
 
     is_local: bool
-    paths: dict[str, IsisTopologyPath]
+    paths: dict[InterfaceName, IsisTopologyPath]
 
 
 class ShowIsisTopologyResult(TypedDict):
@@ -38,7 +49,9 @@ class ShowIsisTopologyResult(TypedDict):
     by outgoing interface.
     """
 
-    instances: dict[str, dict[str, dict[str, IsisTopologySystem]]]
+    instances: dict[
+        IsisInstance, dict[TopologyTable, dict[SystemName, IsisTopologySystem]]
+    ]
     total_path_count: NotRequired[int]
 
 
@@ -68,7 +81,9 @@ _PATH_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXR, "show isis topology")
-class ShowIsisTopologyParser(BaseParser["ShowIsisTopologyResult"]):
+class ShowIsisTopologyParser(
+    BaseParser["ShowIsisTopologyResult", "ShowIsisTopologyResultWithNulls"]
+):
     """Parser for 'show isis topology' command on IOS-XR.
 
     Parses IS-IS topology (SPF) path information showing reachability

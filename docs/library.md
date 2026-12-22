@@ -338,7 +338,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
 </style>
 
 <script>
-// IIFE — see previous fix for why we avoid DOMContentLoaded with
+// IIFE - see previous fix for why we avoid DOMContentLoaded with
 // MkDocs Material instant navigation.
 ;(function () {
   var versionSelect = document.getElementById("catalog-version");
@@ -621,7 +621,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
   }
 
   modalCloseBtn.addEventListener("click", closeModal);
-  // Close on Esc — <dialog> does this natively, but also handle backdrop click.
+  // Close on Esc - <dialog> does this natively, but also handle backdrop click.
   modal.addEventListener("close", function () {
     if (expandedKey !== null) {
       expandedKey = null;
@@ -694,8 +694,16 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
 
   function renderSchemaText(schema) {
     var lines = [];
-    renderTypedDict(schema, 0, lines, false);
+    var val = typeToJsonValue(schema, 0, lines);
+    if (!val.multiline) return val.text;
+    lines.push(val.open);
+    val.bodyFn();
+    lines.push(val.close);
     return lines.join("\n");
+  }
+
+  function note(description) {
+    return description ? "  // " + description : "";
   }
 
   function indent(depth) {
@@ -704,11 +712,10 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
     return s;
   }
 
-  function renderTypedDict(td, depth, lines, omitBraces) {
+  function renderTypedDict(td, depth, lines) {
     if (!td || !td.fields) return;
     var fields = td.fields;
     var keys = Object.keys(fields);
-    if (!omitBraces) lines.push(indent(depth) + "{");
     var inner = depth + 1;
 
     keys.forEach(function (name, i) {
@@ -718,15 +725,13 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
       var comma = i < keys.length - 1 ? "," : "";
 
       if (val.multiline) {
-        lines.push(indent(inner) + keyStr + ": " + val.open);
+        lines.push(indent(inner) + keyStr + ": " + val.open + note(field.description));
         val.bodyFn();
         lines.push(indent(inner) + val.close + comma);
       } else {
-        lines.push(indent(inner) + keyStr + ": " + val.text + comma);
+        lines.push(indent(inner) + keyStr + ": " + val.text + comma + note(field.description));
       }
     });
-
-    if (!omitBraces) lines.push(indent(depth) + "}");
   }
 
   function typeToJsonValue(t, depth, lines) {
@@ -742,7 +747,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
         multiline: true,
         open: "{",
         close: "}",
-        bodyFn: function () { renderTypedDict(t, depth, lines, true); }
+        bodyFn: function () { renderTypedDict(t, depth, lines); }
       };
     }
 
@@ -756,7 +761,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
           open: "{",
           close: "}",
           bodyFn: function () {
-            lines.push(indent(depth + 1) + keyPlaceholder + ": " + valResult.open);
+            lines.push(indent(depth + 1) + keyPlaceholder + ": " + valResult.open + note(t.key_description));
             valResult.bodyFn();
             lines.push(indent(depth + 1) + valResult.close);
           }
@@ -767,7 +772,7 @@ Browse all parsers available in Muninn. Use the search box and filters to find p
         open: "{",
         close: "}",
         bodyFn: function () {
-          lines.push(indent(depth + 1) + keyPlaceholder + ": " + valResult.text);
+          lines.push(indent(depth + 1) + keyPlaceholder + ": " + valResult.text + note(t.key_description));
         }
       };
     }

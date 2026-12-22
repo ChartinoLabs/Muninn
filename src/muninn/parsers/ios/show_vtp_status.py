@@ -1,24 +1,32 @@
 """Parser for 'show vtp status' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_vtp_status import ShowVtpStatusResultWithNulls
+
+
+FeatureName = Annotated[str, SchemaDoc("VTP feature name from the section heading.")]
 
 
 class ShowVtpStatusResult(TypedDict):
     """Schema for 'show vtp status' parsed output.
 
-    Flat key-value structure representing VTP status fields.
+    The first operating mode is followed by any additional modes keyed by feature.
     Optional fields are omitted when not present in output.
     """
 
     vtp_version_running: int
     operating_mode: str
+    additional_operating_modes: NotRequired[dict[FeatureName, str]]
     max_vlans: int
     existing_vlans: int
     configuration_revision: NotRequired[int]
@@ -56,6 +64,7 @@ _LOCAL_UPDATER_RE = re.compile(
     r"^Local\s+updater\s+ID\s+is\s+(\S+)\s+on\s+interface\s+(\S+)",
     re.IGNORECASE,
 )
+_FEATURE_RE = re.compile(r"^Feature\s+(\S+):$", re.IGNORECASE)
 _OPERATING_MODE_RE = re.compile(
     r"^VTP\s+Operating\s+Mode\s*:\s*(.+?)\s*$", re.IGNORECASE
 )
@@ -191,7 +200,9 @@ _REQUIRED_FIELDS = (
 
 @register(OS.CISCO_IOS, "show vtp status")
 @register(OS.CISCO_IOSXE, "show vtp status")
-class ShowVtpStatusParser(BaseParser["ShowVtpStatusResult"]):
+class ShowVtpStatusParser(
+    BaseParser["ShowVtpStatusResult", "ShowVtpStatusResultWithNulls"]
+):
     """Parser for 'show vtp status' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -209,7 +220,7 @@ class ShowVtpStatusParser(BaseParser["ShowVtpStatusResult"]):
             output: Raw CLI output from command.
 
         Returns:
-            Parsed VTP status as a flat dictionary.
+            Parsed VTP status, including additional feature modes.
 
         Raises:
             ValueError: If required fields cannot be parsed from output.
@@ -217,7 +228,20 @@ class ShowVtpStatusParser(BaseParser["ShowVtpStatusResult"]):
         result: dict = {}
         in_md5: list[bool] = [False]
 
+        feature = None
         for line in output.splitlines():
+            stripped = line.strip()
+            if header := _FEATURE_RE.match(stripped):
+                feature = header.group(1)
+            elif (
+                feature
+                and "operating_mode" in result
+                and (mode := _OPERATING_MODE_RE.match(stripped))
+            ):
+                result.setdefault("additional_operating_modes", {})[feature] = (
+                    mode.group(1)
+                )
+                continue
             _parse_line(line, result, in_md5)
 
         missing = [f for f in _REQUIRED_FIELDS if f not in result]

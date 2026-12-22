@@ -1,14 +1,18 @@
 """Parse IOS-XR `show pim topology summary`."""
 
 import re
-from typing import ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
 from ._multicast import ROUTES, blocks, counters
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_topology_summary import ResultWithNulls
 
 
 class Counts(TypedDict, total=False):
@@ -24,7 +28,7 @@ class Counts(TypedDict, total=False):
 class Result(TypedDict):
     """Counts by VRF."""
 
-    vrfs: dict[str, Counts]
+    vrfs: dict[VrfName, Counts]
 
 
 _FIELDS = {
@@ -40,7 +44,7 @@ _FIELDS = {
     r"show pim(?: vrf (?P<vrf_name>\S+))?(?: (?P<af>ipv4|ipv6))? topology summary",
     doc_template="show pim [vrf <vrf-name>] [<af>] topology summary",
 )
-class ShowPimTopologySummaryParser(BaseParser[Result]):
+class ShowPimTopologySummaryParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse show pim topology summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.MULTICAST})

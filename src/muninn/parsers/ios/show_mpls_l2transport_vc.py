@@ -1,14 +1,23 @@
 """Parser for 'show mpls l2transport vc' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_mpls_l2transport_vc import (
+        ShowMplsL2transportVcResultWithNulls,
+    )
+
+
+VcId = Annotated[str, SchemaDoc("MPLS virtual circuit ID.")]
 
 
 class VcEntry(TypedDict):
@@ -26,7 +35,7 @@ class VcEntry(TypedDict):
 class ShowMplsL2transportVcResult(TypedDict):
     """Schema for 'show mpls l2transport vc' parsed output."""
 
-    virtual_circuits: dict[str, VcEntry]
+    virtual_circuits: dict[VcId, VcEntry]
 
 
 # Pattern for the tabular row format of show mpls l2transport vc.
@@ -50,7 +59,9 @@ _SEPARATOR_PATTERN = SEPARATOR_DASH_SPACE_RE
 
 @register(OS.CISCO_IOSXE, "show mpls l2transport vc")
 @register(OS.CISCO_IOS, "show mpls l2transport vc")
-class ShowMplsL2transportVcParser(BaseParser[ShowMplsL2transportVcResult]):
+class ShowMplsL2transportVcParser(
+    BaseParser[ShowMplsL2transportVcResult, "ShowMplsL2transportVcResultWithNulls"]
+):
     """Parser for 'show mpls l2transport vc' command.
 
     Example output:

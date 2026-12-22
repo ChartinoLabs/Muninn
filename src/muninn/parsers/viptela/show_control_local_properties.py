@@ -1,12 +1,21 @@
 """Parse ``show control local-properties`` on Cisco SD-WAN Manager and Controller."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.viptela._common import EMPTY, key_values, tables
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.viptela.show_control_local_properties import (
+        ShowControlLocalPropertiesResultWithNulls,
+    )
+
+VbondIndex = Annotated[str, SchemaDoc("vBond peer index.")]
+Instance = Annotated[str, SchemaDoc("WAN interface instance.")]
 
 
 class VbondPeer(TypedDict):
@@ -64,9 +73,9 @@ class ShowControlLocalPropertiesResult(TypedDict):
     mrf_management_region: NotRequired[bool]
     region_id_set: NotRequired[str]
     number_vbond_peers: NotRequired[int]
-    vbond_peers: NotRequired[dict[str, VbondPeer]]
+    vbond_peers: NotRequired[dict[VbondIndex, VbondPeer]]
     number_active_wan_interfaces: NotRequired[int]
-    wan_interfaces: NotRequired[dict[str, WanInterface]]
+    wan_interfaces: NotRequired[dict[Instance, WanInterface]]
 
 
 _RENAME = {
@@ -118,12 +127,18 @@ def _value(name: str, value: str) -> object:
     if name in _INTS:
         return int(value) if value.isdigit() else None
     if name in _BOOLS:
-        return value.lower() in {"yes", "true"}
+        if value.lower() in {"yes", "true", "no", "false"}:
+            return value.lower() in {"yes", "true"}
+        return None
     return value
 
 
 @register(OS.CISCO_VIPTELA, "show control local-properties")
-class ShowControlLocalPropertiesParser(BaseParser[ShowControlLocalPropertiesResult]):
+class ShowControlLocalPropertiesParser(
+    BaseParser[
+        ShowControlLocalPropertiesResult, "ShowControlLocalPropertiesResultWithNulls"
+    ]
+):
     """Read the node's control properties, Validator peers and WAN interfaces."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
@@ -141,8 +156,12 @@ class ShowControlLocalPropertiesParser(BaseParser[ShowControlLocalPropertiesResu
         for header, rows in tables(output):
             if header.split()[:3] == ["INDEX", "IP", "PORT"]:
                 result["vbond_peers"] = _vbond_peers(rows)
-            elif "INSTANCE" in header and "COLOR" in header and (wan := _wan(rows)):
-                result["wan_interfaces"] = wan
+            elif "INSTANCE" in header and "COLOR" in header:
+                result["wan_interfaces"] = _wan(rows)
+        if result.get("number_vbond_peers") == 0:
+            result.setdefault("vbond_peers", {})
+        if result.get("number_active_wan_interfaces") == 0:
+            result.setdefault("wan_interfaces", {})
         if "personality" not in result and "system_ip" not in result:
             raise ValueError("No control properties in the output")
         return cast("ShowControlLocalPropertiesResult", result)

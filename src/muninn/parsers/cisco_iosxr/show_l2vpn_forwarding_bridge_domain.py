@@ -1,13 +1,23 @@
 """IOS-XR forwarding-plane bridge membership and operational settings."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Evi, InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_forwarding_bridge_domain import (
+        ShowL2vpnForwardingBridgeDomainResultWithNulls,
+    )
+
+BridgeDomain = Annotated[
+    str, SchemaDoc("Bridge group and bridge domain names separated by a colon.")
+]
 
 
 class Peer(TypedDict):
@@ -28,15 +38,15 @@ class Domain(TypedDict):
     routed_interface_state: NotRequired[str]
     arp_suppression: NotRequired[str]
     nd_suppression: NotRequired[str]
-    acs: dict[str, str]
-    evpns: dict[str, str]
-    pseudowires: dict[str, Peer]
+    acs: NotRequired[dict[InterfaceName, str]]
+    evpns: NotRequired[dict[Evi, str]]
+    pseudowires: NotRequired[dict[NeighborAddress, Peer]]
 
 
 class ShowL2vpnForwardingBridgeDomainResult(TypedDict):
     """Forwarding domains indexed by group:name."""
 
-    bridge_domains: dict[str, Domain]
+    bridge_domains: dict[BridgeDomain, Domain]
 
 
 _HEADER = re.compile(r"Bridge-domain name: (\S+), id: \d+, state: (.+)")
@@ -65,7 +75,7 @@ def _settings(domain: Domain, line: str) -> None:
 
 
 def _parse_block(lines: list[str], state: str) -> Domain:
-    domain: Domain = {"state": state, "acs": {}, "evpns": {}, "pseudowires": {}}
+    domain: Domain = {"state": state}
     evpn_state = ""
     for raw in lines:
         line = raw.strip()
@@ -75,12 +85,13 @@ def _parse_block(lines: list[str], state: str) -> Domain:
             if m[1] == "EVPN":
                 evpn_state = m[2].lower()
             else:
-                domain["acs"][canonical_interface_name(m[1], os=OS.CISCO_IOSXR)] = m[2]
+                name = canonical_interface_name(m[1], os=OS.CISCO_IOSXR)
+                domain.setdefault("acs", {})[name] = m[2]
         elif evpn_state and line.startswith("Evi: "):
-            domain["evpns"][line.split()[1]] = evpn_state
+            domain.setdefault("evpns", {})[line.split()[1]] = evpn_state
             evpn_state = ""
         elif m := _WIRE.match(line):
-            peer = domain["pseudowires"].setdefault(m[1], {"pw_ids": []})
+            peer = domain.setdefault("pseudowires", {}).setdefault(m[1], {"pw_ids": []})
             peer["pw_ids"].append(m[2])
         else:
             _settings(domain, line)
@@ -93,7 +104,10 @@ def _parse_block(lines: list[str], state: str) -> Domain:
     r"no-statistics location (?P<location>\S+)",
 )
 class ShowL2vpnForwardingBridgeDomainParser(
-    BaseParser[ShowL2vpnForwardingBridgeDomainResult]
+    BaseParser[
+        ShowL2vpnForwardingBridgeDomainResult,
+        "ShowL2vpnForwardingBridgeDomainResultWithNulls",
+    ]
 ):
     """Read the named forwarding bridge at one location."""
 

@@ -1,12 +1,21 @@
 """Parser for 'show counter global' command on Palo Alto PAN-OS."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.paloalto_panos.show_counter_global import (
+        ShowCounterGlobalResultWithNulls,
+    )
+
+
+CounterName = Annotated[str, SchemaDoc("Counter name.")]
 
 
 class CounterEntry(TypedDict):
@@ -24,11 +33,13 @@ class ShowCounterGlobalResult(TypedDict):
     """Schema for 'show counter global' parsed output."""
 
     elapsed_time_seconds: NotRequired[float]
-    counters: dict[str, CounterEntry]
+    counters: dict[CounterName, CounterEntry]
 
 
 @register(OS.PALOALTO_PANOS, "show counter global")
-class ShowCounterGlobalParser(BaseParser[ShowCounterGlobalResult]):
+class ShowCounterGlobalParser(
+    BaseParser[ShowCounterGlobalResult, "ShowCounterGlobalResultWithNulls"]
+):
     """Parser for 'show counter global' command on Palo Alto PAN-OS.
 
     Parses the tabular global counters output. The result includes the

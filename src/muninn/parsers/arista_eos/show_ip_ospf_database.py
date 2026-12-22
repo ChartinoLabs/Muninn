@@ -2,13 +2,23 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, LinkStateId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.arista_eos.show_ip_ospf_database import (
+        ShowIpOspfDatabaseResultWithNulls,
+    )
+
+LsaType = Annotated[
+    str, SchemaDoc("LSA type from the section heading, such as `Summary Net`.")
+]
 
 
 class LSAEntry(TypedDict):
@@ -25,6 +35,9 @@ class LSAEntry(TypedDict):
     tag: NotRequired[int]
 
 
+LsaTable = dict[LsaType, dict[LinkStateId, dict[AdvertisingRouter, LSAEntry]]]
+
+
 class ShowIpOspfDatabaseResult(TypedDict):
     """Schema for 'show ip ospf database' parsed output on Arista EOS.
 
@@ -37,19 +50,8 @@ class ShowIpOspfDatabaseResult(TypedDict):
     router_id: str
     process_id: int
     vrf: NotRequired[str]
-    areas: dict[str, dict[str, dict[str, dict[str, LSAEntry]]]]
-    external_lsas: NotRequired[dict[str, dict[str, LSAEntry]]]
-
-
-# LSA type labels as they appear in EOS output, mapped to normalized keys.
-_LSA_TYPE_MAP: dict[str, str] = {
-    "Router Link States": "router",
-    "Net Link States": "network",
-    "Summary Net Link States": "summary",
-    "Summary ASB Link States": "asbr_summary",
-    "Type-5 AS External Link States": "external",
-    "Type-7 AS External Link States": "nssa_external",
-}
+    areas: NotRequired[dict[AreaId, LsaTable]]
+    external_lsas: NotRequired[LsaTable]
 
 
 @dataclass
@@ -59,17 +61,16 @@ class _ParseState:
     router_id: str | None = None
     process_id: int | None = None
     vrf: str | None = None
-    areas: dict[str, dict[str, dict[str, dict[str, LSAEntry]]]] = field(
-        default_factory=dict
-    )
-    external_lsas: dict[str, dict[str, LSAEntry]] = field(default_factory=dict)
+    areas: dict[str, LsaTable] = field(default_factory=dict)
+    external_lsas: LsaTable = field(default_factory=dict)
     current_area: str | None = None
-    current_lsa_type_key: str | None = None
-    is_external: bool = False
+    current_lsa_type: str | None = None
 
 
 @register(OS.ARISTA_EOS, "show ip ospf database")
-class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
+class ShowIpOspfDatabaseParser(
+    BaseParser[ShowIpOspfDatabaseResult, "ShowIpOspfDatabaseResultWithNulls"]
+):
     """Parser for 'show ip ospf database' command on Arista EOS.
 
     Parses OSPF LSDB summary into a nested dict structure keyed by
@@ -86,15 +87,11 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
         r"(?:\s+\(VRF (?P<vrf>\S+)\))?"
     )
     _AREA_LSA_TYPE = re.compile(
-        r"^\s*(?P<lsa_type>Router Link States"
-        r"|Net Link States"
-        r"|Summary Net Link States"
-        r"|Summary ASB Link States"
-        r"|Type-7 AS External Link States)"
-        r"\s+\(Area (?P<area>\S+)\)"
+        r"^\s*(?P<lsa_type>Router|Net|Summary Net|Summary ASB|Type-7 AS External)"
+        r" Link States\s+\(Area (?P<area>\S+)\)"
     )
     _EXTERNAL_LSA_TYPE = re.compile(
-        r"^\s*(?P<lsa_type>Type-5 AS External Link States)\s*$"
+        r"^\s*(?P<lsa_type>Type-5 AS External) Link States\s*$"
     )
     _LSA_ENTRY = re.compile(
         rf"^(?P<link_id>{IPV4_ADDRESS})\s+"
@@ -109,7 +106,7 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
     def _build_lsa_entry(
         cls,
         match: re.Match[str],
-        lsa_type_key: str,
+        lsa_type: str,
     ) -> LSAEntry:
         """Build an LSAEntry dict from a regex match."""
         entry = LSAEntry(
@@ -118,9 +115,9 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
             checksum=match.group("checksum"),
         )
         extra = match.group("extra")
-        if lsa_type_key == "router" and extra is not None:
+        if lsa_type == "Router" and extra is not None:
             entry["link_count"] = int(extra)
-        elif lsa_type_key == "external" and extra is not None:
+        elif lsa_type == "Type-5 AS External" and extra is not None:
             entry["tag"] = int(extra)
         return entry
 
@@ -129,40 +126,20 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
         """Detect and apply LSA section headers. Return True if matched."""
         area_match = cls._AREA_LSA_TYPE.search(line)
         if area_match:
-            lsa_label = area_match.group("lsa_type")
             state.current_area = area_match.group("area")
-            state.current_lsa_type_key = _LSA_TYPE_MAP[lsa_label]
-            state.is_external = False
-            state.areas.setdefault(state.current_area, {})
-            state.areas[state.current_area].setdefault(state.current_lsa_type_key, {})
+            state.current_lsa_type = area_match.group("lsa_type")
+            state.areas.setdefault(state.current_area, {}).setdefault(
+                state.current_lsa_type, {}
+            )
             return True
 
         ext_match = cls._EXTERNAL_LSA_TYPE.search(line)
         if ext_match:
-            lsa_label = ext_match.group("lsa_type")
-            state.current_lsa_type_key = _LSA_TYPE_MAP[lsa_label]
-            state.is_external = True
+            state.current_lsa_type = ext_match.group("lsa_type")
             state.current_area = None
             return True
 
         return False
-
-    @classmethod
-    def _store_lsa_entry(
-        cls,
-        entry: LSAEntry,
-        link_id: str,
-        adv_router: str,
-        state: _ParseState,
-    ) -> None:
-        """Insert a parsed LSA entry into the appropriate collection."""
-        if state.is_external:
-            state.external_lsas.setdefault(link_id, {})
-            state.external_lsas[link_id][adv_router] = entry
-        elif state.current_area is not None and state.current_lsa_type_key is not None:
-            lsa_bucket = state.areas[state.current_area][state.current_lsa_type_key]
-            lsa_bucket.setdefault(link_id, {})
-            lsa_bucket[link_id][adv_router] = entry
 
     @classmethod
     def _process_line(cls, line: str, state: _ParseState) -> None:
@@ -174,18 +151,20 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
         if cls._handle_section_header(line, state):
             return
 
-        if state.current_lsa_type_key is None:
+        if state.current_lsa_type is None:
             return
 
         entry_match = cls._LSA_ENTRY.match(stripped)
         if entry_match:
-            entry = cls._build_lsa_entry(entry_match, state.current_lsa_type_key)
-            cls._store_lsa_entry(
-                entry,
-                entry_match.group("link_id"),
-                entry_match.group("adv_router"),
-                state,
+            entry = cls._build_lsa_entry(entry_match, state.current_lsa_type)
+            table = (
+                state.external_lsas
+                if state.current_area is None
+                else state.areas[state.current_area]
             )
+            bucket = table.setdefault(state.current_lsa_type, {})
+            routers = bucket.setdefault(entry_match.group("link_id"), {})
+            routers[entry_match.group("adv_router")] = entry
 
     @classmethod
     def _build_result(cls, state: _ParseState) -> ShowIpOspfDatabaseResult:
@@ -197,8 +176,9 @@ class ShowIpOspfDatabaseParser(BaseParser[ShowIpOspfDatabaseResult]):
         result = ShowIpOspfDatabaseResult(
             router_id=state.router_id,
             process_id=state.process_id,
-            areas=state.areas,
         )
+        if state.areas:
+            result["areas"] = state.areas
         if state.vrf is not None:
             result["vrf"] = state.vrf
         if state.external_lsas:

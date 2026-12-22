@@ -1,14 +1,23 @@
 """Parse IOS-XR show static [vrf <vrf>] [<afi>] topology detail."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import AddressFamily, InterfaceName, Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_static_topology_detail import ResultWithNulls
+
+NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
+Subfamily = Annotated[
+    str, SchemaDoc("Subsequent address family, such as `Unicast` or `Multicast`.")
+]
 
 
 class Path(TypedDict):
@@ -29,9 +38,9 @@ class Path(TypedDict):
 class Route(TypedDict, total=False):
     """Paths specified by interface, next hop or both."""
 
-    interfaces: dict[str, Path]
-    next_hops: dict[str, Path]
-    interface_next_hops: dict[str, dict[str, Path]]
+    interfaces: dict[InterfaceName, Path]
+    next_hops: dict[NextHopAddress, Path]
+    interface_next_hops: dict[InterfaceName, dict[NextHopAddress, Path]]
 
 
 class Table(TypedDict):
@@ -39,13 +48,13 @@ class Table(TypedDict):
 
     table_id: str
     last_path_event: NotRequired[str]
-    prefixes: dict[str, Route]
+    prefixes: NotRequired[dict[Prefix, Route]]
 
 
 class Result(TypedDict):
     """Static topology by VRF, AFI and SAFI."""
 
-    vrfs: dict[str, dict[str, dict[str, Table]]]
+    vrfs: dict[VrfName, dict[AddressFamily, dict[Subfamily, Table]]]
 
 
 _MISSING = {"none", "n/a", "-"}
@@ -110,6 +119,8 @@ def _table(table: Table, lines: list[str]) -> None:
     has_label = any(
         line.startswith("Prefix/Len") and "Local-Label" in line for line in lines
     )
+    if any(line.startswith("Prefix/Len") for line in lines):
+        table["prefixes"] = {}
     route = None
     path = None
     for line in lines:
@@ -118,7 +129,7 @@ def _table(table: Table, lines: list[str]) -> None:
             continue
         if re.match(r"[\da-fA-F.:]+/\d+(?:\s|$)", line):
             prefix, *fields = line.split(maxsplit=1)
-            route = table["prefixes"].setdefault(prefix, {})
+            route = table.setdefault("prefixes", {}).setdefault(prefix, {})
             path = None
             if not fields:
                 continue
@@ -147,7 +158,7 @@ def _table(table: Table, lines: list[str]) -> None:
     r"show static(?: vrf (?P<vrf>\S+))?(?: (?P<afi>ipv[46]))? topology detail",
     doc_template="show static [vrf <vrf>] [<afi>] topology detail",
 )
-class ShowStaticTopologyDetailParser(BaseParser[Result]):
+class ShowStaticTopologyDetailParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show static [vrf <vrf>] [<afi>] topology detail."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
@@ -164,9 +175,9 @@ class ShowStaticTopologyDetailParser(BaseParser[Result]):
             tables = result["vrfs"].setdefault(m[1], {}).setdefault(m[3], {})
             if m[4] in tables:
                 raise ValueError(header)
-            table = Table(table_id=m[2], prefixes={})
+            table = Table(table_id=m[2])
             _table(table, lines)
-            if not all(table["prefixes"].values()):
+            if not all(table.get("prefixes", {}).values()):
                 raise ValueError("Incomplete static route")
             tables[m[4]] = table
         if not result["vrfs"]:

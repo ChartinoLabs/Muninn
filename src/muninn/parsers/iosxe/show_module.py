@@ -1,12 +1,16 @@
 """Parser for 'show module' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import ModuleNumber
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_module import ShowModuleResultWithNulls
 
 
 class ModuleEntry(TypedDict):
@@ -39,7 +43,7 @@ class ShowModuleResult(TypedDict):
     """Schema for 'show module' parsed output."""
 
     chassis_type: NotRequired[str]
-    modules: dict[str, ModuleEntry]
+    modules: dict[ModuleNumber, ModuleEntry]
     chassis: NotRequired[ChassisInfo]
 
 
@@ -191,7 +195,7 @@ def _parse_line(
 
 
 @register(OS.CISCO_IOSXE, "show module")
-class ShowModuleParser(BaseParser[ShowModuleResult]):
+class ShowModuleParser(BaseParser[ShowModuleResult, "ShowModuleResultWithNulls"]):
     """Parser for 'show module' command.
 
     Example output::

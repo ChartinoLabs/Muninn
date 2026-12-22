@@ -1,13 +1,25 @@
 """Parser for 'show interfaces switchport' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_interfaces_switchport import (
+        ShowInterfacesSwitchportResultWithNulls,
+        SwitchportEntryWithNulls,
+    )
+
+PrivateVlanSetting = Annotated[
+    str,
+    SchemaDoc("Administrative private VLAN setting, such as `trunk_encapsulation`."),
+]
 
 # ---------------------------------------------------------------------------
 # TypedDict schemas
@@ -43,13 +55,13 @@ class SwitchportEntry(TypedDict):
     unknown_multicast_blocked: NotRequired[str]
     appliance_trust: NotRequired[str]
     operational_private_vlan: NotRequired[str]
-    admin_private_vlan: NotRequired[dict[str, str]]
+    admin_private_vlan: NotRequired[dict[PrivateVlanSetting, str]]
 
 
 class ShowInterfacesSwitchportResult(TypedDict):
     """Schema for 'show interfaces switchport' parsed output."""
 
-    interfaces: dict[str, SwitchportEntry]
+    interfaces: dict[InterfaceName, SwitchportEntry]
 
 
 # ---------------------------------------------------------------------------
@@ -338,7 +350,11 @@ def _process_line(
 
 @register(OS.CISCO_IOS, "show interfaces switchport")
 @register(OS.CISCO_IOSXE, "show interfaces switchport")
-class ShowInterfacesSwitchportParser(BaseParser["ShowInterfacesSwitchportResult"]):
+class ShowInterfacesSwitchportParser(
+    BaseParser[
+        "ShowInterfacesSwitchportResult", "ShowInterfacesSwitchportResultWithNulls"
+    ]
+):
     """Parser for 'show interfaces switchport' on Cisco IOS and IOS-XE.
 
     Parses switchport configuration for each interface including
@@ -400,7 +416,9 @@ def _parse_switchports(output: str) -> ShowInterfacesSwitchportResult:
 
 
 @register(OS.CISCO_IOS, r"show interface (?P<interface>\S+) switchport")
-class ShowInterfaceSwitchportParser(BaseParser[SwitchportEntry]):
+class ShowInterfaceSwitchportParser(
+    BaseParser[SwitchportEntry, "SwitchportEntryWithNulls"]
+):
     """Return the requested port's settings, including routed port state."""
 
     tags: ClassVar[frozenset[ParserTag]] = ShowInterfacesSwitchportParser.tags

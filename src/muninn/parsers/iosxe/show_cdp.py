@@ -1,12 +1,15 @@
 """Parser for 'show cdp' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_cdp import ShowCdpResultWithNulls
 
 
 class ShowCdpResult(TypedDict):
@@ -16,8 +19,8 @@ class ShowCdpResult(TypedDict):
     """
 
     cdp_enabled: bool
-    send_interval: int
-    holdtime: int
+    send_interval: NotRequired[int]
+    holdtime: NotRequired[int]
     cdp_version: NotRequired[int]
     device_id_type: NotRequired[str]
 
@@ -96,39 +99,24 @@ def _parse_line(line: str, fields: _CdpFields) -> None:
         fields.device_id_type = match.group("device_id_type").strip()
 
 
-def _build_enabled_result(
-    send_interval: int | None, holdtime: int | None
-) -> ShowCdpResult:
-    """Build result for an enabled CDP configuration."""
-    return ShowCdpResult(
-        cdp_enabled=True,
-        send_interval=send_interval if send_interval is not None else 0,
-        holdtime=holdtime if holdtime is not None else 0,
-    )
-
-
 def _build_result(fields: _CdpFields) -> ShowCdpResult:
     """Build the result dict from accumulated fields.
 
     Raises:
         ValueError: If required fields are missing.
     """
-    has_no_info = fields.cdp_enabled is None or (
-        fields.cdp_enabled and fields.send_interval is None
-    )
-    if has_no_info:
+    if fields.cdp_enabled is False:
+        return ShowCdpResult(cdp_enabled=False)
+    if fields.cdp_enabled is None or fields.send_interval is None:
         msg = "No CDP global information found in output"
         raise ValueError(msg)
-
-    if fields.cdp_enabled and fields.holdtime is None:
+    if fields.holdtime is None:
         msg = "No holdtime value found in output"
         raise ValueError(msg)
 
-    if not fields.cdp_enabled:
-        return ShowCdpResult(cdp_enabled=False, send_interval=0, holdtime=0)
-
-    # send_interval and holdtime are guaranteed non-None by guards above
-    result = _build_enabled_result(fields.send_interval, fields.holdtime)
+    result = ShowCdpResult(
+        cdp_enabled=True, send_interval=fields.send_interval, holdtime=fields.holdtime
+    )
     if fields.cdp_version is not None:
         result["cdp_version"] = fields.cdp_version
     if fields.device_id_type is not None:
@@ -139,7 +127,7 @@ def _build_result(fields: _CdpFields) -> ShowCdpResult:
 
 @register(OS.CISCO_IOS, "show cdp")
 @register(OS.CISCO_IOSXE, "show cdp")
-class ShowCdpParser(BaseParser[ShowCdpResult]):
+class ShowCdpParser(BaseParser[ShowCdpResult, "ShowCdpResultWithNulls"]):
     """Parser for 'show cdp' command.
 
     Parses global CDP configuration settings from the device.

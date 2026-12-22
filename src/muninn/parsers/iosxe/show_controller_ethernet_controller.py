@@ -1,12 +1,22 @@
 """Parser for 'show controller ethernet-controller' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_controller_ethernet_controller import (
+        ShowControllerEthernetControllerResultWithNulls,
+    )
+
+CounterLabel = Annotated[
+    str, SchemaDoc("Counter label with a suffix such as `(2)` for repeated labels.")
+]
 
 
 class ControllerEthernetCounterEntry(TypedDict):
@@ -22,8 +32,8 @@ class ControllerEthernetStatistics(TypedDict):
     later keys are suffixed `` (2)``, `` (3)``, …
     """
 
-    transmit: dict[str, ControllerEthernetCounterEntry]
-    receive: dict[str, ControllerEthernetCounterEntry]
+    transmit: dict[CounterLabel, ControllerEthernetCounterEntry]
+    receive: dict[CounterLabel, ControllerEthernetCounterEntry]
 
 
 class ShowControllerEthernetControllerResult(TypedDict):
@@ -31,7 +41,7 @@ class ShowControllerEthernetControllerResult(TypedDict):
 
     interface: str
     statistics: ControllerEthernetStatistics
-    last_update: str
+    last_update: NotRequired[str]
 
 
 _IF_RE = re.compile(
@@ -63,7 +73,7 @@ def _parse_controller_ethernet(output: str) -> ShowControllerEthernetControllerR
     interface = ""
     transmit: dict[str, ControllerEthernetCounterEntry] = {}
     receive: dict[str, ControllerEthernetCounterEntry] = {}
-    last_update = ""
+    last_update = None
     for line in lines:
         s = line.rstrip()
         if not s.strip():
@@ -94,16 +104,21 @@ def _parse_controller_ethernet(output: str) -> ShowControllerEthernetControllerR
     if not interface:
         msg = "Ethernet controller interface not found"
         raise ValueError(msg)
-    return ShowControllerEthernetControllerResult(
+    result = ShowControllerEthernetControllerResult(
         interface=interface,
         statistics=ControllerEthernetStatistics(transmit=transmit, receive=receive),
-        last_update=last_update,
     )
+    if last_update is not None:
+        result["last_update"] = last_update
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show controller ethernet-controller")
 class ShowControllerEthernetControllerParser(
-    BaseParser[ShowControllerEthernetControllerResult]
+    BaseParser[
+        ShowControllerEthernetControllerResult,
+        "ShowControllerEthernetControllerResultWithNulls",
+    ]
 ):
     """Parser for 'show controller ethernet-controller' command."""
 

@@ -1,14 +1,20 @@
 """Parser for 'show ipv6 ospf neighbor' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import LocalInterface, NeighborRouterId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ipv6_ospf_neighbor import (
+        ShowIpv6OspfNeighborResultWithNulls,
+    )
 
 
 class Ospfv3NeighborEntry(TypedDict):
@@ -24,7 +30,7 @@ class Ospfv3NeighborEntry(TypedDict):
 class ShowIpv6OspfNeighborResult(TypedDict):
     """Schema for 'show ipv6 ospf neighbor' parsed output."""
 
-    neighbors: dict[str, dict[str, Ospfv3NeighborEntry]]
+    neighbors: dict[LocalInterface, dict[NeighborRouterId, Ospfv3NeighborEntry]]
 
 
 _PROCESS_RE = re.compile(r"^\s*OSPFv3 Router with ID \(", re.MULTILINE)
@@ -40,7 +46,9 @@ _NEIGHBOR_RE = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 ospf neighbor")
-class ShowIpv6OspfNeighborParser(BaseParser[ShowIpv6OspfNeighborResult]):
+class ShowIpv6OspfNeighborParser(
+    BaseParser[ShowIpv6OspfNeighborResult, "ShowIpv6OspfNeighborResultWithNulls"]
+):
     """Parser for 'show ipv6 ospf neighbor' command on IOS-XE.
 
     Example output:

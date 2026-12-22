@@ -1,12 +1,19 @@
 """Parse IOS-XR show install commit summary."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_install_commit_summary import SummaryWithNulls
+
+PackageName = Annotated[str, SchemaDoc("Package name.")]
+BugId = Annotated[str, SchemaDoc("Cisco bug ID.")]
 
 
 class Summary(TypedDict, total=False):
@@ -16,10 +23,10 @@ class Summary(TypedDict, total=False):
     all_packages: int
     label: str
     software_hash: str
-    optional_packages: dict[str, str]
-    mandatory_packages_with_committed_bugfixes: dict[str, str]
+    optional_packages: dict[PackageName, str]
+    mandatory_packages_with_committed_bugfixes: dict[PackageName, str]
     fix_count: int
-    committed_fixes: dict[str, list[str]]
+    committed_fixes: dict[BugId, list[str]]
 
 
 def _read_release(line: str, result: Summary) -> None:
@@ -36,28 +43,30 @@ def _read_release(line: str, result: Summary) -> None:
 
 
 def _start_fixes(result: Summary, count: int) -> None:
-    if "committed_fixes" in result:
+    if "fix_count" in result:
         raise ValueError("Duplicate committed fixes section")
-    result.update(fix_count=count, committed_fixes={})
+    result["fix_count"] = count
+    if count == 0:
+        result["committed_fixes"] = {}
 
 
 def _read_fix(line: str, result: Summary) -> None:
     fix, _, names = line.partition(":")
     packages = [name.strip() for name in names.split(",")]
     if (
-        "committed_fixes" not in result
+        "fix_count" not in result
         or not re.fullmatch(r"CSC\w+", fix)
         or not all(len(name.split()) == 1 for name in packages)
     ):
         raise ValueError(f"Invalid committed fix: {line}")
-    previous = result["committed_fixes"].setdefault(fix, [])
+    previous = result.setdefault("committed_fixes", {}).setdefault(fix, [])
     if set(previous).intersection(packages):
         raise ValueError(f"Duplicate package for {fix}")
     previous.extend(packages)
 
 
 @register(OS.CISCO_IOSXR, "show install commit summary")
-class ShowInstallCommitSummaryParser(BaseParser[Summary]):
+class ShowInstallCommitSummaryParser(BaseParser[Summary, "SummaryWithNulls"]):
     """Parse show install commit summary."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

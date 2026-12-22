@@ -1,6 +1,6 @@
 """Parse IOS-XR `show lldp entry *`."""
 
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -8,7 +8,13 @@ from muninn.parsers.cisco_iosxr.show_lldp_neighbors_detail import (
     read_neighbors,
 )
 from muninn.registry import register
+from muninn.schema import LocalInterface, PortId, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lldp_entry import ShowLldpEntryResultWithNulls
+
+ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
 
 
 class Advertisement(TypedDict, total=False):
@@ -30,12 +36,14 @@ class Advertisement(TypedDict, total=False):
 class ShowLldpEntryResult(TypedDict):
     """Advertisements by local interface, chassis and remote port."""
 
-    neighbors: dict[str, dict[str, dict[str, Advertisement]]]
+    neighbors: dict[LocalInterface, dict[ChassisId, dict[PortId, Advertisement]]]
     total_entries: NotRequired[int]
 
 
 @register(OS.CISCO_IOSXR, "show lldp entry *")
-class ShowLldpEntryParser(BaseParser[ShowLldpEntryResult]):
+class ShowLldpEntryParser(
+    BaseParser[ShowLldpEntryResult, "ShowLldpEntryResultWithNulls"]
+):
     """Read all LLDP entries on each interface."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LLDP})

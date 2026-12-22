@@ -1,12 +1,22 @@
 """Parser for 'show snmp group' command on IOS."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_snmp_group import ShowSnmpGroupResultWithNulls
+
+
+GroupName = Annotated[str, SchemaDoc("SNMP group name.")]
+SecurityModel = Annotated[
+    str, SchemaDoc("SNMP security model including the security level when shown.")
+]
 
 
 class SnmpGroupEntry(TypedDict):
@@ -15,18 +25,18 @@ class SnmpGroupEntry(TypedDict):
     group_name: str
     security_model: str
     context_name: NotRequired[str]
-    storage_type: str
+    storage_type: NotRequired[str]
     read_view: NotRequired[str]
     write_view: NotRequired[str]
     notify_view: NotRequired[str]
-    row_status: str
+    row_status: NotRequired[str]
     access_list: NotRequired[str]
 
 
 class ShowSnmpGroupResult(TypedDict):
     """Schema for 'show snmp group' parsed output."""
 
-    groups: dict[str, dict[str, SnmpGroupEntry]]
+    groups: dict[GroupName, dict[SecurityModel, SnmpGroupEntry]]
 
 
 _SEPARATOR_PATTERN = re.compile(r"^\s*$")
@@ -103,9 +113,11 @@ def parse_snmp_group_block(lines: list[str]) -> SnmpGroupEntry | None:
     entry: SnmpGroupEntry = {
         "group_name": group_match.group(1),
         "security_model": group_match.group(2).strip(),
-        "storage_type": context_match.group(2) if context_match else "unknown",
-        "row_status": row_match.group(1) if row_match else "unknown",
     }
+    if context_match:
+        entry["storage_type"] = context_match.group(2)
+    if row_match:
+        entry["row_status"] = row_match.group(1)
 
     context_name = _normalize_view(context_match.group(1)) if context_match else None
     access_list = row_match.group(2) if row_match and row_match.group(2) else None
@@ -120,7 +132,9 @@ def parse_snmp_group_block(lines: list[str]) -> SnmpGroupEntry | None:
 
 
 @register(OS.CISCO_IOS, "show snmp group")
-class ShowSnmpGroupParser(BaseParser[ShowSnmpGroupResult]):
+class ShowSnmpGroupParser(
+    BaseParser[ShowSnmpGroupResult, "ShowSnmpGroupResultWithNulls"]
+):
     """Parser for 'show snmp group' command.
 
     Example output:

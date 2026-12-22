@@ -1,12 +1,24 @@
 """Parse IOS-XR 'show l2vpn xconnect brief'."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_l2vpn_xconnect_brief import SummaryWithNulls
+
+CircuitType = Annotated[
+    str, SchemaDoc("Attachment circuit type or pair of types separated by a slash.")
+]
+SectionName = Annotated[
+    str,
+    SchemaDoc("Cross-connect section heading, such as `Locally Switching` or `AToM`."),
+]
 
 
 class Counts(TypedDict):
@@ -20,7 +32,7 @@ class Counts(TypedDict):
 class Section(TypedDict):
     """Cross-connect types and subtotals."""
 
-    like_to_like: dict[str, Counts]
+    like_to_like: NotRequired[dict[CircuitType, Counts]]
     like_to_like_total: NotRequired[Counts]
     total: NotRequired[Counts]
 
@@ -28,7 +40,7 @@ class Section(TypedDict):
 class Summary(TypedDict):
     """Local and AToM switching counts."""
 
-    sections: dict[str, Section]
+    sections: dict[SectionName, Section]
     total: NotRequired[Counts]
 
 
@@ -44,9 +56,10 @@ def _section_row(section: Section, raw: str) -> None:
         return
     counts = _counts(numbers)
     if name != "Total":
-        if name in section["like_to_like"]:
+        rows = section.setdefault("like_to_like", {})
+        if name in rows:
             raise ValueError(f"Repeated cross-connect type: {name}")
-        section["like_to_like"][name] = counts
+        rows[name] = counts
     elif len(raw) - len(raw.lstrip()) == 2:
         section["total"] = counts
     else:
@@ -54,7 +67,7 @@ def _section_row(section: Section, raw: str) -> None:
 
 
 @register(OS.CISCO_IOSXR, "show l2vpn xconnect brief")
-class ShowL2vpnXconnectBriefParser(BaseParser[Summary]):
+class ShowL2vpnXconnectBriefParser(BaseParser[Summary, "SummaryWithNulls"]):
     """Parse l2vpn xconnect brief output."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.L2VPN})
@@ -77,17 +90,19 @@ class ShowL2vpnXconnectBriefParser(BaseParser[Summary]):
             elif line in {"Locally Switching", "AToM"}:
                 if line in result["sections"]:
                     raise ValueError(f"Repeated section: {line}")
-                section = {"like_to_like": {}}
+                section = {}
                 result["sections"][line] = section
             elif line.split() == ["Like-to-Like", "UP", "DOWN", "UNR"]:
                 header = True
+                if section is not None:
+                    section.setdefault("like_to_like", {})
             elif section is not None and raw.startswith("  "):
                 _section_row(section, raw)
         if (
             not header
             and "total" not in result
             and not any(
-                s["like_to_like"] or "total" in s or "like_to_like_total" in s
+                s.get("like_to_like") or "total" in s or "like_to_like_total" in s
                 for s in result["sections"].values()
             )
         ):

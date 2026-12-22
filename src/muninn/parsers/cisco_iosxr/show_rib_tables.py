@@ -1,12 +1,19 @@
 """Parse IOS-XR show rib tables."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_rib_tables import ResultWithNulls
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
+Safi = Annotated[str, SchemaDoc("Subsequent address family, such as `uni` or `multi`.")]
 
 
 class Table(TypedDict):
@@ -25,11 +32,11 @@ class Table(TypedDict):
 class Result(TypedDict):
     """VRFs by table name and SAFI."""
 
-    vrfs: dict[str, dict[str, dict[str, Table]]]
+    vrfs: dict[VrfName, dict[TableName, dict[Safi, Table]]]
 
 
 @register(OS.CISCO_IOSXR, "show rib tables")
-class ShowRibTablesParser(BaseParser[Result]):
+class ShowRibTablesParser(BaseParser[Result, "ResultWithNulls"]):
     """Read show rib tables."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})

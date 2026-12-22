@@ -1,12 +1,21 @@
 """Parser for 'show pppoe statistics' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_pppoe_statistics import (
+        ShowPppoeStatisticsResultWithNulls,
+    )
+
+EventName = Annotated[str, SchemaDoc("PPPoE event name.")]
+StatisticName = Annotated[str, SchemaDoc("PPPoE statistic name.")]
 
 
 class PppoeCounterRow(TypedDict):
@@ -20,8 +29,8 @@ class PppoeCounterRow(TypedDict):
 class ShowPppoeStatisticsResult(TypedDict):
     """Schema for 'show pppoe statistics' parsed output."""
 
-    pppoe_events: dict[str, PppoeCounterRow]
-    pppoe_statistics: dict[str, PppoeCounterRow]
+    pppoe_events: NotRequired[dict[EventName, PppoeCounterRow]]
+    pppoe_statistics: NotRequired[dict[StatisticName, PppoeCounterRow]]
 
 
 def _split_counter_row(line: str) -> tuple[str, int, int] | None:
@@ -44,12 +53,11 @@ def _split_counter_row(line: str) -> tuple[str, int, int] | None:
 class _PppoeAcc:
     """Mutable state for PPPoE statistics parse."""
 
-    __slots__ = ("mode", "events", "stats")
+    __slots__ = ("mode", "tables")
 
     def __init__(self) -> None:
         self.mode: str | None = None
-        self.events: dict[str, PppoeCounterRow] = {}
-        self.stats: dict[str, PppoeCounterRow] = {}
+        self.tables = ShowPppoeStatisticsResult()
 
     def feed(self, line: str) -> None:
         s = line.strip()
@@ -62,9 +70,11 @@ class _PppoeAcc:
     def _set_mode(self, s: str) -> bool:
         if "PPPoE Events" in s and "TOTAL" in s:
             self.mode = "events"
+            self.tables.setdefault("pppoe_events", {})
             return True
         if "PPPoE Statistics" in s and "TOTAL" in s:
             self.mode = "stats"
+            self.tables.setdefault("pppoe_statistics", {})
             return True
         return False
 
@@ -86,18 +96,15 @@ class _PppoeAcc:
             since_cleared=sp[2],
         )
         if self.mode == "events":
-            self.events[row["name"]] = row
+            self.tables["pppoe_events"][row["name"]] = row
         else:
-            self.stats[row["name"]] = row
+            self.tables["pppoe_statistics"][row["name"]] = row
 
     def result(self) -> ShowPppoeStatisticsResult:
-        if not self.events and not self.stats:
+        if not any(self.tables.values()):
             msg = "No PPPoE statistics tables parsed"
             raise ValueError(msg)
-        return {
-            "pppoe_events": self.events,
-            "pppoe_statistics": self.stats,
-        }
+        return self.tables
 
 
 def _parse_pppoe_statistics(output: str) -> ShowPppoeStatisticsResult:
@@ -108,7 +115,9 @@ def _parse_pppoe_statistics(output: str) -> ShowPppoeStatisticsResult:
 
 
 @register(OS.CISCO_IOSXE, "show pppoe statistics")
-class ShowPppoeStatisticsParser(BaseParser[ShowPppoeStatisticsResult]):
+class ShowPppoeStatisticsParser(
+    BaseParser[ShowPppoeStatisticsResult, "ShowPppoeStatisticsResultWithNulls"]
+):
     """Parser for 'show pppoe statistics' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})

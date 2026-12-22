@@ -1,14 +1,23 @@
 """Parser for 'show mpls ldp neighbor' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
+from muninn.schema import LdpPeerId, LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_mpls_ldp_neighbor import (
+        ShowMplsLdpNeighborResultWithNulls,
+    )
+
+
+TargetAddress = Annotated[str, SchemaDoc("Target IPv4 address of the targeted hello.")]
 
 
 class LdpTcpConnection(TypedDict):
@@ -37,8 +46,8 @@ class LdpTargetedDiscovery(TypedDict):
 class LdpDiscoverySources(TypedDict):
     """LDP discovery sources for a neighbor."""
 
-    interfaces: NotRequired[dict[str, LdpInterfaceDiscovery]]
-    targeted: NotRequired[dict[str, LdpTargetedDiscovery]]
+    interfaces: NotRequired[dict[LocalInterface, LdpInterfaceDiscovery]]
+    targeted: NotRequired[dict[TargetAddress, LdpTargetedDiscovery]]
 
 
 class LdpNeighborEntry(TypedDict):
@@ -55,7 +64,7 @@ class LdpNeighborEntry(TypedDict):
     bound_addresses: NotRequired[list[str]]
 
 
-ShowMplsLdpNeighborResult = dict[str, LdpNeighborEntry]
+ShowMplsLdpNeighborResult = dict[LdpPeerId, LdpNeighborEntry]
 
 
 # Peer LDP Ident: 10.169.197.252:0; Local LDP Ident 10.169.197.254:0
@@ -156,7 +165,9 @@ def _apply_section_line(entry: dict, section: str | None, line: str) -> dict | N
 
 @register(OS.CISCO_IOSXE, "show mpls ldp neighbor")
 @register(OS.CISCO_IOSXE, r"show mpls ldp neighbor vrf (?P<vrf>\S+)")
-class ShowMplsLdpNeighborParser(BaseParser["ShowMplsLdpNeighborResult"]):
+class ShowMplsLdpNeighborParser(
+    BaseParser["ShowMplsLdpNeighborResult", "ShowMplsLdpNeighborResultWithNulls"]
+):
     """Parser for 'show mpls ldp neighbor [vrf <vrf>]' on IOS-XE.
 
     Parses each LDP session block into a dict keyed by peer LDP identifier.

@@ -1,14 +1,18 @@
 """Parse IOS-XR `show lacp`."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, NeighborAddress
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_lacp import ShowLacpResultWithNulls
 
 
 class PortInfo(TypedDict):
@@ -38,21 +42,21 @@ class Peer(TypedDict):
     """Remote mLACP ports."""
 
     iccp_group: int
-    ports: dict[str, Member]
+    ports: dict[InterfaceName, Member]
 
 
 class Bundle(TypedDict):
     """Bundle ports by owner."""
 
     iccp_group: NotRequired[int]
-    local: dict[str, Member]
-    peers: NotRequired[dict[str, Peer]]
+    local: NotRequired[dict[InterfaceName, Member]]
+    peers: NotRequired[dict[NeighborAddress, Peer]]
 
 
 class ShowLacpResult(TypedDict):
     """LACP by bundle."""
 
-    bundles: dict[str, Bundle]
+    bundles: dict[InterfaceName, Bundle]
 
 
 def _info(fields: list[str], *, remote: bool) -> PortInfo:
@@ -83,7 +87,8 @@ def _status(member: Member | None, fields: list[str]) -> None:
 
 
 def _read_bundle(bundle: Bundle, lines: list[str]) -> None:
-    ports = bundle["local"]
+    local: dict[str, Member] = {}
+    ports = local
     current: Member | None = None
     status = False
     for line in lines:
@@ -91,7 +96,7 @@ def _read_bundle(bundle: Bundle, lines: list[str]) -> None:
             status = "Receive" in line
             current = None
         elif line == "Local":
-            ports = bundle["local"]
+            ports = local
             current = None
         elif match := re.fullmatch(
             r"mLACP Peer (\S+) \(ICCP Group (\d+)\)(?: \([^)]+\))*", line
@@ -109,8 +114,10 @@ def _read_bundle(bundle: Bundle, lines: list[str]) -> None:
                 name,
                 fields,
                 status=status,
-                remote=ports is not bundle["local"],
+                remote=ports is not local,
             )
+    if local or "Local" in lines:
+        bundle["local"] = local
 
 
 def _port(
@@ -146,7 +153,7 @@ def _port(
     r"show lacp(?: (?P<interface>[a-zA-Z-]+ ?\d\S*))?",
     doc_template="show lacp [<interface>]",
 )
-class ShowLacpParser(BaseParser[ShowLacpResult]):
+class ShowLacpParser(BaseParser[ShowLacpResult, "ShowLacpResultWithNulls"]):
     """Parse show lacp."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LAG})
@@ -165,7 +172,7 @@ class ShowLacpParser(BaseParser[ShowLacpResult]):
                 if bundle is not None:
                     _read_bundle(bundle, lines)
                 name, group = match.groups()
-                bundle = Bundle(local={})
+                bundle = Bundle()
                 if group:
                     bundle["iccp_group"] = int(group)
                 name = canonical_interface_name(name, os=OS.CISCO_IOSXR)

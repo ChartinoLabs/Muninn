@@ -1,12 +1,22 @@
 """Parser for 'show bgp neighbor' command on Juniper Junos."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.juniper_junos.show_bgp_neighbor import (
+        ShowBgpNeighborResultWithNulls,
+    )
+
+
+TableName = Annotated[str, SchemaDoc("Routing table name.")]
+QueueIndex = Annotated[str, SchemaDoc("Output queue index.")]
 
 
 class TablePrefixes(TypedDict):
@@ -117,11 +127,11 @@ class BgpNeighborEntry(TypedDict):
     nlri_sent_eor: NotRequired[str]
     peer_supports_4byte_as: NotRequired[bool]
     peer_supports_addpath: NotRequired[bool]
-    tables: NotRequired[dict[str, TablePrefixes]]
+    tables: NotRequired[dict[TableName, TablePrefixes]]
     last_traffic: NotRequired[TrafficSeconds]
     input_messages: NotRequired[MessageCounts]
     output_messages: NotRequired[MessageCounts]
-    output_queues: NotRequired[dict[str, int]]
+    output_queues: NotRequired[dict[QueueIndex, int]]
     last_error: NotRequired[str]
 
 
@@ -131,7 +141,7 @@ class ShowBgpNeighborResult(TypedDict):
     Dict-of-dicts keyed by peer address (without port).
     """
 
-    neighbors: dict[str, BgpNeighborEntry]
+    neighbors: dict[NeighborAddress, BgpNeighborEntry]
 
 
 # --- Peer header line ---
@@ -607,7 +617,9 @@ def _parse_peer_block(lines: list[str]) -> BgpNeighborEntry | None:
 
 
 @register(OS.JUNIPER_JUNOS, "show bgp neighbor")
-class ShowBgpNeighborParser(BaseParser["ShowBgpNeighborResult"]):
+class ShowBgpNeighborParser(
+    BaseParser["ShowBgpNeighborResult", "ShowBgpNeighborResultWithNulls"]
+):
     """Parser for 'show bgp neighbor' command on Juniper Junos.
 
     Parses detailed BGP neighbor information including session state,

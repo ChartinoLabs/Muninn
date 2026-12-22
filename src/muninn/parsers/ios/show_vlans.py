@@ -1,14 +1,18 @@
 """Parser for 'show vlans' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_vlans import ShowVlansResultWithNulls
 
 # Matches both "VLAN ID: <id>" and "Virtual LAN ID:  <id>" header lines
 _VLAN_HEADER_RE = re.compile(
@@ -68,6 +72,9 @@ _OVERSUB_RE = re.compile(
 )
 
 
+ProtocolName = Annotated[str, SchemaDoc("Protocol name, such as `IP`.")]
+
+
 class ProtocolCounterEntry(TypedDict):
     """Schema for protocol-level traffic counters."""
 
@@ -80,7 +87,7 @@ class InterfaceEntry(TypedDict):
 
     interface: str
     vlan_tag: str
-    addresses: NotRequired[dict[str, str]]
+    addresses: NotRequired[dict[ProtocolName, str]]
     packets_input: NotRequired[int]
     bytes_input: NotRequired[int]
     packets_output: NotRequired[int]
@@ -94,16 +101,16 @@ class VlanEntry(TypedDict):
     vlan_id: int
     encapsulation: str
     isl_subinterface_configured: NotRequired[bool]
-    native_vlan_tx_types: NotRequired[dict[str, str]]
+    native_vlan_tx_types: NotRequired[dict[InterfaceName, str]]
     is_native: NotRequired[bool]
-    protocols: NotRequired[dict[str, ProtocolCounterEntry]]
-    interfaces: NotRequired[dict[str, InterfaceEntry]]
+    protocols: NotRequired[dict[ProtocolName, ProtocolCounterEntry]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 class ShowVlansResult(TypedDict):
     """Schema for 'show vlans' parsed output."""
 
-    vlans: dict[str, VlanEntry]
+    vlans: dict[VlanId, VlanEntry]
 
 
 class _ParseState:
@@ -348,7 +355,7 @@ def _parse_vlans(lines: list[str]) -> dict[str, VlanEntry]:
 @register(OS.CISCO_IOSXE, r"show vlans (?P<vlan>\d+)")
 @register(OS.CISCO_IOS, "show vlans")
 @register(OS.CISCO_IOSXE, "show vlans")
-class ShowVlansParser(BaseParser[ShowVlansResult]):
+class ShowVlansParser(BaseParser[ShowVlansResult, "ShowVlansResultWithNulls"]):
     """Parser for 'show vlans' on IOS and IOS-XE.
 
     Parses dot1q VLAN information including trunk interfaces,

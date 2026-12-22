@@ -2,12 +2,21 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_stack_power_detail import (
+        ShowStackPowerDetailResultWithNulls,
+    )
+
+PowerPort = Annotated[str, SchemaDoc("StackPower port number.")]
+PowerStackName = Annotated[str, SchemaDoc("Power stack name.")]
 
 
 class SwitchPowerDetail(TypedDict):
@@ -19,8 +28,8 @@ class SwitchPowerDetail(TypedDict):
     low_port_priority_value: int
     high_port_priority_value: int
     switch_priority_value: int
-    port_status: dict[str, str]
-    neighbor_on_port: dict[str, str]
+    port_status: NotRequired[dict[PowerPort, str]]
+    neighbor_on_port: NotRequired[dict[PowerPort, str]]
 
 
 class PowerStackDetailEntry(TypedDict):
@@ -34,15 +43,15 @@ class PowerStackDetailEntry(TypedDict):
     switch_available_power: int
     num_switches: int
     num_power_supplies: int
-    stack_mode: str
-    stack_topology: str
+    stack_mode: NotRequired[str]
+    stack_topology: NotRequired[str]
     switch: SwitchPowerDetail
 
 
 class ShowStackPowerDetailResult(TypedDict):
     """Schema for 'show stack-power detail' parsed output."""
 
-    power_stacks: dict[str, PowerStackDetailEntry]
+    power_stacks: dict[PowerStackName, PowerStackDetailEntry]
 
 
 _SUMMARY_ROW = re.compile(
@@ -78,16 +87,19 @@ def _build_switch(
     port_status: dict[str, str],
     neighbors: dict[str, str],
 ) -> SwitchPowerDetail:
-    return SwitchPowerDetail(
+    switch = SwitchPowerDetail(
         switch_number=acc["switch_number"],
         power_budget=acc["power_budget"],
         power_allocated=acc["power_allocated"],
         low_port_priority_value=acc["low_port_priority_value"],
         high_port_priority_value=acc["high_port_priority_value"],
         switch_priority_value=acc["switch_priority_value"],
-        port_status=dict(port_status),
-        neighbor_on_port=dict(neighbors),
     )
+    if port_status:
+        switch["port_status"] = dict(port_status)
+    if neighbors:
+        switch["neighbor_on_port"] = dict(neighbors)
+    return switch
 
 
 @dataclass
@@ -140,8 +152,6 @@ def _add_summary_row(
         switch_available_power=int(match.group("sw_avail")),
         num_switches=int(match.group("num_sw")),
         num_power_supplies=int(match.group("num_ps")),
-        stack_mode="",
-        stack_topology="",
         switch=SwitchPowerDetail(
             switch_number=0,
             power_budget=0,
@@ -149,8 +159,6 @@ def _add_summary_row(
             low_port_priority_value=0,
             high_port_priority_value=0,
             switch_priority_value=0,
-            port_status={},
-            neighbor_on_port={},
         ),
     )
 
@@ -201,11 +209,11 @@ def _process_detail_line(state: _DetailParseState, line: str) -> None:
     if state.current_name is None or state.current_name not in state.power_stacks:
         return
 
-    if stripped.startswith("Stack mode:"):
+    if stripped.startswith("Stack mode:") and stripped != "Stack mode:":
         val = stripped.split(":", 1)[1].strip()
         state.power_stacks[state.current_name]["stack_mode"] = val
         return
-    if stripped.startswith("Stack topology:"):
+    if stripped.startswith("Stack topology:") and stripped != "Stack topology:":
         val = stripped.split(":", 1)[1].strip()
         state.power_stacks[state.current_name]["stack_topology"] = val
         return
@@ -233,7 +241,9 @@ def _parse_stack_power_detail_lines(
 
 
 @register(OS.CISCO_IOSXE, "show stack-power detail")
-class ShowStackPowerDetailParser(BaseParser[ShowStackPowerDetailResult]):
+class ShowStackPowerDetailParser(
+    BaseParser[ShowStackPowerDetailResult, "ShowStackPowerDetailResultWithNulls"]
+):
     """Parser for 'show stack-power detail' command."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(

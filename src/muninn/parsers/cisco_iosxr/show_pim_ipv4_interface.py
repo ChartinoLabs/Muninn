@@ -1,14 +1,20 @@
 """Parser for 'show pim ipv4 interface' command on Cisco IOS-XR."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_pim_ipv4_interface import (
+        ShowPimIpv4InterfaceResultWithNulls,
+    )
 
 
 class PimIpv4InterfaceEntry(TypedDict):
@@ -25,7 +31,7 @@ class PimIpv4InterfaceEntry(TypedDict):
 class ShowPimIpv4InterfaceResult(TypedDict):
     """Schema for 'show pim ipv4 interface' parsed output on IOS-XR."""
 
-    vrfs: dict[str, dict[str, PimIpv4InterfaceEntry]]
+    vrfs: dict[VrfName, dict[InterfaceName, PimIpv4InterfaceEntry]]
 
 
 # VRF section header: "PIM interfaces in VRF <name>"
@@ -43,12 +49,11 @@ _INTERFACE_PATTERN = re.compile(
     rf"(?P<dr_address>{IPV4_ADDRESS})\s*$"
 )
 
-# Default VRF name applied when no explicit VRF header has been seen yet.
-_DEFAULT_VRF = "default"
-
 
 @register(OS.CISCO_IOSXR, "show pim ipv4 interface")
-class ShowPimIpv4InterfaceParser(BaseParser["ShowPimIpv4InterfaceResult"]):
+class ShowPimIpv4InterfaceParser(
+    BaseParser["ShowPimIpv4InterfaceResult", "ShowPimIpv4InterfaceResultWithNulls"]
+):
     """Parser for 'show pim ipv4 interface' command on IOS-XR.
 
     Parses PIM IPv4 interface information including neighbor counts,
@@ -70,7 +75,7 @@ class ShowPimIpv4InterfaceParser(BaseParser["ShowPimIpv4InterfaceResult"]):
             canonical interface name.
 
         Raises:
-            ValueError: If no PIM interfaces found in output.
+            ValueError: If a row precedes its VRF heading or no rows are found.
         """
         vrfs: dict[str, dict[str, PimIpv4InterfaceEntry]] = {}
         current_vrf: str | None = None
@@ -88,14 +93,14 @@ class ShowPimIpv4InterfaceParser(BaseParser["ShowPimIpv4InterfaceResult"]):
             if row_match is None:
                 continue
 
-            vrf_name = current_vrf if current_vrf is not None else _DEFAULT_VRF
-            vrf_entries = vrfs.setdefault(vrf_name, {})
+            if current_vrf is None:
+                raise ValueError("PIM interface row before VRF heading")
 
             interface = canonical_interface_name(
                 row_match.group("interface"),
                 os=OS.CISCO_IOSXR,
             )
-            vrf_entries[interface] = PimIpv4InterfaceEntry(
+            vrfs[current_vrf][interface] = PimIpv4InterfaceEntry(
                 address=row_match.group("address"),
                 pim_enabled=row_match.group("pim_enabled") == "on",
                 neighbor_count=int(row_match.group("neighbor_count")),

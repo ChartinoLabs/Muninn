@@ -1,13 +1,19 @@
 """Parser for 'show spanning-tree summary' command on IOS and IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_spanning_tree_summary import (
+        ShowSpanningTreeSummaryResultWithNulls,
+    )
 
 _MODE_RE = re.compile(
     r"^Switch is in (?P<mode>\S+) mode(?:\s+\(.+\))?\s*$", re.IGNORECASE
@@ -58,6 +64,9 @@ _FEATURE_LABEL_MAP: dict[str, str] = {
 }
 
 
+MstInstance = Annotated[str, SchemaDoc("MST instance name, such as `MST0`.")]
+
+
 class StpDefaults(TypedDict):
     """Schema for global STP feature defaults."""
 
@@ -103,10 +112,10 @@ class ShowSpanningTreeSummaryResult(TypedDict):
 
     mode: str
     root_bridge_for: list[str]
-    defaults: StpDefaults
+    defaults: NotRequired[StpDefaults]
     pathcost_method: NotRequired[str]
-    vlans: dict[str, VlanCounts]
-    mst_instances: NotRequired[dict[str, VlanCounts]]
+    vlans: NotRequired[dict[VlanId, VlanCounts]]
+    mst_instances: NotRequired[dict[MstInstance, VlanCounts]]
     summary: NotRequired[VlanSummary]
 
 
@@ -200,7 +209,7 @@ def _try_instance_row(line: str, result: dict) -> bool:
     if match.group("kind") == "MST":
         rows, key = result.setdefault("mst_instances", {}), f"MST{number}"
     else:
-        rows, key = result["vlans"], number
+        rows, key = result.setdefault("vlans", {}), number
     rows[key] = {
         "blocking": int(match.group("blocking")),
         "listening": int(match.group("listening")),
@@ -238,7 +247,6 @@ def _try_summary_row(line: str) -> VlanSummary | None:
     if total_match is None:
         return None
     return {
-        "total_vlans": 0,
         "blocking": int(total_match.group("blocking")),
         "listening": int(total_match.group("listening")),
         "learning": int(total_match.group("learning")),
@@ -272,6 +280,11 @@ def _process_line(line: str, result: dict) -> None:
     summary = _try_summary_row(line)
     if summary is not None:
         result["summary"] = summary
+        # A bare Total closes an empty table without reporting a VLAN count.
+        if summary.get("total_vlans") == 0 or (
+            _TOTAL_ROW_RE.match(line) and result.get("mode", "").lower() != "mst"
+        ):
+            result.setdefault("vlans", {})
         return
 
     if _try_instance_row(line, result):
@@ -282,7 +295,9 @@ def _process_line(line: str, result: dict) -> None:
 
 @register(OS.CISCO_IOS, "show spanning-tree summary")
 @register(OS.CISCO_IOSXE, "show spanning-tree summary")
-class ShowSpanningTreeSummaryParser(BaseParser[ShowSpanningTreeSummaryResult]):
+class ShowSpanningTreeSummaryParser(
+    BaseParser[ShowSpanningTreeSummaryResult, "ShowSpanningTreeSummaryResultWithNulls"]
+):
     """Parser for 'show spanning-tree summary' on IOS and IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -307,10 +322,7 @@ class ShowSpanningTreeSummaryParser(BaseParser[ShowSpanningTreeSummaryResult]):
             ValueError: If required `mode` or `root_bridge_for` fields are
                 not present in the output.
         """
-        result: dict = {
-            "defaults": {},
-            "vlans": {},
-        }
+        result: dict = {"defaults": {}}
 
         for line in _join_wrapped_lines(output):
             if not line.strip():
@@ -325,4 +337,6 @@ class ShowSpanningTreeSummaryParser(BaseParser[ShowSpanningTreeSummaryResult]):
                 )
                 raise ValueError(msg)
 
+        if not result["defaults"]:
+            del result["defaults"]
         return cast(ShowSpanningTreeSummaryResult, result)

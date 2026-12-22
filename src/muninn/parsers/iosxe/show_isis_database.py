@@ -1,12 +1,22 @@
 """Parser for 'show isis database' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_isis_database import ShowIsisDatabaseResultWithNulls
+
+
+DatabaseLevel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
+LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
 
 
 class IsisLspEntry(TypedDict):
@@ -36,7 +46,7 @@ class IsisLspEntry(TypedDict):
 class IsisDatabaseInstance(TypedDict):
     """LSPs belonging to a single tag."""
 
-    levels: dict[str, dict[str, IsisLspEntry]]
+    levels: NotRequired[dict[DatabaseLevel, dict[LspId, IsisLspEntry]]]
 
 
 class ShowIsisDatabaseResult(TypedDict):
@@ -49,8 +59,8 @@ class ShowIsisDatabaseResult(TypedDict):
     """
 
     tag: NotRequired[str]
-    levels: NotRequired[dict[str, dict[str, IsisLspEntry]]]
-    instances: NotRequired[dict[str, IsisDatabaseInstance]]
+    levels: NotRequired[dict[DatabaseLevel, dict[LspId, IsisLspEntry]]]
+    instances: NotRequired[dict[IsisInstance, IsisDatabaseInstance]]
 
 
 # "Tag 1:" or "Tag 64512:" at start of output
@@ -102,8 +112,30 @@ def _build_lsp_entry(
     return lsp
 
 
+def _build_result(
+    instances: dict[str, IsisDatabaseInstance],
+    tag: str | None,
+    levels: dict[str, dict[str, IsisLspEntry]],
+) -> ShowIsisDatabaseResult:
+    """Include only printed tags and level tables."""
+    if len(instances) > 1:
+        for instance in instances.values():
+            if not instance["levels"]:
+                del instance["levels"]
+        return {"instances": instances}
+    if not levels:
+        msg = "No IS-IS LSP entries found in output"
+        raise ValueError(msg)
+
+    if tag is None:
+        return {"levels": levels}
+    return {"tag": tag, "levels": levels}
+
+
 @register(OS.CISCO_IOSXE, "show isis database")
-class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
+class ShowIsisDatabaseParser(
+    BaseParser["ShowIsisDatabaseResult", "ShowIsisDatabaseResultWithNulls"]
+):
     """Parser for 'show isis database' command on IOS-XE.
 
     Parses the IS-IS link state database summary listing LSP headers
@@ -131,7 +163,7 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
             ValueError: If no LSP entries found in output.
         """
         instances: dict[str, IsisDatabaseInstance] = {}
-        tag = "null"
+        tag: str | None = None
         levels: dict[str, dict[str, IsisLspEntry]] = {}
         current_level: str | None = None
 
@@ -177,10 +209,4 @@ class ShowIsisDatabaseParser(BaseParser["ShowIsisDatabaseResult"]):
                 )
                 levels[current_level][lsp_id] = lsp
 
-        if len(instances) > 1:
-            return {"instances": instances}
-        if not levels:
-            msg = "No IS-IS LSP entries found in output"
-            raise ValueError(msg)
-
-        return {"tag": tag, "levels": levels}
+        return _build_result(instances, tag, levels)

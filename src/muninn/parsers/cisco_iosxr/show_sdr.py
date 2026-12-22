@@ -1,12 +1,17 @@
 """Parser for 'show sdr' command on Cisco IOS-XR."""
 
-from typing import ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.cisco_iosxr.show_sdr import ShowSdrResultWithNulls
+
 
 # Sentinel values indicating absence of a meaningful value.
 _NA_SENTINELS = frozenset({"N/A", "n/a", "NA", ""})
@@ -22,11 +27,11 @@ class ShowSdrNodeEntry(TypedDict):
 
 
 # Dict keyed by node name (e.g. '0/RP0/CPU0') -> node details.
-ShowSdrResult = dict[str, ShowSdrNodeEntry]
+ShowSdrResult = dict[NodeLocation, ShowSdrNodeEntry]
 
 
 @register(OS.CISCO_IOSXR, "show sdr")
-class ShowSdrParser(BaseParser[ShowSdrResult]):
+class ShowSdrParser(BaseParser[ShowSdrResult, "ShowSdrResultWithNulls"]):
     """Parser for 'show sdr' on Cisco IOS-XR.
 
     Parses the Secure Domain Router (SDR) node table, returning a dict

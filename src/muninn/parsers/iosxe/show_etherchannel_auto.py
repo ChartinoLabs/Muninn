@@ -1,14 +1,22 @@
 """Parser for 'show etherchannel auto' command on Cisco IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_etherchannel_auto import (
+        ShowEtherchannelAutoResultWithNulls,
+    )
+
+GroupNumber = Annotated[str, SchemaDoc("EtherChannel group number.")]
 
 
 class MemberPort(TypedDict):
@@ -25,7 +33,7 @@ class PortChannelEntry(TypedDict):
     port_channel_status: str
     layer: str
     protocol: NotRequired[str]
-    members: NotRequired[dict[str, MemberPort]]
+    members: NotRequired[dict[InterfaceName, MemberPort]]
 
 
 class ShowEtherchannelAutoResult(TypedDict):
@@ -33,7 +41,7 @@ class ShowEtherchannelAutoResult(TypedDict):
 
     num_channel_groups: int
     num_aggregators: int
-    port_channels: dict[str, PortChannelEntry]
+    port_channels: NotRequired[dict[GroupNumber, PortChannelEntry]]
 
 
 _STATUS_MAP: dict[str, str] = {
@@ -161,7 +169,9 @@ def _validate_required_fields(
 
 
 @register(OS.CISCO_IOSXE, "show etherchannel auto")
-class ShowEtherchannelAutoParser(BaseParser[ShowEtherchannelAutoResult]):
+class ShowEtherchannelAutoParser(
+    BaseParser[ShowEtherchannelAutoResult, "ShowEtherchannelAutoResultWithNulls"]
+):
     """Parser for 'show etherchannel auto' on Cisco IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -188,12 +198,15 @@ class ShowEtherchannelAutoParser(BaseParser[ShowEtherchannelAutoResult]):
         num_aggregators: int | None = None
         port_channels: dict[str, PortChannelEntry] = {}
         current_group: str | None = None
+        table = False
 
         for line in output.splitlines():
             stripped = line.strip()
             if not stripped or SEPARATOR_DASH_SPACE_RE.match(stripped):
                 continue
 
+            if stripped.split()[:2] == ["Group", "Port-channel"]:
+                table = True
             match = _NUM_CHANNEL_GROUPS_RE.search(stripped)
             if match:
                 num_channel_groups = int(match.group("value"))
@@ -215,8 +228,10 @@ class ShowEtherchannelAutoParser(BaseParser[ShowEtherchannelAutoResult]):
 
         _validate_required_fields(num_channel_groups, num_aggregators)
 
-        return ShowEtherchannelAutoResult(
+        result = ShowEtherchannelAutoResult(
             num_channel_groups=cast(int, num_channel_groups),
             num_aggregators=cast(int, num_aggregators),
-            port_channels=port_channels,
         )
+        if table or port_channels or num_channel_groups == 0:
+            result["port_channels"] = port_channels
+        return result

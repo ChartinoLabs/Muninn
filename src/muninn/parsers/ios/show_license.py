@@ -1,18 +1,25 @@
 """Parser for 'show license' command on IOS and IOS-XE."""
 
 import re
-from typing import Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.ios.show_license import ShowLicenseResultWithNulls
 
 # Pattern to match the start of each license entry
 _INDEX_FEATURE = re.compile(r"^Index\s+(\d+)\s+Feature:\s+(\S+)")
 
 # Pattern to match key-value attribute lines
 _ATTRIBUTE = re.compile(r"^\s+(\S[\w ]*\S)\s*:\s+(.+)$")
+
+
+FeatureName = Annotated[str, SchemaDoc("Licensed feature name.")]
 
 
 class LicenseEntry(TypedDict):
@@ -31,7 +38,7 @@ class LicenseEntry(TypedDict):
 class ShowLicenseResult(TypedDict):
     """Schema for 'show license' parsed output."""
 
-    licenses: dict[str, LicenseEntry]
+    licenses: dict[FeatureName, LicenseEntry]
 
 
 # Maps raw attribute names to schema field names
@@ -47,7 +54,7 @@ _ATTR_MAP: dict[str, str] = {
 
 @register(OS.CISCO_IOSXE, "show license")
 @register(OS.CISCO_IOS, "show license")
-class ShowLicenseParser(BaseParser[ShowLicenseResult]):
+class ShowLicenseParser(BaseParser[ShowLicenseResult, "ShowLicenseResultWithNulls"]):
     """Parser for 'show license' command.
 
     Example output:

@@ -1,12 +1,17 @@
 """Parser for 'show redundancy history reverse' command on IOS-XE."""
 
 import re
-from typing import ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_redundancy_history_reverse import (
+        ShowRedundancyHistoryReverseResultWithNulls,
+    )
 
 _ENTRY_RE = re.compile(r"^(?P<timestamp>\d{2}:\d{2}:\d{2})\s+(?P<message>.+)$")
 
@@ -58,7 +63,10 @@ def _build_entry(timestamp: str, message: str) -> HistoryEntry:
 
 @register(OS.CISCO_IOSXE, "show redundancy history reverse")
 class ShowRedundancyHistoryReverseParser(
-    BaseParser[ShowRedundancyHistoryReverseResult],
+    BaseParser[
+        ShowRedundancyHistoryReverseResult,
+        "ShowRedundancyHistoryReverseResultWithNulls",
+    ],
 ):
     """Parser for 'show redundancy history reverse' on IOS-XE."""
 

@@ -1,14 +1,18 @@
 """Parser for 'show ip route ospf' command on IOS-XE."""
 
 import re
-from typing import ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_ip_route_ospf import ShowIpRouteOspfResultWithNulls
 
 # --- Type code to name mapping (OSPF-specific) ---
 _TYPE_MAP: dict[str, str] = {
@@ -70,7 +74,7 @@ class RouteEntry(TypedDict):
     """Schema for a single OSPF route entry."""
 
     network: str
-    mask: str
+    mask: NotRequired[str]
     type: NotRequired[str]
     type_code: NotRequired[str]
     next_hops: list[NextHopEntry]
@@ -80,7 +84,7 @@ class ShowIpRouteOspfResult(TypedDict):
     """Schema for 'show ip route ospf' parsed output."""
 
     vrf: str
-    routes: dict[str, RouteEntry]
+    routes: dict[Prefix, RouteEntry]
 
 
 def _is_age_token(token: str) -> bool:
@@ -114,7 +118,7 @@ def _normalize_prefix(network: str, last_classful: str) -> str:
     if last_classful and "/" in last_classful:
         mask = last_classful.split("/")[1]
         return f"{network}/{mask}"
-    return f"{network}/32"
+    return network
 
 
 def _is_codes_continuation(line: str) -> bool:
@@ -194,9 +198,10 @@ def _build_route_entry(
 
     entry: dict[str, object] = {
         "network": network,
-        "mask": mask,
         "next_hops": [hop],
     }
+    if mask:
+        entry["mask"] = mask
     if type_code:
         entry["type_code"] = type_code
         type_name = _TYPE_MAP.get(type_code)
@@ -285,7 +290,9 @@ def _parse_output(output: str) -> ShowIpRouteOspfResult:
 
 
 @register(OS.CISCO_IOSXE, "show ip route ospf")
-class ShowIpRouteOspfParser(BaseParser[ShowIpRouteOspfResult]):
+class ShowIpRouteOspfParser(
+    BaseParser[ShowIpRouteOspfResult, "ShowIpRouteOspfResultWithNulls"]
+):
     """Parser for 'show ip route ospf' on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
