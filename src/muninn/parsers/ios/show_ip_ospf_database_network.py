@@ -43,17 +43,16 @@ class AreaEntry(TypedDict):
 
 
 class ProcessEntry(TypedDict):
-    """Schema for 'show ip ospf database network' parsed output."""
+    """Network LSAs for one OSPF process."""
 
     router_id: str
-    process_id: int
     areas: NotRequired[dict[AreaId, AreaEntry]]
 
 
-class ShowIpOspfDatabaseNetworkResult(ProcessEntry):
-    """First process and any further processes keyed by ID."""
+class ShowIpOspfDatabaseNetworkResult(TypedDict):
+    """Network LSAs keyed by OSPF process ID."""
 
-    additional_processes: NotRequired[dict[OspfProcessId, ProcessEntry]]
+    processes: dict[OspfProcessId, ProcessEntry]
 
 
 _AREA_RE = re.compile(r"^\s*(?:Displaying )?Net Link States\s*\(Area (\S+)\)\s*$")
@@ -221,10 +220,8 @@ class ShowIpOspfDatabaseNetworkParser(
         processes: dict[str, ProcessEntry] = {}
         for router_id, pid, lines in split_processes(output):
             areas = _parse_lsa_blocks(lines)
-            processes[str(pid)] = ProcessEntry(router_id=router_id, process_id=pid)
+            process = ProcessEntry(router_id=router_id)
             if areas or any(_AREA_RE.match(line) for line in lines):
-                processes[str(pid)]["areas"] = areas
-        result = ShowIpOspfDatabaseNetworkResult(**processes.pop(next(iter(processes))))
-        if processes:
-            result["additional_processes"] = processes
-        return result
+                process["areas"] = areas
+            processes[str(pid)] = process
+        return ShowIpOspfDatabaseNetworkResult(processes=processes)
