@@ -91,6 +91,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "arista_eos/show_ip_route/001_bgp_connected_mixed/expected.json",
         "arista_eos/show_ip_route/002_ecmp_ospf_gateway/expected.json",
         # --- IOS ---
+        # Advertised paths for a prefix can share a next hop.
+        "ios/show_ip_bgp_neighbors_advertised-routes/001_basic/expected.json",
+        "ios/show_ip_bgp_neighbors_advertised-routes/002_same_next_hop/expected.json",
         # EIGRP paths include redistributed successors with no address or interface.
         "ios/show_ip_eigrp_topology/001_basic/expected.json",
         "ios/show_ip_eigrp_topology/002_multiple_as/expected.json",
@@ -111,6 +114,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_processes_memory_sorted/001_basic/expected.json",
         "ios/show_processes_memory_sorted/002_single_pool/expected.json",
         # --- IOS-XE ---
+        # Advertised paths for a prefix can share a next hop.
+        "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
+        "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",
+        "iosxe/show_ip_bgp_vpnv4_vrf_TEST-VPN_neighbors_10.169.197.252_advertised-routes/001_vrf/expected.json",
         # Multiple BGP paths for a prefix can share a next hop.
         "iosxe/show_bgp_all/001_basic/expected.json",
         "iosxe/show_bgp_all/001_live_device/expected.json",
