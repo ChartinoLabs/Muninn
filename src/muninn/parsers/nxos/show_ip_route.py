@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -52,13 +53,13 @@ class Route(TypedDict):
 class VrfRoutes(TypedDict):
     """Schema for routes within a VRF."""
 
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
 
 
 class ShowIpRouteResult(TypedDict):
     """Schema for 'show ip route' parsed output."""
 
-    vrfs: dict[str, VrfRoutes]
+    vrfs: dict[VrfName, VrfRoutes]
 
 
 # VRF header line: IP Route Table for VRF "name"

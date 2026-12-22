@@ -1,15 +1,20 @@
 """Parser for 'show ip bgp summary' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_ip_bgp_summary import ShowIpBgpSummaryResultWithNulls
+
+RemoteAs = Annotated[
+    str, SchemaDoc("Remote AS number of another neighbor listed at the same address.")
+]
 
 
 class MemoryNetworkEntries(TypedDict):
@@ -78,7 +83,9 @@ class NeighborEntry(TypedDict):
     out_queue: int
     up_down: str
     state: str
-    state_pfxrcd: str
+    state_pfxrcd: Annotated[
+        str, SchemaDoc("BGP session state or number of prefixes received.")
+    ]
 
 
 class AddressFamilyEntry(TypedDict):
@@ -95,14 +102,16 @@ class AddressFamilyEntry(TypedDict):
     peak_time: NotRequired[str]
     peak_age: NotRequired[str]
     activity: NotRequired[ActivityInfo]
-    neighbors: NotRequired[dict[str, NeighborEntry]]
-    additional_neighbors: NotRequired[dict[str, dict[str, NeighborEntry]]]
+    neighbors: NotRequired[dict[NeighborAddress, NeighborEntry]]
+    additional_neighbors: NotRequired[
+        dict[NeighborAddress, dict[RemoteAs, NeighborEntry]]
+    ]
 
 
 class ShowIpBgpSummaryResult(TypedDict):
     """Schema for 'show ip bgp summary' parsed output."""
 
-    address_families: dict[str, AddressFamilyEntry]
+    address_families: dict[AddressFamily, AddressFamilyEntry]
 
 
 # --- Header patterns ---

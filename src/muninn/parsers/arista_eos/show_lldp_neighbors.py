@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -25,7 +26,7 @@ class LldpNeighborEntry(TypedDict):
 class ShowLldpNeighborsResult(TypedDict):
     """Schema for 'show lldp neighbors' parsed output on Arista EOS."""
 
-    neighbors: dict[str, dict[str, LldpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, LldpNeighborEntry]]
 
 
 # Arista EOS LLDP neighbor table format:
