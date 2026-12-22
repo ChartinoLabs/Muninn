@@ -1,16 +1,22 @@
 """Parser for 'show ipv6 interface' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_interface import ShowIpv6InterfaceResultWithNulls
+
+
+GlobalAddress = Annotated[
+    str, SchemaDoc("Global IPv6 address assigned to the interface.")
+]
 
 
 class GlobalUnicastAddress(TypedDict):
@@ -27,7 +33,7 @@ class Ipv6InterfaceEntry(TypedDict):
     line_protocol: str
     ipv6_status: NotRequired[str]
     link_local_address: NotRequired[str]
-    global_unicast_addresses: NotRequired[dict[str, GlobalUnicastAddress]]
+    global_unicast_addresses: NotRequired[dict[GlobalAddress, GlobalUnicastAddress]]
     multicast_groups: NotRequired[list[str]]
     mtu: NotRequired[int]
     vrf: NotRequired[str]
@@ -50,7 +56,7 @@ class Ipv6InterfaceEntry(TypedDict):
 class ShowIpv6InterfaceResult(TypedDict):
     """Schema for 'show ipv6 interface' parsed output."""
 
-    interfaces: dict[str, Ipv6InterfaceEntry]
+    interfaces: dict[InterfaceName, Ipv6InterfaceEntry]
 
 
 # "GigabitEthernet2 is up, line protocol is up"

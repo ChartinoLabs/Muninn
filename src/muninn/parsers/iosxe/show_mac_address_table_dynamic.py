@@ -1,11 +1,12 @@
 """Parser for 'show mac address-table dynamic' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,9 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_mac_address_table_dynamic import (
         ShowMacAddressTableDynamicResultWithNulls,
     )
+
+
+MacAddress = Annotated[str, SchemaDoc("MAC address as printed.")]
 
 
 class MacAddressEntry(TypedDict):
@@ -25,13 +29,13 @@ class MacAddressEntry(TypedDict):
 class VlanMacs(TypedDict):
     """Schema for MAC addresses within a VLAN."""
 
-    macs: dict[str, MacAddressEntry]
+    macs: dict[MacAddress, MacAddressEntry]
 
 
 class ShowMacAddressTableDynamicResult(TypedDict):
     """Schema for 'show mac address-table dynamic' parsed output."""
 
-    vlans: dict[str, VlanMacs]
+    vlans: dict[VlanId, VlanMacs]
 
 
 @register(OS.CISCO_IOSXE, "show mac address-table dynamic")

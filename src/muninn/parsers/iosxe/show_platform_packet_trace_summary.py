@@ -1,11 +1,12 @@
 """Parser for 'show platform packet-trace summary' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,9 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_packet_trace_summary import (
         ShowPlatformPacketTraceSummaryResultWithNulls,
     )
+
+
+PacketNumber = Annotated[str, SchemaDoc("Packet number from the trace.")]
 
 
 class ReasonEntry(TypedDict):
@@ -34,7 +38,7 @@ class PacketTraceEntry(TypedDict):
 class ShowPlatformPacketTraceSummaryResult(TypedDict):
     """Schema for 'show platform packet-trace summary' parsed output."""
 
-    packets: dict[str, PacketTraceEntry]
+    packets: dict[PacketNumber, PacketTraceEntry]
 
 
 # Header line that should be skipped during parsing.

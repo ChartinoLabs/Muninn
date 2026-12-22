@@ -1,12 +1,13 @@
 """Parser for 'show mpls forwarding-table' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,9 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_mpls_forwarding_table import (
         ShowMplsForwardingTableResultWithNulls,
     )
+
+
+LocalLabel = Annotated[str, SchemaDoc("Local MPLS label.")]
 
 
 class MplsForwardingPath(TypedDict):
@@ -34,7 +38,7 @@ class MplsForwardingEntry(TypedDict):
     paths: list[MplsForwardingPath]
 
 
-ShowMplsForwardingTableResult = dict[str, MplsForwardingEntry]
+ShowMplsForwardingTableResult = dict[LocalLabel, MplsForwardingEntry]
 
 
 # Start of a table row; the local label is blank on extra paths.

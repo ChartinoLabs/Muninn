@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -18,12 +18,20 @@ from muninn.parsers.iosxe.show_mpls_ldp_neighbor import (
     _tcp_connection,
 )
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_mpls_ldp_neighbor_detail import (
         ShowMplsLdpNeighborDetailResultWithNulls,
     )
+
+
+TargetAddress = Annotated[str, SchemaDoc("Target IPv4 address of the targeted hello.")]
+PeerId = Annotated[
+    str,
+    SchemaDoc("Peer LDP router ID and label space ID separated by a colon."),
+]
 
 
 class LdpPassword(TypedDict):
@@ -52,8 +60,8 @@ class LdpTargetedDetailDiscovery(LdpTargetedDiscovery):
 class LdpDetailDiscoverySources(TypedDict):
     """LDP discovery sources for a neighbor, with hello timers."""
 
-    interfaces: NotRequired[dict[str, LdpInterfaceDetailDiscovery]]
-    targeted: NotRequired[dict[str, LdpTargetedDetailDiscovery]]
+    interfaces: NotRequired[dict[LocalInterface, LdpInterfaceDetailDiscovery]]
+    targeted: NotRequired[dict[TargetAddress, LdpTargetedDetailDiscovery]]
 
 
 class LdpSessionProtection(TypedDict):
@@ -90,7 +98,7 @@ class LdpNeighborDetailEntry(TypedDict):
     capabilities_received: NotRequired[list[str]]
 
 
-ShowMplsLdpNeighborDetailResult = dict[str, LdpNeighborDetailEntry]
+ShowMplsLdpNeighborDetailResult = dict[PeerId, LdpNeighborDetailEntry]
 
 
 # Password: not required, none, in use

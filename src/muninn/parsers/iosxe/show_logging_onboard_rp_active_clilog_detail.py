@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -18,6 +19,9 @@ if TYPE_CHECKING:
 # ---------------------------------------------------------------------------
 # TypedDict schemas
 # ---------------------------------------------------------------------------
+
+
+Command = Annotated[str, SchemaDoc("CLI command text.")]
 
 
 class SummaryEntry(TypedDict):
@@ -41,8 +45,8 @@ class ShowLoggingOnboardRpActiveClilogDetailResult(TypedDict):
         continuous: Timestamped command entries keyed by sequence number.
     """
 
-    summary: NotRequired[dict[str, SummaryEntry]]
-    continuous: NotRequired[dict[str, ContinuousEntry]]
+    summary: NotRequired[dict[Command, SummaryEntry]]
+    continuous: NotRequired[dict[SequenceNumber, ContinuousEntry]]
 
 
 # ---------------------------------------------------------------------------

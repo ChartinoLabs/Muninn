@@ -1,15 +1,28 @@
 """Parse IOS-XE 'show ipv6 route summary' output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_route_summary import RouteSummaryWithNulls
+
+
+RouteType = Annotated[
+    str, SchemaDoc("Route type in lowercase with words separated by underscores.")
+]
+RouteSource = Annotated[str, SchemaDoc("Route source, such as `connected` or `ND`.")]
+RoutingProtocol = Annotated[str, SchemaDoc("Routing protocol name.")]
+RoutingProcess = Annotated[
+    str, SchemaDoc("Routing process ID or autonomous system number.")
+]
+PrefixLength = Annotated[str, SchemaDoc("Prefix length including the leading slash.")]
+TableName = Annotated[str, SchemaDoc("IPv6 routing table name.")]
 
 
 class RouteCounts(TypedDict):
@@ -18,7 +31,7 @@ class RouteCounts(TypedDict):
     networks: int
     overhead: int
     memory_bytes: int
-    breakdown: NotRequired[dict[str, int]]
+    breakdown: NotRequired[dict[RouteType, int]]
 
 
 class RouteTable(TypedDict):
@@ -28,16 +41,16 @@ class RouteTable(TypedDict):
     scope: str
     entries: int
     maximum_paths: NotRequired[int]
-    sources: NotRequired[dict[str, RouteCounts]]
-    processes: NotRequired[dict[str, dict[str, RouteCounts]]]
+    sources: NotRequired[dict[RouteSource, RouteCounts]]
+    processes: NotRequired[dict[RoutingProtocol, dict[RoutingProcess, RouteCounts]]]
     total: NotRequired[RouteCounts]
-    prefix_lengths: NotRequired[dict[str, int]]
+    prefix_lengths: NotRequired[dict[PrefixLength, int]]
 
 
 class RouteSummary(TypedDict):
     """IPv6 summaries by table name."""
 
-    tables: dict[str, RouteTable]
+    tables: dict[TableName, RouteTable]
 
 
 _HEADER = re.compile(

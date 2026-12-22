@@ -2,15 +2,23 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_isis_flex_algo import ShowIsisFlexAlgoResultWithNulls
+
+
+Level = Annotated[str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")]
+InstanceName = Annotated[str, SchemaDoc("IS-IS instance name or number.")]
+AlgorithmId = Annotated[
+    str, SchemaDoc("Flex-Algo ID or `database` for the database summary.")
+]
 
 
 class FlexAlgoLevelDefinition(TypedDict):
@@ -32,7 +40,7 @@ class FlexAlgoLevelDefinition(TypedDict):
 class FlexAlgoDefinition(TypedDict):
     """Schema for a Flex-Algo definition with per-level details."""
 
-    levels: NotRequired[dict[str, FlexAlgoLevelDefinition]]
+    levels: NotRequired[dict[Level, FlexAlgoLevelDefinition]]
     local_priority: NotRequired[int]
     frr_disabled: NotRequired[bool]
     microloop_avoidance_disabled: NotRequired[bool]
@@ -43,13 +51,13 @@ class FlexAlgoDatabase(TypedDict):
 
     flex_algo_count: int
     use_delay_metric_advertisement: NotRequired[str]
-    delay_metric_levels: NotRequired[dict[str, str]]
+    delay_metric_levels: NotRequired[dict[Level, str]]
 
 
 class ShowIsisFlexAlgoResult(TypedDict):
     """Schema for 'show isis flex-algo' parsed output."""
 
-    tags: dict[str, dict[str, FlexAlgoDatabase | FlexAlgoDefinition]]
+    tags: dict[InstanceName, dict[AlgorithmId, FlexAlgoDatabase | FlexAlgoDefinition]]
 
 
 _TAG_PATTERN = re.compile(r"^Tag\s+(?P<tag>\S+):$")

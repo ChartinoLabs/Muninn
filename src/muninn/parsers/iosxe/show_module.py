@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import ModuleNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -42,7 +43,7 @@ class ShowModuleResult(TypedDict):
     """Schema for 'show module' parsed output."""
 
     chassis_type: NotRequired[str]
-    modules: dict[str, ModuleEntry]
+    modules: dict[ModuleNumber, ModuleEntry]
     chassis: NotRequired[ChassisInfo]
 
 

@@ -1,11 +1,12 @@
 """Parse IOS-XE show monitor capture output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,6 +16,9 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_monitor_capture import (
         ShowMonitorCaptureResultWithNulls,
     )
+
+
+CaptureName = Annotated[str, SchemaDoc("Packet capture name.")]
 
 
 class Capture(TypedDict):
@@ -42,7 +46,7 @@ class Capture(TypedDict):
 class ShowMonitorCaptureResult(TypedDict):
     """Capture sessions by name."""
 
-    captures: dict[str, Capture]
+    captures: dict[CaptureName, Capture]
     load: NotRequired[CpuLoad]
     time_source: NotRequired[str]
 

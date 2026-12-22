@@ -2,15 +2,19 @@
 
 import re
 from io import StringIO
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_memory import ShowMemoryResultWithNulls
+
+
+PoolName = Annotated[str, SchemaDoc("Memory pool name.")]
 
 
 class MemoryPool(TypedDict):
@@ -26,7 +30,7 @@ class MemoryPool(TypedDict):
 class ShowMemoryResult(TypedDict):
     """One row per named pool and optional dynamic heap statistics."""
 
-    pools: dict[str, MemoryPool]
+    pools: dict[PoolName, MemoryPool]
     dynamic_heap_limit_mb: NotRequired[int]
     dynamic_heap_used_mb: NotRequired[int]
 

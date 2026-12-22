@@ -1,11 +1,12 @@
 """Parser for 'show macsec statistics interface <interface>' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,13 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_macsec_statistics_interface import (
         ShowMacsecStatisticsInterfaceResultWithNulls,
     )
+
+
+AssociationNumber = Annotated[str, SchemaDoc("Transmit security association number.")]
+ReceiveAssociation = Annotated[
+    str,
+    SchemaDoc("Secure channel ID and receive association number separated by a slash."),
+]
 
 
 class SecYCounters(TypedDict, total=False):
@@ -80,8 +88,8 @@ class ShowMacsecStatisticsInterfaceResult(TypedDict):
     secy_counters: NotRequired[SecYCounters]
     controlled_port_counters: NotRequired[ControlledPortCounters]
     transmit_sc_counters: NotRequired[TransmitSCCounters]
-    transmit_sa_counters: NotRequired[dict[str, TransmitSACounters]]
-    receive_sa_counters: NotRequired[dict[str, ReceiveSACounters]]
+    transmit_sa_counters: NotRequired[dict[AssociationNumber, TransmitSACounters]]
+    receive_sa_counters: NotRequired[dict[ReceiveAssociation, ReceiveSACounters]]
 
 
 # Section header patterns

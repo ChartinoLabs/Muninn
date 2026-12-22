@@ -1,17 +1,30 @@
 """Parse IOS-XE show ipv6 eigrp topology."""
 
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios.show_ip_eigrp_topology import parse_routes, split_as_sections
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_eigrp_topology import (
         ShowIpv6EigrpTopologyResultWithNulls,
     )
+
+
+PathInterface = Annotated[
+    str, SchemaDoc("Outgoing interface name or `-` when no interface is shown.")
+]
+NextHop = Annotated[
+    str,
+    SchemaDoc(
+        "Next-hop address or route origin, such as `Connected` or `+Redistributed`."
+    ),
+]
+AutonomousSystemNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
 class PathMetrics(TypedDict):
@@ -27,20 +40,20 @@ class Route(TypedDict):
     successor_count: int
     feasible_distance: NotRequired[int]
     tag: NotRequired[int]
-    paths: NotRequired[dict[str, dict[str, PathMetrics]]]
+    paths: NotRequired[dict[PathInterface, dict[NextHop, PathMetrics]]]
 
 
 class AutonomousSystem(TypedDict):
     """Routes in one EIGRP autonomous system."""
 
     router_id: str
-    routes: dict[str, Route]
+    routes: dict[Prefix, Route]
 
 
 class ShowIpv6EigrpTopologyResult(TypedDict):
     """Fields reported by show ipv6 eigrp topology."""
 
-    autonomous_systems: dict[str, AutonomousSystem]
+    autonomous_systems: dict[AutonomousSystemNumber, AutonomousSystem]
 
 
 @register(OS.CISCO_IOSXE, r"show ipv6 eigrp topology")

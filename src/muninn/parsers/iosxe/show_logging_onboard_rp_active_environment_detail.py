@@ -1,18 +1,25 @@
 """Parser for 'show logging onboard rp active environment detail' on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_logging_onboard_rp_active_environment_detail import (
         ShowLoggingOnboardRpActiveEnvironmentDetailResultWithNulls,
     )
+
+
+Timestamp = Annotated[
+    str,
+    SchemaDoc("Date and time separated by a space, with a numeric suffix for repeats."),
+]
 
 
 class HardwareInfo(TypedDict):
@@ -51,8 +58,8 @@ class ContinuousEntry(TypedDict):
 class ShowLoggingOnboardRpActiveEnvironmentDetailResult(TypedDict):
     """Schema for 'show logging onboard rp active environment detail' output."""
 
-    summary: NotRequired[dict[str, SummaryEntry]]
-    continuous: NotRequired[dict[str, ContinuousEntry]]
+    summary: NotRequired[dict[Timestamp, SummaryEntry]]
+    continuous: NotRequired[dict[Timestamp, ContinuousEntry]]
 
 
 # Section headers

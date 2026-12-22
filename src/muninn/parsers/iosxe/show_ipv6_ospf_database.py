@@ -1,11 +1,12 @@
 """Parser for 'show ipv6 ospf database' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import AdvertisingRouter, AreaId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,15 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_ospf_database import (
         ShowIpv6OspfDatabaseResultWithNulls,
     )
+
+
+LsaId = Annotated[
+    str, SchemaDoc("Fragment ID, link ID or prefix from the column after Seq#.")
+]
+LsaType = Annotated[
+    str, SchemaDoc("LSA type in lowercase with underscores in place of spaces.")
+]
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class Ospfv3LsaEntry(TypedDict):
@@ -31,21 +41,21 @@ class Ospfv3LsaEntry(TypedDict):
 
 
 # Advertising router -> link-state ID (prefix, link ID or fragment ID) -> LSA
-LsaTable = dict[str, dict[str, Ospfv3LsaEntry]]
+LsaTable = dict[AdvertisingRouter, dict[LsaId, Ospfv3LsaEntry]]
 
 
 class Ospfv3ProcessEntry(TypedDict):
     """Schema for an OSPFv3 process."""
 
     router_id: str
-    areas: NotRequired[dict[str, dict[str, LsaTable]]]
+    areas: NotRequired[dict[AreaId, dict[LsaType, LsaTable]]]
     as_external: NotRequired[LsaTable]
 
 
 class ShowIpv6OspfDatabaseResult(TypedDict):
     """Schema for 'show ipv6 ospf database' parsed output."""
 
-    processes: dict[str, Ospfv3ProcessEntry]
+    processes: dict[ProcessId, Ospfv3ProcessEntry]
 
 
 _PROCESS_RE = re.compile(

@@ -5,17 +5,23 @@ Note: The command contains a typo in the actual IOS-XE CLI — it is
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_software_infractructure_inject import (
         ShowPlatformSoftwareInfractructureInjectResultWithNulls,
     )
+
+
+FeatureName = Annotated[
+    str, SchemaDoc("Feature name in lowercase with words separated by underscores.")
+]
 
 
 class L3Statistics(TypedDict):
@@ -76,7 +82,7 @@ class ShowPlatformSoftwareInfractructureInjectResult(TypedDict):
     """Schema for 'show platform software infractructure inject' output."""
 
     l3_statistics: NotRequired[L3Statistics]
-    per_feature_statistics: NotRequired[dict[str, int]]
+    per_feature_statistics: NotRequired[dict[FeatureName, int]]
     l2_statistics: NotRequired[L2Statistics]
 
 

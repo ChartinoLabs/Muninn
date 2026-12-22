@@ -1,17 +1,24 @@
 """Parser for 'show isis database detail' command on Cisco IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_isis_database_detail import (
         ShowIsisDatabaseDetailResultWithNulls,
     )
+
+
+DatabaseLevel = Annotated[
+    str, SchemaDoc("IS-IS level label, either `Level-1` or `Level-2`.")
+]
+LspId = Annotated[str, SchemaDoc("IS-IS link state packet ID.")]
 
 
 class IsisIsNeighborEntry(TypedDict):
@@ -125,7 +132,7 @@ class ShowIsisDatabaseDetailResult(TypedDict):
     """
 
     tag: NotRequired[str]
-    levels: dict[str, dict[str, IsisLspEntry]]
+    levels: dict[DatabaseLevel, dict[LspId, IsisLspEntry]]
 
 
 # "Tag 64512:" at start of output

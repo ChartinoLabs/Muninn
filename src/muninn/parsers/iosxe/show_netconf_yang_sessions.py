@@ -1,17 +1,21 @@
 """Parser for 'show netconf-yang sessions' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_netconf_yang_sessions import (
         ShowNetconfYangSessionsResultWithNulls,
     )
+
+
+SessionId = Annotated[str, SchemaDoc("NETCONF session ID.")]
 
 
 class NetconfYangSessionEntry(TypedDict):
@@ -27,7 +31,7 @@ class ShowNetconfYangSessionsResult(TypedDict):
     """Schema for 'show netconf-yang sessions' parsed output."""
 
     session_count: NotRequired[int]
-    sessions: dict[str, NetconfYangSessionEntry]
+    sessions: dict[SessionId, NetconfYangSessionEntry]
 
 
 _SESSION_COUNT_PATTERN = re.compile(

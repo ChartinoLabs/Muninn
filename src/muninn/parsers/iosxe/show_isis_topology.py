@@ -1,16 +1,26 @@
 """Parser for 'show isis topology' command on Cisco IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_isis_topology import ShowIsisTopologyResultWithNulls
+
+
+InstanceTag = Annotated[
+    str, SchemaDoc("IS-IS instance tag or `null` for an untagged process.")
+]
+TopologyTable = Annotated[
+    str, SchemaDoc("Topology ID and IS-IS level, such as `TID 0 (level-1)`.")
+]
+TopologySystem = Annotated[str, SchemaDoc("IS-IS system ID or hostname.")]
 
 
 class IsisTopologyPath(TypedDict):
@@ -29,7 +39,7 @@ class IsisTopologySystem(TypedDict):
     """
 
     is_local: bool
-    paths: dict[str, IsisTopologyPath]
+    paths: dict[InterfaceName, IsisTopologyPath]
 
 
 class ShowIsisTopologyResult(TypedDict):
@@ -41,7 +51,9 @@ class ShowIsisTopologyResult(TypedDict):
     interface.
     """
 
-    tags: dict[str, dict[str, dict[str, IsisTopologySystem]]]
+    tags: dict[
+        InstanceTag, dict[TopologyTable, dict[TopologySystem, IsisTopologySystem]]
+    ]
     total_path_count: NotRequired[int]
 
 

@@ -1,15 +1,23 @@
 """Parse IOS-XE 'show key chain' output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_key_chain import KeyChainResultWithNulls
+
+
+MktField = Annotated[str, SchemaDoc("TCP master key tuple field, such as `send_id`.")]
+KeyId = Annotated[
+    str, SchemaDoc("Key identifier as printed, including any leading zeros.")
+]
+ChainName = Annotated[str, SchemaDoc("Key chain name.")]
 
 
 class Lifetime(TypedDict):
@@ -32,7 +40,7 @@ class Key(TypedDict):
     recv_id: NotRequired[int]
     include_tcp_options: NotRequired[bool]
     accept_ao_mismatch: NotRequired[bool]
-    mkt: NotRequired[dict[str, int | bool]]
+    mkt: NotRequired[dict[MktField, int | bool]]
 
 
 class KeyChain(TypedDict):
@@ -40,13 +48,13 @@ class KeyChain(TypedDict):
 
     type: NotRequired[str]
     preferred_mkt_id: NotRequired[int]
-    keys: NotRequired[dict[str, Key]]
+    keys: NotRequired[dict[KeyId, Key]]
 
 
 class KeyChainResult(TypedDict):
     """Key chains by name."""
 
-    key_chains: dict[str, KeyChain]
+    key_chains: dict[ChainName, KeyChain]
 
 
 _LIFETIME = re.compile(

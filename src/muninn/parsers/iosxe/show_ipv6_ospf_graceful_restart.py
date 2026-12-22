@@ -1,17 +1,21 @@
 """Parse IOS-XE show ipv6 ospf graceful-restart."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_ospf_graceful_restart import (
         ShowIpv6OspfGracefulRestartResultWithNulls,
     )
+
+
+ProcessId = Annotated[str, SchemaDoc("OSPF process name or number.")]
 
 
 class RestartProcess(TypedDict):
@@ -26,7 +30,7 @@ class RestartProcess(TypedDict):
 class ShowIpv6OspfGracefulRestartResult(TypedDict):
     """Fields reported by show ipv6 ospf graceful-restart."""
 
-    processes: dict[str, RestartProcess]
+    processes: dict[ProcessId, RestartProcess]
 
 
 @register(OS.CISCO_IOSXE, r"show ipv6 ospf graceful-restart")

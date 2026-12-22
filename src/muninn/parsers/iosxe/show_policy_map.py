@@ -1,15 +1,21 @@
 """Parser for 'show policy-map' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_policy_map import ShowPolicyMapResultWithNulls
+
+
+WredClass = Annotated[str, SchemaDoc("Class value from the WRED threshold table.")]
+ClassName = Annotated[str, SchemaDoc("Class map name.")]
+PolicyMapName = Annotated[str, SchemaDoc("Policy map name.")]
 
 
 class PoliceEntry(TypedDict):
@@ -73,7 +79,7 @@ class WredEntry(TypedDict):
 
     type: str
     exponential_weight: int
-    classes: NotRequired[dict[str, WredClassEntry]]
+    classes: NotRequired[dict[WredClass, WredClassEntry]]
 
 
 class ClassEntry(TypedDict):
@@ -91,13 +97,13 @@ class ClassEntry(TypedDict):
 class PolicyMapEntry(TypedDict):
     """Schema for a single policy-map."""
 
-    classes: NotRequired[dict[str, ClassEntry]]
+    classes: NotRequired[dict[ClassName, ClassEntry]]
 
 
 class ShowPolicyMapResult(TypedDict):
     """Schema for 'show policy-map' parsed output."""
 
-    policy_maps: dict[str, PolicyMapEntry]
+    policy_maps: dict[PolicyMapName, PolicyMapEntry]
 
 
 _POLICY_MAP_RE = re.compile(r"^\s*Policy Map (?P<name>\S+)\s*$")

@@ -1,18 +1,22 @@
 """Parser for 'show platform software nat ipalias' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_software_nat_ipalias import (
         ShowPlatformSoftwareNatIpaliasResultWithNulls,
     )
+
+
+AliasAddress = Annotated[str, SchemaDoc("IPv4 address of the NAT alias.")]
 
 
 class IpAliasEntry(TypedDict):
@@ -24,7 +28,7 @@ class IpAliasEntry(TypedDict):
 class ShowPlatformSoftwareNatIpaliasResult(TypedDict):
     """Schema for 'show platform software nat ipalias' parsed output."""
 
-    ip_address: dict[str, IpAliasEntry]
+    ip_address: dict[AliasAddress, IpAliasEntry]
 
 
 # Matches data lines: "80.0.0.11           0"

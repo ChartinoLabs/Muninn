@@ -2,15 +2,20 @@
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_macdb_summary import ShowMacdbSummaryResultWithNulls
+
+
+ClientOperation = Annotated[str, SchemaDoc("Client operation in lowercase.")]
+ClientName = Annotated[str, SchemaDoc("Registered client name.")]
 
 
 class ClientCounter(TypedDict):
@@ -56,12 +61,12 @@ class RegisteredClient(TypedDict):
 class ShowMacdbSummaryResult(TypedDict):
     """Schema for 'show macdb summary' parsed output."""
 
-    clients: NotRequired[dict[str, ClientCounter]]
+    clients: NotRequired[dict[ClientOperation, ClientCounter]]
     software: NotRequired[TableCounters]
     hardware: NotRequired[TableCounters]
     platform: NotRequired[PlatformCounters]
     registered_clients_count: int
-    registered_clients: NotRequired[dict[str, RegisteredClient]]
+    registered_clients: NotRequired[dict[ClientName, RegisteredClient]]
 
 
 # Lines like:

@@ -1,11 +1,12 @@
 """Parser for 'show network-clocks synchronization' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, Final, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Final, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,12 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_network_clocks_synchronization import (
         ShowNetworkClocksSynchronizationResultWithNulls,
     )
+
+
+SettingLabel = Annotated[str, SchemaDoc("Network clock setting label.")]
+ClockSource = Annotated[
+    str, SchemaDoc("Interface name or `Internal` for the internal clock.")
+]
 
 
 class NetworkClockInterfaceRow(TypedDict):
@@ -31,8 +38,8 @@ class NetworkClockInterfaceRow(TypedDict):
 class ShowNetworkClocksSynchronizationResult(TypedDict):
     """Schema for 'show network-clocks synchronization' parsed output."""
 
-    settings: NotRequired[dict[str, str]]
-    interfaces: NotRequired[dict[str, NetworkClockInterfaceRow]]
+    settings: NotRequired[dict[SettingLabel, str]]
+    interfaces: NotRequired[dict[ClockSource, NetworkClockInterfaceRow]]
 
 
 _ROW_RE = re.compile(

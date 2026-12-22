@@ -1,17 +1,21 @@
 """Parser for 'show platform software yang-management process' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_software_yang_management_process import (
         ShowPlatformSoftwareYangManagementProcessResultWithNulls,
     )
+
+
+ProcessName = Annotated[str, SchemaDoc("Process name.")]
 
 
 class ProcessEntry(TypedDict):
@@ -23,7 +27,7 @@ class ProcessEntry(TypedDict):
 class ShowPlatformSoftwareYangManagementProcessResult(TypedDict):
     """Schema for 'show platform software yang-management process' parsed output."""
 
-    processes: dict[str, ProcessEntry]
+    processes: dict[ProcessName, ProcessEntry]
 
 
 # confd            : Running

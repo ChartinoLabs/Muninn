@@ -1,17 +1,21 @@
 """Parser for 'show license summary' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_summary import (
         ShowLicenseSummaryResultWithNulls,
     )
+
+
+EntitlementTag = Annotated[str, SchemaDoc("License entitlement tag.")]
 
 
 class AccountInformation(TypedDict):
@@ -44,7 +48,7 @@ class ShowLicenseSummaryResult(TypedDict):
     """Schema for 'show license summary' parsed output."""
 
     account_information: NotRequired[AccountInformation]
-    license_usage: NotRequired[dict[str, LicenseUsageEntry]]
+    license_usage: NotRequired[dict[EntitlementTag, LicenseUsageEntry]]
 
 
 # --- Section header markers ---

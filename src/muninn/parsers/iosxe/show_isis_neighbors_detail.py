@@ -2,11 +2,12 @@
 
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -14,6 +15,17 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_isis_neighbors_detail import (
         ShowIsisNeighborsDetailResultWithNulls,
     )
+
+
+AdjacencySidValue = Annotated[str, SchemaDoc("Adjacency SID value.")]
+EndXSid = Annotated[
+    str, SchemaDoc("SRv6 End.X SID including the prefix length when shown.")
+]
+AdjacencyType = Annotated[str, SchemaDoc("IS-IS adjacency type, either `L1` or `L2`.")]
+InstanceTag = Annotated[
+    str, SchemaDoc("IS-IS instance tag or `null` for an untagged process.")
+]
+NeighborSystem = Annotated[str, SchemaDoc("Neighbor's IS-IS system ID or hostname.")]
 
 
 class AdjacencySid(TypedDict):
@@ -55,27 +67,27 @@ class IsisAdjacencyDetail(TypedDict):
     local_tid: NotRequired[list[int]]
     interface_name: NotRequired[str]
     neighbor_circuit_id: NotRequired[int]
-    adjacency_sids: NotRequired[dict[str, AdjacencySid]]
-    srv6_endx_sids: NotRequired[dict[str, Srv6EndxSid]]
+    adjacency_sids: NotRequired[dict[AdjacencySidValue, AdjacencySid]]
+    srv6_endx_sids: NotRequired[dict[EndXSid, Srv6EndxSid]]
     adj_sync: NotRequired[str]
 
 
 class IsisInterfaceDetail(TypedDict):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
-    adjacencies: dict[str, IsisAdjacencyDetail]
+    adjacencies: dict[AdjacencyType, IsisAdjacencyDetail]
 
 
 class IsisNeighborDetail(TypedDict):
     """Schema for an IS-IS neighbor, keyed by interface."""
 
-    interfaces: dict[str, IsisInterfaceDetail]
+    interfaces: dict[LocalInterface, IsisInterfaceDetail]
 
 
 class ShowIsisNeighborsDetailResult(TypedDict):
     """Schema for 'show isis neighbors detail' parsed output."""
 
-    tags: dict[str, dict[str, IsisNeighborDetail]]
+    tags: dict[InstanceTag, dict[NeighborSystem, IsisNeighborDetail]]
 
 
 _TAG_PATTERN = re.compile(r"^Tag\s+(?P<tag>\S+):$")

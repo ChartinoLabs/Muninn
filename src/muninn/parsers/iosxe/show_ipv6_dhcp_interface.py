@@ -1,11 +1,12 @@
 """Parser for 'show ipv6 dhcp interface' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -13,6 +14,9 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_dhcp_interface import (
         ShowIpv6DhcpInterfaceResultWithNulls,
     )
+
+
+ServerAddress = Annotated[str, SchemaDoc("DHCPv6 server's IPv6 address.")]
 
 
 class IaPdEntry(TypedDict):
@@ -55,7 +59,7 @@ class ClientInterfaceEntry(TypedDict):
     mode: str
     prefix_state: NotRequired[str]
     address_state: NotRequired[str]
-    known_servers: NotRequired[dict[str, KnownServerEntry]]
+    known_servers: NotRequired[dict[ServerAddress, KnownServerEntry]]
     prefix_name: NotRequired[str]
     prefix_rapid_commit: NotRequired[str]
     address_rapid_commit: NotRequired[str]
@@ -84,7 +88,7 @@ InterfaceEntry = ClientInterfaceEntry | ServerInterfaceEntry | RelayInterfaceEnt
 class ShowIpv6DhcpInterfaceResult(TypedDict):
     """Schema for 'show ipv6 dhcp interface' parsed output."""
 
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # -- Compiled regex patterns --------------------------------------------------
