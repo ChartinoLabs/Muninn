@@ -35,8 +35,6 @@ class StandbyRouterModel(MuninnModel):
 class HsrpGroupEntryModel(MuninnModel):
     """Schema for a single HSRP group entry."""
 
-    interface: str
-    group: int
     version: int
     address_family: str
     local_state: str | None = None
@@ -60,17 +58,19 @@ class HsrpGroupEntryModel(MuninnModel):
     ip_redundancy_name: str | None = None
 
 
+class HsrpInterfaceModel(MuninnModel):
+    """HSRP groups on one interface."""
+
+    groups: dict[
+        Annotated[str, SchemaDoc(text="HSRP group number.")], HsrpGroupEntryModel
+    ]
+
+
 class ShowHsrpAllModel(MuninnModel):
     """Schema for 'show hsrp all' parsed output."""
 
-    groups: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Interface name and HSRP group number separated by a slash."
-            ),
-        ],
-        HsrpGroupEntryModel,
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")], HsrpInterfaceModel
     ]
 
     @classmethod

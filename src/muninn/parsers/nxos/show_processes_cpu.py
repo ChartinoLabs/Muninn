@@ -12,12 +12,13 @@ from muninn.tags import ParserTag
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_processes_cpu import ShowProcessesCpuResultWithNulls
 
-ProcessKey = Annotated[str, SchemaDoc("Process ID and name separated by a slash.")]
+ProcessId = Annotated[str, SchemaDoc("Process ID.")]
 
 
 class ProcessEntry(TypedDict):
     """Schema for a single process entry."""
 
+    name: str
     runtime_ms: int
     invoked: int
     usecs: Annotated[int, SchemaDoc("Average CPU time per invocation in microseconds.")]
@@ -34,7 +35,7 @@ class ShowProcessesCpuResult(TypedDict):
     cpu_utilization_one_min: int
     cpu_utilization_five_min: int
     interrupt_percentage: int
-    processes: NotRequired[dict[ProcessKey, ProcessEntry]]
+    processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 @register(OS.CISCO_NXOS, "show processes cpu")
@@ -109,8 +110,8 @@ class ShowProcessesCpuParser(
                 table_found = True
             process_match = cls._PROCESS_PATTERN.match(line)
             if process_match:
-                name = process_match.group("process").strip()
                 entry: ProcessEntry = {
+                    "name": process_match.group("process").strip(),
                     "runtime_ms": int(process_match.group("runtime")),
                     "invoked": int(process_match.group("invoked")),
                     "usecs": int(process_match.group("usecs")),
@@ -124,7 +125,7 @@ class ShowProcessesCpuParser(
                     entry["tty"] = tty
 
                 pid = process_match.group("pid")
-                processes[f"{pid}/{name}"] = entry
+                processes[pid] = entry
 
         if not summary_found:
             msg = "No CPU utilization summary found in output"

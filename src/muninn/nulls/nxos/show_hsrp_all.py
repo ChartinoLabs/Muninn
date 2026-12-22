@@ -33,8 +33,6 @@ class StandbyRouterWithNulls(TypedDict):
 class HsrpGroupEntryWithNulls(TypedDict):
     """Schema for a single HSRP group entry."""
 
-    interface: str
-    group: int
     version: int
     address_family: str
     local_state: str | None
@@ -58,15 +56,17 @@ class HsrpGroupEntryWithNulls(TypedDict):
     ip_redundancy_name: str | None
 
 
+class HsrpInterfaceWithNulls(TypedDict):
+    """HSRP groups on one interface."""
+
+    groups: dict[
+        Annotated[str, SchemaDoc(text="HSRP group number.")], HsrpGroupEntryWithNulls
+    ]
+
+
 class ShowHsrpAllResultWithNulls(TypedDict):
     """Schema for 'show hsrp all' parsed output."""
 
-    groups: dict[
-        Annotated[
-            str,
-            SchemaDoc(
-                text="Interface name and HSRP group number separated by a slash."
-            ),
-        ],
-        HsrpGroupEntryWithNulls,
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")], HsrpInterfaceWithNulls
     ]
