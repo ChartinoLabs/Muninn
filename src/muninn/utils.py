@@ -51,7 +51,14 @@ _ARISTA_EOS_PREFIX_PATTERN = re.compile(
 # Platforms where netutils canonicalization is incorrect — these use their
 # own naming conventions (e.g. lo0, eth0, ge-0/0/0) that must not be rewritten.
 _NETUTILS_PASSTHROUGH_OSES = frozenset(
-    {OS.JUNIPER_JUNOS, OS.NOKIA_SROS, OS.PALOALTO_PANOS, OS.LINUX, OS.CISCO_ISE}
+    {
+        OS.JUNIPER_JUNOS,
+        OS.NOKIA_SROS,
+        OS.PALOALTO_PANOS,
+        OS.LINUX,
+        OS.CISCO_ISE,
+        OS.CISCO_VIPTELA,
+    }
 )
 
 

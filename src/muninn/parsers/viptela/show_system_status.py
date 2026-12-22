@@ -1,0 +1,229 @@
+"""Parse ``show system status`` on Cisco SD-WAN controllers (Viptela OS)."""
+
+import re
+from collections.abc import Callable
+from typing import ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.registry import register
+from muninn.tags import ParserTag
+
+
+class LoadAverage(TypedDict):
+    """Run-queue load averages."""
+
+    one_minute: float
+    five_minutes: float
+    fifteen_minutes: float
+
+
+class Memory(TypedDict):
+    """Memory usage in kB."""
+
+    total_kb: int
+    used_kb: int
+    free_kb: int
+    buffers_kb: NotRequired[int]
+    cache_kb: NotRequired[int]
+
+
+class Disk(TypedDict):
+    """One file system from a usage table, sizes in MB."""
+
+    section: NotRequired[str]
+    filesystem: str
+    size_mb: int
+    used_mb: int
+    available_mb: int
+    use_percent: int
+
+
+class ShowSystemStatusResult(TypedDict):
+    """Software, health, resource use and identity of the controller."""
+
+    version: NotRequired[str]
+    build: NotRequired[int]
+    logging_to_host: NotRequired[bool]
+    logging_to_disk: NotRequired[bool]
+    system_state: NotRequired[str]
+    system_state_detail: NotRequired[str]
+    fips_state: NotRequired[str]
+    last_reboot: NotRequired[str]
+    cpu_reported_reboot: NotRequired[str]
+    boot_loader_version: NotRequired[str]
+    uptime: NotRequired[str]
+    uptime_seconds: NotRequired[int]
+    current_time: NotRequired[str]
+    load_average: NotRequired[LoadAverage]
+    processes_total: NotRequired[int]
+    cpu_count: NotRequired[int]
+    cpu_user_percent: NotRequired[float]
+    cpu_system_percent: NotRequired[float]
+    cpu_idle_percent: NotRequired[float]
+    memory: NotRequired[Memory]
+    disks: NotRequired[dict[str, Disk]]
+    personality: NotRequired[str]
+    model_name: NotRequired[str]
+    services: NotRequired[str]
+    vmanaged: NotRequired[bool]
+    commit_pending: NotRequired[bool]
+    configuration_template: NotRequired[str]
+    policy_template: NotRequired[str]
+    policy_template_version: NotRequired[str]
+    chassis_serial_number: NotRequired[str]
+
+
+_LABEL_RE = re.compile(r"^(?P<label>[A-Za-z][A-Za-z .-]*?):\s+(?P<value>.*?)\s*$")
+_UPTIME_RE = re.compile(
+    r"(?P<d>\d+) days? (?P<h>\d+) hrs? (?P<m>\d+) min (?P<s>\d+) sec"
+)
+_LOAD_RE = re.compile(
+    r"1 minute: (?P<one>[\d.]+), 5 minutes: (?P<five>[\d.]+), "
+    r"15 minutes: (?P<fifteen>[\d.]+)"
+)
+_CPU_RE = re.compile(
+    r"(?P<user>[\d.]+)% user,\s+(?P<system>[\d.]+)% system,\s+(?P<idle>[\d.]+)% idle"
+)
+_MEMORY_RE = re.compile(
+    r"(?P<total>\d+)K total,\s+(?P<used>\d+)K used,\s+(?P<free>\d+)K free"
+)
+_BUFFERS_RE = re.compile(r"^\s+(?P<buffers>\d+)K buffers,\s+(?P<cache>\d+)K cache\s*$")
+_DISK_RE = re.compile(
+    r"^(?:(?P<section>[A-Za-z][A-Za-z ]*? usage):)?\s+(?P<fs>/\S+)\s+(?P<size>\d+)M"
+    r"\s+(?P<used>\d+)M\s+(?P<avail>\d+)M\s+(?P<pct>\d+)%\s+(?P<mount>/\S*)\s*$"
+)
+_HEADING_RE = re.compile(r"^(?P<section>[A-Za-z][A-Za-z ]*? usage):\s+Filesystem\b")
+# Values the device prints when a field has nothing to show.
+_EMPTY = {"None", "."}
+
+
+def _state(result: ShowSystemStatusResult, value: str) -> None:
+    state, _, detail = value.partition(".")
+    result["system_state"] = state.strip()
+    if detail.strip():
+        result["system_state_detail"] = detail.strip()
+
+
+def _uptime(result: ShowSystemStatusResult, value: str) -> None:
+    result["uptime"] = value
+    if match := _UPTIME_RE.search(value):
+        d, h, m, s = (int(match[k]) for k in "dhms")
+        result["uptime_seconds"] = ((d * 24 + h) * 60 + m) * 60 + s
+
+
+def _load(result: ShowSystemStatusResult, value: str) -> None:
+    if match := _LOAD_RE.search(value):
+        result["load_average"] = LoadAverage(
+            one_minute=float(match["one"]),
+            five_minutes=float(match["five"]),
+            fifteen_minutes=float(match["fifteen"]),
+        )
+
+
+def _total(value: str) -> int | None:
+    match = re.match(r"(\d+) total", value)
+    return int(match[1]) if match else None
+
+
+def _processes(result: ShowSystemStatusResult, value: str) -> None:
+    if (total := _total(value)) is not None:
+        result["processes_total"] = total
+
+
+def _cpus(result: ShowSystemStatusResult, value: str) -> None:
+    if (total := _total(value)) is not None:
+        result["cpu_count"] = total
+
+
+def _cpu_states(result: ShowSystemStatusResult, value: str) -> None:
+    if match := _CPU_RE.search(value):
+        result["cpu_user_percent"] = float(match["user"])
+        result["cpu_system_percent"] = float(match["system"])
+        result["cpu_idle_percent"] = float(match["idle"])
+
+
+def _memory(result: ShowSystemStatusResult, value: str) -> None:
+    if match := _MEMORY_RE.search(value):
+        result["memory"] = Memory(
+            total_kb=int(match["total"]),
+            used_kb=int(match["used"]),
+            free_kb=int(match["free"]),
+        )
+
+
+def _build(result: ShowSystemStatusResult, value: str) -> None:
+    if value.isdigit():
+        result["build"] = int(value)
+
+
+_HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
+    "Version": lambda r, v: r.update(version=v),
+    "Build": _build,
+    "System state": _state,
+    "System FIPS state": lambda r, v: r.update(fips_state=v),
+    "Last reboot": lambda r, v: r.update(last_reboot=v),
+    "CPU-reported reboot": lambda r, v: r.update(cpu_reported_reboot=v),
+    "Boot loader version": lambda r, v: r.update(boot_loader_version=v),
+    "System uptime": _uptime,
+    "Current time": lambda r, v: r.update(current_time=v),
+    "Load average": _load,
+    "Processes": _processes,
+    "CPU allocation": _cpus,
+    "CPU states": _cpu_states,
+    "Memory usage": _memory,
+    "Personality": lambda r, v: r.update(personality=v),
+    "Model name": lambda r, v: r.update(model_name=v),
+    "Services": lambda r, v: r.update(services=v),
+    "vManaged": lambda r, v: r.update(vmanaged=v.lower() == "true"),
+    "Commit pending": lambda r, v: r.update(commit_pending=v.lower() == "true"),
+    "Configuration template": lambda r, v: r.update(configuration_template=v),
+    "Policy template": lambda r, v: r.update(policy_template=v),
+    "Policy template version": lambda r, v: r.update(policy_template_version=v),
+    "Chassis serial number": lambda r, v: r.update(chassis_serial_number=v),
+}
+
+
+@register(OS.CISCO_VIPTELA, "show system status")
+class ShowSystemStatusParser(BaseParser[ShowSystemStatusResult]):
+    """Read the version, state, uptime, CPU, memory, disks and identity."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowSystemStatusResult:
+        """Walk the labelled lines, the memory continuation and the disk tables."""
+        result = ShowSystemStatusResult()
+        section = ""
+        for line in output.splitlines():
+            if match := re.match(r"System logging to (host|disk)\s.*is (\w+)", line):
+                enabled = match[2].lower() == "enabled"
+                result[
+                    "logging_to_host" if match[1] == "host" else "logging_to_disk"
+                ] = (  # type: ignore[literal-required]
+                    enabled
+                )
+            elif match := _HEADING_RE.match(line):
+                section = match["section"]
+            elif match := _DISK_RE.match(line):
+                section = match["section"] or section
+                disk = Disk(
+                    filesystem=match["fs"],
+                    size_mb=int(match["size"]),
+                    used_mb=int(match["used"]),
+                    available_mb=int(match["avail"]),
+                    use_percent=int(match["pct"]),
+                )
+                if section:
+                    disk["section"] = section
+                result.setdefault("disks", {})[match["mount"]] = disk
+            elif (match := _BUFFERS_RE.match(line)) and "memory" in result:
+                result["memory"]["buffers_kb"] = int(match["buffers"])
+                result["memory"]["cache_kb"] = int(match["cache"])
+            elif (match := _LABEL_RE.match(line)) and match["value"] not in _EMPTY:
+                handler = _HANDLERS.get(match["label"].strip())
+                if handler:
+                    handler(result, match["value"])
+        if "version" not in result and "personality" not in result:
+            raise ValueError("No system status in the output")
+        return result
