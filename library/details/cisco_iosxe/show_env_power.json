@@ -8,89 +8,108 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Power supply number or switch number and slot letter, such as `1A`.",
           "value": {
             "name": "PowerSupplyEntry",
             "fields": {
               "pid": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "serial": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "status": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "sys_pwr": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "poe_pwr": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "sensors": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Sensor name.",
                   "value": {
                     "name": "SensorReading",
                     "fields": {
                       "status": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "reading": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "watts": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "switch": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "available_poe_watts": {
         "type": "int",
-        "required": false
+        "required": false,
+        "description": null
       },
       "power_sources": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Power source label or interface name.",
           "value": {
             "name": "PowerSource",
             "fields": {
               "watts": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "type": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "mode": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -118,7 +137,6 @@
       "name": "IOS-XE env power with sources",
       "input": "PoE Power - Available:184(w)\n\nPower Source   Type           Power(w)  Mode\n-------------- -------------- --------- ---------\nA.C. Input     Auxilliary     150(w)    Available\n\nGi1/1/1        Type1          60(w)     Available\n\nBuilt-In                      310(w)\n---------------------------------------------------\n",
       "expected": {
-        "power_supplies": {},
         "available_poe_watts": 184,
         "power_sources": {
           "A.C. Input": {

@@ -1,6 +1,61 @@
 {
   "os": "cisco_iosxe",
   "command": "show controllers ethernet-controller <interface>",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "ControllerEthernetInterfaceEntry",
+      "fields": {
+        "statistics": {
+          "type": {
+            "name": "ControllerEthernetStatistics",
+            "fields": {
+              "transmit": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter label with a suffix such as `(2)` for repeated labels.",
+                  "value": {
+                    "name": "ControllerEthernetCounterEntry",
+                    "fields": {
+                      "value": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "receive": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter label with a suffix such as `(2)` for repeated labels.",
+                  "value": {
+                    "type": "ref",
+                    "name": "ControllerEthernetCounterEntry"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        },
+        "last_update": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": []
 }

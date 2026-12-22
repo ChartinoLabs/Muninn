@@ -8,9 +8,11 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Next-hop prefix or forwarding action, such as `drop` or `receive`.",
             "value": {
               "name": "CefPath",
               "fields": {
@@ -19,24 +21,28 @@
                     "type": "list",
                     "items": "str"
                   },
-                  "required": true
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       },
       "adjacencies": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
           "value": {
             "type": "list",
             "items": "str"
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },
@@ -47,9 +53,7 @@
       "expected": {
         "routes": {
           "0.0.0.0/32": {
-            "broadcast": {
-              "interfaces": []
-            }
+            "broadcast": {}
           },
           "10.0.0.0/30": {
             "attached": {
@@ -127,19 +131,13 @@
             }
           },
           "224.0.0.0/4": {
-            "0.0.0.0/32": {
-              "interfaces": []
-            }
+            "0.0.0.0/32": {}
           },
           "224.0.0.0/24": {
-            "receive": {
-              "interfaces": []
-            }
+            "receive": {}
           },
           "255.255.255.255/32": {
-            "broadcast": {
-              "interfaces": []
-            }
+            "broadcast": {}
           }
         },
         "adjacencies": {

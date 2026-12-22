@@ -1,6 +1,303 @@
 {
   "os": "cisco_iosxr",
   "command": "show controllers <interface>",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "InterfaceControllerResult",
+      "fields": {
+        "admin_state": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "oper_state": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "led_state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "media_type": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "optics": {
+          "type": {
+            "name": "OpticsInfo",
+            "fields": {
+              "vendor": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "wavelength_nm": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "dom": {
+          "type": {
+            "name": "DomInfo",
+            "fields": {
+              "transceiver_temp_c": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "transceiver_voltage_v": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "lanes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Optical lane number.",
+                  "value": {
+                    "name": "LaneDomInfo",
+                    "fields": {
+                      "tx_power_dbm": {
+                        "type": "float",
+                        "required": true,
+                        "description": null
+                      },
+                      "tx_power_mw": {
+                        "type": "float",
+                        "required": true,
+                        "description": null
+                      },
+                      "rx_power_dbm": {
+                        "type": "float",
+                        "required": true,
+                        "description": null
+                      },
+                      "rx_power_mw": {
+                        "type": "float",
+                        "required": true,
+                        "description": null
+                      },
+                      "laser_bias_ma": {
+                        "type": "float",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "alarm_thresholds": {
+                "type": {
+                  "name": "AlarmThresholds",
+                  "fields": {
+                    "transceiver_temp_c": {
+                      "type": {
+                        "name": "AlarmThreshold",
+                        "fields": {
+                          "alarm_high": {
+                            "type": "float",
+                            "required": false,
+                            "description": null
+                          },
+                          "warning_high": {
+                            "type": "float",
+                            "required": false,
+                            "description": null
+                          },
+                          "warning_low": {
+                            "type": "float",
+                            "required": false,
+                            "description": null
+                          },
+                          "alarm_low": {
+                            "type": "float",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "transceiver_voltage_v": {
+                      "type": {
+                        "type": "ref",
+                        "name": "AlarmThreshold"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "laser_bias_ma": {
+                      "type": {
+                        "type": "ref",
+                        "name": "AlarmThreshold"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "transmit_power_mw": {
+                      "type": {
+                        "type": "ref",
+                        "name": "AlarmThreshold"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "transmit_power_dbm": {
+                      "type": {
+                        "type": "ref",
+                        "name": "AlarmThreshold"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "receive_power_mw": {
+                      "type": {
+                        "type": "ref",
+                        "name": "AlarmThreshold"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "receive_power_dbm": {
+                      "type": {
+                        "type": "ref",
+                        "name": "AlarmThreshold"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "alarms": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "fec_statistics": {
+          "type": {
+            "name": "FecStatistics",
+            "fields": {
+              "corrected_codeword_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "uncorrected_codeword_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "mac_address": {
+          "type": {
+            "name": "MacAddressInfo",
+            "fields": {
+              "operational_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "burnt_in_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "autonegotiation": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "operational_values": {
+          "type": {
+            "name": "OperationalValues",
+            "fields": {
+              "speed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duplex": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flowcontrol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "loopback": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mru": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "forward_error_correction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": []
 }

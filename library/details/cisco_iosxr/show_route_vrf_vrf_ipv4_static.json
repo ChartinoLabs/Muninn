@@ -1,6 +1,47 @@
 {
   "os": "cisco_iosxr",
   "command": "show route vrf <vrf> ipv4 static",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+    "value": {
+      "name": "StaticRoute",
+      "fields": {
+        "next_hops": {
+          "type": {
+            "type": "list",
+            "items": {
+              "name": "FilteredNextHop",
+              "fields": {
+                "next_hop": {
+                  "type": "str",
+                  "required": false,
+                  "description": "Next-hop address."
+                },
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": "Interface name."
+                },
+                "vrf": {
+                  "type": "str",
+                  "required": false,
+                  "description": "Next-hop VRF name."
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        },
+        "distance": {
+          "type": "int",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": []
 }

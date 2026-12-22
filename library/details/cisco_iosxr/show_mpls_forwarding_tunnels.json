@@ -1,7 +1,50 @@
 {
   "os": "cisco_iosxr",
   "command": "show mpls forwarding tunnels",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Tunnel name.",
+    "value": {
+      "name": "Tunnel",
+      "fields": {
+        "interfaces": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Next-hop address.",
+              "value": {
+                "name": "PathDetails",
+                "fields": {
+                  "priority": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "weight": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "mtu": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "XRd show mpls forwarding tunnels with two core links and two VPNs",

@@ -1,7 +1,117 @@
 {
   "os": "cisco_iosxe",
   "command": "show ip ospf database database-summary",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "OSPF process name or number.",
+    "value": {
+      "name": "ProcessEntry",
+      "fields": {
+        "router_id": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "areas": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF area ID, as a number or dotted decimal.",
+            "value": {
+              "name": "AreaSummaryEntry",
+              "fields": {
+                "lsa_types": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LSA type from the summary table, such as `Summary Net`.",
+                    "value": {
+                      "name": "LsaCountEntry",
+                      "fields": {
+                        "count": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "delete": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "maxage": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "subtotal": {
+                  "type": {
+                    "type": "ref",
+                    "name": "LsaCountEntry"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "prefixes_redistributed_type_7": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "process_summary": {
+          "type": {
+            "name": "ProcessSummaryEntry",
+            "fields": {
+              "lsa_types": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LSA type from the summary table, such as `Summary Net`.",
+                  "value": {
+                    "type": "ref",
+                    "name": "LsaCountEntry"
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total": {
+                "type": {
+                  "type": "ref",
+                  "name": "LsaCountEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "non_self": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefixes_redistributed_type_5": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Basic output with two OSPF processes, each with a single area",

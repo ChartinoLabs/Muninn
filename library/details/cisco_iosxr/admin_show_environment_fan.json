@@ -1,7 +1,40 @@
 {
   "os": "cisco_iosxr",
   "command": "admin show environment fan",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Fan tray or power module location.",
+    "value": {
+      "name": "FanTrayEntry",
+      "fields": {
+        "fru_type": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "fans": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Fan name from the column heading, such as `FAN_0`.",
+            "value": {
+              "name": "FanEntry",
+              "fields": {
+                "speed_rpm": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "NCS 5500 chassis with fan trays and power modules",

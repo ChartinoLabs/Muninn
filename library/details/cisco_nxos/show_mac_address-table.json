@@ -8,54 +8,70 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "VLAN ID or `none` when no VLAN is listed.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "MAC address in lowercase.",
             "value": {
-              "name": "MacTableRow",
-              "fields": {
-                "kind": {
-                  "type": {
-                    "type": "literal",
-                    "values": [
-                      "unicast"
-                    ]
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name or other text from the port column, such as `Drop`.",
+              "value": {
+                "name": "MacTableRow",
+                "fields": {
+                  "kind": {
+                    "type": {
+                      "type": "literal",
+                      "values": [
+                        "unicast"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
                   },
-                  "required": false
-                },
-                "type": {
-                  "type": "str",
-                  "required": false
-                },
-                "secure": {
-                  "type": "bool",
-                  "required": false
-                },
-                "ntfy": {
-                  "type": "bool",
-                  "required": false
-                },
-                "port": {
-                  "type": "str",
-                  "required": false
-                },
-                "is_routed": {
-                  "type": "bool",
-                  "required": false
-                },
-                "age": {
-                  "type": "int",
-                  "required": false
-                },
-                "entry_flag": {
-                  "type": "str",
-                  "required": false
+                  "type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "secure": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "ntfy": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "port": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "is_routed": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "age": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "entry_flag": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -67,118 +83,137 @@
         "mac_table": {
           "10": {
             "aaaa.bbff.8888": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "Ethernet1/2",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Ethernet1/2": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "Ethernet1/2",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             }
           },
           "20": {
             "aaaa.bbff.8888": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "Drop",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Drop": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "Drop",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             }
           },
           "30": {
             "aaaa.bbff.8888": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "Drop",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Drop": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "Drop",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             }
           },
           "none": {
             "0000.deff.6c9d": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             },
             "5e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R) (Lo0)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R) (Lo0)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R) (Lo0)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              },
+              "(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           },
           "100": {
             "5e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           },
           "101": {
             "5e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           },
           "102": {
             "5e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           },
           "2000": {
             "7e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "vPC Peer-Link(R)",
-              "is_routed": true
+              "vPC Peer-Link(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "vPC Peer-Link(R)",
+                "is_routed": true
+              }
             }
           },
           "3000": {
             "5e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true
+              }
             }
           },
           "4000": {
             "5e00.c0ff.0007": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true
+              }
             }
           }
         }
@@ -191,94 +226,103 @@
         "mac_table": {
           "390": {
             "000f.53ff.e5a5": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel113",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "primary"
+              "Port-channel113": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel113",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "primary"
+              }
             },
             "000f.53ff.1446": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel103",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "vpc_peer_link"
+              "Port-channel103": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel103",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "vpc_peer_link"
+              }
             },
             "000f.53ff.d708": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel115",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "vpc_peer_link"
+              "Port-channel115": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel115",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "vpc_peer_link"
+              }
             },
             "000f.53ff.fd77": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel116",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "primary"
+              "Port-channel116": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel116",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "primary"
+              }
             },
             "000f.53ff.d0fc": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel127",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "primary"
+              "Port-channel127": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel127",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "primary"
+              }
             },
             "000f.53ff.037d": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel133",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "primary"
+              "Port-channel133": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel133",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "primary"
+              }
             },
             "000f.53ff.061e": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel132",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "vpc_peer_link"
+              "Port-channel132": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel132",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "vpc_peer_link"
+              }
             },
             "000f.53ff.1e9c": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel124",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "primary"
+              "Port-channel124": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel124",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "primary"
+              }
             },
             "000f.53ff.1f1d": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel125",
-              "is_routed": false,
-              "age": 0,
-              "entry_flag": "vpc_peer_link"
+              "Port-channel125": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel125",
+                "is_routed": false,
+                "age": 0,
+                "entry_flag": "vpc_peer_link"
+              }
             }
           }
         }
@@ -291,58 +335,64 @@
         "mac_table": {
           "100": {
             "0000.0000.1111": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel100",
-              "is_routed": false,
-              "entry_flag": "vpc_peer_link"
+              "Port-channel100": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel100",
+                "is_routed": false,
+                "entry_flag": "vpc_peer_link"
+              }
             },
             "0000.0000.1112": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel100",
-              "is_routed": false
+              "Port-channel100": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel100",
+                "is_routed": false
+              }
             },
             "0000.0000.1113": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel100",
-              "is_routed": false
+              "Port-channel100": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel100",
+                "is_routed": false
+              }
             },
             "0000.0000.111a": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel100",
-              "is_routed": false,
-              "entry_flag": "vpc_peer_link"
+              "Port-channel100": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel100",
+                "is_routed": false,
+                "entry_flag": "vpc_peer_link"
+              }
             },
             "0010.9400.0002": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel100",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Port-channel100": {
+                "type": "dynamic",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel100",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             }
           },
           "none": {
             "44ae.2502.a907": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           }
         }
@@ -355,44 +405,48 @@
         "mac_table": {
           "none": {
             "0000.eeef.f113": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R) (Po90.275)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R) (Po90.275)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R) (Po90.275)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             },
             "0000.eeef.f118": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "Drop (Eth17/3.280)",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Drop (Eth17/3.280)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "Drop (Eth17/3.280)",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             }
           },
           "301": {
             "0000.eeef.f12d": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           },
           "440": {
             "0000.eeef.f1b8": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "vPC Peer-Link(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "vPC Peer-Link(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "vPC Peer-Link(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           }
         }
@@ -405,33 +459,36 @@
         "mac_table": {
           "100": {
             "5087.89a1.de75": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "sup-eth1(R)",
-              "is_routed": true,
-              "entry_flag": "gateway"
+              "sup-eth1(R)": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "sup-eth1(R)",
+                "is_routed": true,
+                "entry_flag": "gateway"
+              }
             }
           },
           "145": {
             "000a.000a.000a": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "Drop",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Drop": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "Drop",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             },
             "000e.000e.000e": {
-              "kind": "unicast",
-              "type": "static",
-              "secure": false,
-              "ntfy": false,
-              "port": "Port-channel10",
-              "is_routed": false,
-              "entry_flag": "primary"
+              "Port-channel10": {
+                "type": "static",
+                "secure": false,
+                "ntfy": false,
+                "port": "Port-channel10",
+                "is_routed": false,
+                "entry_flag": "primary"
+              }
             }
           }
         }

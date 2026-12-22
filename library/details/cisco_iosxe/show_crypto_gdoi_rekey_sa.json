@@ -8,38 +8,58 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Source IP address.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Destination IP address.",
             "value": {
               "name": "RekeyPeer",
               "fields": {
-                "statuses": {
+                "connections": {
                   "type": {
-                    "type": "list",
-                    "items": "str"
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "GDOI rekey connection ID.",
+                    "value": {
+                      "name": "RekeyConnection",
+                      "fields": {
+                        "status": {
+                          "type": "str",
+                          "required": true,
+                          "description": "Status of the rekey security association."
+                        }
+                      }
+                    }
                   },
-                  "required": true
+                  "required": true,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
   "examples": [
     {
-      "name": "Sanitized excerpt from Cisco Genie 26.11 IOS-XE CLI samples",
-      "input": "dst             src             conn-id         status\n192.0.2.2       192.0.2.1       1712            ACTIVE\n",
+      "name": "Two active rekey associations for the same endpoints",
+      "input": "GETVPN REKEY SA\ndst             src             conn-id         status\n3.3.1.1         1.1.1.1         1712            ACTIVE\n3.3.1.1         1.1.1.1         1711            ACTIVE",
       "expected": {
         "peers": {
-          "192.0.2.1": {
-            "192.0.2.2": {
-              "statuses": [
-                "ACTIVE"
-              ]
+          "1.1.1.1": {
+            "3.3.1.1": {
+              "connections": {
+                "1712": {
+                  "status": "ACTIVE"
+                },
+                "1711": {
+                  "status": "ACTIVE"
+                }
+              }
             }
           }
         }

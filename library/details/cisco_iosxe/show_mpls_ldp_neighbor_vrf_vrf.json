@@ -1,6 +1,139 @@
 {
   "os": "cisco_iosxe",
   "command": "show mpls ldp neighbor vrf <vrf>",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+    "value": {
+      "name": "LdpNeighborEntry",
+      "fields": {
+        "local_ldp_id": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "tcp_connection": {
+          "type": {
+            "name": "LdpTcpConnection",
+            "fields": {
+              "peer_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "peer_port": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "local_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_port": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "messages_sent": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "messages_received": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "advertisement_mode": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "up_time": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "discovery_sources": {
+          "type": {
+            "name": "LdpDiscoverySources",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "name": "LdpInterfaceDiscovery",
+                    "fields": {
+                      "source_address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "targeted": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Target IPv4 address of the targeted hello.",
+                  "value": {
+                    "name": "LdpTargetedDiscovery",
+                    "fields": {
+                      "local_address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "active": {
+                        "type": "bool",
+                        "required": true,
+                        "description": null
+                      },
+                      "passive": {
+                        "type": "bool",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "bound_addresses": {
+          "type": {
+            "type": "list",
+            "items": "str"
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": []
 }

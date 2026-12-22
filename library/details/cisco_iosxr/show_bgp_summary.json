@@ -8,56 +8,69 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
           "value": {
             "name": "AddressFamilyEntry",
             "fields": {
               "router_id": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "local_as": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "generic_scan_interval": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               },
               "nsr_enabled": {
                 "type": "bool",
-                "required": false
+                "required": false,
+                "description": null
               },
               "table_state": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "table_id": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "rd_version": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               },
               "main_routing_table_version": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "nsr_initial_initsync_version": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "nsr_issu_sync_group_versions": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "scan_interval": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               },
               "operation_mode": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "process": {
                 "type": {
@@ -65,84 +78,103 @@
                   "fields": {
                     "rcv_tbl_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "brib_rib": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "label_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "import_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "send_tbl_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "standby_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     }
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "neighbors": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Neighbor's IP address.",
                   "value": {
                     "name": "NeighborEntry",
                     "fields": {
                       "spk": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "remote_as": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "msg_rcvd": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "msg_sent": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "tbl_ver": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "in_queue": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "out_queue": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "up_down": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "state_pfxrcd": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": "BGP session state or number of prefixes received."
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -152,7 +184,7 @@
       "input": "Wed Jul 27 17:18:35.642 CST\n\nBGP instance 0: 'default'\n=========================\nBGP router identifier 192.168.1.1, local AS number 65533\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000000   RD version: 2308648196\nBGP main routing table version 2308648196\nBGP NSR Initial initsync version 2063371958 (Reached)\nBGP NSR/ISSU Sync-Group versions 2308648196/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess       RcvTblVer   bRIB/RIB   LabelVer  ImportVer  SendTblVer  StandbyVer\nSpeaker       2308648196  2308648196  2308648196  2308648196  2308648196  2308648196\n\nSome configured eBGP neighbors (under default or non-default vrfs)\ndo not have both inbound and outbound policies configured for IPv4 Unicast\naddress family. These neighbors will default to sending and/or\nreceiving no routes and are marked with '!' in the output below.\nUse the 'show bgp neighbor <nbr_address>' command for details.\n\nNeighbor        Spk    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.1.1.1          0 65533 3687720 44027503 2308648193    0    0     6w0d          4\n10.2.2.2          0 65533 2998156       0        0    0    0    1y11w Active\n10.3.3.3          0 65533  740185  712198 2308648196    0    0    6d12h          0\n10.4.4.4          0 65533   19179   11983 2308648196    0    0 01:57:59         10\n10.5.5.5          0 65533 3372692  355977 2308648196    0    0     1w6d          0!\n10.6.6.6          0 65533 5765678       0        0    0    0    45w1d Idle\n",
       "expected": {
         "address_families": {
-          "default": {
+          "IPv4 Unicast": {
             "router_id": "192.168.1.1",
             "local_as": "65533",
             "generic_scan_interval": 60,
@@ -410,7 +442,6 @@
                 "remote_as": "64513",
                 "msg_rcvd": 0,
                 "msg_sent": 0,
-                "tbl_ver": 0,
                 "in_queue": 0,
                 "out_queue": 0,
                 "up_down": "never",
@@ -421,7 +452,6 @@
                 "remote_as": "64514",
                 "msg_rcvd": 0,
                 "msg_sent": 0,
-                "tbl_ver": 0,
                 "in_queue": 0,
                 "out_queue": 0,
                 "up_down": "3d4h",

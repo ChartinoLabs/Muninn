@@ -1,7 +1,165 @@
 {
   "os": "cisco_iosxr",
   "command": "show evpn ethernet-segment carving detail",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name, pseudowire identifier or VFI name.",
+    "value": {
+      "name": "SegmentDetail",
+      "fields": {
+        "esi": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "nexthops": {
+          "type": {
+            "type": "list",
+            "items": "str"
+          },
+          "required": true,
+          "description": null
+        },
+        "attributes": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet segment attribute name.",
+            "value": {
+              "type": "union",
+              "options": [
+                "str",
+                "int"
+              ]
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "timers": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Timer name.",
+            "value": {
+              "name": "Timer",
+              "fields": {
+                "seconds": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "peers": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "peer_updates": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "carving": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service carving count or list name, such as `elected` or `elected_evis`.",
+            "value": {
+              "type": "union",
+              "options": [
+                "int",
+                {
+                  "type": "list",
+                  "items": "int"
+                }
+              ]
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "vpws": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VPWS forwarding role, such as `primary`, `backup` or `non_df`.",
+            "value": "int"
+          },
+          "required": false,
+          "description": null
+        },
+        "remote_labels": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Next-hop IPv4 address.",
+            "value": "int"
+          },
+          "required": false,
+          "description": null
+        },
+        "local_filters": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Split horizon group filter type, such as `mpls` or `srv6`.",
+            "value": {
+              "type": "union",
+              "options": [
+                "int",
+                "str"
+              ]
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "remote_filters": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Next-hop IPv4 address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Split horizon group filter type, such as `mpls` or `srv6`.",
+              "value": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "EVPN ETHERNET-SEGMENT CARVING DETAIL with elected evi",

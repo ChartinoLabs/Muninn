@@ -8,6 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
           "value": {
             "name": "Family",
             "fields": {
@@ -17,46 +18,55 @@
                   "fields": {
                     "configured": {
                       "type": "bool",
-                      "required": true
+                      "required": false,
+                      "description": null
                     },
                     "acls": {
                       "type": {
                         "type": "list",
                         "items": "str"
                       },
-                      "required": true
+                      "required": true,
+                      "description": null
                     }
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "groups": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Source security group tag with an optional name or `Unknown`.",
                   "value": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "Destination security group tag with an optional name or `Unknown`.",
                     "value": {
                       "type": "ref",
                       "name": "Permission"
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       },
       "monitor_dynamic": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "monitor_configured": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -70,7 +80,6 @@
             "groups": {
               "42:Untrusted": {
                 "Unknown": {
-                  "configured": false,
                   "acls": [
                     "Deny IP-00"
                   ]
@@ -78,13 +87,11 @@
               },
               "199:FAILED_AUTH": {
                 "Unknown": {
-                  "configured": false,
                   "acls": [
                     "Deny IP-00"
                   ]
                 },
                 "9999:QUARANTINE_REDIRECT_PORTAL": {
-                  "configured": false,
                   "acls": [
                     "Deny IP-00"
                   ]
@@ -92,7 +99,6 @@
               },
               "22:Untrusted": {
                 "22:Untrusted": {
-                  "configured": false,
                   "acls": [
                     "Deny IP-00"
                   ]
@@ -100,7 +106,6 @@
               },
               "100:Tech": {
                 "6:Trusted": {
-                  "configured": false,
                   "acls": [
                     "NFS-08",
                     "ACCESS-01",
@@ -110,7 +115,6 @@
               },
               "101:Mars": {
                 "5:Trusted": {
-                  "configured": false,
                   "acls": [
                     "Deny IP-00"
                   ]
@@ -118,7 +122,6 @@
               },
               "111:Technicolor": {
                 "9:Printers": {
-                  "configured": false,
                   "acls": [
                     "PRINTING-10",
                     "GENERIC-14",
@@ -128,7 +131,6 @@
               },
               "102:Moon": {
                 "6:Printers": {
-                  "configured": false,
                   "acls": [
                     "ICMP-01",
                     "PRINTING-10",
@@ -138,7 +140,6 @@
               }
             },
             "default": {
-              "configured": false,
               "acls": [
                 "Permit IP-00"
               ]
@@ -200,7 +201,6 @@
             "groups": {
               "100:Tech": {
                 "6:Trusted": {
-                  "configured": false,
                   "acls": [
                     "NFS-08",
                     "ACCESS-01",

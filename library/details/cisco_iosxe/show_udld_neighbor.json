@@ -8,48 +8,50 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
           "value": {
-            "name": "UdldNeighborEntry",
-            "fields": {
-              "device_name": {
-                "type": "str",
-                "required": true
-              },
-              "device_id": {
-                "type": "int",
-                "required": true
-              },
-              "port_id": {
-                "type": "str",
-                "required": true
-              },
-              "neighbor_state": {
-                "type": "str",
-                "required": true
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's device name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "UdldNeighborEntry",
+                "fields": {
+                  "device_name": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "device_id": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "port_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "neighbor_state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  }
+                }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       },
       "total_bidirectional_entries": {
         "type": "int",
-        "required": true
-      },
-      "additional_neighbors": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "value": {
-            "type": "dict",
-            "key": "str",
-            "value": {
-              "type": "ref",
-              "name": "UdldNeighborEntry"
-            }
-          }
-        },
-        "required": false
+        "required": true,
+        "description": null
       }
     }
   },
@@ -60,10 +62,14 @@
       "expected": {
         "neighbors": {
           "GigabitEthernet1/0/7": {
-            "device_id": 1,
-            "device_name": "A4B43937780",
-            "neighbor_state": "Bidirectional",
-            "port_id": "GigabitEthernet1/0/6"
+            "A4B43937780": {
+              "GigabitEthernet1/0/6": {
+                "device_id": 1,
+                "device_name": "A4B43937780",
+                "neighbor_state": "Bidirectional",
+                "port_id": "GigabitEthernet1/0/6"
+              }
+            }
           }
         },
         "total_bidirectional_entries": 1
@@ -75,22 +81,34 @@
       "expected": {
         "neighbors": {
           "FortyGigabitEthernet3/1/1": {
-            "device_id": 1,
-            "device_name": "78725D298A40",
-            "neighbor_state": "Bidirectional",
-            "port_id": "FortyGigabitEthernet1/0/15"
+            "78725D298A40": {
+              "FortyGigabitEthernet1/0/15": {
+                "device_id": 1,
+                "device_name": "78725D298A40",
+                "neighbor_state": "Bidirectional",
+                "port_id": "FortyGigabitEthernet1/0/15"
+              }
+            }
           },
           "FortyGigabitEthernet3/1/2": {
-            "device_id": 1,
-            "device_name": "78725D298A40",
-            "neighbor_state": "Bidirectional",
-            "port_id": "FortyGigabitEthernet2/0/15"
+            "78725D298A40": {
+              "FortyGigabitEthernet2/0/15": {
+                "device_id": 1,
+                "device_name": "78725D298A40",
+                "neighbor_state": "Bidirectional",
+                "port_id": "FortyGigabitEthernet2/0/15"
+              }
+            }
           },
           "TenGigabitEthernet4/1/1": {
-            "device_id": 1,
-            "device_name": "7C21E167CB8",
-            "neighbor_state": "Bidirectional",
-            "port_id": "TenGigabitEthernet2/6/0/7"
+            "7C21E167CB8": {
+              "TenGigabitEthernet2/6/0/7": {
+                "device_id": 1,
+                "device_name": "7C21E167CB8",
+                "neighbor_state": "Bidirectional",
+                "port_id": "TenGigabitEthernet2/6/0/7"
+              }
+            }
           }
         },
         "total_bidirectional_entries": 3

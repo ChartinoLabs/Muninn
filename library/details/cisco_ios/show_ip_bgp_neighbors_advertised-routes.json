@@ -6,107 +6,85 @@
     "fields": {
       "local_router_id": {
         "type": "str",
-        "required": true
+        "required": true,
+        "description": null
       },
       "table_version": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "routes": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Advertised IPv4 network with or without a prefix length.",
           "value": {
-            "name": "RouteEntry",
-            "fields": {
-              "status_codes": {
-                "type": "str",
-                "required": true
-              },
-              "next_hop": {
-                "type": "str",
-                "required": true
-              },
-              "metric": {
-                "type": "int",
-                "required": false
-              },
-              "local_pref": {
-                "type": "int",
-                "required": false
-              },
-              "weight": {
-                "type": "int",
-                "required": true
-              },
-              "path": {
-                "type": "str",
-                "required": false
-              },
-              "origin": {
-                "type": "str",
-                "required": true
-              },
-              "additional_paths": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": {
-                    "name": "RoutePath",
-                    "fields": {
-                      "status_codes": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "next_hop": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "metric": {
-                        "type": "int",
-                        "required": false
-                      },
-                      "local_pref": {
-                        "type": "int",
-                        "required": false
-                      },
-                      "weight": {
-                        "type": "int",
-                        "required": true
-                      },
-                      "path": {
-                        "type": "str",
-                        "required": false
-                      },
-                      "origin": {
-                        "type": "str",
-                        "required": true
-                      }
-                    }
-                  }
+            "type": "list",
+            "items": {
+              "name": "RoutePath",
+              "fields": {
+                "status_codes": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
                 },
-                "required": false
+                "next_hop": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "local_pref": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "weight": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "path": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "origin": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "total_prefixes": {
         "type": "int",
-        "required": false
+        "required": false,
+        "description": null
       },
       "route_distinguisher": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "vrf": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "vrf_router_id": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -117,38 +95,99 @@
       "expected": {
         "local_router_id": "10.0.0.1",
         "routes": {
-          "10.0.0.0/24": {
-            "metric": 0,
-            "next_hop": "0.0.0.0",
-            "origin": "i",
-            "status_codes": "*>",
-            "weight": 32768
-          },
-          "10.1.0.0/24": {
-            "metric": 0,
-            "next_hop": "0.0.0.0",
-            "origin": "i",
-            "status_codes": "*>",
-            "weight": 32768
-          },
-          "172.16.0.0/16": {
-            "local_pref": 100,
-            "metric": 100,
-            "next_hop": "10.0.0.2",
-            "origin": "i",
-            "path": "65001",
-            "status_codes": "*>",
-            "weight": 0
-          },
-          "192.168.1.0/24": {
-            "next_hop": "10.0.0.3",
-            "origin": "?",
-            "path": "65002 65003",
-            "status_codes": "*>",
-            "weight": 0
-          }
+          "10.0.0.0/24": [
+            {
+              "metric": 0,
+              "next_hop": "0.0.0.0",
+              "origin": "i",
+              "status_codes": "*>",
+              "weight": 32768
+            }
+          ],
+          "10.1.0.0/24": [
+            {
+              "metric": 0,
+              "next_hop": "0.0.0.0",
+              "origin": "i",
+              "status_codes": "*>",
+              "weight": 32768
+            }
+          ],
+          "172.16.0.0/16": [
+            {
+              "local_pref": 100,
+              "metric": 100,
+              "next_hop": "10.0.0.2",
+              "origin": "i",
+              "path": "65001",
+              "status_codes": "*>",
+              "weight": 0
+            }
+          ],
+          "192.168.1.0/24": [
+            {
+              "next_hop": "10.0.0.3",
+              "origin": "?",
+              "path": "65002 65003",
+              "status_codes": "*>",
+              "weight": 0
+            }
+          ]
         },
         "table_version": 128,
+        "total_prefixes": 4
+      }
+    },
+    {
+      "name": "Two paths with the same next hop and different metrics. Source: networktocode/ntc-templates, tests/cisco_ios/show_ip_bgp_neighbors_advertised-routes/show_ip_bgp_neighbors_advertised_routes2.raw",
+      "input": "BGP table version is 175123, local router ID is 1.2.3.4\nStatus codes: s suppressed, d damped, h history, * valid, > best, i - internal, \n              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, \n              x best-external, a additional-path, c RIB-compressed, \nOrigin codes: i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  11.222.33.123/29 111.222.123.202    1762560    350      0 65000 ?\n *>  11.222.33.123/29 111.222.123.202 4000000000    350      0 65000 ?\n *>  11.222.12.0/23   11.222.1.202          3072    350      0 65000 ?\n *>  123.233.111.222/24\n                       11.222.1.202         28416    350      0 65000 ?\n\nTotal number of prefixes 4\n",
+      "expected": {
+        "table_version": 175123,
+        "local_router_id": "1.2.3.4",
+        "routes": {
+          "11.222.33.123/29": [
+            {
+              "status_codes": "*>",
+              "next_hop": "111.222.123.202",
+              "weight": 0,
+              "origin": "?",
+              "metric": 1762560,
+              "local_pref": 350,
+              "path": "65000"
+            },
+            {
+              "status_codes": "*>",
+              "next_hop": "111.222.123.202",
+              "weight": 0,
+              "origin": "?",
+              "metric": 4000000000,
+              "local_pref": 350,
+              "path": "65000"
+            }
+          ],
+          "11.222.12.0/23": [
+            {
+              "status_codes": "*>",
+              "next_hop": "11.222.1.202",
+              "weight": 0,
+              "origin": "?",
+              "metric": 3072,
+              "local_pref": 350,
+              "path": "65000"
+            }
+          ],
+          "123.233.111.222/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "11.222.1.202",
+              "weight": 0,
+              "origin": "?",
+              "metric": 28416,
+              "local_pref": 350,
+              "path": "65000"
+            }
+          ]
+        },
         "total_prefixes": 4
       }
     }

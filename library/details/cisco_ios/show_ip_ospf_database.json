@@ -8,76 +8,120 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "OSPF process name or number.",
           "value": {
             "name": "ProcessEntry",
             "fields": {
               "router_id": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "sections": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "LSA type from the section heading, such as `Summary Net`.",
                   "value": {
-                    "type": "list",
-                    "items": {
-                      "name": "LsaTypeSection",
-                      "fields": {
-                        "area": {
-                          "type": "str",
-                          "required": false
-                        },
-                        "lsas": {
-                          "type": {
-                            "type": "dict",
-                            "key": "str",
-                            "value": {
-                              "type": "dict",
-                              "key": "str",
-                              "value": {
-                                "name": "LsaEntry",
-                                "fields": {
-                                  "adv_router": {
-                                    "type": "str",
-                                    "required": true
-                                  },
-                                  "age": {
-                                    "type": "int",
-                                    "required": true
-                                  },
-                                  "seq": {
-                                    "type": "str",
-                                    "required": true
-                                  },
-                                  "checksum": {
-                                    "type": "str",
-                                    "required": true
-                                  },
-                                  "link_count": {
-                                    "type": "int",
-                                    "required": false
-                                  },
-                                  "tag": {
-                                    "type": "int",
-                                    "required": false
+                    "name": "LsaTypeSection",
+                    "fields": {
+                      "areas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF area ID, as a number or dotted decimal.",
+                          "value": {
+                            "name": "AreaSection",
+                            "fields": {
+                              "area": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "lsas": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "OSPF link state ID.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Advertising router's OSPF router ID.",
+                                    "value": {
+                                      "name": "LsaEntry",
+                                      "fields": {
+                                        "adv_router": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "age": {
+                                          "type": "int",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "seq": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "checksum": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "link_count": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "tag": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
                                   }
-                                }
+                                },
+                                "required": true,
+                                "description": null
                               }
                             }
-                          },
-                          "required": true
-                        }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "lsas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF link state ID.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Advertising router's OSPF router ID.",
+                            "value": {
+                              "type": "ref",
+                              "name": "LsaEntry"
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -90,116 +134,122 @@
           "1": {
             "router_id": "10.4.1.1",
             "sections": {
-              "Net": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.1.2.1": {
-                      "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 742,
-                        "checksum": "0x000E91",
-                        "seq": "0x80000034"
-                      }
-                    },
-                    "10.1.4.4": {
-                      "10.64.4.4": {
-                        "adv_router": "10.64.4.4",
-                        "age": 1486,
-                        "checksum": "0x003CC7",
-                        "seq": "0x80000037"
+              "Net": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
+                      "10.1.2.1": {
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 742,
+                          "checksum": "0x000E91",
+                          "seq": "0x80000034"
+                        }
+                      },
+                      "10.1.4.4": {
+                        "10.64.4.4": {
+                          "adv_router": "10.64.4.4",
+                          "age": 1486,
+                          "checksum": "0x003CC7",
+                          "seq": "0x80000037"
+                        }
                       }
                     }
                   }
                 }
-              ],
-              "Router": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.16.2.2": {
+              },
+              "Router": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
                       "10.16.2.2": {
-                        "adv_router": "10.16.2.2",
-                        "age": 1520,
-                        "checksum": "0x004CE0",
-                        "link_count": 5,
-                        "seq": "0x80000036"
-                      }
-                    },
-                    "10.4.1.1": {
+                        "10.16.2.2": {
+                          "adv_router": "10.16.2.2",
+                          "age": 1520,
+                          "checksum": "0x004CE0",
+                          "link_count": 5,
+                          "seq": "0x80000036"
+                        }
+                      },
                       "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 742,
-                        "checksum": "0x0048E3",
-                        "link_count": 3,
-                        "seq": "0x80000039"
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 742,
+                          "checksum": "0x0048E3",
+                          "link_count": 3,
+                          "seq": "0x80000039"
+                        }
                       }
                     }
                   }
                 }
-              ],
-              "Summary ASB": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.229.11.11": {
-                      "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 273,
-                        "checksum": "0x00D91A",
-                        "seq": "0x80000030"
-                      }
-                    }
-                  }
-                }
-              ],
-              "Summary Net": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.186.5.0": {
-                      "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 273,
-                        "checksum": "0x0019DD",
-                        "seq": "0x80000031"
-                      }
-                    },
-                    "10.229.11.11": {
-                      "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 273,
-                        "checksum": "0x00F005",
-                        "seq": "0x80000030"
-                      }
-                    }
-                  }
-                }
-              ],
-              "Type-5 AS External": [
-                {
-                  "lsas": {
-                    "20.1.0.0": {
+              },
+              "Summary ASB": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
                       "10.229.11.11": {
-                        "adv_router": "10.229.11.11",
-                        "age": 243,
-                        "checksum": "0x003B3B",
-                        "seq": "0x80000001",
-                        "tag": 0
-                      }
-                    },
-                    "44.44.44.44": {
-                      "10.64.4.4": {
-                        "adv_router": "10.64.4.4",
-                        "age": 1486,
-                        "checksum": "0x00D218",
-                        "seq": "0x80000001",
-                        "tag": 0
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 273,
+                          "checksum": "0x00D91A",
+                          "seq": "0x80000030"
+                        }
                       }
                     }
                   }
                 }
-              ]
+              },
+              "Summary Net": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
+                      "10.186.5.0": {
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 273,
+                          "checksum": "0x0019DD",
+                          "seq": "0x80000031"
+                        }
+                      },
+                      "10.229.11.11": {
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 273,
+                          "checksum": "0x00F005",
+                          "seq": "0x80000030"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Type-5 AS External": {
+                "lsas": {
+                  "20.1.0.0": {
+                    "10.229.11.11": {
+                      "adv_router": "10.229.11.11",
+                      "age": 243,
+                      "checksum": "0x003B3B",
+                      "seq": "0x80000001",
+                      "tag": 0
+                    }
+                  },
+                  "44.44.44.44": {
+                    "10.64.4.4": {
+                      "adv_router": "10.64.4.4",
+                      "age": 1486,
+                      "checksum": "0x00D218",
+                      "seq": "0x80000001",
+                      "tag": 0
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -213,96 +263,104 @@
           "1": {
             "router_id": "10.4.1.1",
             "sections": {
-              "Net": [
-                {
-                  "area": "1",
-                  "lsas": {
-                    "10.186.5.1": {
-                      "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 150,
-                        "checksum": "0x00A1B2",
-                        "seq": "0x80000002"
+              "Net": {
+                "areas": {
+                  "1": {
+                    "area": "1",
+                    "lsas": {
+                      "10.186.5.1": {
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 150,
+                          "checksum": "0x00A1B2",
+                          "seq": "0x80000002"
+                        }
                       }
                     }
                   }
                 }
-              ],
-              "Router": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.4.1.1": {
+              },
+              "Router": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
                       "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 300,
-                        "checksum": "0x00A1B2",
-                        "link_count": 2,
-                        "seq": "0x80000005"
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 300,
+                          "checksum": "0x00A1B2",
+                          "link_count": 2,
+                          "seq": "0x80000005"
+                        }
                       }
                     }
-                  }
-                },
-                {
-                  "area": "1",
-                  "lsas": {
-                    "10.16.2.2": {
+                  },
+                  "1": {
+                    "area": "1",
+                    "lsas": {
                       "10.16.2.2": {
-                        "adv_router": "10.16.2.2",
-                        "age": 200,
-                        "checksum": "0x00E5F6",
-                        "link_count": 3,
-                        "seq": "0x80000002"
-                      }
-                    },
-                    "10.4.1.1": {
+                        "10.16.2.2": {
+                          "adv_router": "10.16.2.2",
+                          "age": 200,
+                          "checksum": "0x00E5F6",
+                          "link_count": 3,
+                          "seq": "0x80000002"
+                        }
+                      },
                       "10.4.1.1": {
-                        "adv_router": "10.4.1.1",
-                        "age": 150,
-                        "checksum": "0x00C3D4",
-                        "link_count": 1,
-                        "seq": "0x80000003"
+                        "10.4.1.1": {
+                          "adv_router": "10.4.1.1",
+                          "age": 150,
+                          "checksum": "0x00C3D4",
+                          "link_count": 1,
+                          "seq": "0x80000003"
+                        }
                       }
                     }
                   }
                 }
-              ]
+              }
             }
           },
           "2": {
             "router_id": "10.229.11.11",
             "sections": {
-              "Router": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.229.11.11": {
+              "Router": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
                       "10.229.11.11": {
-                        "adv_router": "10.229.11.11",
-                        "age": 500,
-                        "checksum": "0x001234",
-                        "link_count": 4,
-                        "seq": "0x80000010"
+                        "10.229.11.11": {
+                          "adv_router": "10.229.11.11",
+                          "age": 500,
+                          "checksum": "0x001234",
+                          "link_count": 4,
+                          "seq": "0x80000010"
+                        }
                       }
                     }
                   }
                 }
-              ],
-              "Summary Net": [
-                {
-                  "area": "0",
-                  "lsas": {
-                    "10.10.10.0": {
-                      "10.229.11.11": {
-                        "adv_router": "10.229.11.11",
-                        "age": 500,
-                        "checksum": "0x005678",
-                        "seq": "0x80000008"
+              },
+              "Summary Net": {
+                "areas": {
+                  "0": {
+                    "area": "0",
+                    "lsas": {
+                      "10.10.10.0": {
+                        "10.229.11.11": {
+                          "adv_router": "10.229.11.11",
+                          "age": 500,
+                          "checksum": "0x005678",
+                          "seq": "0x80000008"
+                        }
                       }
                     }
                   }
                 }
-              ]
+              }
             }
           }
         }

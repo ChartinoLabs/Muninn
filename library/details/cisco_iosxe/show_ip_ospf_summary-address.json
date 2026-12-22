@@ -1,7 +1,50 @@
 {
   "os": "cisco_iosxe",
   "command": "show ip ospf summary-address",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "OSPF process name or number.",
+    "value": {
+      "name": "ProcessEntry",
+      "fields": {
+        "router_id": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "mtid": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "addresses": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 network address and dotted decimal mask separated by a slash.",
+            "value": {
+              "name": "SummaryAddressEntry",
+              "fields": {
+                "metric": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "tag": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Basic output with multiple OSPF processes and no summary addresses configured",
@@ -9,17 +52,14 @@
       "expected": {
         "1": {
           "router_id": "192.0.2.3",
-          "addresses": {},
           "mtid": 0
         },
         "20": {
           "router_id": "203.0.113.3",
-          "addresses": {},
           "mtid": 0
         },
         "10": {
           "router_id": "198.51.100.3",
-          "addresses": {},
           "mtid": 0
         }
       }

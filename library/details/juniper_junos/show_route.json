@@ -1,7 +1,159 @@
 {
   "os": "juniper_junos",
   "command": "show route",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Routing table name.",
+    "value": {
+      "name": "RoutingTableEntry",
+      "fields": {
+        "destinations": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "total_routes": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "active_routes": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "holddown": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "hidden": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "prefixes": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "name": "PrefixEntry",
+              "fields": {
+                "routes": {
+                  "type": {
+                    "type": "list",
+                    "items": {
+                      "name": "RouteEntry",
+                      "fields": {
+                        "protocol": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "preference": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "preference2": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "age": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tag": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "med": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_preference": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "from_peer": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "as_path": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "validation_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "NextHopEntry",
+                              "fields": {
+                                "to": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "via": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "selected": {
+                                  "type": "bool",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "local": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "active": {
+                          "type": "bool",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Mixed route types including OSPF, Direct, Local, and BGP with AS paths",

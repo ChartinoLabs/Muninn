@@ -8,9 +8,11 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "MAC address in lowercase.",
             "value": {
               "name": "MacTableRow",
               "fields": {
@@ -22,47 +24,98 @@
                       "multicast"
                     ]
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "type": {
                   "type": "str",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "ports": {
                   "type": {
                     "type": "list",
                     "items": "str"
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "primary": {
                   "type": "bool",
-                  "required": false
+                  "required": false,
+                  "description": null
+                },
+                "router": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "secure": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
                 },
                 "age": {
                   "type": "int",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "learn": {
                   "type": "bool",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "protocols": {
                   "type": {
                     "type": "list",
                     "items": "str"
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Text after `Displaying entries from` without the trailing colon.",
+          "value": {
+            "name": "MacAddressTable",
+            "fields": {
+              "mac_table": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "MAC address in lowercase.",
+                    "value": {
+                      "type": "ref",
+                      "name": "MacTableRow"
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
       },
       "total_mac_addresses": {
         "type": "int",
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -124,6 +177,242 @@
           }
         },
         "total_mac_addresses": 6
+      }
+    },
+    {
+      "name": "Imported from networktocode/ntc-templates tests/cisco_ios/show_mac-address-table/cisco_ios_show_mac-address-table5.raw",
+      "input": "Legend: * - primary entry\n        age - seconds since last seen\n        n/a - not available\n        S - secure entry\n        R - router's gateway mac address entry\n        D - Duplicate mac address entry\n\nDisplaying entries from DFC switch [1] linecard [1]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      160     Po140\n\n\nDisplaying entries from DFC switch [1] linecard [2]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n*     420 009e.1ead.eadd  dynamic  Yes        5     Po140\n\n\nDisplaying entries from DFC switch [1] linecard [3]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes       45     Po140\n\n\nDisplaying entries from DFC switch [1] linecard [4]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      175     Po140\n\n\nDisplaying entries from active supervisor:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes       65     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [1]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      140     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [2]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n*     420 009e.1ead.eadd  dynamic  Yes        5     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [3]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      120     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [4]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      180     Po140\n\n\nDisplaying entries from standby supervisor:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      115     Po140\n",
+      "expected": {
+        "tables": {
+          "DFC switch [1] linecard [1]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 160,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [1] linecard [2]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "primary": true,
+                  "age": 5,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [1] linecard [3]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 45,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [1] linecard [4]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 175,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "active supervisor": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 65,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [1]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 140,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [2]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "primary": true,
+                  "age": 5,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [3]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 120,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [4]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 180,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "standby supervisor": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 115,
+                  "learn": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Imported from networktocode/ntc-templates tests/cisco_ios/show_mac-address-table/cisco_ios_show_mac-address-table.raw",
+      "input": "Dynamic Addresses Count:               9\nSecure Addresses (User-defined) Count: 0\nStatic Addresses (User-defined) Count: 0\nSystem Self Addresses Count:           41\nTotal MAC addresses:                   50\nNon-static Address Table:\nDestination Address  Address Type  VLAN  Destination Port\n-------------------  ------------  ----  --------------------\n0010.0de0.e289       Dynamic          1  FastEthernet0/1\n0010.7b00.1540       Dynamic          2  FastEthernet0/5\n0010.7b00.1545       Dynamic          2  FastEthernet0/5\n0060.5cf4.0076       Dynamic          1  FastEthernet0/1\n0060.5cf4.0077       Dynamic          1  FastEthernet0/1\n0060.5cf4.1315       Dynamic          1  FastEthernet0/1\n0060.70cb.f301       Dynamic          1  FastEthernet0/1\n00e0.1e42.9978       Dynamic          1  FastEthernet0/1\n00e0.1e9f.3900       Dynamic          1  FastEthernet0/1\n",
+      "expected": {
+        "mac_table": {
+          "1": {
+            "0010.0de0.e289": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            },
+            "0060.5cf4.0076": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            },
+            "0060.5cf4.0077": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            },
+            "0060.5cf4.1315": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            },
+            "0060.70cb.f301": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            },
+            "00e0.1e42.9978": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            },
+            "00e0.1e9f.3900": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/1"
+              ]
+            }
+          },
+          "2": {
+            "0010.7b00.1540": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/5"
+              ]
+            },
+            "0010.7b00.1545": {
+              "kind": "unicast",
+              "type": "dynamic",
+              "ports": [
+                "FastEthernet0/5"
+              ]
+            }
+          }
+        },
+        "total_mac_addresses": 50
       }
     }
   ]

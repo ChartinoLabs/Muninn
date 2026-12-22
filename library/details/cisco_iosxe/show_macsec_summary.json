@@ -6,67 +6,80 @@
     "fields": {
       "has_secure_channels": {
         "type": "bool",
-        "required": true
+        "required": false,
+        "description": null
       },
       "summary_interfaces": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
             "name": "MacsecSummaryInterface",
             "fields": {
               "transmit_sc": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "receive_sc": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "macsec_capable": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
             "name": "MacsecCapableInterface",
             "fields": {
               "extension": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "installed_rx_sc": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "macsec_enabled": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
             "name": "MacsecEnabledInterface",
             "fields": {
               "receive_sc": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "vlan": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },
@@ -75,10 +88,7 @@
       "name": "Show macsec summary output with no secure channels",
       "input": "%No Secure Channels\n",
       "expected": {
-        "has_secure_channels": false,
-        "summary_interfaces": {},
-        "macsec_capable": {},
-        "macsec_enabled": {}
+        "has_secure_channels": false
       }
     },
     {
@@ -95,9 +105,7 @@
             "transmit_sc": 1,
             "receive_sc": 1
           }
-        },
-        "macsec_capable": {},
-        "macsec_enabled": {}
+        }
       }
     },
     {
@@ -105,7 +113,6 @@
       "input": "MACsec Capable Interface                Extension              Installed Rx SC\n---------------------------------------------------------------------------------\nTenGigabitEthernet0/0/0                 One tag-in-clear                 1\nTenGigabitEthernet0/0/1                 One tag-in-clear\nTenGigabitEthernet0/0/2                 One tag-in-clear\nTenGigabitEthernet0/0/3                 One tag-in-clear\nTenGigabitEthernet0/0/4                 One tag-in-clear                 1\nTenGigabitEthernet0/0/5                 One tag-in-clear\nTenGigabitEthernet0/0/6                 One tag-in-clear\nTenGigabitEthernet0/0/7                 One tag-in-clear\nTenGigabitEthernet0/0/8                 One tag-in-clear\nTenGigabitEthernet0/0/9                 One tag-in-clear\nTenGigabitEthernet0/0/10                One tag-in-clear\nTenGigabitEthernet0/0/11                One tag-in-clear\n\nMACsec Enabled Interface         Receive SC   VLAN\n-----------------------------------------------------\nTenGigabitEthernet0/0/0.10   :        1       10\nTenGigabitEthernet0/0/1.10   :        1       10\n",
       "expected": {
         "has_secure_channels": true,
-        "summary_interfaces": {},
         "macsec_capable": {
           "TenGigabitEthernet0/0/0": {
             "extension": "One tag-in-clear",
@@ -172,9 +179,7 @@
             "transmit_sc": 0,
             "receive_sc": 0
           }
-        },
-        "macsec_capable": {},
-        "macsec_enabled": {}
+        }
       }
     }
   ]

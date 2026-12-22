@@ -6,78 +6,93 @@
     "fields": {
       "import_walks": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "prefixes_processed": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "route_targets": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Extended community type, such as `RT` or `EVI-RT EC`.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Route target value, such as `65001:900`.",
             "value": {
               "name": "RouteTarget",
               "fields": {
                 "import_refcount": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "export_refcount": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "imports": {
                   "type": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "BGP address family identifier, such as `BGP_AF_IPv4_UNICAST`.",
                     "value": {
                       "name": "AddressFamily",
                       "fields": {
                         "refcount": {
                           "type": "int",
-                          "required": true
+                          "required": true,
+                          "description": null
                         },
                         "members": {
                           "type": {
                             "type": "dict",
                             "key": "str",
+                            "key_description": "Name of the VRF, VNI or global context that references the route target.",
                             "value": {
                               "name": "Member",
                               "fields": {
                                 "flags": {
                                   "type": "str",
-                                  "required": true
+                                  "required": true,
+                                  "description": null
                                 }
                               }
                             }
                           },
-                          "required": true
+                          "required": false,
+                          "description": null
                         }
                       }
                     }
                   },
-                  "required": true
+                  "required": false,
+                  "description": null
                 },
                 "exports": {
                   "type": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "BGP address family identifier, such as `BGP_AF_IPv4_UNICAST`.",
                     "value": {
                       "type": "ref",
                       "name": "AddressFamily"
                     }
                   },
-                  "required": true
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

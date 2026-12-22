@@ -2,78 +2,71 @@
   "os": "cisco_iosxe",
   "command": "show ip dhcp snooping binding",
   "schema": {
-    "name": "ShowIpDhcpSnoopingBindingResult",
+    "name": "ShowIpSourceBindingResult",
     "fields": {
       "total_bindings": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "interfaces": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
-            "name": "DhcpSnoopingInterface",
+            "name": "SourceBindingInterface",
             "fields": {
-              "vlan": {
+              "vlans": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "VLAN ID.",
                   "value": {
-                    "name": "DhcpSnoopingBindingEntry",
-                    "fields": {
-                      "mac": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "ip": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "lease": {
-                        "type": "int",
-                        "required": true
-                      },
-                      "type": {
-                        "type": "str",
-                        "required": true
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Client's MAC address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Client's IP address.",
+                      "value": {
+                        "name": "SourceBindingEntry",
+                        "fields": {
+                          "type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "lease": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                {
+                                  "type": "literal",
+                                  "values": [
+                                    "infinite"
+                                  ]
+                                }
+                              ]
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
                       }
                     }
                   }
                 },
-                "required": true
-              },
-              "additional": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": {
-                    "type": "dict",
-                    "key": "str",
-                    "value": {
-                      "type": "ref",
-                      "name": "DhcpSnoopingBindingEntry"
-                    }
-                  }
-                },
-                "required": false
-              },
-              "static": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": {
-                    "type": "dict",
-                    "key": "str",
-                    "value": "str"
-                  }
-                },
-                "required": false
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -82,19 +75,21 @@
       "name": "Show ip dhcp snooping binding output with command echo and one binding",
       "input": "show ip dhcp snooping binding\nMacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n00:11:01:00:00:01   100.100.0.3      1128        dhcp-snooping   100   FiftyGigE6/0/25\nTotal number of bindings: 1\n",
       "expected": {
+        "total_bindings": 1,
         "interfaces": {
           "FiftyGigabitEthernet6/0/25": {
-            "vlan": {
+            "vlans": {
               "100": {
-                "mac": "00:11:01:00:00:01",
-                "ip": "100.100.0.3",
-                "lease": 1128,
-                "type": "dhcp-snooping"
+                "00:11:01:00:00:01": {
+                  "100.100.0.3": {
+                    "type": "dhcp-snooping",
+                    "lease": 1128
+                  }
+                }
               }
             }
           }
-        },
-        "total_bindings": 1
+        }
       }
     },
     {
@@ -108,38 +103,42 @@
       "name": "Show ip dhcp snooping binding output with GigabitEthernet3/0/3",
       "input": "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n00:19:08:00:00:01   101.1.0.4        146         dhcp-snooping   101   GigabitEthernet3/0/3\nTotal number of bindings: 1\n",
       "expected": {
+        "total_bindings": 1,
         "interfaces": {
           "GigabitEthernet3/0/3": {
-            "vlan": {
+            "vlans": {
               "101": {
-                "mac": "00:19:08:00:00:01",
-                "ip": "101.1.0.4",
-                "lease": 146,
-                "type": "dhcp-snooping"
+                "00:19:08:00:00:01": {
+                  "101.1.0.4": {
+                    "type": "dhcp-snooping",
+                    "lease": 146
+                  }
+                }
               }
             }
           }
-        },
-        "total_bindings": 1
+        }
       }
     },
     {
       "name": "Show ip dhcp snooping binding output with GigabitEthernet2/0/4",
       "input": "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n00:19:09:00:00:02   101.1.0.4        111         dhcp-snooping   101   GigabitEthernet2/0/4\nTotal number of bindings: 1\n",
       "expected": {
+        "total_bindings": 1,
         "interfaces": {
           "GigabitEthernet2/0/4": {
-            "vlan": {
+            "vlans": {
               "101": {
-                "mac": "00:19:09:00:00:02",
-                "ip": "101.1.0.4",
-                "lease": 111,
-                "type": "dhcp-snooping"
+                "00:19:09:00:00:02": {
+                  "101.1.0.4": {
+                    "type": "dhcp-snooping",
+                    "lease": 111
+                  }
+                }
               }
             }
           }
-        },
-        "total_bindings": 1
+        }
       }
     },
     {
@@ -156,21 +155,19 @@
         "total_bindings": 2,
         "interfaces": {
           "Ethernet0/3": {
-            "vlan": {
+            "vlans": {
               "10": {
-                "mac": "02:00:00:00:00:12",
-                "ip": "192.0.2.12",
-                "lease": 86396,
-                "type": "dhcp-snooping"
-              }
-            },
-            "additional": {
-              "10": {
-                "02:00:00:00:00:11/192.0.2.11": {
-                  "mac": "02:00:00:00:00:11",
-                  "ip": "192.0.2.11",
-                  "lease": 86375,
-                  "type": "dhcp-snooping"
+                "02:00:00:00:00:12": {
+                  "192.0.2.12": {
+                    "type": "dhcp-snooping",
+                    "lease": 86396
+                  }
+                },
+                "02:00:00:00:00:11": {
+                  "192.0.2.11": {
+                    "type": "dhcp-snooping",
+                    "lease": 86375
+                  }
                 }
               }
             }

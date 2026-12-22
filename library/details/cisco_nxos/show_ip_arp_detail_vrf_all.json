@@ -4,41 +4,54 @@
   "schema": {
     "name": "ShowIpArpDetailVrfAllResult",
     "fields": {
-      "arp_entries": {
+      "interfaces": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
-            "name": "ArpDetailEntry",
-            "fields": {
-              "interface": {
-                "type": "str",
-                "required": true
-              },
-              "physical_interface": {
-                "type": "str",
-                "required": false
-              },
-              "age": {
-                "type": "str",
-                "required": false
-              },
-              "mac_address": {
-                "type": "str",
-                "required": false
-              },
-              "flags": {
-                "type": "str",
-                "required": false
-              },
-              "vrf": {
-                "type": "str",
-                "required": false
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 address in the ARP table.",
+            "value": {
+              "name": "ArpDetailEntry",
+              "fields": {
+                "interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "physical_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "age": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vrf": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -47,56 +60,68 @@
       "name": "Multiple VRFs with flags and various interface types",
       "input": "LEAF_6# show ip arp detail vrf all\n\nFlags: * - Adjacencies learnt on non-active FHRP router\n       + - Adjacencies synced via CFSoE\n       # - Adjacencies Throttled for Glean\n       CP - Added via L2RIB, Control plane Adjacencies\n       PS - Added via L2RIB, Peer Sync\n       RO - Re-Originated Peer Sync Entry\n\nIP ARP Table for all contexts\nTotal number of entries: 7\nAddress         Age       MAC Address     Interface        Physical Interface  Flags    VRF Name\n10.48.3.254     00:00:05  0000.5e00.0101  mgmt0            mgmt0                        management\n172.20.12.16    00:03:13  10b3.d6dc.0293  Ethernet1/54     Ethernet1/54                 default\n172.20.12.18    00:01:53  7c21.0e12.3627  Vlan3622         port-channel1000             default\n172.24.8.85     00:16:58  7c21.0e12.3627  port-channel1100.3623 port-channel1100.3623         VRFTEST\n172.24.8.89     00:17:00  7c21.0e12.3627  port-channel1100.3624 port-channel1100.3624         VRFBORDER\n192.168.240.59  00:02:40  0cc4.7aee.9c2e  Vlan240          port-channel1000    +        VRFTEST\n192.168.240.62  00:12:56  a2b6.9300.0003  Vlan240          Ethernet163/1/47             VRFTEST\n",
       "expected": {
-        "arp_entries": {
-          "10.48.3.254": {
-            "age": "00:00:05",
-            "interface": "mgmt0",
-            "mac_address": "0000.5e00.0101",
-            "physical_interface": "mgmt0",
-            "vrf": "management"
+        "interfaces": {
+          "Ethernet1/54": {
+            "172.20.12.16": {
+              "age": "00:03:13",
+              "interface": "Ethernet1/54",
+              "mac_address": "10b3.d6dc.0293",
+              "physical_interface": "Ethernet1/54",
+              "vrf": "default"
+            }
           },
-          "172.20.12.16": {
-            "age": "00:03:13",
-            "interface": "Ethernet1/54",
-            "mac_address": "10b3.d6dc.0293",
-            "physical_interface": "Ethernet1/54",
-            "vrf": "default"
+          "Port-channel1100.3623": {
+            "172.24.8.85": {
+              "age": "00:16:58",
+              "interface": "Port-channel1100.3623",
+              "mac_address": "7c21.0e12.3627",
+              "physical_interface": "Port-channel1100.3623",
+              "vrf": "VRFTEST"
+            }
           },
-          "172.20.12.18": {
-            "age": "00:01:53",
-            "interface": "Vlan3622",
-            "mac_address": "7c21.0e12.3627",
-            "physical_interface": "Port-channel1000",
-            "vrf": "default"
+          "Port-channel1100.3624": {
+            "172.24.8.89": {
+              "age": "00:17:00",
+              "interface": "Port-channel1100.3624",
+              "mac_address": "7c21.0e12.3627",
+              "physical_interface": "Port-channel1100.3624",
+              "vrf": "VRFBORDER"
+            }
           },
-          "172.24.8.85": {
-            "age": "00:16:58",
-            "interface": "Port-channel1100.3623",
-            "mac_address": "7c21.0e12.3627",
-            "physical_interface": "Port-channel1100.3623",
-            "vrf": "VRFTEST"
+          "Vlan240": {
+            "192.168.240.59": {
+              "age": "00:02:40",
+              "flags": "+",
+              "interface": "Vlan240",
+              "mac_address": "0cc4.7aee.9c2e",
+              "physical_interface": "Port-channel1000",
+              "vrf": "VRFTEST"
+            },
+            "192.168.240.62": {
+              "age": "00:12:56",
+              "interface": "Vlan240",
+              "mac_address": "a2b6.9300.0003",
+              "physical_interface": "Ethernet163/1/47",
+              "vrf": "VRFTEST"
+            }
           },
-          "172.24.8.89": {
-            "age": "00:17:00",
-            "interface": "Port-channel1100.3624",
-            "mac_address": "7c21.0e12.3627",
-            "physical_interface": "Port-channel1100.3624",
-            "vrf": "VRFBORDER"
+          "Vlan3622": {
+            "172.20.12.18": {
+              "age": "00:01:53",
+              "interface": "Vlan3622",
+              "mac_address": "7c21.0e12.3627",
+              "physical_interface": "Port-channel1000",
+              "vrf": "default"
+            }
           },
-          "192.168.240.59": {
-            "age": "00:02:40",
-            "flags": "+",
-            "interface": "Vlan240",
-            "mac_address": "0cc4.7aee.9c2e",
-            "physical_interface": "Port-channel1000",
-            "vrf": "VRFTEST"
-          },
-          "192.168.240.62": {
-            "age": "00:12:56",
-            "interface": "Vlan240",
-            "mac_address": "a2b6.9300.0003",
-            "physical_interface": "Ethernet163/1/47",
-            "vrf": "VRFTEST"
+          "mgmt0": {
+            "10.48.3.254": {
+              "age": "00:00:05",
+              "interface": "mgmt0",
+              "mac_address": "0000.5e00.0101",
+              "physical_interface": "mgmt0",
+              "vrf": "management"
+            }
           }
         }
       }
@@ -105,28 +130,139 @@
       "name": "Entries with INCOMPLETE MAC and static ARP entries",
       "input": "show ip arp detail vrf all\n\n\nFlags: * - Adjacencies learnt on non-active FHRP router\n\t   + - Adjacencies synced via CFSoE\n\t   # - Adjacencies Throttled for Glean\n\t   CP - Added via L2RIB, Control plane Adjacencies\n\t   PS - Added via L2RIB, Peer Sync\n\t   RO - Re-Originated Peer Sync Entry\n\nIP ARP Table for all contexts\nTotal number of entries: 4\nAddress         Age       MAC Address     Interface        Physical Interface  Flags\n172.16.8.178    00:00:04  INCOMPLETE      Vlan392          Vlan392\n172.16.8.183    00:13:47  0050.56ff.ece6  Vlan392          port-channel105\n172.16.8.185    00:08:55  0050.56ff.c11c  Vlan392          port-channel110     +\n172.16.10.1        -      0000.0cff.9129  Vlan393          -\n",
       "expected": {
-        "arp_entries": {
-          "172.16.8.178": {
-            "age": "00:00:04",
-            "interface": "Vlan392",
-            "physical_interface": "Vlan392"
+        "interfaces": {
+          "Vlan392": {
+            "172.16.8.178": {
+              "age": "00:00:04",
+              "interface": "Vlan392",
+              "physical_interface": "Vlan392"
+            },
+            "172.16.8.183": {
+              "age": "00:13:47",
+              "interface": "Vlan392",
+              "mac_address": "0050.56ff.ece6",
+              "physical_interface": "Port-channel105"
+            },
+            "172.16.8.185": {
+              "age": "00:08:55",
+              "flags": "+",
+              "interface": "Vlan392",
+              "mac_address": "0050.56ff.c11c",
+              "physical_interface": "Port-channel110"
+            }
           },
-          "172.16.8.183": {
-            "age": "00:13:47",
-            "interface": "Vlan392",
-            "mac_address": "0050.56ff.ece6",
-            "physical_interface": "Port-channel105"
+          "Vlan393": {
+            "172.16.10.1": {
+              "interface": "Vlan393",
+              "mac_address": "0000.0cff.9129"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Same address on two interfaces without a VRF column. Source: CiscoTestAutomation/genieparser, src/genie/libs/parser/nxos/tests/ShowIpArpDetailVrfAll/cli/equal/golden_output_output.txt",
+      "input": "\n\t\tN95_1# show ip arp detail vrf all \n\n\t\tFlags: * - Adjacencies learnt on non-active FHRP router\n\t\t\t   + - Adjacencies synced via CFSoE\n\t\t\t   # - Adjacencies Throttled for Glean\n\t\t\t   CP - Added via L2RIB, Control plane Adjacencies\n\t\t\t   PS - Added via L2RIB, Peer Sync\n\t\t\t   RO - Re-Originated Peer Sync Entry\n\n\t\tIP ARP Table for all contexts\n\t\tTotal number of entries: 12\n\t\tAddress         Age       MAC Address     Interface        Physical Interface  Flags\n\t\t10.1.7.1        00:17:15  0012.7fff.04d7  mgmt0            mgmt0               \n\t\t10.1.7.250      00:14:24  0050.56ff.fb97  mgmt0            mgmt0               \n\t\t10.1.7.253      00:10:22  0050.56ff.4ea1  mgmt0            mgmt0               \n\t\t10.1.3.5           -      aaaa.bbff.8888  Ethernet1/1      Ethernet1/1              \n\t\t192.168.4.2       00:01:53  000c.29ff.48d9  Ethernet1/1.1    Ethernet1/1.1       \n\t\t192.168.154.2       00:00:47  000c.29ff.48d9  Ethernet1/1.2    Ethernet1/1.2       \n\t\t192.168.106.2       00:08:42  000c.29ff.48d9  Ethernet1/1.4    Ethernet1/1.4       \n\t\t192.168.154.2       00:18:24  000c.29ff.5c44  Ethernet1/2.1    Ethernet1/2.1       \n\t\t192.168.51.2       00:05:21  000c.29ff.5c44  Ethernet1/2.2    Ethernet1/2.2       \n\t\t192.168.9.2       00:10:51  000c.29ff.5c44  Ethernet1/2.4    Ethernet1/2.4       \n\t\t10.51.1.101      00:01:28  0000.71ff.3629  Ethernet1/4.100  Ethernet1/4.100     \n\t\t10.154.1.101      00:01:28  0000.71ff.3d89  Ethernet1/4.101  Ethernet1/4.101     \n\t\t10.76.1.101      00:01:28  0000.00ff.37d7  Ethernet1/4.200  Ethernet1/4.200  \n\t",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/1": {
+            "10.1.3.5": {
+              "interface": "Ethernet1/1",
+              "mac_address": "aaaa.bbff.8888",
+              "physical_interface": "Ethernet1/1"
+            }
           },
-          "172.16.8.185": {
-            "age": "00:08:55",
-            "flags": "+",
-            "interface": "Vlan392",
-            "mac_address": "0050.56ff.c11c",
-            "physical_interface": "Port-channel110"
+          "Ethernet1/1.1": {
+            "192.168.4.2": {
+              "age": "00:01:53",
+              "interface": "Ethernet1/1.1",
+              "mac_address": "000c.29ff.48d9",
+              "physical_interface": "Ethernet1/1.1"
+            }
           },
-          "172.16.10.1": {
-            "interface": "Vlan393",
-            "mac_address": "0000.0cff.9129"
+          "Ethernet1/1.2": {
+            "192.168.154.2": {
+              "age": "00:00:47",
+              "interface": "Ethernet1/1.2",
+              "mac_address": "000c.29ff.48d9",
+              "physical_interface": "Ethernet1/1.2"
+            }
+          },
+          "Ethernet1/1.4": {
+            "192.168.106.2": {
+              "age": "00:08:42",
+              "interface": "Ethernet1/1.4",
+              "mac_address": "000c.29ff.48d9",
+              "physical_interface": "Ethernet1/1.4"
+            }
+          },
+          "Ethernet1/2.1": {
+            "192.168.154.2": {
+              "age": "00:18:24",
+              "interface": "Ethernet1/2.1",
+              "mac_address": "000c.29ff.5c44",
+              "physical_interface": "Ethernet1/2.1"
+            }
+          },
+          "Ethernet1/2.2": {
+            "192.168.51.2": {
+              "age": "00:05:21",
+              "interface": "Ethernet1/2.2",
+              "mac_address": "000c.29ff.5c44",
+              "physical_interface": "Ethernet1/2.2"
+            }
+          },
+          "Ethernet1/2.4": {
+            "192.168.9.2": {
+              "age": "00:10:51",
+              "interface": "Ethernet1/2.4",
+              "mac_address": "000c.29ff.5c44",
+              "physical_interface": "Ethernet1/2.4"
+            }
+          },
+          "Ethernet1/4.100": {
+            "10.51.1.101": {
+              "age": "00:01:28",
+              "interface": "Ethernet1/4.100",
+              "mac_address": "0000.71ff.3629",
+              "physical_interface": "Ethernet1/4.100"
+            }
+          },
+          "Ethernet1/4.101": {
+            "10.154.1.101": {
+              "age": "00:01:28",
+              "interface": "Ethernet1/4.101",
+              "mac_address": "0000.71ff.3d89",
+              "physical_interface": "Ethernet1/4.101"
+            }
+          },
+          "Ethernet1/4.200": {
+            "10.76.1.101": {
+              "age": "00:01:28",
+              "interface": "Ethernet1/4.200",
+              "mac_address": "0000.00ff.37d7",
+              "physical_interface": "Ethernet1/4.200"
+            }
+          },
+          "mgmt0": {
+            "10.1.7.1": {
+              "age": "00:17:15",
+              "interface": "mgmt0",
+              "mac_address": "0012.7fff.04d7",
+              "physical_interface": "mgmt0"
+            },
+            "10.1.7.250": {
+              "age": "00:14:24",
+              "interface": "mgmt0",
+              "mac_address": "0050.56ff.fb97",
+              "physical_interface": "mgmt0"
+            },
+            "10.1.7.253": {
+              "age": "00:10:22",
+              "interface": "mgmt0",
+              "mac_address": "0050.56ff.4ea1",
+              "physical_interface": "mgmt0"
+            }
           }
         }
       }

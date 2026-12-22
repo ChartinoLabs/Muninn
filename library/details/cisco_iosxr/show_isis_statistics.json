@@ -8,6 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "IS-IS instance name or number.",
           "value": {
             "name": "IsisInstanceStatistics",
             "fields": {
@@ -15,37 +16,45 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "PDU type, either `hello`, `csnp`, `psnp` or `lsp`.",
                   "value": {
                     "name": "PduCounter",
                     "fields": {
                       "sent": {
                         "type": "int",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "received": {
                         "type": "int",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "dropped_on_input": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "dropped_by_update": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               },
               "lsp_retransmissions": {
                 "type": "int",
-                "required": true
+                "required": false,
+                "description": null
               },
               "lsp_checksum_errors": {
                 "type": "int",
-                "required": true
+                "required": false,
+                "description": null
               },
               "update_queue": {
                 "type": {
@@ -53,49 +62,59 @@
                   "fields": {
                     "current": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "maximum": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "high_water_mark": {
                       "type": "int",
-                      "required": true
+                      "required": false,
+                      "description": null
                     },
                     "total_traffic": {
                       "type": "int",
-                      "required": true
+                      "required": false,
+                      "description": null
                     },
                     "drops": {
                       "type": "int",
-                      "required": true
+                      "required": false,
+                      "description": null
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               },
               "input_queue": {
                 "type": {
                   "type": "ref",
                   "name": "QueueStats"
                 },
-                "required": true
+                "required": false,
+                "description": null
               },
               "levels": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "IS-IS level number, such as `1` or `2`.",
                   "value": {
                     "name": "LevelStats",
                     "fields": {
                       "lsps_sourced_new": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "lsps_sourced_refresh": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "ipv4_unicast": {
                         "type": {
@@ -103,120 +122,146 @@
                           "fields": {
                             "total": {
                               "type": "int",
-                              "required": true
+                              "required": true,
+                              "description": null
                             },
                             "full_spf": {
                               "type": "int",
-                              "required": true
+                              "required": false,
+                              "description": null
                             },
                             "periodic": {
                               "type": "int",
-                              "required": true
+                              "required": false,
+                              "description": null
                             },
                             "partial_route_calc": {
                               "type": "int",
-                              "required": true
+                              "required": false,
+                              "description": null
                             },
                             "next_hop_calculations": {
                               "type": "int",
-                              "required": true
+                              "required": false,
+                              "description": null
                             }
                           }
                         },
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "ipv6_unicast": {
                         "type": {
                           "type": "ref",
                           "name": "RouteCalculationStats"
                         },
-                        "required": false
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               },
               "interfaces": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Interface name.",
                   "value": {
                     "name": "InterfaceStats",
                     "fields": {
                       "passive": {
                         "type": "bool",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "ptp_hellos_sent": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "ptp_hellos_rcvd": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "lsp_retransmissions": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "levels": {
                         "type": {
                           "type": "dict",
                           "key": "str",
+                          "key_description": "IS-IS level number, such as `1` or `2`.",
                           "value": {
                             "name": "InterfaceLevelStats",
                             "fields": {
                               "hellos_sent": {
                                 "type": "int",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "hellos_rcvd": {
                                 "type": "int",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "dr_elections": {
                                 "type": "int",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "lsps_sent": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "lsps_rcvd": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "csnps_sent": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "csnps_rcvd": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "psnps_sent": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "psnps_rcvd": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               }
                             }
                           }
                         },
-                        "required": false
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -439,8 +484,7 @@
                   "next_hop_calculations": 0
                 }
               }
-            },
-            "interfaces": {}
+            }
           },
           "EXTRA": {
             "pdu_counters": {
@@ -495,8 +539,7 @@
                   "next_hop_calculations": 0
                 }
               }
-            },
-            "interfaces": {}
+            }
           }
         }
       }

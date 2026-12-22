@@ -2,119 +2,183 @@
   "os": "cisco_iosxe",
   "command": "show vrrp all",
   "schema": {
-    "name": "ShowVrrpAllResult",
+    "name": "ShowVrrpResult",
     "fields": {
       "interfaces": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
-            "type": "dict",
-            "key": "str",
-            "value": {
-              "name": "VrrpGroupEntry",
-              "fields": {
-                "state": {
-                  "type": "str",
-                  "required": true
-                },
-                "virtual_ip_address": {
-                  "type": "str",
-                  "required": true
-                },
-                "virtual_mac_address": {
-                  "type": "str",
-                  "required": true
-                },
-                "advertisement_interval_secs": {
-                  "type": "float",
-                  "required": true
-                },
-                "preemption": {
-                  "type": "str",
-                  "required": true
-                },
-                "priority": {
-                  "type": "int",
-                  "required": true
-                },
-                "configured_priority": {
-                  "type": "int",
-                  "required": false
-                },
-                "master_router_ip": {
-                  "type": "str",
-                  "required": false
-                },
-                "master_router_is_local": {
-                  "type": "bool",
-                  "required": false
-                },
-                "master_router_priority": {
-                  "type": "int",
-                  "required": false
-                },
-                "master_advertisement_interval_secs": {
-                  "type": "float",
-                  "required": false
-                },
-                "master_down_interval_secs": {
-                  "type": "float",
-                  "required": false
-                },
-                "master_down_expires_secs": {
-                  "type": "float",
-                  "required": false
-                },
-                "master_advertisement_expires_msec": {
-                  "type": "int",
-                  "required": false
-                },
-                "track_objects": {
-                  "type": {
-                    "type": "dict",
-                    "key": "str",
-                    "value": {
-                      "name": "TrackObjectEntry",
-                      "fields": {
-                        "state": {
-                          "type": "str",
-                          "required": true
+            "name": "VrrpInterfaceEntry",
+            "fields": {
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRRP group number.",
+                  "value": {
+                    "name": "VrrpGroupContainer",
+                    "fields": {
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family or `IPv4` when the group heading omits it.",
+                          "value": {
+                            "name": "VrrpGroupEntry",
+                            "fields": {
+                              "state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "virtual_ip_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "virtual_mac_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "advertisement_interval_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "preemption": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "preemption_delay_min_secs": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "configured_priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_is_local": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_advertisement_interval_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_down_interval_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_down_expires_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_advertisement_expires_msec": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "track_objects": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Tracked object number.",
+                                  "value": {
+                                    "name": "TrackObjectEntry",
+                                    "fields": {
+                                      "state": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "decrement": {
+                                        "type": "int",
+                                        "required": true,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "address_family": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "description": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "authentication": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "state_duration_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "vrrs_group_name": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "state_change_reason": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
                         },
-                        "decrement": {
-                          "type": "int",
-                          "required": true
-                        }
+                        "required": true,
+                        "description": null
                       }
                     }
-                  },
-                  "required": false
+                  }
                 },
-                "address_family": {
-                  "type": "str",
-                  "required": false
-                },
-                "description": {
-                  "type": "str",
-                  "required": false
-                },
-                "flags": {
-                  "type": "str",
-                  "required": false
-                },
-                "authentication": {
-                  "type": "str",
-                  "required": false
-                },
-                "state_duration_secs": {
-                  "type": "float",
-                  "required": false
-                }
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -125,89 +189,113 @@
       "expected": {
         "interfaces": {
           "FastEthernet0/1": {
-            "1": {
-              "advertisement_interval_secs": 1.0,
-              "authentication": "MD5, key-string \"highavailability\"",
-              "master_advertisement_interval_secs": 1.0,
-              "master_down_interval_secs": 3.57,
-              "master_router_ip": "192.168.88.2",
-              "master_router_is_local": true,
-              "master_router_priority": 110,
-              "preemption": "enabled",
-              "priority": 110,
-              "state": "Master",
-              "track_objects": {
-                "1": {
-                  "decrement": 10,
-                  "state": "Up"
+            "groups": {
+              "1": {
+                "address_families": {
+                  "IPv4": {
+                    "advertisement_interval_secs": 1.0,
+                    "authentication": "MD5, key-string \"highavailability\"",
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.57,
+                    "master_router_ip": "192.168.88.2",
+                    "master_router_is_local": true,
+                    "master_router_priority": 110,
+                    "preemption": "enabled",
+                    "priority": 110,
+                    "state": "Master",
+                    "track_objects": {
+                      "1": {
+                        "decrement": 10,
+                        "state": "Up"
+                      }
+                    },
+                    "virtual_ip_address": "192.168.88.1",
+                    "virtual_mac_address": "0000.5e00.0101"
+                  }
                 }
-              },
-              "virtual_ip_address": "192.168.88.1",
-              "virtual_mac_address": "0000.5e00.0101"
+              }
             }
           },
           "FastEthernet0/1.2": {
-            "2": {
-              "advertisement_interval_secs": 1.0,
-              "master_advertisement_interval_secs": 1.0,
-              "master_down_interval_secs": 3.57,
-              "master_router_ip": "10.0.2.2",
-              "master_router_is_local": true,
-              "master_router_priority": 110,
-              "preemption": "enabled",
-              "priority": 110,
-              "state": "Master",
-              "track_objects": {
-                "1": {
-                  "decrement": 10,
-                  "state": "Up"
+            "groups": {
+              "2": {
+                "address_families": {
+                  "IPv4": {
+                    "advertisement_interval_secs": 1.0,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.57,
+                    "master_router_ip": "10.0.2.2",
+                    "master_router_is_local": true,
+                    "master_router_priority": 110,
+                    "preemption": "enabled",
+                    "priority": 110,
+                    "state": "Master",
+                    "track_objects": {
+                      "1": {
+                        "decrement": 10,
+                        "state": "Up"
+                      }
+                    },
+                    "virtual_ip_address": "10.0.2.1",
+                    "virtual_mac_address": "0000.5e00.0102"
+                  }
                 }
-              },
-              "virtual_ip_address": "10.0.2.1",
-              "virtual_mac_address": "0000.5e00.0102"
+              }
             }
           },
           "FastEthernet0/1.3": {
-            "3": {
-              "advertisement_interval_secs": 1.0,
-              "master_advertisement_interval_secs": 1.0,
-              "master_down_expires_secs": 2.738,
-              "master_down_interval_secs": 3.57,
-              "master_router_ip": "10.0.3.3",
-              "master_router_priority": 120,
-              "preemption": "enabled",
-              "priority": 110,
-              "state": "Backup",
-              "track_objects": {
-                "1": {
-                  "decrement": 10,
-                  "state": "Up"
+            "groups": {
+              "3": {
+                "address_families": {
+                  "IPv4": {
+                    "advertisement_interval_secs": 1.0,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_expires_secs": 2.738,
+                    "master_down_interval_secs": 3.57,
+                    "master_router_ip": "10.0.3.3",
+                    "master_router_priority": 120,
+                    "preemption": "enabled",
+                    "priority": 110,
+                    "state": "Backup",
+                    "track_objects": {
+                      "1": {
+                        "decrement": 10,
+                        "state": "Up"
+                      }
+                    },
+                    "virtual_ip_address": "10.0.3.1",
+                    "virtual_mac_address": "0000.5e00.0103"
+                  }
                 }
-              },
-              "virtual_ip_address": "10.0.3.1",
-              "virtual_mac_address": "0000.5e00.0103"
+              }
             }
           },
           "FastEthernet0/1.5": {
-            "5": {
-              "advertisement_interval_secs": 1.0,
-              "configured_priority": 110,
-              "master_advertisement_interval_secs": 1.0,
-              "master_down_expires_secs": 2.706,
-              "master_down_interval_secs": 3.57,
-              "master_router_ip": "10.0.5.3",
-              "master_router_priority": 105,
-              "preemption": "enabled",
-              "priority": 90,
-              "state": "Backup",
-              "track_objects": {
-                "2": {
-                  "decrement": 20,
-                  "state": "Down"
+            "groups": {
+              "5": {
+                "address_families": {
+                  "IPv4": {
+                    "advertisement_interval_secs": 1.0,
+                    "configured_priority": 110,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_expires_secs": 2.706,
+                    "master_down_interval_secs": 3.57,
+                    "master_router_ip": "10.0.5.3",
+                    "master_router_priority": 105,
+                    "preemption": "enabled",
+                    "priority": 90,
+                    "state": "Backup",
+                    "track_objects": {
+                      "2": {
+                        "decrement": 20,
+                        "state": "Down"
+                      }
+                    },
+                    "virtual_ip_address": "10.0.5.1",
+                    "virtual_mac_address": "0000.5e00.0105"
+                  }
                 }
-              },
-              "virtual_ip_address": "10.0.5.1",
-              "virtual_mac_address": "0000.5e00.0105"
+              }
             }
           }
         }
@@ -219,45 +307,57 @@
       "expected": {
         "interfaces": {
           "GigabitEthernet1/0/19": {
-            "1": {
-              "address_family": "IPv4",
-              "advertisement_interval_secs": 1.0,
-              "description": "single_Vrrp",
-              "flags": "1/1",
-              "master_advertisement_expires_msec": 441,
-              "master_advertisement_interval_secs": 1.0,
-              "master_down_interval_secs": 3.609,
-              "master_router_ip": "10.50.10.106",
-              "master_router_is_local": true,
-              "master_router_priority": 100,
-              "preemption": "enabled",
-              "priority": 100,
-              "state": "MASTER",
-              "state_duration_secs": 23.134,
-              "virtual_ip_address": "10.50.10.104",
-              "virtual_mac_address": "0000.5E00.0101"
+            "groups": {
+              "1": {
+                "address_families": {
+                  "IPv4": {
+                    "address_family": "IPv4",
+                    "advertisement_interval_secs": 1.0,
+                    "description": "single_Vrrp",
+                    "flags": "1/1",
+                    "master_advertisement_expires_msec": 441,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.609,
+                    "master_router_ip": "10.50.10.106",
+                    "master_router_is_local": true,
+                    "master_router_priority": 100,
+                    "preemption": "enabled",
+                    "priority": 100,
+                    "state": "MASTER",
+                    "state_duration_secs": 23.134,
+                    "virtual_ip_address": "10.50.10.104",
+                    "virtual_mac_address": "0000.5E00.0101"
+                  }
+                }
+              }
             }
           },
           "GigabitEthernet3.420": {
-            "10": {
-              "advertisement_interval_secs": 1.0,
-              "flags": "1/1",
-              "master_advertisement_interval_secs": 1.0,
-              "master_down_interval_secs": 3.609,
-              "master_router_ip": "10.13.120.1",
-              "master_router_is_local": true,
-              "master_router_priority": 100,
-              "preemption": "enabled",
-              "priority": 100,
-              "state": "Master",
-              "track_objects": {
-                "1": {
-                  "decrement": 15,
-                  "state": "Up"
+            "groups": {
+              "10": {
+                "address_families": {
+                  "IPv4": {
+                    "advertisement_interval_secs": 1.0,
+                    "flags": "1/1",
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.609,
+                    "master_router_ip": "10.13.120.1",
+                    "master_router_is_local": true,
+                    "master_router_priority": 100,
+                    "preemption": "enabled",
+                    "priority": 100,
+                    "state": "Master",
+                    "track_objects": {
+                      "1": {
+                        "decrement": 15,
+                        "state": "Up"
+                      }
+                    },
+                    "virtual_ip_address": "10.13.120.254",
+                    "virtual_mac_address": "0000.5eff.010a"
+                  }
                 }
-              },
-              "virtual_ip_address": "10.13.120.254",
-              "virtual_mac_address": "0000.5eff.010a"
+              }
             }
           }
         }

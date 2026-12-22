@@ -6,46 +6,62 @@
     "fields": {
       "capability_mode": {
         "type": "str",
-        "required": true
+        "required": false,
+        "description": null
       },
       "system_capabilities": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Capability name.",
           "value": {
             "name": "CapabilityEntry",
             "fields": {
               "value": {
-                "type": "bool | int | str",
-                "required": true
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": true,
+                "description": null
               },
               "is_default": {
                 "type": "bool",
-                "required": false
+                "required": false,
+                "description": null
               },
               "annotation": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "node_capabilities": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Node location.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Capability name.",
             "value": {
               "type": "ref",
               "name": "CapabilityEntry"
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },

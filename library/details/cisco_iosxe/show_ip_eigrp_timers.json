@@ -8,6 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "EIGRP autonomous system number.",
           "value": {
             "name": "EigrpInstanceTimers",
             "fields": {
@@ -15,6 +16,7 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "EIGRP process name in lowercase, such as `hello` or `sia`.",
                   "value": {
                     "name": "EigrpProcessTimers",
                     "fields": {
@@ -22,19 +24,67 @@
                         "type": {
                           "type": "dict",
                           "key": "str",
-                          "value": "muninn.parsers.iosxe.show_ip_eigrp_timers.InterfaceTimers | muninn.parsers.iosxe.show_ip_eigrp_timers.TimerEntries"
+                          "key_description": "Timer name.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              {
+                                "name": "InterfaceTimers",
+                                "fields": {
+                                  "interfaces": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Interface name.",
+                                      "value": {
+                                        "name": "TimerAttributes",
+                                        "fields": {
+                                          "expiration": {
+                                            "type": "float",
+                                            "required": true,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              {
+                                "name": "TimerEntries",
+                                "fields": {
+                                  "entries": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": {
+                                        "type": "ref",
+                                        "name": "TimerAttributes"
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            ]
+                          }
                         },
-                        "required": true
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

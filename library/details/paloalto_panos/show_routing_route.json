@@ -1,225 +1,1510 @@
 {
   "os": "paloalto_panos",
   "command": "show routing route",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Virtual router name.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+      "value": {
+        "type": "list",
+        "items": {
+          "name": "RoutingRouteEntry",
+          "fields": {
+            "virtual_router": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "destination": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "nexthop": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "flags": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "metric": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "age": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "interface": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "next_as": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "VR_HANDOFF with BGP, static, connected, and host routes",
       "input": "flags: A:active, ?:loose, C:connect, H:host, S:static, ~:internal, R:rip, O:ospf, B:bgp,\n       Oi:ospf intra-area, Oo:ospf inter-area, O1:ospf ext-type-1, O2:ospf ext-type-2, E:ecmp, M:multicast\n\n\nVIRTUAL ROUTER: VR_HANDOFF (id 3)\n  ==========\ndestination                                 nexthop                                 metric flags      age   interface          next-AS\n0.0.0.0/0                                   192.168.2.49                                   A?B        121661                    0\n10.0.0.0/8                                  discard                                 10     A S\n10.0.0.1/32                                 192.168.2.44                                   A?B        120738                    65213\n10.0.0.2/32                                 192.168.2.44                                   A?B        120738                    65213\n10.3.0.0/16                                 discard                                 10     A S\n10.3.0.0/20                                 192.168.2.1                                    A?B        121661                    65213\n10.3.0.0/21                                 192.168.2.1                                    A?B        121661                    65213\n10.3.252.0/23                               192.168.2.49                                   A?B        121661                    0\n10.3.252.0/24                               192.168.2.49                                   A?B        121661                    0\n10.3.252.0/28                               discard                                 10     A S\n10.3.253.0/28                               discard                                 10     A S\n10.3.255.0/24                               192.168.2.25                                   A?B        121661                    65213\n10.3.255.0/25                               192.168.2.25                                   A?B        121661                    65213\n172.16.0.0/12                               discard                                 10     A S\n172.17.0.0/16                               discard                                 10     A S\n172.17.0.0/17                               192.168.2.1                                    A?B        121661                    65213\n172.17.128.0/18                             192.168.2.9                                    A?B        121661                    65213\n172.30.0.0/18                               192.168.2.49                                   A?B        121661                    0\n172.30.0.0/19                               192.168.2.49                                   A?B        121661                    0\n192.168.0.0/16                              discard                                 10     A S\n192.168.2.0/29                              192.168.2.3                             0      A C              ethernet1/8.3111\n192.168.2.3/32                              0.0.0.0                                 0      A H\n192.168.2.8/29                              192.168.2.11                            0      A C              ethernet1/8.3112\n192.168.2.11/32                             0.0.0.0                                 0      A H\n192.168.2.16/29                             192.168.2.19                            0      A C              ethernet1/8.3113\n192.168.2.19/32                             0.0.0.0                                 0      A H\n192.168.5.10/31                             192.168.2.41                                   A?B        121661                    65213\n192.168.5.26/31                             192.168.2.41                                   A?B        121661                    65213\ntotal routes shown: 98\n",
       "expected": {
-        "0.0.0.0/0": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "0.0.0.0/0",
-          "nexthop": "192.168.2.49",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "0"
+        "VR_HANDOFF": {
+          "0.0.0.0/0": [
+            {
+              "destination": "0.0.0.0/0",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.49",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "0"
+            }
+          ],
+          "10.0.0.0/8": [
+            {
+              "destination": "10.0.0.0/8",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "10.0.0.1/32": [
+            {
+              "destination": "10.0.0.1/32",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.44",
+              "flags": "A?B",
+              "age": "120738",
+              "next_as": "65213"
+            }
+          ],
+          "10.0.0.2/32": [
+            {
+              "destination": "10.0.0.2/32",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.44",
+              "flags": "A?B",
+              "age": "120738",
+              "next_as": "65213"
+            }
+          ],
+          "10.3.0.0/16": [
+            {
+              "destination": "10.3.0.0/16",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "10.3.0.0/20": [
+            {
+              "destination": "10.3.0.0/20",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.1",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "10.3.0.0/21": [
+            {
+              "destination": "10.3.0.0/21",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.1",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "10.3.252.0/23": [
+            {
+              "destination": "10.3.252.0/23",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.49",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "0"
+            }
+          ],
+          "10.3.252.0/24": [
+            {
+              "destination": "10.3.252.0/24",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.49",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "0"
+            }
+          ],
+          "10.3.252.0/28": [
+            {
+              "destination": "10.3.252.0/28",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "10.3.253.0/28": [
+            {
+              "destination": "10.3.253.0/28",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "10.3.255.0/24": [
+            {
+              "destination": "10.3.255.0/24",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.25",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "10.3.255.0/25": [
+            {
+              "destination": "10.3.255.0/25",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.25",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "172.16.0.0/12": [
+            {
+              "destination": "172.16.0.0/12",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "172.17.0.0/16": [
+            {
+              "destination": "172.17.0.0/16",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "172.17.0.0/17": [
+            {
+              "destination": "172.17.0.0/17",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.1",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "172.17.128.0/18": [
+            {
+              "destination": "172.17.128.0/18",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.9",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "172.30.0.0/18": [
+            {
+              "destination": "172.30.0.0/18",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.49",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "0"
+            }
+          ],
+          "172.30.0.0/19": [
+            {
+              "destination": "172.30.0.0/19",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.49",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "0"
+            }
+          ],
+          "192.168.0.0/16": [
+            {
+              "destination": "192.168.0.0/16",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "discard",
+              "flags": "A S",
+              "metric": "10"
+            }
+          ],
+          "192.168.2.0/29": [
+            {
+              "destination": "192.168.2.0/29",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.3",
+              "flags": "A C",
+              "metric": "0",
+              "interface": "ethernet1/8.3111"
+            }
+          ],
+          "192.168.2.3/32": [
+            {
+              "destination": "192.168.2.3/32",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "0.0.0.0",
+              "flags": "A H",
+              "metric": "0"
+            }
+          ],
+          "192.168.2.8/29": [
+            {
+              "destination": "192.168.2.8/29",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.11",
+              "flags": "A C",
+              "metric": "0",
+              "interface": "ethernet1/8.3112"
+            }
+          ],
+          "192.168.2.11/32": [
+            {
+              "destination": "192.168.2.11/32",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "0.0.0.0",
+              "flags": "A H",
+              "metric": "0"
+            }
+          ],
+          "192.168.2.16/29": [
+            {
+              "destination": "192.168.2.16/29",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.19",
+              "flags": "A C",
+              "metric": "0",
+              "interface": "ethernet1/8.3113"
+            }
+          ],
+          "192.168.2.19/32": [
+            {
+              "destination": "192.168.2.19/32",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "0.0.0.0",
+              "flags": "A H",
+              "metric": "0"
+            }
+          ],
+          "192.168.5.10/31": [
+            {
+              "destination": "192.168.5.10/31",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.41",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ],
+          "192.168.5.26/31": [
+            {
+              "destination": "192.168.5.26/31",
+              "virtual_router": "VR_HANDOFF",
+              "nexthop": "192.168.2.41",
+              "flags": "A?B",
+              "age": "121661",
+              "next_as": "65213"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Imported from ntc-templates tests/paloalto_panos/show_routing_route/paloalto_panos_show_routing_route2.raw",
+      "input": "flags: A:active, ?:loose, C:connect, H:host, S:static, ~:internal, R:rip, O:ospf, B:bgp, \n       Oi:ospf intra-area, Oo:ospf inter-area, O1:ospf ext-type-1, O2:ospf ext-type-2, E:ecmp, M:multicast\n\n  \nVIRTUAL ROUTER: default (id 1)\n  ==========\ndestination                                 nexthop                                 metric flags      age   interface          next-AS    \n0.0.0.0/0                                   198.18.27.241                           10     A S              ethernet1/15                  \n10.6.15.0/24                                10.6.15.1                               0      A C              ae1.15                        \n10.6.15.1/32                                0.0.0.0                                 0      A H                                            \n10.6.16.0/24                                10.6.16.1                               0      A C              ae1.16                        \n10.6.16.1/32                                0.0.0.0                                 0      A H                                            \n10.6.51.0/24                                10.6.51.1                               0      A C              ae1.51                        \n10.6.51.1/32                                0.0.0.0                                 0      A H                                            \n10.6.52.0/24                                10.6.52.1                               0      A C              ae1.52                        \n10.6.52.1/32                                0.0.0.0                                 0      A H                                            \n10.6.69.0/24                                10.6.69.1                               0      A C              ae1.69                        \n10.6.69.1/32                                0.0.0.0                                 0      A H                                            \n10.6.80.0/24                                10.6.80.1                               0      A C              ae1.80                        \n10.6.80.1/32                                0.0.0.0                                 0      A H                                            \n10.6.81.0/24                                10.6.81.1                               0      A C              ae1.81                        \n10.6.81.1/32                                0.0.0.0                                 0      A H                                            \n10.6.82.0/24                                10.6.82.1                               0      A C              ae1.82                        \n10.6.82.1/32                                0.0.0.0                                 0      A H                                            \n10.6.100.2/32                               0.0.0.0                                 0      A H                                            \n10.6.100.2/32                               0.0.0.0                                 1      ~                                              \n10.6.100.3/32                               0.0.0.0                                 0      A H                                            \n10.6.100.3/32                               0.0.0.0                                 1      ~                                              \n10.6.100.4/32                               0.0.0.0                                 0      A H                                            \n10.6.100.4/32                               0.0.0.0                                 1      ~                                              \n10.6.100.5/32                               0.0.0.0                                 0      A H                                            \n10.6.100.5/32                               0.0.0.0                                 1      ~                                              \n10.6.100.18/32                              0.0.0.0                                 0      A H                                            \n10.6.182.0/24                               10.6.182.1                              0      A C              ae1.182                       \n10.6.182.1/32                               0.0.0.0                                 0      A H                                            \n10.6.183.0/24                               10.6.183.1                              0      A C              ae1.183                       \n10.6.183.1/32                               0.0.0.0                                 0      A H                                            \n10.6.184.0/24                               10.6.184.1                              0      A C              ae1.184                       \n10.6.184.1/32                               0.0.0.0                                 0      A H                                            \n10.6.208.0/24                               10.6.208.1                              0      A C              ae1.208                       \n10.6.208.1/32                               0.0.0.0                                 0      A H                                            \n10.6.209.0/24                               10.6.209.1                              0      A C              ae1.209                       \n10.6.209.1/32                               0.0.0.0                                 0      A H                                            \n10.6.210.0/24                               10.6.210.1                              0      A C              ae1.210                       \n10.6.210.1/32                               0.0.0.0                                 0      A H                                            \n10.6.211.0/24                               10.6.211.1                              0      A C              ae1.211                       \n10.6.211.1/32                               0.0.0.0                                 0      A H                                            \n10.6.254.0/24                               10.6.254.18                             0      A C              ae1.254                       \n10.6.254.18/32                              0.0.0.0                                 0      A H                                            \n10.6.255.0/24                               10.6.255.11                             0      A C              ae1.255                       \n10.6.255.11/32                              0.0.0.0                                 0      A H                                            \n10.8.0.0/16                                 0.0.0.0                                 10     A S              tunnel.30                     \n10.9.91.0/24                                10.9.91.1                               0      A C              ae1.91                        \n10.9.91.1/32                                0.0.0.0                                 0      A H                                            \n10.9.255.0/24                               10.9.255.1                              0      A C              ae1.1010                      \n10.9.255.1/32                               0.0.0.0                                 0      A H                                            \n10.250.1.0/24                               0.0.0.0                                 10     A S              tunnel.41                     \n169.254.40.184/30                           169.254.40.186                          0      A C              tunnel.33                     \n169.254.40.186/32                           0.0.0.0                                 0      A H                                            \n169.254.73.252/30                           169.254.73.254                          0      A C              tunnel.43                     \n169.254.73.254/32                           0.0.0.0                                 0      A H                                            \n169.254.103.96/30                           169.254.103.98                          0      A C              tunnel.32                     \n169.254.103.98/32                           0.0.0.0                                 0      A H                                            \n169.254.130.156/30                          169.254.130.158                         0      A C              tunnel.44                     \n169.254.130.158/32                          0.0.0.0                                 0      A H                                            \n172.16.8.8/30                               172.16.8.9                              0      A C              tunnel.1                      \n172.16.8.9/32                               0.0.0.0                                 0      A H                                            \n172.20.17.0/30                              172.20.17.1                             0      A C              tunnel.4                      \n172.20.17.1/32                              0.0.0.0                                 0      A H                                            \n172.20.17.4/30                              172.20.17.5                             0      A C              tunnel.8                      \n172.20.17.5/32                              0.0.0.0                                 0      A H                                            \n172.20.17.8/30                              172.20.17.9                             0      A C              tunnel.5                      \n172.20.17.9/32                              0.0.0.0                                 0      A H                                            \n172.20.17.12/30                             172.20.17.13                            0      A C              tunnel.7                      \n172.20.17.13/32                             0.0.0.0                                 0      A H                                            \n172.20.17.20/30                             172.20.17.21                            0      A C              tunnel.26                     \n172.20.17.21/32                             0.0.0.0                                 0      A H                                            \n172.20.17.28/30                             172.20.17.29                            0      A C              tunnel.3                      \n172.20.17.29/32                             0.0.0.0                                 0      A H                                            \n172.20.17.36/30                             172.20.17.37                            0      A C              tunnel.9                      \n172.20.17.37/32                             0.0.0.0                                 0      A H                                            \n172.20.17.48/30                             172.20.17.49                            0      A C              tunnel.14                     \n172.20.17.49/32                             0.0.0.0                                 0      A H                                            \n172.20.17.52/30                             172.20.17.53                            0      A C              tunnel.6                      \n172.20.17.53/32                             0.0.0.0                                 0      A H                                            \n172.20.17.56/30                             172.20.17.57                            0      A C              tunnel.16                     \n172.20.17.57/32                             0.0.0.0                                 0      A H                                            \n172.20.17.60/30                             172.20.17.61                            0      A C              tunnel.17                     \n172.20.17.61/32                             0.0.0.0                                 0      A H                                            \n172.20.17.72/30                             172.20.17.73                            0      A C              tunnel.20                     \n172.20.17.73/32                             0.0.0.0                                 0      A H                                            \n172.20.17.76/30                             172.20.17.77                            0      A C              tunnel.21                     \n172.20.17.77/32                             0.0.0.0                                 0      A H                                            \n172.20.17.88/30                             172.20.17.89                            0      A C              tunnel.24                     \n172.20.17.89/32                             0.0.0.0                                 0      A H                                            \n172.20.17.96/30                             172.20.17.97                            0      A C              tunnel.27                     \n172.20.17.97/32                             0.0.0.0                                 0      A H                                            \n172.20.17.100/30                            172.20.17.101                           0      A C              tunnel.28                     \n172.20.17.101/32                            0.0.0.0                                 0      A H                                            \n172.20.17.112/30                            172.20.17.113                           0      A C              tunnel.35                     \n172.20.17.113/32                            0.0.0.0                                 0      A H                                            \n172.20.17.116/30                            172.20.17.117                           0      A C              tunnel.36                     \n172.20.17.117/32                            0.0.0.0                                 0      A H                                            \n172.21.0.0/23                               0.0.0.0                                 10     A S              tunnel.30                     \n198.18.24.0/24                              198.18.24.1                             0      A C              ae1.72                        \n198.18.24.1/32                              0.0.0.0                                 0      A H                                            \n198.18.25.0/27                              198.18.25.1                             0      A C              ae1.70                        \n198.18.25.1/32                              0.0.0.0                                 0      A H                                            \n198.18.25.32/27                             198.18.25.33                            0      A C              ae1.71                        \n198.18.25.33/32                             0.0.0.0                                 0      A H                                            \n198.18.25.128/25                            198.18.25.129                           0      A C              ae1.73                        \n198.18.25.129/32                            0.0.0.0                                 0      A H                                            \n198.18.27.240/28                            198.18.27.244                           0      A C              ethernet1/15                  \n198.18.27.244/32                            0.0.0.0                                 0      A H                                            \n::/0                                        2001:db8:0:1::1                         10     A S              ethernet1/15                  \n2001:db8:0:1::/124                          2001:db8:0:1::4                         0      A C              ethernet1/15                  \n2001:db8:0:1::4/128                         ::                                      0      A H                                            \n2001:db8:1:1::2/128                         ::                                      0      A H                                            \n2001:db8:1:1::3/128                         ::                                      0      A H                                            \n2001:db8:1:69::/64                          2001:db8:1:69::                         0      A C              ae1.69                        \n2001:db8:1:69::/128                         ::                                      0      A H                                            \n2001:db8:1:73::/64                          2001:db8:1:73::1                        0      A C              ae1.73                        \n2001:db8:1:73::1/128                        ::                                      0      A H                                            \ntotal routes shown: 116\n\nVIRTUAL ROUTER: blackhole (id 2)\n  ==========\ndestination                                 nexthop                                 metric flags      age   interface          next-AS    \ntotal routes shown: 0\n",
+      "expected": {
+        "default": {
+          "0.0.0.0/0": [
+            {
+              "virtual_router": "default",
+              "destination": "0.0.0.0/0",
+              "nexthop": "198.18.27.241",
+              "metric": "10",
+              "flags": "A S",
+              "interface": "ethernet1/15"
+            }
+          ],
+          "10.6.15.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.15.0/24",
+              "nexthop": "10.6.15.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.15"
+            }
+          ],
+          "10.6.15.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.15.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.16.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.16.0/24",
+              "nexthop": "10.6.16.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.16"
+            }
+          ],
+          "10.6.16.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.16.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.51.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.51.0/24",
+              "nexthop": "10.6.51.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.51"
+            }
+          ],
+          "10.6.51.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.51.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.52.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.52.0/24",
+              "nexthop": "10.6.52.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.52"
+            }
+          ],
+          "10.6.52.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.52.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.69.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.69.0/24",
+              "nexthop": "10.6.69.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.69"
+            }
+          ],
+          "10.6.69.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.69.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.80.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.80.0/24",
+              "nexthop": "10.6.80.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.80"
+            }
+          ],
+          "10.6.80.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.80.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.81.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.81.0/24",
+              "nexthop": "10.6.81.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.81"
+            }
+          ],
+          "10.6.81.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.81.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.82.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.82.0/24",
+              "nexthop": "10.6.82.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.82"
+            }
+          ],
+          "10.6.82.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.82.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.100.2/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.2/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            },
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.2/32",
+              "nexthop": "0.0.0.0",
+              "metric": "1",
+              "flags": "~"
+            }
+          ],
+          "10.6.100.3/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.3/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            },
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.3/32",
+              "nexthop": "0.0.0.0",
+              "metric": "1",
+              "flags": "~"
+            }
+          ],
+          "10.6.100.4/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.4/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            },
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.4/32",
+              "nexthop": "0.0.0.0",
+              "metric": "1",
+              "flags": "~"
+            }
+          ],
+          "10.6.100.5/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.5/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            },
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.5/32",
+              "nexthop": "0.0.0.0",
+              "metric": "1",
+              "flags": "~"
+            }
+          ],
+          "10.6.100.18/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.100.18/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.182.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.182.0/24",
+              "nexthop": "10.6.182.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.182"
+            }
+          ],
+          "10.6.182.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.182.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.183.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.183.0/24",
+              "nexthop": "10.6.183.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.183"
+            }
+          ],
+          "10.6.183.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.183.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.184.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.184.0/24",
+              "nexthop": "10.6.184.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.184"
+            }
+          ],
+          "10.6.184.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.184.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.208.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.208.0/24",
+              "nexthop": "10.6.208.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.208"
+            }
+          ],
+          "10.6.208.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.208.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.209.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.209.0/24",
+              "nexthop": "10.6.209.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.209"
+            }
+          ],
+          "10.6.209.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.209.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.210.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.210.0/24",
+              "nexthop": "10.6.210.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.210"
+            }
+          ],
+          "10.6.210.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.210.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.211.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.211.0/24",
+              "nexthop": "10.6.211.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.211"
+            }
+          ],
+          "10.6.211.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.211.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.254.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.254.0/24",
+              "nexthop": "10.6.254.18",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.254"
+            }
+          ],
+          "10.6.254.18/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.254.18/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.6.255.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.255.0/24",
+              "nexthop": "10.6.255.11",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.255"
+            }
+          ],
+          "10.6.255.11/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.6.255.11/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.8.0.0/16": [
+            {
+              "virtual_router": "default",
+              "destination": "10.8.0.0/16",
+              "nexthop": "0.0.0.0",
+              "metric": "10",
+              "flags": "A S",
+              "interface": "tunnel.30"
+            }
+          ],
+          "10.9.91.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.9.91.0/24",
+              "nexthop": "10.9.91.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.91"
+            }
+          ],
+          "10.9.91.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.9.91.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.9.255.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.9.255.0/24",
+              "nexthop": "10.9.255.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.1010"
+            }
+          ],
+          "10.9.255.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "10.9.255.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "10.250.1.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.250.1.0/24",
+              "nexthop": "0.0.0.0",
+              "metric": "10",
+              "flags": "A S",
+              "interface": "tunnel.41"
+            }
+          ],
+          "169.254.40.184/30": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.40.184/30",
+              "nexthop": "169.254.40.186",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.33"
+            }
+          ],
+          "169.254.40.186/32": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.40.186/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "169.254.73.252/30": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.73.252/30",
+              "nexthop": "169.254.73.254",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.43"
+            }
+          ],
+          "169.254.73.254/32": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.73.254/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "169.254.103.96/30": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.103.96/30",
+              "nexthop": "169.254.103.98",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.32"
+            }
+          ],
+          "169.254.103.98/32": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.103.98/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "169.254.130.156/30": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.130.156/30",
+              "nexthop": "169.254.130.158",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.44"
+            }
+          ],
+          "169.254.130.158/32": [
+            {
+              "virtual_router": "default",
+              "destination": "169.254.130.158/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.16.8.8/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.16.8.8/30",
+              "nexthop": "172.16.8.9",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.1"
+            }
+          ],
+          "172.16.8.9/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.16.8.9/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.0/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.0/30",
+              "nexthop": "172.20.17.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.4"
+            }
+          ],
+          "172.20.17.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.4/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.4/30",
+              "nexthop": "172.20.17.5",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.8"
+            }
+          ],
+          "172.20.17.5/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.5/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.8/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.8/30",
+              "nexthop": "172.20.17.9",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.5"
+            }
+          ],
+          "172.20.17.9/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.9/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.12/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.12/30",
+              "nexthop": "172.20.17.13",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.7"
+            }
+          ],
+          "172.20.17.13/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.13/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.20/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.20/30",
+              "nexthop": "172.20.17.21",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.26"
+            }
+          ],
+          "172.20.17.21/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.21/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.28/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.28/30",
+              "nexthop": "172.20.17.29",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.3"
+            }
+          ],
+          "172.20.17.29/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.29/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.36/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.36/30",
+              "nexthop": "172.20.17.37",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.9"
+            }
+          ],
+          "172.20.17.37/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.37/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.48/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.48/30",
+              "nexthop": "172.20.17.49",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.14"
+            }
+          ],
+          "172.20.17.49/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.49/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.52/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.52/30",
+              "nexthop": "172.20.17.53",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.6"
+            }
+          ],
+          "172.20.17.53/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.53/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.56/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.56/30",
+              "nexthop": "172.20.17.57",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.16"
+            }
+          ],
+          "172.20.17.57/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.57/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.60/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.60/30",
+              "nexthop": "172.20.17.61",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.17"
+            }
+          ],
+          "172.20.17.61/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.61/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.72/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.72/30",
+              "nexthop": "172.20.17.73",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.20"
+            }
+          ],
+          "172.20.17.73/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.73/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.76/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.76/30",
+              "nexthop": "172.20.17.77",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.21"
+            }
+          ],
+          "172.20.17.77/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.77/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.88/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.88/30",
+              "nexthop": "172.20.17.89",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.24"
+            }
+          ],
+          "172.20.17.89/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.89/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.96/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.96/30",
+              "nexthop": "172.20.17.97",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.27"
+            }
+          ],
+          "172.20.17.97/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.97/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.100/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.100/30",
+              "nexthop": "172.20.17.101",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.28"
+            }
+          ],
+          "172.20.17.101/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.101/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.112/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.112/30",
+              "nexthop": "172.20.17.113",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.35"
+            }
+          ],
+          "172.20.17.113/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.113/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.20.17.116/30": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.116/30",
+              "nexthop": "172.20.17.117",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "tunnel.36"
+            }
+          ],
+          "172.20.17.117/32": [
+            {
+              "virtual_router": "default",
+              "destination": "172.20.17.117/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "172.21.0.0/23": [
+            {
+              "virtual_router": "default",
+              "destination": "172.21.0.0/23",
+              "nexthop": "0.0.0.0",
+              "metric": "10",
+              "flags": "A S",
+              "interface": "tunnel.30"
+            }
+          ],
+          "198.18.24.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.24.0/24",
+              "nexthop": "198.18.24.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.72"
+            }
+          ],
+          "198.18.24.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.24.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "198.18.25.0/27": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.25.0/27",
+              "nexthop": "198.18.25.1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.70"
+            }
+          ],
+          "198.18.25.1/32": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.25.1/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "198.18.25.32/27": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.25.32/27",
+              "nexthop": "198.18.25.33",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.71"
+            }
+          ],
+          "198.18.25.33/32": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.25.33/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "198.18.25.128/25": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.25.128/25",
+              "nexthop": "198.18.25.129",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.73"
+            }
+          ],
+          "198.18.25.129/32": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.25.129/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "198.18.27.240/28": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.27.240/28",
+              "nexthop": "198.18.27.244",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ethernet1/15"
+            }
+          ],
+          "198.18.27.244/32": [
+            {
+              "virtual_router": "default",
+              "destination": "198.18.27.244/32",
+              "nexthop": "0.0.0.0",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "::/0": [
+            {
+              "virtual_router": "default",
+              "destination": "::/0",
+              "nexthop": "2001:db8:0:1::1",
+              "metric": "10",
+              "flags": "A S",
+              "interface": "ethernet1/15"
+            }
+          ],
+          "2001:db8:0:1::/124": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:0:1::/124",
+              "nexthop": "2001:db8:0:1::4",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ethernet1/15"
+            }
+          ],
+          "2001:db8:0:1::4/128": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:0:1::4/128",
+              "nexthop": "::",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "2001:db8:1:1::2/128": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:1:1::2/128",
+              "nexthop": "::",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "2001:db8:1:1::3/128": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:1:1::3/128",
+              "nexthop": "::",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "2001:db8:1:69::/64": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:1:69::/64",
+              "nexthop": "2001:db8:1:69::",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.69"
+            }
+          ],
+          "2001:db8:1:69::/128": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:1:69::/128",
+              "nexthop": "::",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ],
+          "2001:db8:1:73::/64": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:1:73::/64",
+              "nexthop": "2001:db8:1:73::1",
+              "metric": "0",
+              "flags": "A C",
+              "interface": "ae1.73"
+            }
+          ],
+          "2001:db8:1:73::1/128": [
+            {
+              "virtual_router": "default",
+              "destination": "2001:db8:1:73::1/128",
+              "nexthop": "::",
+              "metric": "0",
+              "flags": "A H"
+            }
+          ]
         },
-        "10.0.0.0/8": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.0.0.0/8",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "10.0.0.1/32": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.0.0.1/32",
-          "nexthop": "192.168.2.44",
-          "flags": "A?B",
-          "age": "120738",
-          "next_as": "65213"
-        },
-        "10.0.0.2/32": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.0.0.2/32",
-          "nexthop": "192.168.2.44",
-          "flags": "A?B",
-          "age": "120738",
-          "next_as": "65213"
-        },
-        "10.3.0.0/16": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.0.0/16",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "10.3.0.0/20": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.0.0/20",
-          "nexthop": "192.168.2.1",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "10.3.0.0/21": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.0.0/21",
-          "nexthop": "192.168.2.1",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "10.3.252.0/23": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.252.0/23",
-          "nexthop": "192.168.2.49",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "0"
-        },
-        "10.3.252.0/24": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.252.0/24",
-          "nexthop": "192.168.2.49",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "0"
-        },
-        "10.3.252.0/28": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.252.0/28",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "10.3.253.0/28": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.253.0/28",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "10.3.255.0/24": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.255.0/24",
-          "nexthop": "192.168.2.25",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "10.3.255.0/25": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "10.3.255.0/25",
-          "nexthop": "192.168.2.25",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "172.16.0.0/12": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "172.16.0.0/12",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "172.17.0.0/16": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "172.17.0.0/16",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "172.17.0.0/17": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "172.17.0.0/17",
-          "nexthop": "192.168.2.1",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "172.17.128.0/18": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "172.17.128.0/18",
-          "nexthop": "192.168.2.9",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "172.30.0.0/18": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "172.30.0.0/18",
-          "nexthop": "192.168.2.49",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "0"
-        },
-        "172.30.0.0/19": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "172.30.0.0/19",
-          "nexthop": "192.168.2.49",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "0"
-        },
-        "192.168.0.0/16": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.0.0/16",
-          "nexthop": "discard",
-          "flags": "A S",
-          "metric": "10"
-        },
-        "192.168.2.0/29": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.2.0/29",
-          "nexthop": "192.168.2.3",
-          "flags": "A C",
-          "metric": "0",
-          "interface": "ethernet1/8.3111"
-        },
-        "192.168.2.3/32": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.2.3/32",
-          "nexthop": "0.0.0.0",
-          "flags": "A H",
-          "metric": "0"
-        },
-        "192.168.2.8/29": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.2.8/29",
-          "nexthop": "192.168.2.11",
-          "flags": "A C",
-          "metric": "0",
-          "interface": "ethernet1/8.3112"
-        },
-        "192.168.2.11/32": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.2.11/32",
-          "nexthop": "0.0.0.0",
-          "flags": "A H",
-          "metric": "0"
-        },
-        "192.168.2.16/29": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.2.16/29",
-          "nexthop": "192.168.2.19",
-          "flags": "A C",
-          "metric": "0",
-          "interface": "ethernet1/8.3113"
-        },
-        "192.168.2.19/32": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.2.19/32",
-          "nexthop": "0.0.0.0",
-          "flags": "A H",
-          "metric": "0"
-        },
-        "192.168.5.10/31": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.5.10/31",
-          "nexthop": "192.168.2.41",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
-        },
-        "192.168.5.26/31": {
-          "virtual_router": "VR_HANDOFF",
-          "destination": "192.168.5.26/31",
-          "nexthop": "192.168.2.41",
-          "flags": "A?B",
-          "age": "121661",
-          "next_as": "65213"
+        "blackhole": {}
+      }
+    },
+    {
+      "name": "Imported from ntc-templates tests/paloalto_panos/show_routing_route/paloalto_panos_show_routing_route3.raw",
+      "input": "flags: A:active, ?:loose, C:connect, H:host, S:static, ~:internal, R:rip, O:ospf, B:bgp,\n       Oi:ospf intra-area, Oo:ospf inter-area, O1:ospf ext-type-1, O2:ospf ext-type-2, E:ecmp, M:multicast\n\nVIRTUAL ROUTER: default (id 1)\n  ==========\ndestination                                 nexthop                                 metric flags      age   interface          next-AS\n10.7.4.0/24                                 172.20.17.118                                  A?B        3509239                    65201\n10.7.7.0/24                                 10.6.255.25                             10     A O2       3474418 ae1.255\n10.8.0.0/16                                 0.0.0.0                                 10     A S              tunnel.30\n10.9.1.0/24                                 10.6.100.16                             0      ?B         1030201                    0\n10.9.1.0/24                                 10.6.255.16                             50     A Oi       1030301 ae1.255\n10.9.4.0/24                                 10.6.100.16                             0      ?B         1030201                    0\ntotal routes shown: 6\n",
+      "expected": {
+        "default": {
+          "10.7.4.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.7.4.0/24",
+              "nexthop": "172.20.17.118",
+              "flags": "A?B",
+              "age": "3509239",
+              "next_as": "65201"
+            }
+          ],
+          "10.7.7.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.7.7.0/24",
+              "nexthop": "10.6.255.25",
+              "metric": "10",
+              "flags": "A O2",
+              "age": "3474418",
+              "interface": "ae1.255"
+            }
+          ],
+          "10.8.0.0/16": [
+            {
+              "virtual_router": "default",
+              "destination": "10.8.0.0/16",
+              "nexthop": "0.0.0.0",
+              "metric": "10",
+              "flags": "A S",
+              "interface": "tunnel.30"
+            }
+          ],
+          "10.9.1.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.9.1.0/24",
+              "nexthop": "10.6.100.16",
+              "metric": "0",
+              "flags": "?B",
+              "age": "1030201",
+              "next_as": "0"
+            },
+            {
+              "virtual_router": "default",
+              "destination": "10.9.1.0/24",
+              "nexthop": "10.6.255.16",
+              "metric": "50",
+              "flags": "A Oi",
+              "age": "1030301",
+              "interface": "ae1.255"
+            }
+          ],
+          "10.9.4.0/24": [
+            {
+              "virtual_router": "default",
+              "destination": "10.9.4.0/24",
+              "nexthop": "10.6.100.16",
+              "metric": "0",
+              "flags": "?B",
+              "age": "1030201",
+              "next_as": "0"
+            }
+          ]
         }
       }
     }

@@ -1,6 +1,245 @@
 {
   "os": "cisco_iosxr",
   "command": "show mpls ldp [vrf <vrf>] neighbor [<interface>]",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+    "value": {
+      "name": "LdpNeighborDetailEntry",
+      "fields": {
+        "tcp_connection": {
+          "type": {
+            "name": "LdpTcpConnection",
+            "fields": {
+              "peer_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "peer_port": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "local_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_port": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "graceful_restart": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "reconnect_timeout_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "recovery_time_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "session_holdtime_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "messages_sent": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "messages_received": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "advertisement_mode": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "up_time": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "discovery": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": "int"
+          },
+          "required": false,
+          "description": null
+        },
+        "discovery_sources": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "name": "LdpDiscoverySources",
+              "fields": {
+                "interfaces": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "targeted": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Target IP address of the targeted hello.",
+                    "value": {
+                      "name": "LdpTargetedDiscovery",
+                      "fields": {
+                        "local_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "active": {
+                          "type": "bool",
+                          "required": true,
+                          "description": null
+                        },
+                        "passive": {
+                          "type": "bool",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "addresses": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": "int"
+          },
+          "required": false,
+          "description": null
+        },
+        "bound_addresses": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "peer_holdtime_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "keepalive_interval_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "peer_state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "nsr_state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "clients": {
+          "type": {
+            "type": "list",
+            "items": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "session_protection": {
+          "type": {
+            "name": "LdpSessionProtection",
+            "fields": {
+              "enabled": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "capabilities_sent": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LDP capability code in hexadecimal.",
+            "value": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "capabilities_received": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LDP capability code in hexadecimal.",
+            "value": "str"
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": []
 }

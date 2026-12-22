@@ -6,124 +6,129 @@
     "fields": {
       "as_number": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "address_family": {
         "type": "str",
-        "required": true
+        "required": true,
+        "description": null
       },
       "named_mode": {
         "type": "bool",
-        "required": true
+        "required": true,
+        "description": null
       },
       "vrf": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "name": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "interfaces": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
             "name": "EigrpInterfaceEntry",
             "fields": {
               "peers": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "xmit_q_unreliable": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "xmit_q_reliable": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "peer_q_unreliable": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "peer_q_reliable": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "mean_srtt": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "pacing_time_unreliable": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "pacing_time_reliable": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "mcast_flow_timer": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "pending_routes": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
   "examples": [
     {
-      "name": "Basic IPv6 EIGRP interfaces output with multiple interfaces",
-      "input": "EIGRP-IPv6 Interfaces for AS(100)\n                              Xmit Queue   PeerQ        Mean   Pacing Time   Multicast    Pending\nInterface              Peers  Un/Reliable  Un/Reliable  SRTT   Un/Reliable   Flow Timer   Routes\nGi1                      2        0/0       0/0          15       0/0          106           0\nGi3                      1        0/0       0/0          10       0/0           50           0\nLo0                      0        0/0       0/0           0       0/0            0           0\n",
+      "name": "IPv6 EIGRP on a GigabitEthernet interface and a loopback",
+      "input": "EIGRP-IPv6 Interfaces for AS(10)\n                              Xmit Queue   PeerQ        Mean   Pacing Time   Multicast    Pending\nInterface              Peers  Un/Reliable  Un/Reliable  SRTT   Un/Reliable   Flow Timer   Routes\nGi0/1                    0        0/0       0/0           0       0/0            0           0\nLo3                      0        0/0       0/0           0       0/0            0           0\n",
       "expected": {
+        "as_number": 10,
         "address_family": "ipv6",
-        "as_number": 100,
+        "named_mode": false,
         "interfaces": {
-          "GigabitEthernet1": {
-            "mcast_flow_timer": 106,
-            "mean_srtt": 15,
-            "pacing_time_reliable": 0,
-            "pacing_time_unreliable": 0,
-            "peer_q_reliable": 0,
-            "peer_q_unreliable": 0,
-            "peers": 2,
-            "pending_routes": 0,
-            "xmit_q_reliable": 0,
-            "xmit_q_unreliable": 0
-          },
-          "GigabitEthernet3": {
-            "mcast_flow_timer": 50,
-            "mean_srtt": 10,
-            "pacing_time_reliable": 0,
-            "pacing_time_unreliable": 0,
-            "peer_q_reliable": 0,
-            "peer_q_unreliable": 0,
-            "peers": 1,
-            "pending_routes": 0,
-            "xmit_q_reliable": 0,
-            "xmit_q_unreliable": 0
-          },
-          "Loopback0": {
-            "mcast_flow_timer": 0,
-            "mean_srtt": 0,
-            "pacing_time_reliable": 0,
-            "pacing_time_unreliable": 0,
-            "peer_q_reliable": 0,
-            "peer_q_unreliable": 0,
+          "GigabitEthernet0/1": {
             "peers": 0,
-            "pending_routes": 0,
+            "xmit_q_unreliable": 0,
             "xmit_q_reliable": 0,
-            "xmit_q_unreliable": 0
+            "peer_q_unreliable": 0,
+            "peer_q_reliable": 0,
+            "mean_srtt": 0,
+            "pacing_time_unreliable": 0,
+            "pacing_time_reliable": 0,
+            "mcast_flow_timer": 0,
+            "pending_routes": 0
+          },
+          "Loopback3": {
+            "peers": 0,
+            "xmit_q_unreliable": 0,
+            "xmit_q_reliable": 0,
+            "peer_q_unreliable": 0,
+            "peer_q_reliable": 0,
+            "mean_srtt": 0,
+            "pacing_time_unreliable": 0,
+            "pacing_time_reliable": 0,
+            "mcast_flow_timer": 0,
+            "pending_routes": 0
           }
-        },
-        "named_mode": false
+        }
       }
     }
   ]

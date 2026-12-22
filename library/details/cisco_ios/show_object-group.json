@@ -8,81 +8,177 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Object group name.",
           "value": {
             "name": "ObjectGroup",
             "fields": {
               "group_type": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "description": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "any": {
                 "type": "bool",
-                "required": false
+                "required": false,
+                "description": null
               },
               "hosts": {
                 "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": "<class 'dict'>"
+                  "type": "list",
+                  "items": "str"
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "ranges": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "First IP address in the range.",
                   "value": {
                     "name": "RangeEnd",
                     "fields": {
                       "end": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "nested_groups": {
                 "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": "<class 'dict'>"
+                  "type": "list",
+                  "items": "str"
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "ipv4_networks": {
                 "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": "<class 'dict'>"
+                  "type": "list",
+                  "items": "str"
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "ipv6_prefixes": {
                 "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": "<class 'dict'>"
+                  "type": "list",
+                  "items": "str"
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "protocols": {
                 "type": {
                   "type": "dict",
                   "key": "str",
-                  "value": "<class 'object'>"
+                  "key_description": "Protocol name or number.",
+                  "value": {
+                    "name": "ProtocolMatches",
+                    "fields": {
+                      "all": {
+                        "type": {
+                          "name": "Match",
+                          "fields": {}
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "eq": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "lt": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "gt": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "range": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              {
+                                "type": "ref",
+                                "name": "RangeEnd"
+                              },
+                              {
+                                "type": "ref",
+                                "name": "Match"
+                              }
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "types": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "ICMP type name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
                 },
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -101,9 +197,9 @@
           "TEST-SVC-OGR": {
             "group_type": "Service",
             "description": "! Test Service Group !",
-            "nested_groups": {
-              "SSSS": {}
-            },
+            "nested_groups": [
+              "SSSS"
+            ],
             "protocols": {
               "icmp": {
                 "all": {},
@@ -166,15 +262,15 @@
             "group_type": "Network",
             "any": true,
             "description": "###TEST NETWORK OGR###",
-            "hosts": {
-              "1.1.1.1": {}
-            },
-            "ipv4_networks": {
-              "1.1.1.0/24": {}
-            },
-            "nested_groups": {
-              "NNNN": {}
-            },
+            "hosts": [
+              "1.1.1.1"
+            ],
+            "ipv4_networks": [
+              "1.1.1.0/24"
+            ],
+            "nested_groups": [
+              "NNNN"
+            ],
             "ranges": {
               "2.2.2.2": {
                 "end": "3.3.3.3"
@@ -197,14 +293,14 @@
         "object_groups": {
           "TEST-v6-obj": {
             "group_type": "V6-Network",
-            "hosts": {
-              "2001:db8::1:1111": {},
-              "2001:db8::2:2222": {}
-            },
-            "ipv6_prefixes": {
-              "2001:db8:111::/48": {},
-              "2001:db8:222::/48": {}
-            }
+            "hosts": [
+              "2001:db8::1:1111",
+              "2001:db8::2:2222"
+            ],
+            "ipv6_prefixes": [
+              "2001:db8:111::/48",
+              "2001:db8:222::/48"
+            ]
           },
           "TEST-v6-icmp": {
             "group_type": "V6-Service",

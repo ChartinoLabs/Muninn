@@ -1,7 +1,76 @@
 {
   "os": "linux",
   "command": "ip route show",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Destination IP address, prefix or `default`.",
+    "value": {
+      "name": "RouteEntry",
+      "fields": {
+        "network": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "route_type": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "next_hops": {
+          "type": {
+            "type": "list",
+            "items": {
+              "name": "NextHopEntry",
+              "fields": {
+                "nexthop_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nexthop_if": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "scope": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "src": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Mixed routes with multiple defaults, ECMP, onlink, linkdown flags",

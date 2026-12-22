@@ -8,48 +8,50 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
           "value": {
-            "name": "UdldNeighborEntry",
-            "fields": {
-              "device_name": {
-                "type": "str",
-                "required": true
-              },
-              "device_id": {
-                "type": "int",
-                "required": true
-              },
-              "port_id": {
-                "type": "str",
-                "required": true
-              },
-              "neighbor_state": {
-                "type": "str",
-                "required": true
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's device name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "UdldNeighborEntry",
+                "fields": {
+                  "device_name": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "device_id": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "port_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "neighbor_state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  }
+                }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       },
       "total_bidirectional_entries": {
         "type": "int",
-        "required": true
-      },
-      "additional_neighbors": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "value": {
-            "type": "dict",
-            "key": "str",
-            "value": {
-              "type": "ref",
-              "name": "UdldNeighborEntry"
-            }
-          }
-        },
-        "required": false
+        "required": true,
+        "description": null
       }
     }
   },
@@ -60,16 +62,24 @@
       "expected": {
         "neighbors": {
           "Ethernet0/1": {
-            "device_name": "2039881",
-            "device_id": 1,
-            "port_id": "Ethernet0/1",
-            "neighbor_state": "Bidirectional"
+            "2039881": {
+              "Ethernet0/1": {
+                "device_name": "2039881",
+                "device_id": 1,
+                "port_id": "Ethernet0/1",
+                "neighbor_state": "Bidirectional"
+              }
+            }
           },
           "Ethernet0/2": {
-            "device_name": "2039881",
-            "device_id": 1,
-            "port_id": "Ethernet0/2",
-            "neighbor_state": "Bidirectional"
+            "2039881": {
+              "Ethernet0/2": {
+                "device_name": "2039881",
+                "device_id": 1,
+                "port_id": "Ethernet0/2",
+                "neighbor_state": "Bidirectional"
+              }
+            }
           }
         },
         "total_bidirectional_entries": 2

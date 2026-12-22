@@ -1,6 +1,138 @@
 {
   "os": "cisco_iosxr",
   "command": "show evpn evi vpn-id <vpn-id> mac private",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "EVPN instance number.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "MAC address as printed.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "IP address associated with the MAC address, including `::` when shown.",
+        "value": {
+          "name": "PrivateEntry",
+          "fields": {
+            "encapsulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "nexthop": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "label": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "sid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "attributes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "MAC entry attribute name.",
+                "value": {
+                  "type": "union",
+                  "options": [
+                    "str",
+                    "int"
+                  ]
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "base_info": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Field name from the base information line.",
+                "value": {
+                  "type": "union",
+                  "options": [
+                    "str",
+                    "int"
+                  ]
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "event_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "events": {
+              "type": {
+                "type": "list",
+                "items": {
+                  "name": "Event",
+                  "fields": {
+                    "time": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "event": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "marker": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "extra_marker": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "sid_structure": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "SID component, either `block`, `node`, `func` or `arg`.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
   "examples": []
 }

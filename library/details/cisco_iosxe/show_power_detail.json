@@ -4,10 +4,84 @@
   "schema": {
     "name": "ShowPowerDetailResult",
     "fields": {
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply label, such as `PS1`.",
+          "value": {
+            "name": "PowerSupplyEntry",
+            "fields": {
+              "model_no": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "capacity_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fan_state_0": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fan_state_1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "fan_trays": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan tray label, such as `FT1`.",
+          "value": {
+            "name": "FanTrayEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "fan_state_0": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fan_state_1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Switch number.",
           "value": {
             "name": "SwitchPowerDetail",
             "fields": {
@@ -15,66 +89,33 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Power supply label, such as `PS1`.",
                   "value": {
-                    "name": "PowerSupplyEntry",
-                    "fields": {
-                      "model_no": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "type": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "status": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "capacity_watts": {
-                        "type": "int",
-                        "required": false
-                      },
-                      "fan_state_0": {
-                        "type": "str",
-                        "required": false
-                      },
-                      "fan_state_1": {
-                        "type": "str",
-                        "required": false
-                      }
-                    }
+                    "type": "ref",
+                    "name": "PowerSupplyEntry"
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               },
               "fan_trays": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Fan tray label, such as `FT1`.",
                   "value": {
-                    "name": "FanTrayEntry",
-                    "fields": {
-                      "status": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "fan_state_0": {
-                        "type": "str",
-                        "required": false
-                      },
-                      "fan_state_1": {
-                        "type": "str",
-                        "required": false
-                      }
-                    }
+                    "type": "ref",
+                    "name": "FanTrayEntry"
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },

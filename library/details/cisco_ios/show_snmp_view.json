@@ -8,6 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "SNMP view name.",
           "value": {
             "name": "ViewEntry",
             "fields": {
@@ -15,45 +16,45 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "MIB subtree identifier.",
                   "value": {
                     "name": "SubtreeEntry",
                     "fields": {
                       "type": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": "Whether the view includes or excludes the subtree."
                       },
                       "storage_type": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "status": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "mask": {
                         "type": "str",
-                        "required": false
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
   "examples": [
-    {
-      "name": "SNMP agent disabled on device; command returns the disabled-feature sentinel",
-      "input": "%SNMP agent not enabled\n",
-      "expected": {
-        "views": {}
-      }
-    },
     {
       "name": "Multiple SNMP views with included/excluded subtrees across nonvolatile, read-only, and permanent storage",
       "input": "READALL iso - included nonvolatile active\nWRITEALL iso - included nonvolatile active\ncac_view pimMIB - included read-only active\ncac_view ip - included read-only active\ncac_view ospf - included read-only active\ncac_view dot1dBridge - included read-only active\ncac_view ipMRouteStdMIB - included read-only active\ncac_view igmpStdMIB - included read-only active\ncac_view ospfv3MIB - included read-only active\ncac_view ipForward - included read-only active\ncac_view ipTrafficStats - included read-only active\ncac_view ospfTrap - included read-only active\ncac_view sysUpTime.0 - included read-only active\ncac_view mplsLsrStdMIB - included read-only active\ncac_view ciscoPingMIB - included read-only active\ncac_view ciscoStpExtensionsMIB - included read-only active\ncac_view ciscoIpSecFlowMonitorMIB - included read-only active\ncac_view ciscoPimMIB - included read-only active\ncac_view ciscoEigrpMIB - included read-only active\ncac_view ciscoCefMIB - included read-only active\ncac_view ciscoIpMRouteMIB - included read-only active\ncac_view ciscoIPsecMIB - included read-only active\ncac_view cospf - included read-only active\ncac_view ciscoExperiment.101 - included read-only active\ncac_view ciscoIetfBfdMIB - included read-only active\ncac_view ifIndex - included read-only active\ncac_view ifDescr - included read-only active\ncac_view ifType - included read-only active\ncac_view ifAdminStatus - included read-only active\ncac_view ifOperStatus - included read-only active\ncac_view snmpTraps.3 - included read-only active\ncac_view snmpTraps.4 - included read-only active\ncac_view snmpTrapOID.0 - included read-only active\ncac_view snmpMIB.1.4.3.0 - included read-only active\ncac_view lifEntry.20 - included read-only active\ncac_view cciDescriptionEntry.1 - included read-only active\nv1default iso - included permanent active\nv1default internet - included permanent active\nv1default snmpUsmMIB - excluded permanent active\nv1default snmpVacmMIB - excluded permanent active\nv1default snmpCommunityMIB - excluded permanent active\nv1default ciscoMgmt.252 - excluded permanent active\n",

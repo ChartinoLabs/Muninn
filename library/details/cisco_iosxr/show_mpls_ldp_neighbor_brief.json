@@ -1,7 +1,88 @@
 {
   "os": "cisco_iosxr",
   "command": "show mpls ldp neighbor brief",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+    "value": {
+      "name": "LdpNeighborEntry",
+      "fields": {
+        "graceful_restart": {
+          "type": "bool",
+          "required": true,
+          "description": null
+        },
+        "nsr": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "up_time": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "discovery": {
+          "type": {
+            "name": "LdpNeighborDiscovery",
+            "fields": {
+              "ipv4": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "ipv6": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        },
+        "addresses": {
+          "type": {
+            "name": "LdpNeighborAddresses",
+            "fields": {
+              "ipv4": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "ipv6": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        },
+        "labels": {
+          "type": {
+            "name": "LdpNeighborLabels",
+            "fields": {
+              "ipv4": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "ipv6": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Multiple LDP neighbors with mixed NSR states",

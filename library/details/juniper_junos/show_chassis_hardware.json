@@ -1,7 +1,49 @@
 {
   "os": "juniper_junos",
   "command": "show chassis hardware",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Hardware component name.",
+    "value": {
+      "name": "HardwareItem",
+      "fields": {
+        "version": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "part_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "serial_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "description": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "children": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Hardware component name.",
+            "value": {
+              "type": "ref",
+              "name": "HardwareItem"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "MX10-T chassis with multiple FPCs, MICs, PICs, and transceivers",

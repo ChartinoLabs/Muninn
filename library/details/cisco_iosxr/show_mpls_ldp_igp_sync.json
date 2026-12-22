@@ -1,7 +1,65 @@
 {
   "os": "cisco_iosxr",
   "command": "show mpls ldp igp sync",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Interface name.",
+      "value": {
+        "name": "Sync",
+        "fields": {
+          "vrf_id": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "delay_seconds": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "delay_status": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "status": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "reason": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "peers": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+              "value": {
+                "name": "SyncPeer",
+                "fields": {
+                  "flags": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "show mpls ldp igp sync with graceful restart",

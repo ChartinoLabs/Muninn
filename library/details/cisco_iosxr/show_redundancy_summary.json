@@ -8,37 +8,45 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Redundancy pair type, either `node` or `proc_group`.",
           "value": {
             "name": "RedundancyPairEntry",
             "fields": {
               "active_node": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "active_role": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "standby_node": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "standby_role": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "ready_status": {
                 "type": "str",
-                "required": true
+                "required": false,
+                "description": null
               },
               "nsr_status": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -68,22 +76,6 @@
       }
     },
     {
-      "name": "no role letters (made-up values in the 7.11 layout)",
-      "input": "Wed Dec  2 10:15:42.118 EST\n    Active Node    Standby Node\n    -----------    ------------\n     0/RP0/CPU0      0/RP1/CPU0 (Node Ready, NSR:Ready)\n",
-      "expected": {
-        "pairs": {
-          "node": {
-            "active_node": "0/RP0/CPU0",
-            "active_role": "Active",
-            "ready_status": "Node Ready",
-            "standby_node": "0/RP1/CPU0",
-            "standby_role": "Standby",
-            "nsr_status": "Ready"
-          }
-        }
-      }
-    },
-    {
       "name": "no role letters not configured (made-up values in the 7.11 layout)",
       "input": "    Active Node    Standby Node\n    -----------    ------------\n          0/RP0           0/RP1 (Node Ready, NSR: Not Configured)\n",
       "expected": {
@@ -100,15 +92,29 @@
       }
     },
     {
-      "name": "no role letters no standby (made-up values in the 7.11 layout)",
-      "input": "    Active Node    Standby Node\n    -----------    ------------\n     0/RP0/CPU0             N/A (Node Not Ready, NSR: Not Configured)\n",
+      "name": "Active and standby nodes without role letters, NSR ready",
+      "input": "\n    Active Node    Standby Node\n    -----------    ------------\n     0/RP0/CPU0      0/RP1/CPU0 (Node Ready, NSR:Ready)\n",
       "expected": {
         "pairs": {
           "node": {
             "active_node": "0/RP0/CPU0",
             "active_role": "Active",
-            "ready_status": "Node Not Ready",
-            "nsr_status": "Not Configured"
+            "ready_status": "Node Ready",
+            "standby_node": "0/RP1/CPU0",
+            "standby_role": "Standby",
+            "nsr_status": "Ready"
+          }
+        }
+      }
+    },
+    {
+      "name": "Active node without role letters, standby or status block",
+      "input": "\nActive Node    Standby Node\n-----------    ------------\n 0/RP0/CPU0             N/A\n",
+      "expected": {
+        "pairs": {
+          "node": {
+            "active_node": "0/RP0/CPU0",
+            "active_role": "Active"
           }
         }
       }

@@ -8,56 +8,69 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
           "value": {
             "name": "AddressFamilyEntry",
             "fields": {
               "router_id": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "local_as": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "generic_scan_interval": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               },
               "nsr_enabled": {
                 "type": "bool",
-                "required": false
+                "required": false,
+                "description": null
               },
               "table_state": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "table_id": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "rd_version": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               },
               "main_routing_table_version": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "nsr_initial_initsync_version": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "nsr_issu_sync_group_versions": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "scan_interval": {
                 "type": "int",
-                "required": false
+                "required": false,
+                "description": null
               },
               "operation_mode": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "process": {
                 "type": {
@@ -65,84 +78,103 @@
                   "fields": {
                     "rcv_tbl_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "brib_rib": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "label_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "import_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "send_tbl_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "standby_ver": {
                       "type": "int",
-                      "required": true
+                      "required": true,
+                      "description": null
                     }
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "neighbors": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Neighbor's IP address.",
                   "value": {
                     "name": "NeighborEntry",
                     "fields": {
                       "spk": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "remote_as": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "msg_rcvd": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "msg_sent": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "tbl_ver": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "in_queue": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "out_queue": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "up_down": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "state_pfxrcd": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": "BGP session state or number of prefixes received."
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -152,7 +184,7 @@
       "input": "Mon Dec 14 23:45:18.826 UTC\nBGP router identifier 192.0.2.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000000   RD version: 4\nBGP main routing table version 4\nBGP NSR Initial initsync version 3 (Not Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess    RcvTblVer     bRIB/RIB     LabelVer    ImportVer    SendTblVer   StandbyVer\nSpeaker            4             4             4             4             4             0\n\nNeighbor        Spk    AS MsgRcvd MsgSent       TblVer  InQ OutQ  Up/Down  St/PfxRcd\n192.0.2.2         0 65000       9      13            4    0    0 00:01:50          1\n",
       "expected": {
         "address_families": {
-          "default": {
+          "IPv4 Labeled-unicast": {
             "router_id": "192.0.2.1",
             "local_as": "65000",
             "main_routing_table_version": 4,

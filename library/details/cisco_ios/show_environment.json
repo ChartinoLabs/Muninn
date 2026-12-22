@@ -6,67 +6,105 @@
     "fields": {
       "critical_alarms": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "major_alarms": {
         "type": "int",
-        "required": true
+        "required": false,
+        "description": null
       },
       "minor_alarms": {
         "type": "int",
-        "required": true
+        "required": false,
+        "description": null
       },
       "sensors": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Slot identifier, such as `0` or `R0`.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Sensor name.",
             "value": {
               "name": "SensorEntry",
               "fields": {
                 "state": {
                   "type": "str",
-                  "required": true
+                  "required": false,
+                  "description": null
                 },
                 "reading": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "unit": {
                   "type": "str",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "thresholds": {
                   "type": {
                     "name": "ThresholdEntry",
                     "fields": {
                       "minor": {
-                        "type": "int | None",
-                        "required": true
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "<class 'NoneType'>"
+                          ]
+                        },
+                        "required": true,
+                        "description": null
                       },
                       "major": {
-                        "type": "int | None",
-                        "required": true
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "<class 'NoneType'>"
+                          ]
+                        },
+                        "required": true,
+                        "description": null
                       },
                       "critical": {
-                        "type": "int | None",
-                        "required": true
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "<class 'NoneType'>"
+                          ]
+                        },
+                        "required": true,
+                        "description": null
                       },
                       "shutdown": {
-                        "type": "int | None",
-                        "required": true
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "<class 'NoneType'>"
+                          ]
+                        },
+                        "required": true,
+                        "description": null
                       }
                     }
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

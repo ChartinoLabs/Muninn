@@ -1,7 +1,51 @@
 {
   "os": "cisco_iosxr",
   "command": "show memory summary",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Node location.",
+    "value": {
+      "name": "Memory",
+      "fields": {
+        "physical": {
+          "type": {
+            "name": "MemoryPool",
+            "fields": {
+              "total_mb": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "available_mb": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "application": {
+          "type": {
+            "type": "ref",
+            "name": "MemoryPool"
+          },
+          "required": false,
+          "description": null
+        },
+        "shared": {
+          "type": {
+            "type": "ref",
+            "name": "MemoryPool"
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Physical and shared memory pools on a virtual RP",

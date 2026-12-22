@@ -1,7 +1,58 @@
 {
   "os": "cisco_iosxr",
   "command": "show route vrf all ipv4 bgp",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+      "value": {
+        "name": "BgpRoute",
+        "fields": {
+          "next_hops": {
+            "type": {
+              "type": "list",
+              "items": {
+                "name": "BgpPath",
+                "fields": {
+                  "next_hop": {
+                    "type": "str",
+                    "required": false,
+                    "description": "Next-hop address."
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": "Interface name."
+                  },
+                  "vrf": {
+                    "type": "str",
+                    "required": false,
+                    "description": "Next-hop VRF name."
+                  },
+                  "distance": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "metric": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "XRd show route vrf all ipv4 bgp with two core links and two VPNs",
@@ -9,22 +60,26 @@
       "expected": {
         "RED": {
           "10.2.2.0/24": {
-            "default": {
-              "10.255.0.2": {
+            "next_hops": [
+              {
+                "next_hop": "10.255.0.2",
+                "vrf": "default",
                 "distance": 200,
                 "metric": 0
               }
-            }
+            ]
           }
         },
         "BLUE": {
           "10.1.2.0/24": {
-            "default": {
-              "10.255.0.2": {
+            "next_hops": [
+              {
+                "next_hop": "10.255.0.2",
+                "vrf": "default",
                 "distance": 200,
                 "metric": 0
               }
-            }
+            ]
           }
         }
       }

@@ -5,12 +5,20 @@
     "name": "ShowRouteSummaryResult",
     "fields": {
       "autonomous_system": {
-        "type": "int | str",
-        "required": true
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": true,
+        "description": null
       },
       "router_id": {
         "type": "str",
-        "required": true
+        "required": true,
+        "description": null
       },
       "highwater_mark": {
         "type": {
@@ -22,96 +30,115 @@
                 "fields": {
                   "value": {
                     "type": "int",
-                    "required": true
+                    "required": true,
+                    "description": null
                   },
                   "at": {
                     "type": "str",
-                    "required": true
+                    "required": true,
+                    "description": null
                   },
                   "time_averaged": {
                     "type": "int",
-                    "required": false
+                    "required": false,
+                    "description": null
                   }
                 }
               },
-              "required": false
+              "required": false,
+              "description": null
             },
             "rib_routes": {
               "type": {
                 "type": "ref",
                 "name": "HighwaterEntry"
               },
-              "required": false
+              "required": false,
+              "description": null
             },
             "fib_routes": {
               "type": {
                 "type": "ref",
                 "name": "HighwaterEntry"
               },
-              "required": false
+              "required": false,
+              "description": null
             },
             "vrf_type_routing_instances": {
               "type": {
                 "type": "ref",
                 "name": "HighwaterEntry"
               },
-              "required": false
+              "required": false,
+              "description": null
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "tables": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Routing table name.",
           "value": {
             "name": "RoutingTableEntry",
             "fields": {
               "destinations": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "total_routes": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "active": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "holddown": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "hidden": {
                 "type": "int",
-                "required": true
+                "required": true,
+                "description": null
               },
               "protocols": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Routing protocol or route source, such as `BGP` or `Direct`.",
                   "value": {
                     "name": "ProtocolEntry",
                     "fields": {
                       "routes": {
                         "type": "int",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "active": {
                         "type": "int",
-                        "required": true
+                        "required": true,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },

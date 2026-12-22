@@ -5,19 +5,28 @@
     "name": "ShowRouteResult",
     "fields": {
       "gateway_of_last_resort": {
-        "type": "str | None",
-        "required": true
+        "type": {
+          "type": "union",
+          "options": [
+            "str",
+            "<class 'NoneType'>"
+          ]
+        },
+        "required": false,
+        "description": null
       },
       "routes": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
           "value": {
             "name": "RouteEntry",
             "fields": {
               "code": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "next_hops": {
                 "type": {
@@ -27,33 +36,40 @@
                     "fields": {
                       "next_hop": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "interface": {
                         "type": "str",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "admin_distance": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "metric": {
                         "type": "int",
-                        "required": false
+                        "required": false,
+                        "description": null
                       },
                       "uptime": {
                         "type": "str",
-                        "required": false
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

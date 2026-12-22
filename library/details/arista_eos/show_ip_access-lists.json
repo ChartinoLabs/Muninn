@@ -8,6 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Access list name.",
           "value": {
             "name": "AccessList",
             "fields": {
@@ -15,46 +16,183 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Entry sequence number.",
                   "value": {
                     "name": "AclEntry",
                     "fields": {
                       "sequence": {
                         "type": "int",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "action": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "line": {
                         "type": "str",
-                        "required": true
+                        "required": true,
+                        "description": null
                       },
                       "parsed": {
                         "type": {
-                          "type": "dict",
-                          "key": "str",
-                          "value": "<class 'object'>"
+                          "name": "AclParsedFields",
+                          "fields": {
+                            "protocol": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "source": {
+                              "type": {
+                                "name": "AddressSpec",
+                                "fields": {
+                                  "kind": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "source_port": {
+                              "type": {
+                                "name": "PortSpec",
+                                "fields": {
+                                  "operator": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "ports": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "destination": {
+                              "type": {
+                                "type": "ref",
+                                "name": "AddressSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "destination_port": {
+                              "type": {
+                                "type": "ref",
+                                "name": "PortSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "log": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "ttl": {
+                              "type": {
+                                "name": "TtlSpec",
+                                "fields": {
+                                  "operator": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "tcp_flags": {
+                              "type": {
+                                "name": "TcpFlags",
+                                "fields": {
+                                  "flags": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "TCP flag name, such as `established`.",
+                                      "value": {
+                                        "type": "literal",
+                                        "values": [
+                                          "include"
+                                        ]
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "extra": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": "Unrecognized trailing tokens in command order."
+                            },
+                            "fragments": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "tracked": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            }
+                          }
                         },
-                        "required": true
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": true
+                "required": true,
+                "description": null
               },
               "readonly": {
                 "type": "bool",
-                "required": false
+                "required": false,
+                "description": null
               },
               "statistics_per_entry": {
                 "type": "bool",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

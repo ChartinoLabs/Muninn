@@ -1,7 +1,35 @@
 {
   "os": "cisco_iosxr",
   "command": "show rsvp neighbors",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Neighbor's IP address.",
+    "value": {
+      "name": "RsvpGlobalNeighborEntry",
+      "fields": {
+        "interfaces": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "RsvpInterfaceNeighborEntry",
+              "fields": {
+                "interface_neighbor": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Single global neighbor with two interface neighbors",

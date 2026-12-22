@@ -8,9 +8,11 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "MAC address in lowercase.",
             "value": {
               "name": "MacTableRow",
               "fields": {
@@ -22,47 +24,98 @@
                       "multicast"
                     ]
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "type": {
                   "type": "str",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "ports": {
                   "type": {
                     "type": "list",
                     "items": "str"
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "primary": {
                   "type": "bool",
-                  "required": false
+                  "required": false,
+                  "description": null
+                },
+                "router": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "secure": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
                 },
                 "age": {
                   "type": "int",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "learn": {
                   "type": "bool",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "protocols": {
                   "type": {
                     "type": "list",
                     "items": "str"
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Text after `Displaying entries from` without the trailing colon.",
+          "value": {
+            "name": "MacAddressTable",
+            "fields": {
+              "mac_table": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "MAC address in lowercase.",
+                    "value": {
+                      "type": "ref",
+                      "name": "MacTableRow"
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
       },
       "total_mac_addresses": {
         "type": "int",
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -508,16 +561,157 @@
       "name": "Extended format with DFC/linecard section headers, same MAC across multiple linecards with different ages",
       "input": "Legend: * - primary entry\n        age - seconds since last seen\n        n/a - not available\n        S - secure entry\n        R - router's gateway mac address entry\n        D - Duplicate mac address entry\n\nDisplaying entries from DFC switch [1] linecard [1]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      160     Po140\n\n\nDisplaying entries from DFC switch [1] linecard [2]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n*     420 009e.1ead.eadd  dynamic  Yes        5     Po140\n\n\nDisplaying entries from DFC switch [1] linecard [3]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes       45     Po140\n\n\nDisplaying entries from DFC switch [1] linecard [4]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      175     Po140\n\n\nDisplaying entries from active supervisor:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes       65     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [1]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      140     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [2]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n*     420 009e.1ead.eadd  dynamic  Yes        5     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [3]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      120     Po140\n\n\nDisplaying entries from DFC switch [2] linecard [4]:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      180     Po140\n\n\nDisplaying entries from standby supervisor:\n\n     vlan   mac address    type   learn    age                 ports\n----+----+---------------+-------+-----+----------+-----------------------------\n      420 009e.1ead.eadd  dynamic  Yes      115     Po140\n",
       "expected": {
-        "mac_table": {
-          "420": {
-            "009e.1ead.eadd": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "Port-channel140"
-              ],
-              "age": 115,
-              "learn": true
+        "tables": {
+          "DFC switch [1] linecard [1]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 160,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [1] linecard [2]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "primary": true,
+                  "age": 5,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [1] linecard [3]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 45,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [1] linecard [4]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 175,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "active supervisor": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 65,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [1]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 140,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [2]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "primary": true,
+                  "age": 5,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [3]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 120,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "DFC switch [2] linecard [4]": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 180,
+                  "learn": true
+                }
+              }
+            }
+          },
+          "standby supervisor": {
+            "mac_table": {
+              "420": {
+                "009e.1ead.eadd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel140"
+                  ],
+                  "age": 115,
+                  "learn": true
+                }
+              }
             }
           }
         }
@@ -778,233 +972,540 @@
       "name": "Extended format with multiple Earl supervisor sections, R flag entries, many VLANs and TenGig interfaces",
       "input": "Legend: * - primary entry\n        age - seconds since last seen\n        n/a - not available\n        S - secure entry\n        R - router's gateway mac address entry\n        D - Duplicate mac address entry\n\nDisplaying entries from active supervisor: Earl [1]:\n\n      vlan   mac address    type   learn    age                 ports\n-----+----+---------------+-------+-----+----------+-----------------------------\n         40 a099.9b05.ffaf  dynamic  Yes      280     Te1/8\n   R     51 006c.bc1c.a865   static   No       -      Router\n         65 701f.5385.b307  dynamic  Yes      280     Te1/4\n         53 0050.b68e.1efd  dynamic  Yes      280     Te1/2\n *       49 70cd.604c.523c  dynamic  Yes        0     Te1/29\n         65 701f.5385.b318  dynamic  Yes      280     Te1/4\n         40 e033.8ebe.f149  dynamic  Yes      280     Te1/8\n         64 701f.534c.5bbd  dynamic  Yes      280     Te1/3\n         53 f80d.609c.cf1c  dynamic  Yes      280     Te1/2\n         64 701f.534c.5ba0  dynamic  Yes      280     Te1/3\n         44 006c.bc1c.6aa7  dynamic  Yes      280     Po1\n\n\nDisplaying entries from active supervisor: Earl [2]:\n\n      vlan   mac address    type   learn    age                 ports\n-----+----+---------------+-------+-----+----------+-----------------------------\n *       40 a099.9b05.ffaf  dynamic  Yes        0     Te1/8\n * R     51 006c.bc1c.a865   static   No       -      Router\n *       65 701f.5385.b307  dynamic  Yes       10     Te1/4\n *       53 0050.b68e.1efd  dynamic  Yes        0     Te1/2\n         49 70cd.604c.523c  dynamic  Yes      280     Te1/29\n *       65 701f.5385.b318  dynamic  Yes        0     Te1/4\n *       40 e033.8ebe.f149  dynamic  Yes       20     Te1/8\n *       45 58b1.0f81.4b32  dynamic  Yes      130     Te1/8\n *       40 6c96.cfdd.d70f  dynamic  Yes        0     Te1/8\n *       64 701f.534c.5bd3  dynamic  Yes        0     Te1/3\n *       65 701f.5385.b32b  dynamic  Yes       25     Te1/3\n *       68 701f.534c.5b60  dynamic  Yes       15     Te1/6\n *       64 701f.534c.5bbd  dynamic  Yes       15     Te1/3\n *       53 f80d.609c.cf1c  dynamic  Yes        5     Te1/2\n *       64 701f.534c.5ba0  dynamic  Yes        5     Te1/3\n         44 006c.bc1c.6aa7  dynamic  Yes      280     Po1\n *       69 0072.78de.5b2f  dynamic  Yes       15     Te1/6\n *       63 701f.5385.b259  dynamic  Yes       10     Te1/2\n *       40 acbc.32be.0a99  dynamic  Yes        0     Te1/8\n *       57 3ce1.a146.fd6e  dynamic  Yes        0     Te1/5\n\n\nDisplaying entries from active supervisor: Earl [3]:\n\n      vlan   mac address    type   learn    age                 ports\n-----+----+---------------+-------+-----+----------+-----------------------------\n         40 a099.9b05.ffaf  dynamic  Yes      280     Te1/8\n   R     51 006c.bc1c.a865   static   No       -      Router\n         65 701f.5385.b307  dynamic  Yes      280     Te1/4\n         53 0050.b68e.1efd  dynamic  Yes      280     Te1/2\n         49 70cd.604c.523c  dynamic  Yes      280     Te1/29\n         65 701f.5385.b318  dynamic  Yes      280     Te1/4\n         63 701f.534c.5ec1  dynamic  Yes      280     Te1/2\n         64 701f.534c.5bb5  dynamic  Yes      280     Te1/3\n         68 701f.534c.5b60  dynamic  Yes      280     Te1/6\n         64 701f.534c.5bbd  dynamic  Yes      280     Te1/3\n         53 f80d.609c.cf1c  dynamic  Yes      280     Te1/2\n         64 701f.534c.5ba0  dynamic  Yes      280     Te1/3\n *       44 006c.bc1c.6aa7  dynamic  Yes        0     Po1\n         69 0072.78de.5b2f  dynamic  Yes      280     Te1/6\n         63 701f.5385.b259  dynamic  Yes      280     Te1/2\n         40 acbc.32be.0a99  dynamic  Yes      280     Te1/8\n         57 3ce1.a146.fd6e  dynamic  Yes      280     Te1/5\n         67 701f.534c.643e  dynamic  Yes      280     Te1/5\n",
       "expected": {
-        "mac_table": {
-          "40": {
-            "a099.9b05.ffaf": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/8"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "e033.8ebe.f149": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/8"
-              ],
-              "primary": true,
-              "age": 20,
-              "learn": true
-            },
-            "6c96.cfdd.d70f": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/8"
-              ],
-              "primary": true,
-              "age": 0,
-              "learn": true
-            },
-            "acbc.32be.0a99": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/8"
-              ],
-              "age": 280,
-              "learn": true
+        "tables": {
+          "active supervisor: Earl [1]": {
+            "mac_table": {
+              "40": {
+                "a099.9b05.ffaf": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "e033.8ebe.f149": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "51": {
+                "006c.bc1c.a865": {
+                  "kind": "unicast",
+                  "type": "static",
+                  "ports": [
+                    "Router"
+                  ],
+                  "router": true,
+                  "learn": false
+                }
+              },
+              "65": {
+                "701f.5385.b307": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/4"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "701f.5385.b318": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/4"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "53": {
+                "0050.b68e.1efd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "f80d.609c.cf1c": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "49": {
+                "70cd.604c.523c": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/29"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                }
+              },
+              "64": {
+                "701f.534c.5bbd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "701f.534c.5ba0": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "44": {
+                "006c.bc1c.6aa7": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel1"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              }
             }
           },
-          "65": {
-            "701f.5385.b307": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/4"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "701f.5385.b318": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/4"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "701f.5385.b32b": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/3"
-              ],
-              "primary": true,
-              "age": 25,
-              "learn": true
+          "active supervisor: Earl [2]": {
+            "mac_table": {
+              "40": {
+                "a099.9b05.ffaf": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                },
+                "e033.8ebe.f149": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "primary": true,
+                  "age": 20,
+                  "learn": true
+                },
+                "6c96.cfdd.d70f": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                },
+                "acbc.32be.0a99": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                }
+              },
+              "51": {
+                "006c.bc1c.a865": {
+                  "kind": "unicast",
+                  "type": "static",
+                  "ports": [
+                    "Router"
+                  ],
+                  "primary": true,
+                  "router": true,
+                  "learn": false
+                }
+              },
+              "65": {
+                "701f.5385.b307": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/4"
+                  ],
+                  "primary": true,
+                  "age": 10,
+                  "learn": true
+                },
+                "701f.5385.b318": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/4"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                },
+                "701f.5385.b32b": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "primary": true,
+                  "age": 25,
+                  "learn": true
+                }
+              },
+              "53": {
+                "0050.b68e.1efd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                },
+                "f80d.609c.cf1c": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "primary": true,
+                  "age": 5,
+                  "learn": true
+                }
+              },
+              "49": {
+                "70cd.604c.523c": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/29"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "45": {
+                "58b1.0f81.4b32": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "primary": true,
+                  "age": 130,
+                  "learn": true
+                }
+              },
+              "64": {
+                "701f.534c.5bd3": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                },
+                "701f.534c.5bbd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "primary": true,
+                  "age": 15,
+                  "learn": true
+                },
+                "701f.534c.5ba0": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "primary": true,
+                  "age": 5,
+                  "learn": true
+                }
+              },
+              "68": {
+                "701f.534c.5b60": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/6"
+                  ],
+                  "primary": true,
+                  "age": 15,
+                  "learn": true
+                }
+              },
+              "44": {
+                "006c.bc1c.6aa7": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel1"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "69": {
+                "0072.78de.5b2f": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/6"
+                  ],
+                  "primary": true,
+                  "age": 15,
+                  "learn": true
+                }
+              },
+              "63": {
+                "701f.5385.b259": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "primary": true,
+                  "age": 10,
+                  "learn": true
+                }
+              },
+              "57": {
+                "3ce1.a146.fd6e": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/5"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                }
+              }
             }
           },
-          "53": {
-            "0050.b68e.1efd": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/2"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "f80d.609c.cf1c": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/2"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "49": {
-            "70cd.604c.523c": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/29"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "64": {
-            "701f.534c.5bbd": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/3"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "701f.534c.5ba0": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/3"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "701f.534c.5bd3": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/3"
-              ],
-              "primary": true,
-              "age": 0,
-              "learn": true
-            },
-            "701f.534c.5bb5": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/3"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "44": {
-            "006c.bc1c.6aa7": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "Port-channel1"
-              ],
-              "primary": true,
-              "age": 0,
-              "learn": true
-            }
-          },
-          "45": {
-            "58b1.0f81.4b32": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/8"
-              ],
-              "primary": true,
-              "age": 130,
-              "learn": true
-            }
-          },
-          "68": {
-            "701f.534c.5b60": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/6"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "69": {
-            "0072.78de.5b2f": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/6"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "63": {
-            "701f.5385.b259": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/2"
-              ],
-              "age": 280,
-              "learn": true
-            },
-            "701f.534c.5ec1": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/2"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "57": {
-            "3ce1.a146.fd6e": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/5"
-              ],
-              "age": 280,
-              "learn": true
-            }
-          },
-          "67": {
-            "701f.534c.643e": {
-              "kind": "unicast",
-              "type": "dynamic",
-              "ports": [
-                "TenGigabitEthernet1/5"
-              ],
-              "age": 280,
-              "learn": true
+          "active supervisor: Earl [3]": {
+            "mac_table": {
+              "40": {
+                "a099.9b05.ffaf": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "acbc.32be.0a99": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/8"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "51": {
+                "006c.bc1c.a865": {
+                  "kind": "unicast",
+                  "type": "static",
+                  "ports": [
+                    "Router"
+                  ],
+                  "router": true,
+                  "learn": false
+                }
+              },
+              "65": {
+                "701f.5385.b307": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/4"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "701f.5385.b318": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/4"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "53": {
+                "0050.b68e.1efd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "f80d.609c.cf1c": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "49": {
+                "70cd.604c.523c": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/29"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "63": {
+                "701f.534c.5ec1": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "701f.5385.b259": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/2"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "64": {
+                "701f.534c.5bb5": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "701f.534c.5bbd": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "age": 280,
+                  "learn": true
+                },
+                "701f.534c.5ba0": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/3"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "68": {
+                "701f.534c.5b60": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/6"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "44": {
+                "006c.bc1c.6aa7": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "Port-channel1"
+                  ],
+                  "primary": true,
+                  "age": 0,
+                  "learn": true
+                }
+              },
+              "69": {
+                "0072.78de.5b2f": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/6"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "57": {
+                "3ce1.a146.fd6e": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/5"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              },
+              "67": {
+                "701f.534c.643e": {
+                  "kind": "unicast",
+                  "type": "dynamic",
+                  "ports": [
+                    "TenGigabitEthernet1/5"
+                  ],
+                  "age": 280,
+                  "learn": true
+                }
+              }
             }
           }
         }
@@ -1272,6 +1773,16 @@
                 "Port-channel2",
                 "Port-channel15",
                 "Port-channel82"
+              ]
+            }
+          },
+          "GigabitEthernet1/48": {
+            "ffff.ffff.ffff": {
+              "kind": "multicast",
+              "type": "system",
+              "ports": [
+                "GigabitEthernet1/48",
+                "Switch"
               ]
             }
           },

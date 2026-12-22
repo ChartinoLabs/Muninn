@@ -1,7 +1,50 @@
 {
   "os": "cisco_iosxe",
   "command": "show ip verify source",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "SourceFilter",
+      "fields": {
+        "filter_type": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "filter_mode": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "vlans": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source IPv4 address or filter action, such as `deny-all`.",
+              "value": {
+                "name": "SourceBinding",
+                "fields": {
+                  "mac_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Source verification with tracking",

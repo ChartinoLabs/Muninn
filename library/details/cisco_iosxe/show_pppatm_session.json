@@ -4,64 +4,69 @@
   "schema": {
     "name": "ShowPppAtmSessionResult",
     "fields": {
-      "summary_lines": {
-        "type": {
-          "type": "list",
-          "items": "str"
-        },
-        "required": true
-      },
       "sessions_in_state": {
-        "type": "str | None",
-        "required": true
+        "type": "str",
+        "required": false,
+        "description": null
       },
       "sessions_total": {
-        "type": "int | None",
-        "required": true
+        "type": "int",
+        "required": false,
+        "description": null
       },
       "sessions": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Unique session ID or ATM interface name when the ID is `N/A`.",
           "value": {
             "name": "PppAtmSessionRow",
             "fields": {
               "atm_intf": {
                 "type": "str",
-                "required": true
+                "required": true,
+                "description": null
               },
               "uniq_id": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "vpi_vci": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "encap": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "vt": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "va": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "va_st": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "state": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },
@@ -70,9 +75,6 @@
       "name": "001_basic",
       "input": "show pppatm session\n1 session  in VACCESS_ATTACHED (VA_AT) State\n1 session  total\n\nUniq ID  ATM-Intf         VPI/VCI   Encap      VT  VA         VA-st  State\nN/A      AT0/2/0.20        10/100   SNAP      Di1  Vi2        UP     VA_AT\n",
       "expected": {
-        "summary_lines": [
-          "show pppatm session"
-        ],
         "sessions_in_state": "VACCESS_ATTACHED (VA_AT)",
         "sessions_total": 1,
         "sessions": {

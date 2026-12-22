@@ -1,7 +1,110 @@
 {
   "os": "arista_eos",
   "command": "show ip ospf summary",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "OSPF process name or number.",
+    "value": {
+      "name": "OspfInstanceInfo",
+      "fields": {
+        "router_id": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "vrf": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "role": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "time_since_last_spf_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "max_lsas": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "total_lsas": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "type5_external_lsas": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "areas": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF area ID, as a number or dotted decimal.",
+            "value": {
+              "name": "OspfAreaInfo",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "interfaces": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "neighbors": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "neighbors_full": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "router_lsa": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "network_lsa": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "summary_lsa": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "asbr_lsa": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "type7_lsa": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Two OSPF instances across default and mgmtVrf with ASBR role",

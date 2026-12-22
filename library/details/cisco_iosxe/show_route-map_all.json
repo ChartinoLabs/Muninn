@@ -8,47 +8,56 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Route map name.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Entry sequence number.",
             "value": {
               "name": "RouteMapClauseEntry",
               "fields": {
                 "action": {
                   "type": "str",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "sequence": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "match_clauses": {
                   "type": {
                     "type": "list",
                     "items": "str"
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "set_clauses": {
                   "type": {
                     "type": "list",
                     "items": "str"
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "policy_routing_packets": {
                   "type": "int",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "policy_routing_bytes": {
                   "type": "int",
-                  "required": false
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -87,44 +96,162 @@
       }
     },
     {
-      "name": "Route-map with multiple sequences and various match/set clauses",
-      "input": "route-map RM_OSPF_REDISTRIBUTE, permit, sequence 10\n  Match clauses:\n    ip address prefix-lists: PL_CONNECTED\n    route-type: external type 1\n  Set clauses:\n    metric 100\n    metric-type type-1\n    tag 65000\n  Policy routing matches: 1234 packets, 567890 bytes\nroute-map RM_OSPF_REDISTRIBUTE, permit, sequence 20\n  Match clauses:\n    ip address prefix-lists: PL_STATIC\n  Set clauses:\n    metric 200\n    metric-type type-2\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM_OSPF_REDISTRIBUTE, deny, sequence 30\n  Match clauses:\n  Set clauses:\n  Policy routing matches: 0 packets, 0 bytes\n",
+      "name": "Multiple permit and deny sequences with prefix lists, communities and AS path clauses",
+      "input": "STATIC routemaps\nroute-map RM-T2-POLICY-OUT, permit, sequence 15\n  Match clauses:\n    ip address prefix-lists: PL-MGMT-LOCAL \n  Set clauses:\n    community 1441794\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-OUT, permit, sequence 25\n  Match clauses:\n    ip address prefix-lists: PL-CP-UNICAST-LOCAL \n  Set clauses:\n    community 1441994\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-OUT, permit, sequence 35\n  Match clauses:\n    ip address prefix-lists: PL-MSMR-ANYCAST \n  Set clauses:\n    community 1442092\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-OUT, permit, sequence 45\n  Match clauses:\n    ip address prefix-lists: PL-MSDP-ANYCAST \n  Set clauses:\n    community 1442122\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-OUT, permit, sequence 1005\n  Match clauses:\n  Set clauses:\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T1-POLICY-MAINT-OUT, permit, sequence 10\n  Match clauses:\n    ip address prefix-lists: PL-MGMT-LOCAL \n  Set clauses:\n    as-path prepend 1.1 1.1\n    community 720897\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T1-POLICY-MAINT-OUT, permit, sequence 20\n  Match clauses:\n    ip address prefix-lists: PL-CP-UNICAST-LOCAL \n  Set clauses:\n    as-path prepend 1.1 1.1\n    community 720997\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T1-POLICY-MAINT-OUT, permit, sequence 30\n  Match clauses:\n    ip address prefix-lists: PL-MSMR-ANYCAST \n  Set clauses:\n    as-path prepend 1.1 1.1\n    community 721096\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T1-POLICY-MAINT-OUT, permit, sequence 40\n  Match clauses:\n    ip address prefix-lists: PL-MSDP-ANYCAST \n  Set clauses:\n    as-path prepend 1.1 1.1\n    community 721116\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T1-POLICY-MAINT-OUT, permit, sequence 50\n  Match clauses:\n  Set clauses:\n    as-path prepend 10 10 10\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T1-POLICY-MAINT-OUT, permit, sequence 1000\n  Match clauses:\n  Set clauses:\n    as-path prepend 1.1 1.1\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-IN, permit, sequence 15\n  Match clauses:\n    community (community-list filter): 2 \n  Set clauses:\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-IN, deny, sequence 25\n  Match clauses:\n    as-path (as-path filter): 2 \n  Set clauses:\n  Policy routing matches: 0 packets, 0 bytes\nroute-map RM-T2-POLICY-IN, permit, sequence 1005\n  Match clauses:\n  Set clauses:\n  Policy routing matches: 0 packets, 0 bytes\nDYNAMIC routemaps\nCurrent active dynamic routemaps = 0",
       "expected": {
         "route_maps": {
-          "RM_OSPF_REDISTRIBUTE": {
+          "RM-T2-POLICY-OUT": {
+            "15": {
+              "action": "permit",
+              "sequence": 15,
+              "match_clauses": [
+                "ip address prefix-lists: PL-MGMT-LOCAL"
+              ],
+              "set_clauses": [
+                "community 1441794"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "25": {
+              "action": "permit",
+              "sequence": 25,
+              "match_clauses": [
+                "ip address prefix-lists: PL-CP-UNICAST-LOCAL"
+              ],
+              "set_clauses": [
+                "community 1441994"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "35": {
+              "action": "permit",
+              "sequence": 35,
+              "match_clauses": [
+                "ip address prefix-lists: PL-MSMR-ANYCAST"
+              ],
+              "set_clauses": [
+                "community 1442092"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "45": {
+              "action": "permit",
+              "sequence": 45,
+              "match_clauses": [
+                "ip address prefix-lists: PL-MSDP-ANYCAST"
+              ],
+              "set_clauses": [
+                "community 1442122"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "1005": {
+              "action": "permit",
+              "sequence": 1005,
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            }
+          },
+          "RM-T1-POLICY-MAINT-OUT": {
             "10": {
               "action": "permit",
-              "match_clauses": [
-                "ip address prefix-lists: PL_CONNECTED",
-                "route-type: external type 1"
-              ],
-              "policy_routing_bytes": 567890,
-              "policy_routing_packets": 1234,
               "sequence": 10,
+              "match_clauses": [
+                "ip address prefix-lists: PL-MGMT-LOCAL"
+              ],
               "set_clauses": [
-                "metric 100",
-                "metric-type type-1",
-                "tag 65000"
-              ]
+                "as-path prepend 1.1 1.1",
+                "community 720897"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
             },
             "20": {
               "action": "permit",
-              "match_clauses": [
-                "ip address prefix-lists: PL_STATIC"
-              ],
-              "policy_routing_bytes": 0,
-              "policy_routing_packets": 0,
               "sequence": 20,
+              "match_clauses": [
+                "ip address prefix-lists: PL-CP-UNICAST-LOCAL"
+              ],
               "set_clauses": [
-                "metric 200",
-                "metric-type type-2"
-              ]
+                "as-path prepend 1.1 1.1",
+                "community 720997"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
             },
             "30": {
-              "action": "deny",
-              "policy_routing_bytes": 0,
+              "action": "permit",
+              "sequence": 30,
+              "match_clauses": [
+                "ip address prefix-lists: PL-MSMR-ANYCAST"
+              ],
+              "set_clauses": [
+                "as-path prepend 1.1 1.1",
+                "community 721096"
+              ],
               "policy_routing_packets": 0,
-              "sequence": 30
+              "policy_routing_bytes": 0
+            },
+            "40": {
+              "action": "permit",
+              "sequence": 40,
+              "match_clauses": [
+                "ip address prefix-lists: PL-MSDP-ANYCAST"
+              ],
+              "set_clauses": [
+                "as-path prepend 1.1 1.1",
+                "community 721116"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "50": {
+              "action": "permit",
+              "sequence": 50,
+              "set_clauses": [
+                "as-path prepend 10 10 10"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "1000": {
+              "action": "permit",
+              "sequence": 1000,
+              "set_clauses": [
+                "as-path prepend 1.1 1.1"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            }
+          },
+          "RM-T2-POLICY-IN": {
+            "15": {
+              "action": "permit",
+              "sequence": 15,
+              "match_clauses": [
+                "community (community-list filter): 2"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "25": {
+              "action": "deny",
+              "sequence": 25,
+              "match_clauses": [
+                "as-path (as-path filter): 2"
+              ],
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
+            },
+            "1005": {
+              "action": "permit",
+              "sequence": 1005,
+              "policy_routing_packets": 0,
+              "policy_routing_bytes": 0
             }
           }
         }

@@ -1,7 +1,63 @@
 {
   "os": "cisco_iosxe",
   "command": "show mpls forwarding-table",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Local MPLS label.",
+    "value": {
+      "name": "MplsForwardingEntry",
+      "fields": {
+        "paths": {
+          "type": {
+            "type": "list",
+            "items": {
+              "name": "MplsForwardingPath",
+              "fields": {
+                "outgoing_label": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "prefix_or_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "outgoing_interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "next_hop": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bytes_switched": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lsp_tunnel": {
+                  "type": "bool",
+                  "required": true,
+                  "description": null
+                },
+                "merged": {
+                  "type": "bool",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "MPLS-TE tunnels, SR prefix/adjacency SIDs, merged labels and multipath continuation rows",

@@ -1,133 +1,278 @@
 {
   "os": "cisco_iosxr",
   "command": "show bfd session",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Destination IPv4 address.",
+      "value": {
+        "name": "BfdSessionEntry",
+        "fields": {
+          "state": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "echo_detect_time_ms": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "echo_interval_ms": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "echo_multiplier": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "async_detect_time_ms": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "async_interval_ms": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "async_multiplier": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "hardware_offload": {
+            "type": "bool",
+            "required": false,
+            "description": null
+          },
+          "npu": {
+            "type": "str",
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Singular form of show bfd sessions; includes n/a and bare 0s timer columns and a DOWN DAMP state (Genie ShowBfdSession golden_output1)",
       "input": "Mon Oct 26 08:32:37.464 GMT\nInterface           Dest Addr           Local det time(int*mult)      State\n                                    Echo             Async   H/W   NPU\n------------------- --------------- ---------------- ---------------- ----------\nGi0/0/0/15.50       10.100.100.10   450ms(150ms*3)   6s(2s*3)         UP\n                                                             No    n/a\nGi0/0/0/16.200      10.100.100.3    45ms(15ms*3)     6s(2s*3)         UP\n                                                             No    n/a\nGi0/0/0/26.100      10.0.100.2      0s(0s*0)         900ms(300ms*3)   UP\n                                                             No    n/a\nGi0/0/0/26.100      10.0.100.3      0s(0s*0)         600ms(200ms*3)   UP\n                                                             No    n/a\nGi0/0/0/26.102      10.150.23.98    0s(0s*0)         600ms(200ms*3)   UP\n                                                             No    n/a\nGi0/0/0/26.120      10.0.221.98     n/a              n/a              DOWN DAMP\n                                                             No    n/a\nGi0/0/0/26.900      10.150.180.91   0s(0s*0)         900ms(300ms*3)   UP\n                                                             No    n/a\nGi0/0/0/26.901      10.150.180.98   0s(0s*0)         900ms(300ms*3)   UP\n                                                             No    n/a\nGi0/0/0/36.902      172.16.100.38   450ms(150ms*3)   6s(2s*3)         UP\n                                                             No    n/a\nTe0/5/0/1.400       10.150.100.1    0s               0s               DOWN\n                                                             No    n/a\nGi0/0/0/15.103      172.16.100.130  450ms(150ms*3)   6s(2s*3)         UP\n                                                             No    n/a\nGi0/0/0/16.104      172.16.100.66   450ms(150ms*3)   6s(2s*3)         UP\n                                                             No    n/a\n",
       "expected": {
-        "10.100.100.10": {
-          "interface": "GigabitEthernet0/0/0/15.50",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 450,
-          "echo_interval_ms": 150,
-          "echo_multiplier": 3,
-          "async_detect_time_ms": 6000,
-          "async_interval_ms": 2000,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/15.50": {
+          "10.100.100.10": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 450,
+            "echo_interval_ms": 150,
+            "echo_multiplier": 3,
+            "async_detect_time_ms": 6000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 3
+          }
         },
-        "10.100.100.3": {
-          "interface": "GigabitEthernet0/0/0/16.200",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 45,
-          "echo_interval_ms": 15,
-          "echo_multiplier": 3,
-          "async_detect_time_ms": 6000,
-          "async_interval_ms": 2000,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/16.200": {
+          "10.100.100.3": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 45,
+            "echo_interval_ms": 15,
+            "echo_multiplier": 3,
+            "async_detect_time_ms": 6000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 3
+          }
         },
-        "10.0.100.2": {
-          "interface": "GigabitEthernet0/0/0/26.100",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 0,
-          "echo_interval_ms": 0,
-          "echo_multiplier": 0,
-          "async_detect_time_ms": 900,
-          "async_interval_ms": 300,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/26.100": {
+          "10.0.100.2": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 900,
+            "async_interval_ms": 300,
+            "async_multiplier": 3
+          },
+          "10.0.100.3": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 600,
+            "async_interval_ms": 200,
+            "async_multiplier": 3
+          }
         },
-        "10.0.100.3": {
-          "interface": "GigabitEthernet0/0/0/26.100",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 0,
-          "echo_interval_ms": 0,
-          "echo_multiplier": 0,
-          "async_detect_time_ms": 600,
-          "async_interval_ms": 200,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/26.102": {
+          "10.150.23.98": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 600,
+            "async_interval_ms": 200,
+            "async_multiplier": 3
+          }
         },
-        "10.150.23.98": {
-          "interface": "GigabitEthernet0/0/0/26.102",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 0,
-          "echo_interval_ms": 0,
-          "echo_multiplier": 0,
-          "async_detect_time_ms": 600,
-          "async_interval_ms": 200,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/26.120": {
+          "10.0.221.98": {
+            "state": "DOWN DAMP",
+            "hardware_offload": false
+          }
         },
-        "10.0.221.98": {
-          "interface": "GigabitEthernet0/0/0/26.120",
-          "state": "DOWN DAMP",
-          "hardware_offload": false
+        "GigabitEthernet0/0/0/26.900": {
+          "10.150.180.91": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 900,
+            "async_interval_ms": 300,
+            "async_multiplier": 3
+          }
         },
-        "10.150.180.91": {
-          "interface": "GigabitEthernet0/0/0/26.900",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 0,
-          "echo_interval_ms": 0,
-          "echo_multiplier": 0,
-          "async_detect_time_ms": 900,
-          "async_interval_ms": 300,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/26.901": {
+          "10.150.180.98": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 900,
+            "async_interval_ms": 300,
+            "async_multiplier": 3
+          }
         },
-        "10.150.180.98": {
-          "interface": "GigabitEthernet0/0/0/26.901",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 0,
-          "echo_interval_ms": 0,
-          "echo_multiplier": 0,
-          "async_detect_time_ms": 900,
-          "async_interval_ms": 300,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/36.902": {
+          "172.16.100.38": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 450,
+            "echo_interval_ms": 150,
+            "echo_multiplier": 3,
+            "async_detect_time_ms": 6000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 3
+          }
         },
-        "172.16.100.38": {
-          "interface": "GigabitEthernet0/0/0/36.902",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 450,
-          "echo_interval_ms": 150,
-          "echo_multiplier": 3,
-          "async_detect_time_ms": 6000,
-          "async_interval_ms": 2000,
-          "async_multiplier": 3
+        "TenGigabitEthernet0/5/0/1.400": {
+          "10.150.100.1": {
+            "state": "DOWN",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 0,
+            "async_detect_time_ms": 0
+          }
         },
-        "10.150.100.1": {
-          "interface": "TenGigabitEthernet0/5/0/1.400",
-          "state": "DOWN",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 0,
-          "async_detect_time_ms": 0
+        "GigabitEthernet0/0/0/15.103": {
+          "172.16.100.130": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 450,
+            "echo_interval_ms": 150,
+            "echo_multiplier": 3,
+            "async_detect_time_ms": 6000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 3
+          }
         },
-        "172.16.100.130": {
-          "interface": "GigabitEthernet0/0/0/15.103",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 450,
-          "echo_interval_ms": 150,
-          "echo_multiplier": 3,
-          "async_detect_time_ms": 6000,
-          "async_interval_ms": 2000,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/16.104": {
+          "172.16.100.66": {
+            "state": "UP",
+            "hardware_offload": false,
+            "echo_detect_time_ms": 450,
+            "echo_interval_ms": 150,
+            "echo_multiplier": 3,
+            "async_detect_time_ms": 6000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "BFD sessions to 1.1.1.1 on three interfaces from CiscoTestAutomation/genieparser (src/genie/libs/parser/iosxr/tests/ShowBfdSession/cli/equal/golden_output2_output.txt)",
+      "input": "Tue Jan 10 09:12:10.240 UTC\nInterface           Dest Addr           Local det time(int*mult)      State\n                                    Echo             Async   H/W   NPU\n------------------- --------------- ---------------- ---------------- ----------\nGi0/0/0/6           1.1.1.1         0s(0s*0)         1200ms(300ms*4)  UP\n                                                             No    n/a\nGi0/0/0/10          1.1.1.1         0s(0s*0)         1200ms(300ms*4)  UP\n                                                             No    n/a\nGi0/0/0/1.10        192.168.1.2     0s               10s(2s*5)        INIT\n                                                             No    n/a\nGi0/0/0/1.19        192.168.0.2     300ms(100ms*3)   6s(2s*3)         UP\n                                                             No    n/a\nBE4                 192.168.5.2     n/a              n/a              DOWN\n                                                             No    n/a\nBE5                 107.1.1.1       n/a              n/a              DOWN\n                                                             No    n/a\nBE10                1.1.1.1         n/a              n/a              UP\n                                                             No    n/a\nBE10.10             192.168.17.2    n/a              n/a              UP\n                                                             No    n/a\n",
+      "expected": {
+        "GigabitEthernet0/0/0/6": {
+          "1.1.1.1": {
+            "state": "UP",
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 1200,
+            "async_interval_ms": 300,
+            "async_multiplier": 4,
+            "hardware_offload": false
+          }
         },
-        "172.16.100.66": {
-          "interface": "GigabitEthernet0/0/0/16.104",
-          "state": "UP",
-          "hardware_offload": false,
-          "echo_detect_time_ms": 450,
-          "echo_interval_ms": 150,
-          "echo_multiplier": 3,
-          "async_detect_time_ms": 6000,
-          "async_interval_ms": 2000,
-          "async_multiplier": 3
+        "GigabitEthernet0/0/0/10": {
+          "1.1.1.1": {
+            "state": "UP",
+            "echo_detect_time_ms": 0,
+            "echo_interval_ms": 0,
+            "echo_multiplier": 0,
+            "async_detect_time_ms": 1200,
+            "async_interval_ms": 300,
+            "async_multiplier": 4,
+            "hardware_offload": false
+          }
+        },
+        "GigabitEthernet0/0/0/1.10": {
+          "192.168.1.2": {
+            "state": "INIT",
+            "echo_detect_time_ms": 0,
+            "async_detect_time_ms": 10000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 5,
+            "hardware_offload": false
+          }
+        },
+        "GigabitEthernet0/0/0/1.19": {
+          "192.168.0.2": {
+            "state": "UP",
+            "echo_detect_time_ms": 300,
+            "echo_interval_ms": 100,
+            "echo_multiplier": 3,
+            "async_detect_time_ms": 6000,
+            "async_interval_ms": 2000,
+            "async_multiplier": 3,
+            "hardware_offload": false
+          }
+        },
+        "Bundle-Ether4": {
+          "192.168.5.2": {
+            "state": "DOWN",
+            "hardware_offload": false
+          }
+        },
+        "Bundle-Ether5": {
+          "107.1.1.1": {
+            "state": "DOWN",
+            "hardware_offload": false
+          }
+        },
+        "Bundle-Ether10": {
+          "1.1.1.1": {
+            "state": "UP",
+            "hardware_offload": false
+          }
+        },
+        "Bundle-Ether10.10": {
+          "192.168.17.2": {
+            "state": "UP",
+            "hardware_offload": false
+          }
         }
       }
     }

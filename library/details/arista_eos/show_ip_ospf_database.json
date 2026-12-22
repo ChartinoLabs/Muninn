@@ -6,51 +6,63 @@
     "fields": {
       "router_id": {
         "type": "str",
-        "required": true
+        "required": true,
+        "description": null
       },
       "process_id": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "vrf": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "areas": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "OSPF area ID, as a number or dotted decimal.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "LSA type from the section heading, such as `Summary Net`.",
             "value": {
               "type": "dict",
               "key": "str",
+              "key_description": "OSPF link state ID.",
               "value": {
                 "type": "dict",
                 "key": "str",
+                "key_description": "Advertising router's OSPF router ID.",
                 "value": {
                   "name": "LSAEntry",
                   "fields": {
                     "age": {
                       "type": "str",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "sequence": {
                       "type": "str",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "checksum": {
                       "type": "str",
-                      "required": true
+                      "required": true,
+                      "description": null
                     },
                     "link_count": {
                       "type": "int",
-                      "required": false
+                      "required": false,
+                      "description": null
                     },
                     "tag": {
                       "type": "int",
-                      "required": false
+                      "required": false,
+                      "description": null
                     }
                   }
                 }
@@ -58,22 +70,31 @@
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       },
       "external_lsas": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "LSA type from the section heading, such as `Summary Net`.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "OSPF link state ID.",
             "value": {
-              "type": "ref",
-              "name": "LSAEntry"
+              "type": "dict",
+              "key": "str",
+              "key_description": "Advertising router's OSPF router ID.",
+              "value": {
+                "type": "ref",
+                "name": "LSAEntry"
+              }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -87,7 +108,7 @@
         "vrf": "default",
         "areas": {
           "0.0.0.2": {
-            "router": {
+            "Router": {
               "10.168.103.1": {
                 "10.168.103.1": {
                   "age": "00:29:08",
@@ -105,7 +126,7 @@
                 }
               }
             },
-            "network": {
+            "Net": {
               "10.168.2.1": {
                 "10.168.103.1": {
                   "age": "00:29:08",
@@ -114,7 +135,7 @@
                 }
               }
             },
-            "summary": {
+            "Summary Net": {
               "10.168.0.0": {
                 "10.168.103.1": {
                   "age": "00:13:20",
@@ -167,28 +188,30 @@
           }
         },
         "external_lsas": {
-          "10.24.238.238": {
-            "10.26.0.31": {
-              "age": "678",
-              "sequence": "0x800003d2",
-              "checksum": "0x8acf",
-              "tag": 0
-            }
-          },
-          "10.24.238.244": {
-            "10.26.0.31": {
-              "age": "678",
-              "sequence": "0x800003d2",
-              "checksum": "0x4e06",
-              "tag": 0
-            }
-          },
-          "10.24.238.224": {
-            "10.26.0.31": {
-              "age": "678",
-              "sequence": "0x800003d2",
-              "checksum": "0x1751",
-              "tag": 0
+          "Type-5 AS External": {
+            "10.24.238.238": {
+              "10.26.0.31": {
+                "age": "678",
+                "sequence": "0x800003d2",
+                "checksum": "0x8acf",
+                "tag": 0
+              }
+            },
+            "10.24.238.244": {
+              "10.26.0.31": {
+                "age": "678",
+                "sequence": "0x800003d2",
+                "checksum": "0x4e06",
+                "tag": 0
+              }
+            },
+            "10.24.238.224": {
+              "10.26.0.31": {
+                "age": "678",
+                "sequence": "0x800003d2",
+                "checksum": "0x1751",
+                "tag": 0
+              }
             }
           }
         }

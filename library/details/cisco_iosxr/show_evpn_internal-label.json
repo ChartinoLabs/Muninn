@@ -1,7 +1,65 @@
 {
   "os": "cisco_iosxr",
   "command": "show evpn internal-label",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "EVPN instance number.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Ethernet segment identifier.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "Ethernet tag.",
+        "value": {
+          "name": "Label",
+          "fields": {
+            "encapsulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "label": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "paths": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Next-hop address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Summary path ID in hexadecimal.",
+                  "value": {
+                    "name": "Path",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "label": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "EVPN INTERNAL-LABEL with legacy labels",

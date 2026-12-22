@@ -1,7 +1,82 @@
 {
   "os": "cisco_iosxe",
   "command": "show ip ospf flood-list",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "OSPF process name or number.",
+    "value": {
+      "name": "OspfFloodListProcessEntry",
+      "fields": {
+        "router_id": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "interfaces": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "InterfaceEntry",
+              "fields": {
+                "queue_length": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "list",
+                    "items": {
+                      "name": "FloodListEntry",
+                      "fields": {
+                        "lsa_type": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "lsa_id": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "adv_router": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "area": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "sequence": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "age": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Basic show ip ospf flood-list with multiple processes and interfaces",

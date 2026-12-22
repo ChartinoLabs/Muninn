@@ -4,51 +4,40 @@
   "schema": {
     "name": "ShowProcessesMemoryResult",
     "fields": {
-      "processor_pool": {
+      "pools": {
         "type": {
-          "name": "PoolSummary",
-          "fields": {
-            "total": {
-              "type": "int",
-              "required": true
-            },
-            "used": {
-              "type": "int",
-              "required": true
-            },
-            "free": {
-              "type": "int",
-              "required": true
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory pool name as printed before `Pool Total`.",
+          "value": {
+            "name": "PoolSummary",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "used": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "free": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
             }
           }
         },
-        "required": false
-      },
-      "io_pool": {
-        "type": {
-          "type": "ref",
-          "name": "PoolSummary"
-        },
-        "required": false
-      },
-      "reserve_p_pool": {
-        "type": {
-          "type": "ref",
-          "name": "PoolSummary"
-        },
-        "required": false
-      },
-      "lsmpi_io_pool": {
-        "type": {
-          "type": "ref",
-          "name": "PoolSummary"
-        },
-        "required": false
+        "required": false,
+        "description": null
       },
       "processes": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Process ID.",
           "value": {
             "type": "list",
             "items": {
@@ -56,37 +45,45 @@
               "fields": {
                 "tty": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "allocated": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "freed": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "holding": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "getbufs": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "retbufs": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "name": {
                   "type": "str",
-                  "required": true
+                  "required": true,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -95,15 +92,17 @@
       "name": "Basic show processes memory with Processor and I/O pools and full process table",
       "input": "show processes memory\nProcessor Pool Total:  563180224 Used:   71304104 Free:  491876120\n      I/O Pool Total:  114294784 Used:   96209944 Free:   18084840\n\n PID TTY  Allocated      Freed    Holding    Getbufs    Retbufs Process\n   0   0  230525016   71495656  152989632          0          0 *Init*\n   0   0      24408 2986106016      24408          0          0 *Sched*\n   0   0  546920816  473592600     258736    2619623          0 *Dead*\n   0   0          0          0     394768          0          0 *MallocLite*\n   1   0      30864       3088      40872          0          0 Chunk Manager\n   2   0        232        232       7096          0          0 Load Meter\n   3   0  460065600  459342968     705128          0          0 Exec\n   4   0       3336        232      16248          0          0 Check heaps\n   5   0 1489388792 1489394664     106080 1378634186 1378638862 Pool Manager\n   6   0          0          0      13096          0          0 DiscardQ Backgro\n   7   0        232        232      13096          0          0 Timers\n   8   0          0          0       7096          0          0 WATCH_AFS\n   9   0          0          0      13096          0          0 IOSv out console\n  10   0          0          0      13096          0          0 IOSv in console\n  11   0          0          0      33096          0          0 Crash writer\n  12   0        344          0      13440          0          0 Exception contro\n  13   0          0          0      13096          0          0 IFS Agent Manage\n  14   0  253404536  253351248      66384          0          0 ARP Input\n  15   0   17314456   17314456      13096          0          0 ARP Background\n  16   0          0          0      13096          0          0 CEF MIB API\n  17   0          0          0      13096          0          0 AAA_SERVER_DEADT\n  18   0          0          0      25096          0          0 Policy Manager\n  19   0        232        232      13096          0          0 DDR Timers\n  20   0        232        232      25096          0          0 Dialer event\n  21   0          0          0      13096          0          0 Entity MIB API\n  22   0          0          0      13096          0          0 IPC Event Notifi\n  23   0          0          0      13096          0          0 IPC Mcast Pendin\n  24   0          0          0      13096          0          0 IPC Dynamic Cach\n  25   0          0          0      13096          0          0 IPC Session Serv\n  26   0          0          0      13096          0          0 IPC Zone Manager\n  27   0          0          0      13096          0          0 IPC Periodic Tim\n  28   0          0          0      13096          0          0 IPC Deferred Por\n  29   0          0          0      13096          0          0 IPC Process leve\n  30   0       2096          0      15192          0          0 IPC Seat Manager\n  31   0          0          0      13096          0          0 IPC Check Queue\n  32   0          0          0      13096          0          0 IPC Seat RX Cont\n  33   0          0          0      13096          0          0 IPC Seat TX Cont\n  34   0          0          0      13096          0          0 IPC Keep Alive M\n  35   0          0          0      13096          0          0 IPC Loadometer\n  36   0          0          0      13096          0          0 IPC Session Deta\n  37   0        232        232      13096          0          0 PrstVbl\n  38   0        232        232      13096          0          0 Serial Backgroun\n  39   0          0          0      13096          0          0 ARP Snoop\n  40   0          0          0      13096          0          0 Dynamic ARP Insp\n  41   0          0       6016      13096          0          0 crypto sw pk pro\n  42   0        232        232      13096          0          0 GraphIt\n  43   0          0          0      13096          0          0 SERIAL A'detect\n  44   0          0          0       7096          0          0 Inode Table Dest\n  45   0          0          0       7096          0          0 dev_device_inser\n  46   0          0          0       7096          0          0 dev_device_remov\n  47   0       1832          0      14840          0          0 MSDP Open\n  48   0   30114472   30105920       7328          0          0 Async write proc\n  49   0        232          0       7328          0          0 Async write proc\n  50   0        232          0       7328          0          0 Async write proc\n  51   0     249600     245440      11256          0          0 DFS flush period\n  52   0          0          0      13096          0          0 Critical Bkgnd\n  53   0    3901232     272008      47528          0          0 Net Background\n  54   0      78304      78304      25096          0          0 IDB Work\n  55   0        232        232      25128          0          0 Logger\n  56   0     203040        232      13456          0          0 TTY Background\n  57   0        776          0      25872          0          0 CTS CORE\n  58   0        792      43160      25656          0          0 SXP CORE\n  59   0       2640         72      15664          0          0 IF-MGR control p\n  60   0          0          0      13096          0          0 IF-MGR event pro\n  61   0          0          0      13096          0          0 AggMgr Process\n  62   0          0        176      13096          0          0 Transport Port A\n  63   0          0          0      13096          0          0 HC Counter Timer\n  64   0          0          0      13096          0          0 IOSv e1000\n  65   0        216          0      13312          0          0 Src Fltr backgro\n  66   0        232        232      13096          0          0 Unix address lea\n  67   0     542992       6768     553128          0          0 EEM ED Identity\n  68   0      11344       4968      23472          0          0 EEM ED MAT\n  69   0      48360  983037000      60088          0          0 EEM ED ND\n  70   0          0          0      13096          0          0 Net Input\n  71   0        232        232      13096          0          0 Compute load avg\n  72   0       1224       4632      14320          0          0 Per-minute Jobs\n  73   0          0          0      17096          0          0 Per-Second Jobs\n  74   0          0          0      13096          0          0 Rate limit load\n  75   0        232        232      25096          0          0 Ethernet CFM\n  76   0        232        232      25096          0          0 Ethernet Timer C\n  77   0        232        232      25096          0          0 Ethernet Msec Ti\n  78   0        232        232      25096          0          0 Ethernet CFM IOU\n  79   0        232        232      13112          0          0 Dot1x Mgr Proces\n  80   0          0          0      13096          0          0 EAP Framework\n  81   0          0          0      13096          0          0 EAP Test\n  82   0        232        232      13096          0          0 AAA Server\n  83   0          0          0      13096          0          0 AAA ACCT Proc\n  84   0      49368          0      62464          0          0 ACCT Periodic Pr\n  85   0        232        232      13096          0          0 EFP Errd\n  86   0        232        232      25136          0          0 Ethernet LMI\n  87   0       1872          0      14968          0          0 FHRP Main thread\n  88   0       1688          0      14784          0          0 VRRP Main thread\n  89   0      18552          0      31648          0          0 VRRS Main thread\n  90   0       1832          0      14848          0          0 MSDP Open\n  91   0     370024     206488     151536          0          0 mDNS\n  92   0          0          0      25096          0          0 SSS Manager\n  93   0          0          0      13096          0          0 SSS Feature Mana\n  94   0          0          0      13096          0          0 SSS Feature Time\n  95   0        232        232      17096          0          0 Ethernet OAM Pro\n  96   0          0          0      13096          0          0 AC Switch\n  97   0        232        232      25096          0          0 SSM connection m\n  98   0        232        232      13096          0          0 OCE punted Pkts\n  99   0          0          0      13096          0          0 LSP Tunnel FRR\n 100   0       3048          0      20144          0          0 MPLS Auto-Tunnel\n 101   0          0          0      13096          0          0 O-UNI Client Msg\n 102   0       5048          0      18144          0          0 DHCP Snooping\n 103   0          0          0      13096          0          0 DHCP Snooping db\n 104   0          0       1008      13096          0          0 802.1x switch\n 105   0       1136        280      13952          0          0 DTP Protocol\n 106   0        232        232      13096          0          0 PI MATM Aging Pr\n 107   0        216          0      13312          0          0 Port-Security\n 108   0        232        232      17096          0          0 IP Host Track Pr\n 109   0        232        232      13096          0          0 Ethchnl\n 110   0        536        232      13400          0          0 UDLD\n 111   0          0          0      13096          0          0 UNIX IP Source g\n 112   0        232        232      13096          0          0 process unix_l2_\n 113   0        232        232      13096          0          0 process unix_l2_\n 114   0       5048      21032      18144          0          0 VMATM Callback\n 115   0      20992        680      33408          0          0 MKA\n 116   0        216          0      25312          0          0 CEF switching ba\n 117   0        216          0       7312          0          0 ADJ NSF process\n 118   0     131712     219520      33096          0          0 SpanTree Helper\n 119   0 1581054096  600101864     160816          0          0 CDP Protocol\n 121   0        232        232      13096          0          0 AAA Dictionary R\n 122   0       1688          0      14784          0          0 TRACK Main threa\n 123   0       1688          0      14784          0          0 TRACK Client thr\n 124   0        232        232      25096          0          0 ATM OAM Input\n 125   0        232        232      25096          0          0 ATM OAM TIMER\n 126   0          0          0      17096          0          0 HQF TARGET DYNAM\n 127   0     794784     783792      38328          0          0 IP ARP Adjacency\n 128   0     208456     175424      46128          0          0 IP ARP Retry Age\n 129   0   30348360   26262864      90680          0          0 IP Input\n 130   0          0          0      13096          0          0 ICMP event handl\n 131   0        232        232      17096          0          0 IP ARP Track\n 132   0   22768752   22186168      93608          0          0 PIM register asy\n 134   0          0          0      13096          0          0 RIB LM VALIDATE\n 135   0     323696        232      13328          0          0 Spanning Tree\n 136   0        232        232      13096          0          0 SpanTree Msg\n 137   0          0          0      13096          0          0 Webauth client\n 138   0        896          0      13992          0          0 Auth-proxy HTTP\n 139   0          0          0      13096          0          0 IP Admin SM Proc\n 140   0          0          0      13096          0          0 IPv6 ping proces\n 141   0        232        232      25096          0          0 KRB5 AAA\n 142   0          0          0      13096          0          0 FRR Background P\n 143   0        392       1408      25312          0          0 CEF background p\n 144   0        216          0      25336          0          0 fib_fib_bfd_sb e\n 145   0          0          0      17096          0          0 IP IRDP\n 146   0        216          0      17312          0          0 Tunnel FIB\n 147   0        232        232      25096          0          0 Auth Manager\n 148   0          0          0      17096          0          0 EPM MAIN PROCESS\n 149   0          0          0      13128          0          0 Critical Auth\n 150   0          0          0      13096          0          0 SVM UT Process\n 151   0          0          0      13096          0          0 CMD HANDLER\n 152   0        464        232      13328          0          0 Dot1x Supplicant\n 153   0        464        232      13328          0          0 Dot1x Supplicant\n 154   0        464        232      13328          0          0 Dot1x Supplicant\n 155   0          0          0      13096          0          0 DCT Bkgd Process\n 156   0          0          0      13096          0          0 MAB Framework\n 157   0          0          0      13096          0          0 PPP IP Add Route\n 158   0        248          0      13344          0          0 Service Routing\n 159   0          0          0      13096          0          0 AAA System Acct\n 160   0          0          0      13096          0          0 HQF Output Shape\n 161   0          0          0      13096          0          0 HQF Input Shaper\n 162   0          0          0      25096          0          0 Routing Topology\n 163   0   43241616   42826064     294848          0          0 IP RIB Update\n 164   0       5736       5184      17648          0          0 IP Background\n 165   0      651098       6048     111016          0          0 IP Connected Rou\n 166   0        232        360      13096          0          0 Flow Exporter Ti\n 167   0          0          0      13096          0          0 XC RIB MGR\n 168   0        232      23720      13096          0          0 Inter Chassis Pr\n 169   0        232        232      25096          0          0 Tunnel\n 170   0       1040        232      17904          0          0 MVPN Mgr Process\n 171   0        464        232      17328          0          0 Multicast Offloa\n 172   0       2696        376      15416          0          0 LFDp Input Proc\n 173   0    1168776    1559000      25096          0          0 TCP Timer\n 174   0          0      75112      25096          0          0 TCP Protocols\n 175   0          0          0      13096          0          0 Socket Timers\n 176   0       7288       6128      18080          0          0 HTTP CORE\n 177   0      20648        232      16544          0          0 L2TRACE SERVER\n 178   0        464        232      17328          0          0 AUTO LAG Protoco\n 179   0     133344    2164760      16840          0          0 IGMPSN L2MCM\n 180   0          0          0      13096          0          0 IGMPSN MRD\n 181   0          0          0      13096          0          0 IGMPSN\n 183   0     106248      86528      44552          0          0 CEF: IPv4 proces\n 184   0        216     703752      25312          0          0 ADJ background\n 185   0     372256     374440      25312          0          0 Collection proce\n 186   0      15816      15600      25312          0          0 ADJ resolve proc\n 187   0      14472       4992      22576          0          0 SR CapMan Proces\n 188   0        648       1224      25312          0          0 MFIB Master back\n 189   0      49432      17144      59056          0          0 CEF: IPv6 proces\n 190   0      77792          0      18440          0          0 MFIB_init\n 191   0        232        232      13096          0          0 ATIP_UDP_TSK\n 192   0          0          0      33096          0          0 COPS\n 193   0          0          0      13096          0          0 Probe Input\n 194   0          0          0      13096          0          0 RARP Input\n 195   0        232       6352      17096          0          0 static\n 196   0        232        232      17096          0          0 App Route Proces\n 197   0          0          0      17096          0          0 IPv6 RIB Cleanup\n 198   0     120872      88712      61792          0          0 IPv6 RIB Event H\n 199   0          0          0      13096          0          0 PAD InCall\n 200   0        232        232      25096          0          0 X.25 Background\n 201   0          0          0      13096          0          0 X.25 Encaps Mana\n 202   0   46093360   46093360      17096          0          0 QoS stats proces\n 203   0          0          0      13096          0          0 SNMP Timers\n 204   0          0          0      13096          0          0 EPM Downlad Mana\n 205   0          0          0      13096          0          0 Timer Handler Pr\n 206   0        896          0      25992          0          0 HTTP EPM Redirec\n 207   0          0          0      25096          0          0 EPM ACL PLUG-IN\n 208   0        232          0       7200          0          0 Async write proc\n 209   0          0          0      17096          0          0 IPv6 Static Hand\n 210   0        232        232      13120          0          0 AAA Cached Serve\n 211   0        232        232      13096          0          0 LINE AAA\n 212   0      51176          0      64272          0          0 MMA DB TIMER\n 213   0       1592          0      14688          0          0 MMA MSG MCOL\n 214   0        792        232      25656          0          0 TPLUS\n 215   0        232        232      13096          0          0 ENABLE AAA\n 216   0        232        232      25096          0          0 LOCAL AAA\n 217   0          0          0      13096          0          0 MPLS Auto Mesh P\n 218   0      49600        232      62464          0          0 Timer Library\n 219   0       5280        232      18144          0          0 Crypto Support\n 220   0          0          0      13096          0          0 IPSECv6 PS Proc\n 221   0   39959752   39958376      14472          0          0 NIST rng proc\n 222   0        792        232      25656          0          0 LDAP process\n 223   0          0          0      25096          0          0 Opaque Database\n 224   0          0          0      13096          0          0 Key chain liveke\n 226   0       5240          0      18336          0          0 MMA DP TIMER\n 227   0        464        232      25328          0          0 MMON PROCESS\n 228   0        464        232      25328          0          0 MMON MENG\n 229   0     151336        144     176288          0          0 Crypto IKEv2\n 230   0          0          0      13096          0          0 IKEv2 AAA handle\n 231   0     212936     212112      13920          0          0 crypto engine pr\n 232   0          0          0      25096          0          0 encrypt proc\n 233   0        232        512      13096          0          0 CRYPTO MAP FREE\n 234   0          0          0      25096          0          0 Crypto INT\n 235   0        232        232      25096          0          0 Crypto IKE Dispa\n 236   0      40560        232      65424          0          0 Crypto IKMP\n 237   0          0          0      17096          0          0 IPSEC manual key\n 238   0     203072       4800      25640          0          0 IPSEC key engine\n 239   0          0          0      33096          0          0 Crypto ACL\n 240   0          0          0      13096          0          0 Crypto PAS Proc\n 241   0          0          0      25096          0          0 IPSec background\n 242   0          0          0      25096          0          0 RSA background p\n 243   0     323136     263168      85136          0          0 Crypto CA\n 244   0        232        232      25096          0          0 Crypto PKI-CRL\n 245   0       5048          0      30144          0          0 Crypto PKI-Rev-P\n 246   0        896          0      25992          0          0 PKI OCSP\n 247   0      10048          0      35144          0          0 PKI Revocation\n 248   0        232        232      13096          0          0 DHCP Security He\n 249   0          0          0      13096          0          0 vlmap logger\n 250   0      64840        936      37872          0          0 pm scp dummy pro\n 251   0     292080     643344      13096          0          0 PM Callback\n 252   0        232          0       7200          0          0 Async write proc\n 253   0        232        232      13096          0          0 dhcp snooping sw\n 254   0       5280       2640      18144          0          0 AAA SEND STOP EV\n 255   0          0          0      25096          0          0 Test AAA Client\n 256   0          0          0      13096          0          0 Syslog Traps\n 257   0 1240482128 1240481912      13184          0          0 Config Probe\n 258   0     281072       4968     293200     100548          0 EEM ED Syslog\n 259   0      11600       5064      23568          0          0 EEM ED Routing\n 260   0     207384       4968     219512      67468          0 EEM ED Generic\n 261   0          0          0      25096          0          0 QoS TAM Request\n 262   0      16752        464      16080          0          0 CTS credentials\n 263   0      11824        464      36456          0          0 RBM CORE\n 264   0   52044680   52044680      25096          0          0 Syslog\n 265   0       1328          0      16968          0          0 BGP Scheduler\n 266   0    1338168      18584    1336680          0          0 EEM Server\n 267   0      31384       1176      34208          0          0 EEM Policy Direc\n 268   0      70584      36408      59312          0          0 MLD\n 269   0      11344       4968      23472          0          0 EEM ED CLI\n 270   0      11688       5128      23816          0          0 EEM ED Counter\n 271   0      11808       4968      23936          0          0 EEM ED Interface\n 272   0      11344       4968      23472          0          0 EEM ED IOSWD\n 273   0      11344       4968      23472          0          0 EEM ED None\n 274   0      11344       4968      23472          0          0 EEM ED OIR\n 275   0  303766504  303119112     310872          0          0 PIM IPv6\n 276   0      11408       4968      23536          0          0 EEM ED SNMP\n 277   0      11496       4968      23624          0          0 EEM ED Timer\n 278   0      11344       4968      23472          0          0 EEM ED SNMP Obje\n 279   0      11784       5128      23912          0          0 EEM ED SNMP Noti\n 280   0      11344       4968      23472          0          0 EEM ED Ipsla\n 281   0      16488       4968      28616          0          0 EEM ED Nf\n 282   0      11344       4968      23472          0          0 EEM ED Test\n 283   0      16392       4968      28520          0          0 EEM ED Config\n 284   0      11344       4968      23472          0          0 EEM ED Env\n 285   0      16640       4968      28768          0          0 EEM ED DS\n 286   0      16640       4968      28768          0          0 EEM ED CRASH\n 287   0        232        232      17112          0          0 MFIB_rate\n 288   0      11408       4968      23536          0          0 EEM ED RPC\n 289   0      14424       6408      32456          0          0 VLAN Manager\n 290   0 2764448880 2764448744      25232          0          0 mdns Timer Proce\n 291   0     116872        232     141736          0          0 MRIB Process\n 292   0      12112        464      24744          0          0 EEM Helper Threa\n 293   0          0          0      16968          0          0 Connection Mgr\n 294   0      71200        232      86056          0          0 MFIB_cable\n 295   0        984        232      17864          0          0 MFIB_mrib_write\n 296   0      54312    1134768     288232          0          0 MFIB_mrib_read\n 297   0      70632          0      83728          0          0 mcast_rw_process\n 298   0     117104       8640      83944          0          0 LLDP Protocol\n 299   0      10392        512      26976          0          0 IGMP Input\n 300   0 1724271056 1723569704      83856          0          0 PIM Process\n 301   0          0          0      17096          0          0 Mwheel Process\n 302   0    1433808     287080      43144          0          0 MRIB Trans\n 303   0      30448       2184      33104          0          0 IPv6 IDB\n 304   0          0          0      17096          0          0 IPv6 background\n 305   0          0          0      13096          0          0 IPv6 Address\n 306   0     952672     124416      36032          0          0 IPv6 Input\n 307   0     149472      55256     147872          0          0 IPv6 ND\n 308   0       2248        376      15536          0          0 IPv6 RIP\n 309   0      58992      47696      35888          0          0 DHCP Client\n 310   0        232          0       7200          0          0 Async write proc\n 311   0     482768    6155096      31384          0          0 LDP\n 312   0        672          0      13768          0          0 TDP Hello\n 313   0        216          0      25312          0          0 LSD Main Proc\n 314   0    8668568    5996328      95160          0          0 Tag Control\n 315   0        216          0      17312          0          0 IP MPLS Service\n 316   0     394384     364640      27152          0          0 IPRM\n 317   0          0          0      13096          0          0 MFI LFD Stats Pr\n 318   0          0          0      25096          0          0 MFI LFD Timer Pr\n 319   0       5264          0      18360          0          0 MFI LFD Main Pro\n 320   0       1856        320      14632          0          0 LSP Verification\n 321   0          0          0      13096          0          0 MPLS HC Counter\n 322   0        216          0      13312          0          0 LDP Background\n 323   0      16816        232      33680          0          0 CLNS Input\n 324   0        232        232      17096          0          0 ES-IS Routing\n 325   0     748040     327448      21960          0          0 LACP Protocol\n 326   0      73624       8040      82552          0          0 BGP I/O\n 327   0    2445112    2398568      54152          0          0 EIGRP-IPv6\n 328   0    2479440    2417544      67264          0          0 EIGRP-IPv6\n 329   0          0          0      13128          0          0 EIGRP-IPv6 Hello\n 330   0          0          0      13128          0          0 EIGRP-IPv6 Hello\n 331   0 1370756416 1370659592      41464          0          0 ISIS Adj test\n 332   0   93422208   93274632     283592          0          0 ISIS Upd test\n 333   0     163984       5560     181080          0          0 BGP Task\n 334   0          0          0      13096          0          0 TCP Listener\n 335   0 3061424448  153760032      25096          0          0 MSDP Process\n 336   0 2388486416 2388298768      74968          0          0 IP SLAs XOS Even\n 337   0          0          0      13096          0          0 IPv6 Access Cont\n 338   0 1240733680 1240733448      13200          0          0 Config Probe\n 339   0        232          0       7200          0          0 Async write proc\n 340   0          0          0       6968          0          0 DFS flush period\n 341   0          0     230984      12968          0          0 Tagcon Addr\n 342   0      16360      18848      25200          0          0 IPRM Collection\n 343   0          0          0      16968          0          0 BGP Scanner\n 344   0    2014496    1970064      52072          0          0 EIGRP-IPv4\n 345   0    2025552    2001712      31536          0          0 EIGRP-IPv4\n 346   0     393008      13720     267056          0          0 OSPF-2 Router\n 347   0     249928       9800     128728          0          0 OSPF-1 Router\n 348   0     197472      30552      26352          0          0 RIP Router\n 349   0    4329784     358192     444200          0          0 BGP Router\n 350   0          0          0      12968          0          0 EIGRP-IPv4 Hello\n 351   0      65872          0      78840          0          0 EIGRP-IPv4 Hello\n 352   0     136352     232776      12968          0          0 OSPF-2 Hello\n 353   0     127008     230336      13136          0          0 OSPF-1 Hello\n 354   0       2872  299266112      12968          0          0 RIP Send\n 355   0  299251720     128456      12968          0          0 RIP Timers\n 356   0          0          0      16968          0          0 BGP Consistency\n 357   0          0          0      16968          0          0 BGP Event\n 358   0          0          0      12968          0          0 BGP VA\n",
       "expected": {
-        "processor_pool": {
-          "total": 563180224,
-          "used": 71304104,
-          "free": 491876120
-        },
-        "io_pool": {
-          "total": 114294784,
-          "used": 96209944,
-          "free": 18084840
+        "pools": {
+          "Processor": {
+            "total": 563180224,
+            "used": 71304104,
+            "free": 491876120
+          },
+          "I/O": {
+            "total": 114294784,
+            "used": 96209944,
+            "free": 18084840
+          }
         },
         "processes": {
           "0": [
@@ -4045,15 +4044,17 @@
       "name": "Pool summaries only with Processor and I/O pools, no process table",
       "input": "Processor Pool Total:  563180224 Used:   71304104 Free:  491876120\n      I/O Pool Total:  114294784 Used:   96209944 Free:   18084840\n",
       "expected": {
-        "processor_pool": {
-          "total": 563180224,
-          "used": 71304104,
-          "free": 491876120
-        },
-        "io_pool": {
-          "total": 114294784,
-          "used": 96209944,
-          "free": 18084840
+        "pools": {
+          "Processor": {
+            "total": 563180224,
+            "used": 71304104,
+            "free": 491876120
+          },
+          "I/O": {
+            "total": 114294784,
+            "used": 96209944,
+            "free": 18084840
+          }
         }
       }
     }

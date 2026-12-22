@@ -1,0 +1,1627 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A standalone CLI output parser library for network devices">
+      
+      
+      
+        <link rel="canonical" href="https://chartinolabs.github.io/Muninn/conventions/">
+      
+      
+        <link rel="prev" href="../design/">
+      
+      
+        <link rel="next" href="../getting-started/installation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Output Conventions - Muninn</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#output-conventions" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Muninn" class="md-header__button md-logo" aria-label="Muninn" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Muninn
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Output Conventions
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ChartinoLabs/Muninn" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ChartinoLabs/Muninn
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Muninn" class="md-nav__button md-logo" aria-label="Muninn" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Muninn
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ChartinoLabs/Muninn" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ChartinoLabs/Muninn
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output Conventions
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-1-results-mirror-the-cli-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 1: Results Mirror the CLI Output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-2-entries-are-dictionaries-not-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 2: Entries Are Dictionaries, Not Lists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-3-entries-can-include-their-own-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 3: Entries Can Include Their Own Key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-4-keys-are-documented-in-the-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 4: Keys Are Documented in the Schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-5-only-reported-entries-appear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 5: Only Reported Entries Appear
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-6-unreported-fields-are-omitted-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 6: Unreported Fields Are Omitted by Default
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-7-no-invented-default-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 7: No Invented Default Values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-8-placeholders-are-interpreted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 8: Placeholders Are Interpreted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-9-empty-containers-reflect-explicitly-empty-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 9: Empty Containers Reflect Explicitly Empty Output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-10-non-data-outputs-raise-an-exception" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 10: Non-Data Outputs Raise an Exception
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-11-the-typeddict-is-the-primary-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 11: The TypedDict Is the Primary Schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-12-schema-changes-are-announced" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 12: Schema Changes Are Announced
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/output-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/local-parsers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Parsers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/writing-parsers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Parsers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/parser-registration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parser Registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/testing-parsers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing Parsers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Style Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parser Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-1-results-mirror-the-cli-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 1: Results Mirror the CLI Output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-2-entries-are-dictionaries-not-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 2: Entries Are Dictionaries, Not Lists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-3-entries-can-include-their-own-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 3: Entries Can Include Their Own Key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-4-keys-are-documented-in-the-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 4: Keys Are Documented in the Schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-5-only-reported-entries-appear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 5: Only Reported Entries Appear
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-6-unreported-fields-are-omitted-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 6: Unreported Fields Are Omitted by Default
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-7-no-invented-default-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 7: No Invented Default Values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-8-placeholders-are-interpreted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 8: Placeholders Are Interpreted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-9-empty-containers-reflect-explicitly-empty-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 9: Empty Containers Reflect Explicitly Empty Output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-10-non-data-outputs-raise-an-exception" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 10: Non-Data Outputs Raise an Exception
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-11-the-typeddict-is-the-primary-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 11: The TypedDict Is the Primary Schema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rule-12-schema-changes-are-announced" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 12: Schema Changes Are Announced
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="output-conventions">Output Conventions<a class="headerlink" href="#output-conventions" title="Permanent link">&para;</a></h1>
+<p>This page documents the conventions that govern Muninn's parser outputs. Each rule explains what parsers produce, followed by an expandable <strong>Why</strong> section covering the reasoning and trade-offs behind it.</p>
+<h2 id="terms">Terms<a class="headerlink" href="#terms" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Field</strong></td>
+<td>A named attribute holding a single scalar value (<code>int</code>, <code>str</code>, <code>float</code>, <code>bool</code>).</td>
+<td><code>mtu</code>, <code>state</code>, <code>protocol</code></td>
+</tr>
+<tr>
+<td><strong>Section</strong></td>
+<td>A fixed group of related fields represented as a nested <code>TypedDict</code>.</td>
+<td><code>counters</code>, <code>input_queue</code>, <code>tunnel</code></td>
+</tr>
+<tr>
+<td><strong>Collection</strong></td>
+<td>A dictionary of entries or a list of items or scalar values.</td>
+<td><code>interfaces</code>, <code>neighbors</code>, <code>routes</code>, <code>helper_addresses</code></td>
+</tr>
+<tr>
+<td><strong>Entry</strong></td>
+<td>One dynamic item inside a collection, derived from the CLI output.</td>
+<td>an interface, a neighbor, a prefix, an address family</td>
+</tr>
+<tr>
+<td><strong>Identifier</strong></td>
+<td>A value from the CLI output that names an entry (unique within its collection) and is used as its dictionary key.</td>
+<td><code>GigabitEthernet1</code>, <code>10.0.0.2</code>, <code>IPv4 Unicast</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="rule-1-results-mirror-the-cli-output">Rule 1: Results Mirror the CLI Output<a class="headerlink" href="#rule-1-results-mirror-the-cli-output" title="Permanent link">&para;</a></h2>
+<p>A parsed result is a structured representation of the CLI output produced by a command. It preserves the terminology, structure, and concepts of that platform's CLI rather than forcing different operating systems into a common schema. As a result, the same networking feature may look different across IOS-XE, Junos, and EOS.</p>
+<p>Parsers do normalize a few mechanical details: converting string values to native Python types (<code>"1500"</code> to <code>1500</code>), expanding abbreviated interface names (<code>Gi1</code> to <code>GigabitEthernet1</code>), and interpreting <a href="#rule-8-placeholders-are-interpreted">placeholders</a>.</p>
+<p>Providing a vendor-agnostic, normalized data model across operating systems is <strong>not a goal</strong> of Muninn.</p>
+<details class="info">
+<summary>Why</summary>
+<p>Mirroring the CLI output makes it easy to compare a parsed result directly against the raw text and keeps each parser self-contained, with no assumptions beyond the command it parses.</p>
+<p>A cross-vendor normalized model would let you write one check across every operating system, but it creates two problems. First, vendors often disagree on what a state, timer, or counter means, so mapping them into shared fields risks misrepresenting platform behavior. Second, a common model pushes parsers toward a lowest common denominator: for example, <code>show interfaces</code> on IOS-XE or IOS-XR exposes detailed queuing and counter data that an equivalent command on a Juniper router or Dell switch may not include at all. Normalizing across platforms would force parsers to skip valuable platform-specific information that users on that OS still care about.</p>
+<p>A normalized layer can always be built on top of Muninn's output, whereas details discarded during parsing can never be recovered. Muninn focuses instead on producing a faithful structured representation of the CLI output emitted by each device.</p>
+</details>
+<h2 id="rule-2-entries-are-dictionaries-not-lists">Rule 2: Entries Are Dictionaries, Not Lists<a class="headerlink" href="#rule-2-entries-are-dictionaries-not-lists" title="Permanent link">&para;</a></h2>
+<p>Key entries by their natural identifier, and nest one dictionary level per identifier rather than combining multiple identifiers into a single composite string key.</p>
+<p>Keyed by identifier (preferred):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"neighbors"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="s2">"10.1.1.1"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"state"</span><span class="p">:</span> <span class="s2">"FULL"</span><span class="p">},</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="s2">"10.1.1.2"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"state"</span><span class="p">:</span> <span class="s2">"INIT"</span><span class="p">},</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+</code></pre></div>
+<p>Nested levels for multiple identifiers (preferred):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="s2">"GigabitEthernet0/1"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="s2">"groups"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>            <span class="s2">"5"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"priority"</span><span class="p">:</span> <span class="mi">110</span><span class="p">},</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="p">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>Avoid lists when entries have a unique identifier, and avoid composite keys that pack multiple dimensions into one string:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Avoid: requires scanning the list to find a neighbor</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span><span class="s2">"neighbors"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"neighbor"</span><span class="p">:</span> <span class="s2">"10.1.1.1"</span><span class="p">,</span> <span class="s2">"state"</span><span class="p">:</span> <span class="s2">"FULL"</span><span class="p">}]}</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Avoid: encodes two separate identifiers in one key</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">{</span><span class="s2">"GigabitEthernet0/1|5"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"priority"</span><span class="p">:</span> <span class="mi">110</span><span class="p">}}</span>
+</code></pre></div>
+<p>Use a list only when entries have no unique identifier or when their order carries meaning:</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Structure</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neighbors, interfaces, VLANs, prefixes</td>
+<td>Dictionary</td>
+<td>Each entry has a unique identifier</td>
+</tr>
+<tr>
+<td>Next hops of a route</td>
+<td>List</td>
+<td>A connected route's next hop has no next-hop IP address</td>
+</tr>
+<tr>
+<td>BGP paths to a prefix</td>
+<td>List</td>
+<td>Multiple paths can share the same next hop</td>
+</tr>
+<tr>
+<td>Event or switchover history</td>
+<td>List</td>
+<td>Order matters, and events can repeat</td>
+</tr>
+<tr>
+<td>Plain scalar values (such as helper addresses)</td>
+<td>List</td>
+<td>There are no sub-fields to key</td>
+</tr>
+</tbody>
+</table>
+<p>Never silently overwrite or drop an entry because its key already appeared in the CLI output. For example, a single switch port in <code>show cdp neighbors</code> can see multiple neighbors (such as an IP phone and a downstream switch), so keying only by local interface would overwrite earlier neighbors. When a key can repeat, add another nesting level (such as local interface, then device ID) or use a list if no combination of fields is unique.</p>
+<details class="info">
+<summary>Why</summary>
+<p>In our experience in network automation, most checks look up a specific known item (such as a prefix, neighbor, or VLAN) or scope work to a container like a VRF. Keyed dictionaries turn those lookups into constant-time key access instead of linear scans, and make comparing two results simpler because entry order does not matter. They optimize lookup ergonomics and lookup speed, not parse speed or memory size.</p>
+<p>Lists of dictionaries do have real strengths: every value carries an explicit field name, original CLI order remains guaranteed after JSON serialization across tools and languages, and they map directly to tabular exports. <a href="#rule-3-entries-can-include-their-own-key">Rule 3</a> addresses the first point where helpful, and <code>list(result["neighbors"].values())</code> converts a dictionary to a list whenever you need one.</p>
+<p>For full Python, JMESPath, and JSONPath comparisons (and why Muninn applies this pattern consistently even to tables that are usually small), see <a href="../design/#dict-of-dicts-output">Dict-of-Dicts Output</a>.</p>
+</details>
+<h2 id="rule-3-entries-can-include-their-own-key">Rule 3: Entries Can Include Their Own Key<a class="headerlink" href="#rule-3-entries-can-include-their-own-key" title="Permanent link">&para;</a></h2>
+<p>An entry may repeat its key as a field inside the entry itself. This is a judgment call per parser rather than a strict requirement, and is most useful when entries are likely to be extracted on their own or when the dictionary key is not self-explanatory.</p>
+<p>Helpful when each entry may be queried or passed around without its surrounding keys:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="s2">"neighbors"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>        <span class="s2">"GigabitEthernet1/0/1"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>            <span class="s2">"SW2"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>                <span class="s2">"local_interface"</span><span class="p">:</span> <span class="s2">"GigabitEthernet1/0/1"</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>                <span class="s2">"device_id"</span><span class="p">:</span> <span class="s2">"SW2"</span><span class="p">,</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>                <span class="s2">"platform"</span><span class="p">:</span> <span class="s2">"C9300"</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>            <span class="p">}</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="p">}</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="p">}</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
+</code></pre></div>
+<p>Usually unnecessary when the key is already obvious and unlikely to be ambiguous on its own:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="s2">"address_families"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        <span class="s2">"IPv4 Unicast"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>            <span class="s2">"address_family"</span><span class="p">:</span> <span class="s2">"IPv4 Unicast"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="p">}</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="p">}</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>When an entry repeats its key, the dictionary key and the inner field value must match exactly. An entry only needs the key(s) that directly identify it (such as <code>local_interface</code> and <code>device_id</code> on a CDP neighbor above), not keys that belong to separate parent entries (for example, a neighbor nested inside a VRF does not need to repeat <code>vrf</code>).</p>
+<details class="info">
+<summary>Why</summary>
+<p>Entries are sometimes separated from their outer dictionary keys during querying or export. In JMESPath, for example, <code>neighbors.*.*[] | [?platform=='C9300']</code> returns matching neighbor dictionaries without their parent keys, and JMESPath provides no way to recover those keys from the path. Repeating the identifying fields inside the entry lets expressions like <code>[?platform=='C9300'].[local_interface, device_id]</code> work directly, and similarly helps with <code>.values()</code>, table exports, and templates. (JSONPath is less affected because many implementations can return the match path alongside the value.)</p>
+<p>Repeating a key also gives it an explicit field name: <code>"SW2"</code> alone could be a hostname or a serial number, whereas <code>device_id</code> clarifies what it represents.</p>
+<p>The trade-off is payload size. In synthetic benchmarks, repeating the key on every entry grew compact JSON by 18% for <code>show ip bgp</code>, 14% for <code>show ip route</code>, and 4% for IOS-XR <code>show interfaces</code>, with memory increasing by 12% or less. Because plain Python code walking the dictionaries already has the keys in hand, repeating keys is optional per parser rather than mandated across the library.</p>
+</details>
+<h2 id="rule-4-keys-are-documented-in-the-schema">Rule 4: Keys Are Documented in the Schema<a class="headerlink" href="#rule-4-keys-are-documented-in-the-schema" title="Permanent link">&para;</a></h2>
+<p>Annotate dictionary keys in the parser's <code>TypedDict</code> with <code>SchemaDoc</code> so readers can tell what each key represents. The test suite fails for a parser with an undescribed key. Other fields only need a description when the field name alone is ambiguous.</p>
+<p>Annotated keys make nested dictionaries self-documenting (preferred):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">muninn.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeviceId</span><span class="p">,</span> <span class="n">LocalInterface</span><span class="p">,</span> <span class="n">PortId</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">ShowCdpNeighborsResult</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">neighbors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">LocalInterface</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">DeviceId</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">PortId</span><span class="p">,</span> <span class="n">CdpNeighborEntry</span><span class="p">]]]</span>
+</code></pre></div>
+<p>Without annotations, nested string keys give no hint about what each level represents:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">ShowCdpNeighborsResult</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">neighbors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">CdpNeighborEntry</span><span class="p">]]]</span>
+</code></pre></div>
+<p><code>muninn.schema</code> has ready-made key types like these for identifiers that mean the same in every parser. Declare your own with <code>SchemaDoc</code> when none of them fits:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">muninn.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaDoc</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">RouteMapName</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SchemaDoc</span><span class="p">(</span><span class="s2">"Route map name."</span><span class="p">)]</span>
+</code></pre></div>
+<details class="info">
+<summary>Why</summary>
+<p>A type signature like <code>dict[str, dict[str, dict[str, CdpNeighborEntry]]]</code> gives neither a human reader nor an AI coding assistant any indication of which identifiers belong at each level. Attaching the description directly to the type lets editors, generated documentation, and generated models all surface it automatically.</p>
+<p>Only keys need a description, not every field, because annotating tens of thousands of self-explanatory fields (such as <code>mtu: int</code>) adds maintenance noise without adding much value.</p>
+</details>
+<h2 id="rule-5-only-reported-entries-appear">Rule 5: Only Reported Entries Appear<a class="headerlink" href="#rule-5-only-reported-entries-appear" title="Permanent link">&para;</a></h2>
+<p>An entry appears in the result only if it is present in the CLI output. This applies even when all possible entry names come from a relatively small, known set, such as BGP address families.</p>
+<p>When the CLI output for a neighbor only includes IPv4 Unicast (preferred):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="s2">"address_families"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>        <span class="s2">"IPv4 Unicast"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"accepted_prefixes"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="p">}</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>Avoid adding entries that did not appear in the CLI output:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="s2">"address_families"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>        <span class="s2">"IPv4 Unicast"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"accepted_prefixes"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>        <span class="s2">"VPNv4 Unicast"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="p">}</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">}</span>
+</code></pre></div>
+<p>This rule applies equally to <code>parse()</code>, <code>parse_without_nulls()</code>, <code>parse_with_nulls()</code>, and the Pydantic models.</p>
+<details class="info">
+<summary>Why</summary>
+<p>For dynamic entries like prefixes, interfaces, or neighbors, a parser has no way of knowing which entries you expected to see.</p>
+<p>Even for smaller enumerable sets like BGP address families, filling in <code>None</code> for every unprinted family creates ambiguity: a <code>None</code> value could mean the family is not configured, is unsupported on that platform, or is simply unknown to the parser, and the set of valid address families changes across software versions. Keeping one consistent rule for all entries also keeps <code>len()</code> and dictionary iteration predictable without forcing callers to filter out <code>None</code> entries.</p>
+</details>
+<h2 id="rule-6-unreported-fields-are-omitted-by-default">Rule 6: Unreported Fields Are Omitted by Default<a class="headerlink" href="#rule-6-unreported-fields-are-omitted-by-default" title="Permanent link">&para;</a></h2>
+<p>By default, <code>parse()</code> and <code>parse_without_nulls()</code> omit any field, section, or optional collection that did not appear in the CLI output. <code>parse_with_nulls()</code> and the Pydantic models include them with a value of <code>None</code>. When an entire nested section is absent from the CLI output, that section is set to <code>None</code> as a whole rather than populated as a dictionary of <code>None</code> values.</p>
+<p>With <code>parse()</code> or <code>parse_without_nulls()</code>, absent fields and sections are omitted:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span><span class="s2">"GigabitEthernet2.10"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mtu"</span><span class="p">:</span> <span class="mi">1500</span><span class="p">}}</span>
+</code></pre></div>
+<p>With <code>parse_with_nulls()</code>, absent fields and absent sections are set to <code>None</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span><span class="s2">"GigabitEthernet2.10"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mtu"</span><span class="p">:</span> <span class="mi">1500</span><span class="p">,</span> <span class="s2">"duplex"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"counters"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}}</span>
+</code></pre></div>
+<p>Avoid populating an absent section with a dictionary of <code>None</code> values:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p">{</span><span class="s2">"GigabitEthernet2.10"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"mtu"</span><span class="p">:</span> <span class="mi">1500</span><span class="p">,</span> <span class="s2">"counters"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"crc"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"runts"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}}}</span>
+</code></pre></div>
+<p>In a parser's <code>TypedDict</code>, any field, section, or collection is marked <code>NotRequired</code> if any known CLI output omits it, and required if every known CLI output includes it. Because we gather CLI captures across different configurations and software versions but cannot anticipate every platform variation up front, a schema member initially marked required may become optional as new outputs turn up (see <a href="#rule-12-schema-changes-are-announced">Rule 12</a>).</p>
+<details class="info">
+<summary>Why</summary>
+<p>Omitting unreported fields by default follows directly from <a href="#rule-1-results-mirror-the-cli-output">Rule 1</a>: the returned dictionary reflects only what appeared in the CLI output. It also produces the smallest payload and lowest memory footprint; on a million-route table, filling in <code>None</code> fields roughly doubles compact JSON size.</p>
+<p>The trade-off is that accessing optional fields requires <code>.get()</code>, an <code>in</code> check, or a <code>try</code>/<code>except KeyError</code> block, and people, other programs, or AI agents reading only the serialized JSON cannot see which optional fields exist without consulting the schema. That is why <code>parse_with_nulls()</code> and the generated Pydantic models are available as opt-in alternatives (see <a href="../user-guide/output-strategies/">Output Strategies</a>).</p>
+<p>Absent sections are set to <code>None</code> as a whole rather than filled with <code>None</code> fields or an empty <code>{}</code> for two reasons: populating every optional sub-section would give every physical port a <code>tunnel</code> object full of <code>None</code> values, and typing an absent section as <code>SectionType | None</code> preserves required fields inside the section while keeping <code>parse_with_nulls()</code> identical to Pydantic's <code>model_dump()</code>.</p>
+</details>
+<h2 id="rule-7-no-invented-default-values">Rule 7: No Invented Default Values<a class="headerlink" href="#rule-7-no-invented-default-values" title="Permanent link">&para;</a></h2>
+<p>Never substitute zero values or placeholder defaults such as <code>0</code>, <code>""</code>, <code>False</code>, or <code>"Unknown"</code> for a field that did not appear in the CLI output. Omit the field instead (so <code>parse_with_nulls()</code> and Pydantic models can populate it as <code>None</code>).</p>
+<p>Boolean flags follow the same rule: set a flag to <code>True</code> when the CLI output reports it as enabled, set it to <code>False</code> only when the CLI output explicitly states that it is disabled, and omit it otherwise.</p>
+<p>For example, given BGP neighbor CLI output that reports <code>0 accepted prefixes</code> with no <code>Maximum prefixes</code> or <code>Route-Reflector Client</code> line, include only the reported counter (preferred):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span><span class="s2">"accepted_prefixes"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+</code></pre></div>
+<p>Avoid inventing zero or false defaults for lines absent from the CLI output:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">{</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="s2">"accepted_prefixes"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="s2">"max_prefixes_allowed"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="s2">"is_route_reflector_client"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="p">}</span>
+</code></pre></div>
+<details class="info">
+<summary>Why</summary>
+<p>An invented <code>0</code> or <code>False</code> is indistinguishable from a real value reported in the CLI output. A check verifying that <code>max_prefixes_allowed</code> is configured or that <code>proxy_arp</code> is disabled would silently pass or fail based on fabricated data rather than actual output.</p>
+<p>For boolean flags, an absent line often does mean the feature is off, but it can also be absent because of a different software version, platform, or interface state. Leaving the field out avoids guessing; callers who want to treat an absent flag as <code>False</code> can write <code>entry.get("is_route_reflector_client", False)</code> explicitly.</p>
+</details>
+<h2 id="rule-8-placeholders-are-interpreted">Rule 8: Placeholders Are Interpreted<a class="headerlink" href="#rule-8-placeholders-are-interpreted" title="Permanent link">&para;</a></h2>
+<p>When the CLI output contains a placeholder token that simply means "no value", treat the field as unreported (omit it in <code>parse()</code> and <code>parse_without_nulls()</code>, or set it to <code>None</code> in <code>parse_with_nulls()</code> and Pydantic models). When the text carries a real meaning of its own, preserve it.</p>
+<table>
+<thead>
+<tr>
+<th>Text in CLI output</th>
+<th>Context</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-</code>, <code>--</code>, <code>n/a</code></td>
+<td>An empty table column</td>
+<td>Omitted (<code>None</code> in <code>parse_with_nulls()</code> / Pydantic)</td>
+</tr>
+<tr>
+<td><code>never</code></td>
+<td><code>Last clearing of "show interface" counters never</code></td>
+<td>Kept (counters have never been cleared)</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>A port's flow control mode on IOS-XR</td>
+<td>Kept (one of the valid flow control modes)</td>
+</tr>
+<tr>
+<td><code>N/A</code></td>
+<td>Age of a static ARP entry on Arista EOS</td>
+<td>Kept (indicates a static entry that does not age)</td>
+</tr>
+</tbody>
+</table>
+<p>A helpful guideline is to ask whether the text actually answers the question the field is asking. <code>"never"</code> answers <em>"when were the counters last cleared?"</em>, whereas a dash in a description column does not describe the interface.</p>
+<details class="info">
+<summary>Why</summary>
+<p>Passing raw placeholder tokens like <code>"-"</code> through unchanged would force every caller to write the same cleanup logic and would widen typed numeric fields from <code>int</code> to <code>int | str</code>.</p>
+<p>Conversely, stripping sentinel words globally would discard real information, since the same token can mean different things depending on context (for example, <code>N/A</code> in an empty column versus <code>N/A</code> for the age of a static ARP entry). Each parser therefore interprets placeholders in context, while the test suite flags common placeholder strings in fixtures so intentional exceptions are explicitly documented.</p>
+</details>
+<h2 id="rule-9-empty-containers-reflect-explicitly-empty-output">Rule 9: Empty Containers Reflect Explicitly Empty Output<a class="headerlink" href="#rule-9-empty-containers-reflect-explicitly-empty-output" title="Permanent link">&para;</a></h2>
+<p>Return an empty dictionary (<code>{}</code>) or empty list (<code>[]</code>) when the CLI output explicitly reports a table or collection with zero items. If the CLI output contains no mention of that table or list at all, omit the collection in <code>parse()</code> and <code>parse_without_nulls()</code> (or set it to <code>None</code> in <code>parse_with_nulls()</code> and Pydantic models). <code>None</code> never means "empty".</p>
+<p>For example, consider the output of IOS-XE <code>show cdp neighbors</code> when CDP is enabled but no neighbors are present:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Total cdp entries displayed : 0
+</code></pre></div>
+<p>Because the output explicitly reports an empty neighbor table, <code>neighbors</code> is returned as an empty dictionary:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="p">{</span><span class="s2">"neighbors"</span><span class="p">:</span> <span class="p">{},</span> <span class="s2">"total_entries"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+</code></pre></div>
+<p>Now compare two interfaces in IOS-XE <code>show ip interface</code>, where one explicitly prints <code>Helper address is not set</code> and the other prints no helper-address line at all:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>GigabitEthernet2 is up, line protocol is up
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>  Internet address is 10.12.0.1/30
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  MTU is 1500 bytes
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>  Helper address is not set
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  ...
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>GigabitEthernet4 is administratively down, line protocol is down
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  Internet protocol processing disabled
+</code></pre></div>
+<p>Under this convention, <code>GigabitEthernet2</code> gets an empty list because the CLI output explicitly reported that no helper address is set, while <code>GigabitEthernet4</code> omits <code>helper_addresses</code> in <code>parse()</code> (or sets it to <code>None</code> in <code>parse_with_nulls()</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="p">{</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    <span class="s2">"interfaces"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>        <span class="s2">"GigabitEthernet2"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>            <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"up"</span><span class="p">,</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>            <span class="s2">"line_protocol"</span><span class="p">:</span> <span class="s2">"up"</span><span class="p">,</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>            <span class="s2">"helper_addresses"</span><span class="p">:</span> <span class="p">[],</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>            <span class="c1"># ...</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>        <span class="p">},</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>        <span class="s2">"GigabitEthernet4"</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>            <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"administratively down"</span><span class="p">,</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>            <span class="s2">"line_protocol"</span><span class="p">:</span> <span class="s2">"down"</span><span class="p">,</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>            <span class="c1"># helper_addresses is omitted (or None with parse_with_nulls())</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>        <span class="p">},</span>
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="p">}</span>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="p">}</span>
+</code></pre></div>
+<details class="info">
+<summary>Why</summary>
+<p>Explicitly reporting zero items and omitting the line altogether mean different things in CLI output, so using the same representation for both would erase that distinction.</p>
+<p>Returning <code>{}</code> or <code>[]</code> for an empty table also works cleanly in Python: truthiness checks (<code>if not result["neighbors"]:</code>) still evaluate as expected, while <code>for</code> loops, <code>len()</code>, and unpacking all continue to work without failing on devices that happen to have zero entries.</p>
+</details>
+<h2 id="rule-10-non-data-outputs-raise-an-exception">Rule 10: Non-Data Outputs Raise an Exception<a class="headerlink" href="#rule-10-non-data-outputs-raise-an-exception" title="Permanent link">&para;</a></h2>
+<p>When CLI output does not contain parseable data (as opposed to explicitly reporting zero entries), Muninn raises a specific exception rather than returning an empty dictionary or <code>None</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Example CLI output</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command succeeded with zero entries</td>
+<td><code>Total cdp entries displayed : 0</code></td>
+<td>Empty container (<a href="#rule-9-empty-containers-reflect-explicitly-empty-output">Rule 9</a>)</td>
+</tr>
+<tr>
+<td>CLI output is blank or whitespace-only</td>
+<td><em>(blank)</em></td>
+<td><code>EmptyOutputError</code></td>
+</tr>
+<tr>
+<td>Feature is not enabled</td>
+<td><code>% BGP not active</code>, <code>% CDP is not enabled</code></td>
+<td><code>FeatureNotEnabledError</code></td>
+</tr>
+<tr>
+<td>Device rejected the command</td>
+<td><code>% Invalid input detected</code></td>
+<td><code>CommandRejectedError</code></td>
+</tr>
+<tr>
+<td>CLI output does not match expected format</td>
+<td><em>(unrecognized text)</em></td>
+<td><code>ParseError</code></td>
+</tr>
+<tr>
+<td>Muninn has no parser for the OS and command</td>
+<td></td>
+<td><code>ParserNotFoundError</code></td>
+</tr>
+</tbody>
+</table>
+<p>Commands whose primary purpose is to report a feature's operational status are an exception to this rule: for example, <code>show cdp</code> returns whether CDP is enabled as structured data rather than raising <code>FeatureNotEnabledError</code>.</p>
+<p><code>FeatureNotEnabledError</code> is a subclass of <code>EmptyOutputError</code>, and <code>CommandRejectedError</code> is a subclass of <code>ParseError</code>, so callers catching the broader exception automatically catch the more specific one as well. The same exceptions are raised whether you call <code>Muninn</code> or invoke a parser directly (aside from <code>ParserNotFoundError</code>, which only applies to <code>Muninn</code> auto-discovery).</p>
+<details class="info">
+<summary>Why</summary>
+<p>"Zero neighbors", "CDP is not enabled", and "this device rejected the command" call for different handling in automation code. If all three returned <code>{}</code>, an audit checking for unexpected CDP neighbors would silently pass on devices where CDP was never running.</p>
+<p>An alternative would be returning a status field on every parsed result so disabled features would not raise exceptions. However, every parser schema would need that wrapper, and any caller that forgot to check the status field would silently read an empty dictionary as valid data.</p>
+<p>The trade-off is that scripts running a fixed set of commands across a heterogeneous fleet need to catch <code>FeatureNotEnabledError</code> on devices that do not run that feature.</p>
+</details>
+<h2 id="rule-11-the-typeddict-is-the-primary-schema">Rule 11: The TypedDict Is the Primary Schema<a class="headerlink" href="#rule-11-the-typeddict-is-the-primary-schema" title="Permanent link">&para;</a></h2>
+<p>By default, parsers return plain Python dictionaries that can be serialized directly to JSON. Each parser's <code>TypedDict</code> serves as its primary schema; the null-filled <code>TypedDict</code> definitions for <code>parse_with_nulls()</code> and the Pydantic models are generated from it automatically rather than maintained by hand. See <a href="../developer-guide/writing-parsers/#primary-schema-and-generated-types">Primary Schema and Generated Types</a>.</p>
+<details class="info">
+<summary>Why</summary>
+<p>Plain dictionaries require no conversion before they are stored, serialized, or passed into a template, and <code>TypedDict</code> provides static type checking with zero runtime overhead.</p>
+<p>Pydantic models offer attribute access and runtime validation, but they use 2 to 3 times as much memory and add roughly 45 to 55% to parse time on a million-entry table (see <a href="../user-guide/output-strategies/#performance">Performance</a>). Making them opt-in gives users that convenience when they want it without imposing the overhead by default.</p>
+<p>Generating both derived forms from the parser's <code>TypedDict</code> keeps one source of truth to maintain, and CI verifies that generated files never drift from the primary schema.</p>
+</details>
+<h2 id="rule-12-schema-changes-are-announced">Rule 12: Schema Changes Are Announced<a class="headerlink" href="#rule-12-schema-changes-are-announced" title="Permanent link">&para;</a></h2>
+<p>A parser's schema may change in any release as new CLI outputs are observed. Any change that can break existing callers receives a <code>breaking</code> changelog entry that explicitly names the affected operating system and command. Breaking changes include renaming or removing a field, section, or collection, changing its type or meaning, and changing a required member to optional.</p>
+<p>Adding a new field, section, or collection, or tightening an optional one to required, is not considered breaking.</p>
+<details class="info">
+<summary>Why</summary>
+<p>Parser schemas evolve as more real-world CLI outputs across software versions and configurations are tested. Delaying a schema fix purely to avoid breaking changes would leave inaccurate output in circulation.</p>
+<p>Because Muninn ships hundreds of parsers, many releases will include a schema change for at least one command, which means the library's version number alone is not enough to tell whether your specific commands were affected. Naming the OS and command in each breaking changelog entry gives users a reliable way to check what changed for the parsers they actually use.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy", "content.code.annotate", "navigation.instant", "navigation.instant.progress", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

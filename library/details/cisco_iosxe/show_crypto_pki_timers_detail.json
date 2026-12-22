@@ -1,7 +1,48 @@
 {
   "os": "cisco_iosxe",
   "command": "show crypto pki timers detail",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Timer section heading, such as `PKI Timers`.",
+    "value": {
+      "name": "SectionEntry",
+      "fields": {
+        "next_expiry": {
+          "type": {
+            "name": "TimerEntry",
+            "fields": {
+              "countdown": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "absolute": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "timers": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Timer name.",
+            "value": {
+              "type": "ref",
+              "name": "TimerEntry"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Basic PKI timers with session cleanup and trustpool timers",

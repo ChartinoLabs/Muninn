@@ -4,51 +4,40 @@
   "schema": {
     "name": "ShowProcessesMemoryResult",
     "fields": {
-      "processor_pool": {
+      "pools": {
         "type": {
-          "name": "PoolSummary",
-          "fields": {
-            "total": {
-              "type": "int",
-              "required": true
-            },
-            "used": {
-              "type": "int",
-              "required": true
-            },
-            "free": {
-              "type": "int",
-              "required": true
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory pool name as printed before `Pool Total`.",
+          "value": {
+            "name": "PoolSummary",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "used": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "free": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
             }
           }
         },
-        "required": false
-      },
-      "io_pool": {
-        "type": {
-          "type": "ref",
-          "name": "PoolSummary"
-        },
-        "required": false
-      },
-      "reserve_p_pool": {
-        "type": {
-          "type": "ref",
-          "name": "PoolSummary"
-        },
-        "required": false
-      },
-      "lsmpi_io_pool": {
-        "type": {
-          "type": "ref",
-          "name": "PoolSummary"
-        },
-        "required": false
+        "required": false,
+        "description": null
       },
       "processes": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Process ID.",
           "value": {
             "type": "list",
             "items": {
@@ -56,37 +45,45 @@
               "fields": {
                 "tty": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "allocated": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "freed": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "holding": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "getbufs": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "retbufs": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "name": {
                   "type": "str",
-                  "required": true
+                  "required": true,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -95,15 +92,17 @@
       "name": "Basic output with multiple pools and processes sorted by holding",
       "input": "Processor Pool Total:  919638648 Used:  236752096 Free:  682886552\n lsmpi_io Pool Total:    6295128 Used:    6294296 Free:        832\n\n PID TTY  Allocated      Freed    Holding    Getbufs    Retbufs Process\n   0   0  209299480   13474544  178205704          0          0 *Init*\n  78   0 2569666688    1554280   27061536          0          0 IOSD ipc task\n   0   0  607956496  428619384    6374592   17503559          0 *Dead*\n 365   0    3946896       5680    3983160     849828          0 EEM ED Syslog\n   1   0    1583728       3472    1613672          0          0 Chunk Manager\n 382   0    1510464      33704    1506704          0          0 EEM Server\n 165   0    2957736      12304    1112904          0          0 CWAN OIR Handler\n   0   0          0          0     657856          0          0 *MallocLite*\n   4   0     525856      23256     458696          0          0 RF Slave Main Th\n 366   0     381680       5680     417944      72316          0 EEM ED Generic\n 338   0     309184       1640     361488          0          0 Crypto IKEv2\n 480   0     167752        448     221248          0          0 MRIB Process\n  10   0 4096314696 4096430632     215576 3914231834 3914277834 Pool Manager\n\n342936032 Total\n",
       "expected": {
-        "processor_pool": {
-          "total": 919638648,
-          "used": 236752096,
-          "free": 682886552
-        },
-        "lsmpi_io_pool": {
-          "total": 6295128,
-          "used": 6294296,
-          "free": 832
+        "pools": {
+          "Processor": {
+            "total": 919638648,
+            "used": 236752096,
+            "free": 682886552
+          },
+          "lsmpi_io": {
+            "total": 6295128,
+            "used": 6294296,
+            "free": 832
+          }
         },
         "processes": {
           "0": [
@@ -252,10 +251,12 @@
       "name": "Output with a single processor pool and fewer processes",
       "input": "Processor Pool Total:  563180224 Used:   71304104 Free:  491876120\n\n PID TTY  Allocated      Freed    Holding    Getbufs    Retbufs Process\n   0   0  230525016   71495656  152989632          0          0 *Init*\n   3   0  460065600  459342968     705128          0          0 Exec\n   5   0 1489388792 1489394664     106080 1378634186 1378638862 Pool Manager\n   1   0      30864       3088      40872          0          0 Chunk Manager\n   2   0        232        232       7096          0          0 Load Meter\n",
       "expected": {
-        "processor_pool": {
-          "total": 563180224,
-          "used": 71304104,
-          "free": 491876120
+        "pools": {
+          "Processor": {
+            "total": 563180224,
+            "used": 71304104,
+            "free": 491876120
+          }
         },
         "processes": {
           "0": [
@@ -320,15 +321,17 @@
       "name": "IOSv router with show processes memory sorted output",
       "input": "Processor Pool Total:  316543340 Used:   74242136 Free:  242301204\n      I/O Pool Total:   63963136 Used:   52715808 Free:   11247328\n",
       "expected": {
-        "processor_pool": {
-          "total": 316543340,
-          "used": 74242136,
-          "free": 242301204
-        },
-        "io_pool": {
-          "total": 63963136,
-          "used": 52715808,
-          "free": 11247328
+        "pools": {
+          "Processor": {
+            "total": 316543340,
+            "used": 74242136,
+            "free": 242301204
+          },
+          "I/O": {
+            "total": 63963136,
+            "used": 52715808,
+            "free": 11247328
+          }
         }
       }
     }

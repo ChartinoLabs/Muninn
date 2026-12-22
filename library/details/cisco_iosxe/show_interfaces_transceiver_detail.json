@@ -8,6 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
             "name": "Transceiver",
             "fields": {
@@ -15,62 +16,104 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Transceiver measurement name.",
                   "value": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "Measured value or threshold with its unit, such as `high_alarm_celsius`.",
                     "value": "float"
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               },
               "lanes": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Lane number as printed, including leading zeros.",
                   "value": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "Transceiver measurement name.",
                     "value": {
                       "type": "dict",
                       "key": "str",
+                      "key_description": "Measured value or threshold with its unit, such as `high_alarm_celsius`.",
                       "value": "float"
                     }
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "idprom": {
                 "type": {
                   "type": "dict",
                   "key": "str",
-                  "value": "str | int | float | dict[str, muninn.parsers.iosxe.show_interfaces_transceiver_detail.LinkReach]"
+                  "key_description": "Field label in the transceiver IDPROM.",
+                  "value": {
+                    "type": "union",
+                    "options": [
+                      "str",
+                      "int",
+                      "float",
+                      {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Optical mode from the link reach field, such as `SR`.",
+                        "value": {
+                          "name": "LinkReach",
+                          "fields": {
+                            "distance_m": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "encoded_value": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
                 },
-                "required": false
+                "required": false,
+                "description": null
               },
               "pages": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "IDPROM page address in hexadecimal.",
                   "value": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "Three-digit byte offset within the page.",
                     "value": "str"
                   }
                 },
-                "required": false
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       },
       "calibration": {
         "type": "str",
-        "required": false
+        "required": false,
+        "description": null
       },
       "thresholds_calibrated": {
         "type": "bool",
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },

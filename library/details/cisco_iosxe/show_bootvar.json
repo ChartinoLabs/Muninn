@@ -8,50 +8,44 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Supervisor role, either `active` or `standby`.",
           "value": {
             "name": "BootvarEntry",
             "fields": {
               "boot_variable": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "config_file": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "bootldr": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
               },
               "configuration_register": {
                 "type": "str",
-                "required": false
+                "required": false,
+                "description": null
+              },
+              "next_reload_configuration_register": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
   "examples": [
-    {
-      "name": "Basic show bootvar with active and standby supervisor",
-      "input": "Router#show bootvar\nBOOT variable = bootflash:packages.conf,12;\nCONFIG_FILE variable = nvram:\nBOOTLDR variable does not exist\nConfiguration register is 0x2102\n\nStandby BOOT variable = bootflash:packages.conf,12;\nStandby CONFIG_FILE variable does not exist\nStandby BOOTLDR variable does not exist\nStandby Configuration register is 0x2102\n",
-      "expected": {
-        "switches": {
-          "active": {
-            "boot_variable": "bootflash:packages.conf,12",
-            "config_file": "nvram:",
-            "configuration_register": "0x2102"
-          },
-          "standby": {
-            "boot_variable": "bootflash:packages.conf,12",
-            "configuration_register": "0x2102"
-          }
-        }
-      }
-    },
     {
       "name": "Live device output",
       "input": "BOOT variable does not exist\nCONFIG_FILE variable does not exist\nBOOTLDR variable does not exist\nConfiguration register is 0x2102\n",
@@ -59,6 +53,24 @@
         "switches": {
           "active": {
             "configuration_register": "0x2102"
+          }
+        }
+      }
+    },
+    {
+      "name": "Active and standby boot lists and configuration registers",
+      "input": "\nshow bootvar\nBOOT variable = harddisk:/c1100-universalk9.BLD_POLARIS_DEV_LATEST_20200517_102119.SSA.bin,12;harddisk:/genie-iedge-asr-uut,12;\nCONFIG_FILE variable =\nBOOTLDR variable does not exist\nConfiguration register is 0x1 (will be 0x2102 at next reload)\n\nStandby BOOT variable = harddisk:/c1100-universalk9.BLD_POLARIS_DEV_LATEST_20200517_102119.SSA.bin,12;harddisk:/genie-iedge-asr-uut,12;\nStandby CONFIG_FILE variable =\nStandby BOOTLDR variable does not exist\nStandby Configuration register is 0x1  (will be 0x2102 at next reload)\n    ",
+      "expected": {
+        "switches": {
+          "active": {
+            "boot_variable": "harddisk:/c1100-universalk9.BLD_POLARIS_DEV_LATEST_20200517_102119.SSA.bin,12;harddisk:/genie-iedge-asr-uut,12",
+            "configuration_register": "0x1",
+            "next_reload_configuration_register": "0x2102"
+          },
+          "standby": {
+            "boot_variable": "harddisk:/c1100-universalk9.BLD_POLARIS_DEV_LATEST_20200517_102119.SSA.bin,12;harddisk:/genie-iedge-asr-uut,12",
+            "configuration_register": "0x1",
+            "next_reload_configuration_register": "0x2102"
           }
         }
       }

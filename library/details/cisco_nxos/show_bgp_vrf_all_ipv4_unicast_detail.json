@@ -8,219 +8,274 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "VRF name.",
           "value": {
             "name": "VrfEntry",
             "fields": {
               "router_id": {
                 "type": "str",
-                "required": true
+                "required": false,
+                "description": null
               },
               "local_as": {
                 "type": "int",
-                "required": true
+                "required": false,
+                "description": null
               },
               "prefixes": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
                   "value": {
                     "name": "PrefixEntry",
                     "fields": {
                       "version": {
                         "type": "int",
-                        "required": true
+                        "required": false,
+                        "description": null
                       },
                       "paths": {
                         "type": {
-                          "type": "dict",
-                          "key": "str",
-                          "value": {
+                          "type": "list",
+                          "items": {
                             "name": "PathEntry",
                             "fields": {
                               "next_hop": {
                                 "type": "str",
-                                "required": true
+                                "required": true,
+                                "description": null
                               },
                               "metric": {
                                 "type": "int",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "local_preference": {
                                 "type": "int",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "weight": {
                                 "type": "int",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "origin": {
                                 "type": "str",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "as_path": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "communities": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "extended_communities": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "originator_id": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "cluster_list": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "peer_id": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "source_id": {
                                 "type": "str",
-                                "required": false
+                                "required": false,
+                                "description": null
                               },
                               "status": {
                                 "type": "str",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "best_path": {
                                 "type": "bool",
-                                "required": true
+                                "required": false,
+                                "description": null
                               },
                               "multipath": {
                                 "type": "bool",
-                                "required": false
+                                "required": false,
+                                "description": null
                               }
                             }
                           }
                         },
-                        "required": true
+                        "required": true,
+                        "description": "BGP paths in printed order."
                       }
                     }
                   }
                 },
-                "required": true
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
   "examples": [
     {
-      "name": "Multiple VRFs with BGP detail including communities, multipath, and eBGP/iBGP paths",
-      "input": "BGP routing table information for VRF default, address family IPv4 Unicast\nBGP table version is 35, Router ID: 10.0.0.1\n*Local AS number: 65000\nBGP routing table entry for 10.1.0.0/24, version 5\nPaths: (2 available, best #1)\nFlags: (0x08001a) on xmit-list, is in urib, is best urib route, is in HW\n\n  Path type: internal, path is valid, is best path, no labeled nexthop\n  Gateway IP: 10.0.0.2\n    AS-Path: 65001 65002\n      10.0.0.2 (metric 20) from 10.0.0.2 (10.0.0.2)\n        Origin IGP, MED not set, localpref 100, weight 0\n        Community: 65001:100 65001:200\n        Originator: 10.0.0.2\n        Cluster list: 10.0.0.5\n\n  Path type: internal, path is valid, no labeled nexthop\n    AS-Path: 65001 65003\n      10.0.0.3 (metric 30) from 10.0.0.3 (10.0.0.3)\n        Origin IGP, metric 50, localpref 90, weight 0\n        Community: 65001:100\n\nBGP routing table entry for 10.2.0.0/24, version 8\nPaths: (1 available, best #1)\nFlags: (0x08001a) on xmit-list, is in urib, is best urib route, is in HW\n\n  Path type: local, path is valid, is best path, no labeled nexthop\n    AS-Path: NONE\n      0.0.0.0 (metric 0) from 0.0.0.0 (10.0.0.1)\n        Origin IGP, MED not set, localpref 100, weight 32768\n\nBGP routing table information for VRF PROD, address family IPv4 Unicast\nBGP table version is 12, Router ID: 192.168.1.1\n*Local AS number: 65000\nBGP routing table entry for 172.16.0.0/16, version 3\nPaths: (1 available, best #1)\nFlags: (0x08001a) on xmit-list, is in urib, is best urib route, is in HW\n\n  Path type: external, path is valid, is best path, no labeled nexthop\n    AS-Path: 65100\n      192.168.1.2 (metric 0) from 192.168.1.2 (192.168.1.2)\n        Origin IGP, metric 100, localpref 100, weight 0\n        Extended Community: RT:65000:100\n\nBGP routing table entry for 192.168.10.0/24, version 7\nPaths: (2 available, best #1)\nFlags: (0x08001a) on xmit-list, is in urib, is best urib route, is in HW\n\n  Path type: external, path is valid, is best path, is in rib, multipath\n    AS-Path: 65200\n      192.168.1.3 (metric 0) from 192.168.1.3 (192.168.1.3)\n        Origin incomplete, metric 200, localpref 150, weight 0\n\n  Path type: external, path is valid, multipath\n    AS-Path: 65300\n      192.168.1.4 (metric 0) from 192.168.1.4 (192.168.1.4)\n        Origin EGP, metric 300, localpref 100, weight 0\n",
+      "name": "Multiple VRFs with local, internal and external paths, communities and local preference decisions",
+      "input": "BGP routing table information for VRF TEST_1, address family IPv4 Unicast\nBGP routing table entry for 10.1.1.0/24, version 3446\nPaths: (1 available, best #0)\nFlags: (0x8000002) (high32 00000000) on xmit-list, is not in urib, is not in HW\n\n  Path type: local, path is invalid(not in urib), no labeled nexthop\n  AS-Path: NONE, path locally originated\n    0.0.0.0 (metric 0) from 0.0.0.0 (10.0.1.1)\n      Origin IGP, MED not set, localpref 100, weight 32768\n\n\nBGP routing table information for VRF default, address family IPv4 Unicast\nBGP routing table entry for 0.0.0.0/0, version 461888\nPaths: (2 available, best #1)\nFlags: (0x8008001a) (high32 00000000) on xmit-list, is in urib, is best urib route, is in HW\n\n  Advertised path-id 1\n  Path type: internal, path is valid, is best path, no labeled nexthop, in rib\n  AS-Path: 65111.1233 65111.4566 65111.7899 12345 , path sourced external to AS\n    10.2.2.252 (metric 0) from 10.2.2.252 (10.12.2.100)\n      Origin IGP, MED not set, localpref 5000, weight 0\n      Community: 12345:1111 3000:4444 44444:1111 \n\n  Path type: external, path is valid, not best reason: Local Preference, no labeled nexthop\n  AS-Path: 65111.1233 65111.4566 65111.7899 22222 , path sourced external to AS\n    10.1.1.226 (metric 0) from 10.1.1.226 (10.9.1.100)\n      Origin IGP, MED not set, localpref 4000, weight 0\n      Community: 12345:1111 3000:4444 44444:2222\n\n  Path-id 1 advertised to peers:\n    172.16.251.13  \nBGP routing table entry for 2.22.22.0/27, version 98\nPaths: (1 available, best #1)\nFlags: (0x8008001a) (high32 00000000) on xmit-list, is in urib, is best urib route, is in HW\n\n  Advertised path-id 1\n  Path type: internal, path is valid, is best path, no labeled nexthop, in rib\n  AS-Path: 65222.1111 653333 , path sourced external to AS\n    10.3.3.252 (metric 0) from 10.3.3.252 (10.9.1.200)\n      Origin IGP, MED 100, localpref 5000, weight 0\n      Community: 10104:10030 20311:0 41000:11501 \n\n  Path-id 1 advertised to peers:\n    10.3.10.123        10.3.9.234        172.16.10.123  \nBGP routing table entry for 10.10.10.0/24, version 336212\nPaths: (3 available, best #1)\nFlags: (0x8008001a) (high32 00000000) on xmit-list, is in urib, is best urib route, is in HW\n\n  Advertised path-id 1\n  Path type: internal, path is valid, is best path, no labeled nexthop, in rib\n  AS-Path: 65444.3444 65444.100 65444.200 , path sourced external to AS\n    10.9.9.252 (metric 0) from 10.9.10.252 (10.16.100.100)\n      Origin IGP, MED not set, localpref 5000, weight 0\n      Aggregated by 172.16.100.100, aggregator AS 65444.3444\n      Community: 100:200 300:400 500:600\n      Extcommunity: RT:33333:2222\n\n  Path type: external, path is valid, not best reason: Local Preference, no labeled nexthop\n  AS-Path: 65444.3444 65444.100 65444.300 , path sourced external to AS\n    10.15.5.214 (metric 0) from 10.15.5.214 (172.16.5.100)\n      Origin IGP, MED not set, localpref 4000, weight 0\n      Aggregated by 172.16.5.100, aggregator AS 65444.500\n      Community: 100:200 300:400 500:700\n      Extcommunity: RT:33333:2222\n\n  Path type: external, path is valid, received only, no labeled nexthop\n  AS-Path: 65108.50007 65108.51000 65108.53002 , path sourced external to AS\n    10.19.9.214 (metric 0) from 10.19.9.214 (172.26.156.121)\n      Origin IGP, MED 100, localpref 100, weight 0\n      Aggregated by 172.26.156.121, aggregator AS 65108.50007\n      Community: 100:200 300:400 500:800\n      Extcommunity: RT:33333:2222\n\n  Path-id 1 advertised to peers:\n    172.16.251.13  \nBGP routing table entry for 10.13.13.0/22, version 450373\nPaths: (2 available, best #1)\nFlags: (0x8008001a) (high32 00000000) on xmit-list, is in urib, is best urib route, is in HW\n\n  Advertised path-id 1\n  Path type: external, path is valid, is best path, no labeled nexthop, in rib\n  AS-Path: 65100.30037 65100.30032 2222 2222 , path sourced external to AS\n    10.19.19.19 (metric 0) from 10.19.19.19 (172.16.2.2)\n      Origin IGP, MED not set, localpref 5000, weight 0\n      Aggregated by 10.9.1.90, aggregator AS 64675, atomic-aggregate set\n      Community: 10308:10030 30006:0 41000:11501 \n\n  Path type: external, path is valid, received only, no labeled nexthop\n  AS-Path: 65100.30037 65100.30032 2222 2222 2222 , path sourced external to AS\n    10.19.19.19 (metric 0) from 10.19.19.19 (172.16.2.2)\n      Origin IGP, MED not set, localpref 100, weight 0\n      Aggregated by 10.9.1.90, aggregator AS 64675, atomic-aggregate set\n      Community: 10308:10030 30006:0 41000:11501 \n\n  Path-id 1 advertised to peers:\n    10.19.10.253 \n",
       "expected": {
         "vrfs": {
-          "default": {
-            "local_as": 65000,
+          "TEST_1": {
             "prefixes": {
-              "10.1.0.0/24": {
-                "paths": {
-                  "1": {
-                    "as_path": "65001 65002",
-                    "best_path": true,
-                    "cluster_list": "10.0.0.5",
-                    "communities": "65001:100 65001:200",
-                    "local_preference": 100,
-                    "next_hop": "10.0.0.2",
-                    "origin": "IGP",
-                    "originator_id": "10.0.0.2",
-                    "source_id": "10.0.0.2",
-                    "status": "internal",
-                    "weight": 0
-                  },
-                  "2": {
-                    "as_path": "65001 65003",
-                    "best_path": false,
-                    "communities": "65001:100",
-                    "local_preference": 90,
-                    "metric": 50,
-                    "next_hop": "10.0.0.3",
-                    "origin": "IGP",
-                    "source_id": "10.0.0.3",
-                    "status": "internal",
-                    "weight": 0
-                  }
-                },
-                "version": 5
-              },
-              "10.2.0.0/24": {
-                "paths": {
-                  "1": {
-                    "best_path": true,
-                    "local_preference": 100,
+              "10.1.1.0/24": {
+                "paths": [
+                  {
                     "next_hop": "0.0.0.0",
+                    "weight": 32768,
                     "origin": "IGP",
-                    "source_id": "0.0.0.0",
                     "status": "local",
-                    "weight": 32768
+                    "local_preference": 100,
+                    "source_id": "0.0.0.0",
+                    "best_path": false
                   }
-                },
-                "version": 8
+                ],
+                "version": 3446
               }
-            },
-            "router_id": "10.0.0.1"
+            }
           },
-          "PROD": {
-            "local_as": 65000,
+          "default": {
             "prefixes": {
-              "172.16.0.0/16": {
-                "paths": {
-                  "1": {
-                    "as_path": "65100",
-                    "best_path": true,
-                    "extended_communities": "RT:65000:100",
-                    "local_preference": 100,
-                    "metric": 100,
-                    "next_hop": "192.168.1.2",
+              "0.0.0.0/0": {
+                "paths": [
+                  {
+                    "next_hop": "10.2.2.252",
+                    "weight": 0,
                     "origin": "IGP",
-                    "source_id": "192.168.1.2",
-                    "status": "external",
-                    "weight": 0
-                  }
-                },
-                "version": 3
-              },
-              "192.168.10.0/24": {
-                "paths": {
-                  "1": {
-                    "as_path": "65200",
+                    "status": "internal",
                     "best_path": true,
-                    "local_preference": 150,
-                    "metric": 200,
-                    "multipath": true,
-                    "next_hop": "192.168.1.3",
-                    "origin": "incomplete",
-                    "source_id": "192.168.1.3",
-                    "status": "external",
-                    "weight": 0
+                    "local_preference": 5000,
+                    "as_path": "65111.1233 65111.4566 65111.7899 12345",
+                    "communities": "12345:1111 3000:4444 44444:1111",
+                    "source_id": "10.2.2.252"
                   },
-                  "2": {
-                    "as_path": "65300",
-                    "best_path": false,
-                    "local_preference": 100,
-                    "metric": 300,
-                    "multipath": true,
-                    "next_hop": "192.168.1.4",
-                    "origin": "EGP",
-                    "source_id": "192.168.1.4",
+                  {
+                    "next_hop": "10.1.1.226",
+                    "weight": 0,
+                    "origin": "IGP",
                     "status": "external",
-                    "weight": 0
+                    "local_preference": 4000,
+                    "as_path": "65111.1233 65111.4566 65111.7899 22222",
+                    "communities": "12345:1111 3000:4444 44444:2222",
+                    "source_id": "10.1.1.226",
+                    "best_path": false
                   }
-                },
-                "version": 7
+                ],
+                "version": 461888
+              },
+              "2.22.22.0/27": {
+                "paths": [
+                  {
+                    "next_hop": "10.3.3.252",
+                    "weight": 0,
+                    "origin": "IGP",
+                    "status": "internal",
+                    "best_path": true,
+                    "metric": 100,
+                    "local_preference": 5000,
+                    "as_path": "65222.1111 653333",
+                    "communities": "10104:10030 20311:0 41000:11501",
+                    "source_id": "10.3.3.252"
+                  }
+                ],
+                "version": 98
+              },
+              "10.10.10.0/24": {
+                "paths": [
+                  {
+                    "next_hop": "10.9.9.252",
+                    "weight": 0,
+                    "origin": "IGP",
+                    "status": "internal",
+                    "best_path": true,
+                    "local_preference": 5000,
+                    "as_path": "65444.3444 65444.100 65444.200",
+                    "communities": "100:200 300:400 500:600",
+                    "extended_communities": "RT:33333:2222",
+                    "source_id": "10.9.10.252"
+                  },
+                  {
+                    "next_hop": "10.15.5.214",
+                    "weight": 0,
+                    "origin": "IGP",
+                    "status": "external",
+                    "local_preference": 4000,
+                    "as_path": "65444.3444 65444.100 65444.300",
+                    "communities": "100:200 300:400 500:700",
+                    "extended_communities": "RT:33333:2222",
+                    "source_id": "10.15.5.214",
+                    "best_path": false
+                  },
+                  {
+                    "next_hop": "10.19.9.214",
+                    "weight": 0,
+                    "origin": "IGP",
+                    "status": "external",
+                    "metric": 100,
+                    "local_preference": 100,
+                    "as_path": "65108.50007 65108.51000 65108.53002",
+                    "communities": "100:200 300:400 500:800",
+                    "extended_communities": "RT:33333:2222",
+                    "source_id": "10.19.9.214",
+                    "best_path": false
+                  }
+                ],
+                "version": 336212
+              },
+              "10.13.13.0/22": {
+                "paths": [
+                  {
+                    "next_hop": "10.19.19.19",
+                    "weight": 0,
+                    "origin": "IGP",
+                    "status": "external",
+                    "best_path": true,
+                    "local_preference": 5000,
+                    "as_path": "65100.30037 65100.30032 2222 2222",
+                    "communities": "10308:10030 30006:0 41000:11501",
+                    "source_id": "10.19.19.19"
+                  },
+                  {
+                    "next_hop": "10.19.19.19",
+                    "weight": 0,
+                    "origin": "IGP",
+                    "status": "external",
+                    "local_preference": 100,
+                    "as_path": "65100.30037 65100.30032 2222 2222 2222",
+                    "communities": "10308:10030 30006:0 41000:11501",
+                    "source_id": "10.19.19.19",
+                    "best_path": false
+                  }
+                ],
+                "version": 450373
               }
-            },
-            "router_id": "192.168.1.1"
+            }
           }
         }
       }

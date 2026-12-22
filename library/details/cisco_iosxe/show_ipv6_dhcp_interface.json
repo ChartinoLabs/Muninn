@@ -8,9 +8,215 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "value": "muninn.parsers.iosxe.show_ipv6_dhcp_interface.ClientInterfaceEntry | muninn.parsers.iosxe.show_ipv6_dhcp_interface.ServerInterfaceEntry | muninn.parsers.iosxe.show_ipv6_dhcp_interface.RelayInterfaceEntry"
+          "key_description": "Interface name.",
+          "value": {
+            "type": "union",
+            "options": [
+              {
+                "name": "ClientInterfaceEntry",
+                "fields": {
+                  "mode": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "prefix_state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "address_state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "known_servers": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "DHCPv6 server's IPv6 address.",
+                      "value": {
+                        "name": "KnownServerEntry",
+                        "fields": {
+                          "duid": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "preference": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "ia_pd": {
+                            "type": {
+                              "name": "IaPdEntry",
+                              "fields": {
+                                "iaid": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "t1": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "t2": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "prefix": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "preferred_lifetime": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "valid_lifetime": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "ia_na": {
+                            "type": {
+                              "name": "IaNaEntry",
+                              "fields": {
+                                "iaid": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "t1": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "t2": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "preferred_lifetime": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "valid_lifetime": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "dns_server": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "domain_name": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "information_refresh_time": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "prefix_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "prefix_rapid_commit": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "address_rapid_commit": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              {
+                "name": "ServerInterfaceEntry",
+                "fields": {
+                  "mode": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "pool_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "preference_value": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "hint_from_client": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "rapid_commit": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              {
+                "name": "RelayInterfaceEntry",
+                "fields": {
+                  "mode": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "relay_destinations": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            ]
+          }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

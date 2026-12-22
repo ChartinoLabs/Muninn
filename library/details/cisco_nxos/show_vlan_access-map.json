@@ -4,37 +4,39 @@
   "schema": {
     "name": "ShowVlanAccessMapResult",
     "fields": {
-      "access_map_id": {
+      "access_maps": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "VLAN access map name.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Entry sequence number.",
             "value": {
-              "type": "dict",
-              "key": "str",
-              "value": {
-                "name": "AccessMapMatch",
-                "fields": {
-                  "access_map_action_value": {
-                    "type": "str",
-                    "required": true
-                  },
-                  "access_map_match_protocol": {
-                    "type": "str",
-                    "required": true
-                  },
-                  "access_map_match_protocol_value": {
-                    "type": "str",
-                    "required": true
-                  }
+              "name": "AccessMapMatch",
+              "fields": {
+                "access_map_action_value": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "access_map_match_protocol": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "access_map_match_protocol_value": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -43,14 +45,12 @@
       "name": "Show vlan access-map output with single sequence",
       "input": "Vlan access-map ed 10\nmatch ip: foo\naction: forward\n",
       "expected": {
-        "access_map_id": {
+        "access_maps": {
           "ed": {
-            "access_map_sequence": {
-              "10": {
-                "access_map_action_value": "forward",
-                "access_map_match_protocol": "ip",
-                "access_map_match_protocol_value": "foo"
-              }
+            "10": {
+              "access_map_action_value": "forward",
+              "access_map_match_protocol": "ip",
+              "access_map_match_protocol_value": "foo"
             }
           }
         }

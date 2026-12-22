@@ -1,7 +1,83 @@
 {
   "os": "cisco_iosxr",
   "command": "show hsrp",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "HsrpInterfaceEntry",
+      "fields": {
+        "ipv4_groups": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "HSRP group number.",
+            "value": {
+              "name": "HsrpGroupEntry",
+              "fields": {
+                "group": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "address_family": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "preempt": {
+                  "type": "bool",
+                  "required": true,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "active_router": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "standby_router": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "virtual_ip": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "ipv6_groups": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "HSRP group number.",
+            "value": {
+              "type": "ref",
+              "name": "HsrpGroupEntry"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Single IPv4 HSRP group in active state with preempt enabled",

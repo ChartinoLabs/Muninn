@@ -1,7 +1,84 @@
 {
   "os": "cisco_iosxr",
   "command": "show vrf all detail",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name.",
+    "value": {
+      "name": "VrfEntry",
+      "fields": {
+        "route_distinguisher": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "vpn_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "vrf_mode": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "description": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "interfaces": {
+          "type": {
+            "type": "list",
+            "items": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "address_families": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "name": "VrfAddressFamily",
+              "fields": {
+                "import_route_targets": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "export_route_targets": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "import_route_policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "export_route_policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Multiple VRFs with varying interfaces, route targets, and descriptions",
@@ -9,7 +86,6 @@
       "expected": {
         "red": {
           "vrf_mode": "Regular",
-          "interfaces": [],
           "address_families": {
             "IPV4 Unicast": {
               "import_route_targets": [],
@@ -115,7 +191,6 @@
         "vrf-test": {
           "vrf_mode": "Regular",
           "description": "this is a description",
-          "interfaces": [],
           "address_families": {
             "IPV4 Unicast": {
               "import_route_targets": [

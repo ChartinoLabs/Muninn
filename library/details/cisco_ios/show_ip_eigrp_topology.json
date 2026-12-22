@@ -1,7 +1,196 @@
 {
   "os": "cisco_ios",
   "command": "show ip eigrp topology",
-  "schema": null,
+  "schema": {
+    "name": "ShowIpEigrpTopologyResult",
+    "fields": {
+      "autonomous_systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "AutonomousSystemEntry",
+            "fields": {
+              "as_number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "TopologyEntry",
+                    "fields": {
+                      "code": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "successor_count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "feasible_distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tag": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "paths": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "PathEntry",
+                            "fields": {
+                              "next_hop": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "composite_distance": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "reported_distance": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfTopology",
+            "fields": {
+              "autonomous_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "EIGRP autonomous system number.",
+                  "value": {
+                    "name": "VrfSystem",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "VrfRoute",
+                            "fields": {
+                              "code": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "successor_count": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "feasible_distance": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "paths": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Next-hop address or route origin, such as `Connected` or `+Redistributed`.",
+                                  "value": {
+                                    "type": "ref",
+                                    "name": "PathEntry"
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "virtual_router": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "topology": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "topology_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
   "examples": [
     {
       "name": "Basic EIGRP topology with connected and learned routes",

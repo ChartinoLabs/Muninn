@@ -4,10 +4,30 @@
   "schema": {
     "name": "ShowPlatformHardwareAuthenticationStatusResult",
     "fields": {
+      "components": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hardware component name.",
+          "value": {
+            "name": "ComponentAuthEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Switch number.",
           "value": {
             "name": "SwitchEntry",
             "fields": {
@@ -15,22 +35,20 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "Hardware component name.",
                   "value": {
-                    "name": "ComponentAuthEntry",
-                    "fields": {
-                      "status": {
-                        "type": "str",
-                        "required": true
-                      }
-                    }
+                    "type": "ref",
+                    "name": "ComponentAuthEntry"
                   }
                 },
-                "required": true
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": true
+        "required": false,
+        "description": null
       }
     }
   },
@@ -91,34 +109,30 @@
       "name": "Chassis-based hardware authentication status on Catalyst 9400",
       "input": "       Fan Tray Authentication:  pass\n    Line Card:1 Authentication:  Not Available\n    Line Card:2 Authentication:  pass\n           SUP0 Authentication:  Not Available\n           SUP1 Authentication:  pass\n    Line Card:5 Authentication:  Not Available\n    Line Card:6 Authentication:  Not Available\n    Line Card:7 Authentication:  Not Available\n",
       "expected": {
-        "switches": {
-          "1": {
-            "components": {
-              "Fan Tray": {
-                "status": "pass"
-              },
-              "Line Card:1": {
-                "status": "Not Available"
-              },
-              "Line Card:2": {
-                "status": "pass"
-              },
-              "SUP0": {
-                "status": "Not Available"
-              },
-              "SUP1": {
-                "status": "pass"
-              },
-              "Line Card:5": {
-                "status": "Not Available"
-              },
-              "Line Card:6": {
-                "status": "Not Available"
-              },
-              "Line Card:7": {
-                "status": "Not Available"
-              }
-            }
+        "components": {
+          "Fan Tray": {
+            "status": "pass"
+          },
+          "Line Card:1": {
+            "status": "Not Available"
+          },
+          "Line Card:2": {
+            "status": "pass"
+          },
+          "SUP0": {
+            "status": "Not Available"
+          },
+          "SUP1": {
+            "status": "pass"
+          },
+          "Line Card:5": {
+            "status": "Not Available"
+          },
+          "Line Card:6": {
+            "status": "Not Available"
+          },
+          "Line Card:7": {
+            "status": "Not Available"
           }
         }
       }

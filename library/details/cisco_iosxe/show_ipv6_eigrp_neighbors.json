@@ -8,79 +8,59 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Neighbor's IP address.",
             "value": {
               "name": "Ipv6EigrpNeighborEntry",
               "fields": {
                 "handle": {
                   "type": "int",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "hold_time": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "uptime": {
                   "type": "str",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "srtt": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "rto": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "queue_count": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "sequence_number": {
                   "type": "int",
-                  "required": true
+                  "required": true,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
   "examples": [
-    {
-      "name": "Two IPv6 EIGRP neighbors on separate interfaces",
-      "input": "\nEIGRP-IPv6 Neighbors for AS(1)\nH   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq\n                                                   (sec)         (ms)       Cnt Num\n0   FE80::A8BB:CCFF:FE00:200 Gi0/0                  12 00:00:21    10   100  0   3\n1   FE80::A8BB:CCFF:FE00:300 Gi0/1                  14 00:05:07  1996  5000  0   8\n",
-      "expected": {
-        "neighbors": {
-          "GigabitEthernet0/0": {
-            "FE80::A8BB:CCFF:FE00:200": {
-              "handle": 0,
-              "hold_time": 12,
-              "queue_count": 0,
-              "rto": 100,
-              "sequence_number": 3,
-              "srtt": 10,
-              "uptime": "00:00:21"
-            }
-          },
-          "GigabitEthernet0/1": {
-            "FE80::A8BB:CCFF:FE00:300": {
-              "handle": 1,
-              "hold_time": 14,
-              "queue_count": 0,
-              "rto": 5000,
-              "sequence_number": 8,
-              "srtt": 1996,
-              "uptime": "00:05:07"
-            }
-          }
-        }
-      }
-    },
     {
       "name": "show ipv6 eigrp neighbors (iol)",
       "input": "EIGRP-IPv6 Neighbors for AS(42)\nH   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq\n                                                   (sec)         (ms)       Cnt Num\n0   Link-local address:     Et0/2.30                 14 00:00:43    1   100  0  3\n    FE80::2\n",
@@ -88,12 +68,43 @@
         "neighbors": {
           "Ethernet0/2.30": {
             "FE80::2": {
+              "handle": 0,
               "hold_time": 14,
               "uptime": "00:00:43",
               "srtt": 1,
               "rto": 100,
               "queue_count": 0,
               "sequence_number": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two IPv6 neighbors on separate subinterfaces with wrapped addresses",
+      "input": "\nR1_xe#show ipv6 eigrp neighbors \nEIGRP-IPv6 VR(test) Address-Family Neighbors for AS(100)\nH   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq\n                                                   (sec)         (ms)       Cnt Num\n1   Link-local address:     Gi3.90                   11 01:29:00   10   100  0  29\n    FE80::5C00:FF:FE02:7\n0   Link-local address:     Gi2.90                   14 02:23:03   10   100  0  29\n    FE80::F816:3EFF:FE3D:AC68\n    ",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet3.90": {
+            "FE80::5C00:FF:FE02:7": {
+              "hold_time": 11,
+              "uptime": "01:29:00",
+              "srtt": 10,
+              "rto": 100,
+              "queue_count": 0,
+              "sequence_number": 29,
+              "handle": 1
+            }
+          },
+          "GigabitEthernet2.90": {
+            "FE80::F816:3EFF:FE3D:AC68": {
+              "hold_time": 14,
+              "uptime": "02:23:03",
+              "srtt": 10,
+              "rto": 100,
+              "queue_count": 0,
+              "sequence_number": 29,
+              "handle": 0
             }
           }
         }

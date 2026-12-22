@@ -1,7 +1,183 @@
 {
   "os": "linux",
   "command": "ifconfig",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "InterfaceEntry",
+      "fields": {
+        "flags": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "mtu": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "mac_address": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "link_encap": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "tx_queue_length": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "ipv4": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 address assigned to the interface.",
+            "value": {
+              "name": "IPv4Entry",
+              "fields": {
+                "address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "netmask": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "broadcast": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "ipv6": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv6 address assigned to the interface.",
+            "value": {
+              "name": "IPv6Entry",
+              "fields": {
+                "address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "prefix_length": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "scope_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "counters": {
+          "type": {
+            "name": "Counters",
+            "fields": {
+              "rx_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_overruns": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_frame": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_overruns": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_carrier": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_collisions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "device_interrupt": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "device_memory": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "Multiple interfaces including bridge, docker, physical, loopback, and veth",

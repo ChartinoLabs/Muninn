@@ -1,7 +1,46 @@
 {
   "os": "cisco_iosxr",
   "command": "show evpn evi mac",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "EVPN instance number.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "MAC address as printed.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "IP address associated with the MAC address, including `::` when shown.",
+        "value": {
+          "name": "EvpnMacEntry",
+          "fields": {
+            "encapsulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "nexthop": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "label": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "sid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
   "examples": [
     {
       "name": "EVPN EVI MAC table with MPLS and N/A encapsulations, PW and local nexthops",
@@ -9,43 +48,49 @@
       "expected": {
         "56": {
           "0001.0001.0001": {
-            "ip_address": "::",
-            "nexthop": "PW:198.51.100.1,56",
-            "label": 24004,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "PW:198.51.100.1,56",
+              "label": 24004,
+              "encapsulation": "MPLS"
+            }
           },
           "0001.0001.0002": {
-            "ip_address": "::",
-            "nexthop": "PW:198.51.100.1,56",
-            "label": 24004,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "PW:198.51.100.1,56",
+              "label": 24004,
+              "encapsulation": "MPLS"
+            }
           },
           "0001.0001.0003": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.1",
-            "label": 24006,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "203.0.113.1",
+              "label": 24006,
+              "encapsulation": "MPLS"
+            }
           },
           "0001.0001.0004": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.1",
-            "label": 24006,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "203.0.113.1",
+              "label": 24006,
+              "encapsulation": "MPLS"
+            }
           }
         },
         "1010": {
           "0001.0001.0003": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.1",
-            "label": 24000,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "203.0.113.1",
+              "label": 24000,
+              "encapsulation": "MPLS"
+            }
           }
         },
         "65535": {
           "0001.0001.0005": {
-            "ip_address": "::",
-            "nexthop": "Local",
-            "label": 0
+            "::": {
+              "nexthop": "Local",
+              "label": 0
+            }
           }
         }
       }
@@ -56,43 +101,49 @@
       "expected": {
         "56": {
           "0001.0001.0001": {
-            "ip_address": "::",
-            "nexthop": "PW:198.51.100.1,56",
-            "label": 24004,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "PW:198.51.100.1,56",
+              "label": 24004,
+              "encapsulation": "MPLS"
+            }
           },
           "0001.0001.0002": {
-            "ip_address": "::",
-            "nexthop": "PW:198.51.100.1,56",
-            "label": 24004,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "PW:198.51.100.1,56",
+              "label": 24004,
+              "encapsulation": "MPLS"
+            }
           },
           "0001.0001.0003": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.1",
-            "label": 24006,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "203.0.113.1",
+              "label": 24006,
+              "encapsulation": "MPLS"
+            }
           },
           "0001.0001.0004": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.1",
-            "label": 24006,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "203.0.113.1",
+              "label": 24006,
+              "encapsulation": "MPLS"
+            }
           }
         },
         "1010": {
           "0001.0001.0003": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.1",
-            "label": 24000,
-            "encapsulation": "MPLS"
+            "::": {
+              "nexthop": "203.0.113.1",
+              "label": 24000,
+              "encapsulation": "MPLS"
+            }
           }
         },
         "65535": {
           "0001.0001.0005": {
-            "ip_address": "::",
-            "nexthop": "Local",
-            "label": 0
+            "::": {
+              "nexthop": "Local",
+              "label": 0
+            }
           }
         }
       }
@@ -103,26 +154,29 @@
       "expected": {
         "100": {
           "0001.0001.0001": {
-            "ip_address": "::",
-            "nexthop": "203.0.113.2",
-            "label": 24010,
-            "encapsulation": "MPLS",
-            "sid": "fcbb:bb00:1::"
+            "::": {
+              "nexthop": "203.0.113.2",
+              "label": 24010,
+              "encapsulation": "MPLS",
+              "sid": "fcbb:bb00:1::"
+            }
           },
           "0001.0001.0002": {
-            "ip_address": "2001:db8::1",
-            "nexthop": "203.0.113.3",
-            "label": 24011,
-            "encapsulation": "MPLS",
-            "sid": "fcbb:bb00:2::"
+            "2001:db8::1": {
+              "nexthop": "203.0.113.3",
+              "label": 24011,
+              "encapsulation": "MPLS",
+              "sid": "fcbb:bb00:2::"
+            }
           }
         },
         "200": {
           "0001.0001.0003": {
-            "ip_address": "192.0.2.10",
-            "nexthop": "PW:198.51.100.5,200",
-            "label": 24020,
-            "encapsulation": "MPLS"
+            "192.0.2.10": {
+              "nexthop": "PW:198.51.100.5,200",
+              "label": 24020,
+              "encapsulation": "MPLS"
+            }
           }
         }
       }

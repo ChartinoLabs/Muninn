@@ -2,78 +2,71 @@
   "os": "cisco_iosxe",
   "command": "show ip source binding",
   "schema": {
-    "name": "ShowIpDhcpSnoopingBindingResult",
+    "name": "ShowIpSourceBindingResult",
     "fields": {
       "total_bindings": {
         "type": "int",
-        "required": true
+        "required": true,
+        "description": null
       },
       "interfaces": {
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
-            "name": "DhcpSnoopingInterface",
+            "name": "SourceBindingInterface",
             "fields": {
-              "vlan": {
+              "vlans": {
                 "type": {
                   "type": "dict",
                   "key": "str",
+                  "key_description": "VLAN ID.",
                   "value": {
-                    "name": "DhcpSnoopingBindingEntry",
-                    "fields": {
-                      "mac": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "ip": {
-                        "type": "str",
-                        "required": true
-                      },
-                      "lease": {
-                        "type": "int",
-                        "required": true
-                      },
-                      "type": {
-                        "type": "str",
-                        "required": true
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Client's MAC address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Client's IP address.",
+                      "value": {
+                        "name": "SourceBindingEntry",
+                        "fields": {
+                          "type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "lease": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                {
+                                  "type": "literal",
+                                  "values": [
+                                    "infinite"
+                                  ]
+                                }
+                              ]
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
                       }
                     }
                   }
                 },
-                "required": true
-              },
-              "additional": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": {
-                    "type": "dict",
-                    "key": "str",
-                    "value": {
-                      "type": "ref",
-                      "name": "DhcpSnoopingBindingEntry"
-                    }
-                  }
-                },
-                "required": false
-              },
-              "static": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "value": {
-                    "type": "dict",
-                    "key": "str",
-                    "value": "str"
-                  }
-                },
-                "required": false
+                "required": true,
+                "description": null
               }
             }
           }
         },
-        "required": false
+        "required": false,
+        "description": null
       }
     }
   },
@@ -85,26 +78,25 @@
         "total_bindings": 3,
         "interfaces": {
           "Ethernet0/3": {
-            "vlan": {
+            "vlans": {
               "10": {
-                "mac": "02:00:00:00:00:12",
-                "ip": "192.0.2.12",
-                "lease": 86366,
-                "type": "dhcp-snooping"
-              }
-            },
-            "static": {
-              "10": {
-                "02:00:00:00:00:10": "192.0.2.10"
-              }
-            },
-            "additional": {
-              "10": {
-                "02:00:00:00:00:11/192.0.2.11": {
-                  "mac": "02:00:00:00:00:11",
-                  "ip": "192.0.2.11",
-                  "lease": 86345,
-                  "type": "dhcp-snooping"
+                "02:00:00:00:00:12": {
+                  "192.0.2.12": {
+                    "type": "dhcp-snooping",
+                    "lease": 86366
+                  }
+                },
+                "02:00:00:00:00:10": {
+                  "192.0.2.10": {
+                    "type": "static",
+                    "lease": "infinite"
+                  }
+                },
+                "02:00:00:00:00:11": {
+                  "192.0.2.11": {
+                    "type": "dhcp-snooping",
+                    "lease": 86345
+                  }
                 }
               }
             }

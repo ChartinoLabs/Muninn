@@ -8,24 +8,29 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "Interface name.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Policy direction, such as `input` or `output`.",
             "value": {
               "name": "Policy",
               "fields": {
                 "installed": {
                   "type": "bool",
-                  "required": true
+                  "required": true,
+                  "description": null
                 },
                 "name": {
                   "type": "str",
-                  "required": false
+                  "required": false,
+                  "description": null
                 },
                 "classes": {
                   "type": {
                     "type": "dict",
                     "key": "str",
+                    "key_description": "Class map name.",
                     "value": {
                       "name": "ClassStats",
                       "fields": {
@@ -33,83 +38,106 @@
                           "type": {
                             "type": "dict",
                             "key": "str",
+                            "key_description": "Counter name.",
                             "value": {
                               "name": "Traffic",
                               "fields": {
                                 "packets": {
                                   "type": "int",
-                                  "required": true
+                                  "required": true,
+                                  "description": null
                                 },
                                 "bytes": {
                                   "type": "int",
-                                  "required": true
+                                  "required": true,
+                                  "description": null
                                 },
                                 "rate_kbps": {
                                   "type": "int",
-                                  "required": false
+                                  "required": false,
+                                  "description": null
                                 }
                               }
                             }
                           },
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "wred_curves": {
                           "type": {
                             "type": "dict",
                             "key": "str",
+                            "key_description": "WRED curve number.",
                             "value": {
                               "type": "dict",
                               "key": "str",
+                              "key_description": "Counter name.",
                               "value": {
                                 "type": "ref",
                                 "name": "Traffic"
                               }
                             }
                           },
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "instantaneous_queue_packets": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "details": {
                           "type": "str",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "queue_id": {
-                          "type": "int | str",
-                          "required": false
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "str"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
                         },
                         "queue_lengths": {
                           "type": {
                             "type": "dict",
                             "key": "str",
+                            "key_description": "Queue length measure, such as `high_watermark`.",
                             "value": {
                               "name": "QueueLength",
                               "fields": {
                                 "bytes": {
                                   "type": "int",
-                                  "required": true
+                                  "required": true,
+                                  "description": null
                                 },
                                 "milliseconds": {
                                   "type": "int",
-                                  "required": true
+                                  "required": true,
+                                  "description": null
                                 }
                               }
                             }
                           },
-                          "required": false
+                          "required": false,
+                          "description": null
                         }
                       }
                     }
                   },
-                  "required": false
+                  "required": false,
+                  "description": null
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },

@@ -8,12 +8,15 @@
         "type": {
           "type": "dict",
           "key": "str",
+          "key_description": "VRF name.",
           "value": {
             "type": "dict",
             "key": "str",
+            "key_description": "Multicast group address or prefix.",
             "value": {
               "type": "dict",
               "key": "str",
+              "key_description": "Multicast source address or `*` for any source.",
               "value": {
                 "name": "Entry",
                 "fields": {
@@ -22,19 +25,23 @@
                       "type": "list",
                       "items": "str"
                     },
-                    "required": false
+                    "required": false,
+                    "description": null
                   },
                   "flag_mask": {
                     "type": "str",
-                    "required": false
+                    "required": false,
+                    "description": null
                   },
                   "oif_ic_count": {
                     "type": "int",
-                    "required": false
+                    "required": false,
+                    "description": null
                   },
                   "oif_a_count": {
                     "type": "int",
-                    "required": false
+                    "required": false,
+                    "description": null
                   },
                   "software": {
                     "type": {
@@ -42,47 +49,57 @@
                       "fields": {
                         "packets": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "packets_per_second": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "average_packet_size": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "kilobits_per_second": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "total": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "rpf_failed": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         },
                         "other_drops": {
                           "type": "int",
-                          "required": false
+                          "required": false,
+                          "description": null
                         }
                       }
                     },
-                    "required": false
+                    "required": false,
+                    "description": null
                   },
                   "hardware": {
                     "type": {
                       "type": "ref",
                       "name": "ForwardingCounts"
                     },
-                    "required": false
+                    "required": false,
+                    "description": null
                   },
                   "interfaces": {
                     "type": {
                       "type": "dict",
                       "key": "str",
+                      "key_description": "Interface name.",
                       "value": {
                         "name": "Item",
                         "fields": {
@@ -91,43 +108,58 @@
                               "type": "list",
                               "items": "str"
                             },
-                            "required": false
+                            "required": false,
+                            "description": null
                           },
                           "detail": {
                             "type": "str",
-                            "required": false
+                            "required": false,
+                            "description": null
                           },
                           "cef_adjacency_mac": {
                             "type": "str",
-                            "required": false
+                            "required": false,
+                            "description": null
                           },
                           "hw_packets": {
                             "type": "int",
-                            "required": false
+                            "required": false,
+                            "description": null
                           },
                           "fs_packets": {
                             "type": "int",
-                            "required": false
+                            "required": false,
+                            "description": null
                           },
                           "ps_packets": {
                             "type": "int",
-                            "required": false
+                            "required": false,
+                            "description": null
                           },
                           "rate_pps": {
-                            "type": "int | float",
-                            "required": false
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "float"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
                           }
                         }
                       }
                     },
-                    "required": true
+                    "required": false,
+                    "description": null
                   }
                 }
               }
             }
           }
         },
-        "required": true
+        "required": true,
+        "description": null
       }
     }
   },
@@ -202,7 +234,6 @@
           "red": {
             "224.0.0.0/4": {
               "*": {
-                "interfaces": {},
                 "flags": [
                   "C"
                 ],
@@ -248,7 +279,6 @@
             },
             "232.0.0.0/8": {
               "*": {
-                "interfaces": {},
                 "software": {
                   "packets": 0,
                   "packets_per_second": 0,
@@ -379,7 +409,6 @@
           "vrf21": {
             "224.0.0.0/4": {
               "*": {
-                "interfaces": {},
                 "flags": [
                   "C",
                   "HW"

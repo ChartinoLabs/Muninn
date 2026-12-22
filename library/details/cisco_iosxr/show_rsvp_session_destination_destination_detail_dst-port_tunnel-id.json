@@ -1,6 +1,169 @@
 {
   "os": "cisco_iosxr",
   "command": "show rsvp session destination <destination> detail dst-port <tunnel-id>",
-  "schema": null,
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "RSVP session type.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Destination IP address.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "Tunnel ID.",
+        "value": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Extended tunnel ID.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "psbs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rsbs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "requests": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lsps": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LSP ID.",
+                  "value": {
+                    "name": "Lsp",
+                    "fields": {
+                      "tunnel_name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "path": {
+                        "type": {
+                          "name": "Info",
+                          "fields": {
+                            "in_label": {
+                              "type": {
+                                "name": "Label",
+                                "fields": {
+                                  "interface": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "label": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "out_label": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Label"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "frr_out_label": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Label"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "incoming_address": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "explicit_route": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "record_route": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "tspec": {
+                              "type": {
+                                "name": "FlowSpec",
+                                "fields": {
+                                  "average_rate": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "burst": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "peak_rate": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "fspec": {
+                              "type": {
+                                "type": "ref",
+                                "name": "FlowSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "reservation": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Info"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "examples": []
 }
