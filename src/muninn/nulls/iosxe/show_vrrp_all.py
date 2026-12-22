@@ -46,13 +46,30 @@ class VrrpGroupEntryWithNulls(TypedDict):
     state_duration_secs: float | None
 
 
+class VrrpGroupContainerWithNulls(TypedDict):
+    """Schema for VRRP address families under a group."""
+
+    address_families: dict[
+        Annotated[
+            str,
+            SchemaDoc(text="Address family or `IPv4` when the group heading omits it."),
+        ],
+        VrrpGroupEntryWithNulls,
+    ]
+
+
+class VrrpInterfaceEntryWithNulls(TypedDict):
+    """Schema for VRRP groups under an interface."""
+
+    groups: dict[
+        Annotated[str, SchemaDoc(text="VRRP group number.")],
+        VrrpGroupContainerWithNulls,
+    ]
+
+
 class ShowVrrpAllResultWithNulls(TypedDict):
     """Schema for 'show vrrp all' parsed output."""
 
     interfaces: dict[
-        Annotated[str, SchemaDoc(text="Interface name.")],
-        dict[
-            Annotated[str, SchemaDoc(text="VRRP group number.")],
-            VrrpGroupEntryWithNulls,
-        ],
+        Annotated[str, SchemaDoc(text="Interface name.")], VrrpInterfaceEntryWithNulls
     ]

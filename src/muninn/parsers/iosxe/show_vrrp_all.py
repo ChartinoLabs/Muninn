@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe.show_vrrp import VrrpFamily, VrrpGroup
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -15,7 +16,6 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_vrrp_all import ShowVrrpAllResultWithNulls
 
 TrackId = Annotated[str, SchemaDoc("Tracked object number.")]
-VrrpGroup = Annotated[str, SchemaDoc("VRRP group number.")]
 
 
 class TrackObjectEntry(TypedDict):
@@ -50,10 +50,22 @@ class VrrpGroupEntry(TypedDict):
     state_duration_secs: NotRequired[float]
 
 
+class VrrpGroupContainer(TypedDict):
+    """Schema for VRRP address families under a group."""
+
+    address_families: dict[VrrpFamily, VrrpGroupEntry]
+
+
+class VrrpInterfaceEntry(TypedDict):
+    """Schema for VRRP groups under an interface."""
+
+    groups: dict[VrrpGroup, VrrpGroupContainer]
+
+
 class ShowVrrpAllResult(TypedDict):
     """Schema for 'show vrrp all' parsed output."""
 
-    interfaces: dict[InterfaceName, dict[VrrpGroup, VrrpGroupEntry]]
+    interfaces: dict[InterfaceName, VrrpInterfaceEntry]
 
 
 # Header line: "GigabitEthernet3.420 - Group 10" or with address family
@@ -293,12 +305,12 @@ class ShowVrrpAllParser(BaseParser[ShowVrrpAllResult, "ShowVrrpAllResultWithNull
             output: Raw CLI output from 'show vrrp all' command.
 
         Returns:
-            Parsed VRRP data keyed by interface and group number.
+            Parsed VRRP data keyed by interface, group, and address family.
 
         Raises:
             ValueError: If no VRRP entries found in output.
         """
-        interfaces: dict[str, dict[str, VrrpGroupEntry]] = {}
+        interfaces: dict[str, VrrpInterfaceEntry] = {}
         current_entry: VrrpGroupEntry | None = None
 
         for line in output.splitlines():
@@ -324,7 +336,7 @@ class ShowVrrpAllParser(BaseParser[ShowVrrpAllResult, "ShowVrrpAllResultWithNull
 
 
 def _start_new_entry(
-    interfaces: dict[str, dict[str, VrrpGroupEntry]],
+    interfaces: dict[str, VrrpInterfaceEntry],
     match: re.Match[str],
 ) -> VrrpGroupEntry:
     """Create a new VRRP group entry from a header match."""
@@ -338,9 +350,9 @@ def _start_new_entry(
     if af:
         entry["address_family"] = af
 
-    if interface not in interfaces:
-        interfaces[interface] = {}
-    interfaces[interface][group] = entry
+    groups = interfaces.setdefault(interface, VrrpInterfaceEntry(groups={}))["groups"]
+    container = groups.setdefault(group, VrrpGroupContainer(address_families={}))
+    container["address_families"][af or "IPv4"] = entry
     return entry
 
 

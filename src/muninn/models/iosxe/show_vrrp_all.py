@@ -48,12 +48,31 @@ class VrrpGroupEntryModel(MuninnModel):
     state_duration_secs: float | None = None
 
 
+class VrrpGroupContainerModel(MuninnModel):
+    """Schema for VRRP address families under a group."""
+
+    address_families: dict[
+        Annotated[
+            str,
+            SchemaDoc(text="Address family or `IPv4` when the group heading omits it."),
+        ],
+        VrrpGroupEntryModel,
+    ]
+
+
+class VrrpInterfaceEntryModel(MuninnModel):
+    """Schema for VRRP groups under an interface."""
+
+    groups: dict[
+        Annotated[str, SchemaDoc(text="VRRP group number.")], VrrpGroupContainerModel
+    ]
+
+
 class ShowVrrpAllModel(MuninnModel):
     """Schema for 'show vrrp all' parsed output."""
 
     interfaces: dict[
-        Annotated[str, SchemaDoc(text="Interface name.")],
-        dict[Annotated[str, SchemaDoc(text="VRRP group number.")], VrrpGroupEntryModel],
+        Annotated[str, SchemaDoc(text="Interface name.")], VrrpInterfaceEntryModel
     ]
 
     @classmethod
