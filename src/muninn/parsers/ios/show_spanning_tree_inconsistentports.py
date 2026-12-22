@@ -1,12 +1,13 @@
 """Parser for 'show spanning-tree inconsistentports' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,11 +27,14 @@ _COUNT_RE = re.compile(
 )
 
 
+GroupId = Annotated[str, SchemaDoc("Group prefix before the VLAN name, such as `G0`.")]
+
+
 class ShowSpanningTreeInconsistentPortsResult(TypedDict):
     """Schema for 'show spanning-tree inconsistentports' parsed output."""
 
-    vlans: NotRequired[dict[str, dict[str, str]]]
-    groups: NotRequired[dict[str, dict[str, dict[str, str]]]]
+    vlans: NotRequired[dict[VlanId, dict[InterfaceName, str]]]
+    groups: NotRequired[dict[GroupId, dict[VlanId, dict[InterfaceName, str]]]]
     inconsistent_count: NotRequired[int]
 
 

@@ -8,6 +8,7 @@ from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import DeviceId, LocalInterface
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,7 +27,7 @@ class LldpNeighborEntry(TypedDict):
 class ShowLldpNeighborsResult(TypedDict):
     """Schema for 'show lldp neighbors' parsed output."""
 
-    neighbors: dict[str, dict[str, LldpNeighborEntry]]
+    neighbors: dict[LocalInterface, dict[DeviceId, LldpNeighborEntry]]
     total_entries: int
 
 

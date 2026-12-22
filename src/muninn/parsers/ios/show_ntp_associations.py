@@ -1,11 +1,12 @@
 """Parser for 'show ntp associations' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -33,6 +34,9 @@ _TALLY_CODES: dict[str, str] = {
 _CONFIG_MARKER_CONFIGURED = "~"
 
 
+PeerAddress = Annotated[str, SchemaDoc("NTP peer address.")]
+
+
 class NtpPeerEntry(TypedDict):
     """Schema for a single NTP peer association entry on Cisco IOS/IOS-XE.
 
@@ -51,15 +55,15 @@ class NtpPeerEntry(TypedDict):
     stratum: int
     when_seconds: NotRequired[int]
     poll_seconds: int
-    reach: int
-    reach_raw: str
+    reach: Annotated[int, SchemaDoc("Reachability register decoded from octal.")]
+    reach_raw: Annotated[str, SchemaDoc("Reachability register as printed in octal.")]
     delay_ms: float
     offset_ms: float
     dispersion_ms: float
 
 
 # Parsed output keyed by peer address.
-ShowNtpAssociationsResult = dict[str, NtpPeerEntry]
+ShowNtpAssociationsResult = dict[PeerAddress, NtpPeerEntry]
 
 
 # Match NTP association lines.  IOS/IOS-XE prefixes each peer with a two-character

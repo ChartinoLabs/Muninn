@@ -1,11 +1,12 @@
 """Parser for 'show line' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -63,6 +64,10 @@ def _omit_placeholder(value: str) -> str | None:
     return None if value == _PLACEHOLDER else value
 
 
+TtyNumber = Annotated[str, SchemaDoc("TTY number.")]
+RangeStart = Annotated[str, SchemaDoc("First line number in the inactive range.")]
+
+
 class LineEntry(TypedDict):
     """Schema for a single line entry from 'show line'."""
 
@@ -74,7 +79,11 @@ class LineEntry(TypedDict):
     hardware_overruns: int
     software_overruns: int
     # IOS-XE only: a separate Line index column in addition to Tty.
-    line: NotRequired[int]
+    line: NotRequired[
+        Annotated[
+            int, SchemaDoc("Line number from the separate Line column on IOS-XE.")
+        ]
+    ]
     tx_speed: NotRequired[int]
     rx_speed: NotRequired[int]
     autobaud: NotRequired[str]
@@ -95,10 +104,10 @@ class InactiveLineRange(TypedDict):
 class ShowLineResult(TypedDict):
     """Schema for 'show line' parsed output."""
 
-    lines: dict[str, LineEntry]
+    lines: dict[TtyNumber, LineEntry]
     # IOS-XE only: the trailing ``Line(s) not in async mode ...`` block
     # captured as a dict of ranges keyed by the starting line number.
-    inactive_line_ranges: NotRequired[dict[str, InactiveLineRange]]
+    inactive_line_ranges: NotRequired[dict[RangeStart, InactiveLineRange]]
 
 
 def _build_entry(match: re.Match[str]) -> tuple[str, LineEntry]:

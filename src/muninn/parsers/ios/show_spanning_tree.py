@@ -1,11 +1,12 @@
 """Parser for 'show spanning-tree' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -30,6 +31,11 @@ _STATUS_MAP: dict[str, str] = {
     "lrn": "learning",
     "lis": "listening",
 }
+
+
+InstanceName = Annotated[
+    str, SchemaDoc("Spanning tree instance name including the VLAN or MST prefix.")
+]
 
 
 class InterfaceEntry(TypedDict):
@@ -78,13 +84,13 @@ class InstanceEntry(TypedDict):
     protocol: NotRequired[str]
     root_id: NotRequired[RootIdEntry]
     bridge_id: NotRequired[BridgeIdEntry]
-    interfaces: NotRequired[dict[str, InterfaceEntry]]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceEntry]]
 
 
 class ShowSpanningTreeResult(TypedDict):
     """Schema for 'show spanning-tree' parsed output."""
 
-    instances: dict[str, InstanceEntry]
+    instances: dict[InstanceName, InstanceEntry]
 
 
 # --- Regex patterns ---
@@ -343,7 +349,7 @@ class ShowSpanningTreeParser(
 class ShowSpanningTreeInterfaceResult(TypedDict):
     """One row per VLAN or MST instance on the requested port."""
 
-    instances: dict[str, InterfaceEntry]
+    instances: dict[InstanceName, InterfaceEntry]
 
 
 @register(OS.CISCO_IOS, r"show spanning-tree interface (?P<interface>\S+)")

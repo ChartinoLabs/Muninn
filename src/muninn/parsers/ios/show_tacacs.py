@@ -1,15 +1,19 @@
 """Parser for 'show tacacs' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_tacacs import ShowTacacsResultWithNulls
+
+
+ServerAddress = Annotated[str, SchemaDoc("TACACS+ server address or hostname.")]
 
 
 class TacacsServerEntry(TypedDict):
@@ -33,7 +37,7 @@ class TacacsServerEntry(TypedDict):
 class ShowTacacsResult(TypedDict):
     """Schema for 'show tacacs' parsed output."""
 
-    servers: dict[str, TacacsServerEntry]
+    servers: dict[ServerAddress, TacacsServerEntry]
 
 
 # Matches the server block header

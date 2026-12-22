@@ -1,11 +1,12 @@
 """Parser for 'show standby brief' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -35,27 +36,34 @@ _CONTINUATION_RE = re.compile(r"^\s{10,}(?P<virtual_ip>\S+)\s*$")
 _UNKNOWN_VALUE = "unknown"
 
 
+GroupNumber = Annotated[str, SchemaDoc("HSRP group number.")]
+
+
 class HsrpGroupEntry(TypedDict):
     """Schema for a single HSRP group entry."""
 
     priority: int
     preempt: bool
     state: str
-    active: NotRequired[str]
-    standby: NotRequired[str]
+    active: NotRequired[
+        Annotated[str, SchemaDoc("Active router's IP address or `local`.")]
+    ]
+    standby: NotRequired[
+        Annotated[str, SchemaDoc("Standby router's IP address or `local`.")]
+    ]
     virtual_ip: NotRequired[str]
 
 
 class HsrpInterfaceBriefEntry(TypedDict):
     """HSRP groups keyed by group number under one interface."""
 
-    groups: dict[str, HsrpGroupEntry]
+    groups: dict[GroupNumber, HsrpGroupEntry]
 
 
 class ShowStandbyBriefResult(TypedDict):
     """Schema for 'show standby brief' parsed output."""
 
-    interfaces: dict[str, HsrpInterfaceBriefEntry]
+    interfaces: dict[InterfaceName, HsrpInterfaceBriefEntry]
 
 
 def _is_known(value: str | None) -> bool:

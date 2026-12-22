@@ -1,15 +1,21 @@
 """Parser for 'show power status' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_power_status import ShowPowerStatusResultWithNulls
+
+
+SupplyName = Annotated[
+    str, SchemaDoc("Power supply or sub-supply label, such as `PS1` or `PS1-1`.")
+]
 
 
 class PowerSupplyEntry(TypedDict):
@@ -25,7 +31,7 @@ class PowerSupplyEntry(TypedDict):
 class ShowPowerStatusResult(TypedDict):
     """Schema for 'show power status' parsed output."""
 
-    supplies: dict[str, PowerSupplyEntry]
+    supplies: dict[SupplyName, PowerSupplyEntry]
 
 
 # Main power supply line with model, type, status, and optional fan/inline columns.

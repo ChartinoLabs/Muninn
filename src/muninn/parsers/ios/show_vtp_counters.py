@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -57,7 +58,7 @@ class ShowVtpCountersResult(TypedDict):
     config_revision_errors: int
     config_digest_errors: int
     v1_summary_errors: int
-    pruning: NotRequired[dict[str, VtpPruningEntry]]
+    pruning: NotRequired[dict[InterfaceName, VtpPruningEntry]]
 
 
 _REQUIRED_STATS_FIELDS = (

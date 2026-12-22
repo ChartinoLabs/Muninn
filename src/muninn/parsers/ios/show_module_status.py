@@ -1,15 +1,19 @@
 """Parser for 'show module status' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_module_status import ShowModuleStatusResultWithNulls
+
+
+ModuleNumber = Annotated[str, SchemaDoc("Module number.")]
 
 
 class ModuleStatusEntry(TypedDict):
@@ -25,7 +29,7 @@ class ModuleStatusEntry(TypedDict):
 class ShowModuleStatusResult(TypedDict):
     """Schema for 'show module status' parsed output."""
 
-    modules: dict[str, ModuleStatusEntry]
+    modules: dict[ModuleNumber, ModuleStatusEntry]
 
 
 def _normalize(value: str | None) -> str | None:

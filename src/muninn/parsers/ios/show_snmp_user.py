@@ -1,15 +1,19 @@
 """Parser for 'show snmp user' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_snmp_user import ShowSnmpUserResultWithNulls
+
+
+UserName = Annotated[str, SchemaDoc("SNMP username.")]
 
 
 class SnmpUserEntry(TypedDict):
@@ -27,7 +31,7 @@ class SnmpUserEntry(TypedDict):
 class ShowSnmpUserResult(TypedDict):
     """Schema for 'show snmp user' parsed output."""
 
-    users: dict[str, SnmpUserEntry]
+    users: dict[UserName, SnmpUserEntry]
 
 
 _USER_NAME_PATTERN = re.compile(r"^User\s+name:\s+(?P<user_name>\S+)")

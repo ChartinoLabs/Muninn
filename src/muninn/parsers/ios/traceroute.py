@@ -1,12 +1,13 @@
 """Parser for 'traceroute' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -25,6 +26,10 @@ _VRF_RE = re.compile(r"\(([^/]+)/(\d+),\s+([^/]+)/(\d+)\)")
 _PROBE_RTT_RE = re.compile(r"(\d+)\s+msec")
 
 
+ProbeNumber = Annotated[str, SchemaDoc("Probe number within the hop, starting at 1.")]
+HopNumber = Annotated[str, SchemaDoc("Hop number.")]
+
+
 class MplsLabel(TypedDict):
     """Schema for an MPLS label entry."""
 
@@ -36,7 +41,7 @@ class ProbeEntry(TypedDict):
     """Schema for a single traceroute probe result."""
 
     address: NotRequired[str]
-    rtt: NotRequired[float]
+    rtt: NotRequired[Annotated[float, SchemaDoc("Round-trip time in milliseconds.")]]
     mpls_label: NotRequired[MplsLabel]
     mpls_labels: NotRequired[list[int]]
     mpls_exp: NotRequired[int]
@@ -52,7 +57,7 @@ class ProbeEntry(TypedDict):
 class HopEntry(TypedDict):
     """Schema for a single traceroute hop."""
 
-    probes: dict[str, ProbeEntry]
+    probes: dict[ProbeNumber, ProbeEntry]
 
 
 class TracerouteResult(TypedDict):
@@ -60,7 +65,7 @@ class TracerouteResult(TypedDict):
 
     destination_address: str
     destination_host: NotRequired[str]
-    hops: dict[str, HopEntry]
+    hops: dict[HopNumber, HopEntry]
 
 
 def _responder(match: re.Match[str]) -> ProbeEntry:

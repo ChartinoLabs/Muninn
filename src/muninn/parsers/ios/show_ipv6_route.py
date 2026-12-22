@@ -1,11 +1,12 @@
 """Parser for 'show ipv6 route' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -31,7 +32,10 @@ _VIA_RE = re.compile(r"^\s+via\s+(.+?)\s*$")
 class NextHopEntry(TypedDict):
     """Schema for a single next-hop entry."""
 
-    type: str
+    type: Annotated[
+        str,
+        SchemaDoc("Next-hop type, either `via`, `directly connected` or `receive`."),
+    ]
     next_hop: NotRequired[str]
     interface: NotRequired[str]
     next_hop_vrf: NotRequired[str]
@@ -54,7 +58,7 @@ class ShowIpv6RouteResult(TypedDict):
 
     vrf: NotRequired[str]
     entry_count: NotRequired[int]
-    routes: NotRequired[dict[str, RouteEntry]]
+    routes: NotRequired[dict[Prefix, RouteEntry]]
 
 
 def _parse_via(via_text: str) -> NextHopEntry:

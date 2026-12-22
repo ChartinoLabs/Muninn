@@ -1,21 +1,28 @@
 """Parser for 'show snmp view' command on IOS."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_snmp_view import ShowSnmpViewResultWithNulls
 
 
+Subtree = Annotated[str, SchemaDoc("MIB subtree identifier.")]
+ViewName = Annotated[str, SchemaDoc("SNMP view name.")]
+
+
 class SubtreeEntry(TypedDict):
     """Schema for a single subtree within an SNMP view."""
 
-    type: str
+    type: Annotated[
+        str, SchemaDoc("Whether the view includes or excludes the subtree.")
+    ]
     storage_type: str
     status: str
     mask: NotRequired[str]
@@ -24,13 +31,13 @@ class SubtreeEntry(TypedDict):
 class ViewEntry(TypedDict):
     """Schema for a single SNMP view, keyed by subtree OID/name."""
 
-    subtrees: dict[str, SubtreeEntry]
+    subtrees: dict[Subtree, SubtreeEntry]
 
 
 class ShowSnmpViewResult(TypedDict):
     """Schema for 'show snmp view' parsed output."""
 
-    views: dict[str, ViewEntry]
+    views: dict[ViewName, ViewEntry]
 
 
 _ENTRY_RE = re.compile(

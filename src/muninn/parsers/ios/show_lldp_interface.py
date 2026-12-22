@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -26,7 +27,7 @@ class ShowLldpInterfaceResult(TypedDict):
     """Schema for 'show lldp interface' parsed output."""
 
     lldp_enabled: bool
-    interfaces: dict[str, InterfaceEntry]
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 # GigabitEthernet1/0/1:

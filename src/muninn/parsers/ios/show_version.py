@@ -1,11 +1,12 @@
 """Parser for 'show version' command on IOS/IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
+from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -13,6 +14,12 @@ if TYPE_CHECKING:
 
 # --- Constants ---
 BYTES_PER_KB = 1024
+
+
+InterfaceType = Annotated[
+    str, SchemaDoc("Interface type in lowercase with words separated by underscores.")
+]
+SwitchNumber = Annotated[str, SchemaDoc("Switch number.")]
 
 
 class MemoryEntry(TypedDict):
@@ -67,8 +74,8 @@ class ShowVersionResult(TypedDict):
     mac_address: NotRequired[str]
     model_number: NotRequired[str]
     motherboard_serial: NotRequired[str]
-    interfaces: NotRequired[dict[str, int]]
-    switch_stack: NotRequired[dict[str, SwitchStackEntry]]
+    interfaces: NotRequired[dict[InterfaceType, int]]
+    switch_stack: NotRequired[dict[SwitchNumber, SwitchStackEntry]]
     config_register_next: NotRequired[str]
 
 
