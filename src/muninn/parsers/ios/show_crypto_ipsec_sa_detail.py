@@ -23,10 +23,6 @@ LocalIdentity = Annotated[
 RemoteIdentity = Annotated[
     str, SchemaDoc("Remote traffic selector in address/mask/protocol/port order.")
 ]
-FieldLabel = Annotated[
-    str,
-    SchemaDoc("Text before the first colon on an IPsec detail line or `interface`."),
-]
 
 
 class EspAssociation(TypedDict):
@@ -44,12 +40,14 @@ class EspAssociation(TypedDict):
     volume_rekey_disabled: NotRequired[bool]
     iv_size_bytes: NotRequired[int]
     replay_detection_support: NotRequired[str]
+    replay_window_size: NotRequired[int]
     status: NotRequired[str]
 
 
 class Selector(TypedDict):
     """Traffic selected by a local and remote identity."""
 
+    replay_window_size: NotRequired[int]
     peer: NotRequired[str]
     port: NotRequired[int]
     action: NotRequired[str]
@@ -72,11 +70,19 @@ class Selector(TypedDict):
 SelectorTable = dict[LocalIdentity, dict[RemoteIdentity, Selector]]
 
 
-class ShowCryptoIpsecSaDetailResult(TypedDict):
-    """Legacy interface fields and complete per-interface traffic selectors."""
+class InterfaceEntry(TypedDict):
+    """IPsec configuration and traffic selectors for one interface."""
 
-    interfaces: dict[InterfaceName, dict[FieldLabel, str]]
-    selectors: NotRequired[dict[InterfaceName, SelectorTable]]
+    crypto_map: NotRequired[str]
+    local_address: NotRequired[str]
+    protected_vrf: NotRequired[str]
+    selectors: NotRequired[SelectorTable]
+
+
+class ShowCryptoIpsecSaDetailResult(TypedDict):
+    """IPsec associations grouped by interface."""
+
+    interfaces: dict[InterfaceName, InterfaceEntry]
 
 
 _SYSLOG = re.compile(r"%[\w-]+-\d-[\w-]+:")
@@ -89,6 +95,8 @@ _CONNECTION = re.compile(
     r"conn id: (\d+), flow_id: (\S+), sibling_flags (\S+), crypto map: ([^,]+)"
     r"(?:, initiator : (True|False))?"
 )
+_MAP = re.compile(r"Crypto map tag: (.+?), local addr (\S+)")
+_WINDOW = re.compile(r"replay window size: (\d+)$")
 _SECTION = re.compile(r"(inbound|outbound) (esp|ah|pcp) sas:")
 
 
@@ -116,10 +124,18 @@ def _esp_field(line: str, sa: EspAssociation) -> None:
         sa["volume_rekey_disabled"] = True
     elif match := re.fullmatch(r"IV size: (\d+) bytes", line):
         sa["iv_size_bytes"] = int(match[1])
-    elif match := re.match(r"replay detection support: (\S+)", line):
-        sa["replay_detection_support"] = match[1]
     elif match := re.fullmatch(r"Status: (.+)", line):
         sa["status"] = match[1]
+    else:
+        _esp_replay(line, sa)
+
+
+def _esp_replay(line: str, sa: EspAssociation) -> None:
+    """The window size may follow the support flag or occupy its own line."""
+    if match := re.match(r"replay detection support: (\S+)", line):
+        sa["replay_detection_support"] = match[1]
+    if window := _WINDOW.search(line):
+        sa["replay_window_size"] = int(window[1])
 
 
 def _selector_field(line: str, selector: Selector) -> None:
@@ -131,6 +147,8 @@ def _selector_field(line: str, selector: Selector) -> None:
         flags = match[2].removesuffix(",")
         if flags:
             selector["flags"] = flags
+    elif match := _WINDOW.fullmatch(line):
+        selector["replay_window_size"] = int(match[1])
     elif counters := _COUNTER.findall(line):
         selector.setdefault("counters", {}).update(
             {_ERROR_KEYS.get(label, label): int(count) for label, count in counters}
@@ -192,18 +210,40 @@ def _parse_selector(lines: list[str], table: SelectorTable) -> None:
         else:
             _selector_field(line, selector)
     if local and remote:
-        table.setdefault(local, {})[remote] = selector
+        peers = table.setdefault(local, {})
+        if remote in peers:
+            msg = f"Duplicate IPsec selector {local} -> {remote}"
+            raise ValueError(msg)
+        peers[remote] = selector
 
 
-def _interface_fields(lines: list[str], iface: str) -> dict[str, str]:
-    """Preserve the original last-value view for existing consumers."""
-    fields = {}
-    for line in lines:
-        if ":" in line and not line.lower().startswith(("inbound ", "outbound ")):
-            key, value = line.split(":", 1)
-            fields[key.strip()] = value.strip()
-    fields["interface"] = iface
-    return fields
+def _parse_interface(lines: list[str], entry: InterfaceEntry) -> None:
+    """Keep shared header values and parse each protected VRF block separately."""
+    starts = []
+    for i, line in enumerate(lines):
+        if match := _MAP.fullmatch(line):
+            if "crypto_map" in entry and (
+                entry["crypto_map"] != match[1]
+                or entry.get("local_address") != match[2]
+            ):
+                msg = "Conflicting IPsec crypto maps or local addresses"
+                raise ValueError(msg)
+            entry["crypto_map"] = match[1]
+            entry["local_address"] = match[2]
+        elif line.startswith("protected vrf:"):
+            starts.append(i)
+            vrf = line.removeprefix("protected vrf:").strip()
+            if vrf and vrf != "(none)":
+                if entry.get("protected_vrf", vrf) != vrf:
+                    msg = "Conflicting protected VRFs"
+                    raise ValueError(msg)
+                entry["protected_vrf"] = vrf
+
+    table = entry.get("selectors", {})
+    for start, end in zip(starts, [*starts[1:], len(lines)], strict=False):
+        _parse_selector(lines[start + 1 : end], table)
+    if table:
+        entry["selectors"] = table
 
 
 @register(OS.CISCO_IOSXE, "show crypto ipsec sa")
@@ -221,13 +261,12 @@ class ShowCryptoIpsecSaDetailParser(
     @classmethod
     def parse(cls, output: str) -> ShowCryptoIpsecSaDetailResult:
         """Parse IPsec associations grouped by traffic selector."""
-        interfaces: dict[str, dict[str, str]] = {}
-        selectors: dict[str, SelectorTable] = {}
+        interfaces: dict[str, InterfaceEntry] = {}
         for block in re.split(r"(?im)^interface:[ \t]+", output)[1:]:
             name, _, body = block.partition("\n")
             if not name.strip():
                 continue
-            iface = name.strip()
+            iface = canonical_interface_name(name.strip(), os=OS.CISCO_IOS)
             lines = [
                 line
                 for line in map(str.strip, body.splitlines())
@@ -235,20 +274,8 @@ class ShowCryptoIpsecSaDetailParser(
                 and not _SYSLOG.search(line)
                 and not _PROMPT_OR_ECHO.fullmatch(line)
             ]
-            # Retain printed interface names and labels even on partial captures.
-            interfaces[iface] = _interface_fields(lines, iface)
-            table: SelectorTable = {}
-            starts = [
-                i for i, line in enumerate(lines) if line.startswith("protected vrf:")
-            ]
-            for start, end in zip(starts, [*starts[1:], len(lines)], strict=False):
-                _parse_selector(lines[start + 1 : end], table)
-            if table:
-                selectors[canonical_interface_name(iface, os=OS.CISCO_IOS)] = table
+            _parse_interface(lines, interfaces.setdefault(iface, {}))
         if not interfaces:
             msg = "No IPsec SA interface sections parsed"
             raise ValueError(msg)
-        result = ShowCryptoIpsecSaDetailResult(interfaces=interfaces)
-        if selectors:
-            result["selectors"] = selectors
-        return result
+        return ShowCryptoIpsecSaDetailResult(interfaces=interfaces)

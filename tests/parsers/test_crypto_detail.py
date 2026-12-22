@@ -11,7 +11,7 @@ _FIXTURES = Path(__file__).parent
 
 @pytest.mark.parametrize("os", ["ios", "iosxe"])
 def test_ipsec_interface_fields(runtime: Muninn, os: str) -> None:
-    """Keep extended device values regardless of structured selector parsing."""
+    """Keep named VRFs, DH groups and both forms of replay window size."""
     raw = (
         _FIXTURES / "iosxe/show_crypto_ipsec_sa_detail/002_esn/input.txt"
     ).read_text()
@@ -20,15 +20,19 @@ def test_ipsec_interface_fields(runtime: Muninn, os: str) -> None:
         "replay detection support: Y",
         "replay detection support: Y  replay window size: 1024",
     )
-    raw += "\nreplay window size: 1024\n"
+    raw = raw.replace("protected vrf: (none)", "protected vrf: blue")
+    raw += "\nreplay window size: 512\n"
     command = "show crypto ipsec sa detail"
     result = runtime.parse(os, command, raw)
     fields = result["interfaces"]["Tunnel2"]
-    assert fields["replay window size"] == "1024"
-    assert fields["PFS (Y/N)"] == "Y, DH group: group14"
-    assert fields["replay detection support"] == "Y  replay window size: 1024"
+    assert fields["protected_vrf"] == "blue"
     identity = "(0.0.0.0/0.0.0.0/0/0)"
-    selector = result["selectors"]["Tunnel2"][identity][identity]
+    selector = fields["selectors"][identity][identity]
+    assert selector["replay_window_size"] == 512
+    for key in ("inbound_esp_sas", "outbound_esp_sas"):
+        sa = next(iter(selector[key].values()))
+        assert sa["replay_detection_support"] == "Y"
+        assert sa["replay_window_size"] == 1024
     assert selector["dh_group"] == "group14"
     assert selector["pfs"] == "Y"
     noise = (
