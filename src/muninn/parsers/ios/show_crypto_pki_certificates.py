@@ -236,7 +236,10 @@ class ShowCryptoPkiCertificatesParser(
         for block_lines in blocks:
             entry = _parse_certificate_block(block_lines)
             if entry is not None and (name := _extract_trustpoint(entry)):
-                trustpoints.setdefault(name, {})[block_lines[0]] = entry
+                certificates = trustpoints.setdefault(name, {})
+                if certificates.setdefault(block_lines[0], entry) != entry:
+                    msg = f"Two certificates of one type for {name}: {block_lines[0]}"
+                    raise ValueError(msg)
 
         if not trustpoints:
             msg = "No PKI certificate entries found in output"

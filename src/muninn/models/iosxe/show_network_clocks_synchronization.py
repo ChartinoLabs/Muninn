@@ -17,6 +17,8 @@ class NetworkClockInterfaceRowModel(MuninnModel):
 
     interface: str
     selected: bool
+    force_selected: bool | None = None
+    manually_switched: bool | None = None
     sig_type: str | None = None
     mode_ql: str
     prio: int

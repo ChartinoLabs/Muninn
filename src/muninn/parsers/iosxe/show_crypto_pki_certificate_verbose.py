@@ -493,9 +493,11 @@ class ShowCryptoPkiCertificateVerboseParser(
             cert_type, entry = result
             tp_name = _extract_trustpoint(entry)
             if tp_name:
-                trustpoints.setdefault(tp_name, {})[cert_type] = cast(
-                    CertificateEntry, entry
-                )
+                certificate = cast(CertificateEntry, entry)
+                certificates = trustpoints.setdefault(tp_name, {})
+                if certificates.setdefault(cert_type, certificate) != certificate:
+                    msg = f"Two certificates of one type for {tp_name}: {cert_type}"
+                    raise ValueError(msg)
 
         if not trustpoints:
             msg = "No PKI certificate entries found in output"
