@@ -154,6 +154,26 @@
                         "required": false,
                         "description": null
                       },
+                      "dr_router_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dr_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bdr_router_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bdr_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "bfd_enabled": {
                         "type": "bool",
                         "required": false,
@@ -698,6 +718,290 @@
                 },
                 "multi_area_interface_count": 0,
                 "sr_mpls_forwarding_enabled": false,
+                "adjacency_hold_timer_expired_last": "Never",
+                "exchange_timer_expired_last": "Never"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Broadcast link as BDR, with an administratively down interface",
+      "input": "Wed Dec 23 16:50:13.072 UTC\n\nInterfaces for OSPF 1\n\nLoopback110 is up, line protocol is up \n  Internet Address 10.101.0.1/32, Area 0, SID 0, Strict-SPF SID 0\n  Label stack Primary label 0 Backup label 0 SRTE label 0\n  Process ID 1, Router ID 10.101.0.1, Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nGigabitEthernet0/0/0/0.100 is up, line protocol is up \n  Internet Address 10.100.0.1/24, Area 0, SID 0, Strict-SPF SID 0\n  Label stack Primary label 0 Backup label 0 SRTE label 0\n  Process ID 1, Router ID 10.101.0.1, Network Type BROADCAST, Cost: 1\n  Transmit Delay is 1 sec, State BDR, Priority 1, MTU 1500, MaxPktSz 1500\n  Forward reference No, Unnumbered no,  Bandwidth 1000000 \n  RIB LC sync Yes\n  BFD enabled, BFD interval 150 msec, BFD multiplier 3, Mode: Default\n  Designated Router (ID) 10.101.0.2, Interface address 10.100.0.2\n  Backup Designated router (ID) 10.101.0.1, Interface address 10.100.0.1\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:06:145\n  Index 2/2, flood queue length 0\n  Next 0(0)/0(0)\n  Last flood scan length is 1, maximum is 1\n  Last flood scan time is 0 msec, maximum is 0 msec\n  LS Ack List: current length 0, high water mark 1\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 10.101.0.2  (Designated Router)\n  Suppress hello for 0 neighbor(s)\n  Multi-area interface Count is 0\n  Segment Routing Forwarding MPLS enabled: Yes\n  Adjacency hold timer expired last : Never\n  Exchange timer expired last : Never\nGigabitEthernet0/0/0/0.200 is administratively down, line protocol is down \n  Internet Address 10.200.0.1/30, Area 0, SID 0, Strict-SPF SID 0\n  Label stack Primary label 0 Backup label 0 SRTE label 0\n  Process ID 1, Router ID 10.101.0.1, Network Type POINT_TO_POINT, Cost: 1\n  Transmit Delay is 1 sec, State DOWN, MTU 1500, MaxPktSz 1500\n  Forward reference No, Unnumbered no, \n  RIB LC sync Yes\n  BFD enabled, BFD interval 150 msec, BFD multiplier 3, Mode: Default\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  Index 0/0, flood queue length 0\n  Next 0(0)/0(0)\n  Last flood scan length is 1, maximum is 1\n  Last flood scan time is 0 msec, maximum is 0 msec\n  LS Ack List: current length 0, high water mark 1\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\n  Multi-area interface Count is 0\n  Segment Routing Forwarding MPLS enabled: Yes\n  Adjacency hold timer expired last : Never\n  Exchange timer expired last : Never\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "interfaces": {
+              "Loopback110": {
+                "status": "up",
+                "line_protocol": "up",
+                "ip_address": "10.101.0.1/32",
+                "area": "0",
+                "sid": 0,
+                "strict_spf_sid": 0,
+                "label_stack": {
+                  "primary_label": 0,
+                  "backup_label": 0,
+                  "srte_label": 0
+                },
+                "router_id": "10.101.0.1",
+                "network_type": "LOOPBACK",
+                "cost": 1,
+                "stub_host": true
+              },
+              "GigabitEthernet0/0/0/0.100": {
+                "status": "up",
+                "line_protocol": "up",
+                "ip_address": "10.100.0.1/24",
+                "area": "0",
+                "sid": 0,
+                "strict_spf_sid": 0,
+                "label_stack": {
+                  "primary_label": 0,
+                  "backup_label": 0,
+                  "srte_label": 0
+                },
+                "router_id": "10.101.0.1",
+                "network_type": "BROADCAST",
+                "cost": 1,
+                "transmit_delay": 1,
+                "state": "BDR",
+                "priority": 1,
+                "mtu": 1500,
+                "max_packet_size": 1500,
+                "forward_reference": false,
+                "unnumbered": false,
+                "bandwidth": 1000000,
+                "rib_lc_sync": true,
+                "bfd_enabled": true,
+                "bfd_interval_msec": 150,
+                "bfd_multiplier": 3,
+                "bfd_mode": "Default",
+                "dr_router_id": "10.101.0.2",
+                "dr_address": "10.100.0.2",
+                "bdr_router_id": "10.101.0.1",
+                "bdr_address": "10.100.0.1",
+                "hello_interval": 10,
+                "dead_interval": 40,
+                "wait_interval": 40,
+                "retransmit_interval": 5,
+                "hello_due_in": "00:00:06:145",
+                "flood_stats": {
+                  "index": "2/2",
+                  "queue_length": 0,
+                  "next": "0(0)/0(0)",
+                  "last_scan_length": 1,
+                  "max_scan_length": 1,
+                  "last_scan_time_msec": 0,
+                  "max_scan_time_msec": 0
+                },
+                "ls_ack_list": {
+                  "current_length": 0,
+                  "high_water_mark": 1
+                },
+                "neighbor_count": 1,
+                "adjacent_neighbor_count": 1,
+                "neighbors": [
+                  "10.101.0.2"
+                ],
+                "suppress_hello_count": 0,
+                "multi_area_interface_count": 0,
+                "sr_mpls_forwarding_enabled": true,
+                "adjacency_hold_timer_expired_last": "Never",
+                "exchange_timer_expired_last": "Never"
+              },
+              "GigabitEthernet0/0/0/0.200": {
+                "status": "administratively down",
+                "line_protocol": "down",
+                "ip_address": "10.200.0.1/30",
+                "area": "0",
+                "sid": 0,
+                "strict_spf_sid": 0,
+                "label_stack": {
+                  "primary_label": 0,
+                  "backup_label": 0,
+                  "srte_label": 0
+                },
+                "router_id": "10.101.0.1",
+                "network_type": "POINT_TO_POINT",
+                "cost": 1,
+                "transmit_delay": 1,
+                "state": "DOWN",
+                "mtu": 1500,
+                "max_packet_size": 1500,
+                "forward_reference": false,
+                "unnumbered": false,
+                "rib_lc_sync": true,
+                "bfd_enabled": true,
+                "bfd_interval_msec": 150,
+                "bfd_multiplier": 3,
+                "bfd_mode": "Default",
+                "hello_interval": 10,
+                "dead_interval": 40,
+                "wait_interval": 40,
+                "retransmit_interval": 5,
+                "flood_stats": {
+                  "index": "0/0",
+                  "queue_length": 0,
+                  "next": "0(0)/0(0)",
+                  "last_scan_length": 1,
+                  "max_scan_length": 1,
+                  "last_scan_time_msec": 0,
+                  "max_scan_time_msec": 0
+                },
+                "ls_ack_list": {
+                  "current_length": 0,
+                  "high_water_mark": 1
+                },
+                "neighbor_count": 0,
+                "adjacent_neighbor_count": 0,
+                "suppress_hello_count": 0,
+                "multi_area_interface_count": 0,
+                "sr_mpls_forwarding_enabled": true,
+                "adjacency_hold_timer_expired_last": "Never",
+                "exchange_timer_expired_last": "Never"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Broadcast link as DR",
+      "input": "Wed Dec 23 16:50:29.180 UTC\n\nInterfaces for OSPF 1\n\nLoopback110 is up, line protocol is up \n  Internet Address 10.101.0.2/32, Area 0, SID 0, Strict-SPF SID 0\n  Label stack Primary label 0 Backup label 0 SRTE label 0\n  Process ID 1, Router ID 10.101.0.2, Network Type LOOPBACK, Cost: 1\n  Loopback interface is treated as a stub Host\nGigabitEthernet0/0/0/0.100 is up, line protocol is up \n  Internet Address 10.100.0.2/24, Area 0, SID 0, Strict-SPF SID 0\n  Label stack Primary label 0 Backup label 0 SRTE label 0\n  Process ID 1, Router ID 10.101.0.2, Network Type BROADCAST, Cost: 1\n  Transmit Delay is 1 sec, State DR, Priority 1, MTU 1500, MaxPktSz 1500\n  Forward reference No, Unnumbered no,  Bandwidth 1000000 \n  RIB LC sync Yes\n  BFD enabled, BFD interval 150 msec, BFD multiplier 3, Mode: Default\n  Designated Router (ID) 10.101.0.2, Interface address 10.100.0.2\n  Backup Designated router (ID) 10.101.0.1, Interface address 10.100.0.1\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:07:560\n  Index 2/2, flood queue length 0\n  Next 0(0)/0(0)\n  Last flood scan length is 1, maximum is 1\n  Last flood scan time is 0 msec, maximum is 0 msec\n  LS Ack List: current length 0, high water mark 1\n  Neighbor Count is 1, Adjacent neighbor count is 1\n    Adjacent with neighbor 10.101.0.1  (Backup Designated Router)\n  Suppress hello for 0 neighbor(s)\n  Multi-area interface Count is 0\n  Segment Routing Forwarding MPLS enabled: Yes\n  Adjacency hold timer expired last : Never\n  Exchange timer expired last : Never\nGigabitEthernet0/0/0/0.200 is up, line protocol is up \n  Internet Address 10.200.0.2/30, Area 0, SID 0, Strict-SPF SID 0\n  Label stack Primary label 0 Backup label 0 SRTE label 0\n  Process ID 1, Router ID 10.101.0.2, Network Type POINT_TO_POINT, Cost: 1\n  Transmit Delay is 1 sec, State POINT_TO_POINT, MTU 1500, MaxPktSz 1500\n  Forward reference No, Unnumbered no,  Bandwidth 1000000 \n  RIB LC sync Yes\n  BFD enabled, BFD interval 150 msec, BFD multiplier 3, Mode: Default\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n    Hello due in 00:00:04:133\n  Index 3/3, flood queue length 0\n  Next 0(0)/0(0)\n  Last flood scan length is 1, maximum is 1\n  Last flood scan time is 0 msec, maximum is 0 msec\n  LS Ack List: current length 0, high water mark 1\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Suppress hello for 0 neighbor(s)\n  Multi-area interface Count is 0\n  Segment Routing Forwarding MPLS enabled: Yes\n  Adjacency hold timer expired last : Never\n  Exchange timer expired last : Never\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "interfaces": {
+              "Loopback110": {
+                "status": "up",
+                "line_protocol": "up",
+                "ip_address": "10.101.0.2/32",
+                "area": "0",
+                "sid": 0,
+                "strict_spf_sid": 0,
+                "label_stack": {
+                  "primary_label": 0,
+                  "backup_label": 0,
+                  "srte_label": 0
+                },
+                "router_id": "10.101.0.2",
+                "network_type": "LOOPBACK",
+                "cost": 1,
+                "stub_host": true
+              },
+              "GigabitEthernet0/0/0/0.100": {
+                "status": "up",
+                "line_protocol": "up",
+                "ip_address": "10.100.0.2/24",
+                "area": "0",
+                "sid": 0,
+                "strict_spf_sid": 0,
+                "label_stack": {
+                  "primary_label": 0,
+                  "backup_label": 0,
+                  "srte_label": 0
+                },
+                "router_id": "10.101.0.2",
+                "network_type": "BROADCAST",
+                "cost": 1,
+                "transmit_delay": 1,
+                "state": "DR",
+                "priority": 1,
+                "mtu": 1500,
+                "max_packet_size": 1500,
+                "forward_reference": false,
+                "unnumbered": false,
+                "bandwidth": 1000000,
+                "rib_lc_sync": true,
+                "bfd_enabled": true,
+                "bfd_interval_msec": 150,
+                "bfd_multiplier": 3,
+                "bfd_mode": "Default",
+                "dr_router_id": "10.101.0.2",
+                "dr_address": "10.100.0.2",
+                "bdr_router_id": "10.101.0.1",
+                "bdr_address": "10.100.0.1",
+                "hello_interval": 10,
+                "dead_interval": 40,
+                "wait_interval": 40,
+                "retransmit_interval": 5,
+                "hello_due_in": "00:00:07:560",
+                "flood_stats": {
+                  "index": "2/2",
+                  "queue_length": 0,
+                  "next": "0(0)/0(0)",
+                  "last_scan_length": 1,
+                  "max_scan_length": 1,
+                  "last_scan_time_msec": 0,
+                  "max_scan_time_msec": 0
+                },
+                "ls_ack_list": {
+                  "current_length": 0,
+                  "high_water_mark": 1
+                },
+                "neighbor_count": 1,
+                "adjacent_neighbor_count": 1,
+                "neighbors": [
+                  "10.101.0.1"
+                ],
+                "suppress_hello_count": 0,
+                "multi_area_interface_count": 0,
+                "sr_mpls_forwarding_enabled": true,
+                "adjacency_hold_timer_expired_last": "Never",
+                "exchange_timer_expired_last": "Never"
+              },
+              "GigabitEthernet0/0/0/0.200": {
+                "status": "up",
+                "line_protocol": "up",
+                "ip_address": "10.200.0.2/30",
+                "area": "0",
+                "sid": 0,
+                "strict_spf_sid": 0,
+                "label_stack": {
+                  "primary_label": 0,
+                  "backup_label": 0,
+                  "srte_label": 0
+                },
+                "router_id": "10.101.0.2",
+                "network_type": "POINT_TO_POINT",
+                "cost": 1,
+                "transmit_delay": 1,
+                "state": "POINT_TO_POINT",
+                "mtu": 1500,
+                "max_packet_size": 1500,
+                "forward_reference": false,
+                "unnumbered": false,
+                "bandwidth": 1000000,
+                "rib_lc_sync": true,
+                "bfd_enabled": true,
+                "bfd_interval_msec": 150,
+                "bfd_multiplier": 3,
+                "bfd_mode": "Default",
+                "hello_interval": 10,
+                "dead_interval": 40,
+                "wait_interval": 40,
+                "retransmit_interval": 5,
+                "hello_due_in": "00:00:04:133",
+                "flood_stats": {
+                  "index": "3/3",
+                  "queue_length": 0,
+                  "next": "0(0)/0(0)",
+                  "last_scan_length": 1,
+                  "max_scan_length": 1,
+                  "last_scan_time_msec": 0,
+                  "max_scan_time_msec": 0
+                },
+                "ls_ack_list": {
+                  "current_length": 0,
+                  "high_water_mark": 1
+                },
+                "neighbor_count": 0,
+                "adjacent_neighbor_count": 0,
+                "suppress_hello_count": 0,
+                "multi_area_interface_count": 0,
+                "sr_mpls_forwarding_enabled": true,
                 "adjacency_hold_timer_expired_last": "Never",
                 "exchange_timer_expired_last": "Never"
               }
