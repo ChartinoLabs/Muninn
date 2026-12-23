@@ -123,6 +123,11 @@
                         "required": false,
                         "description": null
                       },
+                      "active_router_bfd_enabled": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
                       "standby_router": {
                         "type": "str",
                         "required": true,
@@ -130,6 +135,11 @@
                       },
                       "standby_router_priority": {
                         "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "standby_router_bfd_enabled": {
+                        "type": "bool",
                         "required": false,
                         "description": null
                       },
@@ -373,6 +383,73 @@
                   }
                 },
                 "virtual_ip": "172.23.40.9"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Active router with BFD enabled for the standby router",
+      "input": "GigabitEthernet0/1 - Group 1 (version 2)\n  State is Active\n    2 state changes, last state change 01:00:39\n  Virtual IP address is 10.12.0.254\n  Active virtual MAC address is 0000.0c9f.f001\n    Local virtual MAC address is 0000.0c9f.f001 (v2 default)\n  Hello time 3 sec, hold time 10 sec\n    Next hello sent in 1.440 secs\n  Preemption enabled\n  Active router is local\n  Standby router is 10.12.0.2, priority 100 (expires in 10.832 sec)\n    BFD enabled\n  Priority 110 (configured 110)\n  Group name is \"hsrp-Gi0/1-1\" (default)\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/1": {
+            "groups": {
+              "1": {
+                "interface": "GigabitEthernet0/1",
+                "group": 1,
+                "version": 2,
+                "state": "Active",
+                "state_changes": 2,
+                "last_state_change": "01:00:39",
+                "virtual_ip": "10.12.0.254",
+                "active_virtual_mac": "0000.0c9f.f001",
+                "local_virtual_mac": "0000.0c9f.f001",
+                "hello_time_sec": 3,
+                "hold_time_sec": 10,
+                "preemption": true,
+                "active_router": "local",
+                "standby_router": "10.12.0.2",
+                "standby_router_priority": 100,
+                "standby_router_bfd_enabled": true,
+                "priority": 110,
+                "configured_priority": 110,
+                "group_name": "hsrp-Gi0/1-1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standby router with BFD enabled for the active router",
+      "input": "GigabitEthernet0/1 - Group 1 (version 2)\n  State is Standby\n    1 state change, last state change 01:00:26\n  Virtual IP address is 10.12.0.254\n  Active virtual MAC address is 0000.0c9f.f001\n    Local virtual MAC address is 0000.0c9f.f001 (v2 default)\n  Hello time 3 sec, hold time 10 sec\n    Next hello sent in 1.088 secs\n  Preemption enabled\n  Active router is 10.12.0.1, priority 110 (expires in 7.856 sec)\n    BFD enabled\n    MAC address is 5254.00c7.16e5\n  Standby router is local\n  Priority 100 (default 100)\n  Group name is \"hsrp-Gi0/1-1\" (default)\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/1": {
+            "groups": {
+              "1": {
+                "interface": "GigabitEthernet0/1",
+                "group": 1,
+                "version": 2,
+                "state": "Standby",
+                "state_changes": 1,
+                "last_state_change": "01:00:26",
+                "virtual_ip": "10.12.0.254",
+                "active_virtual_mac": "0000.0c9f.f001",
+                "local_virtual_mac": "0000.0c9f.f001",
+                "hello_time_sec": 3,
+                "hold_time_sec": 10,
+                "preemption": true,
+                "active_router": "10.12.0.1",
+                "active_router_priority": 110,
+                "active_router_bfd_enabled": true,
+                "active_router_mac": "5254.00c7.16e5",
+                "standby_router": "local",
+                "priority": 100,
+                "configured_priority": 100,
+                "group_name": "hsrp-Gi0/1-1"
               }
             }
           }
