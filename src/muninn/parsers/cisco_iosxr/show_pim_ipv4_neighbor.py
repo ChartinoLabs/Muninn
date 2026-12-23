@@ -52,6 +52,7 @@ _NEIGHBOR_PATTERN = re.compile(
     r"(?P<dr_flag>\(DR\))?\s*"
     r"(?P<flags>[BPDE\s]*)$"
 )
+_ROW_START = re.compile(rf"{IPV4_ADDRESS}\*?\s")
 
 
 @register(OS.CISCO_IOSXR, "show pim ipv4 neighbor")
@@ -78,7 +79,8 @@ class ShowPimIpv4NeighborParser(
             IP address.
 
         Raises:
-            ValueError: If a row precedes its VRF heading or no rows are found.
+            ValueError: If a row is unrecognized or precedes its VRF heading, or no
+                rows are found.
         """
         vrfs: dict[str, dict[str, PimNeighborEntry]] = {}
         current_vrf: str | None = None
@@ -94,6 +96,9 @@ class ShowPimIpv4NeighborParser(
 
             neighbor_match = _NEIGHBOR_PATTERN.match(stripped)
             if neighbor_match is None:
+                if _ROW_START.match(stripped):
+                    msg = f"Unrecognized PIM neighbor row: {stripped}"
+                    raise ValueError(msg)
                 continue
 
             if current_vrf is None:
