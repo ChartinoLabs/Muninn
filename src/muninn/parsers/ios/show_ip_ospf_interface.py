@@ -129,10 +129,13 @@ _STATUS_RE = re.compile(
 
 # --- Address and area ---
 _IP_AREA_RE = re.compile(
-    r"^\s*Internet Address (\S+)/(\d+),\s*Interface ID (\d+),\s*Area (\S+)\s*$"
+    r"^\s*Internet Address (\S+/\d+),(?:\s*Interface ID (\d+),)?"
+    r"\s*Area ([^\s,]+)(?:,\s*Attached via (.+?))?\s*$"
 )
 _UNNUMBERED_AREA_RE = re.compile(
-    r"^\s*Interface is unnumbered,\s*Interface ID (\d+),\s*Area (\S+)\s*$"
+    r"^\s*Interface is unnumbered(?:,\s*Interface ID (\d+)"
+    r"|\.\s*Using address of (\S+)\s+\((\S+)\)),"
+    r"\s*Area ([^\s,]+)(?:,\s*Attached via (.+?))?\s*$"
 )
 _UNNUMBERED_ADDR_RE = re.compile(r"^\s*Using address of (\S+)\s+\((\S+)\)\s*$")
 
@@ -273,28 +276,41 @@ def _parse_status_line(line: str) -> dict:
     }
 
 
+def _set_area(
+    entry: dict, interface_id: str | None, area: str, attached_via: str | None
+) -> None:
+    """Set the area, and the values IOS and IOS-XE print on different lines."""
+    entry["area"] = _normalize_area(area)
+    if interface_id:
+        entry["interface_id"] = int(interface_id)
+    if attached_via:
+        entry["attached_via"] = attached_via
+
+
+def _set_unnumbered(entry: dict, interface: str, address: str) -> None:
+    entry["unnumbered_interface"] = canonical_interface_name(interface, os=OS.CISCO_IOS)
+    entry["unnumbered_address"] = address
+
+
 def _parse_address_area(lines: list[str], entry: dict) -> None:
     """Parse IP address/unnumbered and area information."""
     for line in lines:
         m = _IP_AREA_RE.match(line)
         if m:
-            entry["ip_address"] = f"{m.group(1)}/{m.group(2)}"
-            entry["interface_id"] = int(m.group(3))
-            entry["area"] = _normalize_area(m.group(4))
+            entry["ip_address"] = m.group(1)
+            _set_area(entry, m.group(2), m.group(3), m.group(4))
             continue
 
         m = _UNNUMBERED_AREA_RE.match(line)
         if m:
-            entry["interface_id"] = int(m.group(1))
-            entry["area"] = _normalize_area(m.group(2))
+            _set_area(entry, m.group(1), m.group(4), m.group(5))
+            if m.group(2):
+                _set_unnumbered(entry, m.group(2), m.group(3))
             continue
 
         m = _UNNUMBERED_ADDR_RE.match(line)
         if m:
-            entry["unnumbered_interface"] = canonical_interface_name(
-                m.group(1), os=OS.CISCO_IOS
-            )
-            entry["unnumbered_address"] = m.group(2)
+            _set_unnumbered(entry, m.group(1), m.group(2))
 
 
 def _parse_process_info(lines: list[str], entry: dict) -> None:
