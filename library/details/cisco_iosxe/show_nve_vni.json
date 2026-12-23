@@ -47,6 +47,11 @@
                 "required": false,
                 "description": null
               },
+              "bridge_domain": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
               "vrf": {
                 "type": "str",
                 "required": false,
@@ -121,6 +126,50 @@
             "vlan": 11,
             "vni": 20011,
             "vni_state": "Up"
+          }
+        }
+      }
+    },
+    {
+      "name": "L3 VNIs on a router that prints a BD column",
+      "input": "Interface  VNI        Multicast-group VNI state  Mode  BD    cfg vrf                                         \nnve1       10306   N/A             Up         L3CP  306  CLI GRY                     \nnve1       10303   N/A             Up         L3CP  303  CLI AMB                     \nnve1       10302   N/A             Up         L3CP  302  CLI GRN                                         \nnve1       10301   N/A             Up         L3CP  301  CLI BLU  ",
+      "expected": {
+        "vnis": {
+          "10306": {
+            "interface": "nve1",
+            "vni": 10306,
+            "vni_state": "Up",
+            "mode": "L3CP",
+            "cfg": "CLI",
+            "bridge_domain": 306,
+            "vrf": "GRY"
+          },
+          "10303": {
+            "interface": "nve1",
+            "vni": 10303,
+            "vni_state": "Up",
+            "mode": "L3CP",
+            "cfg": "CLI",
+            "bridge_domain": 303,
+            "vrf": "AMB"
+          },
+          "10302": {
+            "interface": "nve1",
+            "vni": 10302,
+            "vni_state": "Up",
+            "mode": "L3CP",
+            "cfg": "CLI",
+            "bridge_domain": 302,
+            "vrf": "GRN"
+          },
+          "10301": {
+            "interface": "nve1",
+            "vni": 10301,
+            "vni_state": "Up",
+            "mode": "L3CP",
+            "cfg": "CLI",
+            "bridge_domain": 301,
+            "vrf": "BLU"
           }
         }
       }
