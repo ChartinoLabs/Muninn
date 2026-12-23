@@ -44,7 +44,7 @@
                 "dr_address": {
                   "type": "str",
                   "required": true,
-                  "description": null
+                  "description": "DR address, `this system` or `not elected`, as printed."
                 }
               }
             }
@@ -101,6 +101,56 @@
               "hello_interval": 30,
               "dr_priority": 1,
               "dr_address": "192.0.2.2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DR shown as an address, this system and not elected",
+      "input": "Wed Dec 23 16:19:43.618 UTC\n\nPIM interfaces in VRF default\nAddress               Interface                     PIM  Nbr   Hello  DR    DR\n                                                         Count Intvl  Prior\n\n10.255.0.1            Loopback0                     off  0     30     1     not elected\n10.101.0.1            Loopback110                   on   1     30     1     this system\n10.0.12.1             GigabitEthernet0/0/0/0        off  0     30     1     not elected\n10.100.0.1            GigabitEthernet0/0/0/0.100    on   2     30     1     10.100.0.2\n10.200.0.1            GigabitEthernet0/0/0/0.200    on   2     30     1     10.200.0.2\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "Loopback0": {
+              "address": "10.255.0.1",
+              "pim_enabled": false,
+              "neighbor_count": 0,
+              "hello_interval": 30,
+              "dr_priority": 1,
+              "dr_address": "not elected"
+            },
+            "Loopback110": {
+              "address": "10.101.0.1",
+              "pim_enabled": true,
+              "neighbor_count": 1,
+              "hello_interval": 30,
+              "dr_priority": 1,
+              "dr_address": "this system"
+            },
+            "GigabitEthernet0/0/0/0": {
+              "address": "10.0.12.1",
+              "pim_enabled": false,
+              "neighbor_count": 0,
+              "hello_interval": 30,
+              "dr_priority": 1,
+              "dr_address": "not elected"
+            },
+            "GigabitEthernet0/0/0/0.100": {
+              "address": "10.100.0.1",
+              "pim_enabled": true,
+              "neighbor_count": 2,
+              "hello_interval": 30,
+              "dr_priority": 1,
+              "dr_address": "10.100.0.2"
+            },
+            "GigabitEthernet0/0/0/0.200": {
+              "address": "10.200.0.1",
+              "pim_enabled": true,
+              "neighbor_count": 2,
+              "hello_interval": 30,
+              "dr_priority": 1,
+              "dr_address": "10.200.0.2"
             }
           }
         }
