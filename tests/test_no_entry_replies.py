@@ -3,6 +3,8 @@
 IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a.
 """
 
+import time
+
 import pytest
 
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
@@ -162,3 +164,12 @@ def test_other_names(runtime: Muninn, command: str, old: str, new: str) -> None:
     assert old in reply
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios-xr", command, reply.replace(old, new))
+
+
+def test_long_legend_is_checked_quickly(runtime: Muninn) -> None:
+    """Indented lines after the legend don't slow the check down."""
+    reply = "Legend: Attrb --> S\n" + (" " * 60 + "x\n") * 20 + "unfamiliar line"
+    start = time.perf_counter()
+    with pytest.raises(ParseError):
+        runtime.parse("ios-xe", "show dmvpn", reply)
+    assert time.perf_counter() - start < 1
