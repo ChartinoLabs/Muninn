@@ -27,7 +27,7 @@ class Neighbor(TypedDict):
 
     priority: int
     state: str
-    role: str
+    role: NotRequired[str]
     dead_time: str
     interface_id: int
     up_time: NotRequired[str]
@@ -48,7 +48,7 @@ class ShowOspfv3NeighborResult(TypedDict):
 
 _SECTION = re.compile(r"Neighbors for OSPFv3 ([^,\s]+)(?:, VRF (\S+))?")
 _ROW = re.compile(
-    rf"({IPV4_ADDRESS})\s+(\d+)\s+(\w+)/(\w+)\s+(\S+)\s+(\d+)\s+({INTERFACE_NAME})"
+    rf"({IPV4_ADDRESS})\s+(\d+)\s+(\w+)/\s*(\w+|-)\s+(\S+)\s+(\d+)\s+({INTERFACE_NAME})"
 )
 
 
@@ -64,10 +64,11 @@ def _add_neighbor(process: Process, line: str) -> Neighbor:
     entry = Neighbor(
         priority=int(priority),
         state=state,
-        role=role,
         dead_time=dead,
         interface_id=int(index),
     )
+    if role != "-":
+        entry["role"] = role
     neighbors[router] = entry
     return entry
 

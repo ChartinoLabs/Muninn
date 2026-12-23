@@ -32,6 +32,8 @@ class InterfaceWithNulls(TypedDict):
     router_id: str
     network_type: str
     cost: int
+    bandwidth: int | None
+    rib_lc_sync: bool | None
     stub_host: bool | None
     bfd_enabled: bool | None
     bfd_interval_msec: int | None
@@ -39,6 +41,12 @@ class InterfaceWithNulls(TypedDict):
     bfd_mode: str | None
     transmit_delay: int | None
     state: str | None
+    mtu: int | None
+    priority: int | None
+    dr_router_id: str | None
+    dr_address: str | None
+    bdr_router_id: str | None
+    bdr_address: str | None
     hello_interval: int | None
     dead_interval: int | None
     wait_interval: int | None

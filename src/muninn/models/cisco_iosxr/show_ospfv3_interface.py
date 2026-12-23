@@ -34,6 +34,8 @@ class InterfaceModel(MuninnModel):
     router_id: str
     network_type: str
     cost: int
+    bandwidth: int | None = None
+    rib_lc_sync: bool | None = None
     stub_host: bool | None = None
     bfd_enabled: bool | None = None
     bfd_interval_msec: int | None = None
@@ -41,6 +43,12 @@ class InterfaceModel(MuninnModel):
     bfd_mode: str | None = None
     transmit_delay: int | None = None
     state: str | None = None
+    mtu: int | None = None
+    priority: int | None = None
+    dr_router_id: str | None = None
+    dr_address: str | None = None
+    bdr_router_id: str | None = None
+    bdr_address: str | None = None
     hello_interval: int | None = None
     dead_interval: int | None = None
     wait_interval: int | None = None

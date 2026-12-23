@@ -13,7 +13,7 @@ class NeighborWithNulls(TypedDict):
 
     priority: int
     state: str
-    role: str
+    role: str | None
     dead_time: str
     interface_id: int
     up_time: str | None

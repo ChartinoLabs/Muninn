@@ -15,7 +15,7 @@ class NeighborModel(MuninnModel):
 
     priority: int
     state: str
-    role: str
+    role: str | None = None
     dead_time: str
     interface_id: int
     up_time: str | None = None

@@ -30,6 +30,8 @@ class Interface(TypedDict):
     router_id: str
     network_type: str
     cost: int
+    bandwidth: NotRequired[int]
+    rib_lc_sync: NotRequired[bool]
     stub_host: NotRequired[bool]
     bfd_enabled: NotRequired[bool]
     bfd_interval_msec: NotRequired[int]
@@ -37,6 +39,12 @@ class Interface(TypedDict):
     bfd_mode: NotRequired[str]
     transmit_delay: NotRequired[int]
     state: NotRequired[str]
+    mtu: NotRequired[int]
+    priority: NotRequired[int]
+    dr_router_id: NotRequired[str]
+    dr_address: NotRequired[str]
+    bdr_router_id: NotRequired[str]
+    bdr_address: NotRequired[str]
     hello_interval: NotRequired[int]
     dead_interval: NotRequired[int]
     wait_interval: NotRequired[int]
@@ -93,7 +101,24 @@ def _details(entry: Interface, body: str) -> None:
             _detail(entry, line)
 
 
-def _detail(entry: Interface, line: str) -> None:
+def _transmit(entry: Interface, line: str) -> None:
+    match = re.fullmatch(
+        r"Transmit Delay is (\d+) sec, State (\w+),"
+        r"(?: MTU (\d+),(?:\s+Priority (\d+))?)?",
+        line,
+    )
+    if not match:
+        raise ValueError(f"Malformed OSPFv3 interface detail: {line}")
+    entry["transmit_delay"] = int(match[1])
+    entry["state"] = match[2]
+    if match[3]:
+        entry["mtu"] = int(match[3])
+    if match[4]:
+        entry["priority"] = int(match[4])
+
+
+def _link(entry: Interface, line: str) -> bool:
+    """Read link and designated router lines, returning whether one matched."""
     if line == "Loopback interface is treated as a stub Host":
         entry["stub_host"] = True
     elif m := re.fullmatch(
@@ -103,10 +128,32 @@ def _detail(entry: Interface, line: str) -> None:
         entry["bfd_interval_msec"] = int(m[1])
         entry["bfd_multiplier"] = int(m[2])
         entry["bfd_mode"] = m[3]
-    elif m := re.fullmatch(r"Transmit Delay is (\d+) sec, State (\w+),", line):
-        entry["transmit_delay"] = int(m[1])
-        entry["state"] = m[2]
+    elif m := re.fullmatch(r"Bandwidth : (\d+)", line):
+        entry["bandwidth"] = int(m[1])
+    elif m := re.fullmatch(r"RIB LC sync (Yes|No)", line):
+        entry["rib_lc_sync"] = m[1] == "Yes"
+    elif line.startswith("Transmit Delay is "):
+        _transmit(entry, line)
     elif m := re.fullmatch(
+        rf"(Backup )?Designated [Rr]outer \(ID\) ({IPV4_ADDRESS})"
+        r", local address (\S+)",
+        line,
+    ):
+        if m[1]:
+            entry["bdr_router_id"] = m[2]
+            entry["bdr_address"] = m[3]
+        else:
+            entry["dr_router_id"] = m[2]
+            entry["dr_address"] = m[3]
+    else:
+        return False
+    return True
+
+
+def _detail(entry: Interface, line: str) -> None:
+    if _link(entry, line):
+        return
+    if m := re.fullmatch(
         r"Timer intervals configured, Hello (\d+), Dead (\d+)"
         r", Wait (\d+), Retransmit (\d+)",
         line,
@@ -122,7 +169,9 @@ def _detail(entry: Interface, line: str) -> None:
     ):
         entry["neighbor_count"] = int(m[1])
         entry["adjacent_neighbor_count"] = int(m[2])
-    elif m := re.fullmatch(rf"Adjacent with neighbor ({IPV4_ADDRESS})", line):
+    elif m := re.fullmatch(
+        rf"Adjacent with neighbor ({IPV4_ADDRESS})(?:\s+\([^)]+\))?", line
+    ):
         entry.setdefault("neighbors", []).append(m[1])
     elif m := re.fullmatch(r"Suppress hello for (\d+) neighbor\(s\)", line):
         entry["suppress_hello_count"] = int(m[1])
@@ -161,8 +210,12 @@ class ShowOspfv3InterfaceParser(
                     "Link Local address ",
                     "Network Type ",
                     "Loopback interface ",
+                    "Bandwidth : ",
+                    "RIB LC sync ",
                     "BFD enabled,",
                     "Transmit Delay is ",
+                    "Designated Router (ID) ",
+                    "Backup Designated ",
                     "Timer intervals configured,",
                     "Hello due in ",
                     "Last flood scan ",
