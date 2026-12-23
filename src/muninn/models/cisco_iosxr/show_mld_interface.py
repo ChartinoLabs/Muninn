@@ -17,6 +17,9 @@ class MembershipInterfaceModel(MuninnModel):
     line_protocol: str
     address: str | None = None
     protocol_status: str | None = None
+    multihoming_status: str | None = None
+    multihoming_stale: bool | None = None
+    location: str | None = None
     version: int | None = None
     query_interval_seconds: int | None = None
     querier_timeout_seconds: int | None = None
