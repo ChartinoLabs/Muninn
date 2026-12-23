@@ -36,6 +36,7 @@ class ShowIpEigrpNeighborsResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp neighbors")
+@register(OS.CISCO_IOS, "show ip eigrp neighbors")
 class ShowIpEigrpNeighborsParser(
     BaseParser[ShowIpEigrpNeighborsResult, "ShowIpEigrpNeighborsResultWithNulls"]
 ):
