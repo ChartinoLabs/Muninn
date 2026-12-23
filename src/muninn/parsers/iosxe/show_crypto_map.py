@@ -21,12 +21,13 @@ MapName = Annotated[str, SchemaDoc("Crypto map name.")]
 class CryptoMap(TypedDict):
     """One sequence in a named crypto map."""
 
-    type: str
+    type: NotRequired[str]
     warning: NotRequired[str]
     peers: NotRequired[list[str]]
     ikev2_profile: NotRequired[str]
     access_list_ss_dynamic: NotRequired[bool | str]
     access_list: NotRequired[str]
+    access_list_entries: NotRequired[list[str]]
     matching_address_list_set: NotRequired[bool]
     access_check_in: NotRequired[str]
     current_peer: NotRequired[str]
@@ -46,8 +47,9 @@ class ShowCryptoMapResult(TypedDict):
     maps: dict[AddressFamily, dict[MapName, dict[SequenceNumber, CryptoMap]]]
 
 
-_HEADER = re.compile(r'Crypto Map (IPv[46]) "([^"]+)" (\d+) (\S+)')
+_HEADER = re.compile(r'Crypto Map (IPv[46]) "([^"]+)" (\d+)(?: (\S+))?')
 _LIFETIME = re.compile(r"Security association lifetime: (\d+) kilobytes/(\d+) seconds")
+_ACCESS_LIST_ENTRY = re.compile(r"access-list\s+((?:permit|deny) .+)")
 _TRANSFORM = re.compile(r"((?!%)\S+):\s+\{([^}]+)\}\s*,")
 
 
@@ -75,6 +77,8 @@ def _access_list(line: str, entry: CryptoMap) -> None:
             entry["access_list_ss_dynamic"] = value
     elif line == "No matching address list set.":
         entry["matching_address_list_set"] = False
+    elif rule := _ACCESS_LIST_ENTRY.fullmatch(line):
+        entry.setdefault("access_list_entries", []).append(rule[1])
 
 
 _MapField = Literal[
@@ -112,7 +116,8 @@ def _labelled_field(line: str, entry: CryptoMap) -> bool:
 
 
 def _fields(line: str, entry: CryptoMap) -> None:
-    if _labelled_field(line, entry):
+    # SD-WAN tunnels use an access list without a name.
+    if line == "Extended IP access list" or _labelled_field(line, entry):
         return
     if line.startswith("WARNING: "):
         entry["warning"] = line.removeprefix("WARNING: ")
@@ -163,7 +168,7 @@ class ShowCryptoMapParser(
                 )
                 if header[3] in sequences:
                     raise ValueError("Duplicate crypto map sequence")
-                entry = CryptoMap(type=header[4])
+                entry = CryptoMap(type=header[4]) if header[4] else CryptoMap()
                 sequences[header[3]] = entry
                 interfaces = False
             elif line.startswith("Interfaces using crypto map "):

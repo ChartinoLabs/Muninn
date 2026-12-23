@@ -11,12 +11,13 @@ from muninn.schema import SchemaDoc
 class CryptoMapWithNulls(TypedDict):
     """One sequence in a named crypto map."""
 
-    type: str
+    type: str | None
     warning: str | None
     peers: list[str] | None
     ikev2_profile: str | None
     access_list_ss_dynamic: bool | str | None
     access_list: str | None
+    access_list_entries: list[str] | None
     matching_address_list_set: bool | None
     access_check_in: str | None
     current_peer: str | None
