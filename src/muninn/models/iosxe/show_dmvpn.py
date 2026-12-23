@@ -28,11 +28,8 @@ class DmvpnInterfaceEntryModel(MuninnModel):
     nhrp_peer_count: int | None = None
     peers: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(text="Peer row number within the interface, starting at 1."),
-            ],
-            DmvpnPeerEntryModel,
+            Annotated[str, SchemaDoc(text="Peer's tunnel IP address.")],
+            list[DmvpnPeerEntryModel],
         ]
         | None
     ) = None
