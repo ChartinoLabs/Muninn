@@ -51,7 +51,7 @@ class ShowEndpointTrackerTrackerGroupParser(
 
     _ROW_PATTERN = re.compile(
         r"^(?P<name>\S+)\s+"
-        r"(?P<trackers>.+?)\s{2,}"
+        r"(?P<trackers>\S+(?: \S+)*)\s{2,}"
         r"(?P<status>\S+\([^)]+\))\s+"
         r"(?P<rtt>.+?)\s{2,}"
         r"(?P<probe_ids>[\d,\s]+)$"

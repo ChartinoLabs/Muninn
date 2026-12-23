@@ -68,6 +68,7 @@ class CertificateEntryModel(MuninnModel):
     x509v3_extensions: X509v3ExtensionsModel | None = None
     cert_install_time: str | None = None
     key_label: str | None = None
+    storage: str | None = None
 
 
 class ShowCryptoPkiCertificateVerboseModel(MuninnModel):

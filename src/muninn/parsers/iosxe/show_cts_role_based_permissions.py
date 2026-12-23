@@ -110,6 +110,8 @@ class ShowCtsRoleBasedPermissionsParser(
                 and re.fullmatch(r"[\w.-]+(?: [\w.-]+)?", line)
             ):
                 current["acls"].append(line)
-        if not current or not current["acls"]:
+        if current and not current["acls"]:
+            raise ValueError("Missing policy ACLs")
+        if not current and not in_footer:
             raise ValueError("Missing role-based permissions")
         return result

@@ -67,6 +67,7 @@ class CertificateEntry(TypedDict):
     x509v3_extensions: NotRequired[X509v3Extensions]
     cert_install_time: NotRequired[str]
     key_label: NotRequired[str]
+    storage: NotRequired[str]
 
 
 class ShowCryptoPkiCertificateVerboseResult(TypedDict):
@@ -81,7 +82,9 @@ class ShowCryptoPkiCertificateVerboseResult(TypedDict):
 
 # --- Regex patterns ---
 
-_CERT_TYPE_RE = re.compile(r"^((?:CA |RA |Router )?Certificate)\s*$")
+_CERT_TYPE_RE = re.compile(
+    r"^((?:CA |RA |Router |Router Self-Signed )?Certificate)\s*$"
+)
 _STATUS_RE = re.compile(r"^\s+Status:\s+(.+?)\s*$")
 _VERSION_RE = re.compile(r"^\s+Version:\s+(\d+)\s*$")
 _SERIAL_RE = re.compile(r"^\s+Certificate Serial Number\s*(?:\(hex\))?\s*:\s*(.+?)\s*$")
@@ -111,6 +114,7 @@ _EXT_KEY_USAGE_HEADER_RE = re.compile(r"^\s+Extended Key Usage\s*:\s*$")
 _EXT_KEY_USAGE_VALUE_RE = re.compile(r"^\s{8,}(\S.+?)\s*$")
 _CERT_INSTALL_RE = re.compile(r"^\s+Cert install time:\s+(.+?)\s*$")
 _KEY_LABEL_RE = re.compile(r"^\s+Key Label:\s+(.+?)\s*$")
+_STORAGE_RE = re.compile(r"^\s+Storage:\s+(.+?)\s*$")
 _KEY_USAGE_DETAIL_RE = re.compile(r"^\s{6,}([A-Z].+?)\s*$")
 
 # Simple single-line field patterns for _try_simple_field
@@ -124,6 +128,7 @@ _SIMPLE_FIELD_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (_FP_SHA1_RE, "fingerprint_sha1"),
     (_CERT_INSTALL_RE, "cert_install_time"),
     (_KEY_LABEL_RE, "key_label"),
+    (_STORAGE_RE, "storage"),
 ]
 
 
@@ -327,7 +332,10 @@ def _parse_x509v3_extensions(
             idx = _try_x509v3_ext_key_usage(lines, idx, ext)
             continue
 
-        break
+        # Other extensions are indented further than the next certificate field.
+        if not line.startswith("    "):
+            break
+        idx += 1
 
     if ext:
         return cast(X509v3Extensions, ext), idx
