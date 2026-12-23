@@ -14,6 +14,7 @@ class RuleWithNulls(TypedDict):
     action: str
     protocol: str | None
     match: str
+    matches: int | None
 
 
 class ShowAccessListsResultWithNulls(TypedDict):
