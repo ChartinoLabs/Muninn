@@ -37,7 +37,7 @@ class Srv6EndxSidModel(MuninnModel):
 class IsisAdjacencyDetailModel(MuninnModel):
     """Schema for an IS-IS adjacency on a specific interface and type."""
 
-    ip_address: str
+    ip_address: str | None = None
     state: str
     holdtime: int
     circuit_id: str
@@ -48,7 +48,9 @@ class IsisAdjacencyDetailModel(MuninnModel):
     state_changed: str | None = None
     format: str | None = None
     remote_tid: list[int] | None = None
+    remote_tid_note: str | None = None
     local_tid: list[int] | None = None
+    local_tid_note: str | None = None
     interface_name: str | None = None
     neighbor_circuit_id: int | None = None
     adjacency_sids: (
@@ -74,7 +76,9 @@ class IsisInterfaceDetailModel(MuninnModel):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
     adjacencies: dict[
-        Annotated[str, SchemaDoc(text="IS-IS adjacency type, either `L1` or `L2`.")],
+        Annotated[
+            str, SchemaDoc(text="IS-IS adjacency type, either `L1`, `L2` or `L1L2`.")
+        ],
         IsisAdjacencyDetailModel,
     ]
 

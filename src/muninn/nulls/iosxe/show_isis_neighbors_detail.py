@@ -33,7 +33,7 @@ class Srv6EndxSidWithNulls(TypedDict):
 class IsisAdjacencyDetailWithNulls(TypedDict):
     """Schema for an IS-IS adjacency on a specific interface and type."""
 
-    ip_address: str
+    ip_address: str | None
     state: str
     holdtime: int
     circuit_id: str
@@ -44,7 +44,9 @@ class IsisAdjacencyDetailWithNulls(TypedDict):
     state_changed: str | None
     format: str | None
     remote_tid: list[int] | None
+    remote_tid_note: str | None
     local_tid: list[int] | None
+    local_tid_note: str | None
     interface_name: str | None
     neighbor_circuit_id: int | None
     adjacency_sids: (
@@ -73,7 +75,9 @@ class IsisInterfaceDetailWithNulls(TypedDict):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
     adjacencies: dict[
-        Annotated[str, SchemaDoc(text="IS-IS adjacency type, either `L1` or `L2`.")],
+        Annotated[
+            str, SchemaDoc(text="IS-IS adjacency type, either `L1`, `L2` or `L1L2`.")
+        ],
         IsisAdjacencyDetailWithNulls,
     ]
 

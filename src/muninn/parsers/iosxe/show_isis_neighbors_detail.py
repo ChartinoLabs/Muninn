@@ -21,7 +21,9 @@ AdjacencySidValue = Annotated[str, SchemaDoc("Adjacency SID value.")]
 EndXSid = Annotated[
     str, SchemaDoc("SRv6 End.X SID including the prefix length when shown.")
 ]
-AdjacencyType = Annotated[str, SchemaDoc("IS-IS adjacency type, either `L1` or `L2`.")]
+AdjacencyType = Annotated[
+    str, SchemaDoc("IS-IS adjacency type, either `L1`, `L2` or `L1L2`.")
+]
 InstanceTag = Annotated[
     str, SchemaDoc("IS-IS instance tag or `null` for an untagged process.")
 ]
@@ -53,7 +55,7 @@ class Srv6EndxSid(TypedDict):
 class IsisAdjacencyDetail(TypedDict):
     """Schema for an IS-IS adjacency on a specific interface and type."""
 
-    ip_address: str
+    ip_address: NotRequired[str]
     state: str
     holdtime: int
     circuit_id: str
@@ -64,7 +66,9 @@ class IsisAdjacencyDetail(TypedDict):
     state_changed: NotRequired[str]
     format: NotRequired[str]
     remote_tid: NotRequired[list[int]]
+    remote_tid_note: NotRequired[str]
     local_tid: NotRequired[list[int]]
+    local_tid_note: NotRequired[str]
     interface_name: NotRequired[str]
     neighbor_circuit_id: NotRequired[int]
     adjacency_sids: NotRequired[dict[AdjacencySidValue, AdjacencySid]]
@@ -93,12 +97,14 @@ class ShowIsisNeighborsDetailResult(TypedDict):
 _TAG_PATTERN = re.compile(r"^Tag\s+(?P<tag>\S+):$")
 
 _HEADER_PATTERN = re.compile(r"^System\s+Id\s+Type\s+Interface", re.IGNORECASE)
+# A long system ID ends with a backslash, and its row continues on the next line.
+_WRAPPED_ID = re.compile(r"\\[ \t]*\n\s*")
 
 _NEIGHBOR_ROW_PATTERN = re.compile(
     r"^(?P<system_id>\S+)\s+"
-    r"(?P<type>L[12])\s+"
+    r"(?P<type>L1L2|L[12])\s+"
     r"(?P<interface>\S+)\s+"
-    r"(?P<ip_address>\S+)\s+"
+    r"(?:(?P<ip_address>\S*[.:]\S*)\s+)?"
     r"(?P<state>\S+)\s+"
     r"(?P<holdtime>\d+)\s+"
     r"(?P<circuit_id>\S+)\s*$"
@@ -132,12 +138,15 @@ _SRV6_ENDX_PATTERN = re.compile(
     r"p:(?P<p>\d+)\s+"
     r"weight:(?P<weight>\d+)"
 )
-_ADJ_SYNC_PATTERN = re.compile(r"^\s*Adj sync:\s*(?P<value>\S+)")
+_ADJ_SYNC_PATTERN = re.compile(r"^\s*Adj sync:\s*(?P<value>[^\s,]+)")
 
 
-def _parse_tid_list(raw: str) -> list[int]:
-    """Parse a comma-separated TID list into a list of integers."""
-    return [int(v.strip()) for v in raw.split(",") if v.strip()]
+def _set_tids(details: dict[str, Any], key: str, raw: str) -> None:
+    """Read comma-separated TIDs, keeping a note such as ``0(suppressed)``."""
+    if note := re.search(r"\(([^)]+)\)", raw):
+        details[f"{key}_note"] = note[1]
+        raw = raw.replace(note[0], "")
+    details[key] = [int(tid) for tid in raw.split(",") if tid.strip()]
 
 
 def _build_adj_sid(match: re.Match[str]) -> tuple[str, AdjacencySid]:
@@ -211,13 +220,13 @@ def _handle_format(
 def _handle_remote_tid(
     m: re.Match[str], details: dict[str, Any], _a: dict[str, Any], _s: dict[str, Any]
 ) -> None:
-    details["remote_tid"] = _parse_tid_list(m.group("value"))
+    _set_tids(details, "remote_tid", m.group("value"))
 
 
 def _handle_local_tid(
     m: re.Match[str], details: dict[str, Any], _a: dict[str, Any], _s: dict[str, Any]
 ) -> None:
-    details["local_tid"] = _parse_tid_list(m.group("value"))
+    _set_tids(details, "local_tid", m.group("value"))
 
 
 def _handle_interface_name(
@@ -334,13 +343,15 @@ def _build_adjacency_detail(
     details: dict[str, Any],
 ) -> IsisAdjacencyDetail:
     """Assemble an IsisAdjacencyDetail from summary match and parsed details."""
-    return IsisAdjacencyDetail(
-        ip_address=neighbor_match.group("ip_address"),
+    adjacency = IsisAdjacencyDetail(
         state=neighbor_match.group("state"),
         holdtime=int(neighbor_match.group("holdtime")),
         circuit_id=neighbor_match.group("circuit_id"),
         **details,
     )
+    if neighbor_match.group("ip_address"):
+        adjacency["ip_address"] = neighbor_match.group("ip_address")
+    return adjacency
 
 
 def _insert_adjacency(
@@ -445,7 +456,7 @@ class ShowIsisNeighborsDetailParser(
         Raises:
             ValueError: If no IS-IS neighbor entries are found.
         """
-        lines = output.splitlines()
+        lines = _WRAPPED_ID.sub("", output).splitlines()
         tags = _process_lines(lines)
 
         result_tags = {k: v for k, v in tags.items() if v}
