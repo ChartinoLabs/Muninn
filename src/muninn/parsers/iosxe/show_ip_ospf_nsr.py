@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_nsr import ShowIpOspfNsrResultWithNulls
 
 
-_RP_ROLE_RE = re.compile(r"^(?P<role>Active RP|Standby RP)\s*$")
+_RP_ROLE_RE = re.compile(r"^\s*(?P<role>Active RP|Standby RP)\s*$")
 _MODE_RE = re.compile(r"^\s+Operating in (?P<mode>\S+) mode\s*$")
 _REDUNDANCY_STATE_RE = re.compile(r"^\s+Redundancy state:\s+(?P<state>.+?)\s*$")
 _PEER_STATE_RE = re.compile(r"^\s+Peer redundancy state:\s+(?P<state>.+?)\s*$")
