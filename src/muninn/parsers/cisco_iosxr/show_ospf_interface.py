@@ -85,6 +85,10 @@ class OspfInterfaceEntry(TypedDict):
     forward_reference: NotRequired[bool]
     unnumbered: NotRequired[bool]
     bandwidth: NotRequired[int]
+    dr_router_id: NotRequired[str]
+    dr_address: NotRequired[str]
+    bdr_router_id: NotRequired[str]
+    bdr_address: NotRequired[str]
     bfd_enabled: NotRequired[bool]
     bfd_interval_msec: NotRequired[int]
     bfd_multiplier: NotRequired[int]
@@ -192,6 +196,12 @@ def _bfd(entry: dict, m: re.Match[str]) -> None:
     entry["bfd_multiplier"] = int(m.group("multiplier"))
     if m.group("mode") is not None:
         entry["bfd_mode"] = m.group("mode")
+
+
+def _designated_router(entry: dict, m: re.Match[str]) -> None:
+    role = "bdr" if m.group("backup") else "dr"
+    entry[f"{role}_router_id"] = m.group("router_id")
+    entry[f"{role}_address"] = m.group("address")
 
 
 def _timers(entry: dict, m: re.Match[str]) -> None:
@@ -311,6 +321,14 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
             r"BFD multiplier (?P<multiplier>\d+)(?:, Mode: (?P<mode>.+))?$"
         ),
         _bfd,
+    ),
+    (
+        re.compile(
+            r"^(?P<backup>Backup )?Designated [Rr]outer \(ID\) "
+            rf"(?P<router_id>{IPV4_ADDRESS}), "
+            rf"Interface address (?P<address>{IPV4_ADDRESS})$"
+        ),
+        _designated_router,
     ),
     (
         re.compile(

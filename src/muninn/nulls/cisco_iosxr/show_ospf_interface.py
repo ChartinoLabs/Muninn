@@ -75,6 +75,10 @@ class OspfInterfaceEntryWithNulls(TypedDict):
     forward_reference: bool | None
     unnumbered: bool | None
     bandwidth: int | None
+    dr_router_id: str | None
+    dr_address: str | None
+    bdr_router_id: str | None
+    bdr_address: str | None
     bfd_enabled: bool | None
     bfd_interval_msec: int | None
     bfd_multiplier: int | None
