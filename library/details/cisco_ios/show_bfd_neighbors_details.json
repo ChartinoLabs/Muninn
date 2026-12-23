@@ -86,7 +86,7 @@
                   "required": false,
                   "description": null
                 },
-                "received_min_rx_interval": {
+                "received_min_rx_interval_us": {
                   "type": "int",
                   "required": false,
                   "description": null
@@ -251,17 +251,17 @@
                         "required": true,
                         "description": null
                       },
-                      "min_tx_interval": {
+                      "min_tx_interval_us": {
                         "type": "int",
                         "required": true,
                         "description": null
                       },
-                      "min_rx_interval": {
+                      "min_rx_interval_us": {
                         "type": "int",
                         "required": true,
                         "description": null
                       },
-                      "min_echo_interval": {
+                      "min_echo_interval_us": {
                         "type": "int",
                         "required": true,
                         "description": null
@@ -295,12 +295,12 @@
                   "type": {
                     "name": "BfdTimers",
                     "fields": {
-                      "tx_interval_ms": {
+                      "tx_interval_us": {
                         "type": "int",
                         "required": false,
                         "description": null
                       },
-                      "rx_interval_ms": {
+                      "rx_interval_us": {
                         "type": "int",
                         "required": false,
                         "description": null
@@ -384,11 +384,11 @@
               "demand_mode": 0,
               "poll_bit": 0,
               "timers": {
-                "tx_interval_ms": 50000,
-                "rx_interval_ms": 50000,
+                "tx_interval_us": 50000,
+                "rx_interval_us": 50000,
                 "multiplier": 3
               },
-              "received_min_rx_interval": 50000,
+              "received_min_rx_interval_us": 50000,
               "received_multiplier": 3,
               "holddown_ms": 150,
               "holddown_hits": 0,
@@ -422,9 +422,9 @@
                 "length": 24,
                 "my_discriminator": 3,
                 "your_discriminator": 5,
-                "min_tx_interval": 50000,
-                "min_rx_interval": 50000,
-                "min_echo_interval": 0,
+                "min_tx_interval_us": 50000,
+                "min_rx_interval_us": 50000,
+                "min_echo_interval_us": 0,
                 "i_hear_you_bit": 1
               }
             }
@@ -446,11 +446,11 @@
               "demand_mode": 0,
               "poll_bit": 0,
               "timers": {
-                "tx_interval_ms": 1000000,
-                "rx_interval_ms": 1000000,
+                "tx_interval_us": 1000000,
+                "rx_interval_us": 1000000,
                 "multiplier": 3
               },
-              "received_min_rx_interval": 1000000,
+              "received_min_rx_interval_us": 1000000,
               "received_multiplier": 3,
               "holddown_ms": 3000,
               "holddown_hits": 0,
@@ -484,10 +484,89 @@
                 "length": 24,
                 "my_discriminator": 1,
                 "your_discriminator": 6,
-                "min_tx_interval": 1000000,
-                "min_rx_interval": 1000000,
-                "min_echo_interval": 50000,
+                "min_tx_interval_us": 1000000,
+                "min_rx_interval_us": 1000000,
+                "min_echo_interval_us": 50000,
                 "state_bit": "Up"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "One session using echo, registered by HSRP, CEF and OSPF",
+      "input": "\nIPv4 Sessions\nNeighAddr                              LD/RD         RH/RS     State     Int\n10.12.0.2                               1/1          Up        Up        Gi0/1\nSession state is UP and using echo function with 300 ms interval.\nSession Host: Software\nOurAddr: 10.12.0.1      \nHandle: 1\nLocal Diag: 0, Demand mode: 0, Poll bit: 0\nMinTxInt: 1000000, MinRxInt: 1000000, Multiplier: 3\nReceived MinRxInt: 1000000, Received Multiplier: 3\nHolddown (hits): 0(0), Hello (hits): 1000(71)\nRx Count: 75, Rx Interval (ms) min/max/avg: 2/1912/883 last: 881 ms ago\nTx Count: 75, Tx Interval (ms) min/max/avg: 2/1635/890 last: 315 ms ago\nElapsed time watermarks: 0 0 (last: 0)\nRegistered protocols: HSRP CEF OSPF \nUptime: 00:00:32\nLast packet: Version: 1                  - Diagnostic: 0\n             State bit: Up               - Demand bit: 0\n             Poll bit: 0                 - Final bit: 0\n             C bit: 0                                   \n             Multiplier: 3               - Length: 24\n             My Discr.: 1                - Your Discr.: 1\n             Min tx interval: 1000000    - Min rx interval: 1000000\n             Min Echo interval: 300000  \n",
+      "expected": {
+        "neighbors": {
+          "10.12.0.2": {
+            "GigabitEthernet0/1": {
+              "neighbor_address": "10.12.0.2",
+              "interface": "GigabitEthernet0/1",
+              "summary_state": "Up",
+              "state": "UP",
+              "ld_rd": "1/1",
+              "rh_rs": "Up",
+              "address_family": "IPv4",
+              "echo_enabled": true,
+              "echo_tx_interval_ms": 300,
+              "session_host": "Software",
+              "local_address": "10.12.0.1",
+              "handle": 1,
+              "local_diag": 0,
+              "demand_mode": 0,
+              "poll_bit": 0,
+              "timers": {
+                "tx_interval_us": 1000000,
+                "rx_interval_us": 1000000,
+                "multiplier": 3
+              },
+              "received_min_rx_interval_us": 1000000,
+              "received_multiplier": 3,
+              "holddown_ms": 0,
+              "holddown_hits": 0,
+              "hello": 1000,
+              "hello_hits": 71,
+              "rx_count": 75,
+              "rx_interval": {
+                "min_ms": 2,
+                "max_ms": 1912,
+                "avg_ms": 883,
+                "last_ms": 881
+              },
+              "tx_count": 75,
+              "tx_interval": {
+                "min_ms": 2,
+                "max_ms": 1635,
+                "avg_ms": 890,
+                "last_ms": 315
+              },
+              "elapsed_time_watermarks": [
+                0,
+                0
+              ],
+              "elapsed_time_last": 0,
+              "registered_protocols": [
+                "HSRP",
+                "CEF",
+                "OSPF"
+              ],
+              "uptime": "00:00:32",
+              "last_packet": {
+                "version": 1,
+                "diagnostic": 0,
+                "demand_bit": 0,
+                "poll_bit": 0,
+                "final_bit": 0,
+                "multiplier": 3,
+                "length": 24,
+                "my_discriminator": 1,
+                "your_discriminator": 1,
+                "min_tx_interval_us": 1000000,
+                "min_rx_interval_us": 1000000,
+                "min_echo_interval_us": 300000,
+                "state_bit": "Up",
+                "c_bit": 0
               }
             }
           }

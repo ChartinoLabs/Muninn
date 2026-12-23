@@ -20,6 +20,11 @@
                   "value": {
                     "name": "IsisInterfaceEntry",
                     "fields": {
+                      "tag": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "adjacencies": {
                         "type": {
                           "type": "dict",
@@ -125,6 +130,29 @@
                     "ip_address": "10.2.4.4"
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "One tagged process",
+      "input": "\nTag LAB:\nSystem Id       Type Interface     IP Address      State Holdtime Circuit Id\nhuginn-ios2     L2   Gi0/1         10.12.0.2       UP    28       huginn-ios1.01     \n",
+      "expected": {
+        "neighbors": {
+          "huginn-ios2": {
+            "interfaces": {
+              "GigabitEthernet0/1": {
+                "adjacencies": {
+                  "L2": {
+                    "state": "UP",
+                    "holdtime": 28,
+                    "circuit_id": "huginn-ios1.01",
+                    "ip_address": "10.12.0.2"
+                  }
+                },
+                "tag": "LAB"
               }
             }
           }

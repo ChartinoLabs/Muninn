@@ -28,13 +28,13 @@
                           "type": {
                             "type": "dict",
                             "key": "str",
-                            "key_description": "IS-IS adjacency type, either `L1` or `L2`.",
+                            "key_description": "IS-IS adjacency type, either `L1`, `L2` or `L1L2`.",
                             "value": {
                               "name": "IsisAdjacencyDetail",
                               "fields": {
                                 "ip_address": {
                                   "type": "str",
-                                  "required": true,
+                                  "required": false,
                                   "description": null
                                 },
                                 "state": {
@@ -96,11 +96,21 @@
                                   "required": false,
                                   "description": null
                                 },
+                                "remote_tid_note": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
                                 "local_tid": {
                                   "type": {
                                     "type": "list",
                                     "items": "int"
                                   },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "local_tid_note": {
+                                  "type": "str",
                                   "required": false,
                                   "description": null
                                 },
@@ -679,6 +689,170 @@
                         }
                       },
                       "adj_sync": "Full"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Rows with a wrapped system ID, no IP address and a combined adjacency type",
+      "input": "Tag 1:\nSystem Id       Type Interface     IP Address      State Holdtime Circuit Id\nR3              L1   Et0/2         13.1.1.2        UP    23       Circuit3.01\n  Area Address(es): 47\n  SNPA: aabb.cc01.f404\n  State Changed: 00:02:07\n  Format: Phase V\n  Remote TID: 0, 2\n  Local TID:  0\n  Interface name: Ethernet4/0\n  Neighbor Circuit Id: 17\n  L(1) Adjacency SID Value:16 f:0 b:0 v:1 l:1 s:0 p:0 weight:0\n  Adj sync: Full\n7600              L1   Et0/1                         UP    24       rudy.105 \n  Area Address(es): 50.1234 49.1234\n  SNPA: aabb.cc00.9d20  \n  State Changed: 00:02:07\n  Format: Phase IV\n  Remote TID: 0(parallel adjacency suppressed)\n  Local TID:  0\n  Interface name: Ethernet4/0\n  Neighbor Circuit Id: 17\n  Remote BFD Support: (MTID:0, IPV6) (MTID:0, IPV4)\n  BFD enabled: (MTID:0, ipv4) (MTID:2, ipv6)\nott-lisp-c9k-127 \\\n                L1L2 Twe1/0/2      20.20.22.2      DOWN    24       0B\n  Area Address(es): 50.1234\n  SNPA: aabb.cc00.9d20      \n  IP Address(es): 1.1.1.1 2.2.2.2\n  IPv6 Address(es): FE80::A8BB:CCFF:FE00:9D20\n  IPv6 Address(es): FE80::A8BB:CCFF:FE00:9D21\n  IPv6 Global Address: 13:13::2\n  State Changed: 00:00:38\n  LAN Priority: 64\n  Format: Phase V\n  Remote TID: 0, 2\n  Local TID:  0, 2\n  Interface name: Ethernet0/2\n  Neighbor Circuit Id: 3\n  Remote PSNP Interval: 50\n  Adjacency Not Up: Waiting For BFD Session\n  Remote BFD Support:TLV (MTID:0, IPV4) (MTID:2, IPV6)\n  BFD enabled: (MTID:0, ipv4) (MTID:2, ipv6)\n  L1 Last Hello Authentication Type: MD5\n  L(1) Adjacency SID Value:16 f:0 b:0 v:1 l:1 s:0 p:0 weight:0\n  SRv6 End.X SID FCCC:CCC1:A1:E001::/64 b:0 s:0 p:0 weight:0\n  SRv6 End.X SID FCCC:CCC1:F1:E002::/64 b:1 s:0 p:0 weight:0\n  Adj sync: Syncing, CSNP Rcvd: no, Init Flood: yes, Requests: 0  \n2222          L2   Fa0/0       10.1.1.2        UP    7        01           \n  Area Address(es): 49.0001\n  SNPA: cc02.1538.0000\n  State Changed: 01:05:28\n  LAN Priority: 64\n  Format: Phase V\n  Interface name: FastEthernet0/0\n  L1 Last Hello Authentication Type: Generic Cryptographic\n    Key Id: 100\n\n\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "R3": {
+              "interfaces": {
+                "Ethernet0/2": {
+                  "adjacencies": {
+                    "L1": {
+                      "state": "UP",
+                      "holdtime": 23,
+                      "circuit_id": "Circuit3.01",
+                      "area_addresses": [
+                        "47"
+                      ],
+                      "snpa": "aabb.cc01.f404",
+                      "state_changed": "00:02:07",
+                      "format": "Phase V",
+                      "remote_tid": [
+                        0,
+                        2
+                      ],
+                      "local_tid": [
+                        0
+                      ],
+                      "interface_name": "Ethernet4/0",
+                      "neighbor_circuit_id": 17,
+                      "adj_sync": "Full",
+                      "adjacency_sids": {
+                        "16": {
+                          "level": 1,
+                          "f_flag": 0,
+                          "b_flag": 0,
+                          "v_flag": 1,
+                          "l_flag": 1,
+                          "s_flag": 0,
+                          "p_flag": 0,
+                          "weight": 0
+                        }
+                      },
+                      "ip_address": "13.1.1.2"
+                    }
+                  }
+                }
+              }
+            },
+            "7600": {
+              "interfaces": {
+                "Ethernet0/1": {
+                  "adjacencies": {
+                    "L1": {
+                      "state": "UP",
+                      "holdtime": 24,
+                      "circuit_id": "rudy.105",
+                      "area_addresses": [
+                        "50.1234",
+                        "49.1234"
+                      ],
+                      "snpa": "aabb.cc00.9d20",
+                      "state_changed": "00:02:07",
+                      "format": "Phase IV",
+                      "remote_tid_note": "parallel adjacency suppressed",
+                      "remote_tid": [
+                        0
+                      ],
+                      "local_tid": [
+                        0
+                      ],
+                      "interface_name": "Ethernet4/0",
+                      "neighbor_circuit_id": 17
+                    }
+                  }
+                }
+              }
+            },
+            "ott-lisp-c9k-127": {
+              "interfaces": {
+                "TwentyFiveGigE1/0/2": {
+                  "adjacencies": {
+                    "L1L2": {
+                      "state": "DOWN",
+                      "holdtime": 24,
+                      "circuit_id": "0B",
+                      "area_addresses": [
+                        "50.1234"
+                      ],
+                      "snpa": "aabb.cc00.9d20",
+                      "ipv6_addresses": [
+                        "FE80::A8BB:CCFF:FE00:9D20",
+                        "FE80::A8BB:CCFF:FE00:9D21"
+                      ],
+                      "ipv6_global_address": "13:13::2",
+                      "state_changed": "00:00:38",
+                      "format": "Phase V",
+                      "remote_tid": [
+                        0,
+                        2
+                      ],
+                      "local_tid": [
+                        0,
+                        2
+                      ],
+                      "interface_name": "Ethernet0/2",
+                      "neighbor_circuit_id": 3,
+                      "adj_sync": "Syncing",
+                      "adjacency_sids": {
+                        "16": {
+                          "level": 1,
+                          "f_flag": 0,
+                          "b_flag": 0,
+                          "v_flag": 1,
+                          "l_flag": 1,
+                          "s_flag": 0,
+                          "p_flag": 0,
+                          "weight": 0
+                        }
+                      },
+                      "srv6_endx_sids": {
+                        "FCCC:CCC1:A1:E001::/64": {
+                          "b_flag": 0,
+                          "s_flag": 0,
+                          "p_flag": 0,
+                          "weight": 0
+                        },
+                        "FCCC:CCC1:F1:E002::/64": {
+                          "b_flag": 1,
+                          "s_flag": 0,
+                          "p_flag": 0,
+                          "weight": 0
+                        }
+                      },
+                      "ip_address": "20.20.22.2"
+                    }
+                  }
+                }
+              }
+            },
+            "2222": {
+              "interfaces": {
+                "FastEthernet0/0": {
+                  "adjacencies": {
+                    "L2": {
+                      "state": "UP",
+                      "holdtime": 7,
+                      "circuit_id": "01",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "snpa": "cc02.1538.0000",
+                      "state_changed": "01:05:28",
+                      "format": "Phase V",
+                      "interface_name": "FastEthernet0/0",
+                      "ip_address": "10.1.1.2"
                     }
                   }
                 }
