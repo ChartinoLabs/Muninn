@@ -40,8 +40,10 @@ class StandbyGroupEntryWithNulls(TypedDict):
     active_router: str
     active_router_priority: int | None
     active_router_mac: str | None
+    active_router_bfd_enabled: bool | None
     standby_router: str
     standby_router_priority: int | None
+    standby_router_bfd_enabled: bool | None
     priority: int
     configured_priority: int
     group_name: str | None

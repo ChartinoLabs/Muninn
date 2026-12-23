@@ -1,7 +1,7 @@
 """Whole replies captured from devices where the feature has nothing to report.
 
-IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the NVE headings, whose release
-and blank lines were not recorded.
+IOS: IOSv 15.9(3)M8. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
+NVE headings, whose release and blank lines were not recorded.
 """
 
 import time
@@ -11,6 +11,20 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "ios",
+        "show isis neighbors",
+        EmptyOutputError,
+        "\nTag LAB:\n"
+        "System Id       Type Interface     IP Address      "
+        "State Holdtime Circuit Id\n",
+    ),
+    (
+        "ios",
+        "show ip eigrp neighbors",
+        EmptyOutputError,
+        "EIGRP-IPv4 Neighbors for AS(100)\n",
+    ),
     (
         "ios-xr",
         "show lacp",
@@ -210,6 +224,18 @@ def test_other_names(runtime: Muninn, command: str, old: str, new: str) -> None:
     assert old in reply
     with pytest.raises(EmptyOutputError):
         runtime.parse("ios-xr", command, reply.replace(old, new))
+
+
+@pytest.mark.parametrize("os", ["ios", "ios-xe"])
+def test_repeated_headings_are_checked_quickly(runtime: Muninn, os: str) -> None:
+    """Many EIGRP headings before an unfamiliar line don't slow the check down."""
+    heading = "EIGRP-IPv4 Neighbors for AS(1) H Address x (sec) x Cnt Num "
+    table = "EIGRP-IPv4 Neighbors for AS(1)\nH Address x\n (sec) x Cnt Num\n"
+    start = time.perf_counter()
+    for reply in (heading * 24, table * 24):
+        with pytest.raises(ParseError):
+            runtime.parse(os, "show ip eigrp neighbors", reply + "unfamiliar line")
+    assert time.perf_counter() - start < 1
 
 
 def test_long_legend_is_checked_quickly(runtime: Muninn) -> None:
