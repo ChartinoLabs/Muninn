@@ -73,9 +73,9 @@ class SessionWithNulls(TypedDict):
         | None
     )
     echo_packets: int | None
-    min_latency_ms: int | None
-    max_latency_ms: int | None
-    avg_latency_ms: int | None
+    min_latency_ms: float | None
+    max_latency_ms: float | None
+    avg_latency_ms: float | None
     owners: (
         dict[
             Annotated[

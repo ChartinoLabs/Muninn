@@ -77,9 +77,9 @@ class SessionModel(MuninnModel):
         | None
     ) = None
     echo_packets: int | None = None
-    min_latency_ms: int | None = None
-    max_latency_ms: int | None = None
-    avg_latency_ms: int | None = None
+    min_latency_ms: float | None = None
+    max_latency_ms: float | None = None
+    avg_latency_ms: float | None = None
     owners: (
         dict[
             Annotated[
