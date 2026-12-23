@@ -31,7 +31,12 @@ class ResultWithNulls(TypedDict):
     vrfs: dict[
         Annotated[str, SchemaDoc(text="VRF name.")],
         dict[
-            Annotated[str, SchemaDoc(text="EIGRP process name from the VR field.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="EIGRP process name from the VR field or `null` for an unnamed process."
+                ),
+            ],
             dict[
                 Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
                 dict[

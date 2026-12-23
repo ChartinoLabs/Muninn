@@ -13,6 +13,22 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 REPLIES = [
     (
         "ios-xr",
+        "show lacp",
+        EmptyOutputError,
+        "Wed Dec 23 17:48:55.655 UTC\nNo data to retrieve\n",
+    ),
+    (
+        "ios-xr",
+        "show evpn ethernet-segment",
+        EmptyOutputError,
+        "Wed Dec 23 17:48:59.203 UTC\n\n"
+        "Ethernet Segment Id      Interface                          "
+        "Nexthops            \n"
+        "------------------------ ---------------------------------- "
+        "--------------------\n",
+    ),
+    (
+        "ios-xr",
         "show lldp",
         FeatureNotEnabledError,
         "Wed Dec 23 16:10:45.846 UTC\n% LLDP is not enabled\n",
