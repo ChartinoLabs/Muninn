@@ -359,6 +359,8 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions"
+        r"|PIM Group-to-RP Mappings"
+        r"|Legend: Attrb --> [^\n]*(?:\n[ \t]+[^\n]*)*\n=+"
         r"|Slot\s+Type\s+State\s+Insert time \(ago\)\s+-+\s+-+\s+-+\s+-+"
         r"|(?:\*\*State Acronym:[^\n]+\s+)?Resource\s+Usage\s+Max\s+Warning\s+"
         r"Critical\s+State\s+-+"
@@ -432,7 +434,14 @@ _NOTHING_TO_REPORT = {
         r"|(?i:(?:%\s*)?(?:NTP|QoS|NetFlow|Flow (?:monitor|exporter)|SDR)"
         r"(?: process)? (?:is )?not (?:active|running|configured)\.?)"
         r"|flow exporter-map \S+(?:\s+!)*"
-        r"|% No IS-IS instances are configured to use \S+"
+        r"|% No IS-IS instances are configured to (?:use \S+|run IPv[46] Unicast)"
+        r"|No interfaces found\.|No ranges found\.|No PIM VRFs exist"
+        r"|No (?:interfaces|neighbors) found for VRF \S+\."
+        r"|Peer not found|No matching entries for Process summary"
+        r"|PCE process may not be running|No routes in this topology"
+        r"|(?:IPv[46] Groups:\s+P indicates configured to preempt\.\s+\|\s+"
+        r"Interface\s+Grp\s+Pri\s+P\s+State\s+Active addr\s+Standby addr\s+"
+        r"Group addr\s*)+"
         r"|Interface\s+LDP\s+Tunnel\s+Static\s+Enabled(?:\s+-+){5}"
         r"|Type\s+NodeName\s+NodeState\s+RedState\s+PartnerName\s+-+"
         r"|address\s+ref clock\s+st\s+when\s+poll\s+reach\s+delay\s+offset"
@@ -556,7 +565,7 @@ _FEATURE_OFF = re.compile(
 # Within a reply already known to be empty, these words mean a feature is off.
 _OFF_WORDS = re.compile(
     r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?"
-    r"(?P<reply>[^\n]*\bnot (?:active|running|enabled|configured)\b[^\n]*)",
+    r"(?P<reply>[^\n]*\bnot (?:be )?(?:active|running|enabled|configured)\b[^\n]*)",
     re.I,
 )
 
