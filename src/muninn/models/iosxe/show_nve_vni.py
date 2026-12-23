@@ -20,6 +20,7 @@ class NveVniEntryModel(MuninnModel):
     cfg: str
     multicast_group: str | None = None
     vlan: int | None = None
+    bridge_domain: int | None = None
     vrf: str | None = None
 
 

@@ -18,6 +18,7 @@ class NveVniEntryWithNulls(TypedDict):
     cfg: str
     multicast_group: str | None
     vlan: int | None
+    bridge_domain: int | None
     vrf: str | None
 
 
