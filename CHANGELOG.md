@@ -4,6 +4,1081 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.16.0 - 2026-12-22
+
+### Upgrading from 0.15.0
+
+Most parsers change in this release. Update your scripts before you upgrade, or pin `muninn-parsers<0.16` until you can.
+
+#### Fields the CLI did not print are left out
+
+Muninn 0.15.0 filled in values such as `0`, `False`, `Unknown` or an empty dictionary when the CLI output did not include a field. `parse()` now leaves those fields out, so reading one with brackets can raise `KeyError`. For example, IOS-XE `show crypto isakmp policy` only returns `default_ike_policy` when the CLI prints a default policy:
+
+```python
+result["default_ike_policy"]      # 0.15.0: False. 0.16.0: KeyError when not printed
+result.get("default_ike_policy")  # 0.16.0: None when not printed
+```
+
+To keep every field on every entry, call `parse_with_nulls()`, which sets unreported fields to `None`:
+
+```python
+result = muninn.Muninn().parse_with_nulls("iosxe", "show crypto isakmp policy", output)
+result["default_ike_policy"]      # None when not printed
+```
+
+An empty table is still returned as `{}` or `[]` when the CLI output says that it has no entries.
+
+#### Saved results need to be regenerated
+
+A result saved from 0.15.0 can differ from a 0.16.0 result for the same CLI output. Regenerate any baselines or snapshots you compare against.
+
+#### More output raises an exception
+
+These exceptions are raised by `Muninn` and by direct calls such as `ShowClockParser.parse()`, which used to raise `ValueError`:
+
+| CLI output | Exception | Also caught by |
+|---|---|---|
+| Nothing to parse | `EmptyOutputError` | `MuninnError` |
+| Only says that a feature is off | `FeatureNotEnabledError` | `EmptyOutputError` |
+| Says that the command was rejected | `CommandRejectedError` | `ParseError` |
+| Cannot be read without guessing or losing data | `ParseError` | `MuninnError` |
+
+#### Some results have a new shape
+
+These commands move data, usually because two rows could overwrite each other. The entries under Breaking Changes give the old and new paths.
+
+| Platform | Command | New shape |
+|---|---|---|
+| IOS, IOS-XE | `show cdp neighbors` | `neighbors[local_interface][device_id][port_id]` |
+| IOS | `show crypto session detail` | ESP SAs keyed by SPI |
+| IOS, IOS-XE | `show ip dhcp snooping binding` | `interfaces[name].vlans[vlan][mac][ip]` |
+| IOS | `show ip eigrp topology` | `autonomous_systems` and `vrfs` |
+| IOS, IOS-XE | `show ip ospf database` | `sections` keyed by LSA type |
+| IOS, IOS-XE | `show mac address-table` | `tables[heading].mac_table[vlan][mac]` when headings are printed |
+| IOS, IOS-XE | `show processes memory` | `pools[name]` |
+| IOS, IOS-XE | `show version` | `switch_stack` keyed by switch number |
+| IOS | `show authentication sessions method details` | `ipv6_addresses` list |
+| IOS | `show crypto ipsec sa detail` | `interfaces[name].selectors[local][remote]` |
+| IOS | `show ip bgp neighbors advertised-routes` | `routes[prefix]` is a list of paths |
+| IOS | `show ip ospf database network`, `router` | `processes[id]` |
+| IOS | `show object-group` | Hosts, networks and nested groups are lists |
+| IOS-XE | `show ip ospf database opaque-area`, `opaque-link`, `summary` | Keyed by LSA type or area ID |
+| IOS-XE | `show platform hardware authentication status`, `show power`, `show power detail` | No `switches["1"]` unless a switch is printed |
+| IOS-XE | `show udld neighbor` | `neighbors[local_interface][device_name][port_id]` |
+| IOS-XE | `show vrrp all`, `show vrrp detail` | `interfaces[name].groups[group].address_families[family]` |
+| IOS-XR | `admin show environment fan` | Fans keyed by printed name |
+| IOS-XR | `show bfd session`, `show bfd sessions` | `[interface][destination]` |
+| IOS-XR | `show bgp summary`, `all evpn`, `instance all` and `vpnv4 unicast` summaries | Address family name instead of `default` |
+| IOS-XR | `show evpn evi mac` | `[evi][mac][ip]` |
+| IOS-XR | `show isis adjacency`, `show isis database detail`, `show isis statistics` | Grouped by instance |
+| IOS-XR | `show isis hostname` | `levels` is a list |
+| IOS-XR | `show l2vpn bridge-domain detail`, `brief location` | `bridge_domains` keyed by `group:name` |
+| IOS-XR | `show lldp neighbors detail` | `neighbors[local_interface][chassis_id][port_id]` |
+| IOS-XR | `show mpls ldp neighbor detail` | Families keyed `IPv4` and `IPv6` |
+| IOS-XR | `show ospf interface` | `neighbors` is a list |
+| NX-OS | `show bgp all dampening flap-statistics` | Networks nested by route distinguisher when printed |
+| NX-OS | `show bgp vrf all ipv4 unicast detail` | `paths` is a list |
+| NX-OS | `show hsrp all` | `interfaces[name].groups[group]` |
+| NX-OS | `show ip arp detail vrf all` | `interfaces[name][address]` |
+| NX-OS | `show ip eigrp neighbors` | `processes[as].vrfs[vrf].neighbors[address]` |
+| NX-OS | `show processes cpu` | `processes[pid]` |
+| NX-OS | `show vlan access-map` | `access_maps[name][sequence]` |
+| Arista EOS | `show ip bgp detail` | `paths` is a list |
+| Arista EOS | `show ip ospf database` | LSA types keyed by printed heading |
+| PAN-OS | `show routing route` | `[virtual_router][prefix]` is a list |
+
+#### Some parser modules were renamed
+
+If you import parsers directly, modules with a hyphen in their name now use an underscore, such as `muninn.parsers.ios.show_class_map`. The Breaking Changes entry that starts with "Update direct parser imports" lists every rename. Calling `Muninn().parse()` with a command is not affected.
+
+### Added Parsers
+
+- Accept IOS `show ip route vrf` with a named VRF.
+- Accept IOS `show policy-map interface` with a named output interface.
+- Add the Cisco SD-WAN controller OS (`viptela`, `cisco_viptela`) for Manager, Controller and Validator, with parsers for `show version` and `show system status`.
+- Added ACI parsing for `show interface switchport`.
+- Added ACI parsing for `show interface`.
+- Added ACI parsing for `show inventory`.
+- Added ACI parsing for `show ip interface mgmt0`.
+- Added ACI parsing for `show vrf all detail`.
+- Added IOS parsing for `show interface <interface> switchport`.
+- Added IOS parsing for `show spanning-tree interface <interface>`.
+- Added IOS-XE parsing for `show aaa servers` to report RADIUS endpoints, availability and service failures.
+- Added IOS-XE parsing for `show access-session interface <interface> details`.
+- Added IOS-XE parsing for `show access-session`.
+- Added IOS-XE parsing for `show adjacency detail`.
+- Added IOS-XE parsing for `show archive`.
+- Added IOS-XE parsing for `show arp [<interface-or-ip>]`.
+- Added IOS-XE parsing for `show authentication sessions interface <interface> details`.
+- Added IOS-XE parsing for `show authentication sessions`.
+- Added IOS-XE parsing for `show banner exec`.
+- Added IOS-XE parsing for `show bfd neighbors details`.
+- Added IOS-XE parsing for `show bfd neighbors`.
+- Added IOS-XE parsing for `show bgp l2vpn evpn summary`.
+- Added IOS-XE parsing for `show class-map [<name>]`.
+- Added IOS-XE parsing for `show crypto gdoi gm acl download` and `show crypto gdoi gm acl local`.
+- Added IOS-XE parsing for `show crypto gdoi gm pubkey`.
+- Added IOS-XE parsing for `show crypto gdoi ipsec sa`.
+- Added IOS-XE parsing for `show crypto gdoi rekey sa`.
+- Added IOS-XE parsing for `show crypto ikev2 sa detail`.
+- Added IOS-XE parsing for `show crypto ikev2 sa`.
+- Added IOS-XE parsing for `show crypto ikev2 session`.
+- Added IOS-XE parsing for `show crypto ipsec sa detail`.
+- Added IOS-XE parsing for `show crypto ipsec sa`.
+- Added IOS-XE parsing for `show crypto key mypubkey rsa <key-name>`, including key size and storage information.
+- Added IOS-XE parsing for `show crypto map`.
+- Added IOS-XE parsing for `show crypto pki certificates <trustpoint>`.
+- Added IOS-XE parsing for `show crypto pki certificates`.
+- Added IOS-XE parsing for `show crypto session detail`.
+- Added IOS-XE parsing for `show crypto session`.
+- Added IOS-XE parsing for `show cts role-based permissions`.
+- Added IOS-XE parsing for `show device-tracking database`.
+- Added IOS-XE parsing for `show dot1x all details`.
+- Added IOS-XE parsing for `show endpoint-tracker`.
+- Added IOS-XE parsing for `show env fan`.
+- Added IOS-XE parsing for `show env power all`.
+- Added IOS-XE parsing for `show env power`.
+- Added IOS-XE parsing for `show env temperature`.
+- Added IOS-XE parsing for `show environment power all`.
+- Added IOS-XE parsing for `show environment temperature`.
+- Added IOS-XE parsing for `show errdisable recovery`.
+- Added IOS-XE parsing for `show etherchannel load-balancing`.
+- Added IOS-XE parsing for `show flow exporter`.
+- Added IOS-XE parsing for `show flow monitor <name> cache`.
+- Added IOS-XE parsing for `show flow monitor`.
+- Added IOS-XE parsing for `show hosts`.
+- Added IOS-XE parsing for `show install summary`.
+- Added IOS-XE parsing for `show interfaces <interface> counters errors`.
+- Added IOS-XE parsing for `show interfaces <interface> link`.
+- Added IOS-XE parsing for `show interfaces <interface> transceiver`.
+- Added IOS-XE parsing for `show interfaces counters errors`.
+- Added IOS-XE parsing for `show interfaces description`.
+- Added IOS-XE parsing for `show interfaces link`.
+- Added IOS-XE parsing for `show interfaces status err-disabled`.
+- Added IOS-XE parsing for `show interfaces transceiver detail`.
+- Added IOS-XE parsing for `show interfaces transceiver`.
+- Added IOS-XE parsing for `show ip arp inspection vlan <vlan>`.
+- Added IOS-XE parsing for `show ip bgp <address-family> neighbors <neighbor> advertised-routes`.
+- Added IOS-XE parsing for `show ip bgp neighbors <neighbor> advertised-routes`.
+- Added IOS-XE parsing for `show ip cef summary`.
+- Added IOS-XE parsing for `show ip cef`.
+- Added IOS-XE parsing for `show ip dhcp pool`.
+- Added IOS-XE parsing for `show ip dhcp server statistics`.
+- Added IOS-XE parsing for `show ip dhcp snooping database`.
+- Added IOS-XE parsing for `show ip eigrp topology`.
+- Added IOS-XE parsing for `show ip eigrp vrf <vrf> topology`.
+- Added IOS-XE parsing for `show ip igmp groups`.
+- Added IOS-XE parsing for `show ip igmp interface`.
+- Added IOS-XE parsing for `show ip igmp snooping groups`.
+- Added IOS-XE parsing for `show ip igmp snooping`.
+- Added IOS-XE parsing for `show ip mfib`.
+- Added IOS-XE parsing for `show ip mroute count`.
+- Added IOS-XE parsing for `show ip msdp peer`.
+- Added IOS-XE parsing for `show ip msdp sa-cache`.
+- Added IOS-XE parsing for `show ip nhrp`.
+- Added IOS-XE parsing for `show ip ospf database network`.
+- Added IOS-XE parsing for `show ip ospf database router`.
+- Added IOS-XE parsing for `show ip ospf interface brief`.
+- Added IOS-XE parsing for `show ip ospf neighbor detail`.
+- Added IOS-XE parsing for `show ip pim rp mapping`.
+- Added IOS-XE parsing for `show ip pim rp`.
+- Added IOS-XE parsing for `show ip pim vrf {vrf} autorp` to report Auto-RP discovery and listener settings in each VRF.
+- Added IOS-XE parsing for `show ip pim vrf {vrf} interface` to report PIM interface settings and DR election in each VRF.
+- Added IOS-XE parsing for `show ip pim vrf {vrf} neighbor` to report PIM adjacencies in each VRF.
+- Added IOS-XE parsing for `show ip pim vrf {vrf} rp` to report multicast group mappings in each VRF.
+- Added IOS-XE parsing for `show ip pim vrf {vrf} tunnel` to report PIM register tunnels in each VRF.
+- Added IOS-XE parsing for `show ip route 0.0.0.0`.
+- Added IOS-XE parsing for `show ip source binding`.
+- Added IOS-XE parsing for `show ip traffic`.
+- Added IOS-XE parsing for `show ip verify source`.
+- Added IOS-XE parsing for `show ipv6 access-list [<name>]`.
+- Added IOS-XE parsing for `show ipv6 eigrp topology` to report IPv6 EIGRP prefixes, metrics and successor paths.
+- Added IOS-XE parsing for `show ipv6 interface brief`.
+- Added IOS-XE parsing for `show ipv6 neighbors [<interface>]`.
+- Added IOS-XE parsing for `show ipv6 ospf graceful-restart` to report OSPFv3 graceful restart helper policy.
+- Added IOS-XE parsing for `show ipv6 route summary`.
+- Added IOS-XE parsing for `show key chain`.
+- Added IOS-XE parsing for `show l2vpn evpn mac ip`.
+- Added IOS-XE parsing for `show l2vpn evpn mac`.
+- Added IOS-XE parsing for `show lacp counters`.
+- Added IOS-XE parsing for `show lacp neighbor`.
+- Added IOS-XE parsing for `show license all`.
+- Added IOS-XE parsing for `show license status`.
+- Added IOS-XE parsing for `show license udi`.
+- Added IOS-XE parsing for `show license usage`.
+- Added IOS-XE parsing for `show license`.
+- Added IOS-XE parsing for `show line <line>`, which shows one line by its absolute number.
+- Added IOS-XE parsing for `show line vty <line>`.
+- Added IOS-XE parsing for `show line | include VTY`.
+- Added IOS-XE parsing for `show lisp session`.
+- Added IOS-XE parsing for `show lldp neighbors <interface> detail`.
+- Added IOS-XE parsing for `show memory`.
+- Added IOS-XE parsing for `show mka sessions detail` to report the status, latest and old SAK, timers, policy and peers of every MKA session on an interface.
+- Added IOS-XE parsing for `show monitor capture <name>`.
+- Added IOS-XE parsing for `show monitor capture`.
+- Added IOS-XE parsing for `show mpls interfaces <interface>`.
+- Added IOS-XE parsing for `show mpls interfaces`.
+- Added IOS-XE parsing for `show mpls l2transport vc`.
+- Added IOS-XE parsing for `show ntp status` to report NTP synchronization and clock source.
+- Added IOS-XE parsing for `show platform diag`.
+- Added IOS-XE parsing for `show port-security interface <interface>`.
+- Added IOS-XE parsing for `show ptp brief`.
+- Added IOS-XE parsing for `show ptp clock`.
+- Added IOS-XE parsing for `show redundancy states`.
+- Added IOS-XE parsing for `show sdm prefer`.
+- Added IOS-XE parsing for `show snmp community` to report SNMP community access restrictions without storing identities.
+- Added IOS-XE parsing for `show snmp engineID` to report remote SNMP engine bindings.
+- Added IOS-XE parsing for `show snmp group` to report SNMP group permissions by security model and context.
+- Added IOS-XE parsing for `show snmp host` to report SNMP notification destinations and security models.
+- Added IOS-XE parsing for `show snmp user`.
+- Added IOS-XE parsing for `show snmp` to report SNMP configuration and error counters.
+- Added IOS-XE parsing for `show spanning-tree inconsistentports`.
+- Added IOS-XE parsing for `show spanning-tree instances`.
+- Added IOS-XE parsing for `show spanning-tree mst configuration`.
+- Added IOS-XE parsing for `show stackwise-virtual dual-active-detection pagp`.
+- Added IOS-XE parsing for `show storm-control`.
+- Added IOS-XE parsing for `show switch stack-ports summary`.
+- Added IOS-XE parsing for `show switch stack-ports`.
+- Added IOS-XE parsing for `show tacacs` to report TACACS+ server state and connection failures.
+- Added IOS-XE parsing for `show version installed` and `show version running`.
+- Added IOS-XE parsing for `show vlan private-vlan`.
+- Added IOS-XE parsing for `show vlans <vlan>`.
+- Added IOS-XE parsing for `show vtp password`.
+- Added IOS-XE parsing for `traceroute [<ip>]`.
+- Added IOS-XR `show bgp neighbor <neighbor>` parsing with configured timers and fast fallover.
+- Added IOS-XR `show cef <prefix>` parsing to read the forwarding action and path properties.
+- Added IOS-XR `show clock detail` parsing to read the clock and its synchronization source.
+- Added IOS-XR `show flow exporter <exporter> location <location>` parsing to read operational status and drop counters.
+- Added IOS-XR `show flow exporter-map <map>` parsing to read effective collector settings and source addresses.
+- Added IOS-XR `show flow monitor-map <map>` parsing to read flow records, exporter bindings and cache settings.
+- Added IOS-XR `show install active summary` parsing to read release labels and optional package versions.
+- Added IOS-XR `show memory summary` parsing to read physical, application and shared pools by node.
+- Added IOS-XR `show mpls forwarding tunnels <tunnel> detail` support with encapsulation sizes.
+- Added IOS-XR `show mpls traffic-eng tunnel <tunnel>` parsing with delay, reoptimization and path-invalidation settings.
+- Added IOS-XR `show mpls traffic-eng tunnels brief` parsing for tunnel status and state by name and destination.
+- Added IOS-XR `show mpls traffic-eng tunnels tabular` parsing for local tunnel numbers and remote LSP groups.
+- Added IOS-XR `show mpls traffic-eng tunnels` parsing for tunnel configuration, path options and signalling state.
+- Added IOS-XR `show qos interface <interface> input` parsing to read hierarchical ingress classes, markings and policers.
+- Added IOS-XR `show route vrf <vrf> ipv4 static` parsing for installed routes and multipath targets.
+- Added IOS-XR `show rsvp interface` parsing for RSVP bandwidth limits and utilization by interface.
+- Added IOS-XR `show rsvp session` parsing for RSVP sessions by type, destination, port and protocol or extended tunnel ID.
+- Added IOS-XR `show running-config flow exporter-map` parsing to read configured exporter maps by name.
+- Added IOS-XR parsers for `show rpl route-policy`, returning each policy's statements, conditions, referenced sets, set actions and terminal actions, and `show rpl route-policy brief`, returning the policy names.
+- Added IOS-XR parsing for `show access-lists afi-all`.
+- Added IOS-XR parsing for `show access-lists ethernet-services`.
+- Added IOS-XR parsing for `show arp detail`.
+- Added IOS-XR parsing for `show arp traffic detail`.
+- Added IOS-XR parsing for `show bfd session destination <ip-address> detail`.
+- Added IOS-XR parsing for `show bfd session destination <ip-address>`.
+- Added IOS-XR parsing for `show bgp <address-family> <prefix>`.
+- Added IOS-XR parsing for `show bgp all all nexthops`.
+- Added IOS-XR parsing for `show bgp dampened-paths`.
+- Added IOS-XR parsing for `show bgp ipv4 labeled-unicast summary`, `show bgp l2vpn vpls summary` and `show bgp l2vpn vpws summary`.
+- Added IOS-XR parsing for `show bgp l2vpn vpls`.
+- Added IOS-XR parsing for `show bgp nexthops`.
+- Added IOS-XR parsing for `show bgp vrf <vrf> ipv4 unicast`.
+- Added IOS-XR parsing for `show bgp vrf all ipv4 labeled-unicast summary`.
+- Added IOS-XR parsing for `show cef <prefix> detail`.
+- Added IOS-XR parsing for `show controllers optics <port>`.
+- Added IOS-XR parsing for `show dhcp ipv4 server binding`.
+- Added IOS-XR parsing for `show eigrp ipv4 neighbors detail`.
+- Added IOS-XR parsing for `show eigrp ipv4 neighbors`.
+- Added IOS-XR parsing for `show ethernet tags`.
+- Added IOS-XR parsing for `show evpn ethernet-segment carving detail`.
+- Added IOS-XR parsing for `show evpn ethernet-segment detail`.
+- Added IOS-XR parsing for `show evpn ethernet-segment`.
+- Added IOS-XR parsing for `show evpn evi inclusive-multicast detail`.
+- Added IOS-XR parsing for `show evpn evi inclusive-multicast`.
+- Added IOS-XR parsing for `show evpn evi mac detail`.
+- Added IOS-XR parsing for `show evpn evi mac private`.
+- Added IOS-XR parsing for `show evpn internal-label`.
+- Added IOS-XR parsing for `show frequency synchronization interfaces`.
+- Added IOS-XR parsing for `show hsrp status`.
+- Added IOS-XR parsing for `show hsrp summary`.
+- Added IOS-XR parsing for `show igmp groups summary`.
+- Added IOS-XR parsing for `show igmp interface`.
+- Added IOS-XR parsing for `show igmp summary`.
+- Added IOS-XR parsing for `show install commit summary`.
+- Added IOS-XR parsing for `show install inactive summary`.
+- Added IOS-XR parsing for `show interfaces accounting`.
+- Added IOS-XR parsing for `show inventory raw`.
+- Added IOS-XR parsing for `show ipv6 interface`.
+- Added IOS-XR parsing for `show ipv6 neighbors detail`.
+- Added IOS-XR parsing for `show isis fast-reroute summary`.
+- Added IOS-XR parsing for `show isis lsp-log`.
+- Added IOS-XR parsing for `show isis protocol`.
+- Added IOS-XR parsing for `show isis segment-routing srv6 locators`.
+- Added IOS-XR parsing for `show isis spf-log`.
+- Added IOS-XR parsing for `show l2route evpn mac all`.
+- Added IOS-XR parsing for `show l2route evpn mac-ip all`.
+- Added IOS-XR parsing for `show l2route topology`.
+- Added IOS-XR parsing for `show l2vpn bridge-domain bd-name <bd> detail private no-statistics location <location>`.
+- Added IOS-XR parsing for `show l2vpn bridge-domain summary`.
+- Added IOS-XR parsing for `show l2vpn bridge-domain`.
+- Added IOS-XR parsing for `show l2vpn forwarding bridge-domain <bd> private no-statistics location <location>`.
+- Added IOS-XR parsing for `show l2vpn forwarding bridge-domain mac-address location <location>`.
+- Added IOS-XR parsing for `show l2vpn forwarding location <location>`.
+- Added IOS-XR parsing for `show l2vpn xconnect brief`.
+- Added IOS-XR parsing for `show lacp system-id`.
+- Added IOS-XR parsing for `show lacp`.
+- Added IOS-XR parsing for `show line`.
+- Added IOS-XR parsing for `show lldp entry *`.
+- Added IOS-XR parsing for `show lldp interface`.
+- Added IOS-XR parsing for `show lldp traffic`.
+- Added IOS-XR parsing for `show lldp`.
+- Added IOS-XR parsing for `show macsec secy stats interface <interface> sc`.
+- Added IOS-XR parsing for `show mfib route summary`.
+- Added IOS-XR parsing for `show mld groups detail`.
+- Added IOS-XR parsing for `show mld interface`.
+- Added IOS-XR parsing for `show mpls label range`.
+- Added IOS-XR parsing for `show mpls label table detail`.
+- Added IOS-XR parsing for `show mpls ldp bindings`.
+- Added IOS-XR parsing for `show mpls ldp discovery detail`.
+- Added IOS-XR parsing for `show mpls ldp discovery`.
+- Added IOS-XR parsing for `show mpls ldp graceful-restart`.
+- Added IOS-XR parsing for `show mpls ldp igp sync`.
+- Added IOS-XR parsing for `show mpls ldp interface`.
+- Added IOS-XR parsing for `show mpls ldp neighbor`.
+- Added IOS-XR parsing for `show mpls ldp nsr summary`.
+- Added IOS-XR parsing for `show mrib route summary`.
+- Added IOS-XR parsing for `show mrib route`.
+- Added IOS-XR parsing for `show msdp context`.
+- Added IOS-XR parsing for `show msdp peer`.
+- Added IOS-XR parsing for `show msdp sa-cache`.
+- Added IOS-XR parsing for `show msdp statistics peer`.
+- Added IOS-XR parsing for `show msdp summary`.
+- Added IOS-XR parsing for `show ospf database external`.
+- Added IOS-XR parsing for `show ospf database network`.
+- Added IOS-XR parsing for `show ospf database opaque-area`.
+- Added IOS-XR parsing for `show ospf database router`.
+- Added IOS-XR parsing for `show ospf database summary`.
+- Added IOS-XR parsing for `show ospf database`.
+- Added IOS-XR parsing for `show ospf interface brief`.
+- Added IOS-XR parsing for `show ospf neighbor detail`.
+- Added IOS-XR parsing for `show ospf sham-links`.
+- Added IOS-XR parsing for `show ospf summary`.
+- Added IOS-XR parsing for `show ospf virtual-links`.
+- Added IOS-XR parsing for `show ospf`.
+- Added IOS-XR parsing for `show ospfv3 database`.
+- Added IOS-XR parsing for `show ospfv3 interface`.
+- Added IOS-XR parsing for `show ospfv3 neighbor detail`.
+- Added IOS-XR parsing for `show ospfv3 neighbor` with process and VRF filters.
+- Added IOS-XR parsing for `show ospfv3`.
+- Added IOS-XR parsing for `show pce ipv4 peer`.
+- Added IOS-XR parsing for `show pce lsp`.
+- Added IOS-XR parsing for `show pim interface detail`.
+- Added IOS-XR parsing for `show pim rpf summary`.
+- Added IOS-XR parsing for `show pim topology summary`.
+- Added IOS-XR parsing for `show policy-map interface <interface>`.
+- Added IOS-XR parsing for `show processes blocked`.
+- Added IOS-XR parsing for `show processes memory detail`.
+- Added IOS-XR parsing for `show processes`.
+- Added IOS-XR parsing for `show protocols`.
+- Added IOS-XR parsing for `show ptp foreign-masters brief`.
+- Added IOS-XR parsing for `show rib tables summary`.
+- Added IOS-XR parsing for `show rib tables`.
+- Added IOS-XR parsing for `show rip database`.
+- Added IOS-XR parsing for `show rip interface`.
+- Added IOS-XR parsing for `show rip statistics`.
+- Added IOS-XR parsing for `show rip`.
+- Added IOS-XR parsing for `show route summary` and its IPv4, IPv6 and multi-VRF variants.
+- Added IOS-XR parsing for `show rpl prefix-set`.
+- Added IOS-XR parsing for `show rsvp session detail`.
+- Added IOS-XR parsing for `show segment-routing srv6 locator`.
+- Added IOS-XR parsing for `show segment-routing srv6 sid`.
+- Added IOS-XR parsing for `show segment-routing traffic-eng policy`.
+- Added IOS-XR parsing for `show snmp host`.
+- Added IOS-XR parsing for `show snmp`.
+- Added IOS-XR parsing for `show ssh history`.
+- Added IOS-XR parsing for `show ssh session details`.
+- Added IOS-XR parsing for `show static topology detail`.
+- Added IOS-XR parsing for `show tacacs`.
+- Added IOS-XR parsing for `show terminal`.
+- Added IOS-XR parsing for `show variables boot`.
+- Added IOS-XR parsing for `show vrrp detail`.
+- Added IOS-XR parsing for `show vrrp summary`.
+- Added NX-OS parsing for `show hardware rate-limiter`.
+- Added NX-OS parsing for `show logging`.
+- Added NX-OS parsing for `show system internal kernel meminfo`.
+- Added `show bgp vpnv6 unicast summary` to the IOS-XR VPNv4 unicast summary parser, which reads its identical output.
+- Added an IOS-XR parser for `admin show sdr`, covering the System Admin SDR table with VM location, IP address, status, boot count and start time.
+- Added an IOS-XR parser for `show bgp all all process` that returns BGP process settings and per-family limits and distances.
+- Added an IOS-XR parser for `show bgp instance all vrf default ipv4 unicast`, and registered the `show bgp vrf <vrf> ipv4 unicast` parser for `show bgp vpnv4 unicast vrf <vrf>`; both return routes by network, next hop and occurrence.
+- Added an IOS-XR parser for `show bgp instances` that returns address families and VRF counts by instance name.
+- Added an IOS-XR parser for `show bgp neighbor brief` that returns default VRF session summaries keyed by peer address.
+- Added an IOS-XR parser for `show bgp vrf <vrf> ipv4 unicast <prefix>`, covering the entry's RD, versions, local label and best path, and per path the AS path, next hop and metric, peer and router ID, labels, origin attributes, status flags, path IDs, communities and VPN import source; a prefix not in the table returns `not_in_table`.
+- Added an IOS-XR parser for `show bgp vrf all neighbors` that returns peer details by VRF and neighbor address.
+- Added an IOS-XR parser for `show bundle brief`.
+- Added an IOS-XR parser for `show cdp interface`.
+- Added an IOS-XR parser for `show cdp neighbors`.
+- Added an IOS-XR parser for `show cdp`.
+- Added an IOS-XR parser for `show config failed startup`, covering the startup time and any configuration lines and errors that failed to apply.
+- Added an IOS-XR parser for `show context location all`, covering each node's core dumps: core location, PID and process, core file, dump time, program, XR version, signal and faulting thread.
+- Added an IOS-XR parser for `show filesystem location all`, covering each node's file systems by prefix with size, free space, type and flags.
+- Added an IOS-XR parser for `show hw-module fpd` on 64-bit IOS-XR, covering auto-upgrade state and, per card location, each FPD's hardware version, attribute flags, status, and running and programmed versions.
+- Added an IOS-XR parser for `show isis database`.
+- Added an IOS-XR parser for `show isis topology summary`.
+- Added an IOS-XR parser for `show l2vpn api-statistics all`, which returns the call counts of every API at once.
+- Added an IOS-XR parser for `show rpl route-policy <name> detail`, covering the policies shown (as for `show rpl route-policy`) and each referenced named set's elements and comments, grouped by set type.
+- Added an IOS-XR parser for `show ssh server`.
+- Added an IOS-XR parser for `show users`, covering each session's line, user, service, connection count, idle time and location, plus the session running the command.
+- Added parser support for `show bgp internal vrf <vrf> route-target` on NX-OS.
+- Added parser support for `show consistency-checker l2 module <module>` on NX-OS.
+- Added parser support for `show fabric forwarding internal svi-info [vlan <vlan>]` on NX-OS.
+- Added support for `show logging internal` on Cisco ISE.
+- IOS-XR `show redundancy details` (roles, event times, switch-over count, reload reasons) and `show controllers np tm counters all location` (per NP/TM transmit and drop counters).
+- On IOS-XE, `show archive config differences` counts additions and removals without retaining configuration content.
+- On IOS-XE, `show bgp vpnv6 unicast vrf NAME summary` reports peer state and whether established sessions supply routes.
+- On IOS-XE, `show ip arp vrf NAME` reports ARP entries in a single VRF.
+- On IOS-XE, `show ip route isis` and `show ip route vrf NAME` group forwarding paths by resolution VRF, gateway and interface.
+- Parse ADE-OS and installed ISE versions from `show version`.
+- Parse Cisco IOS-XR `show redundancy` node roles, partners, standby and nonstop routing readiness.
+- Parse IOS RADIUS endpoints, status, outages and per-service error counts from `show aaa servers`.
+- Parse IOS-XE SD-WAN `show sdwan control local-properties`, `show sdwan omp summary`, `show sdwan omp routes`, `show sdwan bfd sessions` and `show sdwan certificate installed`.
+- Parse IOS-XE `show interfaces trunk` output.
+- Parse IOS-XE `show ip dhcp snooping` output.
+- Parse IOS-XE `show spanning-tree interface` for MST and PVST.
+- Parse IOS-XE `show spanning-tree mst` with or without an instance number.
+- Parse IOS-XE `show udld` output.
+- Parse IOS-XE `show wlan summary` on wireless controllers: the WLAN count and each WLAN's profile name, SSID, status and 2.4/5 GHz and 6 GHz security, keyed by WLAN ID. Adds a `Wireless` parser tag.
+- Parse IOS-XR `show bgp vpnv4 unicast`, `show bgp vpnv6 unicast` and `show bgp instance all vrf default vpnv4 unicast` by route distinguisher, prefix and next hop, including prefixes that wrap the Network column.
+- Parse IOS-XR `show rpl <route-policy|set> <name> references`: reference counts and each referencing policy's usage and status; a reply with no references is empty output.
+- Parse ISE CDP neighbors by local interface, device and remote port from `show cdp neighbors`.
+- Parse ISE TCP and UDP listeners across workers of the same name from `show ports`.
+- Parse ISE `show memory`: total, free, cached and swap-cached memory and the Mem and Swap rows of the free command.
+- Parse ISE application and patch versions from `show application version ise`.
+- Parse ISE backup history by repository and backup type from `show backup history`.
+- Parse ISE interface addresses, link state, MTU and error counters from `show interface`.
+- Parse ISE inventory identifiers using the padded Cisco inventory format from `show inventory`.
+- Parse ISE routes and gateways per egress interface from `show ip route`.
+- Parse ISE service names and states from `show application status ise`.
+- Parse SD-WAN controller (`viptela`) `show control local-properties`, `show orchestrator local-properties`, `show orchestrator valid-vedges`, `show orchestrator valid-vmanage-id`, `show orchestrator valid-vsmarts`, `show control connections`, `show ip route` (and `vpn <n>`), `show ntp peer`, `show aaa users`, `show aaa users last-login` and `request nms all status`.
+- Parse `show cef vrf all brief` on Cisco IOS-XR.
+- Parse `show cef vrf all ipv6 brief` on Cisco IOS-XR.
+- Parse `show cef` on Cisco IOS-XR.
+- Parse `show mpls forwarding tunnels detail` on Cisco IOS-XR.
+- Parse `show mpls forwarding tunnels` on Cisco IOS-XR.
+- Parse `show mpls forwarding` on Cisco IOS-XR.
+- Parse `show mpls ldp interface brief` on Cisco IOS-XR.
+- Parse `show mpls ldp parameters` on Cisco IOS-XR.
+- Parse `show mpls ldp summary` on Cisco IOS-XR.
+- Parse `show route vrf all ipv4 bgp` on Cisco IOS-XR.
+- Parse `show route vrf default ipv4 connected` on Cisco IOS-XR.
+- Parse `show route vrf default ipv4 summary` on Cisco IOS-XR.
+- Parse configured ISE NTP servers and synchronization indicators from `show ntp`.
+- Parse the ISE ICMP echo response setting from `show icmp_status`.
+- Parse the ISE unique device identifier from `show udi`.
+- Parse the configured ISE time zone from `show timezone`.
+- Share the IOS-XE `show bootvar` parser with classic IOS.
+- Share the IOS-XE `show ip route vrf <name> summary` parser with classic IOS.
+- Share the IOS-XE `show policy-map control-plane` parser with classic IOS.
+- Share the IOS-XE `show vrf` parser with classic IOS.
+- Support the IOS-XR `show macsec mka interface statistics interface` spelling with the shared MKA statistics parser.
+
+### Updated Parsers
+
+- Added IOS-XE support for per-interface `show controllers ethernet-controller` statistics.
+- Added address family information to IOS `show endpoint-tracker` results when present.
+- Added advertised update groups and peers to IOS-XR `show bgp vrf <vrf> ipv4 unicast <prefix>` results.
+- Added index and retransmission pointers to IOS `show ip ospf neighbor detail` results.
+- Added network peak statistics and multipath counts to IOS-XE `show ip bgp summary` results.
+- Added peak network counts, timestamps and ages to IOS-XE `show bgp all summary` results.
+- Added peak network counts, timestamps and ages to IOS-XE `show bgp ipv6 unicast summary` results.
+- Added peak network counts, timestamps and ages to IOS-XE `show bgp vrf <vrf> all summary` results.
+- Added peak network counts, timestamps and ages to IOS-XE `show ip bgp all summary` results.
+- Added router and process IDs, index, retransmission pointers and pending retransmission timers to IOS-XE `show ipv6 ospf neighbor detail` results.
+- Added sensor states, signed readings and ranges from IOS-XE show environment all.
+- Added state codes, keepalive and progression details to IOS-XE `show redundancy state` output.
+- Added the singular IOS-XE show interface command for named interfaces.
+- Added timer sources and policy details to IOS `show authentication sessions method details` results.
+- Added unnumbered interface references to IOS `show ipv6 interface brief` results.
+- Cover XRd peer discovery counts in `show mpls ldp neighbor brief` on Cisco IOS-XR.
+- Distinguish masked IOS-XE ISAKMP peers within the same keyring.
+- Extended IOS-XR `show ipv4 interface` to cover all VRFs and unnumbered sources.
+- Extended IOS-XR `show isis adjacency <interface> detail` to distinguish starred addresses from the full address list.
+- Group established IOS-XE ISAKMP peers independently of connection IDs and recognize deleted associations.
+- IOS `show archive` now reports when the archive feature is disabled.
+- IOS `show environment power all` now retains absent supplies and omits unavailable PoE readings.
+- IOS `show environment temperature` now reports outlet and external sensors and rejects mismatched switch readings.
+- IOS `show snmp user` now includes user status.
+- IOS-XE `show vrrp all` and `show vrrp detail` now use the `show vrrp` parser and return `state_change_reason` and `configured_priority` when printed, including priorities marked `Configured`.
+- Identified role-based lists in IOS `show ipv6 access-lists` output.
+- Parse IOS-XR `show bgp vrf default ipv4 unicast neighbors` with the `show bgp neighbors` parser.
+- Parse recovery mode and per-switch reload settings from IOS-XE StackWise Virtual dual-active detection.
+- Read the method and key chain from the IOS-XE inline IP SLA authentication status.
+- Reassemble wrapped ACI VLAN names and group tenant membership across local VLAN IDs.
+- Reuse the IOS-XE spanning tree parser for per-VLAN output.
+- Support IOS `show access-lists <acl>` for named and numbered access lists.
+- Support IOS `show ip access-lists <acl>` for named and numbered IPv4 access lists.
+- Support IOS `show policy-map interface <interface> input` and preserve policing action arguments.
+- Support IOS-XE `show access-lists <acl>` for named and numbered access lists.
+- Support IOS-XE `show ip access-lists <acl>` for named and numbered IPv4 access lists.
+- Support IOS-XE `show ip access-lists` and keep counters and current schedule state out of IPv4 rule text.
+- Support IOS-XE `show policy-map interface <interface> input` and preserve policing action arguments.
+- Support IOS-XE `show policy-map interface <interface> output`.
+- Support `show ipv4 interface brief` with the Cisco IOS-XR `show ip interface brief` parser.
+- The IOS-XR BGP VRF prefix parser now supports `show ip bgp vrf <vrf> <prefix>` and includes advertised update groups and peers.
+- The IOS-XR `admin show inventory` parser now also reads the 64-bit IOS-XR System Admin layout (unquoted `Name:`/`Descr:` and `PID:`/`VID:`/`SN:` columns).
+- The IOS-XR `show controllers all phy` parser is now also registered for `show controllers <interface> phy`, the only form some platforms such as the ASR 9000 accept.
+- Treat bare IOS-XE table headings and missing default routes as empty output.
+- Updated IOS `show lldp neighbors detail` to include peer source MAC addresses, management OIDs, and power via MDI details.
+- Updated IOS `show vlans` to include native VLAN transmit modes and retain zero oversubscription drop counts.
+- Updated IOS parsing for `show bfd neighbors details` to preserve session diagnostics, packet fields and separate echo counters.
+- Updated IOS parsing for `show ip bgp neighbors advertised-routes` to preserve wrapped routes, additional paths and VRF details.
+- Updated IOS parsing for `show ip eigrp topology` to capture VRF tables with per-path composite distances.
+- Updated IOS parsing for `show ip ospf database network` to preserve additional processes and network LSAs under shorter area headings.
+- Updated IOS parsing for `show ip ospf database router` to preserve additional processes and MTID metrics.
+- Updated IOS parsing for `show mpls l2transport vc` to preserve complete VFI names.
+- Updated IOS-XE `show lldp neighbors detail` to include management OIDs, peer source MAC addresses, neighbor timing, and power via MDI details.
+- Updated IOS-XE `show vlans` to include native VLAN transmit modes and retain zero oversubscription drop counts.
+- Updated IOS-XR `show interfaces detail` to include each bundle member's duplex, speed and state.
+- Updated IOS-XR `show interfaces` to include bundle member interfaces, duplex, speed and state alongside the reported member count.
+- Updated IOS-XR `show lldp neighbors detail` to preserve multiple neighbors per interface, parent bundles and wrapped or repeated management details.
+
+### Fixed Parsers
+
+- A long malformed line no longer makes the IOS-XE `show switch` empty-output check or the `show environment all` sensor rows backtrack for seconds.
+- Accept the plural IOS-XE UDLD neighbors command and preserve multiple peers per interface.
+- Declare the existing processor and I/O memory pool summaries in the IOS result type.
+- Derive IOS-XE MACsec channel presence from the reported counts and recognize empty summary tables.
+- Distinguish empty IOS-XE NETCONF session displays from service errors and reject duplicate session IDs.
+- Distinguish the two CA failure sections and report only printed counters in IOS-XR `show macsec mka statistics interface`.
+- Distinguish vPC members from the ACI fabric peer link and report local member health.
+- Expand the IOS and IOS-XE `Ce` and `Vp` interface abbreviations to `Cellular` and `Virtual-PPP`, so `show interfaces description` now returns `Cellular0/2/0` and `Virtual-PPP1` instead of `Ce0/2/0` and `Vp1`.
+- Expose OSPF Router and Hello task names independently of runtime PIDs.
+- Expose the current IOS username independently of the allocated terminal.
+- Extended IOS-XR `show interfaces` parsing for numbered tunnel-te detail commands.
+- Extended IOS-XR `show rsvp neighbors` parsing for repeated global blocks and duplicate interface detection.
+- Extended IOS-XR parsing for `show isis segment-routing label table`.
+- Fixed IOS `show crypto ipsec sa detail` to retain per-selector counters and directional ESP associations while excluding console noise from interface fields.
+- Fixed IOS `show crypto key mypubkey rsa` to exclude prompts and syslog messages from public key data.
+- Fixed IOS `show crypto pki certificates` parsing to retain self-signed certificates, subject serial numbers and multiline CRL locations.
+- Fixed IOS `show crypto session detail` to retain flow counters and lifetimes and include SPI values, sibling flags and replay support in ESP entries.
+- Fixed IOS `show interface link` parsing to ignore syslog messages and other lines without a valid interface name.
+- Fixed IOS-XE `show crypto key mypubkey all` to exclude prompts and syslog messages from public key data.
+- Fixed IOS-XE `show crypto key mypubkey rsa` to exclude prompts and syslog messages from public key data.
+- Fixed IOS-XE `show environment all` parsing for ISR sensor locations, Catalyst fan airflow and unpowered supplies with missing ratings.
+- Fixed IOS-XR `show install inactive` losing packages when an SDR appears again.
+- Fixed IOS-XR `show inventory` skipping the next item when a PID row is missing.
+- Fixed IOS-XR `show mpls forwarding interface <interface> detail` to group IP and TE paths by destination instead of overwriting equal-label next hops.
+- Fixed IOS-XR `show mpls ldp neighbor detail` to ignore prompts, command echoes and syslog messages in peer lists.
+- Fixed `show track` on NX-OS dropping the type, instance and state of interface tracks, the state of list tracks, and reading part of a list track's name as its instance.
+- Fixed parsing of the compact IOS-XE show module table on fixed Catalyst switches.
+- Handle wrapped IPv6 neighbors and IPv4 labeled-unicast in single-VRF IOS XR BGP summaries.
+- Handle wrapped XPN suites and exclude N/A from applied IOS-XE MKA interfaces.
+- IOS `show platform diag` now retains the hardware type of each subslot.
+- IOS and IOS-XE BGP neighbor parsers no longer add the address family heading above the next neighbors to the previous neighbor.
+- IOS and IOS-XE `show bfd neighbors details` reads version 0 packets, packets without a C bit and timers labelled `Holdown`.
+- IOS-XE `show bootvar` preserves the next reload configuration register alongside the current register for each supervisor.
+- IOS-XE `show ipv6 eigrp neighbors detail` joins wrapped link-local addresses to their timers and topology details. Both this command and `show ipv6 eigrp neighbors` retain the printed neighbor handle.
+- IOS-XR `show bgp neighbors` now handles local AS options and Idle reasons and reports BFD state and peer restart timers.
+- IOS-XR `show redundancy summary` parses rows without role letters, as printed by IOS XR 7.11 on ASR 9000, instead of failing with "No redundancy pairs found".
+- IOS-XR `show redundancy summary` recognizes an active node when the standby column ends at `N/A`.
+- Identify username debug filters independently of condition numbers and handle empty replies.
+- Ignore truncated recovery instructions in the IOS errdisable reason table.
+- Keep IOS-XE StackWise Virtual neighbor ports when the first remote port is blank.
+- Keep IOS-XR MAC security actions and backup pseudowire associations in bridge-domain detail.
+- Keep additional numbered StackWise Virtual links under the current IOS-XE switch when its number is omitted.
+- Keep all interfaces in IOS-XR `show isis statistics` and preserve instance-wide level counters when an unfamiliar interface type appears first.
+- Keep authentication lists with hexadecimal IDs and inline server groups.
+- Keep distinct virtual ports on an IOS-XE MKA interface and reject incomplete session rows.
+- NX-OS `show bgp vrf all ipv4 unicast detail` reads numeric MEDs and Extcommunity lines, separates AS paths from source annotations and recognizes when no path is best.
+- NX-OS `show ip bgp` and `show bgp vrf all all` now keep shifted route values intact, retain extra paths and wrapped EVPN routes with their L2VNI, and reject unreadable rows or routes before a VRF heading.
+- NX-OS `show ip bgp` now raises `ParseError` when a route row is unreadable or appears before a VRF heading.
+- NX-OS and ACI `show lldp neighbors` and `detail` ignore a repeated neighbor advertisement instead of failing the whole parse.
+- Omitted `license_priority` from IOS `show license` results when the device prints `None`.
+- Omitted empty match criteria from IOS `show class-map` results.
+- On Cisco IOS and IOS-XE, `show ip arp` retains incomplete ARP entries even without a MAC address.
+- On Cisco IOS and IOS-XE, `show isis neighbors` recognizes combined L1L2 adjacencies.
+- On Cisco IOS and IOS-XE, `show logging` reads console filtering status, persistent logging URLs and disk, file and batch sizes.
+- On Cisco IOS-XE, `show bgp all detail` keeps inaccessible VPN paths, selection details without a table, aggregators and import sources, and raises `EmptyOutputError` when BGP is inactive.
+- On Cisco IOS-XE, `show bgp all` includes VRF import and export maps with their address families, prefix counts and limits, and raises `EmptyOutputError` when BGP is inactive.
+- On Cisco IOS-XE, `show crypto ipsec profile` reports the DH group and keeps transform sizes with their algorithms.
+- On Cisco IOS-XE, `show ip bgp` raises `EmptyOutputError` when BGP is inactive.
+- On Cisco IOS-XE, `show ip sla responder` reports control message and error counts for both versions and permanent UDP and TCP listeners.
+- On Cisco IOS-XE, `show isis database` separates multiple tags under `instances` and keeps the existing single-tag result.
+- On Cisco IOS-XE, `show route-map all` also raises `EmptyOutputError` when the output is only the static and dynamic headers.
+- On Cisco IOS-XE, `show route-map all` raises `EmptyOutputError` when there are no static or dynamic route maps.
+- On Cisco IOS-XE, `show vrrp` reads bare group descriptions and minimum preemption delays.
+- On Cisco IOS-XR, `show evpn evi mac` raises `EmptyOutputError` for an empty MAC table.
+- On Cisco IOS-XR, `show isis adjacency` keeps adjacencies that are not up, without an uptime, and `show isis` reads redistributed protocols listed under `Redistributing:`.
+- On Cisco IOS-XR, `show isis` reads an indexed SRGB range, `show isis interface brief` includes passive interfaces, and `show isis statistics` reads queue drops labelled `Total Drops`.
+- On Cisco IOS-XR, `show l2vpn xconnect` keeps the backup pseudowire and its state alongside the primary.
+- On Cisco IOS-XR, the BGP neighbor and `show evpn evi detail` parsers leave out the maximum prefix count and multicast settings when the device doesn't print them, instead of reporting `0` or `No`.
+- On IOS and IOS-XE, `show ip bgp neighbors advertised-routes` now keeps routes whose next hop starts early and reports a parse error if a row with status codes cannot be read.
+- On IOS, IOS-XE and NX-OS, `show inventory` keeps earlier components with the same name and distinct serial numbers in `additional_inventory`, keyed by name and serial number. The last component remains in `inventory`.
+- On IOS-XE, `show bgp all detail` retains VPNv6 paths with link-local next hops and separates bracketed import RDs.
+- On IOS-XE, `show boot system` treats headers without data as empty output.
+- On IOS-XE, `show file systems` reads write-only file systems and preserves aliases on multi-prefix rows.
+- On IOS-XE, `show ip sla summary` now reports empty output when only a table header is present.
+- On IOS-XE, `show ipv6 eigrp neighbors` recognizes wrapped link-local addresses and reports empty output when only the AS banner is present.
+- On IOS-XE, `show license summary` recognizes an unregistered device with no licenses in use as empty.
+- On IOS-XE, `show line` treats a header without terminal lines as empty.
+- On IOS-XE, `show netconf-yang datastores` recognizes inactive NETCONF-YANG replies as empty.
+- On IOS-XE, `show netconf-yang sessions` recognizes empty session tables and unavailable processes.
+- On IOS-XE, `show platform hardware qfp active datapath utilization summary` accepts indented CPP headers.
+- On IOS-XE, `show platform resources` treats headers without data as empty output.
+- On IOS-XE, `show platform software audit summary` treats headers without data as empty output.
+- On IOS-XE, `show platform` treats headers without data as empty output.
+- On IOS-XE, `show processes cpu` treats headers without data as empty output.
+- On IOS-XE, `show processes memory platform sorted` treats headers without data as empty output.
+- On IOS-XE, `show users wide` treats headers without logged-in users as empty.
+- On IOS-XR, `show cdp neighbors detail` rejects duplicate local port, device and remote port combinations instead of silently overwriting a neighbor.
+- On IOS-XR, `show controllers {interface} stats` recognizes a statistics header without counters as empty output.
+- On IOS-XR, `show isis database detail` accepts hexadecimal pseudonode and fragment numbers and rejects duplicate LSP IDs.
+- Parse IOS-XR MACsec policy tables without a total or delay protection column.
+- Parse XRd build and platform information in Cisco IOS-XR `show version` even when hardware fields are absent.
+- Parse configured IOS accounting method chains alongside permanent lists.
+- Parse configured IOS authorization method chains alongside permanent lists.
+- Preserve IOS-XR MKA location counters across blank lines and short separators and omit absent counters.
+- Preserve additional remote ports for an LLDP device on a shared NX-OS or ACI link.
+- Preserve multiple LLDP chassis and port advertisements on an NX-OS or ACI interface.
+- Preserve simultaneous primary and fallback sessions and parse hexadecimal SCI port numbers in IOS-XR `show macsec mka session`.
+- Preserve sparse IOS-XE MACsec statistics without supplying zeros for missing counters.
+- Preserve the distinction between missing and disabled IOS-XE MACsec status settings and channels.
+- Preserved protocol, incomplete entries, load and time information in IOS `show arp` output.
+- Preserved wrapped replies, label stacks, VRFs, hostnames and AS numbers in IOS `traceroute` output.
+- Read IOS priority bandwidth and fair queueing from class definitions.
+- Read IOS-XE MKA session errors even when the Session Failures subheading is absent.
+- Read the IOS RSA modulus size from its ASN.1 length even when the public key bytes are redacted.
+- Read the IOSv GRUB version and I/O memory percentage from `show boot`.
+- Read the Validator peers of SD-WAN `show control local-properties`: the table header was taken together with the line above it, so the peers were dropped.
+- Recognize NX-OS BFD rows with an optional BSID column and unavailable holddown time.
+- Recognize header-only NX-OS temperature tables while retaining available virtual fan data.
+- Recognize inactive and header-only IOS-XE StackWise Virtual bandwidth output as empty.
+- Recognize inactive and header-only IOS-XE StackWise Virtual link output as empty.
+- Recognize indented IOS class map headings.
+- Retain both session roles in IOS-XR `show macsec mka summary` and handle older four-column tables.
+- Retain multiple snooping clients per VLAN and parse static source bindings on IOS-XE.
+- Separate permanent IOS host mappings from expiring cache entries and recognize static-only lookup.
+- Share IOS-XR version parsing with `show version brief` to support XRd and optional chassis data.
+- Support IOS-XR EVPN detail by VPN ID and include the L3VRF label mode.
+- `show platform resources` on IOS-XE reads fixed switches, which print resources without a component heading, under `system`.
+
+### Core Features
+
+- Added `parse_with_nulls()` to parsers and `Muninn`. It returns the same dict as `parse()` with fields the device did not report set to `None`.
+- Added `parse_without_nulls()` to parsers and `Muninn`. It does the same as `parse()`.
+- Every parser has a generated Pydantic model in `muninn.models`, where fields the device did not report are `None`, and a generated TypedDict in `muninn.nulls` that describes its `parse_with_nulls()` result.
+- Output that only says a feature is off (such as `% CDP is not enabled`) raises `FeatureNotEnabledError`, a subclass of `EmptyOutputError`. Output that says the command was rejected (such as `% Invalid input detected`) raises `CommandRejectedError`, a subclass of `ParseError`.
+- Support the Cisco ISE admin CLI as `ise` or `cisco_ise`.
+- `SchemaDoc` describes dictionary keys and ambiguous fields in a parser's `TypedDict`, and `muninn.schema` has ready-made key types such as `InterfaceName`, `VrfName` and `NeighborAddress`. The generated types, their JSON schema and the parser library show the descriptions.
+
+### Core Fixes
+
+- Empty-output patterns only run on replies up to 1,500 characters, and several no longer backtrack on long space runs.
+- IOS-XE PIM queries now report empty output when multicast is disabled for the requested VRF.
+- IOS-XE reports empty routing tables and inactive routing processes through `EmptyOutputError`.
+- IOS-XR `show bgp instance all ...` output that only says the requested address family is not configured, under a `BGP instance N:` header, now raises `EmptyOutputError` instead of a parse error.
+- IOS-XR commands now raise `EmptyOutputError` instead of `ParseError` when the device prints only a timestamp, or says that IS-IS, BGP or a BGP address family isn't configured or that no routes match.
+- Recognize empty IOS-XE Catalyst inventory, controller, environment, StackWise Virtual and PoE tables.
+- Recognize inactive IOS-XE switching features and header-only tables as empty output.
+- Report inactive features and empty ACI switch tables as empty output.
+- Type checkers now see the return type of directly imported parsers, and the package ships a `py.typed` marker.
+- `MUNINN_PARSER_PATHS` accepts the documented `os.pathsep`-separated list instead of failing to parse; the minimum pydantic-settings version is now 2.7.0.
+
+### Breaking Changes
+
+- Arista EOS `show environment cooling` now omits `fans` when the device does not print it.
+- Arista EOS `show inventory` now omits `totals`, `power_supplies`, `fan_modules`, `ports` and `transceivers` when the device does not print them.
+- Arista EOS `show ip access-lists` now omits `parsed` for an empty rule body and omits unreported `parsed.source`, `parsed.destination`, `parsed.source_port.ports` and `parsed.destination_port.ports`.
+- Arista EOS `show ip bgp detail` changes `vrfs[vrf].prefixes[prefix].paths[next_hop#id#repeat]` to `vrfs[vrf].prefixes[prefix].paths[i]` in printed order. Read `next_hop` and the optional `rx_path_id` on each path.
+- Arista EOS `show ip bgp summary` now omits `neighbors` when the device does not print it.
+- Arista EOS `show ip bgp` now omits `routes` and `origin` when the device does not print them.
+- Arista EOS `show ip helper-address` now omits `dhcp_relay_option_82`, `dhcpv6_relay_link_layer_option_79`, `dhcp_smart_relay`, `interfaces` and `dhcp_servers` when the device does not print them. This applies to both global and per-interface smart relay settings.
+- Arista EOS `show ip ospf database` changes `areas[area][short_name]` to `areas[area][heading]` using `Router`, `Net`, `Summary Net`, `Summary ASB` and `Type-7 AS External` in place of `router`, `network`, `summary`, `asbr_summary` and `nssa_external`, respectively. Read `external_lsas[link_id]` at `external_lsas["Type-5 AS External"][link_id]`.
+- Arista EOS `show ip ospf database` now omits `areas` when the device does not print it.
+- Arista EOS `show ip ospf summary` now omits `areas` when the device does not print it.
+- Arista EOS `show ip route` now omits `vrf` and `next_hops` when the device does not print them.
+- Arista EOS `show ipv6 bgp summary` now omits `neighbors` when the device does not print it.
+- Arista EOS `show mlag` now omits `ports.disabled`, `ports.configured`, `ports.inactive`, `ports.active_partial` and `ports.active_full` when the device does not print them.
+- Arista EOS `show pim ipv4 neighbor` now raises `ParseError` for rows before a VRF heading instead of returning them under `["default"][neighbor]`. Rows under a heading still use `[vrf][neighbor]`.
+- Arista EOS `show version` now omits `uptime.days`, `uptime.hours` and `uptime.minutes` when the device does not print them.
+- Arista EOS `show vlan` now omits `name` and `status` when the device does not print them.
+- Arista EOS `show vrf` now omits `rd`, `ipv4_state` and `ipv6_state` when the device does not print them.
+- BGP neighbor parsers for NX-OS, IOS, IOS-XE, IOS-XR, FTD and Junos now omit fields the device did not print. They used to return made-up values such as `0`, `0.0.0.0` or `Unknown`, so use `.get()` for fields that are now `NotRequired`.
+- Calling a parser's `parse()` or a model's `parse()` directly now raises the same exceptions as `Muninn`. Code that caught `ValueError` should catch `ParseError`, or `EmptyOutputError` for blank output.
+- Cisco FTD `show bgp neighbors <ip> advertised-routes` now omits `total_prefixes`, `routes` and `path` when the device does not print them.
+- Cisco FTD `show bgp neighbors <ip> routes` now omits `total_prefixes` and `routes` when the device does not print them.
+- Cisco FTD `show bgp neighbors` now omits `bgp_operational` when the output shows neither an established session nor an explicit BGP failure.
+- Cisco FTD `show bgp summary` now omits `bgp_operational` when the output shows neither an established session nor an explicit BGP failure.
+- Cisco FTD `show interface detail` now returns logical `packets_input`, `bytes_input`, `packets_output`, `bytes_output` and `packets_dropped` under `traffic_statistics` so raw packet and byte counts remain available on the interface.
+- Cisco FTD `show ip` now omits `system_addresses` and `current_addresses` when the device does not print them.
+- Cisco FTD `show route summary` now omits `subnets`, `replicates` and `overhead` when the device does not print them.
+- For IOS-XE `show platform hardware authentication status` without switch headings, read `components` instead of `switches["1"].components`. Output with switch headings retains `switches[number].components`.
+- For NX-OS `show bgp vrf all all`, switch direct imports from `ShowBgpVrfAllAllParser` to `ShowIpBgpParser` and from `ShowBgpVrfAllAllModel` to `ShowIpBgpModel` in the same modules. Parsed field paths are unchanged.
+- IOS `show authentication sessions method details` now lists each session's IPv6 addresses in printed order, even when there is only one. `ipv6_address` → `ipv6_addresses[0]`.
+- IOS `show crypto ipsec sa detail` now separates the traffic selectors on each interface. The last value of each printed label at `interfaces[iface][label]` → typed fields at `interfaces[iface].selectors[local][remote]`, including `counters`, `inbound_esp_sas` and `outbound_esp_sas`. `Crypto map tag` splits into `crypto_map` and `local_address` on the interface, and `protected_vrf` is on each selector when the CLI output names a VRF.
+- IOS `show debug condition`, IOS-XE `show crypto isakmp key`, `show crypto isakmp sa` and `show ip sla summary`, and ACI `show vlan` now raise `EmptyOutputError` instead of returning an empty result when the CLI output has no entries.
+- IOS `show ip bgp neighbors advertised-routes` now returns a list of paths for each prefix, in printed order. Read the first path at `routes[prefix][0]` instead of `routes[prefix]`.
+- IOS `show ip bgp vpnv4 all neighbors` now omits `address_families` when the device does not print it.
+- IOS `show ip ospf database network` now groups network LSAs by process. `router_id` and `areas` → `processes[id].router_id` and `processes[id].areas`, and the key replaces the `process_id` field. `attached_routers` is now a list of router IDs in printed order. `areas` and `attached_routers` are omitted when the CLI output does not include them.
+- IOS `show ip ospf database router` now groups router LSAs by process. `router_id` and `areas` → `processes[id].router_id` and `processes[id].areas`, and the key replaces the `process_id` field. Area keys now match the CLI output, so a printed area `0` moves from `"0.0.0.0"` to `"0"`.
+- IOS `show route-map` now omits `match_clauses` and `set_clauses` when their headings are absent.
+- IOS `show spanning-tree`, `show etherchannel summary`, `show cdp neighbors` and `show lldp neighbors` now return an empty table instead of raising `EmptyOutputError` when the CLI output reports zero entries.
+- IOS and IOS-XE `show archive` now omit `entries` when the device reports neither an archive table nor a count of zero.
+- IOS and IOS-XE `show boot` now omits the `active` entry alongside other switches when unreported.
+- IOS and IOS-XE `show bootvar` now omits the `active` entry alongside a standby supervisor when unreported.
+- IOS and IOS-XE `show call-home` now omits `settings`, `alert_groups` and `profiles` when unreported.
+- IOS and IOS-XE `show cdp neighbors` now keeps several ports of the same neighbor on one interface. `neighbors[local_interface][device_id]` → `neighbors[local_interface][device_id][port_id]`.
+- IOS and IOS-XE `show ip dhcp snooping binding` now keeps several bindings on the same interface and VLAN. `interfaces[name].vlan[vlan]` → `interfaces[name].vlans[vlan][mac][ip]`. Each entry contains `type` and `lease` (seconds or `"infinite"`), and a duplicate binding raises `ParseError`.
+- IOS and IOS-XE `show ip interface` now omits `helper_addresses`, `multicast_groups` and `input_features` when the device does not print them.
+- IOS and IOS-XE `show ip route` with no routes now returns an empty `routes` table instead of raising `EmptyOutputError`. IOS-XE `show netconf-yang sessions` returns `{"session_count": 0, "sessions": {}}` when the CLI output reports zero sessions, and omits `session_count` when the count line is not printed.
+- IOS and IOS-XE `show platform` now omit subslot `type`, `state` and `insert_time` when their columns are blank.
+- IOS and IOS-XE `show power inline` now omit `interfaces` when the device prints power figures without an interface table.
+- IOS and IOS-XE `show processes cpu` now omit `processes` when the device prints summary information without a process table.
+- IOS and IOS-XE `show spanning-tree inconsistentports` now omit `vlans` when only grouped entries or a positive count appear. A reported zero still returns an empty table.
+- IOS and IOS-XE `show spanning-tree summary` now omit `defaults`, `vlans` and `summary.total_vlans` when the device does not print the corresponding settings, table or count.
+- IOS and IOS-XE `show vtp status` now retain MST and UNKNOWN feature modes in `additional_operating_modes` while keeping the VLAN mode in `operating_mode`.
+- IOS-XE `show arp summary` now omits `interface_entry_counts` when unreported.
+- IOS-XE `show avb domain` now omits `priority_code_point`, `vlan`, `core_ports`, `boundary_ports`, and `interfaces` when the device does not print them.
+- IOS-XE `show bgp all detail` now omits `paths_available`, `best_path`, `paths`, `as_path`, `origin`, and `valid` when the device does not print them. It omits `best` only when no path flag supplies it and the route header cannot establish it for a complete set of paths.
+- IOS-XE `show bgp all neighbors` now omits `address_families` when the device does not print it.
+- IOS-XE `show bgp all` now omits `origin` when the path column is absent and `routes` for route distinguishers without a route table.
+- IOS-XE `show bgp ipv6 unicast neighbors` now omits `address_families` when the device does not print it.
+- IOS-XE `show bgp ipv6 unicast` now omits `origin` when the path column is absent and `routes` for route distinguishers without a route table.
+- IOS-XE `show bgp neighbors` now omits `address_families` when the device does not print it.
+- IOS-XE `show boot system` now omits the `active` entry alongside other switches when unreported.
+- IOS-XE `show caller summary` now omits `analog_calls`, `vpdn_analog_calls`, `isdn_calls`, `vpdn_isdn_calls`, `vpdn_calls`, `pppoa_calls`, `pppoe_calls` and `total_unique_users_logged_in` when unreported.
+- IOS-XE `show cisp summary` now omits `cisp.running` when unreported.
+- IOS-XE `show controller ethernet-controller` now omits `last_update` when the device does not print it.
+- IOS-XE `show crypto eli all` now omits `engines` and engine `state` when unreported.
+- IOS-XE `show crypto isakmp policy` now omits `default_ike_policy` when the device does not print it.
+- IOS-XE `show crypto isakmp sa` now omits `ipv4_sa` and `ipv6_sa` when unreported.
+- IOS-XE `show crypto pki trustpoint` now omits `subject_name` when unreported.
+- IOS-XE `show dlep clients` now omits `server_ip` and `fields` when the device does not print them.
+- IOS-XE `show dlep counters` now omits `header`, `dlep_version`, `dlep_local_ip`, and `dlepv5_tcp_port` when the device does not print them.
+- IOS-XE `show dlep neighbor` now omits `local_ip` when the device does not print it.
+- IOS-XE `show dmvpn` now omits `type`, `nhrp_peer_count`, `peers`, `peer_nbma_address`, and `entry_count` when the device does not print them.
+- IOS-XE `show dns-lookup cache` now omits `status`, `vrf_name`, `host_name`, `dns_server`, `error_code`, and `ips` when the device does not print them.
+- IOS-XE `show environment status` now omits `power_supplies` and `fan_trays` when unreported.
+- IOS-XE `show esmc detail` now omits `administrative_configurations` and `operational_status` when the device does not print them.
+- IOS-XE `show esmc` now omits `admin`, `mode`, `esmc_tx`, `esmc_rx`, `oper`, and `port_status` when the device does not print them.
+- IOS-XE `show etherchannel auto` now omits `port_channels` when the device does not print it.
+- IOS-XE `show hosts summary` now omits `name_servers` when the device does not print it.
+- IOS-XE `show interfaces summary vlan` now omits `configured_vlans` when the device does not print it.
+- IOS-XE `show ip bgp all detail` now omits `paths_available`, `best_path`, `paths`, `as_path`, `origin`, and `valid` when the device does not print them. It omits `best` only when no path flag supplies it and the route header cannot establish it for a complete set of paths.
+- IOS-XE `show ip bgp all neighbors` now omits `address_families` when the device does not print it.
+- IOS-XE `show ip bgp all` now omits `origin` when the path column is absent and `routes` for route distinguishers without a route table.
+- IOS-XE `show ip bgp neighbors` now omits `address_families` when the device does not print it.
+- IOS-XE `show ip bgp regexp <pattern>` now omits `origin` when the device does not print it.
+- IOS-XE `show ip bgp` now omits `origin` when the device does not print it.
+- IOS-XE `show ip dhcp snooping statistics` now omits `packets_forwarded`, `packets_dropped`, and `packets_dropped_from_untrusted_ports` when the device does not print them.
+- IOS-XE `show ip eigrp neighbors detail` now omits `software_version`, `retransmit_count`, `retry_count`, and `topology_ids_from_peer` when the device does not print them.
+- IOS-XE `show ip eigrp timers` now omits `processes` and `timers` when the device does not print them.
+- IOS-XE `show ip interface <interface>` now omits `helper_addresses`, `multicast_groups` and `input_features` when the device does not print them.
+- IOS-XE `show ip ospf database database-summary detail` now omits `routers` when the device does not print it.
+- IOS-XE `show ip ospf database database-summary` now omits `areas` and `process_summary` when the device does not print them.
+- IOS-XE `show ip ospf database nssa-external` now omits `areas` when the device does not print it.
+- IOS-XE `show ipv6 eigrp neighbors detail` now raises `ParseError` for a neighbor row before any AS heading instead of placing it under `neighbors["0"]`.
+- IOS-XE `show logging onboard rp active message detail` now omits `facility`, `severity`, and `mnemonic` when the device prints only an unrecognized message ID and timestamp.
+- IOS-XE `show macdb summary` now omits unreported `clients`, `software`, `hardware` and `platform` sections and counters (`interfaces`, `mac_addresses`, `forwarding_entities`, `active_count`, `mac_reserve_count`, `mac_reserve_fail`, `mac_active_count`, `mac_smf_count`). This includes per-client software and hardware forwarding counters.
+- IOS-XE `show macsec summary` now omits `summary_interfaces`, `macsec_capable`, and `macsec_enabled` when the device does not print those tables. It omits `has_secure_channels` when the output does not establish channel state.
+- IOS-XE `show platform packet-trace statistics` now omits unreported `ingress`, `inject`, `forward`, `punt`, `drop`, and `consume` counters, their `packets_received` and `packets_processed` sections, and missing protocol rows (`infra`, `tcp`, `udp`, `ip`, `ipv6`, `arp`) in `pkt_dir_in` and `pkt_dir_out`.
+- IOS-XE `show platform sudi pki` now omits `issuers` when the device does not print the issuer table.
+- IOS-XE `show pppatm session` no longer returns the echoed command in `summary_lines`, and omits `sessions_in_state`, `sessions_total` and `sessions` when the CLI output does not include them.
+- IOS-XE `show udld neighbor` now keeps every neighbor on an interface. `neighbors[local_interface]` → `neighbors[local_interface][device_name][port_id]`.
+- IOS-XE `show vrrp all` and `show vrrp detail` now report `master_down_expires_secs` in seconds even when the device prints milliseconds. For `3066 msec`, the value changes from `3066.0` to `3.066`.
+- IOS-XE `show vrrp all` moves `interfaces[interface][group]` to `interfaces[interface].groups[group].address_families[family]` so IPv4 and IPv6 entries for the same group are both retained. Groups without a family label use the `IPv4` key.
+- IOS-XE `show vrrp detail` moves `interfaces[interface][group]` to `interfaces[interface].groups[group].address_families[family]` so IPv4 and IPv6 entries for the same group are both retained. Groups without a family label use the `IPv4` key.
+- IOS-XE `show vrrp` now omits `address_family` when the group heading names no family. Look up those groups under `address_families["IPv4"]` as before.
+- IOS-XR `show bfd session` now returns `result[expanded_interface][destination]` instead of `result[destination]` so sessions to the same address on different interfaces are preserved. The session’s `interface` field was removed. Read the expanded interface name from the outer key.
+- IOS-XR `show bfd sessions` now returns `result[expanded_interface][destination]` instead of `result[destination]` so sessions to the same address on different interfaces are preserved. The session’s `interface` field was removed. Read the expanded interface name from the outer key.
+- IOS-XR `show bgp all evpn summary` uses the command family when the heading is absent. `address_families["default"]` -> `address_families["L2VPN EVPN"]`.
+- IOS-XR `show bgp instance all summary` uses the command family when the heading is absent. `instances[instance].address_families["default"]` -> `instances[instance].address_families["IPv4 Unicast"]`.
+- IOS-XR `show bgp summary` uses the command family when the heading is absent. `address_families["default"]` -> `address_families["IPv4 Unicast"]`.
+- IOS-XR `show bgp vpnv4 unicast summary` uses the command family when the heading is absent. `address_families["default"]` -> `address_families["VPNv4 Unicast"]`.
+- IOS-XR `show bgp vrf all neighbors <neighbor> advertised-routes` requires a printed VRF name. `vrfs["default"]` -> `vrfs[vrf]`, with `ParseError` if the name is missing.
+- IOS-XR `show dhcp ipv4 proxy binding interface <interface>` requires a printed VRF name. `vrfs["default"].interfaces` -> `vrfs[vrf].interfaces`, with `ParseError` if the name is missing.
+- IOS-XR `show dhcp ipv4 proxy binding` requires a printed VRF name. `vrfs["default"].interfaces` -> `vrfs[vrf].interfaces`, with `ParseError` if the name is missing.
+- IOS-XR `show lldp neighbors detail` now keeps every neighbor on an interface. `neighbors[local_interface]` → `neighbors[local_interface][chassis_id][port_id]`. The keys replace the `chassis_id` and `port_id` fields.
+- IOS-XR `show mpls ldp neighbor detail`, including VRF and interface filters, now omits empty `discovery_sources` entries for unrecognized lines and reports disabled session protection as `enabled: False` without adding an unprinted `session_protection.state`.
+- IOS-XR `show processes cpu` now omits `processes` when the device does not print it.
+- IOS-XR `show rsvp neighbors` now omits `interfaces` when the device does not print it.
+- IOS-XR `show vrf all detail` now omits `interfaces`, `address_families`, `import_route_targets`, and `export_route_targets` when the device does not print them.
+- IOS-XR `show vrf all` now omits `address_families`, `import_route_targets`, and `export_route_targets` when the device does not print them.
+- NX-OS `show bgp all dampening flap-statistics` now parses the Flap Statistics tables. Under `vrfs[vrf].address_families[family]`, `networks[prefix][]` moves to `route_distinguishers[rd].networks[prefix][]` when a route distinguisher is printed. Each row has `current_penalty`, `suppress_limit`, `reuse_limit` and an optional `reuse_time` instead of `path` and `reuse`, and omits `peer`, `status`, `best` and `path_type` when they are not printed. The old Reuse/Path layout is no longer supported because it had no known source. Please report it if your device prints that layout.
+- NX-OS `show bgp vrf all all neighbors` now omits `address_families` when the device does not report it. An explicit BFD admin state now determines `bfd_enabled`.
+- NX-OS `show bgp vrf all all` now omits `origin` and `path_type` when the device does not report them.
+- NX-OS `show bgp vrf all ipv4 unicast detail` now returns each prefix's paths as a list in printed order. `paths["1"]` → `paths[0]`. It omits `router_id`, `local_as`, `prefixes`, `version`, `weight`, `origin`, `status` and `best_path` when the CLI output does not include them, and `as_path` for locally originated paths.
+- NX-OS `show hsrp all` moves `groups["interface/group"]` to `interfaces[interface].groups[group]`. Read the interface name and group number from the string keys. The entry no longer repeats `interface` or `group`.
+- NX-OS `show ip arp detail vrf all` now returns `interfaces[interface][address]` in place of `arp_entries[address]` so the same address on different interfaces retains both entries. Each entry includes `vrf` only when printed.
+- NX-OS `show ip bgp neighbors` now omits `address_families` when the device does not report it. An explicit BFD admin state now determines `bfd_enabled`.
+- NX-OS `show ip bgp summary vrf` now omits `neighbors` when the device does not report it. Address family headings remain visible even without a neighbor table.
+- NX-OS `show ip bgp` now omits `origin` and `path_type` when the device does not report them.
+- NX-OS `show ip eigrp neighbors` now keeps neighbors with the same address in different VRFs separate. Update lookups from `processes[as_number].neighbors[address]` to `processes[as_number].vrfs[vrf].neighbors[address]`.
+- NX-OS `show ip ospf database` now omits `areas` when the device does not report it.
+- NX-OS `show ip ospf neighbor` now omits `neighbors` when the device does not report it.
+- NX-OS `show ipv6 route` now omits `next_hops` when the device does not report it.
+- NX-OS `show mac address-table` now omits `kind` when the device does not report it. Look up rows by VLAN, MAC address and port to see every printed port for the same MAC address.
+- NX-OS `show port-channel summary` now omits `mode` and `status` when the device does not report them. Only R/S and U/D flags supply these values.
+- NX-OS `show processes cpu` moves `processes["pid/name"]` to `processes[pid]`. Use the PID as a string and read the process name from `processes[pid].name`.
+- NX-OS `show processes cpu` now omits `processes` when the device does not report it.
+- NX-OS `show route-map` now omits `match_clauses` and `set_clauses` when the device does not report them. Printed headings with no clauses still return empty lists.
+- NX-OS and ACI `show interface` now keeps `interface_type` separate from `ether_type` and reports the second load interval’s rates in `load_interval_2_rates`.
+- NX-OS and ACI `show ip route` now omits `protocol`, `process`, and `next_hops` when the device does not report them.
+- NX-OS and ACI `show module` now omits `ports`, `module_type`, and `status` when the device does not report them. A printed port count of zero is preserved.
+- NX-OS and ACI `show version` now omits `plugins` and `chassis` when the device does not report them. The NX-OS software banner now appears in `software_banner` separately from the hardware model.
+- NX-OS and ACI `show vrf detail` now omits `max_routes` and `mid_threshold` when the device does not report them. Printed zeroes are preserved.
+- On Arista EOS, `show environment temperature` now omits `system_status` when the output does not report it.
+- On Arista EOS, `show ip bgp detail` now omits `best_path`, `flags`, `igp_metric`, `local_as`, `local_preference`, `metric`, `origin`, `path_count`, `prefixes`, `received`, `router_id`, and `weight` when the output does not report them.
+- On Cisco FTD, `show asp drop` now omits `flow_drops`, `frame_drops`, and `last_clearing` when the output does not report them.
+- On Cisco FTD, `show failover` now omits `active_time`, `failover_replication`, `failover_unit`, `interface_policy`, `interface_poll_frequency`, `interface_poll_holdtime`, `interfaces`, `lan_interface_id`, `lan_interface_name`, `lan_interface_status`, `last_failover`, `max_monitored_interfaces`, `monitored_interfaces`, `reconnect_timeout`, `serial_mate`, `serial_ours`, `slots`, `unit_poll_frequency`, `unit_poll_holdtime`, `version_mate`, and `version_ours` when the output does not report them.
+- On Cisco FTD, `show route bgp` now omits `gateway_of_last_resort` when the output does not report it.
+- On Cisco FTD, `show route` now omits `gateway_of_last_resort` when the output does not report it.
+- On Cisco IOS-XR, `admin show environment fan` uses the printed fan heading and raises `ParseError` if a reading has no heading. Update lookups from `<location>.fans.FAN_<zero-based position>.speed_rpm` to `<location>.fans.<printed fan name>.speed_rpm`.
+- On Cisco IOS-XR, `show isis statistics` is now keyed by instance under `instances`, `show isis hostname` returns `levels` as a list, and the adjacency and LSP counts in `show isis adjacency` and `show isis database detail` are keyed by instance and level. The database's neighbors and prefixes are keyed by topology and then neighbor or prefix instead of being lists. Devices with several instances or levels previously lost or mixed this data.
+- On Cisco IOS-XR, the keys in `bridge_domains` for `show l2vpn bridge-domain brief location <location>` changed from numeric ID strings to `group:name` (for example, `LAB:BLUE`). Each row includes the integer `bridge_domain_id`.
+- On Cisco IOS-XR, the keys in `bridge_domains` for `show l2vpn bridge-domain detail` changed from numeric ID strings to `group:name` (for example, `LAB:BLUE`). Each row includes the integer `bridge_domain_id`. Both forms with and without `location` are supported. Text settings remain in `storm_control`. Per-class limits and enabled states appear in `storm_control_policies` independently of flooding. Detail also retains MAC limits, VFI settings and pseudowire options.
+- On IOS and IOS-XE, `ping [<destination>]` now omits per-packet results (`packet_data`) when the device does not print them.
+- On IOS and IOS-XE, `show archive`, `show cdp neighbors`, `show lldp interface` and `show lldp neighbors` now raise `FeatureNotEnabledError` when the feature is off, instead of returning an empty result. So do `show snmp view` on IOS and `show bgp ipv6 unicast` on IOS-XE. `show archive` no longer has an `enabled` field.
+- On IOS and IOS-XE, `show bfd neighbors details` now omits the local address (`local_address`) and timer fields (`tx_interval_ms`, `rx_interval_ms` and `multiplier`) when the device does not print them.
+- On IOS and IOS-XE, `show cdp neighbors detail` now omits `entry_addresses`, `platform`, `capabilities`, `hold_time` and `version` when the device does not report them.
+- On IOS and IOS-XE, `show cdp` now omits `send_interval` and `holdtime` when the device does not report them. With CDP disabled, the result still includes `cdp_enabled: false`.
+- On IOS, `show crypto session detail` now keys `inbound_esp_sas` and `outbound_esp_sas` by SPI within each flow. A repeated SPI in the same direction raises an error.
+- On IOS and IOS-XE, `show crypto session detail` now omits session status values (`status`) when the device does not print them.
+- On IOS and IOS-XE, `show environment power all` now omits power supply entries (`power_supplies`) when the device does not print them.
+- On IOS and IOS-XE, `show environment` now omits `major_alarms`, `minor_alarms` and `state` when the device does not report them.
+- On IOS and IOS-XE, `show errdisable recovery` now omits the `reasons` and `pending_interfaces` tables when the device does not print them.
+- On IOS and IOS-XE, `show interfaces transceiver` (including IOS-XE `show interfaces <interface> transceiver`) now omits the `module`, `lanes` and `idprom` diagnostic sections when the device does not print them.
+- On IOS and IOS-XE, `show interfaces` now omits `active_members` and `members` when the device does not report them. The schema also marks `hardware`, `mtu`, `bandwidth_kbps`, `delay_usec` and `encapsulation` as optional for partial output.
+- On IOS and IOS-XE, `show ip bgp summary` now omits `memory` and non-VPNv6 `neighbors` sections when the device does not print them. Earlier peers sharing an address with a different remote AS are available in `additional_neighbors`, keyed by address and remote AS.
+- On IOS, `show ip eigrp topology` now returns one `ShowIpEigrpTopologyResult` with optional `autonomous_systems` and `vrfs` keys. Output with both unscoped and VRF sections now returns both keys instead of raising an error.
+- On IOS and IOS-XE, `show ip ospf database router` now omits `areas`, `links`, `link_data`, `tos_metrics` and `metric` when the device does not report them.
+- On IOS and IOS-XE, `show ip ospf database` now keys `sections` by LSA type. Each type groups area tables under `areas` by area ID and AS-wide entries under `lsas`.
+- On IOS and IOS-XE, `show ip ospf database` now omits process `sections` when the device does not print them.
+- On IOS and IOS-XE, `show ip ospf interface` now omits `cisco_nsf` and `ietf_nsf` when the device does not report them. The schema also marks `interface_id`, `area`, `process_id`, `router_id`, `network_type`, `cost` and all fields inside `flood_stats` as optional for partial output.
+- On IOS and IOS-XE, `show ip route` now omits `mask` and the /32 suffix on route keys when the device does not print them. It skips empty entries in `next_hops`.
+- On IOS and IOS-XE, `show ipv6 route` now omits `vrf`, `entry_count`, `routes` and `next_hops` when the device does not report them.
+- On IOS and IOS-XE, `show logging` now omits `syslog`, `console_logging`, `monitor_logging`, `buffer_logging`, `count_and_timestamp_logging`, `trap_logging`, `log_buffer_size_bytes` and `logs` when the device does not report them. Trap hosts also omit unreported `link_status`, `message_lines_logged`, `message_lines_rate_limited`, `message_lines_dropped_by_md`, `xml_disabled`, `sequence_number_disabled` and `filtering_disabled`. Disabled monitor, buffer and trap sections report `enabled: false`. The trap section omits unreported `level` and `message_lines_logged`.
+- On IOS and IOS-XE, `show mac address-table` moves `mac_table[vlan][mac]` to `tables[heading].mac_table[vlan][mac]` when the switch prints `Displaying entries from` headings. This keeps each supervisor and linecard entry separate. Output without headings keeps the original path.
+- On IOS and IOS-XE, `show mac-address-table` moves `mac_table[vlan][mac]` to `tables[heading].mac_table[vlan][mac]` when the switch prints `Displaying entries from` headings. This keeps each supervisor and linecard entry separate. Output without headings keeps the original path.
+- On IOS and IOS-XE, `show policy-map control-plane` now omits `class_map`, `packets`, `bytes`, `rate` (including `interval`, `offered_rate_bps`, and `drop_rate_bps`), `match`, `actions`, `bps`, and `marker_statistics` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS and IOS-XE, `show processes cpu sorted` now omits `processes` and `process` when the device does not report them.
+- On IOS and IOS-XE, `show processes memory` and `show processes memory sorted` key summaries by printed pool name. `processor_pool` → `pools["Processor"]`, `io_pool` → `pools["I/O"]`, `reserve_p_pool` → `pools["reserve P"]`, and `lsmpi_io_pool` → `pools["lsmpi_io"]`.
+- On IOS and IOS-XE, `show snmp group` now omits `storage_type` and `row_status` when the device does not report them. IOS-XE also omits `groups` or `community_groups` when no corresponding groups appear.
+- On IOS and IOS-XE, `show snmp user` now omits `engine_id`, `storage_type`, `authentication_protocol`, `privacy_protocol` and `group_name` when the device does not report them.
+- On IOS and IOS-XE, `show spanning-tree` now omits `protocol`, `root_id`, `bridge_id`, `is_root` and `interfaces` when the device does not report them. The schema also marks `priority`, `address`, `hello_time`, `max_age` and `forward_delay` in both IDs and `priority_base` and `sys_id_ext` in `bridge_id` as optional for partial output.
+- On IOS and IOS-XE, `show version` now keys `switch_stack` by switch number. Conflicting rows for one switch number raise an error.
+- On IOS and IOS-XE, `show vlan` now omits `name`, `status`, `said`, `mtu`, `trans1` and `trans2` when the device does not report them. Private VLAN entries also omit an unreported `type`.
+- On IOS and IOS-XE, `show vrf` now omits `interfaces` when the device prints neither an interface column nor any interfaces.
+- On IOS, `show aaa method-lists accounting` now omits accounting queues (`acct_queues`) when the device does not print them.
+- On IOS, `show aaa method-lists authentication` now omits the `queues` and `permanent_lists` collections when the device does not print them.
+- On IOS, `show aaa method-lists authorization` now omits authorization queues (`author_queues`) when the device does not print them.
+- On IOS, `show access-list` now omits `source`, `destination` and `ports` values when the device does not print them.
+- On IOS, `show access-lists <acl>`, and on IOS-XE, `show access-lists [<acl>]`, now omit `source`, `destination` and `ports` when the device does not print them.
+- On IOS, `show authentication sessions method details` now omits authentication methods (`methods`) when the device does not print them.
+- On IOS, `show hosts` now omits `domain_lookup_enabled`, `name_servers` and `hosts` when the device does not report them.
+- On IOS, `show ip bgp neighbors advertised-routes`, and on IOS-XE, `show ip bgp [<address-family>] neighbors <neighbor> advertised-routes`, now omit `routes` and `origin` when the device does not print them.
+- On IOS, `show ipv6 access-lists` now omits `source`, `destination` and `ports` values when the device does not print them.
+- On IOS, `show object-group` returns lists in printed order under `object_groups[name]`. `hosts[host]` → `hosts[i]`, `nested_groups[group]` → `nested_groups[i]`, `ipv4_networks[prefix]` → `ipv4_networks[i]`, and `ipv6_prefixes[prefix]` → `ipv6_prefixes[i]`.
+- On IOS-XE, `show bgp all summary` now omits `memory` and non-VPNv6 `neighbors` sections when the device does not print them. Earlier peers sharing an address with a different remote AS are available in `additional_neighbors`, keyed by address and remote AS.
+- On IOS-XE, `show bgp ipv6 unicast summary` now omits `memory` and non-VPNv6 `neighbors` sections when the device does not print them. Earlier peers sharing an address with a different remote AS are available in `additional_neighbors`, keyed by address and remote AS.
+- On IOS-XE, `show bgp vrf <vrf> all summary` now omits `memory` and non-VPNv6 `neighbors` sections when the device does not print them. Earlier peers sharing an address with a different remote AS are available in `additional_neighbors`, keyed by address and remote AS.
+- On IOS-XE, `show interfaces <interface>` now omits `active_members` and `members` when the device does not report them. The schema also marks `hardware`, `mtu`, `bandwidth_kbps`, `delay_usec` and `encapsulation` as optional for partial output.
+- On IOS-XE, `show ip bgp all summary` now omits `memory` and non-VPNv6 `neighbors` sections when the device does not print them. Earlier peers sharing an address with a different remote AS are available in `additional_neighbors`, keyed by address and remote AS.
+- On IOS-XE, `show ip ospf database opaque-area` now keys `sections` by LSA type and each type’s `areas` by area ID.
+- On IOS-XE, `show ip ospf database opaque-link` now keys `areas` by area ID.
+- On IOS-XE, `show ip ospf database summary` now keys `sections` by area ID.
+- On IOS-XE, `show ip ospf events` now omits `events` when the device does not print it.
+- On IOS-XE, `show ip ospf fast-reroute` now omits `configured` when the device does not print it.
+- On IOS-XE, `show ip ospf flood-list` now omits `interfaces` when the device does not print it.
+- On IOS-XE, `show ip ospf max-metric` now omits `topologies` and `max_metric_active` when the device does not print them.
+- On IOS-XE, `show ip ospf request-list` now omits `neighbors` when the device does not print it.
+- On IOS-XE, `show ip ospf retransmission-list` now omits `neighbors` when the device does not print it.
+- On IOS-XE, `show ip ospf summary-address` now omits `addresses` when the device does not print it.
+- On IOS-XE, `show ip ospf topology-info` now omits `mtid` when the device does not print it.
+- On IOS-XE, `show ip route ospf` now omits `mask` and leaves the prefix without a `/32` suffix when neither the route nor its subnet heading supplies a mask.
+- On IOS-XE, `show ipv6 eigrp neighbors detail` now omits `software_version`, `retransmit_count`, `retry_count` and `topology_ids_from_peer` when the device does not print them.
+- On IOS-XE, `show ipv6 ospf database` now omits `areas` when the device does not print it.
+- On IOS-XE, `show ipv6 route bgp` now omits `vrf`, `entry_count`, `routes` and `next_hops` when the device does not report them.
+- On IOS-XE, `show ipv6 route ospf` now omits `vrf`, `entry_count`, `routes` and `next_hops` when the device does not report them.
+- On IOS-XE, `show isis flex-algo` now omits `levels` when the device does not print it.
+- On IOS-XE, `show logging onboard rp active counter detail` now omits `summary` and `continuous` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show logging onboard rp active environment detail` now omits `summary` and `continuous` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show macsec statistics interface <interface>` now omits `secy_counters` and `controlled_port_counters` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show network-clocks synchronization` now omits `settings` and `interfaces` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show platform integrity sign` now omits `boot.slots`, `boot.loader`, `version`, `hash`, `os_hashes`, and `pcr_registers` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show platform resources` now omits component `status` and `role` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show platform software infractructure inject` now omits `l3_statistics` when the device does not report L3 statistics. Use `.get()` for this optional field.
+- On IOS-XE, `show policy-map <policy-name>` now omits `classes` when no class rows are reported.
+- On IOS-XE, `show policy-map interface` now omits `classes`, `packets`, and `bytes` when the device does not print them. The police schema also marks `conformed_bps`, `exceeded_bytes`, `exceeded_action`, `exceeded_bps` as optional in partial output. Use `.get()` for these optional fields.
+- On IOS-XE, `show policy-map multipoint` now omits `service_policy`, `class_map`, `packets`, `bytes`, `rate` (including `interval`, `offered_rate_bps`, and `drop_rate_bps`), `match`, `qos_set`, and `marker_statistics` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show policy-map` now omits `classes` for policies with no reported class rows.
+- On IOS-XE, `show power detail` moves headerless rows from `switches["1"].power_supplies` -> `power_supplies` and `switches["1"].fan_trays` -> `fan_trays`. Printed switch headings still use `switches[number]`.
+- On IOS-XE, `show power detail` now omits `power_supplies` and `fan_trays` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show power` moves headerless rows from `switches["1"].power_supplies` -> `power_supplies` and `switches["1"].fan_trays` -> `fan_trays`. Printed switch headings still use `switches[number]`.
+- On IOS-XE, `show power` now omits `power_supplies` and `fan_trays` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show ppp statistics` now omits `statistics`, `mib_counters`, and `disconnect_reasons` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show pppoe statistics` now omits `pppoe_events` and `pppoe_statistics` when the device does not report them. Use `.get()` for these optional fields.
+- On IOS-XE, `show processes cpu history` now omits `average` when the chart has no digit rows. Use `.get()` for this optional field.
+- On IOS-XE, `show processes memory platform sorted` now omits `processes` when the device does not print the process table.
+- On IOS-XE, `show radius statistics` now omits `single_counters` or `triple_counters` when the device prints no rows of that kind.
+- On IOS-XE, `show sdwan control connections` now omits `organization` when the organization column is blank.
+- On IOS-XE, `show sdwan tenant-summary` now omits `max_tenants`, `num_active_tenants`, and `tenants` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show spanning-tree detail` now omits `is_root` and `ports` when the device does not print them. The schema also marks `bridge_priority`, `sys_id_ext`, `bridge_address`, `hello_time`, `max_age`, `forward_delay`, `topology_change_flag`, `topology_detected_flag`, `topology_changes`, `last_change`, `times`, `timers`, all members of `times`, `root_info.priority` and `root_info.address` as optional. Optional port fields now include `port_path_cost`, `port_priority`, `port_identifier`, `designated_root_priority`, `designated_root_address`, `designated_bridge_priority`, `designated_bridge_address`, `designated_port_id`, `designated_path_cost`, `timers`, `forwarding_transitions`, `link_type`, `bpdu`. Use `.get()` for these optional fields.
+- On IOS-XE, `show stack-power detail` now omits `stack_mode`, `stack_topology`, `port_status`, and `neighbor_on_port` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show stackwise-virtual dual-active-detection` now omits `switches` when the device does not print the detection port table.
+- On IOS-XE, `show standby all` now omits `state`, `hello_time`, `hold_time`, `preemption`, and `priority` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show subscriber lite-session` now omits `total_lite_sessions_up` and `sessions` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show subscriber session` now omits `sessions` when the device reports a positive total without printing session rows.
+- On IOS-XE, `show subscriber statistics` now returns `Mean call rate per minute` in `call_rates` keyed by section heading, preserving both subscriber and lite session rates. It omits `metrics` when no other metrics appear.
+- On IOS-XE, `show track` now omits `track_type`, `state`, `change_count`, and `last_change` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show vlan brief` now omits `name`, `status` and `ports` when the device does not print them.
+- On IOS-XE, `show vrrp all` now omits `state`, `virtual_ip_address`, `virtual_mac_address`, `advertisement_interval_secs`, `preemption`, and `priority` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show vrrp detail` now omits `state`, `virtual_ip_address`, `virtual_mac_address`, `advertisement_interval_secs`, `preemption`, and `priority` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, `show vrrp` now omits `state`, `virtual_ip_address`, `virtual_mac_address`, `advertisement_interval_secs`, `preemption`, and `priority` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XE, the `show ipv6 ospf interface` schema now marks `index`, `queue_length`, `last_scan_length`, `max_scan_length`, `last_scan_time_msec` and `max_scan_time_msec` inside `flood_stats` as optional for partial output.
+- On IOS-XR, `admin show environment power` now omits `power_group`, `chassis_number`, `total_capacity_watts`, `total_required_watts`, `total_input_watts`, `total_output_watts`, `chassis_summary`, `power_supplies`, `power_group_totals`, `power_consumers` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `ping` now omits `packet_data` when the device does not print it. Use `.get()` for this optional field.
+- On IOS-XR, `show asic-errors all location <location>` now omits `number_of_nodes`, `sbe_error_count`, `mbe_error_count`, `parity_error_count`, `crc_error_count`, `generic_error_count`, `reset_error_count` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show bfd session` now omits `hardware_offload` when the device does not print it. Use `.get()` for this optional field.
+- On IOS-XR, `show bfd sessions` now omits `hardware_offload` when the device does not print it. Use `.get()` for this optional field.
+- On IOS-XR, `show bgp all evpn summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp instance all summary` now omits `neighbors` when the device does not print it. Use `.get()` for this optional field.
+- On IOS-XR, `show bgp l2vpn evpn neighbors` now omits `address_families` when the device does not print it. Use `.get()` for this optional field.
+- On IOS-XR, `show bgp l2vpn evpn` now omits `route_distinguishers`, `weight` and `origin` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp neighbors` now omits `address_families` when the device does not print it. Use `.get()` for this optional field.
+- On IOS-XR, `show bgp summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vpnv4 unicast summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vrf <vrf> ipv4 unicast summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vrf <vrf> ipv6 unicast summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vrf <vrf> summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vrf <vrf>` now omits `route_distinguishers`, `weight` and `origin` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vrf all ipv4 unicast summary` now omits `neighbors`, `spk`, `msg_rcvd`, `msg_sent`, `tbl_ver`, `in_queue` and `out_queue` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show bgp vrf all neighbors <neighbor> advertised-routes` now omits `prefixes`, `as_path` and `origin` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show cdp neighbors detail` now omits `entry_addresses`, `platform`, `capabilities`, `version` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show configuration rollback changes last <count>` now omits `sections` when the device does not print it. A complete empty configuration still returns an empty dictionary.
+- On IOS-XR, `show controllers fabric fia drops ingress location <location>` now omits `category`, `counters` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show evpn evi mac` preserves MAC spelling and keeps each IP binding. Change `[evi][lowercase_mac].ip_address` to the key `[evi][printed_mac][ip]` and read route fields at `[evi][printed_mac][ip][field]` instead of `[evi][lowercase_mac][field]`.
+- On IOS-XR, `show hsrp detail` now omits `preempt`, `virtual_ip_configured` and `virtual_mac_configured` when the device does not print them. Use `.get()` to check these flags.
+- On IOS-XR, `show install active` now omits `active_packages` when the device does not print it. An explicit count of zero still returns an empty list.
+- On IOS-XR, `show install inactive` now omits `inactive_packages` when the device does not print it. An explicit report of no packages still returns an empty list.
+- On IOS-XR, `show install request` now omits `in_progress` when the device does not print it. A previous operation alone no longer implies that an operation is running.
+- On IOS-XR, `show interfaces summary` now omits `by_type` when the device does not print it. A nonzero total without per-type rows no longer produces an empty dictionary.
+- On IOS-XR, `show interfaces` now omits `bundle_members` when the device does not print it. An explicit count of zero still returns an empty dictionary.
+- On IOS-XR, `show isis adjacency` now omits `nsf` when the device does not report it. A missing NSF column used to return `Yes`.
+- On IOS-XR, `show isis database detail` now rejects an LSP or count before the first IS-IS heading (`instances["default"]["Level-2"]`, `total_lsp_count["default"]` or `local_lsp_count["default"]` -> `ParseError`).
+- On IOS-XR, `show isis database summary` now omits `router_lsps`, `pseudo_node_lsps`, `all_lsps`, `att_bit_set`, `ovl_bit_set`, `fragment_zero`, `topologies`, `all_fragments`, `active_l1`, `active_l2`, `active_total`, `purged_l1`, `purged_l2`, `purged_total`, `all_l1`, `all_l2`, `all_total` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show isis interface` now rejects an interface before the first IS-IS heading (`instances["default"]` -> `ParseError`).
+- On IOS-XR, `show isis neighbors detail` now omits `area_addresses` and `topologies` when the device does not report them.
+- On IOS-XR, `show isis neighbors detail` now rejects a neighbor before the first IS-IS heading (`instances["default"]` -> `ParseError`).
+- On IOS-XR, `show isis neighbors` now rejects a neighbor before the first IS-IS heading (`instances["default"]` -> `ParseError`).
+- On IOS-XR, `show isis statistics` now omits `high_water_mark`, `total_traffic`, `drops`, `full_spf`, `periodic`, `partial_route_calc`, `next_hop_calculations`, `lsps_sourced_new`, `lsps_sourced_refresh`, `ipv4_unicast`, `lsps_sent`, `lsps_rcvd`, `csnps_sent`, `csnps_rcvd`, `psnps_sent`, `psnps_rcvd`, `pdu_counters`, `lsp_retransmissions`, `lsp_checksum_errors`, `update_queue`, `input_queue`, `levels`, `interfaces`, `current`, `maximum`, `total` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show isis` now omits `metric`, `rib_connected`, `levels`, `redistributed_protocols`, `distance`, `advertise_passive_only`, `srlb_start`, `srlb_end`, `srgb_start`, `srgb_end`, `system_id`, `is_levels`, `manual_area_addresses`, `routing_area_addresses`, `multi_instance_id`, `job_id`, `pid`, `respawn_count`, `started`, `null0_ready`, `lsp_mtu`, `lsp_full_level1`, `lsp_full_level2`, `non_stop_forwarding`, `most_recent_startup_mode`, `te_connection_status`, `xtc_connection_status`, `overload_bit`, `maximum_metric`, `topologies`, `interfaces` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show l2vpn api-statistics <subsystem> detail <mode> api <api_name>` now omits `calls_all`, `calls_ok`, `calls_fail`, `size_min`, `size_max`, `size_avg`, `last_success`, `last_bulk_fail`, `last_indv_fail`, `last_long_call`, `longest_call`, `smallest_bulk`, `largest_bulk` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show l2vpn bridge-domain brief location <location>` now omits `num_pbbs`, `num_pbbs_up`, `num_vnis` and `num_vnis_up` when the device does not report them. Printed zeros are preserved, including on wrapped lines.
+- On IOS-XR, `show l2vpn capability` now omits `capability_mode`, `system_capabilities`, `node_capabilities` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show l2vpn forwarding message counters private location <location>` now omits `event_trace_history`, `event_trace_total_events` and `round_trip_delays` when the device does not report them.
+- On IOS-XR, `show l2vpn forwarding resource detail location <location>` now omits `shared_memory`, `hardware_resources`, `mode`, `current_available_bytes`, `max_available_bytes` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show l2vpn forwarding summary private location <location>` now omits `shared_memory`, `xconnect_entries`, `xconnects_down_due_to`, `invalid_xid_drops`, `exceeded_max_drops`, `maximum_xids`, `maximum_internal_ids`, `p2p_xconnects`, `bridge_port_xconnects`, `nexthops`, `bridge_domains`, `mac_statistics`, `ipmac_statistics`, `p2mp_ptree_entries`, `pwhe_main_port_entries`, `evpn_multicast_replication` when the device does not print them. Within those sections, missing fields are also omitted, including `major_version_num`, `minor_version_num`, `shared_memory_timestamp`, `total`, `up`, `down`, `ac_pw_atom`, `ac_pw_iid`, `ac_pw_l2tpv2`, `ac_pw_l2tpv3`, `ac_pw_l2tpv3_ipv6`, `ac_ac`, `ac_bp`, `pwhe_ac_bp`, `ac_unknown`, `pw_bp`, `pw_unknown`, `pbb_bp`, `pbb_unknown`, `evpn_bp`, `evpn_unknown`, `vni_bp`, `vni_unknown`, `monitor_session_pw`, `monitor_session_unknown`, `vpws_pw`, `vpls_pw`, `virtual_ac`, `pbb`, `evpn`, `vni`, `global_`, `bundle_ac`, `with_routed_interface`, `with_pbb_evpn_enabled`, `with_evpn_enabled`, `with_p2mp_enabled`, `updates_dropped`, `static`, `routed`, `bmac`, `source_bmac`, `locally_learned`, `remotely_learned`, `locally_learned_ipv4`, `default`, `l2vpn`, `stitching`, `remotely_learned_ipv4`, `locally_learned_ipv6`, `remotely_learned_ipv6`. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show l2vpn xconnect summary location <location>` now omits `number_of_groups`, `number_of_xconnects`, `xconnect_states`, `xconnect_types`, `xconnect_ac_types`, `number_of_admin_down_segments`, `mp2mp_xconnects`, `ce_connections`, `backup_pw`, `backup_interface` when the device does not print them. Within those sections, missing counters are also omitted, including `up`, `down`, `advertised`, `non_advertised`, `configured`, `admin_down`, `unresolved`, `standby`, `standby_ready`, `ac_pw`. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show logging` now omits `log_entries` when the buffer is unreported. The schema also marks `console_logging_enabled` as optional when the console line is absent.
+- On IOS-XR, `show lpts pifib hardware police location <location>` now omits `statistics.packets_accepted_by_deleted_entries`, `statistics.packets_dropped_by_deleted_entries` and `statistics.run_out_of_statistics_counter_errors` when the device does not report them.
+- On IOS-XR, `show macsec mka summary` rejects sessions before a node heading (`nodes["default"][interface]` -> `ParseError`).
+- On IOS-XR, `show mpls forwarding interface <interface> detail` now omits `updated`, `version`, `priority`, `label_stack`, `nhid`, `encap_id`, `path_idx`, `backup_path_idx`, `weight`, `mac_encaps`, `mtu`, `outgoing_interface_full`, `ifhandle`, `packets_switched` when the device does not print them. Use `.get()` for fields that are now `NotRequired`.
+- On IOS-XR, `show mpls ldp neighbor detail`, including VRF and interface filters, preserve printed address family names under each peer’s `discovery`, `discovery_sources`, `addresses` and `bound_addresses` (`["ipv4"]` -> `["IPv4"]`, `["ipv6"]` -> `["IPv6"]`).
+- On IOS-XR, `show ospf interface` (including scoped forms) now returns router IDs in printed order. Under `processes[id].interfaces[name]`, `neighbors[router_id]` → `neighbors[i]`.
+- On IOS-XR, `show ospf neighbor` rejects a heading without a process ID (`processes["default"].neighbors` -> `ParseError`).
+- On IOS-XR, `show pim ipv4 interface` rejects rows before a VRF heading (`vrfs.default[interface]` -> `ParseError`).
+- On IOS-XR, `show pim ipv4 neighbor` rejects rows before a VRF heading (`vrfs.default[address]` -> `ParseError`).
+- On IOS-XR, `show route [vrf <vrf>] ipv4 <prefix> [detail]` now omits `candidate_default`, `labeled_sr` and `paths` when the device does not print them. Use `.get()` for these optional fields.
+- On IOS-XR, `show route [vrf <vrf>] ipv6 <prefix> [detail]` now omits `candidate_default`, `labeled_sr` and `paths` when the device does not print them. Use `.get()` for these optional fields.
+- On Junos, `show bgp summary` now omits `neighbors` when absent from the output.
+- On Junos, `show chassis cluster interfaces` now omits `control_interfaces`, `fabric_interfaces`, `redundant_ethernet_interfaces`, `redundant_pseudo_interfaces`, and `monitored_interfaces` when absent from the output.
+- On Junos, `show chassis cluster status` now omits `nodes` when absent from the output.
+- On Junos, `show route summary` now omits `highwater_mark`, `tables`, and `protocols` when absent from the output.
+- On Junos, `show route` now omits `prefixes` and `next_hops` when absent from the output.
+- On Junos, `show task replication` now omits `protocols` when absent from the output.
+- On Junos, `show version` now omits `software_packages` when absent from the output.
+- On Junos, `show vlans` now omits `interfaces` when absent from the output.
+- On Linux, `dmidecode -t memory` now omits `physical_memory_arrays` and `memory_devices` when absent from the output.
+- On Linux, `ifconfig` now omits `counters`, `link_encap`, `rx_bytes`, `rx_dropped`, `rx_errors`, `rx_frame`, `rx_overruns`, `rx_packets`, `tx_bytes`, `tx_carrier`, `tx_collisions`, `tx_dropped`, `tx_errors`, `tx_overruns`, `tx_packets`, and `tx_queue_length` when the output does not report them.
+- On Linux, `ip address show` now omits `addresses`, `link_type`, and `state` when the output does not report them. An explicit `<>` now yields an empty `flags` list.
+- On Linux, `ip link show` now omits `link_type` and `state` when the output does not report them. An explicit `<>` now yields an empty `flags` list.
+- On Linux, `nmcli connection show` now omits `type` when absent from the output.
+- On Linux, `top` now omits `processes` when absent from the output.
+- On NX-OS and ACI, `show vlan` now omits `name`, `status`, `type`, `vlan_mode` and `private_vlan.type` when the device does not print them. ACI also omits `statuses` for a tenant when none of its VLANs reports a status.
+- On NX-OS and ACI, `show vpc` now omits `peer_status`, `keepalive_status`, `configuration_consistency_status`, `per_vlan_consistency_status`, `vpc_role`, `number_of_vpcs`, `peer_gateway`, `graceful_consistency_check` and `auto_recovery_status` when the device does not print them.
+- On NX-OS, `show bgp all nexthop-database` now omits `igp_route_type`, `igp_preference`, `attached`, `local`, `reachable`, `labeled`, `resolve_time`, `rib_route`, `metric_next_advertise`, `rnh_epoch`, `trigger_delay_critical_ms` and `trigger_delay_non_critical_ms` when the device does not print them.
+- On NX-OS, `show bgp l2vpn evpn summary` now omits `memory`, `network_entries`, `paths`, `bytes_used`, `attribute_entries`, `as_path_entries`, `community_entries`, `clusterlist_entries` (including the associated `count` and `bytes` fields) and `neighbors` when the device does not print them.
+- On NX-OS, `show bgp process vrf all` now omits `process`, `process_id`, `protocol_started_reason`, `protocol_tag`, `protocol_state`, `isolate_mode`, `mmode`, `memory_state`, `as_format`, `attributes`, `num_attribute_entries`, `hwm_attribute_entries`, `bytes_used`, `entries_pending_delete`, `hwm_entries_pending_delete`, `paths_per_attribute_hwm`, `as_path_entries`, `bytes_used_by_as_path_entries`, `vrfs`, `vrf_id`, `vrf_state`, `router_id`, `configured_router_id`, `confed_id`, `cluster_id`, `configured_peers`, `pending_config_peers`, `established_peers`, `vrf_rd`, `address_families`, `table_id`, `table_state` and `counters` (including `peers`, `active_peers`, `routes`, `paths`, `networks` and `aggregates`) when the device does not print them. An otherwise unrecognized reply retains an empty `process` section for compatibility.
+- On NX-OS, `show bgp sessions` now omits `vrfs`, `peers`, `established_peers` and `router_id` when the device does not print them.
+- On NX-OS, `show bgp vrf all all nexthop-database` now omits `igp_route_type`, `igp_preference`, `attached`, `local`, `reachable`, `labeled`, `resolve_time`, `rib_route`, `metric_next_advertise`, `rnh_epoch`, `filtered`, `pending_update`, `trigger_delay_critical` and `trigger_delay_non_critical` when the device does not print them.
+- On NX-OS, `show hsrp all` now omits `local_state`, `priority`, `configured_priority`, `preempt`, `forwarding_threshold_lower`, `forwarding_threshold_upper`, `hellotime`, `holdtime`, `virtual_ip`, `active_router` and `standby_router` (including `address`), `virtual_mac_address`, `state_changes`, `last_state_change` and `ip_redundancy_name` when the device does not print them.
+- On NX-OS, `show interface transceiver details` now omits `name`, `part_number`, `revision` and `serial_number` when the device does not print them.
+- On NX-OS, `show ip bgp summary` now omits `memory`, `network_entries`, `paths`, `bytes_used`, `attribute_entries`, `as_path_entries`, `community_entries`, `clusterlist_entries` (including the associated `count` and `bytes` fields) and `neighbors` when the device does not print them.
+- On NX-OS, `show vlan access-map` returns each sequence separately. `access_map_id[name].access_map_sequence[seq]` → `access_maps[name][seq]`. An incomplete sequence raises `ParseError`.
+- On Nokia SR OS, `show router bgp summary family` now omits `admin_state`, `counters`, `oper_state`, `total_bgp_paths`, `total_path_memory`, `total_peer_groups`, `total_peers`, `total_vpn_peer_groups`, and `total_vpn_peers` when the output does not report them.
+- On Nokia SR OS, `show router interface` now omits `ip_addresses` when absent from the output.
+- On Nokia SR OS, `show system ntp all` now omits `associations` when absent from the output.
+- On PAN-OS, `show high-availability all` now omits `local` and `peer` when absent from the output. It keeps the Group Link settings under `link_monitoring.group_link` so they no longer overwrite the parent settings.
+- On PAN-OS, `show high-availability path-monitoring` now omits `paths` when absent from the output.
+- On PAN-OS, `show interface management` now omits `name` when absent from the output.
+- On PAN-OS, `show routing route` now omits `nexthop` and `flags` when absent from the output.
+- On Palo Alto PAN-OS, `show arp all` now omits `default_timeout`, `max_entries`, `total_entries`, and `total_entries_shown` when the output does not report them.
+- On Palo Alto PAN-OS, `show mac all` now omits `default_timeout`, `max_entries`, `total_entries`, and `total_entries_shown` when the output does not report them.
+- PAN-OS `show routing route` now returns `result[virtual_router][prefix][index]` in printed order where `result[prefix]` used to keep only the last route. Seven-digit ages now stay in `age` without spilling into `interface`. Each row requires a virtual router heading. The parser omits empty `flags`.
+- The IOS-XE `show ip http server status` parser now omits `http_server`, `http_secure_server`, and `enabled` when the device does not print them.
+- The IOS-XE `show ip ospf [process-id]` parser now omits `areas`, `num_interfaces`, and `default_route.always` when the device does not print them.
+- The IOS-XE `show ip ospf nsr` parser now omits `nsr_status` when the device does not print it.
+- The IOS-XE `show ip ospf traffic` parser now omits `processes`, `interfaces`, `router_id`, `input_queue`, `update_queue`, and `output_queue` when the device does not print them. The schema also makes individual queue counters, interface packet totals, interface `last_clearing`, and global `received_*` and `sent_*` counters optional.
+- The IOS-XE `show ipv6 ospf [process-id]` parser now omits `areas`, `num_interfaces`, and `default_route.always` when the device does not print them.
+- The IOS-XE `show isis database detail` parser now omits `tag` when the device does not print it.
+- The IOS-XE `show isis database` parser now omits `tag` and `levels` when the device does not print them.
+- The IOS-XE `show isis neighbors detail` parser now omits `area_addresses`, `snpa`, `state_changed`, `format`, `remote_tid`, `local_tid`, `interface_name`, and `neighbor_circuit_id` when the device does not print them.
+- The IOS-XE `show macsec status interface <interface>` parser now omits `ciphers_supported`, `cipher`, `access_control`, `sci`, `transmit_sa`, `receive_sa`, `next_pn`, `an`, `delay_protect_next_pn`, `delay_protect_lpn`, `delay_protect_enable`, `include_sci`, `transmitting`, and `receiving` when the device does not print them. Unrecognized boolean values no longer imply `False`. Printed association counters remain available when channel identifiers or flags are missing.
+- The IOS-XE `show meraki connect` parser now omits `service_line` and `sections` when the device does not print them.
+- The IOS-XE `show meraki migration` parser now omits `migration_in_progress` when the device does not print it.
+- The IOS-XE `show mka sessions` parser now omits `total_mka_sessions`, `secured_sessions`, `pending_sessions`, `local_tx_sci`, `policy_name`, `inherited`, `key_server`, `port_id`, `peer_rx_sci`, `macsec_peers`, `status`, and `ckn` when the device does not print them.
+- The IOS-XE `show mka statistics` parser now omits `mka_session_totals`, `ca_statistics`, `sa_statistics`, `mkpdu_statistics`, `mkpdus_validated_and_received`, `mkpdus_transmitted`, `mkpdus_validated_and_received_breakdown`, `mkpdus_transmitted_breakdown`, `distributed_sak`, `distributed_cak`, `mka_error_counter_totals`, `session_failures`, `sak_failures`, `ca_failures`, `macsec_failures`, and `mkpdu_failures` when the device does not print them. Individual session, CA, SA and failure counters are also optional in partial sections.
+- Update direct parser imports to use the paths below. CLI commands and parsed output are unchanged.
+
+  - FTD `show bgp neighbors <ip> advertised-routes` — `muninn.parsers.cisco_ftd.show_bgp_neighbors_advertised-routes` -> `muninn.parsers.cisco_ftd.show_bgp_neighbors_advertised_routes`
+  - IOS and IOS-XE `show class-map` — `muninn.parsers.ios.show_class-map` -> `muninn.parsers.ios.show_class_map`
+  - IOS and IOS-XE `show ip bgp neighbors advertised-routes` — `muninn.parsers.ios.show_ip_bgp_neighbors_advertised-routes` -> `muninn.parsers.ios.show_ip_bgp_neighbors_advertised_routes`
+  - IOS and IOS-XE `show ipv6 access-lists` — `muninn.parsers.ios.show_ipv6_access-lists` -> `muninn.parsers.ios.show_ipv6_access_lists`
+  - IOS `show policy-map` — `muninn.parsers.ios.show_policy-map` -> `muninn.parsers.ios.show_policy_map`
+  - IOS `show spanning-tree root` — `muninn.parsers.ios.show_spanning-tree_root` -> `muninn.parsers.ios.show_spanning_tree_root`
+  - IOS-XE `show access-lists` and `show ip access-lists` — `muninn.parsers.iosxe.show_access-lists` -> `muninn.parsers.iosxe.show_access_lists`
+  - IOS and IOS-XE `show call-home` — `muninn.parsers.iosxe.show_call-home` -> `muninn.parsers.iosxe.show_call_home`
+  - IOS-XE `show ip ospf database database-summary` — `muninn.parsers.iosxe.show_ip_ospf_database_database-summary` -> `muninn.parsers.iosxe.show_ip_ospf_database_database_summary`
+  - IOS-XE `show isis flex-algo` — `muninn.parsers.iosxe.show_isis_flex-algo` -> `muninn.parsers.iosxe.show_isis_flex_algo`
+  - IOS-XE `show platform packet-trace all` — `muninn.parsers.iosxe.show_platform_packet-trace_all` -> `muninn.parsers.iosxe.show_platform_packet_trace_all`
+  - IOS-XE `show platform packet-trace statistics` — `muninn.parsers.iosxe.show_platform_packet-trace_statistics` -> `muninn.parsers.iosxe.show_platform_packet_trace_statistics`
+  - IOS-XE `show platform packet-trace summary` — `muninn.parsers.iosxe.show_platform_packet-trace_summary` -> `muninn.parsers.iosxe.show_platform_packet_trace_summary`
+  - IOS-XE `show policy-map` — `muninn.parsers.iosxe.show_policy-map` -> `muninn.parsers.iosxe.show_policy_map`
+  - IOS and IOS-XE `show policy-map control-plane` — `muninn.parsers.iosxe.show_policy-map_control-plane` -> `muninn.parsers.iosxe.show_policy_map_control_plane`
+  - IOS and IOS-XE `show policy-map interface` — `muninn.parsers.iosxe.show_policy-map_interface` -> `muninn.parsers.iosxe.show_policy_map_interface`
+  - IOS-XE `show policy-map multipoint` — `muninn.parsers.iosxe.show_policy-map_multipoint` -> `muninn.parsers.iosxe.show_policy_map_multipoint`
+  - NX-OS `show bgp all dampening flap-statistics` — `muninn.parsers.nxos.show_bgp_all_dampening_flap-statistics` -> `muninn.parsers.nxos.show_bgp_all_dampening_flap_statistics`
+  - NX-OS `show bgp all nexthop-database` — `muninn.parsers.nxos.show_bgp_all_nexthop-database` -> `muninn.parsers.nxos.show_bgp_all_nexthop_database`
+  - NX-OS `show interface snmp-ifindex` — `muninn.parsers.nxos.show_interface_snmp-ifindex` -> `muninn.parsers.nxos.show_interface_snmp_ifindex`
+  - NX-OS `show spanning-tree root` — `muninn.parsers.nxos.show_spanning-tree_root` -> `muninn.parsers.nxos.show_spanning_tree_root`
+  - IOS `show crypto key mypubkey rsa` — `muninn.parsers.ios.show_crypto_key_mypubkey_rsa` -> `muninn.parsers.iosxe.show_crypto_key_mypubkey_rsa`
+- `Muninn` loads the `parser_paths` set by `MUNINN_PARSER_PATHS` or `set_parser_paths()` on its first parse, without a call to `load_local_parsers()`, and direct parser calls such as `ShowClockParser.parse()` use those local parsers with the same execution mode and fallback. Direct calls read the configuration once per process. Paths set only in `pyproject.toml` still need `load_local_parsers()`.
+
+### Internal
+
+- Added IOL coverage of `show hosts summary` on IOS-XE 17.18.2.
+- Added IOL coverage of `show ntp associations` on IOS-XE 17.18.2.
+- Added a capture-based regression test for IOS-XR `show isis statistics` when MgmtEth appears first in the interface list.
+- Added a test that every parser fixture matches the parser's declared schema, and corrected the schemas of `show processes memory`, `show version` and `show standby internal`.
+- Covered the repeated AVC denial count printed by IOS-XE on the Catalyst 9000v.
+- Document why Arista EOS `show ip bgp summary` and `show ipv6 bgp summary` use `vrfs["default"]` when EOS omits the default VRF heading.
+- Documented the conventions that parser results follow, with the reasoning behind each.
+- Documented the three ways to get a parser result, with a benchmark script to compare them.
+- Documented why each list of dictionaries in parser fixtures outside IOS and IOS-XE has no unique key.
+- Every dictionary key in every parser schema now has a description, and tests fail for a new key without one.
+- On IOS-XR, `show mpls ldp igp sync` narrows `[vrf][interface].peers[peer][field]` -> `[vrf][interface].peers[peer]["flags"]` (optional string). Parsed output is unchanged.
+- On IOS-XR, `show ospf vrf all interface brief` uses the required process ID from the heading (`processes.default` fallback -> `processes[process_id]`). Valid output is unchanged.
+- Replace eleven generated or edited IOS, IOS-XE, IOS-XR and NX-OS fixtures with byte-for-byte Genie and ntc-templates captures. Record upstream sources for five existing Genie fixtures.
+- Replaced the community and route-target values in the IOS-XR `show rpl route-policy` test fixture with made-up values.
+- Tests now fail when a parser returns a made-up value for a line the device did not print.
+- The check for IOS-XR replies with nothing to report no longer slows down on output with a lot of blank space.
+- Use TypedDicts for access-list matches on IOS, IOS-XE and Arista EOS, service object-group matches on IOS and IP source bindings on IOS-XE.
+
+
 ## 0.15.0 - 2026-12-14
 
 ### Added Parsers
