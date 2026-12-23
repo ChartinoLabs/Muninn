@@ -77,8 +77,8 @@ class ShowCryptoIkev2StatsResultWithNulls(TypedDict):
     incoming_requests_dropped_low_q: int
     cookie_challenged: CookieChallengedEntryWithNulls
     deleted_sessions_cert_revoked: int
-    init_sa_rejected_queue_limit: int
-    sa_strength_enforcement_rejects: SaStrengthEntryWithNulls
+    init_sa_rejected_queue_limit: int | None
+    sa_strength_enforcement_rejects: SaStrengthEntryWithNulls | None
     quantum_resistance: QuantumResistanceEntryWithNulls | None
     ppk_identity_mismatch: int | None
     ppk_retrieve_failure: PpkFailureEntryWithNulls | None

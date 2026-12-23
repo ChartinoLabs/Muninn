@@ -164,8 +164,8 @@ class ShowCryptoIkev2StatsResult(TypedDict):
     incoming_requests_dropped_low_q: int
     cookie_challenged: CookieChallengedEntry
     deleted_sessions_cert_revoked: int
-    init_sa_rejected_queue_limit: int
-    sa_strength_enforcement_rejects: SaStrengthEntry
+    init_sa_rejected_queue_limit: NotRequired[int]
+    sa_strength_enforcement_rejects: NotRequired[SaStrengthEntry]
     quantum_resistance: NotRequired[QuantumResistanceEntry]
     ppk_identity_mismatch: NotRequired[int]
     ppk_retrieve_failure: NotRequired[PpkFailureEntry]
@@ -224,8 +224,6 @@ class ShowCryptoIkev2StatsParser(
             "incoming_requests_dropped_low_q",
             "cookie_challenged",
             "deleted_sessions_cert_revoked",
-            "init_sa_rejected_queue_limit",
-            "sa_strength_enforcement_rejects",
         )
         for field in required_fields:
             if field not in result:

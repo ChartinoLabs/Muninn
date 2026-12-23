@@ -80,8 +80,8 @@ class ShowCryptoIkev2StatsModel(MuninnModel):
     incoming_requests_dropped_low_q: int
     cookie_challenged: CookieChallengedEntryModel
     deleted_sessions_cert_revoked: int
-    init_sa_rejected_queue_limit: int
-    sa_strength_enforcement_rejects: SaStrengthEntryModel
+    init_sa_rejected_queue_limit: int | None = None
+    sa_strength_enforcement_rejects: SaStrengthEntryModel | None = None
     quantum_resistance: QuantumResistanceEntryModel | None = None
     ppk_identity_mismatch: int | None = None
     ppk_retrieve_failure: PpkFailureEntryModel | None = None
