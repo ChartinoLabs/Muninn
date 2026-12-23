@@ -24,7 +24,7 @@
               },
               "rtt_msec": {
                 "type": "int",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "probe_id": {
@@ -57,6 +57,33 @@
             "status": "UP",
             "rtt_msec": 1,
             "probe_id": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "Tracker that is down after a timeout (trailing spaces may be missing)",
+      "input": "Tracker Name                   Status          RTT in msec     Probe ID       \nHUGINN-SR                      DOWN            Timeout         14\n",
+      "expected": {
+        "rows": {
+          "HUGINN-SR": {
+            "tracker_name": "HUGINN-SR",
+            "status": "DOWN",
+            "probe_id": 14
+          }
+        }
+      }
+    },
+    {
+      "name": "Tracker that is down with an RTT (trailing spaces may be missing)",
+      "input": "Tracker Name                   Status          RTT in msec     Probe ID       \nHUGINN-SR                      DOWN            2               13\n",
+      "expected": {
+        "rows": {
+          "HUGINN-SR": {
+            "tracker_name": "HUGINN-SR",
+            "status": "DOWN",
+            "probe_id": 13,
+            "rtt_msec": 2
           }
         }
       }
