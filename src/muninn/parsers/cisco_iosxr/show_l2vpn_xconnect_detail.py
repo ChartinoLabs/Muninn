@@ -5,11 +5,10 @@ keying, xconnect ``state`` and ``segment_1`` / ``segment_2`` fields, plus the
 per-segment detail (AC attributes, PW / EVPN signalling, the Local / Remote
 parameter table, timers and statistics).
 
-Only the formats in the committed fixtures are handled (an SRv6 EVPN VPWS and
-a BGP auto-discovered MPLS PW, both with interworking none). Lines in other
-formats are ignored, except that an unrecognised xconnect or segment header,
-or a third segment, raises ``ValueError`` so segment lines are never attributed
-to the wrong xconnect.
+Only xconnects with interworking none are handled. Lines in unknown formats are
+ignored, except that an unrecognised xconnect or segment header, or a third
+segment that isn't a backup PW, raises ``ValueError`` so segment lines are never
+attributed to the wrong xconnect.
 """
 
 import re
@@ -62,6 +61,7 @@ class Parameters(TypedDict, total=False):
     mtu: int
     control_word: str
     pw_type: str
+    evpn_type: str
     vccv_cv_type: str
     vccv_cv_type_names: list[str]
     vccv_cc_type: str
@@ -78,11 +78,19 @@ class DetailSegment(Segment):
     """Segment (AC, PW or EVPN) with its detail attributes."""
 
     state_detail: NotRequired[str]
+    state_reason: NotRequired[str]
+    redundancy_state: NotRequired[str]
+    redundancy_group_id: NotRequired[int]
+    primary_neighbor: NotRequired[str]
+    primary_pw_id: NotRequired[int]
+    backup_state: NotRequired[str]
     type: NotRequired[str]
     num_ranges: NotRequired[int]
     rewrite_tags: NotRequired[list[str]]
     vlan_ranges: NotRequired[list[list[int]]]
     mtu: NotRequired[int]
+    msti: NotRequired[int]
+    pw_class: NotRequired[str]
     xc_id: NotRequired[str]
     encapsulation: NotRequired[str]
     auto_discovered: NotRequired[str]
@@ -100,11 +108,21 @@ class DetailSegment(Segment):
     flow_label: NotRequired[FlowLabel]
     local: NotRequired[Parameters]
     remote: NotRequired[Parameters]
+    incoming_status_code: NotRequired[str]
+    incoming_status: NotRequired[str]
+    incoming_status_message: NotRequired[str]
+    outgoing_status_code: NotRequired[str]
+    outgoing_status: NotRequired[str]
+    outgoing_status_message: NotRequired[str]
     mib_cpw_vc_index: NotRequired[int]
     create_time: NotRequired[str]
     create_time_ago: NotRequired[str]
     last_time_status_changed: NotRequired[str]
     last_time_status_changed_ago: NotRequired[str]
+    last_time_pw_went_down: NotRequired[str]
+    last_time_pw_went_down_ago: NotRequired[str]
+    mac_withdraw_messages_sent: NotRequired[int]
+    mac_withdraw_messages_received: NotRequired[int]
     statistics: NotRequired[Statistics]
 
 
@@ -117,6 +135,7 @@ class DetailXconnect(TypedDict):
     discovery_state: NotRequired[str]
     segment_1: DetailSegment
     segment_2: DetailSegment
+    backup: NotRequired[DetailSegment]
 
 
 class ShowL2vpnXconnectDetailResult(TypedDict):
@@ -133,14 +152,20 @@ _XC_RE = re.compile(
     r"Interworking none$"
 )
 _SEGMENT_START_RES = (
-    re.compile(r"^AC: (?P<interface>\S+), state is (?P<state>\S+)$"),
+    re.compile(
+        r"^AC: (?P<interface>\S+), state is (?P<state>[^\s,]+)"
+        r"(?: \((?P<state_reason>[^)]+)\))?"
+        r"(?:, (?P<redundancy_state>\w+) in RG-ID (?P<redundancy_group_id>\d+))?$"
+    ),
     re.compile(
         r"^PW: neighbor (?P<neighbor>\S+), PW ID (?P<pw_id>\d+), "
-        r"state is (?P<state>\S+) \( (?P<state_detail>.+?) \)$"
+        r"state is (?P<state>\S+) \( (?P<state_detail>.+?) \)"
+        r"(?: \((?P<state_reason>[^)]+)\))?$"
     ),
     re.compile(
         r"^EVPN: neighbor (?P<neighbor>\S+), PW ID: evi (?P<evi>\d+), "
-        r"ac-id (?P<ac_id>\d+), state is (?P<state>\S+) \( (?P<state_detail>.+?) \)$"
+        r"ac-id (?P<ac_id>\d+), state is (?P<state>\S+) \( (?P<state_detail>.+?) \)"
+        r"(?: \((?P<state_reason>[^)]+)\))?$"
     ),
 )
 
@@ -158,10 +183,10 @@ _FIELD_RES = (
         r"^Local CE ID: (?P<local_ce_id>\d+), Remote CE ID: (?P<remote_ce_id>\d+), "
         r"Discovery State: (?P<discovery_state>.+)$"
     ),
-    re.compile(r"^Type (?P<type>[^;]+); Num Ranges: (?P<num_ranges>\d+)$"),
+    re.compile(r"^Type (?P<type>[^;]+)(?:; Num Ranges: (?P<num_ranges>\d+))?$"),
     re.compile(
         r"^MTU (?P<mtu>\d+); XC ID (?P<xc_id>\S+); "
-        r"interworking none$"
+        r"interworking none(?:; MSTi (?P<msti>\d+))?$"
     ),
     re.compile(
         r"^packets: received (?P<statistics__packets_received>\d+), "
@@ -175,19 +200,25 @@ _FIELD_RES = (
         r"^drops: illegal VLAN (?P<statistics__drops_illegal_vlan>\d+), "
         r"illegal length (?P<statistics__drops_illegal_length>\d+)$"
     ),
-    re.compile(r"^PW class not set, XC ID (?P<xc_id>\S+)$"),
+    re.compile(r"^PW class (?:not set|(?P<pw_class>.+?)), XC ID (?P<xc_id>\S+)$"),
+    re.compile(
+        r"^Backup for neighbor (?P<primary_neighbor>\S+) "
+        r"PW ID (?P<primary_pw_id>\d+) \( (?P<backup_state>.+?) \)$"
+    ),
     re.compile(r"^XC ID (?P<xc_id>\S+)$"),
     re.compile(
         r"^Encapsulation (?P<encapsulation>[^,]+)"
-        r"(?:, Auto-discovered \((?P<auto_discovered>[^)]+)\), "
-        r"protocol (?P<protocol>\S+))?$"
+        r"(?:, Auto-discovered \((?P<auto_discovered>[^)]+)\))?"
+        r"(?:, protocol (?P<protocol>\S+))?$"
     ),
     re.compile(r"^Source address (?P<source_address>\S+)$"),
     re.compile(
         r"^PW type (?P<pw_type>[^,]+), control word (?P<control_word>\w+), "
         r"interworking none$"
     ),
-    re.compile(r"^Encap type (?P<encap_type>[^,]+)$"),
+    re.compile(
+        r"^Encap type (?P<encap_type>[^,]+)(?:, control word (?P<control_word>\w+))?$"
+    ),
     re.compile(r"^PW backup disable delay (?P<backup_disable_delay_seconds>\d+) sec$"),
     re.compile(r"^LSP : (?P<lsp>\S+)$"),
     re.compile(r"^Ignore MTU mismatch: (?P<ignore_mtu_mismatch>\S+)$"),
@@ -203,6 +234,15 @@ _FIELD_RES = (
     re.compile(r"^MIB cpwVcIndex: (?P<mib_cpw_vc_index>\d+)$"),
     _ago("create_time", "Create time"),
     _ago("last_time_status_changed", "Last time status changed"),
+    _ago("last_time_pw_went_down", "Last time PW went down"),
+    re.compile(
+        r"^MAC withdraw messages: sent (?P<mac_withdraw_messages_sent>\d+), "
+        r"received (?P<mac_withdraw_messages_received>\d+)$"
+    ),
+)
+_STATUS_SECTION_RE = re.compile(r"^(Incoming|Outgoing) Status \(PW Status TLV\):$")
+_STATUS_CODE_RE = re.compile(
+    r"^Status code: (?P<code>\S+) \((?P<status>[^)]+)\) in (?P<message>.+) message$"
 )
 # Header-shaped lines; one that no header regex matches fails the parse.
 _HEADER_SHAPE_RE = re.compile(r"^(?:Group \S+, XC |(?:AC|PW|EVPN): )")
@@ -211,8 +251,9 @@ _VLAN_RANGES_RE = re.compile(r"^VLAN ranges: (?P<ranges>.+)$")
 _VLAN_RANGE_RE = re.compile(r"\[(\d+),\s*(\d+)\]")
 _DASH_RUN_RE = re.compile(r"-+")
 
-# Table values that mean "no value" and are omitted.
-_TABLE_PLACEHOLDER = "N/A"
+# Table values that mean "no value" and are omitted. A PW that is down prints
+# "unknown" for everything its neighbor hasn't signalled.
+_TABLE_PLACEHOLDERS = frozenset({"N/A", "unknown"})
 _TABLE_INT_KEYS = frozenset({"label", "mtu", "ac_id", "ce_id"})
 _TABLE_LIST_KEYS = frozenset({"udx2"})
 
@@ -231,7 +272,8 @@ def _apply(target: dict, match: re.Match[str]) -> None:
         if inner:
             target.setdefault(outer, {})[inner] = _value(raw)
         else:
-            target[key] = _value(raw)
+            # A PW class can be named with digits only.
+            target[key] = raw if key == "pw_class" else _value(raw)
 
 
 class _Table:
@@ -254,7 +296,7 @@ class _Table:
             (self.remote, line[self.remote_start :].strip()),
         )
         for side, text in cells:
-            if text and text != _TABLE_PLACEHOLDER:
+            if text and text not in _TABLE_PLACEHOLDERS:
                 self._set(side, text)
 
     def _set(self, side: dict, text: str) -> None:
@@ -279,6 +321,8 @@ class _State:
         self.xconnect: dict | None = None
         self.target: dict = {}
         self.table: _Table | None = None
+        self.backup = False
+        self.direction = ""
 
     def start_xconnect(self, match: re.Match[str]) -> None:
         """Begin a new xconnect entry."""
@@ -286,10 +330,16 @@ class _State:
         group = self.groups.setdefault(match.group("group"), {})
         group[match.group("name")] = self.xconnect
         self.target = self.xconnect
+        self.backup = False
 
     def start_segment(self, match: re.Match[str]) -> None:
-        """Begin segment 1 or segment 2 of the current xconnect."""
-        if self.xconnect is None or "segment_2" in self.xconnect:
+        """Begin segment 1, segment 2 or the backup PW of the current xconnect."""
+        if self.backup:
+            slot = "backup"
+        else:
+            slot = "segment_2" if "segment_1" in (self.xconnect or {}) else "segment_1"
+        self.backup = False
+        if self.xconnect is None or slot in self.xconnect:
             msg = f"Segment not attributable to an xconnect: {match.group(0)!r}"
             raise ValueError(msg)
         segment: dict = {}
@@ -298,7 +348,6 @@ class _State:
             segment["interface"] = canonical_interface_name(
                 segment["interface"], os=OS.CISCO_IOSXR
             )
-        slot = "segment_2" if "segment_1" in self.xconnect else "segment_1"
         self.xconnect[slot] = segment
         self.target = segment
 
@@ -333,9 +382,23 @@ class _State:
             return False
         return True
 
+    def status_line(self, text: str) -> bool:
+        """Apply an incoming or outgoing PW status line; return True if consumed."""
+        if m := _STATUS_SECTION_RE.match(text):
+            self.direction = m[1].lower()
+        elif self.direction and (m := _STATUS_CODE_RE.match(text)):
+            prefix = f"{self.direction}_status"
+            self.target[f"{prefix}_code"] = m["code"]
+            self.target[prefix] = m["status"]
+            self.target[f"{prefix}_message"] = m["message"]
+            self.direction = ""
+        else:
+            return False
+        return True
+
     def field_line(self, text: str) -> None:
         """Apply one non-table line to the current segment or xconnect."""
-        if self.list_line(text):
+        if self.list_line(text) or self.status_line(text):
             return
         for pattern in _FIELD_RES:
             if m := pattern.match(text):
@@ -349,6 +412,9 @@ class _State:
         text = line.strip()
         if m := _XC_RE.match(text):
             self.start_xconnect(m)
+            return
+        if text == "Backup PW:":
+            self.backup = True
             return
         for pattern in _SEGMENT_START_RES:
             if m := pattern.match(text):
