@@ -20,6 +20,7 @@ class IsisAdjacencyEntryWithNulls(TypedDict):
 class IsisInterfaceEntryWithNulls(TypedDict):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
+    tag: str | None
     adjacencies: dict[
         Annotated[
             str, SchemaDoc(text="IS-IS adjacency type, either `L1`, `L2` or `L1L2`.")

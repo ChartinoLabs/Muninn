@@ -32,6 +32,7 @@ class IsisAdjacencyEntry(TypedDict):
 class IsisInterfaceEntry(TypedDict):
     """Schema for IS-IS adjacencies on a specific interface, keyed by type."""
 
+    tag: NotRequired[str]
     adjacencies: dict[AdjacencyType, IsisAdjacencyEntry]
 
 
@@ -51,13 +52,16 @@ _NEIGHBOR_ROW_PATTERN = re.compile(
     r"^(?P<system_id>\S+)\s+"
     r"(?P<type>L1L2|L[12])\s+"
     r"(?P<interface>\S+)\s+"
-    r"(?P<ip_address>\S+)\s+"
+    r"(?:(?P<ip_address>\S*[.:]\S*)\s+)?"
     r"(?P<state>\S+)\s+"
     r"(?P<holdtime>\d+)\s+"
     r"(?P<circuit_id>\S+)\s*$"
 )
 
 _HEADER_PATTERN = re.compile(r"^System\s+Id", re.IGNORECASE)
+_TAG_PATTERN = re.compile(r"^Tag\s+(\S+):$")
+# A long system ID ends with a backslash, and its row continues on the next line.
+_WRAPPED_ID = re.compile(r"\\[ \t]*\n\s*")
 
 
 def _build_adjacency(match: re.Match[str]) -> IsisAdjacencyEntry:
@@ -86,6 +90,7 @@ def _insert_adjacency(
     neighbors: dict[str, IsisNeighborEntry],
     system_id: str,
     interface: str,
+    tag: str | None,
     adj_type: str,
     adjacency: IsisAdjacencyEntry,
 ) -> None:
@@ -96,6 +101,8 @@ def _insert_adjacency(
     interfaces = neighbors[system_id]["interfaces"]
     if interface not in interfaces:
         interfaces[interface] = IsisInterfaceEntry(adjacencies={})
+        if tag:
+            interfaces[interface]["tag"] = tag
 
     interfaces[interface]["adjacencies"][adj_type] = adjacency
 
@@ -136,10 +143,15 @@ class ShowIsisNeighborsParser(
             ValueError: If no IS-IS neighbor entries are found.
         """
         neighbors: dict[str, IsisNeighborEntry] = {}
+        tag: str | None = None
 
-        for line in output.splitlines():
+        for line in _WRAPPED_ID.sub("", output).splitlines():
             line = line.strip()
             if not line or _HEADER_PATTERN.match(line):
+                continue
+
+            if tag_match := _TAG_PATTERN.match(line):
+                tag = tag_match[1]
                 continue
 
             match = _NEIGHBOR_ROW_PATTERN.match(line)
@@ -154,6 +166,7 @@ class ShowIsisNeighborsParser(
                 neighbors,
                 match.group("system_id"),
                 interface,
+                tag,
                 match.group("type"),
                 adjacency,
             )
