@@ -25,9 +25,15 @@ class ParametersModel(MuninnModel):
     """One side (Local or Remote) of the MPLS / EVPN / SRv6 parameter table."""
 
     label: int | None = None
+    group_id: str | None = None
+    interface: str | None = None
     mtu: int | None = None
     control_word: str | None = None
     pw_type: str | None = None
+    vccv_cv_type: str | None = None
+    vccv_cv_type_names: list[str] | None = None
+    vccv_cc_type: str | None = None
+    vccv_cc_type_names: list[str] | None = None
     ac_id: int | None = None
     ce_id: int | None = None
     udx2: list[str] | None = None

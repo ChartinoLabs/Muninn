@@ -21,9 +21,15 @@ class ParametersWithNulls(TypedDict):
     """One side (Local or Remote) of the MPLS / EVPN / SRv6 parameter table."""
 
     label: int | None
+    group_id: str | None
+    interface: str | None
     mtu: int | None
     control_word: str | None
     pw_type: str | None
+    vccv_cv_type: str | None
+    vccv_cv_type_names: list[str] | None
+    vccv_cc_type: str | None
+    vccv_cc_type_names: list[str] | None
     ac_id: int | None
     ce_id: int | None
     udx2: list[str] | None
