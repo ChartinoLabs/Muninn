@@ -160,10 +160,15 @@
           "value": {
             "type": "dict",
             "key": "str",
-            "key_description": "Mapping ID or, if absent, the access list or route map keyword and name.",
+            "key_description": "Access list or route map keyword and name, such as `access-list 10`.",
             "value": {
               "name": "DynamicMapping",
               "fields": {
+                "id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
                 "access_list": {
                   "type": "str",
                   "required": false,
@@ -378,8 +383,9 @@
         "expired_translations": 0,
         "dynamic_mappings": {
           "inside_source": {
-            "1": {
+            "access-list 1": {
               "access_list": "1",
+              "id": 1,
               "pool": "pool1",
               "refcount": 3
             }
@@ -499,6 +505,43 @@
         "port_block_alloc_fail": 0,
         "ip_alias_add_fail": 0,
         "limit_entry_add_fail": 0
+      }
+    },
+    {
+      "name": "An access list mapping that overloads an interface",
+      "input": "Total active translations: 1 (1 static, 0 dynamic; 0 extended)\nPeak translations: 1, occurred 00:04:43 ago\nOutside interfaces:\n  GigabitEthernet0/1\nInside interfaces: \n  Loopback1\nHits: 0  Misses: 0\nCEF Translated packets: 0, CEF Punted packets: 0\nExpired translations: 0\nDynamic mappings:\n-- Inside Source\n[Id: 1] access-list 10 interface GigabitEthernet0/1 refcount 0\n\nTotal doors: 0\nAppl doors: 0\nNormal doors: 0\nQueued Packets: 0\n",
+      "expected": {
+        "total_active_translations": 1,
+        "static_translations": 1,
+        "dynamic_translations": 0,
+        "extended_translations": 0,
+        "peak_translations": 1,
+        "peak_occurred_ago": "00:04:43",
+        "outside_interfaces": [
+          "GigabitEthernet0/1"
+        ],
+        "inside_interfaces": [
+          "Loopback1"
+        ],
+        "hits": 0,
+        "misses": 0,
+        "cef_translated_packets": 0,
+        "cef_punted_packets": 0,
+        "expired_translations": 0,
+        "dynamic_mappings": {
+          "inside_source": {
+            "access-list 10": {
+              "access_list": "10",
+              "id": 1,
+              "interface": "GigabitEthernet0/1",
+              "refcount": 0
+            }
+          }
+        },
+        "total_doors": 0,
+        "appl_doors": 0,
+        "normal_doors": 0,
+        "queued_packets": 0
       }
     }
   ]
