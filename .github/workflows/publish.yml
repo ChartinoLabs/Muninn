@@ -47,6 +47,14 @@ jobs:
           VERSION="${TAG_NAME#v}"
           # Extract the section for this version from CHANGELOG.md
           awk "/^## ${VERSION} /{found=1; next} /^## /{if(found) exit} found" CHANGELOG.md > release_notes.md
+          # GitHub rejects notes over 125,000 characters, so long ones keep only
+          # their first section and link to the rest.
+          if [ "$(wc -m < release_notes.md)" -gt 120000 ]; then
+            awk '/^### /{if (n++) exit} 1' release_notes.md > short_notes.md
+            printf '\nThe full list of changes is in the [changelog](%s/%s/blob/%s/CHANGELOG.md).\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG_NAME" >> short_notes.md
+            mv short_notes.md release_notes.md
+          fi
           if [ ! -s release_notes.md ]; then
             echo "No changelog entry found for version ${VERSION}" > release_notes.md
           fi
