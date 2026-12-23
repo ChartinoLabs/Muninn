@@ -34,7 +34,7 @@ class StackPortSummary(TypedDict):
 
 
 _ROW = re.compile(
-    r"(\d+)/(\d+)\s+(\S+)\s+(\S+)\s+((?>No Cable|\S+))"
+    r"(\d+)/(\d+)\s+(\S+)\s+(\S+)\s+((?>[Nn]o [Cc]able|\S+))"
     r"\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)"
 )
 
@@ -44,7 +44,7 @@ def _summary(match: re.Match[str]) -> StackPortSummary:
     entry = StackPortSummary()
     if not is_placeholder(status):
         entry["status"] = status
-    if length == "No Cable":
+    if length.casefold() == "no cable":
         entry["no_cable"] = True
     elif not is_placeholder(length):
         entry["cable_length_cm"] = int(length.removesuffix("cm"))

@@ -12,9 +12,21 @@ from muninn.parsers.cisco_iosxr.show_install_commit_summary import (
 from muninn.schema import SchemaDoc
 
 
+class CommittedPackageModel(MuninnModel):
+    """Details printed after a package name."""
+
+    version: str | None = None
+    boot_image: bool | None = None
+
+
 class ShowInstallCommitSummaryModel(MuninnModel):
     """Committed release, packages and fixes."""
 
+    package_count: int | None = None
+    committed_packages: (
+        dict[Annotated[str, SchemaDoc(text="Package name.")], CommittedPackageModel]
+        | None
+    ) = None
     xr_packages: int | None = None
     all_packages: int | None = None
     label: str | None = None

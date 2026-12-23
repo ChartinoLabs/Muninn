@@ -1,7 +1,8 @@
 """Whole replies captured from devices where the feature has nothing to report.
 
 IOS: IOSv 15.9(3)M8. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
-NVE headings, whose release and blank lines were not recorded.
+NVE headings, whose release and blank lines were not recorded, and the switch tables,
+whose release was not recorded.
 """
 
 import time
@@ -11,6 +12,40 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "ios-xe",
+        "show vlan private-vlan",
+        EmptyOutputError,
+        "\n"
+        "Primary Secondary Type              Ports\n"
+        "------- --------- ----------------- "
+        "------------------------------------------\n",
+    ),
+    (
+        "ios-xe",
+        "show storm-control",
+        EmptyOutputError,
+        "Key: U - Unicast, B - Broadcast, M - Multicast, UU - Unknown Unicast\n"
+        "Interface       Filter State        Upper        Lower        Current  "
+        "    Action   Type\n"
+        "---------       -------------       ---------    ---------    "
+        "---------   --------  ----\n",
+    ),
+    (
+        "ios-xe",
+        "show ip verify source",
+        EmptyOutputError,
+        "Interface  Filter-type  Filter-mode  IP-address       Mac-address      "
+        "  Vlan        EFP ID\n"
+        "---------  -----------  -----------  ---------------  "
+        "-----------------  ----------  ----------\n",
+    ),
+    (
+        "ios-xe",
+        "show interfaces transceiver detail",
+        EmptyOutputError,
+        "No transceiver present\n",
+    ),
     (
         "ios",
         "show isis neighbors",

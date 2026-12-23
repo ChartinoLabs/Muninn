@@ -8,9 +8,21 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class CommittedPackageWithNulls(TypedDict):
+    """Details printed after a package name."""
+
+    version: str | None
+    boot_image: bool | None
+
+
 class SummaryWithNulls(TypedDict):
     """Committed release, packages and fixes."""
 
+    package_count: int | None
+    committed_packages: (
+        dict[Annotated[str, SchemaDoc(text="Package name.")], CommittedPackageWithNulls]
+        | None
+    )
     xr_packages: int | None
     all_packages: int | None
     label: str | None

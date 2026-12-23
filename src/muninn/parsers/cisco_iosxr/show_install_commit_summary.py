@@ -1,7 +1,7 @@
 """Parse IOS-XR show install commit summary."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -16,9 +16,18 @@ PackageName = Annotated[str, SchemaDoc("Package name.")]
 BugId = Annotated[str, SchemaDoc("Cisco bug ID.")]
 
 
+class CommittedPackage(TypedDict):
+    """Details printed after a package name."""
+
+    version: NotRequired[str]
+    boot_image: NotRequired[bool]
+
+
 class Summary(TypedDict, total=False):
     """Committed release, packages and fixes."""
 
+    package_count: int
+    committed_packages: dict[PackageName, CommittedPackage]
     xr_packages: int
     all_packages: int
     label: str
@@ -36,10 +45,30 @@ def _read_release(line: str, result: Summary) -> None:
         raise ValueError(f"Invalid package counts: {line}")
     elif line.startswith("Committed Fixes (count"):
         raise ValueError(f"Malformed committed fixes count: {line}")
-    elif line.startswith("Label: "):
+    elif re.match(r"Label ?: ", line):
         result["label"] = line.partition(":")[2].strip()
     elif line.startswith("Software Hash: "):
         result["software_hash"] = line.partition(":")[2].strip()
+
+
+def _read_committed_packages(output: str, result: Summary) -> None:
+    """Read the counted package list, which ends at a blank line."""
+    header = re.search(r"(?m)^[ \t]*Committed Packages: (\d+)[ \t\r]*$", output)
+    if not header:
+        return
+    result["package_count"] = int(header[1])
+    packages = result.setdefault("committed_packages", {})
+    for line in map(str.strip, output[header.end() + 1 :].splitlines()):
+        if not line:
+            break
+        row = re.fullmatch(r"(\S+)(?: version=(\S+))?( \[Boot image\])?", line)
+        if not row or row[1] in packages:
+            raise ValueError(f"Invalid committed package: {line}")
+        package = packages[row[1]] = CommittedPackage()
+        if row[2]:
+            package["version"] = row[2]
+        if row[3]:
+            package["boot_image"] = True
 
 
 def _start_fixes(result: Summary, count: int) -> None:
@@ -75,6 +104,7 @@ class ShowInstallCommitSummaryParser(BaseParser[Summary, "SummaryWithNulls"]):
     def parse(cls, output: str) -> Summary:
         """Read IOS-XR install commit summary output."""
         result: Summary = {}
+        _read_committed_packages(output, result)
         packages: dict[str, str] | None = None
         output = re.sub(r",\r?\n[ \t]+(?=[\w.-]+(?:,|\s|$))", ", ", output)
         for raw in output.splitlines():
