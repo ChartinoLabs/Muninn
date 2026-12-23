@@ -1,7 +1,7 @@
 """Parser for 'show endpoint-tracker static-route' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,7 +22,7 @@ class EndpointTrackerStaticRouteRow(TypedDict):
 
     tracker_name: str
     status: str
-    rtt_msec: int
+    rtt_msec: NotRequired[int]
     probe_id: int
 
 
@@ -33,7 +33,7 @@ class ShowEndpointTrackerStaticRouteResult(TypedDict):
 
 
 _ROW_RE = re.compile(
-    r"^\s*(?P<name>\S+)\s+(?P<st>UP|DOWN)\s+(?P<rtt>\d+)\s+(?P<pid>\d+)\s*$",
+    r"^\s*(?P<name>\S+)\s+(?P<st>UP|DOWN)\s+(?P<rtt>\d+|Timeout)\s+(?P<pid>\d+)\s*$",
     re.I,
 )
 
@@ -42,12 +42,15 @@ def _parse_static_route_row(line: str) -> EndpointTrackerStaticRouteRow | None:
     m = _ROW_RE.match(line.rstrip())
     if not m:
         return None
-    return EndpointTrackerStaticRouteRow(
+    row = EndpointTrackerStaticRouteRow(
         tracker_name=m.group("name"),
         status=m.group("st").upper(),
-        rtt_msec=int(m.group("rtt")),
         probe_id=int(m.group("pid")),
     )
+    # RTT is omitted when the value is "Timeout"
+    if m.group("rtt").isdecimal():
+        row["rtt_msec"] = int(m.group("rtt"))
+    return row
 
 
 @register(OS.CISCO_IOSXE, "show endpoint-tracker static-route")
