@@ -1,8 +1,9 @@
 """Whole replies captured from devices where the feature has nothing to report.
 
 IOS: IOSv 15.9(3)M8. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
-NVE headings, whose release and blank lines were not recorded, and the switch tables,
-whose release was not recorded.
+NVE headings, whose release and blank lines were not recorded, the switch tables,
+whose release was not recorded, and the static-route tracker heading, from an SD-WAN
+edge on 17.15.4c.
 """
 
 import time
@@ -12,6 +13,12 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "ios-xe",
+        "show endpoint-tracker static-route",
+        EmptyOutputError,
+        "Tracker Name                   Status          RTT in msec     Probe ID\n",
+    ),
     (
         "ios-xe",
         "show endpoint-tracker tracker-group",
