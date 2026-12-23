@@ -90,6 +90,36 @@
                         "required": false,
                         "description": null
                       },
+                      "state_reason": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "redundancy_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "redundancy_group_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "primary_neighbor": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "primary_pw_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "backup_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "type": {
                         "type": "str",
                         "required": false,
@@ -121,6 +151,16 @@
                       },
                       "mtu": {
                         "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "msti": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pw_class": {
+                        "type": "str",
                         "required": false,
                         "description": null
                       },
@@ -257,6 +297,11 @@
                               "required": false,
                               "description": null
                             },
+                            "evpn_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
                             "vccv_cv_type": {
                               "type": "str",
                               "required": false,
@@ -329,6 +374,36 @@
                         "required": false,
                         "description": null
                       },
+                      "incoming_status_code": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_status_message": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_status_code": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_status_message": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "mib_cpw_vc_index": {
                         "type": "int",
                         "required": false,
@@ -351,6 +426,26 @@
                       },
                       "last_time_status_changed_ago": {
                         "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_time_pw_went_down": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_time_pw_went_down_ago": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_withdraw_messages_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_withdraw_messages_received": {
+                        "type": "int",
                         "required": false,
                         "description": null
                       },
@@ -404,6 +499,14 @@
                     "name": "DetailSegment"
                   },
                   "required": true,
+                  "description": null
+                },
+                "backup": {
+                  "type": {
+                    "type": "ref",
+                    "name": "DetailSegment"
+                  },
+                  "required": false,
                   "description": null
                 }
               }
@@ -612,6 +715,8 @@
                 "state": "up",
                 "state_detail": "established",
                 "xc_id": "0xa0000003",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
                 "source_address": "10.255.0.1",
                 "pw_type": "Ethernet",
                 "control_word": "disabled",
@@ -653,6 +758,12 @@
                     "TTL expiry"
                   ]
                 },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
                 "mib_cpw_vc_index": 2684354563,
                 "create_time": "23/12/2026 17:46:45",
                 "create_time_ago": "00:02:13",
@@ -663,6 +774,644 @@
                   "packets_sent": 0,
                   "bytes_received": 0,
                   "bytes_sent": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ACs in a redundancy group and a standby backup pseudowire",
+      "input": "\nshow l2vpn xconnect detail\nTue Dec 22 16:40:24.524 AST\n\nGroup CLIENT, XC C1, state is up; Interworking none\nAC: GigabitEthernet200/0/0/1.3109, state is up, active in RG-ID 10\nType VLAN; Num Ranges: 1\nRewrite Tags: []\nVLAN ranges: [3109, 3109]\nMTU 1500; XC ID 0x120000e; interworking none\nStatistics:\npackets: received 3711214, sent 3707556\nbytes: received 566159136, sent 793161693\ndrops: illegal VLAN 0, illegal length 0\nPW: neighbor 192.168.1.1, PW ID 1384496, state is up ( established )\nPW class not set, XC ID 0xa0000003\nEncapsulation MPLS, protocol LDP\nSource address 192.168.0.47\nPW type Ethernet, control word disabled, interworking none\nPW backup disable delay 0 sec\nSequencing not set\nLSP : Up\n\nPW Status TLV in use\nMPLS         Local                          Remote                        \n------------ ------------------------------ -----------------------------\nLabel        24047                          1784                          \nGroup ID     0x4002580                      0x7                           \nInterface    GigabitEthernet200/0/0/1.3109  C1\nMTU          1500                           1500                          \nControl word disabled                       disabled                      \nPW type      Ethernet                       Ethernet                      \nVCCV CV type 0x2                            0x2                           \n             (LSP ping verification)        (LSP ping verification)       \nVCCV CC type 0x6                            0x2                           \n             (router alert label)           (router alert label)          \n             (TTL expiry)                                                 \n------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nOutgoing Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nMIB cpwVcIndex: 2684354563\nCreate time: 08/12/2020 01:02:44 (2w0d ago)\nLast time status changed: 12/12/2020 14:05:44 (1w3d ago)\nLast time PW went down: 12/12/2020 14:00:30 (1w3d ago)\nStatistics:\npackets: received 3707556, sent 3711214\nbytes: received 793161693, sent 566159136\n\nGroup CLIENT, XC C2, state is up; Interworking none\nAC: GigabitEthernet100/0/0/5.3100, state is up, active in RG-ID 10\nType VLAN; Num Ranges: 1\nRewrite Tags: []\nVLAN ranges: [3100, 3100]\nMTU 9198; XC ID 0x1200008; interworking none\nStatistics:\npackets: received 0, sent 225798\nbytes: received 0, sent 13547880\ndrops: illegal VLAN 0, illegal length 0\nPW: neighbor 192.168.0.51, PW ID 1542017, state is up ( established )\nPW class not set, XC ID 0xa0000005\nEncapsulation MPLS, protocol LDP\nSource address 192.168.0.47\nPW type Ethernet, control word disabled, interworking none\nPW backup disable delay 0 sec\nSequencing not set\nLSP : Up\n\nPW Status TLV in use\nMPLS         Local                          Remote                        \n------------ ------------------------------ -----------------------------\nLabel        24043                          26256                         \nGroup ID     0x4001980                      0x4002b40                     \nInterface    GigabitEthernet100/0/0/5.3100  GigabitEthernet300/0/0/23.571 \nMTU          9198                           9198                          \nControl word disabled                       disabled                      \nPW type      Ethernet                       Ethernet                      \nVCCV CV type 0x2                            0x2                           \n             (LSP ping verification)        (LSP ping verification)       \nVCCV CC type 0x6                            0x6                           \n             (router alert label)           (router alert label)          \n             (TTL expiry)                   (TTL expiry)                  \n------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nOutgoing Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nMIB cpwVcIndex: 2684354565\nCreate time: 08/12/2020 01:02:44 (2w0d ago)\nLast time status changed: 11/12/2020 12:45:30 (1w4d ago)\nLast time PW went down: 11/12/2020 12:44:41 (1w4d ago)\nMAC withdraw messages: sent 0, received 0\nStatistics:\npackets: received 225798, sent 0\nbytes: received 13547880, sent 0\n\nBackup PW:\nPW: neighbor 192.168.0.52, PW ID 1542017, state is standby ( all ready )\nBackup for neighbor 192.168.0.51 PW ID 1542017 ( inactive )\nPW class not set, XC ID 0xa0000007\nEncapsulation MPLS, protocol LDP\nSource address 192.168.0.47\nPW type Ethernet, control word disabled, interworking none\nSequencing not set\nLSP : Up\n\nPW Status TLV in use\nMPLS         Local                          Remote                        \n------------ ------------------------------ -----------------------------\nLabel        24044                          25981                         \nGroup ID     0x4001980                      0x4002b00                     \nInterface    GigabitEthernet100/0/0/5.3100  GigabitEthernet300/0/0/23.571 \nMTU          9198                           9198                          \nControl word disabled                       disabled                      \nPW type      Ethernet                       Ethernet                      \nVCCV CV type 0x2                            0x2                           \n             (LSP ping verification)        (LSP ping verification)       \nVCCV CC type 0x6                            0x6                           \n             (router alert label)           (router alert label)          \n             (TTL expiry)                   (TTL expiry)                  \n------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\nStatus code: 0x20 (Standby) in Notification message\nOutgoing Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nMIB cpwVcIndex: 2684354567\nCreate time: 08/12/2020 01:02:44 (2w0d ago)\nLast time status changed: 08/12/2020 01:06:55 (2w0d ago)\nMAC withdraw messages: sent 0, received 0\n\nGroup CLIENT, XC C3, state is up; Interworking none\nAC: GigabitEthernet100/0/0/6.3100, state is up, active in RG-ID 10\nType VLAN; Num Ranges: 1\nRewrite Tags: []\nVLAN ranges: [3100, 3100]\nMTU 9198; XC ID 0x120000a; interworking none\nStatistics:\npackets: received 50709266, sent 81925195\nbytes: received 20472200681, sent 29487822535\ndrops: illegal VLAN 0, illegal length 0\nPW: neighbor 192.168.0.51, PW ID 1542550, state is up ( established )\nPW class not set, XC ID 0xa0000009\nEncapsulation MPLS, protocol LDP\nSource address 192.168.0.47\nPW type Ethernet, control word disabled, interworking none\nPW backup disable delay 0 sec\nSequencing not set\nLSP : Up\n\nPW Status TLV in use\nMPLS         Local                          Remote                        \n------------ ------------------------------ -----------------------------\nLabel        24045                          24029                         \nGroup ID     0x4001940                      0x4000180                     \nInterface    GigabitEthernet100/0/0/6.3100  TenGigE0/0/0/3.214            \nMTU          9198                           9198                          \nControl word disabled                       disabled                      \nPW type      Ethernet                       Ethernet                      \nVCCV CV type 0x2                            0x2                           \n             (LSP ping verification)        (LSP ping verification)       \nVCCV CC type 0x6                            0x6                           \n             (router alert label)           (router alert label)          \n             (TTL expiry)                   (TTL expiry)                  \n------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nOutgoing Status (PW Status TLV):\nStatus code: 0x0 (Up) in Notification message\nMIB cpwVcIndex: 2684354569\nCreate time: 08/12/2020 01:02:44 (2w0d ago)\nLast time status changed: 08/12/2020 01:12:15 (2w0d ago)\nStatistics:\npackets: received 81925195, sent 50709266\nbytes: received 29487822535, sent 20472200681\n",
+      "expected": {
+        "groups": {
+          "CLIENT": {
+            "C1": {
+              "state": "up",
+              "segment_1": {
+                "interface": "GigabitEthernet200/0/0/1.3109",
+                "state": "up",
+                "redundancy_state": "active",
+                "redundancy_group_id": 10,
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    3109,
+                    3109
+                  ]
+                ],
+                "mtu": 1500,
+                "xc_id": "0x120000e",
+                "statistics": {
+                  "packets_received": 3711214,
+                  "packets_sent": 3707556,
+                  "bytes_received": 566159136,
+                  "bytes_sent": 793161693,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "192.168.1.1",
+                "pw_id": 1384496,
+                "state": "up",
+                "state_detail": "established",
+                "xc_id": "0xa0000003",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "192.168.0.47",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "backup_disable_delay_seconds": 0,
+                "lsp": "Up",
+                "local": {
+                  "label": 24047,
+                  "group_id": "0x4002580",
+                  "interface": "GigabitEthernet200/0/0/1.3109",
+                  "mtu": 1500,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 1784,
+                  "group_id": "0x7",
+                  "interface": "C1",
+                  "mtu": 1500,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x2",
+                  "vccv_cc_type_names": [
+                    "router alert label"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 2684354563,
+                "create_time": "08/12/2020 01:02:44",
+                "create_time_ago": "2w0d",
+                "last_time_status_changed": "12/12/2020 14:05:44",
+                "last_time_status_changed_ago": "1w3d",
+                "last_time_pw_went_down": "12/12/2020 14:00:30",
+                "last_time_pw_went_down_ago": "1w3d",
+                "statistics": {
+                  "packets_received": 3707556,
+                  "packets_sent": 3711214,
+                  "bytes_received": 793161693,
+                  "bytes_sent": 566159136
+                }
+              }
+            },
+            "C2": {
+              "state": "up",
+              "segment_1": {
+                "interface": "GigabitEthernet100/0/0/5.3100",
+                "state": "up",
+                "redundancy_state": "active",
+                "redundancy_group_id": 10,
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    3100,
+                    3100
+                  ]
+                ],
+                "mtu": 9198,
+                "xc_id": "0x1200008",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 225798,
+                  "bytes_received": 0,
+                  "bytes_sent": 13547880,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "192.168.0.51",
+                "pw_id": 1542017,
+                "state": "up",
+                "state_detail": "established",
+                "xc_id": "0xa0000005",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "192.168.0.47",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "backup_disable_delay_seconds": 0,
+                "lsp": "Up",
+                "local": {
+                  "label": 24043,
+                  "group_id": "0x4001980",
+                  "interface": "GigabitEthernet100/0/0/5.3100",
+                  "mtu": 9198,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 26256,
+                  "group_id": "0x4002b40",
+                  "interface": "GigabitEthernet300/0/0/23.571",
+                  "mtu": 9198,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 2684354565,
+                "create_time": "08/12/2020 01:02:44",
+                "create_time_ago": "2w0d",
+                "last_time_status_changed": "11/12/2020 12:45:30",
+                "last_time_status_changed_ago": "1w4d",
+                "last_time_pw_went_down": "11/12/2020 12:44:41",
+                "last_time_pw_went_down_ago": "1w4d",
+                "mac_withdraw_messages_sent": 0,
+                "mac_withdraw_messages_received": 0,
+                "statistics": {
+                  "packets_received": 225798,
+                  "packets_sent": 0,
+                  "bytes_received": 13547880,
+                  "bytes_sent": 0
+                }
+              },
+              "backup": {
+                "neighbor": "192.168.0.52",
+                "pw_id": 1542017,
+                "state": "standby",
+                "state_detail": "all ready",
+                "primary_neighbor": "192.168.0.51",
+                "primary_pw_id": 1542017,
+                "backup_state": "inactive",
+                "xc_id": "0xa0000007",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "192.168.0.47",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "lsp": "Up",
+                "local": {
+                  "label": 24044,
+                  "group_id": "0x4001980",
+                  "interface": "GigabitEthernet100/0/0/5.3100",
+                  "mtu": 9198,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 25981,
+                  "group_id": "0x4002b00",
+                  "interface": "GigabitEthernet300/0/0/23.571",
+                  "mtu": 9198,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x20",
+                "incoming_status": "Standby",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 2684354567,
+                "create_time": "08/12/2020 01:02:44",
+                "create_time_ago": "2w0d",
+                "last_time_status_changed": "08/12/2020 01:06:55",
+                "last_time_status_changed_ago": "2w0d",
+                "mac_withdraw_messages_sent": 0,
+                "mac_withdraw_messages_received": 0
+              }
+            },
+            "C3": {
+              "state": "up",
+              "segment_1": {
+                "interface": "GigabitEthernet100/0/0/6.3100",
+                "state": "up",
+                "redundancy_state": "active",
+                "redundancy_group_id": 10,
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    3100,
+                    3100
+                  ]
+                ],
+                "mtu": 9198,
+                "xc_id": "0x120000a",
+                "statistics": {
+                  "packets_received": 50709266,
+                  "packets_sent": 81925195,
+                  "bytes_received": 20472200681,
+                  "bytes_sent": 29487822535,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "192.168.0.51",
+                "pw_id": 1542550,
+                "state": "up",
+                "state_detail": "established",
+                "xc_id": "0xa0000009",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "192.168.0.47",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "backup_disable_delay_seconds": 0,
+                "lsp": "Up",
+                "local": {
+                  "label": 24045,
+                  "group_id": "0x4001940",
+                  "interface": "GigabitEthernet100/0/0/6.3100",
+                  "mtu": 9198,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 24029,
+                  "group_id": "0x4000180",
+                  "interface": "TenGigE0/0/0/3.214",
+                  "mtu": 9198,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 2684354569,
+                "create_time": "08/12/2020 01:02:44",
+                "create_time_ago": "2w0d",
+                "last_time_status_changed": "08/12/2020 01:12:15",
+                "last_time_status_changed_ago": "2w0d",
+                "statistics": {
+                  "packets_received": 81925195,
+                  "packets_sent": 50709266,
+                  "bytes_received": 29487822535,
+                  "bytes_sent": 20472200681
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Named pseudowire classes and a standby backup pseudowire",
+      "input": "Fri May 3 00:37:43.532 UTC\n\nGroup dopa, XC dopa_479, state is up; Interworking none\nAC: TenGigE0/0/0/4.479, state is up\nType VLAN; Num Ranges: 1\nRewrite Tags: []\nVLAN ranges: [479, 479]\nMTU 1500; XC ID 0x23; interworking none\nStatistics:\npackets: received 64003097, sent 86457638\nbytes: received 30130317833, sent 60438650194\ndrops: illegal VLAN 0, illegal length 0\nPW: neighbor 118.174.224.162, PW ID 2047920479, state is up ( established )\nPW class EO_CON, XC ID 0xc000000d\nEncapsulation MPLS, protocol LDP\nSource address 10.244.244.52\nPW type Ethernet, control word enabled, interworking none\nPW backup disable delay 0 sec\nSequencing not set\nIgnore MTU mismatch: Disabled\nTransmit MTU zero: Disabled\nLSP : Up\nLoad Balance Hashing: src-dst-ip\n\nPW Status TLV in use\n  MPLS         Local                          Remote                        \n  ------------ ------------------------------ -----------------------------\n  Label        24040                          27425                         \n  Group ID     0xe8                           0xe1                          \n  Interface    TenGigE0/0/0/4.479             Access PW                     \n  MTU          1500                           1500                          \n  Control word enabled                        enabled                       \n  PW type      Ethernet                       Ethernet                      \n  VCCV CV type 0x2                            0x2                           \n               (LSP ping verification)        (LSP ping verification)       \n  VCCV CC type 0x7                            0x7                           \n               (control word)                 (control word)                \n               (router alert label)           (router alert label)          \n               (TTL expiry)                   (TTL expiry)                  \n  ------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\n  Status code: 0x0 (Up) in Notification message\nOutgoing Status (PW Status TLV):\n  Status code: 0x0 (Up) in Notification message\nMIB cpwVcIndex: 3221225485\nCreate time: 20/05/2023 21:31:34 (49w5d ago)\nLast time status changed: 13/03/2024 07:32:03 (7w1d ago)\nLast time PW went down: 13/03/2024 07:31:51 (7w1d ago)\nMAC withdraw messages: sent 0, received 0\nStatistics:\n  packets: received 86457638, sent 64003097\n  bytes: received 60438650194, sent 30130317833\nBackup PW:\nPW: neighbor 118.174.224.24, PW ID 2047920479, state is standby ( all ready )\nBackup for neighbor 118.174.224.162 PW ID 2047920479 ( inactive )\nPW class EO_CON_Backup, XC ID 0xc000000a\nEncapsulation MPLS, protocol LDP\nSource address 10.244.244.52\nPW type Ethernet, control word enabled, interworking none\nSequencing not set\nIgnore MTU mismatch: Disabled\nTransmit MTU zero: Disabled\nLSP : Up\nLoad Balance Hashing: src-dst-ip\n\nPW Status TLV in use\n  MPLS         Local                          Remote                        \n  ------------ ------------------------------ -----------------------------\n  Label        26612                          26577                         \n  Group ID     0xe8                           0xc                           \n  Interface    TenGigE0/0/0/4.479             Access PW                     \n  MTU          1500                           1500                          \n  Control word enabled                        enabled                       \n  PW type      Ethernet                       Ethernet                      \n  VCCV CV type 0x2                            0x2                           \n               (LSP ping verification)        (LSP ping verification)       \n  VCCV CC type 0x7                            0x7                           \n               (control word)                 (control word)                \n               (router alert label)           (router alert label)          \n               (TTL expiry)                   (TTL expiry)                  \n  ------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\n  Status code: 0x0 (Up) in Notification message\nOutgoing Status (PW Status TLV):\n  Status code: 0x20 (Standby) in Notification message\nMIB cpwVcIndex: 3221225482\nCreate time: 10/04/2024 08:25:03 (3w1d ago)\nLast time status changed: 10/04/2024 08:25:03 (3w1d ago)\nMAC withdraw messages: sent 0, received 0\nGroup polis, XC polis_434, state is up; Interworking none\nAC: TenGigE0/0/0/4.434, state is up\nType VLAN; Num Ranges: 1\nRewrite Tags: []\nVLAN ranges: [434, 434]\nMTU 1500; XC ID 0x21; interworking none\nStatistics:\npackets: received 106049084, sent 88219312\nbytes: received 10704088231, sent 24897725734\ndrops: illegal VLAN 0, illegal length 0\nPW: neighbor 118.174.224.162, PW ID 104340434, state is up ( established )\nPW class EO_CON, XC ID 0xc000000e\nEncapsulation MPLS, protocol LDP\nSource address 10.244.244.52\nPW type Ethernet, control word enabled, interworking none\nPW backup disable delay 0 sec\nSequencing not set\nIgnore MTU mismatch: Disabled\nTransmit MTU zero: Disabled\nLSP : Up\nLoad Balance Hashing: src-dst-ip\n\nPW Status TLV in use\n  MPLS         Local                          Remote                        \n  ------------ ------------------------------ -----------------------------\n  Label        24038                          27442                         \n  Group ID     0xe8                           0xd7                          \n  Interface    TenGigE0/0/0/4.434             Access PW                     \n  MTU          1500                           1500                          \n  Control word enabled                        enabled                       \n  PW type      Ethernet                       Ethernet                      \n  VCCV CV type 0x2                            0x2                           \n               (LSP ping verification)        (LSP ping verification)       \n  VCCV CC type 0x7                            0x7                           \n               (control word)                 (control word)                \n               (router alert label)           (router alert label)          \n               (TTL expiry)                   (TTL expiry)                  \n  ------------ ------------------------------ -----------------------------\nIncoming Status (PW Status TLV):\n  Status code: 0x0 (Up) in Notification message\nOutgoing Status (PW Status TLV):\n  Status code: 0x0 (Up) in Notification message\nMIB cpwVcIndex: 3221225486\nCreate time: 20/05/2023 21:31:34 (49w5d ago)\nLast time status changed: 13/03/2024 07:32:03 (7w1d ago)\nLast time PW went down: 13/03/2024 07:31:51 (7w1d ago)\nStatistics:\n  packets: received 88219312, sent 106049084\n  bytes: received 24897725734, sent 10704088231\n",
+      "expected": {
+        "groups": {
+          "dopa": {
+            "dopa_479": {
+              "state": "up",
+              "segment_1": {
+                "interface": "TenGigabitEthernet0/0/0/4.479",
+                "state": "up",
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    479,
+                    479
+                  ]
+                ],
+                "mtu": 1500,
+                "xc_id": "0x23",
+                "statistics": {
+                  "packets_received": 64003097,
+                  "packets_sent": 86457638,
+                  "bytes_received": 30130317833,
+                  "bytes_sent": 60438650194,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "118.174.224.162",
+                "pw_id": 2047920479,
+                "state": "up",
+                "state_detail": "established",
+                "pw_class": "EO_CON",
+                "xc_id": "0xc000000d",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "10.244.244.52",
+                "pw_type": "Ethernet",
+                "control_word": "enabled",
+                "backup_disable_delay_seconds": 0,
+                "ignore_mtu_mismatch": "Disabled",
+                "transmit_mtu_zero": "Disabled",
+                "lsp": "Up",
+                "load_balance_hashing": "src-dst-ip",
+                "local": {
+                  "label": 24040,
+                  "group_id": "0xe8",
+                  "interface": "TenGigE0/0/0/4.479",
+                  "mtu": 1500,
+                  "control_word": "enabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x7",
+                  "vccv_cc_type_names": [
+                    "control word",
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 27425,
+                  "group_id": "0xe1",
+                  "interface": "Access PW",
+                  "mtu": 1500,
+                  "control_word": "enabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x7",
+                  "vccv_cc_type_names": [
+                    "control word",
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 3221225485,
+                "create_time": "20/05/2023 21:31:34",
+                "create_time_ago": "49w5d",
+                "last_time_status_changed": "13/03/2024 07:32:03",
+                "last_time_status_changed_ago": "7w1d",
+                "last_time_pw_went_down": "13/03/2024 07:31:51",
+                "last_time_pw_went_down_ago": "7w1d",
+                "mac_withdraw_messages_sent": 0,
+                "mac_withdraw_messages_received": 0,
+                "statistics": {
+                  "packets_received": 86457638,
+                  "packets_sent": 64003097,
+                  "bytes_received": 60438650194,
+                  "bytes_sent": 30130317833
+                }
+              },
+              "backup": {
+                "neighbor": "118.174.224.24",
+                "pw_id": 2047920479,
+                "state": "standby",
+                "state_detail": "all ready",
+                "primary_neighbor": "118.174.224.162",
+                "primary_pw_id": 2047920479,
+                "backup_state": "inactive",
+                "pw_class": "EO_CON_Backup",
+                "xc_id": "0xc000000a",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "10.244.244.52",
+                "pw_type": "Ethernet",
+                "control_word": "enabled",
+                "ignore_mtu_mismatch": "Disabled",
+                "transmit_mtu_zero": "Disabled",
+                "lsp": "Up",
+                "load_balance_hashing": "src-dst-ip",
+                "local": {
+                  "label": 26612,
+                  "group_id": "0xe8",
+                  "interface": "TenGigE0/0/0/4.479",
+                  "mtu": 1500,
+                  "control_word": "enabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x7",
+                  "vccv_cc_type_names": [
+                    "control word",
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 26577,
+                  "group_id": "0xc",
+                  "interface": "Access PW",
+                  "mtu": 1500,
+                  "control_word": "enabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x7",
+                  "vccv_cc_type_names": [
+                    "control word",
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x20",
+                "outgoing_status": "Standby",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 3221225482,
+                "create_time": "10/04/2024 08:25:03",
+                "create_time_ago": "3w1d",
+                "last_time_status_changed": "10/04/2024 08:25:03",
+                "last_time_status_changed_ago": "3w1d",
+                "mac_withdraw_messages_sent": 0,
+                "mac_withdraw_messages_received": 0
+              }
+            }
+          },
+          "polis": {
+            "polis_434": {
+              "state": "up",
+              "segment_1": {
+                "interface": "TenGigabitEthernet0/0/0/4.434",
+                "state": "up",
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    434,
+                    434
+                  ]
+                ],
+                "mtu": 1500,
+                "xc_id": "0x21",
+                "statistics": {
+                  "packets_received": 106049084,
+                  "packets_sent": 88219312,
+                  "bytes_received": 10704088231,
+                  "bytes_sent": 24897725734,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "118.174.224.162",
+                "pw_id": 104340434,
+                "state": "up",
+                "state_detail": "established",
+                "pw_class": "EO_CON",
+                "xc_id": "0xc000000e",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "10.244.244.52",
+                "pw_type": "Ethernet",
+                "control_word": "enabled",
+                "backup_disable_delay_seconds": 0,
+                "ignore_mtu_mismatch": "Disabled",
+                "transmit_mtu_zero": "Disabled",
+                "lsp": "Up",
+                "load_balance_hashing": "src-dst-ip",
+                "local": {
+                  "label": 24038,
+                  "group_id": "0xe8",
+                  "interface": "TenGigE0/0/0/4.434",
+                  "mtu": 1500,
+                  "control_word": "enabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x7",
+                  "vccv_cc_type_names": [
+                    "control word",
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 27442,
+                  "group_id": "0xd7",
+                  "interface": "Access PW",
+                  "mtu": 1500,
+                  "control_word": "enabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x7",
+                  "vccv_cc_type_names": [
+                    "control word",
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 3221225486,
+                "create_time": "20/05/2023 21:31:34",
+                "create_time_ago": "49w5d",
+                "last_time_status_changed": "13/03/2024 07:32:03",
+                "last_time_status_changed_ago": "7w1d",
+                "last_time_pw_went_down": "13/03/2024 07:31:51",
+                "last_time_pw_went_down_ago": "7w1d",
+                "statistics": {
+                  "packets_received": 88219312,
+                  "packets_sent": 106049084,
+                  "bytes_received": 24897725734,
+                  "bytes_sent": 10704088231
                 }
               }
             }
