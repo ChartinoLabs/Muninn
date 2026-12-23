@@ -1,0 +1,164 @@
+"""Whole replies captured from devices where the feature has nothing to report.
+
+IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a.
+"""
+
+import pytest
+
+from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
+
+REPLIES = [
+    (
+        "ios-xr",
+        "show hsrp",
+        EmptyOutputError,
+        (
+            "Wed Dec 23 15:30:05.596 UTC\n"
+            "IPv4 Groups:\n"
+            "                        P indicates configured to preempt.\n"
+            "                        |\n"
+            "Interface      Grp  Pri P State   Active addr     "
+            "Standby addr   Group addr    \n"
+            "IPv6 Groups:\n"
+            "                        P indicates configured to preempt.\n"
+            "                        |\n"
+            "Interface      Grp  Pri P State   Active addr     "
+            "Standby addr   Group addr    \n"
+        ),
+    ),
+    (
+        "ios-xr",
+        "show isis segment-routing srv6 locators",
+        EmptyOutputError,
+        (
+            "Wed Dec 23 15:30:06.560 UTC\n"
+            "% No IS-IS instances are configured to run IPv6 Unicast\n"
+            "\n"
+        ),
+    ),
+    (
+        "ios-xr",
+        "show mld interface",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:08.373 UTC\nNo interfaces found.\n\n"),
+    ),
+    (
+        "ios-xr",
+        "show msdp peer",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:08.621 UTC\nPeer not found\n"),
+    ),
+    (
+        "ios-xr",
+        "show msdp summary",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:08.897 UTC\nNo matching entries for Process summary\n"),
+    ),
+    (
+        "ios-xr",
+        "show pce ipv4 peer",
+        FeatureNotEnabledError,
+        ("Wed Dec 23 15:30:12.168 UTC\nPCE process may not be running\n"),
+    ),
+    (
+        "ios-xr",
+        "show pce lsp",
+        FeatureNotEnabledError,
+        ("Wed Dec 23 15:30:12.344 UTC\nPCE process may not be running\n"),
+    ),
+    (
+        "ios-xr",
+        "show pim ipv4 group-map",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:12.514 UTC\nNo ranges found.\n"),
+    ),
+    (
+        "ios-xr",
+        "show pim ipv4 interface",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:12.707 UTC\nNo interfaces found for VRF default.\n"),
+    ),
+    (
+        "ios-xr",
+        "show pim ipv4 neighbor",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:12.929 UTC\nNo neighbors found for VRF default.\n"),
+    ),
+    (
+        "ios-xr",
+        "show pim vrf all ipv4 interface detail",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:13.111 UTC\nNo PIM VRFs exist\n"),
+    ),
+    (
+        "ios-xr",
+        "show static vrf all ipv6 topology detail",
+        EmptyOutputError,
+        ("Wed Dec 23 15:30:13.918 UTC\n\nNo routes in this topology\n"),
+    ),
+    (
+        "ios-xe",
+        "show dmvpn",
+        EmptyOutputError,
+        (
+            "Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n"
+            "    N - NATed, L - Local, X - No Socket\n"
+            "    T1 - Route Installed, T2 - Nexthop-override, B - BGP\n"
+            "    C - CTS Capable, I2 - Temporary\n"
+            "    # Ent --> Number of NHRP entries with same NBMA peer\n"
+            "    NHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n"
+            "    UpDn Time --> Up or Down Time for a Tunnel\n"
+            "==========================================================================\n"
+            "\n"
+        ),
+    ),
+    (
+        "ios-xe",
+        "show ip pim rp mapping",
+        EmptyOutputError,
+        ("PIM Group-to-RP Mappings\n\n"),
+    ),
+]
+
+
+@pytest.fixture(scope="module")
+def runtime() -> Muninn:
+    """Return a runtime with the built-in parsers."""
+    muninn = Muninn()
+    muninn.load_builtin_parsers()
+    return muninn
+
+
+@pytest.mark.parametrize(("os", "command", "error", "reply"), REPLIES)
+def test_no_entries(
+    runtime: Muninn, os: str, command: str, error: type[EmptyOutputError], reply: str
+) -> None:
+    """Raise the exact exception for each reply."""
+    with pytest.raises(EmptyOutputError) as raised:
+        runtime.parse(os, command, reply)
+    assert type(raised.value) is error
+
+
+@pytest.mark.parametrize(("os", "command", "error", "reply"), REPLIES)
+def test_unrecognized_line_is_an_error(
+    runtime: Muninn, os: str, command: str, error: type[EmptyOutputError], reply: str
+) -> None:
+    """One unfamiliar line keeps the reply from counting as empty."""
+    with pytest.raises(ParseError):
+        runtime.parse(os, command, reply + "unfamiliar line\n")
+
+
+@pytest.mark.parametrize(
+    ("command", "old", "new"),
+    [
+        ("show pim ipv4 interface", "default", "RED"),
+        ("show pim ipv4 neighbor", "default", "RED"),
+        ("show isis segment-routing srv6 locators", "IPv6", "IPv4"),
+    ],
+)
+def test_other_names(runtime: Muninn, command: str, old: str, new: str) -> None:
+    """The VRF and address family in a reply can vary."""
+    reply = next(reply for _, name, _, reply in REPLIES if name == command)
+    assert old in reply
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("ios-xr", command, reply.replace(old, new))
