@@ -71,7 +71,7 @@ class ShowOspfv3InterfaceResult(TypedDict):
 
 
 _HEADER = re.compile(
-    rf"({INTERFACE_NAME}) is (\w+), line protocol is (\w+)\n"
+    rf"({INTERFACE_NAME}) is (\w[\w ]*), line protocol is (\w+)\n"
     r"Link Local address (\S+), Interface ID (\d+)\n"
     rf"Area (\S+), Process ID (\S+), Instance ID (\d+), Router ID ({IPV4_ADDRESS})\n"
     r"Network Type (\w+), Cost: (\d+)\n"
@@ -226,7 +226,7 @@ class ShowOspfv3InterfaceParser(
                 )
             )
         )
-        for block in re.split(r"(?m)(?=^\S+ is \w+, line protocol is )", lines):
+        for block in re.split(r"(?m)(?=^\S+ is \w[\w ]*, line protocol is )", lines):
             if not block:
                 continue
             header = _HEADER.match(block)
