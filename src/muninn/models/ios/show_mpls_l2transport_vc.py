@@ -26,7 +26,8 @@ class ShowMplsL2transportVcModel(MuninnModel):
     """Schema for 'show mpls l2transport vc' parsed output."""
 
     virtual_circuits: dict[
-        Annotated[str, SchemaDoc(text="MPLS virtual circuit ID.")], VcEntryModel
+        Annotated[str, SchemaDoc(text="MPLS virtual circuit ID.")],
+        dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], VcEntryModel],
     ]
 
     @classmethod

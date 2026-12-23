@@ -7,7 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -35,7 +35,7 @@ class VcEntry(TypedDict):
 class ShowMplsL2transportVcResult(TypedDict):
     """Schema for 'show mpls l2transport vc' parsed output."""
 
-    virtual_circuits: dict[VcId, VcEntry]
+    virtual_circuits: dict[VcId, dict[NeighborAddress, VcEntry]]
 
 
 # Pattern for the tabular row format of show mpls l2transport vc.
@@ -81,12 +81,12 @@ class ShowMplsL2transportVcParser(
             output: Raw CLI output from command.
 
         Returns:
-            Parsed virtual circuit entries keyed by VC ID.
+            Virtual circuits keyed by VC ID, then destination address.
 
         Raises:
             ValueError: If no virtual circuit entries found.
         """
-        virtual_circuits: dict[str, VcEntry] = {}
+        virtual_circuits: dict[str, dict[str, VcEntry]] = {}
 
         for line in output.splitlines():
             line = line.strip()
@@ -118,7 +118,7 @@ class ShowMplsL2transportVcParser(
                     "status": status.upper(),
                 }
 
-                virtual_circuits[vc_id] = entry
+                virtual_circuits.setdefault(vc_id, {})[destination] = entry
 
         if not virtual_circuits:
             msg = "No MPLS L2 transport VC entries found in output"
