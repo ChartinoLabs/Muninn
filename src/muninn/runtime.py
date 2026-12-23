@@ -360,7 +360,7 @@ _NOTHING_TO_REPORT = {
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions"
         r"|PIM Group-to-RP Mappings"
-        r"|Legend: Attrb --> [^\n]*(?:\n[ \t]+[^\n]*)*\n=+"
+        r"|Legend: Attrb --> [^\n]*(?:\n[ \t][^\n]*)*\n=+"
         r"|Slot\s+Type\s+State\s+Insert time \(ago\)\s+-+\s+-+\s+-+\s+-+"
         r"|(?:\*\*State Acronym:[^\n]+\s+)?Resource\s+Usage\s+Max\s+Warning\s+"
         r"Critical\s+State\s+-+"
