@@ -303,6 +303,16 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
 _MAX_EMPTY_REPLY = 1500
 
+_NO_ISIS_NEIGHBORS = (
+    r"(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
+    r"State\s+Holdtime\s+Circuit Id\s*)+"
+)
+_NO_EIGRP_NEIGHBORS = (
+    r"(?:EIGRP-IPv[46] (?:VR\(\S+\) Address-Family )?Neighbors for AS\(\d+\)"
+    r"(?: VRF\(\S+\))?[ \t\r]*(?:\n\s*|$)"
+    # Requiring the line breaks keeps one heading from matching several ways.
+    r"(?:H[ \t]+Address[^\n]+\n[ \t]*\(sec\)[^\n]+Cnt Num[ \t\r]*(?:\n\s*|$))?)+"
+)
 _NOTHING_TO_REPORT = {
     OS.CISCO_ACI: re.compile(r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?", re.I),
     OS.CISCO_NXOS: re.compile(
@@ -320,6 +330,7 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
+        rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}"
         r"|(?:%\s*)?not (?:active|running)\.?"
         r"|port-security feature is not supported on this interface \S+"
         r"|(?:%\s*)?(?:VTP|spanning[ -]tree|port-security|EtherChannel) "
@@ -389,8 +400,7 @@ _NOTHING_TO_REPORT = {
         r"source-host\s+global-lock(?:\s+-+)?"
         r"|Protocol\s+Address\s+Age \(min\)\s+Hardware Addr\s+Type\s+Interface"
         r"(?:\s+<redacted>)*"
-        r"|(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
-        r"State\s+Holdtime\s+Circuit Id\s*)+"
+        rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}"
         r"|(?:(?:Tag \S+:\s+)?IS-IS Level-[12] Link State Database:\s+"
         r"LSPID\s+LSP Seq Num\s+LSP Checksum\s+LSP Holdtime/Rcvd\s+ATT/P/OL\s*)+"
         r"|(?:For address family: [\w-]+(?: [\w-]+)*\s*)+"
@@ -421,8 +431,6 @@ _NOTHING_TO_REPORT = {
         r"\s+Uptime/Expires\s+Ver\s+DR\s+Address\s+Prio/Mode"
         r"|IPSLAs Latest Operation Summary\s+Codes:[^\n]+\s+All Stats[^\n]+"
         r"\s+ID\s+Type\s+Destination\s+Stats\s+Return\s+Last\s+Code\s+Run\s+-+"
-        r"|(?:EIGRP-IPv6 Neighbors for AS\(\d+\)"
-        r"(?:\s+H\s+Address[^\n]+\s+\(sec\)[^\n]+Cnt Num)?\s*)+"
         r"|EIGRP-IPv6 Topology Table for AS\(\d+\)/ID\([^)]+\)"
         r"\s+Codes:[^\n]+\s+r - reply Status, s - sia Status"
         r"|address\s+ref clock\s+st\s+when\s+poll\s+reach\s+delay"

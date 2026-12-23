@@ -55,8 +55,10 @@ class StandbyGroupEntry(TypedDict):
     active_router: str
     active_router_priority: NotRequired[int]
     active_router_mac: NotRequired[str]
+    active_router_bfd_enabled: NotRequired[bool]
     standby_router: str
     standby_router_priority: NotRequired[int]
+    standby_router_bfd_enabled: NotRequired[bool]
     priority: int
     configured_priority: int
     group_name: NotRequired[str]
@@ -109,6 +111,7 @@ _ACTIVE_ROUTER_RE = re.compile(
     r"(?:\s+\(expires\s+in\s+\S+\s+sec\))?\s*$"
 )
 _ACTIVE_ROUTER_MAC_RE = re.compile(r"^MAC\s+address\s+is\s+(?P<mac>\S+)")
+_BFD_ENABLED_RE = re.compile(r"^BFD\s+enabled$")
 _STANDBY_ROUTER_RE = re.compile(
     r"^Standby\s+router\s+is\s+(?P<router>\S+?)(?:,\s+priority\s+(?P<priority>\d+))?"
     r"(?:\s+\(expires\s+in\s+\S+\s+sec\))?\s*$"
@@ -218,30 +221,20 @@ class _FieldContext:
 
     secondary_ips: list[str] = field(default_factory=list)
     tracks: dict[str, dict[str, TrackEntry]] = field(default_factory=dict)
+    router: str = ""
 
 
 def _extract_fields(lines: list[str], entry: dict[str, object]) -> None:
     """Extract all fields from the body lines of a block."""
     ctx = _FieldContext()
-    expect_active_mac = False
 
     for line in lines:
         stripped = line.strip()
         if not stripped:
             continue
 
-        if _try_simple_fields(stripped, entry):
-            expect_active_mac = False
-            continue
-
-        if expect_active_mac:
-            mac_match = _ACTIVE_ROUTER_MAC_RE.match(stripped)
-            if mac_match:
-                entry["active_router_mac"] = mac_match.group("mac")
-                expect_active_mac = False
-                continue
-
-        expect_active_mac = _try_remaining_fields(stripped, entry, ctx)
+        if not _try_simple_fields(stripped, entry):
+            _try_remaining_fields(stripped, entry, ctx)
 
     if ctx.secondary_ips:
         entry["secondary_virtual_ips"] = ctx.secondary_ips
@@ -290,86 +283,101 @@ def _apply_secondary_ip(
     match: re.Match[str],
     _entry: dict[str, object],
     ctx: _FieldContext,
-) -> bool:
+) -> None:
     """Handle secondary virtual IP match."""
     ctx.secondary_ips.append(match.group("ip"))
-    return False
 
 
 def _apply_auth(
     match: re.Match[str],
     entry: dict[str, object],
     _ctx: _FieldContext,
-) -> bool:
+) -> None:
     """Handle authentication match."""
     entry["authentication_type"] = match.group("type")
     auth_str = match.group("keychain") or match.group("string")
     if auth_str:
         entry["authentication_string"] = auth_str
-    return False
 
 
 def _apply_preempt(
     match: re.Match[str],
     entry: dict[str, object],
     _ctx: _FieldContext,
-) -> bool:
+) -> None:
     """Handle preemption match."""
     entry["preemption"] = match.group("enabled") == "enabled"
     if match.group("min"):
         entry["preemption_delay_min_sec"] = int(match.group("min"))
     if match.group("reload"):
         entry["preemption_delay_reload_sec"] = int(match.group("reload"))
-    return False
 
 
 def _apply_active_router(
     match: re.Match[str],
     entry: dict[str, object],
-    _ctx: _FieldContext,
-) -> bool:
-    """Handle active router match. Returns True to signal MAC line follows."""
+    ctx: _FieldContext,
+) -> None:
+    """Handle active router match."""
+    ctx.router = "active"
     entry["active_router"] = match.group("router")
     if match.group("priority"):
         entry["active_router_priority"] = int(match.group("priority"))
-    return True
+
+
+def _apply_active_router_mac(
+    match: re.Match[str],
+    entry: dict[str, object],
+    ctx: _FieldContext,
+) -> None:
+    """Handle the MAC address line under the active router."""
+    if ctx.router == "active":
+        entry["active_router_mac"] = match.group("mac")
+
+
+def _apply_bfd_enabled(
+    _match: re.Match[str],
+    entry: dict[str, object],
+    ctx: _FieldContext,
+) -> None:
+    """Handle the BFD line under the active or standby router."""
+    if ctx.router:
+        entry[f"{ctx.router}_router_bfd_enabled"] = True
 
 
 def _apply_standby_router(
     match: re.Match[str],
     entry: dict[str, object],
-    _ctx: _FieldContext,
-) -> bool:
+    ctx: _FieldContext,
+) -> None:
     """Handle standby router match."""
+    ctx.router = "standby"
     entry["standby_router"] = match.group("router")
     if match.group("priority"):
         entry["standby_router_priority"] = int(match.group("priority"))
-    return False
 
 
 def _apply_priority(
     match: re.Match[str],
     entry: dict[str, object],
     _ctx: _FieldContext,
-) -> bool:
+) -> None:
     """Handle priority match."""
     entry["priority"] = int(match.group("priority"))
     entry["configured_priority"] = int(match.group("configured"))
-    return False
 
 
 def _apply_group_name(
     match: re.Match[str],
     entry: dict[str, object],
     _ctx: _FieldContext,
-) -> bool:
+) -> None:
     """Handle group name match."""
     entry["group_name"] = match.group("name")
-    return False
 
 
 # Type alias for handler functions
-_Handler = Callable[[re.Match[str], dict[str, object], "_FieldContext"], bool]
+_Handler = Callable[[re.Match[str], dict[str, object], "_FieldContext"], None]
 
 # Pattern table: (compiled regex, handler function)
 _FIELD_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
@@ -377,6 +385,8 @@ _FIELD_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
     (_AUTH_RE, _apply_auth),
     (_PREEMPT_RE, _apply_preempt),
     (_ACTIVE_ROUTER_RE, _apply_active_router),
+    (_ACTIVE_ROUTER_MAC_RE, _apply_active_router_mac),
+    (_BFD_ENABLED_RE, _apply_bfd_enabled),
     (_STANDBY_ROUTER_RE, _apply_standby_router),
     (_PRIORITY_RE, _apply_priority),
     (_GROUP_NAME_RE, _apply_group_name),
@@ -387,18 +397,17 @@ def _try_remaining_fields(
     stripped: str,
     entry: dict[str, object],
     ctx: _FieldContext,
-) -> bool:
-    """Try remaining field patterns. Returns True if active router matched."""
+) -> None:
+    """Try remaining field patterns."""
     for pattern, handler in _FIELD_HANDLERS:
         match = pattern.match(stripped)
         if match:
-            return handler(match, entry, ctx)
+            handler(match, entry, ctx)
+            return
 
     track = _match_track_line(stripped)
     if track:
         ctx.tracks.setdefault(track["type"], {})[track["name"]] = track
-
-    return False
 
 
 def _parse_standby(output: str, os: OS) -> ShowStandbyResult:
