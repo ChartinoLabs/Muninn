@@ -24,6 +24,7 @@ class GlobalUnicastAddress(TypedDict):
 
     subnet: str
     prefix_length: int
+    flags: NotRequired[str]
 
 
 class Ipv6InterfaceEntry(TypedDict):
@@ -33,6 +34,7 @@ class Ipv6InterfaceEntry(TypedDict):
     line_protocol: str
     ipv6_status: NotRequired[str]
     link_local_address: NotRequired[str]
+    link_local_flags: NotRequired[str]
     global_unicast_addresses: NotRequired[dict[GlobalAddress, GlobalUnicastAddress]]
     multicast_groups: NotRequired[list[str]]
     mtu: NotRequired[int]
@@ -59,21 +61,22 @@ class ShowIpv6InterfaceResult(TypedDict):
     interfaces: dict[InterfaceName, Ipv6InterfaceEntry]
 
 
-# "GigabitEthernet2 is up, line protocol is up"
+# "GigabitEthernet2 is administratively down, line protocol is down"
 _HEADER_RE = re.compile(
-    r"^(?P<interface>\S+)\s+is\s+(?P<status>up|down),"
-    r"\s+line\s+protocol\s+is\s+(?P<protocol>up|down)\s*$"
+    r"^(?P<interface>\S+)\s+is\s+(?P<status>.+?),"
+    r"\s+line\s+protocol\s+is\s+(?P<protocol>\S+)\s*$"
 )
 
-# "IPv6 is enabled, link-local address is FE80::1"
+# "IPv6 is tentative, link-local address is FE80::1 [TEN]"
 _LINK_LOCAL_RE = re.compile(
-    r"^\s*IPv6 is (?P<ipv6_status>\S+), link-local address is (?P<address>\S+)\s*$"
+    r"^\s*IPv6 is (?P<ipv6_status>\S+), link-local address is (?P<address>\S+)"
+    r"(?: \[(?P<flags>[^\]]+)\])?\s*$"
 )
 
-# "2001:db8::1, subnet is 2001:db8::/64"
+# "2001:db8::1, subnet is 2001:db8::/64 [EUI/TEN]"
 _GLOBAL_ADDRESS_RE = re.compile(
     r"^\s+(?P<address>[0-9A-Fa-f:]+), subnet is "
-    r"(?P<subnet>[0-9A-Fa-f:]+/(?P<prefix>\d+))\s*$"
+    r"(?P<subnet>[0-9A-Fa-f:]+/(?P<prefix>\d+))(?: \[(?P<flags>[^\]]+)\])?\s*$"
 )
 
 # "Joined group address(es):"
@@ -159,6 +162,8 @@ class ShowIpv6InterfaceParser(
         if m:
             entry["ipv6_status"] = m.group("ipv6_status")
             entry["link_local_address"] = m.group("address")
+            if m.group("flags"):
+                entry["link_local_flags"] = m.group("flags")
             return True
 
         m = _GLOBAL_ADDRESS_RE.match(line)
@@ -166,6 +171,8 @@ class ShowIpv6InterfaceParser(
             addr = GlobalUnicastAddress(
                 subnet=m.group("subnet"), prefix_length=int(m.group("prefix"))
             )
+            if m.group("flags"):
+                addr["flags"] = m.group("flags")
             entry.setdefault("global_unicast_addresses", {})[m.group("address")] = addr
             return True
 

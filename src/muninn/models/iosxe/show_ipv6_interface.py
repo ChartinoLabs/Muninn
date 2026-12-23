@@ -15,6 +15,7 @@ class GlobalUnicastAddressModel(MuninnModel):
 
     subnet: str
     prefix_length: int
+    flags: str | None = None
 
 
 class Ipv6InterfaceEntryModel(MuninnModel):
@@ -24,6 +25,7 @@ class Ipv6InterfaceEntryModel(MuninnModel):
     line_protocol: str
     ipv6_status: str | None = None
     link_local_address: str | None = None
+    link_local_flags: str | None = None
     global_unicast_addresses: (
         dict[
             Annotated[
