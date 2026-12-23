@@ -24,5 +24,8 @@ class ShowMplsL2transportVcResultWithNulls(TypedDict):
     """Schema for 'show mpls l2transport vc' parsed output."""
 
     virtual_circuits: dict[
-        Annotated[str, SchemaDoc(text="MPLS virtual circuit ID.")], VcEntryWithNulls
+        Annotated[str, SchemaDoc(text="MPLS virtual circuit ID.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")], VcEntryWithNulls
+        ],
     ]
