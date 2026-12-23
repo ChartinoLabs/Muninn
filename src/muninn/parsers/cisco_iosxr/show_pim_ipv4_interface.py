@@ -1,13 +1,13 @@
 """Parser for 'show pim ipv4 interface' command on Cisco IOS-XR."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import InterfaceName, VrfName
+from muninn.schema import InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -25,7 +25,9 @@ class PimIpv4InterfaceEntry(TypedDict):
     neighbor_count: int
     hello_interval: int
     dr_priority: int
-    dr_address: str
+    dr_address: Annotated[
+        str, SchemaDoc("DR address, `this system` or `not elected`, as printed.")
+    ]
 
 
 class ShowPimIpv4InterfaceResult(TypedDict):
@@ -46,8 +48,9 @@ _INTERFACE_PATTERN = re.compile(
     r"(?P<neighbor_count>\d+)\s+"
     r"(?P<hello_interval>\d+)\s+"
     r"(?P<dr_priority>\d+)\s+"
-    rf"(?P<dr_address>{IPV4_ADDRESS})\s*$"
+    rf"(?P<dr_address>{IPV4_ADDRESS}|this system|not elected)\s*$"
 )
+_ROW_START = re.compile(rf"{IPV4_ADDRESS}\s")
 
 
 @register(OS.CISCO_IOSXR, "show pim ipv4 interface")
@@ -75,7 +78,8 @@ class ShowPimIpv4InterfaceParser(
             canonical interface name.
 
         Raises:
-            ValueError: If a row precedes its VRF heading or no rows are found.
+            ValueError: If a row is unrecognized or precedes its VRF heading, or no
+                rows are found.
         """
         vrfs: dict[str, dict[str, PimIpv4InterfaceEntry]] = {}
         current_vrf: str | None = None
@@ -91,6 +95,9 @@ class ShowPimIpv4InterfaceParser(
 
             row_match = _INTERFACE_PATTERN.match(stripped)
             if row_match is None:
+                if _ROW_START.match(stripped):
+                    msg = f"Unrecognized PIM interface row: {stripped}"
+                    raise ValueError(msg)
                 continue
 
             if current_vrf is None:

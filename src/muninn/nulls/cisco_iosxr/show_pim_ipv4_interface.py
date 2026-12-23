@@ -16,7 +16,9 @@ class PimIpv4InterfaceEntryWithNulls(TypedDict):
     neighbor_count: int
     hello_interval: int
     dr_priority: int
-    dr_address: str
+    dr_address: Annotated[
+        str, SchemaDoc(text="DR address, `this system` or `not elected`, as printed.")
+    ]
 
 
 class ShowPimIpv4InterfaceResultWithNulls(TypedDict):
