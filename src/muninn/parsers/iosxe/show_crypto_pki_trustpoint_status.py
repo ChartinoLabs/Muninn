@@ -34,12 +34,8 @@ _SUBJECT_NAME_LABEL_RE = re.compile(r"^\s+Subject Name\s*:\s*$")
 _SUBJECT_NAME_VALUE_RE = re.compile(r"^\s+(?P<dn>\S.*\S)\s*$")
 
 # Fingerprint lines
-_FINGERPRINT_MD5_RE = re.compile(
-    r"^\s+Fingerprint MD5\s*:\s*(?P<value>[0-9A-Fa-f ]+)\s*$"
-)
-_FINGERPRINT_SHA1_RE = re.compile(
-    r"^\s+Fingerprint SHA1\s*:\s*(?P<value>[0-9A-Fa-f ]+)\s*$"
-)
+_FINGERPRINT_MD5_RE = re.compile(r"^\s+Fingerprint MD5\s*:\s*(?P<value>\S.*?)\s*$")
+_FINGERPRINT_SHA1_RE = re.compile(r"^\s+Fingerprint SHA1\s*:\s*(?P<value>\S.*?)\s*$")
 
 # State section header
 _STATE_HEADER_RE = re.compile(r"^\s+State\s*:\s*$")
@@ -229,7 +225,7 @@ def _try_parse_state_section(
         if state_match:
             field = _parse_state_label(state_match.group("label"))
             value = state_match.group("value")
-            if field and value.lower() != "none":
+            if field:
                 state[field] = value
             idx += 1
             continue

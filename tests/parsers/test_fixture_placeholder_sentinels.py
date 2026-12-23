@@ -63,6 +63,8 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "arista_eos/show_version/005_ceos_clab/expected.json",
         "ios/show_crypto_session_detail/001_basic/expected.json",
         "ios/show_snmp_user/001_basic/expected.json",
+        # "None" reports that a trustpoint has no certificate request.
+        "iosxe/show_crypto_pki_trustpoint_status/001_basic/expected.json",
         "iosxe/show_netconf-yang_sessions/001_basic/expected.json",
         "iosxe/show_redundancy/001_basic/expected.json",
         "iosxe/show_redundancy/001_live_device/expected.json",

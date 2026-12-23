@@ -14,6 +14,14 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 REPLIES = [
     (
         "ios-xe",
+        "show endpoint-tracker tracker-group",
+        EmptyOutputError,
+        "Tracker Name                     Element trackers name              "
+        "Address Family   Status                       RTT in msec      "
+        "Probe ID       \n",
+    ),
+    (
+        "ios-xe",
         "show vlan private-vlan",
         EmptyOutputError,
         "\n"

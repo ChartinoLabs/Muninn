@@ -64,6 +64,7 @@ class CertificateEntryWithNulls(TypedDict):
     x509v3_extensions: X509v3ExtensionsWithNulls | None
     cert_install_time: str | None
     key_label: str | None
+    storage: str | None
 
 
 class ShowCryptoPkiCertificateVerboseResultWithNulls(TypedDict):
