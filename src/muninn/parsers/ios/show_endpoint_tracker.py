@@ -30,9 +30,9 @@ _DATA_RE = re.compile(
     r"(?P<record_name>\S+)\s+"
     r"(?P<status>Up|Down)\s+"
     r"(?:(?P<address_family>IPv4)\s+)?"
-    r"(?P<rtt>\d+|Timeout)\s+"
-    r"(?P<probe_id>\d+)\s+"
-    rf"(?P<next_hop>{IPV4_ADDRESS})\s*$",
+    r"(?P<rtt>\d+|Timeout|-)\s+"
+    r"(?P<probe_id>\d+|-)\s+"
+    rf"(?P<next_hop>{IPV4_ADDRESS}|-)\s*$",
     re.IGNORECASE,
 )
 
@@ -46,8 +46,8 @@ class EndpointTrackerEntry(TypedDict):
     address_family: NotRequired[str]
     status: str
     rtt_msec: NotRequired[int]
-    probe_id: int
-    next_hop: str
+    probe_id: NotRequired[int]
+    next_hop: NotRequired[str]
 
 
 class InterfaceTrackersEntry(TypedDict):
@@ -100,6 +100,9 @@ class ShowEndpointTrackerParser(
 
             match = _DATA_RE.match(stripped)
             if not match:
+                if re.search(r"\S\s{2,}\S", stripped):
+                    msg = f"Unreadable endpoint tracker: {stripped}"
+                    raise ValueError(msg)
                 continue
 
             raw_interface = match.group("interface")
@@ -107,20 +110,20 @@ class ShowEndpointTrackerParser(
             record_name = match.group("record_name")
             status = match.group("status").upper()
             rtt_raw = match.group("rtt")
-            probe_id = int(match.group("probe_id"))
-            next_hop = match.group("next_hop")
 
-            entry: EndpointTrackerEntry = {
-                "status": status,
-                "probe_id": probe_id,
-                "next_hop": next_hop,
-            }
+            entry: EndpointTrackerEntry = {"status": status}
+
+            # A tracker group has "-" for the RTT, probe ID and next hop.
+            if match["probe_id"] != "-":
+                entry["probe_id"] = int(match["probe_id"])
+            if match["next_hop"] != "-":
+                entry["next_hop"] = match["next_hop"]
 
             if family := match.group("address_family"):
                 entry["address_family"] = family
 
             # RTT is omitted when the value is "Timeout"
-            if rtt_raw.lower() != "timeout":
+            if rtt_raw.isdecimal():
                 entry["rtt_msec"] = int(rtt_raw)
 
             if interface not in interfaces:

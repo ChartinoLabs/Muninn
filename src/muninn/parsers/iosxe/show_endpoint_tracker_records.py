@@ -84,6 +84,9 @@ class ShowEndpointTrackerRecordsParser(
                 continue
             parts = _split_record_line(line)
             if not parts:
+                if re.search(r"\S\s{2,}\S", s):
+                    msg = f"Unreadable endpoint tracker record: {s}"
+                    raise ValueError(msg)
                 continue
             row = _row_from_record_parts(parts)
             rows[row["record_name"]] = row

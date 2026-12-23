@@ -1,7 +1,7 @@
 """Parser for 'show endpoint-tracker tracker-group' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -21,6 +21,7 @@ class TrackerGroupEntry(TypedDict):
     """Schema for a single tracker group entry."""
 
     element_trackers: list[str]
+    address_family: NotRequired[str]
     status: str
     rtt_in_msec: list[str]
     probe_ids: list[int]
@@ -52,6 +53,7 @@ class ShowEndpointTrackerTrackerGroupParser(
     _ROW_PATTERN = re.compile(
         r"^(?P<name>\S+)\s+"
         r"(?P<trackers>\S+(?: \S+)*)\s{2,}"
+        r"(?:(?P<address_family>IPv[46])\s+)?"
         r"(?P<status>\S+\([^)]+\))\s+"
         r"(?P<rtt>.+?)\s{2,}"
         r"(?P<probe_ids>[\d,\s]+)$"
@@ -104,6 +106,11 @@ class ShowEndpointTrackerTrackerGroupParser(
                         int(p) for p in cls._parse_csv_list(match.group("probe_ids"))
                     ],
                 )
+                if match["address_family"]:
+                    tracker_groups[name]["address_family"] = match["address_family"]
+            elif re.search(r"\S\s{2,}\S", line):
+                msg = f"Unreadable tracker group: {line.strip()}"
+                raise ValueError(msg)
 
         if not tracker_groups:
             msg = "No tracker groups found in output"

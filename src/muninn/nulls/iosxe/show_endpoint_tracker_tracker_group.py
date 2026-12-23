@@ -12,6 +12,7 @@ class TrackerGroupEntryWithNulls(TypedDict):
     """Schema for a single tracker group entry."""
 
     element_trackers: list[str]
+    address_family: str | None
     status: str
     rtt_in_msec: list[str]
     probe_ids: list[int]
