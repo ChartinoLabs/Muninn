@@ -120,6 +120,60 @@
           }
         }
       }
+    },
+    {
+      "name": "Rules with hit counters",
+      "input": "Wed Dec 23 20:43:25.516 UTC\nipv4 access-list HUGINN-ACL-V4\n 10 permit icmp host 10.0.12.2 host 10.0.12.1 (50 matches)\n 20 deny tcp any any eq telnet\n 30 permit ipv4 10.0.12.0 0.0.0.255 any\n 40 permit ipv4 any any\nipv6 access-list HUGINN-ACL-V6\n 10 permit icmpv6 host 2001:db8:12::2 host 2001:db8:12::1 (50 matches)\n 20 deny tcp any any eq telnet\n 30 permit ipv6 any any (2 matches)\n",
+      "expected": {
+        "access_lists": {
+          "ipv4": {
+            "HUGINN-ACL-V4": {
+              "10": {
+                "action": "permit",
+                "match": "host 10.0.12.2 host 10.0.12.1",
+                "protocol": "icmp",
+                "matches": 50
+              },
+              "20": {
+                "action": "deny",
+                "match": "any any eq telnet",
+                "protocol": "tcp"
+              },
+              "30": {
+                "action": "permit",
+                "match": "10.0.12.0 0.0.0.255 any",
+                "protocol": "ipv4"
+              },
+              "40": {
+                "action": "permit",
+                "match": "any any",
+                "protocol": "ipv4"
+              }
+            }
+          },
+          "ipv6": {
+            "HUGINN-ACL-V6": {
+              "10": {
+                "action": "permit",
+                "match": "host 2001:db8:12::2 host 2001:db8:12::1",
+                "protocol": "icmpv6",
+                "matches": 50
+              },
+              "20": {
+                "action": "deny",
+                "match": "any any eq telnet",
+                "protocol": "tcp"
+              },
+              "30": {
+                "action": "permit",
+                "match": "any any",
+                "protocol": "ipv6",
+                "matches": 2
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
