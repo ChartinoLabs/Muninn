@@ -15,6 +15,9 @@ class MembershipInterfaceWithNulls(TypedDict):
     line_protocol: str
     address: str | None
     protocol_status: str | None
+    multihoming_status: str | None
+    multihoming_stale: bool | None
+    location: str | None
     version: int | None
     query_interval_seconds: int | None
     querier_timeout_seconds: int | None

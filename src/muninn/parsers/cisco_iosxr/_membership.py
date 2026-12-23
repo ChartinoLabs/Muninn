@@ -1,7 +1,7 @@
 """IGMP and MLD interface details."""
 
 import re
-from typing import NotRequired, TypedDict
+from typing import NotRequired, TypedDict, cast
 
 from muninn.schema import InterfaceName
 
@@ -15,6 +15,9 @@ class MembershipInterface(TypedDict):
     line_protocol: str
     address: NotRequired[str]
     protocol_status: NotRequired[str]
+    multihoming_status: NotRequired[str]
+    multihoming_stale: NotRequired[bool]
+    location: NotRequired[str]
     version: NotRequired[int]
     query_interval_seconds: NotRequired[int]
     querier_timeout_seconds: NotRequired[int]
@@ -35,46 +38,84 @@ class MembershipResult(TypedDict):
     interfaces: dict[InterfaceName, MembershipInterface]
 
 
-def _details(entry: MembershipInterface, line: str, protocol: str) -> None:
-    if line.startswith(protocol + " activity:"):
-        activity = re.fullmatch(r"\w+ activity:\s+(\d+) joins, (\d+) leaves", line)
-        if not present(line.partition(":")[2]):
-            return
-        if not activity:
-            raise ValueError(line)
-        entry["joins"], entry["leaves"] = int(activity[1]), int(activity[2])
-    elif line.startswith("Time elapsed since "):
-        label, _, elapsed = line.rpartition(" ")
-        if not present(elapsed):
-            return
-        if label == "Time elapsed since last query sent":
-            entry["since_last_query_sent"] = elapsed
-        elif label == "Time elapsed since IGMP router enabled":
-            entry["since_router_enabled"] = elapsed
-        elif label == "Time elapsed since last report received":
-            entry["since_last_report_received"] = elapsed
+_NUMBERS = {
+    "Current {} version": "version",
+    "{} query interval": "query_interval_seconds",
+    "{} querier timeout": "querier_timeout_seconds",
+    "{} max query response time": "max_query_response_time_seconds",
+    "Last member query response interval": (
+        "last_member_query_response_interval_seconds"
+    ),
+}
+_ELAPSED = {
+    "Time elapsed since last query sent": "since_last_query_sent",
+    "Time elapsed since IGMP router enabled": "since_router_enabled",
+    "Time elapsed since last report received": "since_last_report_received",
+}
+
+
+def _activity(entry: MembershipInterface, value: str) -> None:
+    match = re.fullmatch(r"(\d+) joins, (\d+) leaves", value)
+    if not match:
+        raise ValueError(f"Invalid membership activity: {value}")
+    entry["joins"], entry["leaves"] = int(match[1]), int(match[2])
+
+
+def _multihoming(entry: MembershipInterface, value: str) -> None:
+    match = re.fullmatch(r"(\S+) on interface(?: \[Stale : (True|False)\])?", value)
+    if not match:
+        raise ValueError(f"Invalid multihoming status: {value}")
+    entry["multihoming_status"] = match[1]
+    if match[2]:
+        entry["multihoming_stale"] = match[2] == "True"
 
 
 def _setting(entry: MembershipInterface, label: str, value: str, protocol: str) -> None:
     if label == "Internet address":
         entry["address"] = value
-    elif label == protocol:
+    # XR 7.11 prints IGMP_AFD for both protocols.
+    elif label in {protocol, "IGMP_AFD"}:
         entry["protocol_status"] = value.removesuffix(" on interface")
-    elif label == f"Current {protocol} version":
-        entry["version"] = int(value)
-    elif label == f"{protocol} query interval":
-        entry["query_interval_seconds"] = int(value.removesuffix(" seconds"))
-    elif label == f"{protocol} querier timeout":
-        entry["querier_timeout_seconds"] = int(value.removesuffix(" seconds"))
-    elif label == f"{protocol} max query response time":
-        entry["max_query_response_time_seconds"] = int(value.removesuffix(" seconds"))
-    elif label == "Last member query response interval":
-        entry["last_member_query_response_interval_seconds"] = int(
-            value.removesuffix(" seconds")
-        )
-    elif label == f"{protocol} querying router":
+    elif label == "Multihoming":
+        _multihoming(entry, value)
+    elif label == "Location":
+        entry["location"] = value
+    else:
         entry["querying_router"] = value.removesuffix(" (this system)")
         entry["is_local_querier"] = value.endswith(" (this system)")
+
+
+def _detail(entry: MembershipInterface, line: str, protocol: str) -> None:
+    """Read one line, rejecting labels this parser doesn't know."""
+    fields = cast(dict[str, object], entry)
+    for label, name in _ELAPSED.items():
+        if line.startswith(label):
+            if present(value := line.removeprefix(label).strip()):
+                fields[name] = value
+            return
+    if line.startswith(f"{protocol} activity:"):
+        value = line.partition(":")[2].strip()
+        if present(value):
+            _activity(entry, value)
+        return
+    label, _, value = line.partition(" is ")
+    value = value.strip()
+    numbers = {key.format(protocol): name for key, name in _NUMBERS.items()}
+    if label in numbers:
+        if present(value):
+            fields[numbers[label]] = int(value.removesuffix(" seconds"))
+    elif label in {
+        "Internet address",
+        protocol,
+        "IGMP_AFD",
+        "Multihoming",
+        "Location",
+        f"{protocol} querying router",
+    }:
+        if present(value):
+            _setting(entry, label, value, protocol)
+    else:
+        raise ValueError(f"Unrecognized {protocol} interface line: {line}")
 
 
 def membership(output: str, protocol: str) -> MembershipResult:
@@ -89,10 +130,8 @@ def membership(output: str, protocol: str) -> MembershipResult:
             raise ValueError(f"Repeated interface {name}")
         entry: MembershipInterface = {"status": match[2], "line_protocol": match[3]}
         for line in lines:
-            label, sep, value = line.partition(" is ")
-            if sep and present(value):
-                _setting(entry, label.strip(), value.strip(), protocol)
-            else:
-                _details(entry, line, protocol)
+            # A capture can end with the device prompt.
+            if not re.match(r"\S+[#>]", line):
+                _detail(entry, line, protocol)
         interfaces[name] = entry
     return {"interfaces": interfaces}
