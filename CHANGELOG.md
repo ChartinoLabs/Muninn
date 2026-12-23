@@ -15,7 +15,7 @@ Most parsers change in this release. Update your scripts before you upgrade, or 
 Muninn 0.15.0 filled in values such as `0`, `False`, `Unknown` or an empty dictionary when the CLI output did not include a field. `parse()` now leaves those fields out, so reading one with brackets can raise `KeyError`. For example, IOS-XE `show crypto isakmp policy` only returns `default_ike_policy` when the CLI prints a default policy:
 
 ```python
-result["default_ike_policy"]      # 0.15.0: False. 0.16.0: KeyError when not printed
+result["default_ike_policy"]  # 0.15.0: False. 0.16.0: KeyError when not printed
 result.get("default_ike_policy")  # 0.16.0: None when not printed
 ```
 
@@ -23,7 +23,7 @@ To keep every field on every entry, call `parse_with_nulls()`, which sets unrepo
 
 ```python
 result = muninn.Muninn().parse_with_nulls("iosxe", "show crypto isakmp policy", output)
-result["default_ike_policy"]      # None when not printed
+result["default_ike_policy"]  # None when not printed
 ```
 
 An empty table is still returned as `{}` or `[]` when the CLI output says that it has no entries.
