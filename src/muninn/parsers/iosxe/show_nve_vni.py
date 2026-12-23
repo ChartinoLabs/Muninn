@@ -26,6 +26,7 @@ class NveVniEntry(TypedDict):
     cfg: str
     multicast_group: NotRequired[str]
     vlan: NotRequired[int]
+    bridge_domain: NotRequired[int]
     vrf: NotRequired[str]
 
 
@@ -53,6 +54,8 @@ class ShowNveVniParser(BaseParser[ShowNveVniResult, "ShowNveVniResultWithNulls"]
         Interface  VNI        Multicast-group VNI state  Mode  VLAN  cfg vrf
         nve1       30000      N/A             BD Down/Re L3CP  N/A   CLI red
         nve1       20011      N/A             Up         L2CP  11    CLI N/A
+
+    Routers print a ``BD`` column where switches print ``VLAN``.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VXLAN})
@@ -67,7 +70,7 @@ class ShowNveVniParser(BaseParser[ShowNveVniResult, "ShowNveVniResultWithNulls"]
         r"(?P<mcast>\S+)\s+"
         r"(?P<vni_state>.+?)\s+"
         r"(?P<mode>L[23][CD]P)\s+"
-        r"(?P<vlan>\S+)\s+"
+        r"(?P<segment>\S+)\s+"
         r"(?P<cfg>\S+)\s+"
         r"(?P<vrf>\S+)\s*$"
     )
@@ -78,9 +81,9 @@ class ShowNveVniParser(BaseParser[ShowNveVniResult, "ShowNveVniResultWithNulls"]
         return "VNI" in line and "Multicast" in line
 
     @classmethod
-    def _build_entry(cls, match: re.Match[str]) -> NveVniEntry:
+    def _build_entry(cls, match: re.Match[str], has_bd: bool) -> NveVniEntry:
         """Build an NveVniEntry from a regex match."""
-        vlan_raw = _normalize(match.group("vlan"))
+        segment_raw = _normalize(match.group("segment"))
         mcast_raw = _normalize(match.group("mcast"))
         vrf_raw = _normalize(match.group("vrf"))
 
@@ -94,8 +97,8 @@ class ShowNveVniParser(BaseParser[ShowNveVniResult, "ShowNveVniResultWithNulls"]
 
         if mcast_raw:
             entry["multicast_group"] = mcast_raw
-        if vlan_raw:
-            entry["vlan"] = int(vlan_raw)
+        if segment_raw:
+            entry["bridge_domain" if has_bd else "vlan"] = int(segment_raw)
         if vrf_raw:
             entry["vrf"] = vrf_raw
 
@@ -115,16 +118,18 @@ class ShowNveVniParser(BaseParser[ShowNveVniResult, "ShowNveVniResultWithNulls"]
             ValueError: If no VNI entries found in output.
         """
         vnis: dict[str, NveVniEntry] = {}
+        has_bd = False
 
         for line in output.splitlines():
             line = line.strip()
-            if not line or cls._is_header_line(line):
+            if cls._is_header_line(line):
+                has_bd = "BD" in line.split()
                 continue
 
             match = cls._ROW_PATTERN.match(line)
             if match:
                 vni_id = match.group("vni")
-                vnis[vni_id] = cls._build_entry(match)
+                vnis[vni_id] = cls._build_entry(match, has_bd)
 
         if not vnis:
             msg = "No NVE VNI entries found in output"
