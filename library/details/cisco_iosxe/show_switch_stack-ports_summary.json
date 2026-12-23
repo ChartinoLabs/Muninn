@@ -349,6 +349,34 @@
           }
         }
       }
+    },
+    {
+      "name": "Stack ports without neighbors, one with a cable",
+      "input": "Sw#/Port#  Port Status  Neighbor/Port  Cable Length   Link OK   Link Active   Sync OK   #Changes to LinkOK  In Loopback \n-------------------------------------------------------------------------------------------------------------------\n1/1        DOWN         NONE/NONE         50cm           Yes       No            No        0                   No           \n1/2        DOWN         NONE/NONE         No cable       No        No            No        0                   No\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "1": {
+              "status": "DOWN",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "link_active": "No",
+              "sync_ok": "No",
+              "in_loopback": "No",
+              "link_ok_changes": 0
+            },
+            "2": {
+              "status": "DOWN",
+              "no_cable": true,
+              "link_ok": "No",
+              "link_active": "No",
+              "sync_ok": "No",
+              "in_loopback": "No",
+              "link_ok_changes": 0
+            }
+          }
+        }
+      }
     }
   ]
 }
