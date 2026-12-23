@@ -232,6 +232,16 @@
                               "required": false,
                               "description": null
                             },
+                            "group_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
                             "mtu": {
                               "type": "int",
                               "required": false,
@@ -244,6 +254,32 @@
                             },
                             "pw_type": {
                               "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "vccv_cv_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "vccv_cv_type_names": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "vccv_cc_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "vccv_cc_type_names": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
                               "required": false,
                               "description": null
                             },
@@ -532,6 +568,101 @@
                   "packets_sent": 281821766,
                   "bytes_received": 394895862950,
                   "bytes_sent": 394493304868
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "A VLAN AC and an MPLS pseudowire with VCCV types",
+      "input": "Wed Dec 23 17:48:59.454 UTC\n\nGroup LAB, XC PW300, state is up; Interworking none\n  AC: GigabitEthernet0/0/0/0.301, state is up\n    Type VLAN; Num Ranges: 1\n    Rewrite Tags: []\n    VLAN ranges: [301, 301]\n    MTU 1504; XC ID 0x2; interworking none\n    Statistics:\n      packets: received 0, sent 0\n      bytes: received 0, sent 0\n      drops: illegal VLAN 0, illegal length 0\n  PW: neighbor 10.255.0.2, PW ID 300, state is up ( established )\n    PW class not set, XC ID 0xa0000003\n    Encapsulation MPLS, protocol LDP\n    Source address 10.255.0.1\n    PW type Ethernet, control word disabled, interworking none\n    PW backup disable delay 0 sec\n    Sequencing not set\n    Ignore MTU mismatch: Disabled\n    Transmit MTU zero: Disabled\n    LSP : Up\n\n    PW Status TLV in use\n      MPLS         Local                          Remote                        \n      ------------ ------------------------------ -----------------------------\n      Label        24007                          24006                         \n      Group ID     0x1000018                      0x1000018                     \n      Interface    GigabitEthernet0/0/0/0.301     GigabitEthernet0/0/0/0.302    \n      MTU          1504                           1504                          \n      Control word disabled                       disabled                      \n      PW type      Ethernet                       Ethernet                      \n      VCCV CV type 0x2                            0x2                           \n                   (LSP ping verification)        (LSP ping verification)       \n      VCCV CC type 0x6                            0x6                           \n                   (router alert label)           (router alert label)          \n                   (TTL expiry)                   (TTL expiry)                  \n      ------------ ------------------------------ -----------------------------\n    Incoming Status (PW Status TLV):\n      Status code: 0x0 (Up) in Notification message\n    Outgoing Status (PW Status TLV):\n      Status code: 0x0 (Up) in Notification message\n    MIB cpwVcIndex: 2684354563\n    Create time: 23/12/2026 17:46:45 (00:02:13 ago)\n    Last time status changed: 23/12/2026 17:47:12 (00:01:46 ago)\n    Statistics:\n      packets: received 0, sent 0\n      bytes: received 0, sent 0\n\n",
+      "expected": {
+        "groups": {
+          "LAB": {
+            "PW300": {
+              "state": "up",
+              "segment_1": {
+                "interface": "GigabitEthernet0/0/0/0.301",
+                "state": "up",
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    301,
+                    301
+                  ]
+                ],
+                "mtu": 1504,
+                "xc_id": "0x2",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 0,
+                  "bytes_received": 0,
+                  "bytes_sent": 0,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "10.255.0.2",
+                "pw_id": 300,
+                "state": "up",
+                "state_detail": "established",
+                "xc_id": "0xa0000003",
+                "source_address": "10.255.0.1",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "backup_disable_delay_seconds": 0,
+                "ignore_mtu_mismatch": "Disabled",
+                "transmit_mtu_zero": "Disabled",
+                "lsp": "Up",
+                "local": {
+                  "label": 24007,
+                  "group_id": "0x1000018",
+                  "interface": "GigabitEthernet0/0/0/0.301",
+                  "mtu": 1504,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 24006,
+                  "group_id": "0x1000018",
+                  "interface": "GigabitEthernet0/0/0/0.302",
+                  "mtu": 1504,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "mib_cpw_vc_index": 2684354563,
+                "create_time": "23/12/2026 17:46:45",
+                "create_time_ago": "00:02:13",
+                "last_time_status_changed": "23/12/2026 17:47:12",
+                "last_time_status_changed_ago": "00:01:46",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 0,
+                  "bytes_received": 0,
+                  "bytes_sent": 0
                 }
               }
             }
