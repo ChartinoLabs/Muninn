@@ -87,7 +87,13 @@ class _ParseState:
             entry["pem"] = "\n".join(self.pem_lines)
         if self.not_enrolled:
             entry["not_enrolled"] = True
-        self.current_tp[self.cert_type] = cast(CertificateEntry, entry)
+        certificate = cast(CertificateEntry, entry)
+        if self.current_tp.setdefault(self.cert_type, certificate) != certificate:
+            msg = (
+                f"Two certificates of one type for {self.current_tp_name}: "
+                f"{self.cert_type}"
+            )
+            raise ValueError(msg)
 
     def start_new_trustpoint(self, name: str) -> None:
         """Finalize the previous trustpoint and start a new one."""

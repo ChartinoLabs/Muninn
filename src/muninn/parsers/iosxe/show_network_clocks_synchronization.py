@@ -27,6 +27,8 @@ class NetworkClockInterfaceRow(TypedDict):
 
     interface: str
     selected: bool
+    force_selected: NotRequired[bool]
+    manually_switched: NotRequired[bool]
     sig_type: NotRequired[str]
     mode_ql: str
     prio: int
@@ -43,7 +45,7 @@ class ShowNetworkClocksSynchronizationResult(TypedDict):
 
 
 _ROW_RE = re.compile(
-    r"^\s*(?P<mark>\*)?(?P<if>\S+)\s+(?P<sig>\S+)\s+(?P<mode>\S+)\s+"
+    r"^\s*(?P<mark>[*#&])?(?P<if>\S+)\s+(?P<sig>\S+)\s+(?P<mode>\S+)\s+"
     r"(?P<prio>\d+)\s+(?P<ql>\S+)\s+(?P<tx>\S+)\s+(?P<rx>\S+)\s*$"
 )
 
@@ -84,6 +86,10 @@ def _parse_interface_row(line: str) -> NetworkClockInterfaceRow | None:
         "prio": int(m.group("prio")),
         "ql_in": m.group("ql"),
     }
+    if m.group("mark") == "#":
+        row["force_selected"] = True
+    if m.group("mark") == "&":
+        row["manually_switched"] = True
     if _nominated_table_token_has_value(sig):
         row["sig_type"] = sig
     if _nominated_table_token_has_value(tx):

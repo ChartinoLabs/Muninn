@@ -13,6 +13,8 @@ class NetworkClockInterfaceRowWithNulls(TypedDict):
 
     interface: str
     selected: bool
+    force_selected: bool | None
+    manually_switched: bool | None
     sig_type: str | None
     mode_ql: str
     prio: int

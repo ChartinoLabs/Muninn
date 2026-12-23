@@ -420,7 +420,7 @@ def _parse_traffic(
     parent = ""
     headings = list(_TRAFFIC_HEADING_RE.finditer(output))
     ends = [heading.start() for heading in headings[1:]] + [len(output)]
-    for heading, end in zip(headings, ends, strict=True):
+    for heading, end in zip(headings, ends, strict=False):
         stats = _read_traffic(output[heading.end() : end])
         if heading["parent"]:
             parent = canonical_interface_name(heading["parent"], os=OS.CISCO_IOSXE)
