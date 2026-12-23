@@ -55,6 +55,11 @@
                       "type": "int",
                       "required": false,
                       "description": null
+                    },
+                    "trans_end_aging": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
                     }
                   }
                 },
@@ -239,6 +244,27 @@
               "active_timeout_seconds": 30
             },
             "flow_exporter": "export_prime_nf10"
+          }
+        }
+      }
+    },
+    {
+      "name": "Monitor with transaction end aging",
+      "input": "Flow Monitor LAB-MONITOR:\n  Description:       User defined\n  Flow Record:       LAB-RECORD\n  Flow Exporter:     LAB-EXPORTER\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 200000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       1800 secs\n\n    Trans end aging:   off\n",
+      "expected": {
+        "monitors": {
+          "LAB-MONITOR": {
+            "description": "User defined",
+            "flow_record": "LAB-RECORD",
+            "flow_exporter": "LAB-EXPORTER",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "trans_end_aging": "off",
+              "size_entries": 200000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 1800
+            }
           }
         }
       }

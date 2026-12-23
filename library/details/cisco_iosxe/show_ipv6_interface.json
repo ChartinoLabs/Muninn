@@ -22,6 +22,11 @@
                 "required": true,
                 "description": null
               },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "ipv6_status": {
                 "type": "str",
                 "required": false,
@@ -447,7 +452,8 @@
             "nd_dad": "enabled",
             "nd_dad_attempts": 1,
             "nd_reachable_time_ms": 30000,
-            "nd_reachable_time_in_use_ms": 30000
+            "nd_reachable_time_in_use_ms": 30000,
+            "description": "desc"
           },
           "GigabitEthernet3": {
             "status": "up",
@@ -489,6 +495,71 @@
             "link_local_address": "FE80::72EA:1AFF:FEB5:49B0",
             "link_local_flags": "TEN",
             "multicast_groups": [],
+            "hosts_address_configuration": "stateless autoconfig"
+          }
+        }
+      }
+    },
+    {
+      "name": "Interface with a description",
+      "input": "GigabitEthernet2 is up, line protocol is up\n  IPv6 is enabled, link-local address is FE80::5054:FF:FE82:8C31 \n  No Virtual link-local address(es):\n  Description: lab-lan\n  Global unicast address(es):\n    2001:DB8:70::1, subnet is 2001:DB8:70::/64 \n  Joined group address(es):\n    FF02::1\n    FF02::2\n    FF02::1:FF00:1\n    FF02::1:FF82:8C31\n  MTU is 1500 bytes\n  ICMP error messages limited to one every 100 milliseconds\n  ICMP redirects are enabled\n  ICMP unreachables are sent\n  Output features: Virtual fragment reassembly in Egress\n  ND DAD is enabled, number of DAD attempts: 1\n  ND reachable time is 30000 milliseconds (using 30000)\n  ND advertised reachable time is 0 (unspecified)\n  ND advertised retransmit interval is 0 (unspecified)\n  ND router advertisements are sent every 200 seconds\n  ND router advertisements live for 1800 seconds\n  ND advertised default router preference is Medium\n  Hosts use stateless autoconfig for addresses.\nLI-Null0 is up, line protocol is up\n  IPv6 is enabled, link-local address is FE80::21E:BDFF:FE1C:6A00 \n  No Virtual link-local address(es):\n  No global unicast address is configured\n  Joined group address(es):\n    FF02::1\n    FF02::2\n    FF02::1:FF1C:6A00\n  MTU is 1500 bytes\n  ICMP error messages limited to one every 100 milliseconds\n  ICMP redirects are enabled\n  ICMP unreachables are sent\n  ND DAD is not supported\n  ND reachable time is 30000 milliseconds (using 30000)\n  ND advertised reachable time is 0 (unspecified)\n  ND advertised retransmit interval is 0 (unspecified)\n  ND router advertisements live for 1800 seconds\n  ND advertised default router preference is Medium\n  ND RAs are suppressed (periodic)\n  Hosts use stateless autoconfig for addresses.\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet2": {
+            "status": "up",
+            "line_protocol": "up",
+            "ipv6_status": "enabled",
+            "link_local_address": "FE80::5054:FF:FE82:8C31",
+            "description": "lab-lan",
+            "global_unicast_addresses": {
+              "2001:DB8:70::1": {
+                "subnet": "2001:DB8:70::/64",
+                "prefix_length": 64
+              }
+            },
+            "multicast_groups": [
+              "FF02::1",
+              "FF02::2",
+              "FF02::1:FF00:1",
+              "FF02::1:FF82:8C31"
+            ],
+            "mtu": 1500,
+            "icmp_error_interval_ms": 100,
+            "icmp_redirects": "enabled",
+            "icmp_unreachables": "sent",
+            "nd_dad": "enabled",
+            "nd_dad_attempts": 1,
+            "nd_reachable_time_ms": 30000,
+            "nd_reachable_time_in_use_ms": 30000,
+            "nd_advertised_reachable_time_ms": 0,
+            "nd_advertised_retransmit_interval_ms": 0,
+            "nd_ra_interval_seconds": 200,
+            "nd_ra_lifetime_seconds": 1800,
+            "nd_default_router_preference": "Medium",
+            "hosts_address_configuration": "stateless autoconfig"
+          },
+          "LI-Null0": {
+            "status": "up",
+            "line_protocol": "up",
+            "ipv6_status": "enabled",
+            "link_local_address": "FE80::21E:BDFF:FE1C:6A00",
+            "multicast_groups": [
+              "FF02::1",
+              "FF02::2",
+              "FF02::1:FF1C:6A00"
+            ],
+            "mtu": 1500,
+            "icmp_error_interval_ms": 100,
+            "icmp_redirects": "enabled",
+            "icmp_unreachables": "sent",
+            "nd_dad": "not supported",
+            "nd_reachable_time_ms": 30000,
+            "nd_reachable_time_in_use_ms": 30000,
+            "nd_advertised_reachable_time_ms": 0,
+            "nd_advertised_retransmit_interval_ms": 0,
+            "nd_ra_lifetime_seconds": 1800,
+            "nd_default_router_preference": "Medium",
+            "nd_ra_suppression": "periodic",
             "hosts_address_configuration": "stateless autoconfig"
           }
         }
