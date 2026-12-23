@@ -190,6 +190,8 @@ class AdminShowEnvironmentPowerParser(
         current_group: int | None = None
 
         for line in output.splitlines():
+            if "Card Type" in line:
+                break
             group_match = cls._POWER_GROUP.match(line.strip())
             if group_match:
                 current_group = int(group_match.group(1))
@@ -213,6 +215,9 @@ class AdminShowEnvironmentPowerParser(
                 )
                 if current_group is not None:
                     supplies[location]["power_group"] = current_group
+            elif re.match(r"\s*\d+/\S+\s+\S", line):
+                msg = f"Unreadable power supply: {line.strip()}"
+                raise ValueError(msg)
 
         return supplies
 

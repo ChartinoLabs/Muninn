@@ -27,6 +27,7 @@ class Rule(TypedDict):
     action: str
     protocol: NotRequired[str]
     match: str
+    matches: NotRequired[int]
 
 
 class ShowAccessListsResult(TypedDict):
@@ -72,6 +73,9 @@ def _rule(line: str, family: str) -> tuple[str, Rule]:
             rule["protocol"], rule["match"] = expression.split(maxsplit=1)
         if len(rule["match"].split()) < 2:
             raise ValueError(f"Invalid ACL rule: {line}")
+        if counted := re.fullmatch(r"(.+?) \((\d+) match(?:es)?\)", rule["match"]):
+            rule["match"] = counted[1]
+            rule["matches"] = int(counted[2])
     return seq, rule
 
 

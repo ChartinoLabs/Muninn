@@ -16,6 +16,7 @@ class RuleModel(MuninnModel):
     action: str
     protocol: str | None = None
     match: str
+    matches: int | None = None
 
 
 class ShowAccessListsModel(MuninnModel):
