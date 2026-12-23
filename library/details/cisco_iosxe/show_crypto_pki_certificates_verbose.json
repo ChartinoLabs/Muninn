@@ -183,6 +183,11 @@
                   "type": "str",
                   "required": false,
                   "description": null
+                },
+                "storage": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
                 }
               }
             }
@@ -295,6 +300,87 @@
               "cert_install_time": "01:43:15 UTC May 1 2026",
               "associated_trustpoints": "CISCO_IDEVID_CMCA2_SUDI",
               "key_label": "CISCO_IDEVID_CMCA2_SUDI"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Trustpool and self-signed certificates with fingerprints and key IDs masked",
+      "input": "CA Certificate\n  Status: Available\n  Version: 3\n  Certificate Serial Number (hex): 01\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Licensing Root CA\n    o=Cisco\n  Subject: \n    cn=Cisco Licensing Root CA\n    o=Cisco\n  Validity Date: \n    start date: 19:48:47 UTC May 30 2013\n    end   date: 19:48:47 UTC May 30 2038\n  Subject Key Info:\n    Public Key Algorithm: rsaEncryption\n    RSA Public Key: (2048 bit)\n  Signature Algorithm: SHA256 with RSA Encryption\n  Fingerprint MD5: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n  Fingerprint SHA1: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n  X509v3 extensions:\n    X509v3 Key Usage: 6000000\n      Key Cert Sign\n      CRL Signature\n    X509v3 Subject Key ID: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n    X509v3 Basic Constraints:\n        CA: TRUE\n    Authority Info Access:\n  Cert install time: 19:58:28 UTC Dec 23 2026 \n  Associated Trustpoints: Trustpool SLA-TrustPoint \n  Storage: nvram:CiscoLicensi#1CA.cer\n\nRouter Self-Signed Certificate\n  Status: Available\n  Version: 3\n  Certificate Serial Number (hex): 01\n  Certificate Usage: General Purpose\n  Issuer: \n    hostname=huginn-c8kv1.lab.local\n    cn=huginn-c8kv1.lab.local\n  Subject:\n    Name: huginn-c8kv1.lab.local\n    hostname=huginn-c8kv1.lab.local\n    cn=huginn-c8kv1.lab.local\n  Validity Date: \n    start date: 19:54:56 UTC Dec 23 2026\n    end   date: 19:54:56 UTC Dec 22 2036\n  Subject Key Info:\n    Public Key Algorithm: rsaEncryption\n    RSA Public Key: (2048 bit)\n  Signature Algorithm: SHA512 with RSA Encryption\n  Fingerprint MD5: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n  Fingerprint SHA1: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n  X509v3 extensions:\n    X509v3 Subject Key ID: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n    X509v3 Basic Constraints:\n        CA: TRUE\n    X509v3 Subject Alternative Name:\n        huginn-c8kv1.lab.local \n        IP Address :  \n        OtherNames :  \n    X509v3 Authority Key ID: XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX \n    Authority Info Access:\n  Cert install time: 19:58:28 UTC Dec 23 2026 \n  Associated Trustpoints: LAB-SELF \n  Storage: nvram:huginn-c8kv1#1.cer\n",
+      "expected": {
+        "trustpoints": {
+          "Trustpool": {
+            "CA Certificate": {
+              "status": "Available",
+              "version": 3,
+              "serial_number": "01",
+              "usage": "Signature",
+              "issuer": {
+                "cn": "Cisco Licensing Root CA",
+                "o": "Cisco"
+              },
+              "subject": {
+                "cn": "Cisco Licensing Root CA",
+                "o": "Cisco"
+              },
+              "validity_date": {
+                "start_date": "19:48:47 UTC May 30 2013",
+                "end_date": "19:48:47 UTC May 30 2038"
+              },
+              "subject_key_info": {
+                "public_key_algorithm": "rsaEncryption",
+                "key_size": "2048 bit"
+              },
+              "signature_algorithm": "SHA256 with RSA Encryption",
+              "fingerprint_md5": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX",
+              "fingerprint_sha1": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX",
+              "x509v3_extensions": {
+                "key_usage": "6000000",
+                "key_usage_details": [
+                  "Key Cert Sign",
+                  "CRL Signature"
+                ],
+                "subject_key_id": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX"
+              },
+              "cert_install_time": "19:58:28 UTC Dec 23 2026",
+              "associated_trustpoints": "Trustpool SLA-TrustPoint",
+              "storage": "nvram:CiscoLicensi#1CA.cer"
+            }
+          },
+          "LAB-SELF": {
+            "Router Self-Signed Certificate": {
+              "status": "Available",
+              "version": 3,
+              "serial_number": "01",
+              "usage": "General Purpose",
+              "issuer": {
+                "hostname": "huginn-c8kv1.lab.local",
+                "cn": "huginn-c8kv1.lab.local"
+              },
+              "subject_name": "huginn-c8kv1.lab.local",
+              "subject": {
+                "hostname": "huginn-c8kv1.lab.local",
+                "cn": "huginn-c8kv1.lab.local"
+              },
+              "validity_date": {
+                "start_date": "19:54:56 UTC Dec 23 2026",
+                "end_date": "19:54:56 UTC Dec 22 2036"
+              },
+              "subject_key_info": {
+                "public_key_algorithm": "rsaEncryption",
+                "key_size": "2048 bit"
+              },
+              "signature_algorithm": "SHA512 with RSA Encryption",
+              "fingerprint_md5": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX",
+              "fingerprint_sha1": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX",
+              "x509v3_extensions": {
+                "subject_key_id": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX",
+                "authority_key_id": "XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX"
+              },
+              "cert_install_time": "19:58:28 UTC Dec 23 2026",
+              "associated_trustpoints": "LAB-SELF",
+              "storage": "nvram:huginn-c8kv1#1.cer"
             }
           }
         }
