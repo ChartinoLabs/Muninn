@@ -26,6 +26,7 @@ class ParametersWithNulls(TypedDict):
     mtu: int | None
     control_word: str | None
     pw_type: str | None
+    evpn_type: str | None
     vccv_cv_type: str | None
     vccv_cv_type_names: list[str] | None
     vccv_cc_type: str | None
@@ -62,11 +63,19 @@ class DetailSegmentWithNulls(TypedDict):
     ac_id: int | None
     description: str | None
     state_detail: str | None
+    state_reason: str | None
+    redundancy_state: str | None
+    redundancy_group_id: int | None
+    primary_neighbor: str | None
+    primary_pw_id: int | None
+    backup_state: str | None
     type: str | None
     num_ranges: int | None
     rewrite_tags: list[str] | None
     vlan_ranges: list[list[int]] | None
     mtu: int | None
+    msti: int | None
+    pw_class: str | None
     xc_id: str | None
     encapsulation: str | None
     auto_discovered: str | None
@@ -84,11 +93,21 @@ class DetailSegmentWithNulls(TypedDict):
     flow_label: FlowLabelWithNulls | None
     local: ParametersWithNulls | None
     remote: ParametersWithNulls | None
+    incoming_status_code: str | None
+    incoming_status: str | None
+    incoming_status_message: str | None
+    outgoing_status_code: str | None
+    outgoing_status: str | None
+    outgoing_status_message: str | None
     mib_cpw_vc_index: int | None
     create_time: str | None
     create_time_ago: str | None
     last_time_status_changed: str | None
     last_time_status_changed_ago: str | None
+    last_time_pw_went_down: str | None
+    last_time_pw_went_down_ago: str | None
+    mac_withdraw_messages_sent: int | None
+    mac_withdraw_messages_received: int | None
     statistics: StatisticsWithNulls | None
 
 
@@ -101,6 +120,7 @@ class DetailXconnectWithNulls(TypedDict):
     discovery_state: str | None
     segment_1: DetailSegmentWithNulls
     segment_2: DetailSegmentWithNulls
+    backup: DetailSegmentWithNulls | None
 
 
 class ShowL2vpnXconnectDetailResultWithNulls(TypedDict):

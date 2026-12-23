@@ -30,6 +30,7 @@ class ParametersModel(MuninnModel):
     mtu: int | None = None
     control_word: str | None = None
     pw_type: str | None = None
+    evpn_type: str | None = None
     vccv_cv_type: str | None = None
     vccv_cv_type_names: list[str] | None = None
     vccv_cc_type: str | None = None
@@ -66,11 +67,19 @@ class DetailSegmentModel(MuninnModel):
     ac_id: int | None = None
     description: str | None = None
     state_detail: str | None = None
+    state_reason: str | None = None
+    redundancy_state: str | None = None
+    redundancy_group_id: int | None = None
+    primary_neighbor: str | None = None
+    primary_pw_id: int | None = None
+    backup_state: str | None = None
     type: str | None = None
     num_ranges: int | None = None
     rewrite_tags: list[str] | None = None
     vlan_ranges: list[list[int]] | None = None
     mtu: int | None = None
+    msti: int | None = None
+    pw_class: str | None = None
     xc_id: str | None = None
     encapsulation: str | None = None
     auto_discovered: str | None = None
@@ -88,11 +97,21 @@ class DetailSegmentModel(MuninnModel):
     flow_label: FlowLabelModel | None = None
     local: ParametersModel | None = None
     remote: ParametersModel | None = None
+    incoming_status_code: str | None = None
+    incoming_status: str | None = None
+    incoming_status_message: str | None = None
+    outgoing_status_code: str | None = None
+    outgoing_status: str | None = None
+    outgoing_status_message: str | None = None
     mib_cpw_vc_index: int | None = None
     create_time: str | None = None
     create_time_ago: str | None = None
     last_time_status_changed: str | None = None
     last_time_status_changed_ago: str | None = None
+    last_time_pw_went_down: str | None = None
+    last_time_pw_went_down_ago: str | None = None
+    mac_withdraw_messages_sent: int | None = None
+    mac_withdraw_messages_received: int | None = None
     statistics: StatisticsModel | None = None
 
 
@@ -105,6 +124,7 @@ class DetailXconnectModel(MuninnModel):
     discovery_state: str | None = None
     segment_1: DetailSegmentModel
     segment_2: DetailSegmentModel
+    backup: DetailSegmentModel | None = None
 
 
 class ShowL2vpnXconnectDetailModel(MuninnModel):
