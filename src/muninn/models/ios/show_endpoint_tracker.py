@@ -16,8 +16,8 @@ class EndpointTrackerEntryModel(MuninnModel):
     address_family: str | None = None
     status: str
     rtt_msec: int | None = None
-    probe_id: int
-    next_hop: str
+    probe_id: int | None = None
+    next_hop: str | None = None
 
 
 class InterfaceTrackersEntryModel(MuninnModel):

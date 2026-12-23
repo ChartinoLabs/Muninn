@@ -14,8 +14,8 @@ class EndpointTrackerEntryWithNulls(TypedDict):
     address_family: str | None
     status: str
     rtt_msec: int | None
-    probe_id: int
-    next_hop: str
+    probe_id: int | None
+    next_hop: str | None
 
 
 class InterfaceTrackersEntryWithNulls(TypedDict):

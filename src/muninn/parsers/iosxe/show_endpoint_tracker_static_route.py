@@ -74,6 +74,9 @@ class ShowEndpointTrackerStaticRouteParser(
             row = _parse_static_route_row(line)
             if row:
                 rows[row["tracker_name"]] = row
+            elif re.search(r"\S\s{2,}\S", s):
+                msg = f"Unreadable static-route tracker: {s}"
+                raise ValueError(msg)
         if not rows:
             msg = "No endpoint-tracker static-route rows parsed"
             raise ValueError(msg)
