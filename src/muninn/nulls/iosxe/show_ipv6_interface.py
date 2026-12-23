@@ -13,6 +13,7 @@ class GlobalUnicastAddressWithNulls(TypedDict):
 
     subnet: str
     prefix_length: int
+    flags: str | None
 
 
 class Ipv6InterfaceEntryWithNulls(TypedDict):
@@ -22,6 +23,7 @@ class Ipv6InterfaceEntryWithNulls(TypedDict):
     line_protocol: str
     ipv6_status: str | None
     link_local_address: str | None
+    link_local_flags: str | None
     global_unicast_addresses: (
         dict[
             Annotated[
