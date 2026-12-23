@@ -10,42 +10,47 @@
           "key": "str",
           "key_description": "MPLS virtual circuit ID.",
           "value": {
-            "name": "VcEntry",
-            "fields": {
-              "local_interface": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "local_circuit": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "destination": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "status": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "local_label": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "remote_label": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "output_interface": {
-                "type": "str",
-                "required": false,
-                "description": null
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "VcEntry",
+              "fields": {
+                "local_interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "local_circuit": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "destination": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "local_label": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_label": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "output_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
               }
             }
           }
@@ -62,28 +67,58 @@
       "expected": {
         "virtual_circuits": {
           "100": {
-            "destination": "10.1.1.1",
-            "local_circuit": "Ethernet VLAN 100",
-            "local_interface": "GigabitEthernet0/0/0.100",
-            "status": "UP"
+            "10.1.1.1": {
+              "local_interface": "GigabitEthernet0/0/0.100",
+              "local_circuit": "Ethernet VLAN 100",
+              "destination": "10.1.1.1",
+              "status": "UP"
+            }
           },
           "200": {
-            "destination": "172.16.0.1",
-            "local_circuit": "HDLC",
-            "local_interface": "FastEthernet2/0",
-            "status": "DOWN"
+            "172.16.0.1": {
+              "local_interface": "FastEthernet2/0",
+              "local_circuit": "HDLC",
+              "destination": "172.16.0.1",
+              "status": "DOWN"
+            }
           },
           "300": {
-            "destination": "192.168.1.1",
-            "local_circuit": "PPP",
-            "local_interface": "Serial0/0/0",
-            "status": "UP"
+            "192.168.1.1": {
+              "local_interface": "Serial0/0/0",
+              "local_circuit": "PPP",
+              "destination": "192.168.1.1",
+              "status": "UP"
+            }
           },
           "400": {
-            "destination": "10.2.2.2",
-            "local_circuit": "Ethernet VLAN 50",
-            "local_interface": "GigabitEthernet0/1.50",
-            "status": "UP"
+            "10.2.2.2": {
+              "local_interface": "GigabitEthernet0/1.50",
+              "local_circuit": "Ethernet VLAN 50",
+              "destination": "10.2.2.2",
+              "status": "UP"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "A primary and a backup pseudowire with the same VC ID",
+      "input": "\nLocal intf     Local circuit              Dest address    VC ID      Status\n-------------  -------------------------- --------------- ---------- ----------\nGi0/2          Ethernet                   10.0.0.2        100        DOWN      \nGi0/2          Ethernet                   10.0.0.99       100        DOWN      \n\n",
+      "expected": {
+        "virtual_circuits": {
+          "100": {
+            "10.0.0.2": {
+              "local_interface": "GigabitEthernet0/2",
+              "local_circuit": "Ethernet",
+              "destination": "10.0.0.2",
+              "status": "DOWN"
+            },
+            "10.0.0.99": {
+              "local_interface": "GigabitEthernet0/2",
+              "local_circuit": "Ethernet",
+              "destination": "10.0.0.99",
+              "status": "DOWN"
+            }
           }
         }
       }
