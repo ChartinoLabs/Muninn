@@ -25,6 +25,7 @@ class Exporter(TypedDict):
     destination_type: NotRequired[str]
     destination_ip_address: NotRequired[str]
     source_ip_address: NotRequired[str]
+    source_interface: NotRequired[str]
     transport_protocol: NotRequired[str]
     destination_port: NotRequired[int]
     source_port: NotRequired[int]
@@ -47,6 +48,7 @@ _LABELS: dict[str, str] = {
         "Destination type",
         "Destination IP address",
         "Source IP address",
+        "Source Interface",
         "Transport Protocol",
         "Destination Port",
         "Source Port",

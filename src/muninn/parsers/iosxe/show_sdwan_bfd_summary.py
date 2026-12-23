@@ -1,7 +1,7 @@
 """Parser for 'show sdwan bfd summary' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -22,6 +22,8 @@ class ShowSdwanBfdSummaryResult(TypedDict):
     sessions_max: int
     sessions_flap: int
     poll_interval: int
+    sessions_up_suspended: NotRequired[int]
+    sessions_down_suspended: NotRequired[int]
 
 
 _FIELD_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -30,6 +32,14 @@ _FIELD_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^sessions-max\s+(?P<value>\d+)$"), "sessions_max"),
     (re.compile(r"^sessions-flap\s+(?P<value>\d+)$"), "sessions_flap"),
     (re.compile(r"^poll-interval\s+(?P<value>\d+)$"), "poll_interval"),
+    (
+        re.compile(r"^sessions-up-suspended\s+(?P<value>\d+)$"),
+        "sessions_up_suspended",
+    ),
+    (
+        re.compile(r"^sessions-down-suspended\s+(?P<value>\d+)$"),
+        "sessions_down_suspended",
+    ),
 )
 
 _REQUIRED_FIELDS = (

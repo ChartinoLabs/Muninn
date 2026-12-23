@@ -23,6 +23,7 @@ class Ipv6InterfaceEntryModel(MuninnModel):
 
     status: str
     line_protocol: str
+    description: str | None = None
     ipv6_status: str | None = None
     link_local_address: str | None = None
     link_local_flags: str | None = None

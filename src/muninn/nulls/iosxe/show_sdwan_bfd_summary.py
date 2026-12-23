@@ -14,3 +14,5 @@ class ShowSdwanBfdSummaryResultWithNulls(TypedDict):
     sessions_max: int
     sessions_flap: int
     poll_interval: int
+    sessions_up_suspended: int | None
+    sessions_down_suspended: int | None

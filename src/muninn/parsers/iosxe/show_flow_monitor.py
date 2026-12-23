@@ -25,6 +25,7 @@ class Cache(TypedDict):
     size_entries: NotRequired[int]
     inactive_timeout_seconds: NotRequired[int]
     active_timeout_seconds: NotRequired[int]
+    trans_end_aging: NotRequired[str]
 
 
 class Monitor(TypedDict):
@@ -53,6 +54,7 @@ _LABELS: dict[str, str] = {
         "Size",
         "Inactive Timeout",
         "Active Timeout",
+        "Trans end aging",
     )
 }
 
@@ -62,7 +64,7 @@ def _monitor(lines: list[str]) -> Monitor:
     if not fields:
         raise ValueError("Empty flow monitor")
     cache: dict[str, str | int] = {}
-    for key in ("type", "status"):
+    for key in ("type", "status", "trans_end_aging"):
         if key in fields:
             cache[key] = fields.pop(key)
     for key, target, suffix in (

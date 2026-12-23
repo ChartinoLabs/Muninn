@@ -37,6 +37,7 @@ class Pool(TypedDict):
     total_addresses: NotRequired[int]
     leased_addresses: NotRequired[int]
     excluded_addresses: NotRequired[int]
+    pending_event: NotRequired[str]
     subnet_count: NotRequired[int]
     ranges: NotRequired[dict[FirstAddress, AddressRange]]
 
@@ -65,6 +66,8 @@ def _pool_line(pool: Pool, line: str) -> None:
             pool["leased_addresses"] = int(value)
         case "Excluded addresses":
             pool["excluded_addresses"] = int(value)
+        case "Pending event":
+            pool["pending_event"] = value.strip()
         case _:
             _range_line(pool, line)
 

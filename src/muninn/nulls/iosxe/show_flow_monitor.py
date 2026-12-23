@@ -16,6 +16,7 @@ class CacheWithNulls(TypedDict):
     size_entries: int | None
     inactive_timeout_seconds: int | None
     active_timeout_seconds: int | None
+    trans_end_aging: str | None
 
 
 class MonitorWithNulls(TypedDict):
