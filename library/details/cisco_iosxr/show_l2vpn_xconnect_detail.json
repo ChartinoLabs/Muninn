@@ -1418,6 +1418,201 @@
           }
         }
       }
+    },
+    {
+      "name": "Pseudowire down because the local AC is shut down",
+      "input": "Wed Dec 23 18:44:07.996 UTC\n\nGroup LAB, XC PW300, state is down; Interworking none\n  AC: GigabitEthernet0/0/0/0.302, state is down (Admin)\n    Type VLAN; Num Ranges: 1\n    Rewrite Tags: []\n    VLAN ranges: [302, 302]\n    MTU 1504; XC ID 0x2; interworking none\n    Statistics:\n      packets: received 0, sent 0\n      bytes: received 0, sent 0\n      drops: illegal VLAN 0, illegal length 0\n  PW: neighbor 10.255.0.1, PW ID 300, state is down ( all ready )\n    PW class not set, XC ID 0xa0000003\n    Encapsulation MPLS, protocol LDP\n    Source address 10.255.0.2\n    PW type Ethernet, control word disabled, interworking none\n    PW backup disable delay 0 sec\n    Sequencing not set\n    Ignore MTU mismatch: Disabled\n    Transmit MTU zero: Disabled\n    LSP : Up\n\n    PW Status TLV in use\n      MPLS         Local                          Remote                        \n      ------------ ------------------------------ -----------------------------\n      Label        24001                          24005                         \n      Group ID     0x1000018                      0x1000018                     \n      Interface    GigabitEthernet0/0/0/0.302     GigabitEthernet0/0/0/0.301    \n      MTU          1504                           1504                          \n      Control word disabled                       disabled                      \n      PW type      Ethernet                       Ethernet                      \n      VCCV CV type 0x2                            0x2                           \n                   (LSP ping verification)        (LSP ping verification)       \n      VCCV CC type 0x6                            0x6                           \n                   (router alert label)           (router alert label)          \n                   (TTL expiry)                   (TTL expiry)                  \n      ------------ ------------------------------ -----------------------------\n    Incoming Status (PW Status TLV):\n      Status code: 0x0 (Up) in Notification message\n    Outgoing Status (PW Status TLV):\n      Status code: 0x6 (AC Down) in Notification message\n    MIB cpwVcIndex: 2684354563\n    Create time: 23/12/2026 18:42:20 (00:01:47 ago)\n    Last time status changed: 23/12/2026 18:43:32 (00:00:35 ago)\n    Last time PW went down: 23/12/2026 18:43:32 (00:00:35 ago)\n    Statistics:\n      packets: received 0, sent 0\n      bytes: received 0, sent 0\n",
+      "expected": {
+        "groups": {
+          "LAB": {
+            "PW300": {
+              "state": "down",
+              "segment_1": {
+                "interface": "GigabitEthernet0/0/0/0.302",
+                "state": "down",
+                "state_reason": "Admin",
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    302,
+                    302
+                  ]
+                ],
+                "mtu": 1504,
+                "xc_id": "0x2",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 0,
+                  "bytes_received": 0,
+                  "bytes_sent": 0,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "10.255.0.1",
+                "pw_id": 300,
+                "state": "down",
+                "state_detail": "all ready",
+                "xc_id": "0xa0000003",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "10.255.0.2",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "backup_disable_delay_seconds": 0,
+                "ignore_mtu_mismatch": "Disabled",
+                "transmit_mtu_zero": "Disabled",
+                "lsp": "Up",
+                "local": {
+                  "label": 24001,
+                  "group_id": "0x1000018",
+                  "interface": "GigabitEthernet0/0/0/0.302",
+                  "mtu": 1504,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "label": 24005,
+                  "group_id": "0x1000018",
+                  "interface": "GigabitEthernet0/0/0/0.301",
+                  "mtu": 1504,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "incoming_status_code": "0x0",
+                "incoming_status": "Up",
+                "incoming_status_message": "Notification",
+                "outgoing_status_code": "0x6",
+                "outgoing_status": "AC Down",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 2684354563,
+                "create_time": "23/12/2026 18:42:20",
+                "create_time_ago": "00:01:47",
+                "last_time_status_changed": "23/12/2026 18:43:32",
+                "last_time_status_changed_ago": "00:00:35",
+                "last_time_pw_went_down": "23/12/2026 18:43:32",
+                "last_time_pw_went_down_ago": "00:00:35",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 0,
+                  "bytes_received": 0,
+                  "bytes_sent": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Pseudowire down because the neighbor has no matching xconnect",
+      "input": "Wed Dec 23 18:44:47.499 UTC\n\nGroup LAB, XC PW300, state is down; Interworking none\n  AC: GigabitEthernet0/0/0/0.301, state is up\n    Type VLAN; Num Ranges: 1\n    Rewrite Tags: []\n    VLAN ranges: [301, 301]\n    MTU 1504; XC ID 0x2; interworking none\n    Statistics:\n      packets: received 0, sent 0\n      bytes: received 0, sent 0\n      drops: illegal VLAN 0, illegal length 0\n  PW: neighbor 10.255.0.2, PW ID 300, state is down ( local ready )\n    PW class not set, XC ID 0xa0000003\n    Encapsulation MPLS, protocol LDP\n    Source address 10.255.0.1\n    PW type Ethernet, control word disabled, interworking none\n    PW backup disable delay 0 sec\n    Sequencing not set\n    Ignore MTU mismatch: Disabled\n    Transmit MTU zero: Disabled\n    LSP : Up\n\n    PW Status TLV in use\n      MPLS         Local                          Remote                        \n      ------------ ------------------------------ -----------------------------\n      Label        24005                          unknown                       \n      Group ID     0x1000018                      unknown                       \n      Interface    GigabitEthernet0/0/0/0.301     unknown                       \n      MTU          1504                           unknown                       \n      Control word disabled                       unknown                       \n      PW type      Ethernet                       unknown                       \n      VCCV CV type 0x2                            0x0                           \n                                                  (none)                        \n                   (LSP ping verification)                                      \n      VCCV CC type 0x6                            0x0                           \n                                                  (none)                        \n                   (router alert label)                                         \n                   (TTL expiry)                                                 \n      ------------ ------------------------------ -----------------------------\n    Outgoing Status (PW Status TLV):\n      Status code: 0x0 (Up) in Notification message\n    MIB cpwVcIndex: 2684354563\n    Create time: 23/12/2026 18:41:55 (00:02:52 ago)\n    Last time status changed: 23/12/2026 18:43:59 (00:00:47 ago)\n    Last time PW went down: 23/12/2026 18:43:19 (00:01:28 ago)\n    Statistics:\n      packets: received 0, sent 0\n      bytes: received 0, sent 0\n",
+      "expected": {
+        "groups": {
+          "LAB": {
+            "PW300": {
+              "state": "down",
+              "segment_1": {
+                "interface": "GigabitEthernet0/0/0/0.301",
+                "state": "up",
+                "type": "VLAN",
+                "num_ranges": 1,
+                "rewrite_tags": [],
+                "vlan_ranges": [
+                  [
+                    301,
+                    301
+                  ]
+                ],
+                "mtu": 1504,
+                "xc_id": "0x2",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 0,
+                  "bytes_received": 0,
+                  "bytes_sent": 0,
+                  "drops_illegal_vlan": 0,
+                  "drops_illegal_length": 0
+                }
+              },
+              "segment_2": {
+                "neighbor": "10.255.0.2",
+                "pw_id": 300,
+                "state": "down",
+                "state_detail": "local ready",
+                "xc_id": "0xa0000003",
+                "encapsulation": "MPLS",
+                "protocol": "LDP",
+                "source_address": "10.255.0.1",
+                "pw_type": "Ethernet",
+                "control_word": "disabled",
+                "backup_disable_delay_seconds": 0,
+                "ignore_mtu_mismatch": "Disabled",
+                "transmit_mtu_zero": "Disabled",
+                "lsp": "Up",
+                "local": {
+                  "label": 24005,
+                  "group_id": "0x1000018",
+                  "interface": "GigabitEthernet0/0/0/0.301",
+                  "mtu": 1504,
+                  "control_word": "disabled",
+                  "pw_type": "Ethernet",
+                  "vccv_cv_type": "0x2",
+                  "vccv_cv_type_names": [
+                    "LSP ping verification"
+                  ],
+                  "vccv_cc_type": "0x6",
+                  "vccv_cc_type_names": [
+                    "router alert label",
+                    "TTL expiry"
+                  ]
+                },
+                "remote": {
+                  "vccv_cv_type": "0x0",
+                  "vccv_cc_type": "0x0"
+                },
+                "outgoing_status_code": "0x0",
+                "outgoing_status": "Up",
+                "outgoing_status_message": "Notification",
+                "mib_cpw_vc_index": 2684354563,
+                "create_time": "23/12/2026 18:41:55",
+                "create_time_ago": "00:02:52",
+                "last_time_status_changed": "23/12/2026 18:43:59",
+                "last_time_status_changed_ago": "00:00:47",
+                "last_time_pw_went_down": "23/12/2026 18:43:19",
+                "last_time_pw_went_down_ago": "00:01:28",
+                "statistics": {
+                  "packets_received": 0,
+                  "packets_sent": 0,
+                  "bytes_received": 0,
+                  "bytes_sent": 0
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
