@@ -1,18 +1,22 @@
 """Parser for 'show ip ospf traffic' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import InterfaceName, OspfProcessId
+from muninn.schema import InterfaceName, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_traffic import ShowIpOspfTrafficResultWithNulls
+
+TrafficNeighbor = Annotated[
+    str, SchemaDoc("Neighbor from the traffic statistics heading.")
+]
 
 
 class GlobalCounters(TypedDict):
@@ -56,15 +60,6 @@ class QueueStats(TypedDict, total=False):
     current_size_ls_ack: int
 
 
-class ProcessQueueStats(TypedDict):
-    """Queue statistics for an OSPF process."""
-
-    router_id: NotRequired[str]
-    input_queue: NotRequired[QueueStats]
-    update_queue: NotRequired[QueueStats]
-    output_queue: NotRequired[QueueStats]
-
-
 class InterfacePacketCounters(TypedDict):
     """Packet type counters (packets and bytes)."""
 
@@ -73,7 +68,7 @@ class InterfacePacketCounters(TypedDict):
 
 
 class InterfaceHeaderErrors(TypedDict):
-    """OSPF header error counters for an interface."""
+    """OSPF header error counters."""
 
     length: NotRequired[int]
     instance_id: NotRequired[int]
@@ -93,10 +88,17 @@ class InterfaceHeaderErrors(TypedDict):
     auth_failure: NotRequired[int]
     deleted: NotRequired[int]
     length_mismatch: NotRequired[int]
+    bad_source: NotRequired[int]
+    self_originated: NotRequired[int]
+    authentication: NotRequired[int]
+    ttl_check_fail: NotRequired[int]
+    adjacency_throttle: NotRequired[int]
+    bfd: NotRequired[int]
+    test_discard: NotRequired[int]
 
 
 class InterfaceLsaErrors(TypedDict):
-    """OSPF LSA error counters for an interface."""
+    """OSPF LSA error counters."""
 
     type: NotRequired[int]
     length: NotRequired[int]
@@ -104,24 +106,48 @@ class InterfaceLsaErrors(TypedDict):
     checksum: NotRequired[int]
 
 
-class InterfaceStats(TypedDict, total=False):
-    """Per-interface OSPF traffic statistics."""
+class TrafficStats(TypedDict, total=False):
+    """Packets by type and error counters."""
 
-    last_clearing: str
     rx_invalid: InterfacePacketCounters
     rx_hello: InterfacePacketCounters
     rx_db_des: InterfacePacketCounters
     rx_ls_req: InterfacePacketCounters
     rx_ls_upd: InterfacePacketCounters
     rx_ls_ack: InterfacePacketCounters
+    rx_total: InterfacePacketCounters
     tx_failed: InterfacePacketCounters
     tx_hello: InterfacePacketCounters
     tx_db_des: InterfacePacketCounters
     tx_ls_req: InterfacePacketCounters
     tx_ls_upd: InterfacePacketCounters
     tx_ls_ack: InterfacePacketCounters
-    header_errors: NotRequired[InterfaceHeaderErrors]
-    lsa_errors: NotRequired[InterfaceLsaErrors]
+    tx_total: InterfacePacketCounters
+    header_errors: InterfaceHeaderErrors
+    lsa_errors: InterfaceLsaErrors
+
+
+class NeighborStats(TrafficStats, total=False):
+    """OSPF traffic statistics for a neighbor on an interface."""
+
+    last_clearing: str
+
+
+class InterfaceStats(TrafficStats, total=False):
+    """Per-interface OSPF traffic statistics."""
+
+    last_clearing: str
+    neighbors: dict[TrafficNeighbor, NeighborStats]
+
+
+class ProcessQueueStats(TypedDict):
+    """Queue statistics and traffic summary for an OSPF process."""
+
+    router_id: NotRequired[str]
+    input_queue: NotRequired[QueueStats]
+    update_queue: NotRequired[QueueStats]
+    output_queue: NotRequired[QueueStats]
+    summary_traffic: NotRequired[TrafficStats]
 
 
 class ShowIpOspfTrafficResult(TypedDict):
@@ -146,11 +172,20 @@ _PROCESS_HEADER_RE = re.compile(
     rf"OSPF Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\d+)\)"
 )
 _QUEUE_HEADER_RE = re.compile(r"OSPF queue statistics for process ID (\d+):")
-_INTERFACE_RE = re.compile(r"^\s*Interface\s+([A-Z]\S+)")
-_INTF_CLEARING_RE = re.compile(r"Last clearing of interface traffic counters (.+)")
+_TRAFFIC_HEADING_RE = re.compile(
+    r"(?m)^[ \t]*(?:Interface[ \t]+(?P<interface>[A-Z]\S+)"
+    r"|Neighbor Statistics for interface (?P<parent>\S+)"
+    r"|Neighbor (?P<neighbor>\S+) traffic statistics"
+    r"|Summary traffic statistics for process ID (?P<process>\d+):)[ \t\r]*$"
+)
+_CLEARING_RE = re.compile(
+    r"Last clearing of (?:interface|neighbor) traffic counters (.+)"
+)
 _PACKET_LINE_RE = re.compile(r"((?:RX|TX)\s+\S+(?:\s+\S+)?)\s+(\d+)\s+(\d+)")
-_HEADER_ERROR_RE = re.compile(r"([A-Za-z][A-Za-z /]+?)\s+(\d+)")
-_QUEUE_LINE_RE = re.compile(r"^\s+([\w ]+?)\s{2,}(\d+)\s+(\d+)\s+(\d+)")
+_ERROR_RE = re.compile(r"\s*([A-Za-z][A-Za-z ]*?)\s+(\d+)\s*")
+_QUEUE_LINE_RE = re.compile(
+    r"^\s*([A-Za-z][A-Za-z ]*?)(?: \[msec\])?\s+(\d+)\s+(\d+)\s+(\d+)\s*$"
+)
 
 
 def _try_global_line(
@@ -249,7 +284,7 @@ def _apply_queue_line(
 def _parse_queue_stats(
     lines: list[str], start: int
 ) -> tuple[dict[str, ProcessQueueStats], int]:
-    """Parse OSPF queue statistics for all processes."""
+    """Parse the queue statistics of the next OSPF process."""
     processes: dict[str, ProcessQueueStats] = {}
     idx = start
     current_process_id: str | None = None
@@ -262,6 +297,8 @@ def _parse_queue_stats(
 
         m = _PROCESS_HEADER_RE.search(line)
         if m:
+            if current_process_id is not None:
+                break
             current_router_id = m.group(1)
             current_process_id = m.group(2)
             idx += 1
@@ -276,6 +313,7 @@ def _parse_queue_stats(
             continue
 
         if "Interface statistics:" in line:
+            idx += 1
             break
 
         m = _QUEUE_LINE_RE.match(line)
@@ -337,127 +375,70 @@ def _try_interface_packet_line(line: str, stats: dict[str, object]) -> bool:
     return True
 
 
-def _parse_interface_stats(lines: list[str], start: int) -> dict[str, InterfaceStats]:
-    """Parse per-interface OSPF traffic statistics."""
-    interfaces: dict[str, InterfaceStats] = {}
-    idx = start
-    current_intf: str | None = None
-    current_stats: dict[str, object] = {}
-    error_section: str = ""
-    header_errors: dict[str, int] = {}
-    lsa_errors: dict[str, int] = {}
+_ERROR_FIELDS = {
+    "OSPF header errors": ("header_errors", InterfaceHeaderErrors),
+    "OSPF LSA errors": ("lsa_errors", InterfaceLsaErrors),
+}
 
-    while idx < len(lines):
-        line = lines[idx]
 
-        m = _INTERFACE_RE.match(line)
-        if m:
-            if current_intf is not None:
-                _finalize_interface(
-                    interfaces,
-                    current_intf,
-                    current_stats,
-                    header_errors,
-                    lsa_errors,
-                )
-            current_intf = canonical_interface_name(m.group(1), os=OS.CISCO_IOSXE)
-            current_stats = {}
-            header_errors = {}
-            lsa_errors = {}
-            error_section = ""
-            idx += 1
-            continue
+def _read_errors(line: str, errors: dict[str, int], known: frozenset[str]) -> None:
+    """Read a comma-separated line of error counters."""
+    for part in line.strip().rstrip(",").split(","):
+        counter = _ERROR_RE.fullmatch(part)
+        name = counter[1].lower().replace(" ", "_") if counter else ""
+        if not counter or name not in known or name in errors:
+            msg = f"Invalid error counter: {line.strip()}"
+            raise ValueError(msg)
+        errors[name] = int(counter[2])
 
-        m = _INTF_CLEARING_RE.search(line)
-        if m:
-            current_stats["last_clearing"] = m.group(1).strip()
-            error_section = ""
-            idx += 1
-            continue
 
-        if "OSPF header errors" in line:
-            error_section = "header"
-            idx += 1
-            continue
-
-        if "OSPF LSA errors" in line:
-            error_section = "lsa"
-            idx += 1
-            continue
-
-        if error_section == "header":
-            _parse_error_line(line, header_errors, _HEADER_ERROR_KEYS)
-        elif error_section == "lsa":
-            _parse_error_line(line, lsa_errors, _LSA_ERROR_KEYS)
+def _read_traffic(block: str) -> dict[str, Any]:
+    """Read the packet table and error counters under one heading."""
+    stats: dict[str, Any] = {}
+    errors: tuple[dict[str, int], frozenset[str]] | None = None
+    for line in block.splitlines():
+        if field := _ERROR_FIELDS.get(line.strip()):
+            name, schema = field
+            errors = stats.setdefault(name, {}), schema.__optional_keys__
+        elif not line.strip():
+            errors = None
+        elif errors:
+            _read_errors(line, *errors)
+        elif cleared := _CLEARING_RE.search(line):
+            stats["last_clearing"] = cleared[1].strip()
         else:
-            _try_interface_packet_line(line, current_stats)
+            _try_interface_packet_line(line, stats)
+    return stats
 
-        idx += 1
 
-    if current_intf is not None:
-        _finalize_interface(
-            interfaces, current_intf, current_stats, header_errors, lsa_errors
-        )
-
+def _parse_traffic(
+    output: str, processes: dict[str, ProcessQueueStats]
+) -> dict[str, InterfaceStats]:
+    """Read every traffic block and add the summaries to their processes."""
+    interfaces: dict[str, Any] = {}
+    summaries = cast(dict[str, Any], processes)
+    parent = ""
+    headings = list(_TRAFFIC_HEADING_RE.finditer(output))
+    ends = [heading.start() for heading in headings[1:]] + [len(output)]
+    for heading, end in zip(headings, ends, strict=True):
+        stats = _read_traffic(output[heading.end() : end])
+        if heading["parent"]:
+            parent = canonical_interface_name(heading["parent"], os=OS.CISCO_IOSXE)
+            continue
+        if heading["process"]:
+            target = summaries.setdefault(heading["process"], {})
+            key = "summary_traffic"
+        elif heading["neighbor"]:
+            target = interfaces[parent].setdefault("neighbors", {})
+            key = heading["neighbor"]
+        else:
+            target = interfaces
+            key = canonical_interface_name(heading["interface"], os=OS.CISCO_IOSXE)
+        if key in target:
+            msg = f"Repeated traffic statistics: {heading[0].strip()}"
+            raise ValueError(msg)
+        target[key] = stats
     return interfaces
-
-
-# Header error field name mapping
-_HEADER_ERROR_KEYS: dict[str, str] = {
-    "length": "length",
-    "instance id": "instance_id",
-    "checksum": "checksum",
-    "auth type": "auth_type",
-    "version": "version",
-    "no virtual link": "no_virtual_link",
-    "area mismatch": "area_mismatch",
-    "no sham link": "no_sham_link",
-    "self": "self",
-    "duplicate id": "duplicate_id",
-    "hello": "hello",
-    "mtu mismatch": "mtu_mismatch",
-    "nbr ignored": "nbr_ignored",
-    "lls": "lls",
-    "unknown neighbor": "unknown_neighbor",
-    "auth failure": "auth_failure",
-    "deleted": "deleted",
-    "length mismatch": "length_mismatch",
-}
-
-# LSA error field name mapping
-_LSA_ERROR_KEYS: dict[str, str] = {
-    "type": "type",
-    "length": "length",
-    "data": "data",
-    "checksum": "checksum",
-}
-
-
-def _parse_error_line(
-    line: str, errors: dict[str, int], key_map: dict[str, str]
-) -> None:
-    """Parse a comma-separated error counter line."""
-    for m in _HEADER_ERROR_RE.finditer(line):
-        label = m.group(1).strip().lower()
-        value = int(m.group(2))
-        key = key_map.get(label)
-        if key and value != 0:
-            errors[key] = value
-
-
-def _finalize_interface(
-    interfaces: dict[str, InterfaceStats],
-    name: str,
-    stats: dict[str, object],
-    header_errors: dict[str, int],
-    lsa_errors: dict[str, int],
-) -> None:
-    """Store completed interface stats into the result dict."""
-    if header_errors:
-        stats["header_errors"] = header_errors
-    if lsa_errors:
-        stats["lsa_errors"] = lsa_errors
-    interfaces[name] = cast(InterfaceStats, stats)
 
 
 @register(OS.CISCO_IOSXE, "show ip ospf traffic")
@@ -487,8 +468,13 @@ class ShowIpOspfTrafficParser(
         lines = output.splitlines()
 
         global_counters, idx = _parse_global_counters(lines)
-        processes, idx = _parse_queue_stats(lines, idx)
-        interfaces = _parse_interface_stats(lines, idx)
+        processes: dict[str, ProcessQueueStats] = {}
+        while idx < len(lines):
+            found, idx = _parse_queue_stats(lines, idx)
+            processes.update(found)
+            if not found:
+                break
+        interfaces = _parse_traffic(output, processes)
 
         if not global_counters.get("last_clearing"):
             msg = "Missing required field: global_counters.last_clearing"
