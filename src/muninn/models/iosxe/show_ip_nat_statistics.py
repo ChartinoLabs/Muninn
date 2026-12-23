@@ -29,8 +29,9 @@ class ReservedPortblockStatsModel(MuninnModel):
 
 
 class DynamicMappingModel(MuninnModel):
-    """Schema for a single ``[Id: N]`` dynamic mapping."""
+    """Schema for a single dynamic mapping; older IOS prints no ID."""
 
+    id: int | None = None
     access_list: str | None = None
     route_map: str | None = None
     pool: str | None = None
@@ -99,7 +100,7 @@ class ShowIpNatStatisticsModel(MuninnModel):
                 Annotated[
                     str,
                     SchemaDoc(
-                        text="Mapping ID or, if absent, the access list or route map keyword and name."
+                        text="Access list or route map keyword and name, such as `access-list 10`."
                     ),
                 ],
                 DynamicMappingModel,

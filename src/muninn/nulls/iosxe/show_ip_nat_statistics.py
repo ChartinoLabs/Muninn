@@ -27,8 +27,9 @@ class ReservedPortblockStatsWithNulls(TypedDict):
 
 
 class DynamicMappingWithNulls(TypedDict):
-    """Schema for a single ``[Id: N]`` dynamic mapping."""
+    """Schema for a single dynamic mapping; older IOS prints no ID."""
 
+    id: int | None
     access_list: str | None
     route_map: str | None
     pool: str | None
@@ -97,7 +98,7 @@ class ShowIpNatStatisticsResultWithNulls(TypedDict):
                 Annotated[
                     str,
                     SchemaDoc(
-                        text="Mapping ID or, if absent, the access list or route map keyword and name."
+                        text="Access list or route map keyword and name, such as `access-list 10`."
                     ),
                 ],
                 DynamicMappingWithNulls,

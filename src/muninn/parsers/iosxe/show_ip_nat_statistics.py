@@ -25,9 +25,7 @@ MappingDirection = Annotated[
 ]
 MappingKey = Annotated[
     str,
-    SchemaDoc(
-        "Mapping ID or, if absent, the access list or route map keyword and name."
-    ),
+    SchemaDoc("Access list or route map keyword and name, such as `access-list 10`."),
 ]
 NatPoolName = Annotated[str, SchemaDoc("NAT pool name.")]
 
@@ -74,8 +72,9 @@ class ReservedPortblockStats(TypedDict):
 
 
 class DynamicMapping(TypedDict):
-    """Schema for a single ``[Id: N]`` dynamic mapping."""
+    """Schema for a single dynamic mapping; older IOS prints no ID."""
 
+    id: NotRequired[int]
     access_list: NotRequired[str]
     route_map: NotRequired[str]
     pool: NotRequired[str]
@@ -103,8 +102,6 @@ class ShowIpNatStatisticsResult(TypedDict):
     dynamic_overload_mappings_configured: NotRequired[int]
     reserved_portblock_stats: NotRequired[ReservedPortblockStats]
     expired_translations: NotRequired[int]
-    # Keyed by direction, then by ``[Id: N]``; older IOS omits the id, in which
-    # case the mapping is keyed by its reference (e.g. ``access-list 1``).
     dynamic_mappings: NotRequired[
         dict[MappingDirection, dict[MappingKey, DynamicMapping]]
     ]
@@ -269,8 +266,10 @@ def _try_portblock(line: str, result: dict) -> bool:
 
 
 def _add_mapping(match: re.Match[str], direction: str, result: dict) -> None:
-    """Store a dynamic mapping under its direction and ``[Id]``."""
+    """Store a dynamic mapping under its direction and policy."""
     mapping: dict = {match.group("kind").replace("-", "_"): match.group("name")}
+    if match.group("id"):
+        mapping["id"] = int(match.group("id"))
     if match.group("pool"):
         mapping["pool"] = match.group("pool")
     if match.group("interface"):
@@ -279,9 +278,12 @@ def _add_mapping(match: re.Match[str], direction: str, result: dict) -> None:
         )
     if match.group("refcount"):
         mapping["refcount"] = int(match.group("refcount"))
-    mappings = result.setdefault("dynamic_mappings", {})
-    key = match.group("id") or f"{match.group('kind')} {match.group('name')}"
-    mappings.setdefault(direction, {})[key] = mapping
+    key = f"{match.group('kind')} {match.group('name')}"
+    mappings = result.setdefault("dynamic_mappings", {}).setdefault(direction, {})
+    if key in mappings:
+        msg = f"Repeated NAT mapping: {match.group(0)}"
+        raise ValueError(msg)
+    mappings[key] = mapping
 
 
 def _try_pool_detail(line: str, pool: dict) -> None:
