@@ -61,7 +61,7 @@ class ShowRipParser(BaseParser[Result, "ResultWithNulls"]):
             label, _, value = line.partition(":")
             value = value.strip()
             key = label.lower().replace("-", "_").replace(" ", "_")
-            if value.lower() in {"", "none", "n/a", "-"}:
+            if value.lower() in {"", "none", "n/a", "-", "not set"}:
                 continue
             if label in _TEXT:
                 fields[key] = value

@@ -58,7 +58,7 @@ class ShowInterfacesDescriptionParser(
         r"^\s*(?P<name>\S+)"
         r"\s+(?P<status>up|down|admin-down|deleted)"
         r"\s+(?P<protocol>up|down|admin-down|deleted)"
-        r"(?:\s+(?P<description>.+?))?"
+        r"(?:\s+(?P<description>\S.*?))?"
         r"\s*$",
         re.IGNORECASE,
     )

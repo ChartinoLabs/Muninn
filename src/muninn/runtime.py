@@ -444,6 +444,8 @@ _NOTHING_TO_REPORT = {
         r"|No (?:interfaces|neighbors) found for VRF \S+\."
         r"|Peer not found|No matching entries for Process summary"
         r"|PCE process may not be running|No routes in this topology"
+        r"|No data to retrieve"
+        r"|Ethernet Segment Id\s+Interface\s+Nexthops(?:\s+-+){3}"
         r"|(?:IPv[46] Groups:\s+P indicates configured to preempt\.\s+\|\s+"
         r"Interface\s+Grp\s+Pri\s+P\s+State\s+Active addr\s+Standby addr\s+"
         r"Group addr\s*)+"

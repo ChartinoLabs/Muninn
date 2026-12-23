@@ -16,7 +16,10 @@ from muninn.utils import canonical_interface_name
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_eigrp_ipv4_neighbors import ResultWithNulls
 
-ProcessName = Annotated[str, SchemaDoc("EIGRP process name from the VR field.")]
+ProcessName = Annotated[
+    str,
+    SchemaDoc("EIGRP process name from the VR field or `null` for an unnamed process."),
+]
 AutonomousSystem = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 
@@ -55,14 +58,11 @@ def _detail(line: str, neighbor: Neighbor) -> None:
     if line.startswith("BFD "):
         neighbor["bfd"] = line[4:]
     elif m := re.fullmatch(
-        r"Version (\S+), Retrans: (\d+), Retries: (\d+), Prefixes: (\d+)", line
+        r"Version (\S+), Retrans: (\d+), Retries: (\d+)(?:, Prefixes: (\d+))?", line
     ):
-        neighbor.update(
-            version=m[1],
-            retransmissions=int(m[2]),
-            retries=int(m[3]),
-            prefixes=int(m[4]),
-        )
+        neighbor.update(version=m[1], retransmissions=int(m[2]), retries=int(m[3]))
+        if m[4]:
+            neighbor["prefixes"] = int(m[4])
 
 
 @register(
@@ -88,12 +88,12 @@ class ShowEigrpIpv4NeighborsParser(BaseParser[Result, "ResultWithNulls"]):
         neighbor = None
         for line in map(str.strip, output.splitlines()):
             if m := re.fullmatch(
-                r"IPv4-EIGRP VR\((.+)\) Neighbors for AS\(([^)]+)\) VRF (.+)", line
+                r"IPv4-EIGRP (?:VR\((.+)\) )?Neighbors for AS\(([^)]+)\) VRF (.+)", line
             ):
                 neighbors = (
                     result["vrfs"]
                     .setdefault(m[3], {})
-                    .setdefault(m[1], {})
+                    .setdefault(m[1] or "null", {})
                     .setdefault(m[2], {})
                 )
                 neighbor = None
