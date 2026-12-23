@@ -34,16 +34,16 @@ class LastPacketModel(MuninnModel):
     length: int
     my_discriminator: int
     your_discriminator: int
-    min_tx_interval: int
-    min_rx_interval: int
-    min_echo_interval: int
+    min_tx_interval_us: int
+    min_rx_interval_us: int
+    min_echo_interval_us: int
 
 
 class BfdTimersModel(MuninnModel):
     """BFD timer negotiated values."""
 
-    tx_interval_ms: int | None = None
-    rx_interval_ms: int | None = None
+    tx_interval_us: int | None = None
+    rx_interval_us: int | None = None
     multiplier: int | None = None
 
 
@@ -64,7 +64,7 @@ class BfdSessionEntryModel(MuninnModel):
     local_diag: int | None = None
     demand_mode: int | None = None
     poll_bit: int | None = None
-    received_min_rx_interval: int | None = None
+    received_min_rx_interval_us: int | None = None
     received_multiplier: int | None = None
     holddown_hits: int | None = None
     hello: int | None = None

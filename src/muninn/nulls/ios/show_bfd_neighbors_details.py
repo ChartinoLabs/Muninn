@@ -32,16 +32,16 @@ class LastPacketWithNulls(TypedDict):
     length: int
     my_discriminator: int
     your_discriminator: int
-    min_tx_interval: int
-    min_rx_interval: int
-    min_echo_interval: int
+    min_tx_interval_us: int
+    min_rx_interval_us: int
+    min_echo_interval_us: int
 
 
 class BfdTimersWithNulls(TypedDict):
     """BFD timer negotiated values."""
 
-    tx_interval_ms: int | None
-    rx_interval_ms: int | None
+    tx_interval_us: int | None
+    rx_interval_us: int | None
     multiplier: int | None
 
 
@@ -62,7 +62,7 @@ class BfdSessionEntryWithNulls(TypedDict):
     local_diag: int | None
     demand_mode: int | None
     poll_bit: int | None
-    received_min_rx_interval: int | None
+    received_min_rx_interval_us: int | None
     received_multiplier: int | None
     holddown_hits: int | None
     hello: int | None

@@ -21,8 +21,8 @@ if TYPE_CHECKING:
 class BfdTimers(TypedDict, total=False):
     """BFD timer negotiated values."""
 
-    tx_interval_ms: int
-    rx_interval_ms: int
+    tx_interval_us: int
+    rx_interval_us: int
     multiplier: int
 
 
@@ -50,9 +50,9 @@ class LastPacket(TypedDict):
     length: int
     my_discriminator: int
     your_discriminator: int
-    min_tx_interval: int
-    min_rx_interval: int
-    min_echo_interval: int
+    min_tx_interval_us: int
+    min_rx_interval_us: int
+    min_echo_interval_us: int
 
 
 class BfdSessionEntry(TypedDict):
@@ -72,7 +72,7 @@ class BfdSessionEntry(TypedDict):
     local_diag: NotRequired[int]
     demand_mode: NotRequired[int]
     poll_bit: NotRequired[int]
-    received_min_rx_interval: NotRequired[int]
+    received_min_rx_interval_us: NotRequired[int]
     received_multiplier: NotRequired[int]
     holddown_hits: NotRequired[int]
     hello: NotRequired[int]
@@ -125,8 +125,8 @@ _INTERVAL = re.compile(
     r"(\d+)/(\d+)/(\d+)(?: last: (\d+) ms ago)?"
 )
 _TIMERS = (
-    (re.compile(r"\bMinTxInt:\s*(\d+)"), "tx_interval_ms"),
-    (re.compile(r"\bMinRxInt:\s*(\d+)"), "rx_interval_ms"),
+    (re.compile(r"\bMinTxInt:\s*(\d+)"), "tx_interval_us"),
+    (re.compile(r"\bMinRxInt:\s*(\d+)"), "rx_interval_us"),
     (re.compile(r"\bMultiplier:\s*(\d+)"), "multiplier"),
 )
 _WATERMARKS = re.compile(r"Elapsed time watermarks: (\d+) (\d+) \(last: (\d+)\)")
@@ -138,7 +138,7 @@ _NUMERIC_FIELDS = (
     ),
     (
         re.compile(r"Received MinRxInt: (\d+), Received Multiplier: (\d+)"),
-        ("received_min_rx_interval", "received_multiplier"),
+        ("received_min_rx_interval_us", "received_multiplier"),
     ),
     (
         re.compile(
@@ -161,9 +161,9 @@ _PACKET = re.compile(
     r"Multiplier: (?P<multiplier>\d+) - Length: (?P<length>\d+) "
     r"My Discr\.: (?P<my_discriminator>\d+) "
     r"- Your Discr\.: (?P<your_discriminator>\d+) "
-    r"Min tx interval: (?P<min_tx_interval>\d+) "
-    r"- Min rx interval: (?P<min_rx_interval>\d+)"
-    r" Min Echo interval: (?P<min_echo_interval>\d+)"
+    r"Min tx interval: (?P<min_tx_interval_us>\d+) "
+    r"- Min rx interval: (?P<min_rx_interval_us>\d+)"
+    r" Min Echo interval: (?P<min_echo_interval_us>\d+)"
 )
 
 
@@ -199,9 +199,9 @@ def _parse_packet(lines: list[str]) -> LastPacket:
         length=int(match["length"]),
         my_discriminator=int(match["my_discriminator"]),
         your_discriminator=int(match["your_discriminator"]),
-        min_tx_interval=int(match["min_tx_interval"]),
-        min_rx_interval=int(match["min_rx_interval"]),
-        min_echo_interval=int(match["min_echo_interval"]),
+        min_tx_interval_us=int(match["min_tx_interval_us"]),
+        min_rx_interval_us=int(match["min_rx_interval_us"]),
+        min_echo_interval_us=int(match["min_echo_interval_us"]),
     )
     if match["state"] is not None:
         packet["state_bit"] = match["state"]
