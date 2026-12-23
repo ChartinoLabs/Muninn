@@ -51,15 +51,6 @@ class QueueStatsModel(MuninnModel):
     current_size_ls_ack: int | None = None
 
 
-class ProcessQueueStatsModel(MuninnModel):
-    """Queue statistics for an OSPF process."""
-
-    router_id: str | None = None
-    input_queue: QueueStatsModel | None = None
-    update_queue: QueueStatsModel | None = None
-    output_queue: QueueStatsModel | None = None
-
-
 class InterfacePacketCountersModel(MuninnModel):
     """Packet type counters (packets and bytes)."""
 
@@ -68,7 +59,7 @@ class InterfacePacketCountersModel(MuninnModel):
 
 
 class InterfaceHeaderErrorsModel(MuninnModel):
-    """OSPF header error counters for an interface."""
+    """OSPF header error counters."""
 
     length: int | None = None
     instance_id: int | None = None
@@ -88,10 +79,17 @@ class InterfaceHeaderErrorsModel(MuninnModel):
     auth_failure: int | None = None
     deleted: int | None = None
     length_mismatch: int | None = None
+    bad_source: int | None = None
+    self_originated: int | None = None
+    authentication: int | None = None
+    ttl_check_fail: int | None = None
+    adjacency_throttle: int | None = None
+    bfd: int | None = None
+    test_discard: int | None = None
 
 
 class InterfaceLsaErrorsModel(MuninnModel):
-    """OSPF LSA error counters for an interface."""
+    """OSPF LSA error counters."""
 
     type: int | None = None
     length: int | None = None
@@ -99,24 +97,88 @@ class InterfaceLsaErrorsModel(MuninnModel):
     checksum: int | None = None
 
 
-class InterfaceStatsModel(MuninnModel):
-    """Per-interface OSPF traffic statistics."""
+class TrafficStatsModel(MuninnModel):
+    """Packets by type and error counters."""
 
-    last_clearing: str | None = None
     rx_invalid: InterfacePacketCountersModel | None = None
     rx_hello: InterfacePacketCountersModel | None = None
     rx_db_des: InterfacePacketCountersModel | None = None
     rx_ls_req: InterfacePacketCountersModel | None = None
     rx_ls_upd: InterfacePacketCountersModel | None = None
     rx_ls_ack: InterfacePacketCountersModel | None = None
+    rx_total: InterfacePacketCountersModel | None = None
     tx_failed: InterfacePacketCountersModel | None = None
     tx_hello: InterfacePacketCountersModel | None = None
     tx_db_des: InterfacePacketCountersModel | None = None
     tx_ls_req: InterfacePacketCountersModel | None = None
     tx_ls_upd: InterfacePacketCountersModel | None = None
     tx_ls_ack: InterfacePacketCountersModel | None = None
+    tx_total: InterfacePacketCountersModel | None = None
     header_errors: InterfaceHeaderErrorsModel | None = None
     lsa_errors: InterfaceLsaErrorsModel | None = None
+
+
+class ProcessQueueStatsModel(MuninnModel):
+    """Queue statistics and traffic summary for an OSPF process."""
+
+    router_id: str | None = None
+    input_queue: QueueStatsModel | None = None
+    update_queue: QueueStatsModel | None = None
+    output_queue: QueueStatsModel | None = None
+    summary_traffic: TrafficStatsModel | None = None
+
+
+class NeighborStatsModel(MuninnModel):
+    """OSPF traffic statistics for a neighbor on an interface."""
+
+    rx_invalid: InterfacePacketCountersModel | None = None
+    rx_hello: InterfacePacketCountersModel | None = None
+    rx_db_des: InterfacePacketCountersModel | None = None
+    rx_ls_req: InterfacePacketCountersModel | None = None
+    rx_ls_upd: InterfacePacketCountersModel | None = None
+    rx_ls_ack: InterfacePacketCountersModel | None = None
+    rx_total: InterfacePacketCountersModel | None = None
+    tx_failed: InterfacePacketCountersModel | None = None
+    tx_hello: InterfacePacketCountersModel | None = None
+    tx_db_des: InterfacePacketCountersModel | None = None
+    tx_ls_req: InterfacePacketCountersModel | None = None
+    tx_ls_upd: InterfacePacketCountersModel | None = None
+    tx_ls_ack: InterfacePacketCountersModel | None = None
+    tx_total: InterfacePacketCountersModel | None = None
+    header_errors: InterfaceHeaderErrorsModel | None = None
+    lsa_errors: InterfaceLsaErrorsModel | None = None
+    last_clearing: str | None = None
+
+
+class InterfaceStatsModel(MuninnModel):
+    """Per-interface OSPF traffic statistics."""
+
+    rx_invalid: InterfacePacketCountersModel | None = None
+    rx_hello: InterfacePacketCountersModel | None = None
+    rx_db_des: InterfacePacketCountersModel | None = None
+    rx_ls_req: InterfacePacketCountersModel | None = None
+    rx_ls_upd: InterfacePacketCountersModel | None = None
+    rx_ls_ack: InterfacePacketCountersModel | None = None
+    rx_total: InterfacePacketCountersModel | None = None
+    tx_failed: InterfacePacketCountersModel | None = None
+    tx_hello: InterfacePacketCountersModel | None = None
+    tx_db_des: InterfacePacketCountersModel | None = None
+    tx_ls_req: InterfacePacketCountersModel | None = None
+    tx_ls_upd: InterfacePacketCountersModel | None = None
+    tx_ls_ack: InterfacePacketCountersModel | None = None
+    tx_total: InterfacePacketCountersModel | None = None
+    header_errors: InterfaceHeaderErrorsModel | None = None
+    lsa_errors: InterfaceLsaErrorsModel | None = None
+    last_clearing: str | None = None
+    neighbors: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Neighbor from the traffic statistics heading.")
+            ],
+            NeighborStatsModel,
+        ]
+        | None
+    ) = None
 
 
 class ShowIpOspfTrafficModel(MuninnModel):

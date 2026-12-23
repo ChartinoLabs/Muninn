@@ -49,15 +49,6 @@ class QueueStatsWithNulls(TypedDict):
     current_size_ls_ack: int | None
 
 
-class ProcessQueueStatsWithNulls(TypedDict):
-    """Queue statistics for an OSPF process."""
-
-    router_id: str | None
-    input_queue: QueueStatsWithNulls | None
-    update_queue: QueueStatsWithNulls | None
-    output_queue: QueueStatsWithNulls | None
-
-
 class InterfacePacketCountersWithNulls(TypedDict):
     """Packet type counters (packets and bytes)."""
 
@@ -66,7 +57,7 @@ class InterfacePacketCountersWithNulls(TypedDict):
 
 
 class InterfaceHeaderErrorsWithNulls(TypedDict):
-    """OSPF header error counters for an interface."""
+    """OSPF header error counters."""
 
     length: int | None
     instance_id: int | None
@@ -86,10 +77,17 @@ class InterfaceHeaderErrorsWithNulls(TypedDict):
     auth_failure: int | None
     deleted: int | None
     length_mismatch: int | None
+    bad_source: int | None
+    self_originated: int | None
+    authentication: int | None
+    ttl_check_fail: int | None
+    adjacency_throttle: int | None
+    bfd: int | None
+    test_discard: int | None
 
 
 class InterfaceLsaErrorsWithNulls(TypedDict):
-    """OSPF LSA error counters for an interface."""
+    """OSPF LSA error counters."""
 
     type: int | None
     length: int | None
@@ -97,24 +95,88 @@ class InterfaceLsaErrorsWithNulls(TypedDict):
     checksum: int | None
 
 
-class InterfaceStatsWithNulls(TypedDict):
-    """Per-interface OSPF traffic statistics."""
+class TrafficStatsWithNulls(TypedDict):
+    """Packets by type and error counters."""
 
-    last_clearing: str | None
     rx_invalid: InterfacePacketCountersWithNulls | None
     rx_hello: InterfacePacketCountersWithNulls | None
     rx_db_des: InterfacePacketCountersWithNulls | None
     rx_ls_req: InterfacePacketCountersWithNulls | None
     rx_ls_upd: InterfacePacketCountersWithNulls | None
     rx_ls_ack: InterfacePacketCountersWithNulls | None
+    rx_total: InterfacePacketCountersWithNulls | None
     tx_failed: InterfacePacketCountersWithNulls | None
     tx_hello: InterfacePacketCountersWithNulls | None
     tx_db_des: InterfacePacketCountersWithNulls | None
     tx_ls_req: InterfacePacketCountersWithNulls | None
     tx_ls_upd: InterfacePacketCountersWithNulls | None
     tx_ls_ack: InterfacePacketCountersWithNulls | None
+    tx_total: InterfacePacketCountersWithNulls | None
     header_errors: InterfaceHeaderErrorsWithNulls | None
     lsa_errors: InterfaceLsaErrorsWithNulls | None
+
+
+class ProcessQueueStatsWithNulls(TypedDict):
+    """Queue statistics and traffic summary for an OSPF process."""
+
+    router_id: str | None
+    input_queue: QueueStatsWithNulls | None
+    update_queue: QueueStatsWithNulls | None
+    output_queue: QueueStatsWithNulls | None
+    summary_traffic: TrafficStatsWithNulls | None
+
+
+class NeighborStatsWithNulls(TypedDict):
+    """OSPF traffic statistics for a neighbor on an interface."""
+
+    rx_invalid: InterfacePacketCountersWithNulls | None
+    rx_hello: InterfacePacketCountersWithNulls | None
+    rx_db_des: InterfacePacketCountersWithNulls | None
+    rx_ls_req: InterfacePacketCountersWithNulls | None
+    rx_ls_upd: InterfacePacketCountersWithNulls | None
+    rx_ls_ack: InterfacePacketCountersWithNulls | None
+    rx_total: InterfacePacketCountersWithNulls | None
+    tx_failed: InterfacePacketCountersWithNulls | None
+    tx_hello: InterfacePacketCountersWithNulls | None
+    tx_db_des: InterfacePacketCountersWithNulls | None
+    tx_ls_req: InterfacePacketCountersWithNulls | None
+    tx_ls_upd: InterfacePacketCountersWithNulls | None
+    tx_ls_ack: InterfacePacketCountersWithNulls | None
+    tx_total: InterfacePacketCountersWithNulls | None
+    header_errors: InterfaceHeaderErrorsWithNulls | None
+    lsa_errors: InterfaceLsaErrorsWithNulls | None
+    last_clearing: str | None
+
+
+class InterfaceStatsWithNulls(TypedDict):
+    """Per-interface OSPF traffic statistics."""
+
+    rx_invalid: InterfacePacketCountersWithNulls | None
+    rx_hello: InterfacePacketCountersWithNulls | None
+    rx_db_des: InterfacePacketCountersWithNulls | None
+    rx_ls_req: InterfacePacketCountersWithNulls | None
+    rx_ls_upd: InterfacePacketCountersWithNulls | None
+    rx_ls_ack: InterfacePacketCountersWithNulls | None
+    rx_total: InterfacePacketCountersWithNulls | None
+    tx_failed: InterfacePacketCountersWithNulls | None
+    tx_hello: InterfacePacketCountersWithNulls | None
+    tx_db_des: InterfacePacketCountersWithNulls | None
+    tx_ls_req: InterfacePacketCountersWithNulls | None
+    tx_ls_upd: InterfacePacketCountersWithNulls | None
+    tx_ls_ack: InterfacePacketCountersWithNulls | None
+    tx_total: InterfacePacketCountersWithNulls | None
+    header_errors: InterfaceHeaderErrorsWithNulls | None
+    lsa_errors: InterfaceLsaErrorsWithNulls | None
+    last_clearing: str | None
+    neighbors: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Neighbor from the traffic statistics heading.")
+            ],
+            NeighborStatsWithNulls,
+        ]
+        | None
+    )
 
 
 class ShowIpOspfTrafficResultWithNulls(TypedDict):
