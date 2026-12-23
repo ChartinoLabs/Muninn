@@ -91,6 +91,11 @@ _IOSXE_EMPTY_HEADERS = {
     "show policy-map control-plane": r"Control Plane(?:\s+Service-policy input: \S+)?",
     "show policy-map interface": r"\S+\d(?:\s+Service-policy output: \S+)?",
     "show ip route 0.0.0.0": r"% Network not in table",
+    "show vlan private-vlan": r"Primary\s+Secondary\s+Type\s+Ports(?:\s+-+){4}",
+    "show storm-control": r"(?:Key: U - Unicast[^\n]*\n\s*)?Interface\s+Filter State"
+    r"\s+Upper\s+Lower\s+Current\s+Action\s+Type(?:\s+-+){7}",
+    "show ip verify source": r"Interface\s+Filter-type\s+Filter-mode\s+IP-address"
+    r"\s+Mac-address\s+Vlan(?:\s+EFP ID)?(?:\s+-+){6,7}",
     "show memory": r"Head\s+Total\(b\)\s+Used\(b\)\s+Free\(b\)"
     r"\s+Lowest\(b\)\s+Largest\(b\)",
     "show users": r"Line\s+User\s+Host\(s\)\s+Idle\s+Location"
@@ -369,7 +374,7 @@ _NOTHING_TO_REPORT = {
         re.IGNORECASE,
     ),
     OS.CISCO_IOSXE: re.compile(
-        r"There are no active sessions"
+        r"There are no active sessions|No transceiver present"
         r"|PIM Group-to-RP Mappings"
         r"|Interface\s+VNI\s+Multicast-group\s+VNI state\s+Mode\s+(?:VLAN|BD)"
         r"\s+cfg vrf"
