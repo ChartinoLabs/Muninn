@@ -25,15 +25,18 @@ class ChassisPowerSummaryModel(MuninnModel):
 class PowerSupplyEntryModel(MuninnModel):
     """Schema for a single power supply module."""
 
-    supply_type: str
-    input_voltage_a: float
-    input_voltage_b: float
-    input_current_a: float
-    input_current_b: float
+    supply_type: str | None = None
+    input_voltage: float | None = None
+    input_voltage_a: float | None = None
+    input_voltage_b: float | None = None
+    input_current: float | None = None
+    input_current_a: float | None = None
+    input_current_b: float | None = None
     output_voltage: float
     output_current: float
     status: str
     power_group: int | None = None
+    power_shelf: int | None = None
 
 
 class PowerGroupTotalsModel(MuninnModel):
@@ -42,6 +45,15 @@ class PowerGroupTotalsModel(MuninnModel):
     input_watts: int
     input_current_a: float
     input_current_b: float
+    output_watts: int
+    output_current: float
+
+
+class PowerShelfTotalsModel(MuninnModel):
+    """Schema for per-power-shelf input/output totals."""
+
+    input_watts: int
+    input_current: float
     output_watts: int
     output_current: float
 
@@ -69,6 +81,12 @@ class AdminShowEnvironmentPowerModel(MuninnModel):
     power_group_totals: (
         dict[
             Annotated[str, SchemaDoc(text="Power group number.")], PowerGroupTotalsModel
+        ]
+        | None
+    ) = None
+    power_shelf_totals: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power shelf number.")], PowerShelfTotalsModel
         ]
         | None
     ) = None

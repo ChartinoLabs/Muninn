@@ -21,15 +21,18 @@ class ChassisPowerSummaryWithNulls(TypedDict):
 class PowerSupplyEntryWithNulls(TypedDict):
     """Schema for a single power supply module."""
 
-    supply_type: str
-    input_voltage_a: float
-    input_voltage_b: float
-    input_current_a: float
-    input_current_b: float
+    supply_type: str | None
+    input_voltage: float | None
+    input_voltage_a: float | None
+    input_voltage_b: float | None
+    input_current: float | None
+    input_current_a: float | None
+    input_current_b: float | None
     output_voltage: float
     output_current: float
     status: str
     power_group: int | None
+    power_shelf: int | None
 
 
 class PowerGroupTotalsWithNulls(TypedDict):
@@ -38,6 +41,15 @@ class PowerGroupTotalsWithNulls(TypedDict):
     input_watts: int
     input_current_a: float
     input_current_b: float
+    output_watts: int
+    output_current: float
+
+
+class PowerShelfTotalsWithNulls(TypedDict):
+    """Schema for per-power-shelf input/output totals."""
+
+    input_watts: int
+    input_current: float
     output_watts: int
     output_current: float
 
@@ -66,6 +78,13 @@ class AdminShowEnvironmentPowerResultWithNulls(TypedDict):
         dict[
             Annotated[str, SchemaDoc(text="Power group number.")],
             PowerGroupTotalsWithNulls,
+        ]
+        | None
+    )
+    power_shelf_totals: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power shelf number.")],
+            PowerShelfTotalsWithNulls,
         ]
         | None
     )
