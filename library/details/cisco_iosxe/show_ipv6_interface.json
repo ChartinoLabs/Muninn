@@ -32,6 +32,11 @@
                 "required": false,
                 "description": null
               },
+              "link_local_flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "global_unicast_addresses": {
                 "type": {
                   "type": "dict",
@@ -48,6 +53,11 @@
                       "prefix_length": {
                         "type": "int",
                         "required": true,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": "str",
+                        "required": false,
                         "description": null
                       }
                     }
@@ -359,6 +369,126 @@
             "nd_ra_lifetime_seconds": 1800,
             "nd_default_router_preference": "Medium",
             "nd_ra_suppression": "periodic",
+            "hosts_address_configuration": "stateless autoconfig"
+          }
+        }
+      }
+    },
+    {
+      "name": "Interfaces that are up and administratively down, with flagged addresses",
+      "input": "\nVlan211 is up, line protocol is up\nIPv6 is enabled, link-local address is FE80::257:D2FF:FE28:1A71 \nNo Virtual link-local address(es):\nStateless address autoconfig enabled\nGlobal unicast address(es):\n  2001:10::14:1, subnet is 2001:10::14:0/112 \n    valid lifetime 2591911 preferred lifetime 604711\nJoined group address(es):\n  FF02::1\n  FF02::1:FF14:1\n  FF02::1:FF28:1A71\nMTU is 1500 bytes\nICMP error messages limited to one every 100 milliseconds\nICMP redirects are enabled\nICMP unreachables are sent\nND DAD is enabled, number of DAD attempts: 1\nND reachable time is 30000 milliseconds (using 30000)\nND NS retransmit interval is 1000 milliseconds\n\nGigabitEthernet1/0/1 is administratively down, line protocol is down\nIPv6 is tentative, link-local address is FE80::257:D2FF:FEFF:428C [TEN]\nNo Virtual link-local address(es):\nDescription: desc\nGlobal unicast address(es):\n  2001:db8:400::1, subnet is 2001:db8:400::/126 [TEN]\n  2001:DB8:1:1::1, subnet is 2001:DB8:1:1::/64 [TEN]\n  2001:DB8:2:2::2, subnet is 2001:DB8:2:2::/64 [TEN]\n  2001:DB8:3:3::3, subnet is 2001:DB8:3:3::/64 [ANY/TEN]\n  2001:DB8:4:4:257:D2FF:FEFF:428C, subnet is 2001:DB8:4:4::/64 [EUI/TEN]\nJoined group address(es):\n  FF02::1\nMTU is 1500 bytes\nICMP error messages limited to one every 100 milliseconds\nICMP redirects are enabled\nICMP unreachables are sent\nND DAD is enabled, number of DAD attempts: 1\nND reachable time is 30000 milliseconds (using 30000)\nND NS retransmit interval is 1000 milliseconds\n\nGigabitEthernet3 is up, line protocol is up\n  IPv6 is enabled, link-local address is FE80::5054:FF:FE1E:4F2 \n  No Virtual link-local address(es):\n  Interface is unnumbered. Using address of Loopback0\n  No global unicast address is configured\n  Joined group address(es):\n    FF02::1\n    FF02::2\n    FF02::1:FF1E:4F2\n  MTU is 1500 bytes\n  ICMP error messages limited to one every 100 milliseconds\n  ICMP redirects are enabled\n  ICMP unreachables are sent\n  ND DAD is enabled, number of DAD attempts: 1\n  ND reachable time is 30000 milliseconds (using 30000)\n  ND advertised reachable time is 0 (unspecified)\n  ND advertised retransmit interval is 0 (unspecified)\n  ND router advertisements are sent every 200 seconds\n  ND router advertisements live for 1800 seconds\n  ND advertised default router preference is Medium\n  Hosts use stateless autoconfig for addresses.\n    ",
+      "expected": {
+        "interfaces": {
+          "Vlan211": {
+            "status": "up",
+            "line_protocol": "up",
+            "ipv6_status": "enabled",
+            "link_local_address": "FE80::257:D2FF:FE28:1A71",
+            "global_unicast_addresses": {
+              "2001:10::14:1": {
+                "subnet": "2001:10::14:0/112",
+                "prefix_length": 112
+              }
+            },
+            "multicast_groups": [
+              "FF02::1",
+              "FF02::1:FF14:1",
+              "FF02::1:FF28:1A71"
+            ],
+            "mtu": 1500,
+            "icmp_error_interval_ms": 100,
+            "icmp_redirects": "enabled",
+            "icmp_unreachables": "sent",
+            "nd_dad": "enabled",
+            "nd_dad_attempts": 1,
+            "nd_reachable_time_ms": 30000,
+            "nd_reachable_time_in_use_ms": 30000
+          },
+          "GigabitEthernet1/0/1": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "ipv6_status": "tentative",
+            "link_local_address": "FE80::257:D2FF:FEFF:428C",
+            "link_local_flags": "TEN",
+            "global_unicast_addresses": {
+              "2001:db8:400::1": {
+                "subnet": "2001:db8:400::/126",
+                "prefix_length": 126,
+                "flags": "TEN"
+              },
+              "2001:DB8:1:1::1": {
+                "subnet": "2001:DB8:1:1::/64",
+                "prefix_length": 64,
+                "flags": "TEN"
+              },
+              "2001:DB8:2:2::2": {
+                "subnet": "2001:DB8:2:2::/64",
+                "prefix_length": 64,
+                "flags": "TEN"
+              },
+              "2001:DB8:3:3::3": {
+                "subnet": "2001:DB8:3:3::/64",
+                "prefix_length": 64,
+                "flags": "ANY/TEN"
+              },
+              "2001:DB8:4:4:257:D2FF:FEFF:428C": {
+                "subnet": "2001:DB8:4:4::/64",
+                "prefix_length": 64,
+                "flags": "EUI/TEN"
+              }
+            },
+            "multicast_groups": [
+              "FF02::1"
+            ],
+            "mtu": 1500,
+            "icmp_error_interval_ms": 100,
+            "icmp_redirects": "enabled",
+            "icmp_unreachables": "sent",
+            "nd_dad": "enabled",
+            "nd_dad_attempts": 1,
+            "nd_reachable_time_ms": 30000,
+            "nd_reachable_time_in_use_ms": 30000
+          },
+          "GigabitEthernet3": {
+            "status": "up",
+            "line_protocol": "up",
+            "ipv6_status": "enabled",
+            "link_local_address": "FE80::5054:FF:FE1E:4F2",
+            "multicast_groups": [
+              "FF02::1",
+              "FF02::2",
+              "FF02::1:FF1E:4F2"
+            ],
+            "mtu": 1500,
+            "icmp_error_interval_ms": 100,
+            "icmp_redirects": "enabled",
+            "icmp_unreachables": "sent",
+            "nd_dad": "enabled",
+            "nd_dad_attempts": 1,
+            "nd_reachable_time_ms": 30000,
+            "nd_reachable_time_in_use_ms": 30000,
+            "nd_advertised_reachable_time_ms": 0,
+            "nd_advertised_retransmit_interval_ms": 0,
+            "nd_ra_interval_seconds": 200,
+            "nd_ra_lifetime_seconds": 1800,
+            "nd_default_router_preference": "Medium",
+            "hosts_address_configuration": "stateless autoconfig"
+          }
+        }
+      }
+    },
+    {
+      "name": "One administratively down interface without a global address",
+      "input": "GigabitEthernet0/0/0 is administratively down, line protocol is down\n  IPv6 is tentative, link-local address is FE80::72EA:1AFF:FEB5:49B0 [TEN]\n  No Virtual link-local address(es):\n  Stateless address autoconfig enabled\n  No global unicast address is configured\n  Joined group address(es):\n  Hosts use stateless autoconfig for addresses.",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "ipv6_status": "tentative",
+            "link_local_address": "FE80::72EA:1AFF:FEB5:49B0",
+            "link_local_flags": "TEN",
+            "multicast_groups": [],
             "hosts_address_configuration": "stateless autoconfig"
           }
         }
