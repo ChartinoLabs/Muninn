@@ -22,7 +22,7 @@
                 "fields": {
                   "type": {
                     "type": "str",
-                    "required": true,
+                    "required": false,
                     "description": null
                   },
                   "warning": {
@@ -56,6 +56,14 @@
                   },
                   "access_list": {
                     "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "access_list_entries": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
                     "required": false,
                     "description": null
                   },
@@ -222,6 +230,40 @@
                 "access_list_ss_dynamic": false,
                 "matching_address_list_set": false,
                 "access_check_in": "sds"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SD-WAN tunnel without a map type or access list name (trailing spaces may be missing)",
+      "input": "Crypto Map IPv4 \"Tunnel1-vesen-head-0\" 65536\n    Peer = 10.10.0.22\n    Access-List SS dynamic: False\n    Extended IP access list\n        access-list  permit ip host 10.10.0.21 port = 12366 host 10.10.0.22 port = 12366\n    Current peer: 10.10.0.22\n    Security association lifetime: 4608000 kilobytes/3600 seconds\n    Dualstack (Y/N): N\n\n    Responder-Only (Y/N): N\n    PFS (Y/N): N\n    Mixed-mode : Disabled\n    Transform sets={\n        AES_GCM_256:  { esp-gcm 256  } ,\n    }\n    Interfaces using crypto map Tunnel1-vesen-head-0:\n        Tunnel1\n",
+      "expected": {
+        "maps": {
+          "IPv4": {
+            "Tunnel1-vesen-head-0": {
+              "65536": {
+                "peers": [
+                  "10.10.0.22"
+                ],
+                "access_list_ss_dynamic": false,
+                "access_list_entries": [
+                  "permit ip host 10.10.0.21 port = 12366 host 10.10.0.22 port = 12366"
+                ],
+                "current_peer": "10.10.0.22",
+                "lifetime_kilobytes": 4608000,
+                "lifetime_seconds": 3600,
+                "dualstack": "N",
+                "responder_only": "N",
+                "pfs": "N",
+                "mixed_mode": "Disabled",
+                "transform_sets": {
+                  "AES_GCM_256": "esp-gcm 256"
+                },
+                "interfaces": [
+                  "Tunnel1"
+                ]
               }
             }
           }
