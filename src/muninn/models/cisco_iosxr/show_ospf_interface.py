@@ -77,6 +77,10 @@ class OspfInterfaceEntryModel(MuninnModel):
     forward_reference: bool | None = None
     unnumbered: bool | None = None
     bandwidth: int | None = None
+    dr_router_id: str | None = None
+    dr_address: str | None = None
+    bdr_router_id: str | None = None
+    bdr_address: str | None = None
     bfd_enabled: bool | None = None
     bfd_interval_msec: int | None = None
     bfd_multiplier: int | None = None
