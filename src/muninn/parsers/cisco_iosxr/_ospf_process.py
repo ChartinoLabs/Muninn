@@ -396,10 +396,10 @@ def parse_processes(output: str) -> Processes:
         lines,
         r"(?:VRF .* in )?Routing Process ",
         r'(?:VRF (\S+) in )?Routing Process "ospf(?:v3)? (\S+)" with ID'
-        rf" ({IPV4_ADDRESS})",
+        rf" ({IPV4_ADDRESS})(?: VRF (\S+))?",
     ):
         insert(
-            result["vrfs"].setdefault(header[1] or "default", {}),
+            result["vrfs"].setdefault(header[1] or header[4] or "default", {}),
             header[2],
             _process(header[3], body),
         )

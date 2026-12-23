@@ -341,7 +341,10 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
         re.compile(r"^Neighbor Count is (\d+), Adjacent neighbor count is (\d+)$"),
         _neighbor_count,
     ),
-    (re.compile(rf"^Adjacent with neighbor ({IPV4_ADDRESS})$"), _neighbor),
+    (
+        re.compile(rf"^Adjacent with neighbor ({IPV4_ADDRESS})(?:\s+\([^)]+\))?$"),
+        _neighbor,
+    ),
     (
         re.compile(r"^Suppress hello for (\d+) neighbor\(s\)$"),
         _set("suppress_hello_count", int),
