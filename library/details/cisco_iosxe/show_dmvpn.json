@@ -26,39 +26,42 @@
                 "type": {
                   "type": "dict",
                   "key": "str",
-                  "key_description": "Peer row number within the interface, starting at 1.",
+                  "key_description": "Peer's tunnel IP address.",
                   "value": {
-                    "name": "DmvpnPeerEntry",
-                    "fields": {
-                      "peer_nbma_address": {
-                        "type": "str",
-                        "required": false,
-                        "description": null
-                      },
-                      "peer_tunnel_address": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "state": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "uptime": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "attribute": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "entry_count": {
-                        "type": "int",
-                        "required": false,
-                        "description": null
+                    "type": "list",
+                    "items": {
+                      "name": "DmvpnPeerEntry",
+                      "fields": {
+                        "peer_nbma_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_tunnel_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "attribute": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "entry_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
                       }
                     }
                   }
@@ -88,22 +91,26 @@
           "Tunnel100": {
             "nhrp_peer_count": 2,
             "peers": {
-              "1": {
-                "attribute": "S",
-                "entry_count": 1,
-                "peer_nbma_address": "10.200.0.3",
-                "peer_tunnel_address": "10.253.0.1",
-                "state": "UP",
-                "uptime": "03:19:46"
-              },
-              "2": {
-                "attribute": "S",
-                "entry_count": 1,
-                "peer_nbma_address": "10.202.0.170",
-                "peer_tunnel_address": "10.253.0.2",
-                "state": "NHRP",
-                "uptime": "48w0d"
-              }
+              "10.253.0.1": [
+                {
+                  "attribute": "S",
+                  "entry_count": 1,
+                  "peer_nbma_address": "10.200.0.3",
+                  "peer_tunnel_address": "10.253.0.1",
+                  "state": "UP",
+                  "uptime": "03:19:46"
+                }
+              ],
+              "10.253.0.2": [
+                {
+                  "attribute": "S",
+                  "entry_count": 1,
+                  "peer_nbma_address": "10.202.0.170",
+                  "peer_tunnel_address": "10.253.0.2",
+                  "state": "NHRP",
+                  "uptime": "48w0d"
+                }
+              ]
             },
             "type": "Spoke"
           }
@@ -118,60 +125,70 @@
           "Tunnel84": {
             "nhrp_peer_count": 1,
             "peers": {
-              "1": {
-                "attribute": "SC",
-                "entry_count": 1,
-                "peer_nbma_address": "172.30.84.1",
-                "peer_tunnel_address": "172.29.0.1",
-                "state": "NHRP",
-                "uptime": "never"
-              }
+              "172.29.0.1": [
+                {
+                  "attribute": "SC",
+                  "entry_count": 1,
+                  "peer_nbma_address": "172.30.84.1",
+                  "peer_tunnel_address": "172.29.0.1",
+                  "state": "NHRP",
+                  "uptime": "never"
+                }
+              ]
             },
             "type": "Spoke"
           },
           "Tunnel90": {
             "nhrp_peer_count": 3,
             "peers": {
-              "1": {
-                "attribute": "S",
-                "entry_count": 1,
-                "peer_nbma_address": "172.29.0.1",
-                "peer_tunnel_address": "172.30.90.1",
-                "state": "IKE",
-                "uptime": "3w5d"
-              },
-              "2": {
-                "attribute": "S",
-                "entry_count": 2,
-                "peer_nbma_address": "172.29.0.2",
-                "peer_tunnel_address": "172.30.90.2",
-                "state": "UP",
-                "uptime": "6d12h"
-              },
-              "3": {
-                "attribute": "S",
-                "entry_count": 2,
-                "peer_nbma_address": "172.29.0.2",
-                "peer_tunnel_address": "172.30.90.25",
-                "state": "UP",
-                "uptime": "6d12h"
-              },
-              "4": {
-                "attribute": "DT2",
-                "entry_count": 2,
-                "peer_nbma_address": "172.29.134.1",
-                "peer_tunnel_address": "172.30.72.72",
-                "state": "UP",
-                "uptime": "00:29:40"
-              },
-              "5": {
-                "attribute": "DT1",
-                "entry_count": 2,
-                "peer_nbma_address": "172.29.134.1",
-                "peer_tunnel_address": "172.30.72.72",
-                "state": "UP",
-                "uptime": "00:29:40"
-              }
+              "172.30.72.72": [
+                {
+                  "attribute": "DT2",
+                  "entry_count": 2,
+                  "peer_nbma_address": "172.29.134.1",
+                  "peer_tunnel_address": "172.30.72.72",
+                  "state": "UP",
+                  "uptime": "00:29:40"
+                },
+                {
+                  "attribute": "DT1",
+                  "entry_count": 2,
+                  "peer_nbma_address": "172.29.134.1",
+                  "peer_tunnel_address": "172.30.72.72",
+                  "state": "UP",
+                  "uptime": "00:29:40"
+                }
+              ],
+              "172.30.90.1": [
+                {
+                  "attribute": "S",
+                  "entry_count": 1,
+                  "peer_nbma_address": "172.29.0.1",
+                  "peer_tunnel_address": "172.30.90.1",
+                  "state": "IKE",
+                  "uptime": "3w5d"
+                }
+              ],
+              "172.30.90.2": [
+                {
+                  "attribute": "S",
+                  "entry_count": 2,
+                  "peer_nbma_address": "172.29.0.2",
+                  "peer_tunnel_address": "172.30.90.2",
+                  "state": "UP",
+                  "uptime": "6d12h"
+                }
+              ],
+              "172.30.90.25": [
+                {
+                  "attribute": "S",
+                  "entry_count": 2,
+                  "peer_nbma_address": "172.29.0.2",
+                  "peer_tunnel_address": "172.30.90.25",
+                  "state": "UP",
+                  "uptime": "6d12h"
+                }
+              ]
             },
             "type": "Spoke"
           }
@@ -186,22 +203,26 @@
           "Tunnel1": {
             "nhrp_peer_count": 2,
             "peers": {
-              "1": {
-                "attribute": "D",
-                "entry_count": 1,
-                "peer_nbma_address": "2001:DB8:1201::122",
-                "peer_tunnel_address": "192.2.1.122",
-                "state": "UP",
-                "uptime": "00:02:19"
-              },
-              "2": {
-                "attribute": "D",
-                "entry_count": 1,
-                "peer_nbma_address": "2001:DB8:1202::123",
-                "peer_tunnel_address": "192.3.1.123",
-                "state": "UP",
-                "uptime": "00:02:08"
-              }
+              "192.2.1.122": [
+                {
+                  "attribute": "D",
+                  "entry_count": 1,
+                  "peer_nbma_address": "2001:DB8:1201::122",
+                  "peer_tunnel_address": "192.2.1.122",
+                  "state": "UP",
+                  "uptime": "00:02:19"
+                }
+              ],
+              "192.3.1.123": [
+                {
+                  "attribute": "D",
+                  "entry_count": 1,
+                  "peer_nbma_address": "2001:DB8:1202::123",
+                  "peer_tunnel_address": "192.3.1.123",
+                  "state": "UP",
+                  "uptime": "00:02:08"
+                }
+              ]
             },
             "type": "Hub"
           }
