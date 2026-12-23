@@ -57,9 +57,15 @@ class Parameters(TypedDict, total=False):
     """One side (Local or Remote) of the MPLS / EVPN / SRv6 parameter table."""
 
     label: int
+    group_id: str
+    interface: str
     mtu: int
     control_word: str
     pw_type: str
+    vccv_cv_type: str
+    vccv_cv_type_names: list[str]
+    vccv_cc_type: str
+    vccv_cc_type_names: list[str]
     ac_id: int
     ce_id: int
     udx2: list[str]
@@ -255,6 +261,10 @@ class _Table:
         """Store one cell in *side* under the current key."""
         if self.key in _TABLE_LIST_KEYS:
             side.setdefault(self.key, []).append(text)
+        elif self.key.startswith("vccv_") and text.startswith("("):
+            # Each name of a VCCV type prints on its own line under the value.
+            if text != "(none)":
+                side.setdefault(f"{self.key}_names", []).append(text.strip("()"))
         elif self.key in _TABLE_INT_KEYS:
             side[self.key] = int(text)
         else:
