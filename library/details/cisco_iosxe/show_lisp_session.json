@@ -185,6 +185,55 @@
           }
         }
       }
+    },
+    {
+      "name": "Session that was never up (trailing spaces may be missing)",
+      "input": "\nSessions for VRF default, total: 1, established: 0\nPeer            State      Up/Down        In/Out    Users\n10.0.0.31:4342  Down       never           0/0      2\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "total": 1,
+            "established": 0,
+            "peers": {
+              "10.0.0.31:4342": {
+                "inbound": 0,
+                "outbound": 0,
+                "state": "Down",
+                "up_down": "never",
+                "users": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Total higher than the number of printed sessions (trailing spaces may be missing)",
+      "input": "\nSessions for VRF default, total: 3, established: 2\nPeer            State      Up/Down        In/Out    Users\n10.0.0.31:4342  Up         00:01:34        6/4      4\n10.0.0.31:54797 Up         00:01:34        4/6      3\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "total": 3,
+            "established": 2,
+            "peers": {
+              "10.0.0.31:4342": {
+                "inbound": 6,
+                "outbound": 4,
+                "state": "Up",
+                "up_down": "00:01:34",
+                "users": 4
+              },
+              "10.0.0.31:54797": {
+                "inbound": 4,
+                "outbound": 6,
+                "state": "Up",
+                "up_down": "00:01:34",
+                "users": 3
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

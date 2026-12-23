@@ -20,6 +20,11 @@
                 "required": true,
                 "description": null
               },
+              "address_family": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "status": {
                 "type": "str",
                 "required": true,
@@ -137,6 +142,78 @@
               "3"
             ],
             "status": "UP(UP OR UP)"
+          }
+        }
+      }
+    },
+    {
+      "name": "OR group with one tracker down (trailing spaces may be missing)",
+      "input": "Tracker Name                     Element trackers name              Address Family   Status                       RTT in msec      Probe ID       \nHUGINN-TRK-GRP                   HUGINN-TRK-A, HUGINN-TRK-B         IPv4             UP(UP OR DOWN)               7, Timeout       5, 6\n",
+      "expected": {
+        "tracker_groups": {
+          "HUGINN-TRK-GRP": {
+            "element_trackers": [
+              "HUGINN-TRK-A",
+              "HUGINN-TRK-B"
+            ],
+            "status": "UP(UP OR DOWN)",
+            "rtt_in_msec": [
+              "7",
+              "Timeout"
+            ],
+            "probe_ids": [
+              5,
+              6
+            ],
+            "address_family": "IPv4"
+          }
+        }
+      }
+    },
+    {
+      "name": "AND group whose status is still up after a timeout (trailing spaces may be missing)",
+      "input": "Tracker Name                     Element trackers name              Address Family   Status                       RTT in msec      Probe ID       \nHUGINN-TRK-GRP                   HUGINN-TRK-A, HUGINN-TRK-B         IPv4             UP(UP AND UP)                5, Timeout       7, 8\n",
+      "expected": {
+        "tracker_groups": {
+          "HUGINN-TRK-GRP": {
+            "element_trackers": [
+              "HUGINN-TRK-A",
+              "HUGINN-TRK-B"
+            ],
+            "status": "UP(UP AND UP)",
+            "rtt_in_msec": [
+              "5",
+              "Timeout"
+            ],
+            "probe_ids": [
+              7,
+              8
+            ],
+            "address_family": "IPv4"
+          }
+        }
+      }
+    },
+    {
+      "name": "AND group with one tracker down (trailing spaces may be missing)",
+      "input": "Tracker Name                     Element trackers name              Address Family   Status                       RTT in msec      Probe ID       \nHUGINN-TRK-GRP                   HUGINN-TRK-A, HUGINN-TRK-B         IPv4             DOWN(UP AND DOWN)            4, Timeout       7, 8\n",
+      "expected": {
+        "tracker_groups": {
+          "HUGINN-TRK-GRP": {
+            "element_trackers": [
+              "HUGINN-TRK-A",
+              "HUGINN-TRK-B"
+            ],
+            "status": "DOWN(UP AND DOWN)",
+            "rtt_in_msec": [
+              "4",
+              "Timeout"
+            ],
+            "probe_ids": [
+              7,
+              8
+            ],
+            "address_family": "IPv4"
           }
         }
       }

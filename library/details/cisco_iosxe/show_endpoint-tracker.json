@@ -37,12 +37,12 @@
                       },
                       "probe_id": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "next_hop": {
                         "type": "str",
-                        "required": true,
+                        "required": false,
                         "description": null
                       }
                     }
@@ -84,6 +84,38 @@
                 "probe_id": 1,
                 "rtt_msec": 1,
                 "status": "UP"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Tracker group that is up (trailing spaces may be missing)",
+      "input": "Interface                        Record Name            Status          Address Family   RTT in msecs    Probe ID   Next Hop       \nGigabitEthernet1                 HUGINN-TRK-GRP         Up              IPv4              -               -          -\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "trackers": {
+              "HUGINN-TRK-GRP": {
+                "status": "UP",
+                "address_family": "IPv4"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Tracker group that is down (trailing spaces may be missing)",
+      "input": "Interface                        Record Name            Status          Address Family   RTT in msecs    Probe ID   Next Hop       \nGigabitEthernet1                 HUGINN-TRK-GRP         Down            IPv4              -               -          -\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "trackers": {
+              "HUGINN-TRK-GRP": {
+                "status": "DOWN",
+                "address_family": "IPv4"
               }
             }
           }
