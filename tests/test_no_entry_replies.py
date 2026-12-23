@@ -1,6 +1,7 @@
 """Whole replies captured from devices where the feature has nothing to report.
 
-IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a.
+IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the NVE headings, whose release
+and blank lines were not recorded.
 """
 
 import time
@@ -10,6 +11,35 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "ios-xr",
+        "show lldp",
+        FeatureNotEnabledError,
+        "Wed Dec 23 16:10:45.846 UTC\n% LLDP is not enabled\n",
+    ),
+    (
+        "ios-xe",
+        "show nve vni",
+        EmptyOutputError,
+        "Interface  VNI        Multicast-group  VNI state  Mode  BD    cfg vrf"
+        "                      \n",
+    ),
+    (
+        "ios-xe",
+        "show nve vni",
+        EmptyOutputError,
+        "Interface  VNI        Multicast-group  VNI state  Mode  VLAN  cfg vrf"
+        "                      \n",
+    ),
+    (
+        "ios-xe",
+        "show nve peers",
+        EmptyOutputError,
+        "'M' - MAC entry download flag  'A' - Adjacency download flag\n"
+        "'4' - IPv4 flag  '6' - IPv6 flag\n"
+        "Interface  VNI      Type Peer-IP          RMAC/Num_RTs   eVNI     "
+        "state flags UP time\n",
+    ),
     (
         "ios-xr",
         "show hsrp",
