@@ -98,6 +98,26 @@
           }
         }
       }
+    },
+    {
+      "name": "Active RP in duplex mode with every line indented",
+      "input": " Active RP\n Operating in duplex mode\n Redundancy state: ACTIVE\n Peer redundancy state: STANDBY HOT\n Checkpoint peer ready\n Checkpoint messages enabled\n ISSU negotiation complete\n ISSU versions compatible\n\n Routing Process \"ospf 50\" with ID 2.200.1.2\n NSR configured\n Checkpoint message sequence number: 12358\n Standby synchronization state: synchronized\n Bulk sync operations:  1\n Next sync check time:  20:29:44.061 IST Thu Oct 6 2022\n LSA Count: 60, Checksum Sum 0x001DF372",
+      "expected": {
+        "rp_role": "Active RP",
+        "operating_mode": "duplex",
+        "redundancy_state": "ACTIVE",
+        "peer_redundancy_state": "STANDBY HOT",
+        "checkpoint_peer_status": "ready",
+        "checkpoint_messages": "enabled",
+        "issu_negotiation": "complete",
+        "issu_versions": "compatible",
+        "processes": {
+          "50": {
+            "router_id": "2.200.1.2",
+            "nsr_status": "configured"
+          }
+        }
+      }
     }
   ]
 }
