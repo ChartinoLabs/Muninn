@@ -21,6 +21,7 @@ class Ipv6InterfaceEntryWithNulls(TypedDict):
 
     status: str
     line_protocol: str
+    description: str | None
     ipv6_status: str | None
     link_local_address: str | None
     link_local_flags: str | None

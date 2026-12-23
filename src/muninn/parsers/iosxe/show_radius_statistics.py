@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     )
 
 CounterLabel = Annotated[str, SchemaDoc("RADIUS counter label.")]
+SourcePort = Annotated[str, SchemaDoc("Source port.")]
 
 
 class RadiusTripleCounter(TypedDict):
@@ -36,7 +37,7 @@ class ShowRadiusStatisticsResult(TypedDict):
     single_counters: NotRequired[dict[CounterLabel, str]]
     source_port_range: NotRequired[str]
     source_port_span: NotRequired[list[str]]
-    last_source_port_identifier: NotRequired[list[str]]
+    last_source_port_identifiers: NotRequired[dict[SourcePort, str]]
     elapsed_since_clear: NotRequired[str]
 
 
@@ -70,26 +71,26 @@ def _triple_row(auth: str, acct: str, both: str) -> RadiusTripleCounter:
 class _RadiusAcc:
     """Mutable state for RADIUS statistics parse."""
 
-    __slots__ = ("triple", "single", "meta", "expect_port_slash")
+    __slots__ = ("triple", "single", "meta", "last_ports", "expect_port_slash")
 
     def __init__(self) -> None:
         self.triple: dict[str, RadiusTripleCounter] = {}
         self.single: dict[str, str] = {}
         self.meta: dict[str, object] = {}
+        self.last_ports: dict[str, str] = {}
         self.expect_port_slash = False
 
     def feed(self, line: str) -> None:
-        s = line.rstrip()
-        if not s.strip():
+        s = line.strip()
+        if not s:
             return
-        if self.expect_port_slash:
-            self._feed_port_slash(s)
+        if self.expect_port_slash and self._feed_port_slash(s):
+            return
+        if self._feed_source_range(s):
             return
         if self._feed_triple(s):
             return
         if self._feed_single(s):
-            return
-        if self._feed_source_range(s):
             return
         if self._feed_span(s):
             return
@@ -134,11 +135,13 @@ class _RadiusAcc:
         self.expect_port_slash = True
         return True
 
-    def _feed_port_slash(self, s: str) -> None:
-        ps = _PORT_SLASH_RE.match(s.strip())
+    def _feed_port_slash(self, s: str) -> bool:
+        ps = _PORT_SLASH_RE.match(s)
         if ps:
-            self.meta["last_source_port_identifier"] = (ps.group(1), ps.group(2))
-        self.expect_port_slash = False
+            self.last_ports[ps.group(1)] = ps.group(2)
+        else:
+            self.expect_port_slash = False
+        return bool(ps)
 
     def _feed_elapsed(self, s: str) -> None:
         el = _ELAPSED_RE.match(s)
@@ -160,9 +163,8 @@ class _RadiusAcc:
         if "source_port_span" in self.meta:
             span = cast(tuple[str, str], self.meta["source_port_span"])
             out["source_port_span"] = [span[0], span[1]]
-        if "last_source_port_identifier" in self.meta:
-            ports = cast(tuple[str, str], self.meta["last_source_port_identifier"])
-            out["last_source_port_identifier"] = [ports[0], ports[1]]
+        if self.last_ports:
+            out["last_source_port_identifiers"] = self.last_ports
         return cast(ShowRadiusStatisticsResult, out)
 
 

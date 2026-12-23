@@ -16,6 +16,7 @@ class ExporterWithNulls(TypedDict):
     destination_type: str | None
     destination_ip_address: str | None
     source_ip_address: str | None
+    source_interface: str | None
     transport_protocol: str | None
     destination_port: int | None
     source_port: int | None

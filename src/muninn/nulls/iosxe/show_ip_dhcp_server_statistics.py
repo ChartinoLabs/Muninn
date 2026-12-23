@@ -9,7 +9,7 @@ from muninn.schema import SchemaDoc
 
 
 class ShowIpDhcpServerStatisticsResultWithNulls(TypedDict):
-    """Server counters, message counts by direction, and DHCP-DPM counters."""
+    """Server, message, DHCP-DPM and port-based allocation counters."""
 
     counters: (
         dict[
@@ -41,6 +41,18 @@ class ShowIpDhcpServerStatisticsResultWithNulls(TypedDict):
                 str,
                 SchemaDoc(
                     text="DHCP-DPM counter name in lowercase with words separated by underscores."
+                ),
+            ],
+            int,
+        ]
+        | None
+    )
+    port_based_allocation: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Port-based allocation counter name in lowercase with words separated by underscores."
                 ),
             ],
             int,

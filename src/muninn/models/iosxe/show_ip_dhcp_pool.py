@@ -32,6 +32,7 @@ class PoolModel(MuninnModel):
     total_addresses: int | None = None
     leased_addresses: int | None = None
     excluded_addresses: int | None = None
+    pending_event: str | None = None
     subnet_count: int | None = None
     ranges: (
         dict[

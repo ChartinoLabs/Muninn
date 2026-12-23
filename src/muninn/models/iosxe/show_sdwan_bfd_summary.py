@@ -17,6 +17,8 @@ class ShowSdwanBfdSummaryModel(MuninnModel):
     sessions_max: int
     sessions_flap: int
     poll_interval: int
+    sessions_up_suspended: int | None = None
+    sessions_down_suspended: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

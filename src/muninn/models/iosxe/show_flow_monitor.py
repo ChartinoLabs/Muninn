@@ -18,6 +18,7 @@ class CacheModel(MuninnModel):
     size_entries: int | None = None
     inactive_timeout_seconds: int | None = None
     active_timeout_seconds: int | None = None
+    trans_end_aging: str | None = None
 
 
 class MonitorModel(MuninnModel):

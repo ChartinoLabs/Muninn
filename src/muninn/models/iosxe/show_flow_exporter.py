@@ -18,6 +18,7 @@ class ExporterModel(MuninnModel):
     destination_type: str | None = None
     destination_ip_address: str | None = None
     source_ip_address: str | None = None
+    source_interface: str | None = None
     transport_protocol: str | None = None
     destination_port: int | None = None
     source_port: int | None = None

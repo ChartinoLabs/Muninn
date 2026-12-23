@@ -37,7 +37,9 @@ class ShowRadiusStatisticsModel(MuninnModel):
     ) = None
     source_port_range: str | None = None
     source_port_span: list[str] | None = None
-    last_source_port_identifier: list[str] | None = None
+    last_source_port_identifiers: (
+        dict[Annotated[str, SchemaDoc(text="Source port.")], str] | None
+    ) = None
     elapsed_since_clear: str | None = None
 
     @classmethod

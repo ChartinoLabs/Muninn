@@ -32,6 +32,7 @@ class Ipv6InterfaceEntry(TypedDict):
 
     status: str
     line_protocol: str
+    description: NotRequired[str]
     ipv6_status: NotRequired[str]
     link_local_address: NotRequired[str]
     link_local_flags: NotRequired[str]
@@ -126,6 +127,7 @@ _INT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 
 # Lines with a single string value
 _STR_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"^\s*Description:\s+(?P<v>.+?)\s*$"), "description"),
     (re.compile(r'^\s*VPN Routing/Forwarding\s+"(?P<v>[^"]+)"\s*$'), "vrf"),
     (re.compile(r"^\s*ICMP redirects are (?P<v>.+?)\s*$"), "icmp_redirects"),
     (re.compile(r"^\s*ICMP unreachables are (?P<v>.+?)\s*$"), "icmp_unreachables"),

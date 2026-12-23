@@ -28,6 +28,7 @@ class PoolWithNulls(TypedDict):
     total_addresses: int | None
     leased_addresses: int | None
     excluded_addresses: int | None
+    pending_event: str | None
     subnet_count: int | None
     ranges: (
         dict[
