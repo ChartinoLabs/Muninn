@@ -17,7 +17,7 @@ class EndpointTrackerStaticRouteRowModel(MuninnModel):
 
     tracker_name: str
     status: str
-    rtt_msec: int
+    rtt_msec: int | None = None
     probe_id: int
 
 

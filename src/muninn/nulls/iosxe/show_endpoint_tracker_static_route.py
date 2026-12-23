@@ -13,7 +13,7 @@ class EndpointTrackerStaticRouteRowWithNulls(TypedDict):
 
     tracker_name: str
     status: str
-    rtt_msec: int
+    rtt_msec: int | None
     probe_id: int
 
 
