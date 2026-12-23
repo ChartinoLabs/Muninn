@@ -26,11 +26,8 @@ class DmvpnInterfaceEntryWithNulls(TypedDict):
     nhrp_peer_count: int | None
     peers: (
         dict[
-            Annotated[
-                str,
-                SchemaDoc(text="Peer row number within the interface, starting at 1."),
-            ],
-            DmvpnPeerEntryWithNulls,
+            Annotated[str, SchemaDoc(text="Peer's tunnel IP address.")],
+            list[DmvpnPeerEntryWithNulls],
         ]
         | None
     )
