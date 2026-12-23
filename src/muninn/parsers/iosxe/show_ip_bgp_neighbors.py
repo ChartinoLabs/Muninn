@@ -518,6 +518,7 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 @register(OS.CISCO_IOSXE, "show bgp neighbors")
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")
+@register(OS.CISCO_IOS, "show ip bgp neighbors")
 @register(OS.CISCO_IOS, "show ip bgp vpnv4 all neighbors")
 class ShowIpBgpNeighborsParser(
     BaseParser["ShowIpBgpNeighborsResult", "ShowIpBgpNeighborsResultWithNulls"]
