@@ -2,185 +2,41 @@
   "os": "cisco_ios",
   "command": "show ip bgp vpnv4 all neighbors",
   "schema": {
-    "name": "ShowIpBgpNeighborsResult",
+    "name": "ShowBgpAllNeighborsResult",
     "fields": {
-      "neighbors": {
+      "vrfs": {
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Neighbor's IP address.",
+          "key_description": "VRF name or `default` when no VRF name is shown.",
           "value": {
-            "name": "NeighborEntry",
+            "name": "VrfEntry",
             "fields": {
-              "remote_as": {
-                "type": "int",
-                "required": true,
-                "description": null
-              },
-              "local_as": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "link_type": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "vrf": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "description": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "peer_group": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "bgp_version": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "router_id": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "bgp_state": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "state_duration": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "hold_time": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "keepalive_interval": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "last_read": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "last_write": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "message_stats": {
-                "type": {
-                  "name": "MessageStats",
-                  "fields": {
-                    "opens_sent": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "opens_rcvd": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "notifications_sent": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "notifications_rcvd": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "updates_sent": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "updates_rcvd": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "keepalives_sent": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "keepalives_rcvd": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "route_refresh_sent": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "route_refresh_rcvd": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "total_sent": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    },
-                    "total_rcvd": {
-                      "type": "int",
-                      "required": false,
-                      "description": null
-                    }
-                  }
-                },
-                "required": false,
-                "description": null
-              },
-              "connections_established": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "connections_dropped": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "last_reset": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "address_families": {
+              "neighbors": {
                 "type": {
                   "type": "dict",
                   "key": "str",
-                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "key_description": "Neighbor's IP address.",
                   "value": {
-                    "name": "AddressFamilyInfo",
+                    "name": "NeighborSession",
                     "fields": {
-                      "table_version": {
+                      "remote_as": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "local_as": {
                         "type": "int",
                         "required": false,
                         "description": null
                       },
-                      "neighbor_version": {
-                        "type": "int",
+                      "link_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
                         "required": false,
                         "description": null
                       },
@@ -189,66 +45,106 @@
                         "required": false,
                         "description": null
                       },
-                      "inbound_soft_reconfig": {
-                        "type": "bool",
+                      "bgp_version": {
+                        "type": "int",
                         "required": false,
                         "description": null
                       },
-                      "community_attr_sent": {
-                        "type": "bool",
+                      "router_id": {
+                        "type": "str",
                         "required": false,
                         "description": null
                       },
-                      "prefix_activity": {
+                      "bgp_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state_duration": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "hold_time": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "keepalive_interval": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_read": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_write": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "message_stats": {
                         "type": {
-                          "name": "PrefixActivity",
+                          "name": "MessageStats",
                           "fields": {
-                            "prefixes_current_sent": {
+                            "opens_sent": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "prefixes_current_rcvd": {
+                            "opens_rcvd": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "prefixes_total_sent": {
+                            "notifications_sent": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "prefixes_total_rcvd": {
+                            "notifications_rcvd": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "implicit_withdraw_sent": {
+                            "updates_sent": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "implicit_withdraw_rcvd": {
+                            "updates_rcvd": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "explicit_withdraw_sent": {
+                            "keepalives_sent": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "explicit_withdraw_rcvd": {
+                            "keepalives_rcvd": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "used_as_bestpath": {
+                            "route_refresh_sent": {
                               "type": "int",
                               "required": false,
                               "description": null
                             },
-                            "used_as_multipath": {
+                            "route_refresh_rcvd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "total_sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "total_rcvd": {
                               "type": "int",
                               "required": false,
                               "description": null
@@ -257,31 +153,144 @@
                         },
                         "required": false,
                         "description": null
+                      },
+                      "connections_established": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "connections_dropped": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family, such as `IPv4 Unicast`.",
+                          "value": {
+                            "name": "AddressFamilyInfo",
+                            "fields": {
+                              "table_version": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "neighbor_version": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "peer_group": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "inbound_soft_reconfig": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "community_attr_sent": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefix_activity": {
+                                "type": {
+                                  "name": "PrefixActivity",
+                                  "fields": {
+                                    "prefixes_current_sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "prefixes_current_rcvd": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "prefixes_total_sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "prefixes_total_rcvd": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "implicit_withdraw_sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "implicit_withdraw_rcvd": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "explicit_withdraw_sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "explicit_withdraw_rcvd": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "used_as_bestpath": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "used_as_multipath": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "local_host": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "foreign_host": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "foreign_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
                 },
-                "required": false,
-                "description": null
-              },
-              "local_host": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "local_port": {
-                "type": "int",
-                "required": false,
-                "description": null
-              },
-              "foreign_host": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "foreign_port": {
-                "type": "int",
-                "required": false,
+                "required": true,
                 "description": null
               }
             }
@@ -297,60 +306,304 @@
       "name": "Single VPNv4 BGP neighbor in Established state with VRF and local AS",
       "input": "BGP neighbor is 10.255.11.4,  vrf VRF11,  remote AS 65514,  local AS 65534, external link\n  BGP version 4, remote router ID 10.255.255.6\n  BGP state = Established, up for 2w6d\n  Last read 00:00:54, last write 00:00:35, hold time is 180, keepalive interval is 60 seconds\n  Neighbor sessions:\n    1 active, is not multisession capable (disabled)\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    Four-octets ASN Capability: advertised and received\n    Address family IPv4 Unicast: advertised and received\n    Enhanced Refresh Capability: advertised and received\n    Multisession Capability:\n    Stateful switchover support enabled: NO for session 1\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n\n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                1          2\n    Keepalives:         32792      32803\n    Route Refresh:          0          0\n    Total:              32794      32808\n  Do log neighbor state changes (via global configuration)\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: VPNv4 Unicast\n  Translates address family IPv4 Unicast for VRF VRF11\n  Session: 10.255.11.4\n  BGP table version 2399, neighbor version 2399/0\n  Output queue size : 0\n  Index 4, Advertise bit 0\n  4 update-group member\n  Inbound soft reconfiguration allowed\n  Community attribute sent to this neighbor\n  Extended-community attribute sent to this neighbor\n  Inbound path policy configured\n  Outbound path policy configured\n  Route map for incoming advertisements is BGP_IN\n  Route map for outgoing advertisements is BGP_OUT\n  Slow-peer detection is disabled\n  Slow-peer split-update-group dynamic is disabled\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               0          1 (Consumes 272 bytes)\n    Prefixes Total:                 0          1\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n    Used as secondary:            n/a          0\n    Saved (soft-reconfig):        n/a          1 (Consumes 136 bytes)\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Other Policies:                       1        n/a\n    Total:                                1          0\n  Number of NLRIs in the update sent: max 0, min 0\n  Last detected as dynamic slow peer: never\n  Dynamic slow peer recovered: never\n  Refresh Epoch: 2\n  Last Sent Refresh Start-of-rib: never\n  Last Sent Refresh End-of-rib: never\n  Last Received Refresh Start-of-rib: 2w6d\n  Last Received Refresh End-of-rib: 2w6d\n  Refresh-In took 0 seconds\n                                       Sent       Rcvd\n        Refresh activity:              ----       ----\n          Refresh Start-of-RIB          0          1\n          Refresh End-of-RIB            0          1\n\n  Address tracking is enabled, the RIB does have a route to 10.255.11.4\n  Route to peer address reachability Up: 1; Down: 0\n    Last notification 2w6d\n  Connections established 1; dropped 0\n  Last reset never\n  External BGP neighbor configured for connected checks (single-hop no-disable-connected-check)\n  Interface associated: Tunnel11 (peering address in same link)\n  Transport(tcp) path-mtu-discovery is enabled\n  Graceful-Restart is disabled\n  SSO is disabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0\nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\nLocal host: 10.255.11.204, Local port: 33514\nForeign host: 10.255.11.4, Foreign port: 179\nConnection tableid (VRF): 3\nMaximum output segment queue size: 50\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x4AE0695D1):\nTimer          Starts    Wakeups            Next\nRetrans         32804         10             0x0\nTimeWait            0          0             0x0\nAckHold         32805      32223             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger      1781782    1781781     0x4AE069986\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 2115004957  snduna: 2115628086  sndnxt: 2115628086\nirs: 3296319032  rcvnxt: 3296942468\n\nsndwnd:  15700  scale:      0  maxrcvwnd:  16384\nrcvwnd:  15396  scale:      0  delrcvwnd:    988\n\nSRTT: 1000 ms, RTTO: 1003 ms, RTV: 3 ms, KRTT: 0 ms\nminRTT: 22 ms, maxRTT: 1000 ms, ACK hold: 200 ms\nuptime: 1788576610 ms, Sent idletime: 35652 ms, Receive idletime: 35428 ms\nStatus Flags: active open\nOption Flags: VRF id set, nagle, path mtu capable\nIP Precedence value : 6\n\nDatagrams (max data segment is 1360 bytes):\nRcvd: 65496 (out of order: 0), with data: 32806, total data bytes: 623435\nSent: 65477 (retransmit: 10, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 32794, total data bytes: 623128\n\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\nTCP Semaphore      0x7F1747D2ACD0  FREE\n",
       "expected": {
-        "neighbors": {
-          "10.255.11.4": {
-            "remote_as": 65514,
-            "link_type": "external",
-            "bgp_version": 4,
-            "router_id": "10.255.255.6",
-            "bgp_state": "Established",
-            "hold_time": 180,
-            "keepalive_interval": 60,
-            "last_read": "00:00:54",
-            "last_write": "00:00:35",
-            "message_stats": {
-              "opens_sent": 1,
-              "opens_rcvd": 1,
-              "notifications_sent": 0,
-              "notifications_rcvd": 0,
-              "updates_sent": 1,
-              "updates_rcvd": 2,
-              "keepalives_sent": 32792,
-              "keepalives_rcvd": 32803,
-              "route_refresh_sent": 0,
-              "route_refresh_rcvd": 0,
-              "total_sent": 32794,
-              "total_rcvd": 32808
-            },
-            "connections_established": 1,
-            "connections_dropped": 0,
-            "address_families": {
-              "VPNv4 Unicast": {
-                "table_version": 2399,
-                "neighbor_version": 2399,
-                "inbound_soft_reconfig": true,
-                "community_attr_sent": true,
-                "prefix_activity": {
-                  "prefixes_current_sent": 0,
-                  "prefixes_current_rcvd": 1,
-                  "prefixes_total_sent": 0,
-                  "prefixes_total_rcvd": 1,
-                  "implicit_withdraw_sent": 0,
-                  "implicit_withdraw_rcvd": 0,
-                  "explicit_withdraw_sent": 0,
-                  "explicit_withdraw_rcvd": 0,
-                  "used_as_bestpath": 0,
-                  "used_as_multipath": 0
-                }
+        "vrfs": {
+          "VRF11": {
+            "neighbors": {
+              "10.255.11.4": {
+                "remote_as": 65514,
+                "link_type": "external",
+                "local_as": 65534,
+                "bgp_version": 4,
+                "router_id": "10.255.255.6",
+                "bgp_state": "Established",
+                "state_duration": "2w6d",
+                "last_read": "00:00:54",
+                "last_write": "00:00:35",
+                "hold_time": 180,
+                "keepalive_interval": 60,
+                "message_stats": {
+                  "opens_sent": 1,
+                  "opens_rcvd": 1,
+                  "notifications_sent": 0,
+                  "notifications_rcvd": 0,
+                  "updates_sent": 1,
+                  "updates_rcvd": 2,
+                  "keepalives_sent": 32792,
+                  "keepalives_rcvd": 32803,
+                  "route_refresh_sent": 0,
+                  "route_refresh_rcvd": 0,
+                  "total_sent": 32794,
+                  "total_rcvd": 32808
+                },
+                "address_families": {
+                  "VPNv4 Unicast": {
+                    "table_version": 2399,
+                    "neighbor_version": 2399,
+                    "inbound_soft_reconfig": true,
+                    "community_attr_sent": true,
+                    "prefix_activity": {
+                      "prefixes_current_sent": 0,
+                      "prefixes_current_rcvd": 1,
+                      "prefixes_total_sent": 0,
+                      "prefixes_total_rcvd": 1,
+                      "implicit_withdraw_sent": 0,
+                      "implicit_withdraw_rcvd": 0,
+                      "explicit_withdraw_sent": 0,
+                      "explicit_withdraw_rcvd": 0,
+                      "used_as_bestpath": 0,
+                      "used_as_multipath": 0
+                    }
+                  }
+                },
+                "connections_established": 1,
+                "connections_dropped": 0,
+                "local_host": "10.255.11.204",
+                "local_port": 33514,
+                "foreign_host": "10.255.11.4",
+                "foreign_port": 179
               }
-            },
-            "vrf": "VRF11",
-            "local_as": 65534,
-            "state_duration": "2w6d",
-            "local_host": "10.255.11.204",
-            "local_port": 33514,
-            "foreign_host": "10.255.11.4",
-            "foreign_port": 179
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "One neighbor address in two VRFs, and a route reflector in the global table",
+      "input": "BGP neighbor is 10.0.6.1,  vrf Client_A,  remote AS 65004, external link\n Description: CE-A3\n  BGP version 4, remote router ID 10.0.6.1\n  BGP state = Established, up for 00:07:24\n  Last read 00:00:23, last write 00:00:16, hold time is 180, keepalive interval is 60 seconds\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    New ASN Capability: advertised\n    Address family IPv4 Unicast: advertised and received\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n    \n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                3          1\n    Keepalives:             9         10\n    Route Refresh:          0          0\n    Total:                 13         12\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: VPNv4 Unicast\n  Translates address family IPv4 Unicast for VRF Client_A\n  BGP table version 11, neighbor version 11/0\n  Output queue size : 0\n  Index 1, Offset 0, Mask 0x2\n  1 update-group member\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               3          1 (Consumes 68 bytes)\n    Prefixes Total:                 3          1\n    Implicit Withdraw:              1          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          1\n    Used as multipath:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 1, min 1\n\n  Address tracking is enabled, the RIB does have a route to 10.0.6.1\n  Connections established 1; dropped 0\n  Last reset never\n  Transport(tcp) path-mtu-discovery is enabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0            \nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\nLocal host: 10.0.6.2, Local port: 30500\nForeign host: 10.0.6.1, Foreign port: 179\nConnection tableid (VRF): 1\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x90E7C):\nTimer          Starts    Wakeups            Next\nRetrans            12          0             0x0\nTimeWait            0          0             0x0\nAckHold            11          8             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0         0xB6D88\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss:  454763278  snduna:  454763644  sndnxt:  454763644     sndwnd:  16019\nirs: 4096799984  rcvnxt: 4096800272  rcvwnd:      16097  delrcvwnd:    287\n\nSRTT: 241 ms, RTTO: 726 ms, RTV: 485 ms, KRTT: 0 ms\nminRTT: 16 ms, maxRTT: 312 ms, ACK hold: 200 ms\nStatus Flags: active open\nOption Flags: VRF id set, nagle, path mtu capable\nIP Precedence value : 6\n\nDatagrams (max data segment is 1460 bytes):\nRcvd: 21 (out of order: 0), with data: 12, total data bytes: 287\nSent: 23 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 13, total data bytes: 365\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\n\nBGP neighbor is 10.0.6.1,  vrf Client_B,  remote AS 65003, external link\n Description: CE-B2\n  BGP version 4, remote router ID 10.0.6.1\n  BGP state = Established, up for 00:07:54\n  Last read 00:00:53, last write 00:00:16, hold time is 180, keepalive interval is 60 seconds\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    New ASN Capability: advertised\n    Address family IPv4 Unicast: advertised and received\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n    \n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                1          1\n    Keepalives:             9         10\n    Route Refresh:          0          0\n    Total:                 11         12\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: VPNv4 Unicast\n  Translates address family IPv4 Unicast for VRF Client_B\n  BGP table version 11, neighbor version 11/0\n  Output queue size : 0\n  Index 2, Offset 0, Mask 0x4\n  2 update-group member\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               1          1 (Consumes 68 bytes)\n    Prefixes Total:                 1          1\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          1\n    Used as multipath:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Bestpath from this peer:              1        n/a\n    Total:                                1          0\n  Number of NLRIs in the update sent: max 1, min 1\n\n  Address tracking is enabled, the RIB does have a route to 10.0.6.1\n  Connections established 1; dropped 0\n  Last reset never\n  Transport(tcp) path-mtu-discovery is enabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0            \nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\nLocal host: 10.0.6.2, Local port: 38510\nForeign host: 10.0.6.1, Foreign port: 179\nConnection tableid (VRF): 2\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x90F14):\nTimer          Starts    Wakeups            Next\nRetrans            12          1             0x0\nTimeWait            0          0             0x0\nAckHold            10          8             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0         0xAF7A8\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 4039253373  snduna: 4039253645  sndnxt: 4039253645     sndwnd:  16113\nirs: 3275336347  rcvnxt: 3275336635  rcvwnd:      16097  delrcvwnd:    287\n\nSRTT: 223 ms, RTTO: 850 ms, RTV: 627 ms, KRTT: 0 ms\nminRTT: 16 ms, maxRTT: 316 ms, ACK hold: 200 ms\nStatus Flags: active open\nOption Flags: VRF id set, nagle, path mtu capable\nIP Precedence value : 6\n\nDatagrams (max data segment is 1460 bytes):\nRcvd: 21 (out of order: 0), with data: 12, total data bytes: 287\nSent: 21 (retransmit: 1, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 11, total data bytes: 271\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\n\nBGP neighbor is 10.1.6.1,  vrf Client_A,  remote AS 65004, external link\n Description: CE-A2\n  BGP version 4, remote router ID 10.1.6.1\n  BGP state = Established, up for 00:07:31\n  Last read 00:00:31, last write 00:00:16, hold time is 180, keepalive interval is 60 seconds\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    New ASN Capability: advertised\n    Address family IPv4 Unicast: advertised and received\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n    \n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                3          1\n    Keepalives:             9         10\n    Route Refresh:          0          0\n    Total:                 13         12\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: VPNv4 Unicast\n  Translates address family IPv4 Unicast for VRF Client_A\n  BGP table version 11, neighbor version 11/0\n  Output queue size : 0\n  Index 1, Offset 0, Mask 0x2\n  1 update-group member\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               3          1 (Consumes 68 bytes)\n    Prefixes Total:                 3          1\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          1\n    Used as multipath:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 1, min 1\n\n  Address tracking is enabled, the RIB does have a route to 10.1.6.1\n  Connections established 1; dropped 0\n  Last reset never\n  Transport(tcp) path-mtu-discovery is enabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0            \nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 1\nLocal host: 10.1.6.2, Local port: 61424\nForeign host: 10.1.6.1, Foreign port: 179\nConnection tableid (VRF): 1\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x90FAC):\nTimer          Starts    Wakeups            Next\nRetrans            14          1             0x0\nTimeWait            0          0             0x0\nAckHold            11          8             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            1          0         0xB51A8\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 4243366446  snduna: 4243366812  sndnxt: 4243366812     sndwnd:  16019\nirs: 1010749841  rcvnxt: 1010750129  rcvwnd:      16097  delrcvwnd:    287\n\nSRTT: 241 ms, RTTO: 726 ms, RTV: 485 ms, KRTT: 0 ms\nminRTT: 12 ms, maxRTT: 312 ms, ACK hold: 200 ms\nStatus Flags: active open\nOption Flags: VRF id set, nagle, path mtu capable\nIP Precedence value : 6\n\nDatagrams (max data segment is 1460 bytes):\nRcvd: 23 (out of order: 0), with data: 12, total data bytes: 287\nSent: 23 (retransmit: 1, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 13, total data bytes: 365\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\n\nBGP neighbor is 10.10.10.2,  remote AS 65000, internal link\n Description: Peering with Route Reflector\n  BGP version 4, remote router ID 10.10.10.2\n  BGP state = Established, up for 00:09:16\n  Last read 00:00:15, last write 00:00:22, hold time is 180, keepalive interval is 60 seconds\n  Neighbor capabilities:\n    Route refresh: advertised and received(new)\n    New ASN Capability: advertised\n    Address family IPv4 Unicast: advertised and received\n    Address family VPNv4 Unicast: advertised and received\n  Message statistics:\n    InQ depth is 0\n    OutQ depth is 0\n    \n                         Sent       Rcvd\n    Opens:                  1          1\n    Notifications:          0          0\n    Updates:                3          5\n    Keepalives:             9         11\n    Route Refresh:          0          0\n    Total:                 13         17\n  Default minimum time between advertisement runs is 0 seconds\n\n For address family: IPv4 Unicast\n  BGP table version 1, neighbor version 1/0\n  Output queue size : 0\n  Index 1, Offset 0, Mask 0x2\n  1 update-group member\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               0          0\n    Prefixes Total:                 0          0\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          0\n    Used as multipath:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    Total:                                0          0\n  Number of NLRIs in the update sent: max 0, min 0\n\n For address family: VPNv4 Unicast\n  BGP table version 11, neighbor version 11/0\n  Output queue size : 0\n  Index 3, Offset 0, Mask 0x8\n  3 update-group member\n  Community attribute sent to this neighbor\n                                 Sent       Rcvd\n  Prefix activity:               ----       ----\n    Prefixes Current:               3          2 (Consumes 136 bytes)\n    Prefixes Total:                 3          2\n    Implicit Withdraw:              0          0\n    Explicit Withdraw:              0          0\n    Used as bestpath:             n/a          2\n    Used as multipath:            n/a          0\n\n                                   Outbound    Inbound\n  Local Policy Denied Prefixes:    --------    -------\n    ORIGINATOR loop:                    n/a          3\n    Bestpath from this peer:              4        n/a\n    Total:                                4          3\n  Number of NLRIs in the update sent: max 1, min 1\n\n  Address tracking is enabled, the RIB does have a route to 10.10.10.2\n  Connections established 1; dropped 0\n  Last reset never\n  Transport(tcp) path-mtu-discovery is enabled\nConnection state is ESTAB, I/O status: 1, unread input bytes: 0            \nConnection is ECN Disabled, Mininum incoming TTL 0, Outgoing TTL 255\nLocal host: 10.10.10.6, Local port: 179\nForeign host: 10.10.10.2, Foreign port: 14109\nConnection tableid (VRF): 0\n\nEnqueued packets for retransmit: 0, input: 0  mis-ordered: 0 (0 bytes)\n\nEvent Timers (current time is 0x9107C):\nTimer          Starts    Wakeups            Next\nRetrans            14          0             0x0\nTimeWait            0          0             0x0\nAckHold            16         14             0x0\nSendWnd             0          0             0x0\nKeepAlive           0          0             0x0\nGiveUp              0          0             0x0\nPmtuAger            0          0             0x0\nDeadWait            0          0             0x0\nLinger              0          0             0x0\nProcessQ            0          0             0x0\n\niss: 2040572907  snduna: 2040573422  sndnxt: 2040573422     sndwnd:  15870\nirs: 1111912154  rcvnxt: 1111912957  rcvwnd:      16124  delrcvwnd:    260\n\nSRTT: 254 ms, RTTO: 619 ms, RTV: 365 ms, KRTT: 0 ms\nminRTT: 8 ms, maxRTT: 300 ms, ACK hold: 200 ms\nStatus Flags: passive open, gen tcbs\nOption Flags: nagle, path mtu capable\nIP Precedence value : 6\n\nDatagrams (max data segment is 536 bytes):\nRcvd: 28 (out of order: 0), with data: 17, total data bytes: 802\nSent: 29 (retransmit: 0, fastretransmit: 0, partialack: 0, Second Congestion: 0), with data: 13, total data bytes: 514\n Packets received in fast path: 0, fast processed: 0, slow path: 0\n fast lock acquisition failures: 0, slow path: 0\n",
+      "expected": {
+        "vrfs": {
+          "Client_A": {
+            "neighbors": {
+              "10.0.6.1": {
+                "remote_as": 65004,
+                "link_type": "external",
+                "description": "CE-A3",
+                "bgp_version": 4,
+                "router_id": "10.0.6.1",
+                "bgp_state": "Established",
+                "state_duration": "00:07:24",
+                "last_read": "00:00:23",
+                "last_write": "00:00:16",
+                "hold_time": 180,
+                "keepalive_interval": 60,
+                "message_stats": {
+                  "opens_sent": 1,
+                  "opens_rcvd": 1,
+                  "notifications_sent": 0,
+                  "notifications_rcvd": 0,
+                  "updates_sent": 3,
+                  "updates_rcvd": 1,
+                  "keepalives_sent": 9,
+                  "keepalives_rcvd": 10,
+                  "route_refresh_sent": 0,
+                  "route_refresh_rcvd": 0,
+                  "total_sent": 13,
+                  "total_rcvd": 12
+                },
+                "address_families": {
+                  "VPNv4 Unicast": {
+                    "table_version": 11,
+                    "neighbor_version": 11,
+                    "prefix_activity": {
+                      "prefixes_current_sent": 3,
+                      "prefixes_current_rcvd": 1,
+                      "prefixes_total_sent": 3,
+                      "prefixes_total_rcvd": 1,
+                      "implicit_withdraw_sent": 1,
+                      "implicit_withdraw_rcvd": 0,
+                      "explicit_withdraw_sent": 0,
+                      "explicit_withdraw_rcvd": 0,
+                      "used_as_bestpath": 1,
+                      "used_as_multipath": 0
+                    }
+                  }
+                },
+                "connections_established": 1,
+                "connections_dropped": 0,
+                "local_host": "10.0.6.2",
+                "local_port": 30500,
+                "foreign_host": "10.0.6.1",
+                "foreign_port": 179
+              },
+              "10.1.6.1": {
+                "remote_as": 65004,
+                "link_type": "external",
+                "description": "CE-A2",
+                "bgp_version": 4,
+                "router_id": "10.1.6.1",
+                "bgp_state": "Established",
+                "state_duration": "00:07:31",
+                "last_read": "00:00:31",
+                "last_write": "00:00:16",
+                "hold_time": 180,
+                "keepalive_interval": 60,
+                "message_stats": {
+                  "opens_sent": 1,
+                  "opens_rcvd": 1,
+                  "notifications_sent": 0,
+                  "notifications_rcvd": 0,
+                  "updates_sent": 3,
+                  "updates_rcvd": 1,
+                  "keepalives_sent": 9,
+                  "keepalives_rcvd": 10,
+                  "route_refresh_sent": 0,
+                  "route_refresh_rcvd": 0,
+                  "total_sent": 13,
+                  "total_rcvd": 12
+                },
+                "address_families": {
+                  "VPNv4 Unicast": {
+                    "table_version": 11,
+                    "neighbor_version": 11,
+                    "prefix_activity": {
+                      "prefixes_current_sent": 3,
+                      "prefixes_current_rcvd": 1,
+                      "prefixes_total_sent": 3,
+                      "prefixes_total_rcvd": 1,
+                      "implicit_withdraw_sent": 0,
+                      "implicit_withdraw_rcvd": 0,
+                      "explicit_withdraw_sent": 0,
+                      "explicit_withdraw_rcvd": 0,
+                      "used_as_bestpath": 1,
+                      "used_as_multipath": 0
+                    }
+                  }
+                },
+                "connections_established": 1,
+                "connections_dropped": 0,
+                "local_host": "10.1.6.2",
+                "local_port": 61424,
+                "foreign_host": "10.1.6.1",
+                "foreign_port": 179
+              }
+            }
+          },
+          "Client_B": {
+            "neighbors": {
+              "10.0.6.1": {
+                "remote_as": 65003,
+                "link_type": "external",
+                "description": "CE-B2",
+                "bgp_version": 4,
+                "router_id": "10.0.6.1",
+                "bgp_state": "Established",
+                "state_duration": "00:07:54",
+                "last_read": "00:00:53",
+                "last_write": "00:00:16",
+                "hold_time": 180,
+                "keepalive_interval": 60,
+                "message_stats": {
+                  "opens_sent": 1,
+                  "opens_rcvd": 1,
+                  "notifications_sent": 0,
+                  "notifications_rcvd": 0,
+                  "updates_sent": 1,
+                  "updates_rcvd": 1,
+                  "keepalives_sent": 9,
+                  "keepalives_rcvd": 10,
+                  "route_refresh_sent": 0,
+                  "route_refresh_rcvd": 0,
+                  "total_sent": 11,
+                  "total_rcvd": 12
+                },
+                "address_families": {
+                  "VPNv4 Unicast": {
+                    "table_version": 11,
+                    "neighbor_version": 11,
+                    "prefix_activity": {
+                      "prefixes_current_sent": 1,
+                      "prefixes_current_rcvd": 1,
+                      "prefixes_total_sent": 1,
+                      "prefixes_total_rcvd": 1,
+                      "implicit_withdraw_sent": 0,
+                      "implicit_withdraw_rcvd": 0,
+                      "explicit_withdraw_sent": 0,
+                      "explicit_withdraw_rcvd": 0,
+                      "used_as_bestpath": 1,
+                      "used_as_multipath": 0
+                    }
+                  }
+                },
+                "connections_established": 1,
+                "connections_dropped": 0,
+                "local_host": "10.0.6.2",
+                "local_port": 38510,
+                "foreign_host": "10.0.6.1",
+                "foreign_port": 179
+              }
+            }
+          },
+          "default": {
+            "neighbors": {
+              "10.10.10.2": {
+                "remote_as": 65000,
+                "link_type": "internal",
+                "description": "Peering with Route Reflector",
+                "bgp_version": 4,
+                "router_id": "10.10.10.2",
+                "bgp_state": "Established",
+                "state_duration": "00:09:16",
+                "last_read": "00:00:15",
+                "last_write": "00:00:22",
+                "hold_time": 180,
+                "keepalive_interval": 60,
+                "message_stats": {
+                  "opens_sent": 1,
+                  "opens_rcvd": 1,
+                  "notifications_sent": 0,
+                  "notifications_rcvd": 0,
+                  "updates_sent": 3,
+                  "updates_rcvd": 5,
+                  "keepalives_sent": 9,
+                  "keepalives_rcvd": 11,
+                  "route_refresh_sent": 0,
+                  "route_refresh_rcvd": 0,
+                  "total_sent": 13,
+                  "total_rcvd": 17
+                },
+                "address_families": {
+                  "IPv4 Unicast": {
+                    "table_version": 1,
+                    "neighbor_version": 1,
+                    "prefix_activity": {
+                      "prefixes_current_sent": 0,
+                      "prefixes_current_rcvd": 0,
+                      "prefixes_total_sent": 0,
+                      "prefixes_total_rcvd": 0,
+                      "implicit_withdraw_sent": 0,
+                      "implicit_withdraw_rcvd": 0,
+                      "explicit_withdraw_sent": 0,
+                      "explicit_withdraw_rcvd": 0,
+                      "used_as_bestpath": 0,
+                      "used_as_multipath": 0
+                    }
+                  },
+                  "VPNv4 Unicast": {
+                    "table_version": 11,
+                    "neighbor_version": 11,
+                    "community_attr_sent": true,
+                    "prefix_activity": {
+                      "prefixes_current_sent": 3,
+                      "prefixes_current_rcvd": 2,
+                      "prefixes_total_sent": 3,
+                      "prefixes_total_rcvd": 2,
+                      "implicit_withdraw_sent": 0,
+                      "implicit_withdraw_rcvd": 0,
+                      "explicit_withdraw_sent": 0,
+                      "explicit_withdraw_rcvd": 0,
+                      "used_as_bestpath": 2,
+                      "used_as_multipath": 0
+                    }
+                  }
+                },
+                "connections_established": 1,
+                "connections_dropped": 0,
+                "local_host": "10.10.10.6",
+                "local_port": 179,
+                "foreign_host": "10.10.10.2",
+                "foreign_port": 14109
+              }
+            }
           }
         }
       }
