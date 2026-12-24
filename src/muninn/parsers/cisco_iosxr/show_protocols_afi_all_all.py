@@ -1,11 +1,25 @@
 """Parse IOS-XR show protocols afi-all all."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._cli_lines import Lines, check_new, placeholder
+from muninn.parsers.cisco_iosxr._protocols_rip_eigrp import (
+    Eigrp,
+    Rip,
+    read_eigrp,
+    read_interfaces,
+    read_rip,
+)
 from muninn.parsers.cisco_iosxr.show_protocols import (
     Area,
     Protocol,
@@ -28,6 +42,7 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_protocols_afi_all_all import ResultWithNulls
 
 LevelName = Annotated[str, SchemaDoc("IS-IS level, such as Level-2.")]
+LspLevel = Annotated[str, SchemaDoc("IS-IS level, such as level-2.")]
 
 
 class Source(TypedDict):
@@ -39,11 +54,12 @@ class Source(TypedDict):
 
 
 class Family(TypedDict):
-    """BGP distances and optional neighbor table."""
+    """BGP distances, sourced networks and optional neighbor table."""
 
     external_distance: int
     internal_distance: int
     local_distance: int
+    sourced_networks: NotRequired[list[str]]
     routing_information_sources: NotRequired[dict[NeighborAddress, Source]]
 
 
@@ -77,12 +93,14 @@ class Level(TypedDict):
     metric_style_generate: NotRequired[str]
     metric_style_accept: NotRequired[str]
     metric: int
-    ispf_status: str
+    ispf_status: NotRequired[str]
+    te_status: NotRequired[str]
 
 
 class Topology(TypedDict):
     """IS-IS topology and redistribution settings."""
 
+    rib_status: NotRequired[str]
     levels: NotRequired[dict[LevelName, Level]]
     redistributed_protocols: NotRequired[list[str]]
     distance: int
@@ -100,13 +118,25 @@ class Isis(TypedDict):
     """IS-IS process, topologies, and interfaces."""
 
     system_id: str
-    instance_id: int
+    hostname: NotRequired[str]
+    instance_id: NotRequired[int]
+    multi_instance_id: NotRequired[int]
     is_levels: str
     manual_area_addresses: NotRequired[list[str]]
     routing_area_addresses: NotRequired[list[str]]
+    job_id: NotRequired[int]
+    pid: NotRequired[int]
+    respawn_count: NotRequired[int]
+    started: NotRequired[str]
+    null0_ready: NotRequired[str]
+    lsp_mtu: NotRequired[int]
+    lsp_full: NotRequired[dict[LspLevel, str]]
     non_stop_forwarding: NotRequired[str]
     most_recent_startup_mode: NotRequired[str]
     te_connection_status: NotRequired[str]
+    xtc_connection_status: NotRequired[str]
+    overload_bit: NotRequired[str]
+    maximum_metric: NotRequired[str]
     topologies: NotRequired[dict[AddressFamily, Topology]]
     srlb_start: NotRequired[int]
     srlb_end: NotRequired[int]
@@ -115,9 +145,29 @@ class Isis(TypedDict):
 
 
 class Result(TypedDict):
-    """Routing protocols keyed by printed name and process or autonomous system."""
+    """Protocols keyed by printed name and process, and RIP, which prints no process."""
 
-    protocols: dict[Protocol, dict[RoutingProcess, Bgp | Ospf | Isis]]
+    protocols: NotRequired[
+        dict[Protocol, dict[RoutingProcess, Bgp | Ospf | Isis | Eigrp]]
+    ]
+    rip: NotRequired[Rip]
+
+
+_NEIGHBOR = rf"{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:.]+"
+_NO_EIGRP_FAMILY = (
+    r"% IPv[46]-EIGRP: Address family not configured in VRF \S+ of EIGRP \S+\."
+)
+# The start of the section after the current one.
+_NEXT_SECTION = r"Routing Protocol\b|\S+ Router:|% "
+
+
+def _networks(lines: Lines) -> list[str]:
+    networks: list[str] = []
+    while network := lines.take(r"[\da-fA-F:.]+/\d+.*"):
+        if network[0] in networks:
+            raise ValueError(network[0])
+        networks.append(network[0])
+    return networks
 
 
 def _family(lines: Lines) -> Family:
@@ -127,10 +177,12 @@ def _family(lines: Lines) -> Family:
         internal_distance=int(distance[2]),
         local_distance=int(distance[3]),
     )
+    if lines.take("Sourced Networks:") and (networks := _networks(lines)):
+        family["sourced_networks"] = networks
     if lines.take("Routing Information Sources:"):
         lines.require(r"Neighbor\s+State/Last update received\s+NSR-State\s+GR-Enabled")
         sources: dict[str, Source] = {}
-        while row := lines.take(rf"({IPV4_ADDRESS})\s+(.+?)\s+(\S+)\s+(\S+)"):
+        while row := lines.take(rf"({_NEIGHBOR})\s+(.+?)\s+(\S+)\s+(\S+)"):
             check_new(sources, row[1], row[0])
             source: Source = {}
             if not placeholder(row[2]):
@@ -166,9 +218,7 @@ def _redistribution(lines: Lines) -> dict[str, Redistribution]:
     sources: dict[str, Redistribution] = {}
     if lines.take("None"):
         return sources
-    while lines.line and not re.match(
-        r"Area |Routing Protocol |\S+ Router:", lines.line
-    ):
+    while lines.line and not re.match(rf"Area |{_NEXT_SECTION}", lines.line):
         row = lines.require(r"(\S+)(?: ((?!with\b)\S+))?(?: with metric (\d+))?")
         if row[2]:
             processes = sources.setdefault(row[1], {}).setdefault("processes", {})
@@ -184,13 +234,7 @@ def _area(lines: Lines) -> Area:
     area: Area = {}
     if te := lines.take(r"MPLS/TE (.+)"):
         area["mpls_te"] = te[1]
-    interfaces: list[str] = []
-    while row := lines.take(INTERFACE_NAME):
-        name = canonical_interface_name(row[0], os=OS.CISCO_IOSXR)
-        if name in interfaces:
-            raise ValueError(row[0])
-        interfaces.append(name)
-    if interfaces:
+    if interfaces := read_interfaces(lines):
         area["interfaces"] = interfaces
     return area
 
@@ -230,24 +274,32 @@ def _addresses(lines: Lines) -> list[str]:
     return addresses
 
 
+def _level(lines: Lines) -> Level:
+    style = lines.take(r"Metric style \(generate/accept\): ([^/]+)/(.+)")
+    level = Level(metric=int(lines.require(r"Metric: (\d+)")[1]))
+    if style:
+        level.update(metric_style_generate=style[1], metric_style_accept=style[2])
+    if ispf := lines.take(r"ISPF status: (.+)"):
+        level["ispf_status"] = ispf[1]
+    if te := lines.take(r"TE (.+)"):
+        level["te_status"] = te[1]
+    return level
+
+
 def _topology(lines: Lines) -> Topology:
+    rib = lines.take(r"Rib (.+)")
     levels: dict[str, Level] = {}
     while header := lines.take(r"Level-\d+"):
         check_new(levels, header[0], header[0])
-        style = lines.take(r"Metric style \(generate/accept\): ([^/]+)/(.+)")
-        level = Level(
-            metric=int(lines.require(r"Metric: (\d+)")[1]),
-            ispf_status=lines.require(r"ISPF status: (.+)")[1],
-        )
-        if style:
-            level.update(metric_style_generate=style[1], metric_style_accept=style[2])
-        levels[header[0]] = level
+        levels[header[0]] = _level(lines)
     empty = lines.take("No protocols redistributed")
     distance = lines.require(r"Distance: (\d+)")
     passive = lines.require(r"Advertise Passive Interface Prefixes Only: (.+)")
     topology = Topology(
         distance=int(distance[1]), advertise_passive_interface_prefixes_only=passive[1]
     )
+    if rib:
+        topology["rib_status"] = rib[1]
     if levels:
         topology["levels"] = levels
     if empty:
@@ -258,7 +310,7 @@ def _topology(lines: Lines) -> Topology:
 def _isis_tables(lines: Lines, result: Isis) -> None:
     if lines.take("Topologies supported by IS-IS:"):
         while family := lines.take(
-            r"(?!SRLB |SRGB |Routing Protocol |Interfaces supported |\S+ Router:)"
+            rf"(?!SRLB |SRGB |Interfaces supported |{_NEXT_SECTION})"
             r"(\S+ .+)"
         ):
             topologies = result.setdefault("topologies", {})
@@ -268,7 +320,7 @@ def _isis_tables(lines: Lines, result: Isis) -> None:
         result.update(srlb_start=int(block[1]), srlb_end=int(block[2]))
     if srgb := lines.take(r"SRGB (.+)"):
         result["srgb"] = srgb[1]
-    if lines.take("Interfaces supported by IS-IS:"):
+    if lines.take(r"Interfaces supported by IS-IS(?: \S+)?:"):
         while row := lines.take(
             rf"({INTERFACE_NAME}) is ([^(]+?)(?: \((.+) in configuration\))?"
         ):
@@ -281,31 +333,85 @@ def _isis_tables(lines: Lines, result: Isis) -> None:
             interfaces[name] = entry
 
 
+_ISIS_NUMBERS = {
+    "Instance Id": "instance_id",
+    "Multi-Instance Id": "multi_instance_id",
+    "Job Id": "job_id",
+    "PID": "pid",
+    "Respawn count": "respawn_count",
+    "LSP MTU": "lsp_mtu",
+}
+_ISIS_TEXT = {
+    "System Id": "system_id",
+    "Hostname": "hostname",
+    "IS Levels": "is_levels",
+    "Started": "started",
+    "Null0 ready": "null0_ready",
+    "Non-stop forwarding": "non_stop_forwarding",
+    "Most recent startup mode": "most_recent_startup_mode",
+    "TE connection status": "te_connection_status",
+    "XTC connection status": "xtc_connection_status",
+    "Overload Bit": "overload_bit",
+    "Maximum Metric": "maximum_metric",
+}
+_ISIS_ADDRESSES = {
+    "Manual area address(es)": "manual_area_addresses",
+    "Routing for area address(es)": "routing_area_addresses",
+}
+
+
+def _isis_property(lines: Lines) -> tuple[str, object] | None:
+    """Read one labelled value; releases print different labels."""
+    label = lines.line.partition(":")[0]
+    prefix = re.escape(label)
+    if field := _ISIS_NUMBERS.get(label):
+        return field, int(lines.require(rf"{prefix}: (\d+)")[1])
+    if field := _ISIS_TEXT.get(label):
+        return field, lines.require(rf"{prefix}: (.+)")[1]
+    if field := _ISIS_ADDRESSES.get(label):
+        lines.require(rf"{prefix}:")
+        return field, _addresses(lines)
+    if label == "LSP Full":
+        full = lines.require(r"LSP Full: (level-\d: \S+(?:, level-\d: \S+)*)")[1]
+        return "lsp_full", dict(pair.split(": ") for pair in full.split(", "))
+    return None
+
+
 def _isis(lines: Lines) -> Isis:
-    result = Isis(
-        system_id=lines.require(r"System Id: (\S+)")[1],
-        instance_id=int(lines.require(r"Instance Id: (\d+)")[1]),
-        is_levels=lines.require(r"IS Levels: (.+)")[1],
-    )
-    if lines.take(r"Manual area address\(es\):") and (manual := _addresses(lines)):
-        result["manual_area_addresses"] = manual
-    if lines.take(r"Routing for area address\(es\):") and (
-        routing := _addresses(lines)
-    ):
-        result["routing_area_addresses"] = routing
-    if nsf := lines.take(r"Non-stop forwarding: (.+)"):
-        result["non_stop_forwarding"] = nsf[1]
-    if startup := lines.take(r"Most recent startup mode: (.+)"):
-        result["most_recent_startup_mode"] = startup[1]
-    if te := lines.take(r"TE connection status: (.+)"):
-        result["te_connection_status"] = te[1]
+    fields: dict[str, object] = {}
+    line = lines.line
+    while item := _isis_property(lines):
+        check_new(fields, item[0], line)
+        if item[1] != []:
+            fields[item[0]] = item[1]
+        line = lines.line
+    if not {"system_id", "is_levels"} <= fields.keys():
+        raise ValueError(lines.line or "Missing IS-IS system ID or levels")
+    result = cast(Isis, fields)
     _isis_tables(lines, result)
     return result
 
 
+def _process(lines: Lines, header: re.Match[str]) -> Bgp | Ospf | Isis | Eigrp:
+    if header["isis"]:
+        return _isis(lines)
+    if header["eigrp"]:
+        return read_eigrp(lines)
+    if lines.line.startswith("Router Id:"):
+        return _ospf(lines)
+    return _bgp(lines)
+
+
+_PROCESS = (
+    r'Routing Protocol "?(?P<name>[^\s:]+) (?P<id>[^"\s]+)"?'
+    r"|Routing Protocol: (?P<eigrp>EIGRP), instance (?P<instance>\S+)"
+    r"|(?P<isis>\S+) Router: (?P<router>\S+)"
+)
+
+
 @register(OS.CISCO_IOSXR, "show protocols afi-all all")
 class ShowProtocolsAfiAllAllParser(BaseParser[Result, "ResultWithNulls"]):
-    """Read BGP, OSPF, OSPFv3, and IS-IS routing information."""
+    """Read BGP, RIP, IS-IS, OSPF, EIGRP, and OSPFv3 routing information."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
@@ -313,21 +419,20 @@ class ShowProtocolsAfiAllAllParser(BaseParser[Result, "ResultWithNulls"]):
     def parse(cls, output: str) -> Result:
         """Read the process heading before consuming each protocol section."""
         lines = Lines(output)
-        result = Result(protocols={})
+        result = Result()
         while lines.line:
-            header = lines.require(
-                r'Routing Protocol "?(\S+) ([^"\s]+)"?|(\S+) Router: (\S+)'
-            )
-            name = header[1] or header[3]
-            process = header[2] or header[4]
-            processes = result["protocols"].setdefault(name, {})
+            if lines.take(_NO_EIGRP_FAMILY):
+                continue
+            if rip := lines.take("Routing Protocol RIP"):
+                check_new(result, "rip", rip[0])
+                result["rip"] = read_rip(lines)
+                continue
+            header = lines.require(_PROCESS)
+            name = header["name"] or header["eigrp"] or header["isis"]
+            process = header["id"] or header["instance"] or header["router"]
+            processes = result.setdefault("protocols", {}).setdefault(name, {})
             check_new(processes, process, header[0])
-            if header[3]:
-                processes[process] = _isis(lines)
-            elif lines.line.startswith("Router Id:"):
-                processes[process] = _ospf(lines)
-            else:
-                processes[process] = _bgp(lines)
-        if not result["protocols"]:
+            processes[process] = _process(lines, header)
+        if not result:
             raise ValueError("Missing routing protocols")
         return result

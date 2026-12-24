@@ -43,6 +43,7 @@ class Summary(TypedDict, total=False):
     table_state: str
     table_id: str
     rd_version: int
+    nexthop_route_policy: str
     main_routing_table_version: int
     nsr_initial_initsync_version: str
     nsr_issu_sync_group_versions: str
@@ -143,6 +144,9 @@ def _summary(lines: Lines) -> Summary:
         summary["table_id"] = table[1]
         if table[2]:
             summary["rd_version"] = int(table[2])
+    policy = lines.take(r"BGP table nexthop route policy:(?: (.+))?")
+    if policy and policy[1]:
+        summary["nexthop_route_policy"] = policy[1]
     if version := lines.take(r"BGP main routing table version (\d+)"):
         summary["main_routing_table_version"] = int(version[1])
     _speaker_summary(lines, summary)

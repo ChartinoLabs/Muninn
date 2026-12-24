@@ -21,11 +21,12 @@ class SourceModel(MuninnModel):
 
 
 class FamilyModel(MuninnModel):
-    """BGP distances and optional neighbor table."""
+    """BGP distances, sourced networks and optional neighbor table."""
 
     external_distance: int
     internal_distance: int
     local_distance: int
+    sourced_networks: list[str] | None = None
     routing_information_sources: (
         dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], SourceModel]
         | None
@@ -110,12 +111,14 @@ class LevelModel(MuninnModel):
     metric_style_generate: str | None = None
     metric_style_accept: str | None = None
     metric: int
-    ispf_status: str
+    ispf_status: str | None = None
+    te_status: str | None = None
 
 
 class TopologyModel(MuninnModel):
     """IS-IS topology and redistribution settings."""
 
+    rib_status: str | None = None
     levels: (
         dict[
             Annotated[str, SchemaDoc(text="IS-IS level, such as Level-2.")], LevelModel
@@ -138,13 +141,28 @@ class IsisModel(MuninnModel):
     """IS-IS process, topologies, and interfaces."""
 
     system_id: str
-    instance_id: int
+    hostname: str | None = None
+    instance_id: int | None = None
+    multi_instance_id: int | None = None
     is_levels: str
     manual_area_addresses: list[str] | None = None
     routing_area_addresses: list[str] | None = None
+    job_id: int | None = None
+    pid: int | None = None
+    respawn_count: int | None = None
+    started: str | None = None
+    null0_ready: str | None = None
+    lsp_mtu: int | None = None
+    lsp_full: (
+        dict[Annotated[str, SchemaDoc(text="IS-IS level, such as level-2.")], str]
+        | None
+    ) = None
     non_stop_forwarding: str | None = None
     most_recent_startup_mode: str | None = None
     te_connection_status: str | None = None
+    xtc_connection_status: str | None = None
+    overload_bit: str | None = None
+    maximum_metric: str | None = None
     topologies: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
@@ -160,18 +178,97 @@ class IsisModel(MuninnModel):
     ) = None
 
 
-class ShowProtocolsAfiAllAllModel(MuninnModel):
-    """Routing protocols keyed by printed name and process or autonomous system."""
+class EigrpFamilyModel(MuninnModel):
+    """EIGRP settings for one address family."""
 
-    protocols: dict[
-        Annotated[str, SchemaDoc(text="Routing protocol name.")],
+    default_networks_outgoing_updates: str | None = None
+    default_networks_incoming_updates: str | None = None
+    internal_distance: int | None = None
+    external_distance: int | None = None
+    maximum_paths: int | None = None
+    metric_weights: (
+        dict[Annotated[str, SchemaDoc(text="EIGRP metric weight, such as K1.")], int]
+        | None
+    ) = None
+    metric_rib_scale: int | None = None
+    metric_version: str | None = None
+    maximum_hopcount: int | None = None
+    maximum_metric_variance: int | None = None
+    nsf: str | None = None
+    nsf_route_hold_seconds: int | None = None
+    nsf_signal_seconds: int | None = None
+    nsf_converge_seconds: int | None = None
+    time_since_last_restart: str | None = None
+    sia_active_seconds: int | None = None
+    interfaces: list[str] | None = None
+
+
+class EigrpModel(MuninnModel):
+    """EIGRP instance."""
+
+    default_context_as: int
+    router_id: str
+    address_families: (
         dict[
-            Annotated[
-                str, SchemaDoc(text="Routing process ID or autonomous system number.")
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            EigrpFamilyModel,
+        ]
+        | None
+    ) = None
+
+
+class RipVrfModel(MuninnModel):
+    """RIP interface, route and path counts for one VRF."""
+
+    active: str
+    interfaces_configured: int
+    interfaces_active: int
+    routes: int
+    paths: int
+    updates_seconds: int
+
+
+class RipFamilyModel(MuninnModel):
+    """RIP totals for one address family."""
+
+    vrfs_configured: int | None = None
+    vrfs_active: int | None = None
+    routes_allocated: int | None = None
+    paths_allocated: int | None = None
+    oom_state: str | None = None
+    udp_socket_descriptor: int | None = None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RipVrfModel] | None = None
+
+
+class RipModel(MuninnModel):
+    """RIP address families."""
+
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            RipFamilyModel,
+        ]
+        | None
+    ) = None
+
+
+class ShowProtocolsAfiAllAllModel(MuninnModel):
+    """Protocols keyed by printed name and process, and RIP, which prints no process."""
+
+    protocols: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing protocol name.")],
+            dict[
+                Annotated[
+                    str,
+                    SchemaDoc(text="Routing process ID or autonomous system number."),
+                ],
+                BgpModel | OspfModel | IsisModel | EigrpModel,
             ],
-            BgpModel | OspfModel | IsisModel,
-        ],
-    ]
+        ]
+        | None
+    ) = None
+    rip: RipModel | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

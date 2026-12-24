@@ -17,11 +17,12 @@ class SourceWithNulls(TypedDict):
 
 
 class FamilyWithNulls(TypedDict):
-    """BGP distances and optional neighbor table."""
+    """BGP distances, sourced networks and optional neighbor table."""
 
     external_distance: int
     internal_distance: int
     local_distance: int
+    sourced_networks: list[str] | None
     routing_information_sources: (
         dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], SourceWithNulls]
         | None
@@ -106,12 +107,14 @@ class LevelWithNulls(TypedDict):
     metric_style_generate: str | None
     metric_style_accept: str | None
     metric: int
-    ispf_status: str
+    ispf_status: str | None
+    te_status: str | None
 
 
 class TopologyWithNulls(TypedDict):
     """IS-IS topology and redistribution settings."""
 
+    rib_status: str | None
     levels: (
         dict[
             Annotated[str, SchemaDoc(text="IS-IS level, such as Level-2.")],
@@ -135,13 +138,28 @@ class IsisWithNulls(TypedDict):
     """IS-IS process, topologies, and interfaces."""
 
     system_id: str
-    instance_id: int
+    hostname: str | None
+    instance_id: int | None
+    multi_instance_id: int | None
     is_levels: str
     manual_area_addresses: list[str] | None
     routing_area_addresses: list[str] | None
+    job_id: int | None
+    pid: int | None
+    respawn_count: int | None
+    started: str | None
+    null0_ready: str | None
+    lsp_mtu: int | None
+    lsp_full: (
+        dict[Annotated[str, SchemaDoc(text="IS-IS level, such as level-2.")], str]
+        | None
+    )
     non_stop_forwarding: str | None
     most_recent_startup_mode: str | None
     te_connection_status: str | None
+    xtc_connection_status: str | None
+    overload_bit: str | None
+    maximum_metric: str | None
     topologies: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
@@ -158,15 +176,94 @@ class IsisWithNulls(TypedDict):
     )
 
 
-class ResultWithNulls(TypedDict):
-    """Routing protocols keyed by printed name and process or autonomous system."""
+class EigrpFamilyWithNulls(TypedDict):
+    """EIGRP settings for one address family."""
 
-    protocols: dict[
-        Annotated[str, SchemaDoc(text="Routing protocol name.")],
+    default_networks_outgoing_updates: str | None
+    default_networks_incoming_updates: str | None
+    internal_distance: int | None
+    external_distance: int | None
+    maximum_paths: int | None
+    metric_weights: (
+        dict[Annotated[str, SchemaDoc(text="EIGRP metric weight, such as K1.")], int]
+        | None
+    )
+    metric_rib_scale: int | None
+    metric_version: str | None
+    maximum_hopcount: int | None
+    maximum_metric_variance: int | None
+    nsf: str | None
+    nsf_route_hold_seconds: int | None
+    nsf_signal_seconds: int | None
+    nsf_converge_seconds: int | None
+    time_since_last_restart: str | None
+    sia_active_seconds: int | None
+    interfaces: list[str] | None
+
+
+class EigrpWithNulls(TypedDict):
+    """EIGRP instance."""
+
+    default_context_as: int
+    router_id: str
+    address_families: (
         dict[
-            Annotated[
-                str, SchemaDoc(text="Routing process ID or autonomous system number.")
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            EigrpFamilyWithNulls,
+        ]
+        | None
+    )
+
+
+class RipVrfWithNulls(TypedDict):
+    """RIP interface, route and path counts for one VRF."""
+
+    active: str
+    interfaces_configured: int
+    interfaces_active: int
+    routes: int
+    paths: int
+    updates_seconds: int
+
+
+class RipFamilyWithNulls(TypedDict):
+    """RIP totals for one address family."""
+
+    vrfs_configured: int | None
+    vrfs_active: int | None
+    routes_allocated: int | None
+    paths_allocated: int | None
+    oom_state: str | None
+    udp_socket_descriptor: int | None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RipVrfWithNulls] | None
+
+
+class RipWithNulls(TypedDict):
+    """RIP address families."""
+
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            RipFamilyWithNulls,
+        ]
+        | None
+    )
+
+
+class ResultWithNulls(TypedDict):
+    """Protocols keyed by printed name and process, and RIP, which prints no process."""
+
+    protocols: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing protocol name.")],
+            dict[
+                Annotated[
+                    str,
+                    SchemaDoc(text="Routing process ID or autonomous system number."),
+                ],
+                BgpWithNulls | OspfWithNulls | IsisWithNulls | EigrpWithNulls,
             ],
-            BgpWithNulls | OspfWithNulls | IsisWithNulls,
-        ],
-    ]
+        ]
+        | None
+    )
+    rip: RipWithNulls | None

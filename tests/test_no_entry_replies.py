@@ -24,6 +24,12 @@ REPLIES = [
     ),
     (
         "ios-xr",
+        "show rip ipv6 interface",
+        EmptyOutputError,
+        "Thu Dec 24 19:23:37.921 UTC\n\nNo interfaces to show",
+    ),
+    (
+        "ios-xr",
         "show lpts pifib hardware police location 0/RP0/CPU0",
         EmptyOutputError,
         "Thu Dec 24 16:41:48.569 UTC\nThis command is only supported on LC\n",

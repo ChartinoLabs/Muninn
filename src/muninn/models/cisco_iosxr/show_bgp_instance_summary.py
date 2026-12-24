@@ -48,6 +48,7 @@ class SummaryModel(MuninnModel):
     table_state: str | None = None
     table_id: str | None = None
     rd_version: int | None = None
+    nexthop_route_policy: str | None = None
     main_routing_table_version: int | None = None
     nsr_initial_initsync_version: str | None = None
     nsr_issu_sync_group_versions: str | None = None
@@ -70,6 +71,7 @@ class VrfModel(MuninnModel):
     table_state: str | None = None
     table_id: str | None = None
     rd_version: int | None = None
+    nexthop_route_policy: str | None = None
     main_routing_table_version: int | None = None
     nsr_initial_initsync_version: str | None = None
     nsr_issu_sync_group_versions: str | None = None
