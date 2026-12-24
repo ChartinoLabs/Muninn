@@ -1,0 +1,399 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto session interface <interface> detail",
+  "schema": {
+    "name": "ShowCryptoSessionDetailResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Crypto peer's IP address.",
+          "value": {
+            "name": "CryptoSessionEntry",
+            "fields": {
+              "peer_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "peer_port": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "session_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fvrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "phase1_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "desc": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "username": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assigned_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "profile": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ivrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ike_sa": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local IKE endpoint's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Local IKE port number.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Remote IKE endpoint's IP address.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Remote IKE port number.",
+                        "value": {
+                          "name": "IkeSaEntry",
+                          "fields": {
+                            "local_address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "local_port": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "remote_address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "remote_port": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "sa_status": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "preceding_sa_statuses": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "version": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "capabilities": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "connid": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "lifetime": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ipsec_flow": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Access rule defining the IPsec flow.",
+                  "value": {
+                    "name": "IpsecFlowEntry",
+                    "fields": {
+                      "active_sas": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "origin": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "inbound": {
+                        "type": {
+                          "name": "FlowTraffic",
+                          "fields": {
+                            "packets": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "drops": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "lifetime_seconds": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "lifetime_kb": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "volume_rekey_disabled": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "outbound": {
+                        "type": {
+                          "type": "ref",
+                          "name": "FlowTraffic"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "counters": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPsec packet or error counter name.",
+                          "value": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "ip_mtu_idb": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_encaps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_encrypt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_digest": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_decaps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_decrypt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_verify": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_crypto_endpt": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_crypto_endpt": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "path_mtu": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ip_mtu": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_outbound_spi": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "inbound_esp_sas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "ESP security parameter index in hexadecimal.",
+                          "value": {
+                            "name": "IpsecSaEntry",
+                            "fields": {
+                              "spi": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "transform": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "in_use_settings": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "conn_id": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "flow_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "spi_decimal": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sibling_flags": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "remaining_key_lifetime": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "replay_detection_support": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "outbound_esp_sas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "ESP security parameter index in hexadecimal.",
+                          "value": {
+                            "type": "ref",
+                            "name": "IpsecSaEntry"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

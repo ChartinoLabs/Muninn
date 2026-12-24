@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show environment temperature all",
+  "schema": {
+    "name": "ShowEnvironmentTemperatureResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "SwitchTemperatureEntry",
+            "fields": {
+              "system_temperature": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "inlet": {
+                "type": {
+                  "name": "TemperatureSensorEntry",
+                  "fields": {
+                    "temperature_value": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "temperature_state": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "yellow_threshold": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "red_threshold": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "outlet": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureSensorEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "external": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "External temperature sensor number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TemperatureSensorEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "hotspot": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureSensorEntry"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "supervisor": {
+        "type": {
+          "name": "SupervisorTemperatureEntry",
+          "fields": {
+            "temperature_value": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "temperature_state": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "yellow_threshold": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "red_threshold": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "critical_threshold": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,78 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show etherchannel <group> summary",
+  "schema": {
+    "name": "ShowEtherchannelSummaryResult",
+    "fields": {
+      "num_channel_groups": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "num_aggregators": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "port_channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "name": "PortChannelEntry",
+            "fields": {
+              "port_channel": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "port_channel_status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "layer": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "MemberPort",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

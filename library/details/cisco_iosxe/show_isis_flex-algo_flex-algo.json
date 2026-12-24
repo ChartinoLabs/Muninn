@@ -1,0 +1,143 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis flex-algo <flex-algo>",
+  "schema": {
+    "name": "ShowIsisFlexAlgoResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Flex-Algo ID or `database` for the database summary.",
+            "value": {
+              "type": "union",
+              "options": [
+                {
+                  "name": "FlexAlgoDatabase",
+                  "fields": {
+                    "flex_algo_count": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "use_delay_metric_advertisement": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "delay_metric_levels": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "IS-IS level label, either `level-1` or `level-2`.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                {
+                  "name": "FlexAlgoDefinition",
+                  "fields": {
+                    "levels": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "IS-IS level label, either `level-1` or `level-2`.",
+                        "value": {
+                          "name": "FlexAlgoLevelDefinition",
+                          "fields": {
+                            "definition_priority": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "definition_source": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "definition_source_local": {
+                              "type": "bool",
+                              "required": true,
+                              "description": null
+                            },
+                            "definition_equal_to_local": {
+                              "type": "bool",
+                              "required": true,
+                              "description": null
+                            },
+                            "definition_metric_type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "definition_include_any_affinity": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "definition_include_all_affinity": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "definition_exclude_any_affinity": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "definition_flex_algo_prefix_metric": {
+                              "type": "bool",
+                              "required": true,
+                              "description": null
+                            },
+                            "disabled": {
+                              "type": "bool",
+                              "required": true,
+                              "description": null
+                            },
+                            "microloop_avoidance_timer_running": {
+                              "type": "bool",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "local_priority": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "frr_disabled": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "microloop_avoidance_disabled": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

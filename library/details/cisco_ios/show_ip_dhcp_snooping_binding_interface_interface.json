@@ -1,0 +1,74 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip dhcp snooping binding interface <interface>",
+  "schema": {
+    "name": "ShowIpSourceBindingResult",
+    "fields": {
+      "total_bindings": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "SourceBindingInterface",
+            "fields": {
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Client's MAC address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Client's IP address.",
+                      "value": {
+                        "name": "SourceBindingEntry",
+                        "fields": {
+                          "type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "lease": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                {
+                                  "type": "literal",
+                                  "values": [
+                                    "infinite"
+                                  ]
+                                }
+                              ]
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

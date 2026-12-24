@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show route ipv4 next-hop <next-hop>",
+  "schema": {
+    "name": "ShowRouteResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "Route",
+            "fields": {
+              "prefix": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mask": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_hops": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "RouteNextHop",
+                    "fields": {
+                      "next_hop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "nexthop_vrf": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "uptime": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "directly_connected": {
+                        "type": "bool",
+                        "required": true,
+                        "description": null
+                      },
+                      "is_backup": {
+                        "type": "bool",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "gateway_of_last_resort": {
+        "type": {
+          "name": "GatewayOfLastResort",
+          "fields": {
+            "next_hop": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "network": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

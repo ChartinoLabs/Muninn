@@ -1,0 +1,123 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mac address-table interface <interface>",
+  "schema": {
+    "name": "ShowMacAddressTableResult",
+    "fields": {
+      "mac_table": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address in lowercase.",
+            "value": {
+              "name": "MacTableRow",
+              "fields": {
+                "kind": {
+                  "type": {
+                    "type": "literal",
+                    "values": [
+                      "unicast",
+                      "multicast"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ports": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "primary": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "router": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "secure": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "age": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "learn": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "protocols": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Text after `Displaying entries from` without the trailing colon.",
+          "value": {
+            "name": "MacAddressTable",
+            "fields": {
+              "mac_table": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID, interface name, `all` for all VLANs or `none` when no VLAN is listed.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "MAC address in lowercase.",
+                    "value": {
+                      "type": "ref",
+                      "name": "MacTableRow"
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_mac_addresses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

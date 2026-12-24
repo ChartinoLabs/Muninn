@@ -1,0 +1,166 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show inventory raw",
+  "schema": {
+    "name": "ShowInventoryResult",
+    "fields": {
+      "inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory component name.",
+          "value": {
+            "name": "InventoryItem",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "additional_inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory component name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Serial number of another component with the same name.",
+            "value": {
+              "type": "ref",
+              "name": "InventoryItem"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Output of show inventory raw",
+      "input": "show inventory raw\nNAME: \"Chassis\", DESCR: \"IE-3100-8P2C Fixed Base Chassis-POE\"\nPID: IE-3100-8P2C      , VID: V00  , SN: FDO2912J66D\n\nNAME: \"Power Supply Bay 0\", DESCR: \"Power Supply Container\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Power Supply Module 0\", DESCR: \" Power Supply A\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Power Supply 0\", DESCR: \"Power Supply\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Power Supply Bay 1\", DESCR: \"Power Supply Container\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Power Supply Module 1\", DESCR: \" Power Supply B\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Power Supply 1\", DESCR: \"Power Supply\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Supervisor\", DESCR: \"IE3100 w/8GE Copper POE, 2GE Combo, Fixed system,Network Essentials\"\nPID: IE-3100-8P2C      , VID: V00  , SN: FDO2912J66D\n\nNAME: \"GigabitEthernet1/1 Container\", DESCR: \"GigabitEthernet Container\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/2 Container\", DESCR: \"GigabitEthernet Container\"\nPID:                   , VID:      , SN:            \n\nNAME: \"Slot 1 - Temp: LM90XXXX\", DESCR: \"Temp: LM90XXXX\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/3\", DESCR: \"GigabitEthernet1/3\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/4\", DESCR: \"GigabitEthernet1/4\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/5\", DESCR: \"GigabitEthernet1/5\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/6\", DESCR: \"GigabitEthernet1/6\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/7\", DESCR: \"GigabitEthernet1/7\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/8\", DESCR: \"GigabitEthernet1/8\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/9\", DESCR: \"GigabitEthernet1/9\"\nPID:                   , VID:      , SN:            \n\nNAME: \"GigabitEthernet1/10\", DESCR: \"GigabitEthernet1/10\"\nPID:                   , VID:      , SN:            \n\nNAME: \"AppGigabitEthernet1/1\", DESCR: \"AppGigabitEthernet1/1\"\nPID:                   , VID:      , SN:            \n\nNAME: \"cpu R0/0\", DESCR: \"CPU 0 of module R0\"\nPID:                   , VID:      , SN:\n",
+      "expected": {
+        "inventory": {
+          "Chassis": {
+            "name": "Chassis",
+            "description": "IE-3100-8P2C Fixed Base Chassis-POE",
+            "pid": "IE-3100-8P2C",
+            "vid": "V00",
+            "serial_number": "FDO2912J66D"
+          },
+          "Power Supply Bay 0": {
+            "name": "Power Supply Bay 0",
+            "description": "Power Supply Container"
+          },
+          "Power Supply Module 0": {
+            "name": "Power Supply Module 0",
+            "description": " Power Supply A"
+          },
+          "Power Supply 0": {
+            "name": "Power Supply 0",
+            "description": "Power Supply"
+          },
+          "Power Supply Bay 1": {
+            "name": "Power Supply Bay 1",
+            "description": "Power Supply Container"
+          },
+          "Power Supply Module 1": {
+            "name": "Power Supply Module 1",
+            "description": " Power Supply B"
+          },
+          "Power Supply 1": {
+            "name": "Power Supply 1",
+            "description": "Power Supply"
+          },
+          "Supervisor": {
+            "name": "Supervisor",
+            "description": "IE3100 w/8GE Copper POE, 2GE Combo, Fixed system,Network Essentials",
+            "pid": "IE-3100-8P2C",
+            "vid": "V00",
+            "serial_number": "FDO2912J66D"
+          },
+          "GigabitEthernet1/1 Container": {
+            "name": "GigabitEthernet1/1 Container",
+            "description": "GigabitEthernet Container"
+          },
+          "GigabitEthernet1/2 Container": {
+            "name": "GigabitEthernet1/2 Container",
+            "description": "GigabitEthernet Container"
+          },
+          "Slot 1 - Temp: LM90XXXX": {
+            "name": "Slot 1 - Temp: LM90XXXX",
+            "description": "Temp: LM90XXXX"
+          },
+          "GigabitEthernet1/3": {
+            "name": "GigabitEthernet1/3",
+            "description": "GigabitEthernet1/3"
+          },
+          "GigabitEthernet1/4": {
+            "name": "GigabitEthernet1/4",
+            "description": "GigabitEthernet1/4"
+          },
+          "GigabitEthernet1/5": {
+            "name": "GigabitEthernet1/5",
+            "description": "GigabitEthernet1/5"
+          },
+          "GigabitEthernet1/6": {
+            "name": "GigabitEthernet1/6",
+            "description": "GigabitEthernet1/6"
+          },
+          "GigabitEthernet1/7": {
+            "name": "GigabitEthernet1/7",
+            "description": "GigabitEthernet1/7"
+          },
+          "GigabitEthernet1/8": {
+            "name": "GigabitEthernet1/8",
+            "description": "GigabitEthernet1/8"
+          },
+          "GigabitEthernet1/9": {
+            "name": "GigabitEthernet1/9",
+            "description": "GigabitEthernet1/9"
+          },
+          "GigabitEthernet1/10": {
+            "name": "GigabitEthernet1/10",
+            "description": "GigabitEthernet1/10"
+          },
+          "AppGigabitEthernet1/1": {
+            "name": "AppGigabitEthernet1/1",
+            "description": "AppGigabitEthernet1/1"
+          },
+          "cpu R0/0": {
+            "name": "cpu R0/0",
+            "description": "CPU 0 of module R0"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip protocols vrf <vrf>",
+  "schema": {
+    "name": "ShowIpProtocolsResult",
+    "fields": {
+      "nsf_aware": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing protocol with its process name, process ID or AS number when shown.",
+          "value": {
+            "name": "ProtocolEntry",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "instance": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "output_delay_milliseconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "incoming_metric_offset": {
+                "type": {
+                  "name": "IncomingMetricOffset",
+                  "fields": {
+                    "offset": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "access_list": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "sending_updates_every_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "next_update_due_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "invalid_after_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hold_down_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flushed_after_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "default_redistribution_metric": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "area_border_router": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "as_boundary_router": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "number_of_areas": {
+                "type": {
+                  "name": "AreaCounts",
+                  "fields": {
+                    "total": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "normal": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "stub": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "nssa": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "redistributing": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "igp_synchronization": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "automatic_route_summarization": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "automatic_network_summarization": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "NeighborEntry",
+                    "fields": {
+                      "route_map": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "default_send_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "default_receive_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "RipInterfaceEntry",
+                    "fields": {
+                      "send_version": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "receive_version": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "triggered_rip": {
+                        "type": "bool",
+                        "required": true,
+                        "description": null
+                      },
+                      "key_chain": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "address_summarization": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "AddressSummary",
+                    "fields": {
+                      "interfaces": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "maximum_path": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "routing_for_networks": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ospf_networks": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 network address from the OSPF network statement.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Wildcard mask from the OSPF network statement.",
+                    "value": {
+                      "name": "OspfNetwork",
+                      "fields": {
+                        "area": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "routing_on_interfaces_configured_explicitly": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "passive_interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "routing_information_sources": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Routing information source from the Gateway column.",
+                  "value": {
+                    "name": "InformationSource",
+                    "fields": {
+                      "distance": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "last_update": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "distance": {
+                "type": {
+                  "name": "Distance",
+                  "fields": {
+                    "default": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "external": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "internal": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "local": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
