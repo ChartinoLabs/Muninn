@@ -21,6 +21,7 @@ class ShowPowerUsedResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, "show power used")
+@register(OS.CISCO_IOSXE, "show power used")
 class ShowPowerUsedParser(
     BaseParser[ShowPowerUsedResult, "ShowPowerUsedResultWithNulls"]
 ):

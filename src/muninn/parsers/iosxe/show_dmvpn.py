@@ -89,6 +89,7 @@ def _is_skip_line(line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show dmvpn")
+@register(OS.CISCO_IOS, "show dmvpn")
 class ShowDmvpnParser(BaseParser[ShowDmvpnResult, "ShowDmvpnResultWithNulls"]):
     """Parser for 'show dmvpn' command.
 

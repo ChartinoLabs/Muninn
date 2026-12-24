@@ -162,6 +162,7 @@ def _try_header(
 @register(OS.CISCO_IOSXE, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOSXE, "show ip access-lists")
 @register(OS.CISCO_IOSXE, "show access-lists")
+@register(OS.CISCO_IOSXE, "show access-list")
 class ShowAccessListsParser(
     BaseParser[ShowAccessListsResult, "ShowAccessListsResultWithNulls"]
 ):

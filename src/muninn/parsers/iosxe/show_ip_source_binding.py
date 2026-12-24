@@ -42,6 +42,7 @@ class ShowIpSourceBindingResult(TypedDict):
 @register(OS.CISCO_IOS, "show ip dhcp snooping binding")
 @register(OS.CISCO_IOSXE, "show ip dhcp snooping binding")
 @register(OS.CISCO_IOSXE, "show ip source binding")
+@register(OS.CISCO_IOS, "show ip source binding")
 class ShowIpSourceBindingParser(
     BaseParser[ShowIpSourceBindingResult, "ShowIpSourceBindingResultWithNulls"]
 ):

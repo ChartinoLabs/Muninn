@@ -42,6 +42,7 @@ def _match_field(line: str, result: dict[str, int]) -> None:
 
 
 @register(OS.CISCO_IOS, "show power supplies")
+@register(OS.CISCO_IOSXE, "show power supplies")
 class ShowPowerSuppliesParser(
     BaseParser[ShowPowerSuppliesResult, "ShowPowerSuppliesResultWithNulls"]
 ):

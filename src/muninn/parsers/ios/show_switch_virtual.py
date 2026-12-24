@@ -129,6 +129,7 @@ def _split_sections(lines: list[str]) -> list[list[str]]:
 
 
 @register(OS.CISCO_IOS, "show switch virtual")
+@register(OS.CISCO_IOSXE, "show switch virtual")
 class ShowSwitchVirtualParser(
     BaseParser[ShowSwitchVirtualResult, "ShowSwitchVirtualResultWithNulls"]
 ):

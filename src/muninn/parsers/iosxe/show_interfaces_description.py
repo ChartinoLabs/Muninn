@@ -36,6 +36,7 @@ class ShowInterfacesDescriptionResult(TypedDict):
 
 
 @register(OS.CISCO_IOSXE, "show interfaces description")
+@register(OS.CISCO_IOS, "show interfaces description")
 class ShowInterfacesDescriptionParser(
     BaseParser[
         ShowInterfacesDescriptionResult, "ShowInterfacesDescriptionResultWithNulls"

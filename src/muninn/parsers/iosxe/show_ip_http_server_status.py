@@ -288,6 +288,7 @@ def _try_field(
 
 
 @register(OS.CISCO_IOSXE, "show ip http server status")
+@register(OS.CISCO_IOS, "show ip http server status")
 class ShowIpHttpServerStatusParser(
     BaseParser[ShowIpHttpServerStatusResult, "ShowIpHttpServerStatusResultWithNulls"]
 ):

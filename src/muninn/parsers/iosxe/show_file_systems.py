@@ -48,6 +48,7 @@ _ROW_PATTERN = re.compile(
 
 
 @register(OS.CISCO_IOSXE, "show file systems")
+@register(OS.CISCO_IOS, "show file systems")
 class ShowFileSystemsParser(
     BaseParser[ShowFileSystemsResult, "ShowFileSystemsResultWithNulls"]
 ):

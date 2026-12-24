@@ -170,6 +170,7 @@ def _parse_down_since_line(
     doc_template="show interfaces [<interface>] link",
 )
 @register(OS.CISCO_IOS, "show interface link")
+@register(OS.CISCO_IOSXE, "show interface link")
 class ShowInterfaceLinkParser(
     BaseParser[ShowInterfaceLinkResult, "ShowInterfaceLinkResultWithNulls"]
 ):

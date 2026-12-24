@@ -146,6 +146,7 @@ def _parse_clause_lines(lines: list[str], start: int) -> tuple[list[str], int]:
 
 
 @register(OS.CISCO_IOS, "show route-map")
+@register(OS.CISCO_IOSXE, "show route-map")
 class ShowRouteMapParser(BaseParser[ShowRouteMapResult, "ShowRouteMapResultWithNulls"]):
     """Parser for 'show route-map' command.
 

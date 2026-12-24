@@ -161,6 +161,7 @@ def _parse_table(
     doc_template="show ip bgp neighbors <neighbor> advertised-routes",
 )
 @register(OS.CISCO_IOS, "show ip bgp neighbors advertised-routes")
+@register(OS.CISCO_IOSXE, "show ip bgp neighbors advertised-routes")
 class ShowIpBgpNeighborsAdvertisedRoutesParser(
     BaseParser[
         "ShowIpBgpNeighborsAdvertisedRoutesResult",

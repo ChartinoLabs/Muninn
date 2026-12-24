@@ -1,0 +1,332 @@
+{
+    "access_lists": {
+        "ACL2_IPv6": {
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "deny",
+                    "line": "deny ipv6 2A01:728::/29 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A01:728::/29"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            }
+        },
+        "ACL3_IPv6": {
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit tcp 2A01:720::/29 any log auth routing",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A01:720::/29"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "log": true,
+                        "extra": [
+                            "auth",
+                            "routing"
+                        ]
+                    }
+                }
+            }
+        },
+        "ACL_IPv6": {
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "deny",
+                    "line": "deny ipv6 2A01:728::/29 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A01:728::/29"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            }
+        },
+        "WAN_LOCAL": {
+            "entries": {
+                "11": {
+                    "sequence": 11,
+                    "action": "permit",
+                    "line": "permit tcp AAAA:BBBB::/64 2A05:C100:53::/64 eq 6543",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "AAAA:BBBB::/64"
+                        },
+                        "destination": {
+                            "kind": "prefix",
+                            "value": "2A05:C100:53::/64"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "6543"
+                            ]
+                        }
+                    }
+                },
+                "12": {
+                    "sequence": 12,
+                    "action": "permit",
+                    "line": "permit udp AAAA:BBBB::/64 2A05:C100:53::/64 eq 6543",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "AAAA:BBBB::/64"
+                        },
+                        "destination": {
+                            "kind": "prefix",
+                            "value": "2A05:C100:53::/64"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "6543"
+                            ]
+                        }
+                    }
+                },
+                "14": {
+                    "sequence": 14,
+                    "action": "deny",
+                    "line": "deny udp host 2A05:C100:53::17 host 2A05:C100:53::145 eq 45",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "host",
+                            "value": "2A05:C100:53::17"
+                        },
+                        "destination": {
+                            "kind": "host",
+                            "value": "2A05:C100:53::145"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "45"
+                            ]
+                        }
+                    }
+                },
+                "15": {
+                    "sequence": 15,
+                    "action": "deny",
+                    "line": "deny tcp host 2A05:C100:53::14 host 2A05:C100:53::17 range 46 48",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "host",
+                            "value": "2A05:C100:53::14"
+                        },
+                        "destination": {
+                            "kind": "host",
+                            "value": "2A05:C100:53::17"
+                        },
+                        "destination_port": {
+                            "operator": "range",
+                            "ports": [
+                                "46",
+                                "48"
+                            ]
+                        }
+                    }
+                },
+                "9996": {
+                    "sequence": 9996,
+                    "action": "permit",
+                    "line": "permit tcp any any established",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "tcp_flags": {
+                            "flags": {
+                                "established": "include"
+                            }
+                        }
+                    }
+                },
+                "9997": {
+                    "sequence": 9997,
+                    "action": "permit",
+                    "line": "permit icmp any any",
+                    "parsed": {
+                        "protocol": "icmp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "9998": {
+                    "sequence": 9998,
+                    "action": "permit",
+                    "line": "permit udp any any",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "9999": {
+                    "sequence": 9999,
+                    "action": "deny",
+                    "line": "deny ipv6 any any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            }
+        },
+        "WAN_ROUTEUR": {
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit ipv6 2A05:C100:53::/64 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A05:C100:53::/64"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit ipv6 2A05:C100:53:1::/64 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A05:C100:53:1::/64"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "30": {
+                    "sequence": 30,
+                    "action": "permit",
+                    "line": "permit ipv6 2A05:C100::/48 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A05:C100::/48"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "40": {
+                    "sequence": 40,
+                    "action": "permit",
+                    "line": "permit ipv6 2A00:41E0::/48 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A00:41E0::/48"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "45": {
+                    "sequence": 45,
+                    "action": "permit",
+                    "line": "permit ipv6 2A05:C100:43::/64 any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "prefix",
+                            "value": "2A05:C100:43::/64"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "50": {
+                    "sequence": 50,
+                    "action": "deny",
+                    "line": "deny ipv6 any any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "9996": {
+                    "sequence": 9996,
+                    "action": "permit",
+                    "line": "permit tcp any any established",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "tcp_flags": {
+                            "flags": {
+                                "established": "include"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -325,6 +325,7 @@ _FIELD_DISPATCH: dict[str, _FieldApplier] = {
 
 @register(OS.CISCO_IOSXE, "show vrrp")
 @register(OS.CISCO_IOSXE, "show vrrp all")
+@register(OS.CISCO_IOS, "show vrrp all")
 @register(OS.CISCO_IOSXE, "show vrrp detail")
 class ShowVrrpParser(BaseParser[ShowVrrpResult, "ShowVrrpResultWithNulls"]):
     """Parser for 'show vrrp', 'show vrrp all' and 'show vrrp detail'.

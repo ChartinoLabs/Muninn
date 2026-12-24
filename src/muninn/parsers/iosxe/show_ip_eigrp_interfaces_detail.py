@@ -233,6 +233,7 @@ def _build_entry_from_row(match: re.Match[str]) -> dict[str, object]:
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp interfaces detail")
+@register(OS.CISCO_IOS, "show ip eigrp interfaces detail")
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp interfaces detail")
 class ShowIpEigrpInterfacesDetailParser(
     BaseParser[

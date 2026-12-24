@@ -12,6 +12,7 @@ class AdjacencyEntryWithNulls(TypedDict):
     """Schema for a single adjacency entry."""
 
     protocol: str
+    reference_count: int
     incomplete: bool | None
 
 

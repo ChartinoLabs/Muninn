@@ -105,6 +105,7 @@ def _apply_detail_fields(entry: EigrpDetailNeighborEntry, line: str) -> None:
 
 
 @register(OS.CISCO_IOSXE, "show ip eigrp neighbors detail")
+@register(OS.CISCO_IOS, "show ip eigrp neighbors detail")
 class ShowIpEigrpNeighborsDetailParser(
     BaseParser[
         ShowIpEigrpNeighborsDetailResult, "ShowIpEigrpNeighborsDetailResultWithNulls"

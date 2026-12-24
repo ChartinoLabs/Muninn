@@ -423,6 +423,7 @@ _INTF_PATTERN = rf"{INTERFACE_NAME}|GigabitEthernet \d+(?:/\d+)+"
     doc_template="show authentication sessions interface <interface> details",
 )
 @register(OS.CISCO_IOS, "show authentication sessions method details")
+@register(OS.CISCO_IOSXE, "show authentication sessions method details")
 class ShowAuthenticationSessionsMethodDetailsParser(
     BaseParser[
         ShowAuthenticationSessionsMethodDetailsResult,
