@@ -643,6 +643,355 @@
           }
         }
       }
+    },
+    {
+      "name": "NHRP counters without commas, and IGMP report VRF mismatch drops",
+      "input": "IP statistics:\n  Rcvd:  2852 total, 2809 local destination\n         0 format errors, 0 checksum errors, 0 bad hop count\n         0 unknown protocol, 0 not a gateway\n         0 security failures, 0 bad options, 74 with options\n  Opts:  0 end, 0 nop, 0 basic security, 0 loose source route\n         0 timestamp, 0 extended security, 0 record route\n         0 stream ID, 0 strict source route, 74 alert, 0 cipso, 0 ump\n         0 other, 0 ignored\n  Frags: 0 reassembled, 0 timeouts, 0 couldn't reassemble\n         0 fragmented, 0 fragments, 0 couldn't fragment\n         0 invalid hole\n  Bcast: 20 received, 2 sent\n  Mcast: 563 received, 1065 sent\n  Sent:  4139 generated, 9 forwarded\n  Drop:  0 encapsulation failed, 0 unresolved, 0 no adjacency\n         2 no route, 0 unicast RPF, 0 forced drop, 0 unsupported-addr\n         0 options denied, 0 source IP address zero\n\nICMP statistics:\n  Rcvd: 0 format errors, 0 checksum errors, 0 redirects, 2 unreachable\n        25 echo, 0 echo reply, 0 mask requests, 0 mask replies, 0 quench\n        0 parameter, 0 timestamp, 0 timestamp replies, 0 info request, 0 other\n        0 irdp solicitations, 0 irdp advertisements\n        0 time exceeded, 0 info replies\n  Sent: 0 redirects, 1 unreachable, 0 echo, 25 echo reply\n        0 mask requests, 0 mask replies, 0 quench, 0 timestamp, 0 timestamp replies\n        0 info reply, 0 time exceeded, 0 parameter problem\n        0 irdp solicitations, 0 irdp advertisements\n\nUDP statistics:\n  Rcvd: 428 total, 0 checksum errors, 72 no port 0 finput\n  Sent: 359 total, 0 forwarded broadcasts\n\nBGP statistics:\n  Rcvd: 0 total, 0 opens, 0 notifications, 0 updates\n        0 keepalives, 0 route-refresh, 0 unrecognized\n  Sent: 0 total, 0 opens, 0 notifications, 0 updates\n        0 keepalives, 0 route-refresh\n\nTCP statistics:\n  Rcvd: 2190 total, 0 checksum errors, 0 no port\n  Sent: 3018 total\n\nPIMv2 statistics: Sent/Received\n  Total: 43/75, 0 checksum errors, 0 format errors\n  Registers: 0/1 (0 non-rp, 0 non-sm-group), Register Stops: 1/0,  Hellos: 40/40\n  Join/Prunes: 2/30, Asserts: 0/4, grafts: 0/0\n  Bootstraps: 0/0, Candidate_RP_Advertisements: 0/0\n  Queue drops: 0\n  State-Refresh: 0/0\n\nIGMP statistics: Sent/Received\n  Total: 42/32, Format errors: 0/0, Checksum errors: 0/0\n  Host Queries: 20/11, Host Reports: 22/21, Host Leaves: 0/0 \n  DVMRP: 0/0, PIM: 0/0\n  Queue drops: 0\n  Report VRF mismatch drops: 0\n\nProbe statistics:\n  Rcvd: 0 address requests, 0 address replies\n        0 proxy name requests, 0 where-is requests, 0 other\n  Sent: 0 address requests, 0 address replies (0 proxy)\n        0 proxy name replies, 0 where-is replies\n\nOSPF statistics:\n  Last clearing of OSPF traffic counters never\n  Rcvd: 70 total, 0 checksum errors\n  \t59 hello, 2 database desc, 1 link state req\n  \t6 link state updates, 2 link state acks\n  Sent: 72 total\n  \t60 hello, 5 database desc, 1 link state req\n  \t3 link state updates, 3 link state acks\n\nNHRP statistics:\n   Sent: Total 0\n         0 Resolution Request  0 Resolution Reply  0 Registration Request  \n         0 Registration Reply  0 Purge Request  0 Purge Reply  \n         0 Error Indication  0 Traffic Indication  0 Redirect Suppress  \n   Rcvd: Total 0\n         0 Resolution Request  0 Resolution Reply  0 Registration Request  \n         0 Registration Reply  0 Purge Request  0 Purge Reply  \n         0 Error Indication  0 Traffic Indication  0 Redirect Suppress  \n\nEIGRP-IPv4 statistics:\n  Rcvd: 0 total\n  Sent: 0 total\n\nARP statistics:\n  Rcvd: 272 requests, 11 replies, 0 reverse, 0 other\n  Sent: 2 requests, 24 replies (0 proxy), 0 reverse\n  Drop due to input queue full: 0\n",
+      "expected": {
+        "protocols": {
+          "IP": {
+            "groups": {
+              "rcvd": {
+                "total": 2852,
+                "local_destination": 2809,
+                "format_errors": 0,
+                "checksum_errors": 0,
+                "bad_hop_count": 0,
+                "unknown_protocol": 0,
+                "not_a_gateway": 0,
+                "security_failures": 0,
+                "bad_options": 0,
+                "with_options": 74
+              },
+              "opts": {
+                "end": 0,
+                "nop": 0,
+                "basic_security": 0,
+                "loose_source_route": 0,
+                "timestamp": 0,
+                "extended_security": 0,
+                "record_route": 0,
+                "stream_id": 0,
+                "strict_source_route": 0,
+                "alert": 74,
+                "cipso": 0,
+                "ump": 0,
+                "other": 0,
+                "ignored": 0
+              },
+              "frags": {
+                "reassembled": 0,
+                "timeouts": 0,
+                "couldnt_reassemble": 0,
+                "fragmented": 0,
+                "fragments": 0,
+                "couldnt_fragment": 0,
+                "invalid_hole": 0
+              },
+              "bcast": {
+                "received": 20,
+                "sent": 2
+              },
+              "mcast": {
+                "received": 563,
+                "sent": 1065
+              },
+              "sent": {
+                "generated": 4139,
+                "forwarded": 9
+              },
+              "drop": {
+                "encapsulation_failed": 0,
+                "unresolved": 0,
+                "no_adjacency": 0,
+                "no_route": 2,
+                "unicast_rpf": 0,
+                "forced_drop": 0,
+                "unsupported_addr": 0,
+                "options_denied": 0,
+                "source_ip_address_zero": 0
+              }
+            }
+          },
+          "ICMP": {
+            "groups": {
+              "rcvd": {
+                "format_errors": 0,
+                "checksum_errors": 0,
+                "redirects": 0,
+                "unreachable": 2,
+                "echo": 25,
+                "echo_reply": 0,
+                "mask_requests": 0,
+                "mask_replies": 0,
+                "quench": 0,
+                "parameter": 0,
+                "timestamp": 0,
+                "timestamp_replies": 0,
+                "info_request": 0,
+                "other": 0,
+                "irdp_solicitations": 0,
+                "irdp_advertisements": 0,
+                "time_exceeded": 0,
+                "info_replies": 0
+              },
+              "sent": {
+                "redirects": 0,
+                "unreachable": 1,
+                "echo": 0,
+                "echo_reply": 25,
+                "mask_requests": 0,
+                "mask_replies": 0,
+                "quench": 0,
+                "timestamp": 0,
+                "timestamp_replies": 0,
+                "info_reply": 0,
+                "time_exceeded": 0,
+                "parameter_problem": 0,
+                "irdp_solicitations": 0,
+                "irdp_advertisements": 0
+              }
+            }
+          },
+          "UDP": {
+            "groups": {
+              "rcvd": {
+                "total": 428,
+                "checksum_errors": 0,
+                "no_port": 72,
+                "finput": 0
+              },
+              "sent": {
+                "total": 359,
+                "forwarded_broadcasts": 0
+              }
+            }
+          },
+          "BGP": {
+            "groups": {
+              "rcvd": {
+                "total": 0,
+                "opens": 0,
+                "notifications": 0,
+                "updates": 0,
+                "keepalives": 0,
+                "route_refresh": 0,
+                "unrecognized": 0
+              },
+              "sent": {
+                "total": 0,
+                "opens": 0,
+                "notifications": 0,
+                "updates": 0,
+                "keepalives": 0,
+                "route_refresh": 0
+              }
+            }
+          },
+          "TCP": {
+            "groups": {
+              "rcvd": {
+                "total": 2190,
+                "checksum_errors": 0,
+                "no_port": 0
+              },
+              "sent": {
+                "total": 3018
+              }
+            }
+          },
+          "PIMv2": {
+            "groups": {
+              "total": {
+                "sent": 43,
+                "received": 75,
+                "checksum_errors": 0,
+                "format_errors": 0
+              },
+              "registers": {
+                "sent": 0,
+                "received": 1,
+                "non_rp": 0,
+                "non_sm_group": 0
+              },
+              "register_stops": {
+                "sent": 1,
+                "received": 0
+              },
+              "hellos": {
+                "sent": 40,
+                "received": 40
+              },
+              "join_prunes": {
+                "sent": 2,
+                "received": 30
+              },
+              "asserts": {
+                "sent": 0,
+                "received": 4
+              },
+              "grafts": {
+                "sent": 0,
+                "received": 0
+              },
+              "bootstraps": {
+                "sent": 0,
+                "received": 0
+              },
+              "candidate_rp_advertisements": {
+                "sent": 0,
+                "received": 0
+              },
+              "queue_drops": {
+                "total": 0
+              },
+              "state_refresh": {
+                "sent": 0,
+                "received": 0
+              }
+            }
+          },
+          "IGMP": {
+            "groups": {
+              "total": {
+                "sent": 42,
+                "received": 32
+              },
+              "format_errors": {
+                "sent": 0,
+                "received": 0
+              },
+              "checksum_errors": {
+                "sent": 0,
+                "received": 0
+              },
+              "host_queries": {
+                "sent": 20,
+                "received": 11
+              },
+              "host_reports": {
+                "sent": 22,
+                "received": 21
+              },
+              "host_leaves": {
+                "sent": 0,
+                "received": 0
+              },
+              "dvmrp": {
+                "sent": 0,
+                "received": 0
+              },
+              "pim": {
+                "sent": 0,
+                "received": 0
+              },
+              "queue_drops": {
+                "total": 0
+              },
+              "report_vrf_mismatch_drops": {
+                "total": 0
+              }
+            }
+          },
+          "Probe": {
+            "groups": {
+              "rcvd": {
+                "address_requests": 0,
+                "address_replies": 0,
+                "proxy_name_requests": 0,
+                "where_is_requests": 0,
+                "other": 0
+              },
+              "sent": {
+                "address_requests": 0,
+                "address_replies": 0,
+                "proxy": 0,
+                "proxy_name_replies": 0,
+                "where_is_replies": 0
+              }
+            }
+          },
+          "OSPF": {
+            "last_clearing": "never",
+            "groups": {
+              "rcvd": {
+                "total": 70,
+                "checksum_errors": 0,
+                "hello": 59,
+                "database_desc": 2,
+                "link_state_req": 1,
+                "link_state_updates": 6,
+                "link_state_acks": 2
+              },
+              "sent": {
+                "total": 72,
+                "hello": 60,
+                "database_desc": 5,
+                "link_state_req": 1,
+                "link_state_updates": 3,
+                "link_state_acks": 3
+              }
+            }
+          },
+          "NHRP": {
+            "groups": {
+              "sent": {
+                "total": 0,
+                "resolution_request": 0,
+                "resolution_reply": 0,
+                "registration_request": 0,
+                "registration_reply": 0,
+                "purge_request": 0,
+                "purge_reply": 0,
+                "error_indication": 0,
+                "traffic_indication": 0,
+                "redirect_suppress": 0
+              },
+              "rcvd": {
+                "total": 0,
+                "resolution_request": 0,
+                "resolution_reply": 0,
+                "registration_request": 0,
+                "registration_reply": 0,
+                "purge_request": 0,
+                "purge_reply": 0,
+                "error_indication": 0,
+                "traffic_indication": 0,
+                "redirect_suppress": 0
+              }
+            }
+          },
+          "EIGRP-IPv4": {
+            "groups": {
+              "rcvd": {
+                "total": 0
+              },
+              "sent": {
+                "total": 0
+              }
+            }
+          },
+          "ARP": {
+            "groups": {
+              "rcvd": {
+                "requests": 272,
+                "replies": 11,
+                "reverse": 0,
+                "other": 0
+              },
+              "sent": {
+                "requests": 2,
+                "replies": 24,
+                "proxy": 0,
+                "reverse": 0
+              },
+              "drop_due_to_input_queue_full": {
+                "total": 0
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

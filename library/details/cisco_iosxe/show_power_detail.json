@@ -77,6 +77,65 @@
         "required": false,
         "description": null
       },
+      "configuration_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operating_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "redundant_power_watts": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_power_supplies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "available_power_supplies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "power_summary": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Row of the power summary, such as `System Power` or `Total`.",
+          "value": {
+            "name": "PowerSummaryEntry",
+            "fields": {
+              "used_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "allocated_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "consumed_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "maximum_available_watts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
@@ -278,6 +337,93 @@
             }
           }
         }
+      }
+    },
+    {
+      "name": "Redundancy state and power summary after the supplies (Genie capture)",
+      "input": "Power                                                    Fan States\nSupply  Model No              Type  Capacity  Status     1     2\n------  --------------------  ----  --------  ---------  -----------\nPS1     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS2     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS3     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS4     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS5     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS6     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS7     C9600-PWR-3KWAC       ac    3000 W    active     good  good \nPS8     C9600-PWR-3KWAC       ac    3000 W    active     good  good \n\nPS Current Configuration Mode : Combined\nPS Current Operating State    : Normal\nRedundant Power               : 0\n\nPower supplies currently active    : 8\nPower supplies currently available : 8\n\nPower Summary          Maximum\n (in Watts)    Used    Available\n-------------  ------  ---------\nSystem Power   8671    23580    \n-------------  ------  ---------\nTotal          8671    23580    \n\nPower Budget Mode           : Dual Sup\n\n                           Power                                  Out of  In\nMod  Model No              State     Budget  Instantaneous  Peak  Reset   Reset\n---  --------------------  --------  ------  -------------  ----  ------  -----\n1    C9600X-LC-32CD                  0       0              0     0       0    \n2    C9600X-LC-56YL4C                0       0              0     0       0    \n3    C9610-LC-32CD         accepted  450     27             105   450     10   \n4    C9610-LC-40YL4CD      accepted  420     22             58    420     10   \n5    C9610-SUP-3           accepted  1500    406            455   1500    650  \n6    C9610-SUP-3           accepted  1500    418            455   1500    650  \n10   C9600-LC-48TX         ---       1       0              0     0       1    \nFT1  C9610-FAN             accepted  1200    47             69    1200    --   \nFT2  C9610-FAN             accepted  1200    46             69    1200    --   \nFT3  C9610-FAN             accepted  1200    47             69    1200    --   \nFT4  C9610-FAN             accepted  1200    47             69    1200    --   \n---  --------------------  --------  ------  -------------  ----  ------  -----\nTotal allocated power:\t8671\nTotal required power:\t8670\n",
+      "expected": {
+        "power_summary": {
+          "System Power": {
+            "maximum_available_watts": 23580,
+            "used_watts": 8671
+          },
+          "Total": {
+            "maximum_available_watts": 23580,
+            "used_watts": 8671
+          }
+        },
+        "power_supplies": {
+          "PS1": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS2": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS3": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS4": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS5": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS6": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS7": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          },
+          "PS8": {
+            "model_no": "C9600-PWR-3KWAC",
+            "type": "ac",
+            "status": "active",
+            "capacity_watts": 3000,
+            "fan_state_0": "good",
+            "fan_state_1": "good"
+          }
+        },
+        "configuration_mode": "Combined",
+        "operating_state": "Normal",
+        "redundant_power_watts": 0,
+        "active_power_supplies": 8,
+        "available_power_supplies": 8
       }
     }
   ]
