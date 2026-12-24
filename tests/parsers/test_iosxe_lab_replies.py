@@ -112,6 +112,27 @@ def test_vfi_xconnects(runtime: Muninn) -> None:
     }
 
 
+@pytest.mark.parametrize(
+    "row",
+    [
+        "UP pri   bd 300                          UP  vfi SITE-A            UP",
+        "UP pri  vfi SITE-A                       UP   bd 300               UP",
+    ],
+)
+def test_bridge_domain_xconnect(runtime: Muninn, row: str) -> None:
+    """The bridge domain is the key in either order, next to the VFI's own rows."""
+    peer = "UP pri  vfi SITE-A                       UP mpls 10.0.0.33:300  UP"
+    xconnects = _xconnects(runtime, row, peer)["xconnects"]
+    assert list(xconnects["SITE-A"]) == ["10.0.0.33:300"]
+    entry = xconnects["bd 300"]["SITE-A"]
+    segments = {s["type"]: s for s in (entry["segment_1"], entry["segment_2"])}
+    assert segments == {
+        "bd": {"type": "bd", "bridge_domain": 300, "state": "UP"},
+        "vfi": {"type": "vfi", "vfi": "SITE-A", "state": "UP"},
+    }
+    assert entry["segment_1"]["type"] == row.split()[2]
+
+
 def test_unprovisioned_xconnects(runtime: Muninn) -> None:
     """Rows without a circuit are all kept, next to the ones that have one."""
     row = "-- pri unkn Invalid Segment  -- unkn Invalid Segment  --"

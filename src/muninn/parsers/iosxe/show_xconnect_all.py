@@ -16,16 +16,22 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_xconnect_all import ShowXconnectAllResultWithNulls
 
 LocalEnd = Annotated[
-    str, SchemaDoc("Attachment circuit including its number, or the VFI name.")
+    str,
+    SchemaDoc(
+        "Attachment circuit including its number, bridge domain such as `bd 300`, "
+        "or VFI name."
+    ),
 ]
 RemoteEnd = Annotated[
     str,
-    SchemaDoc("Pseudowire peer and VC ID separated by a colon, or the other circuit."),
+    SchemaDoc(
+        "Pseudowire peer and VC ID separated by a colon, VFI name or other circuit."
+    ),
 ]
 
 
 class Segment(TypedDict):
-    """Attachment circuit, MPLS pseudowire, VFI or unprovisioned segment."""
+    """Attachment circuit, pseudowire, bridge domain, VFI or unprovisioned segment."""
 
     type: str
     state: NotRequired[str]
@@ -35,6 +41,7 @@ class Segment(TypedDict):
     vlan: NotRequired[int]
     circuit_id: NotRequired[int]
     encapsulation: NotRequired[str]
+    bridge_domain: NotRequired[int]
     vfi: NotRequired[str]
     peer: NotRequired[str]
     vc_id: NotRequired[int]
@@ -57,7 +64,7 @@ class ShowXconnectAllResult(TypedDict):
 
 
 _SEGMENT = (
-    rf"(?:(vfi)\s+(\S+)|(\S+)\s+(?:({INTERFACE_NAME})\(([^)]+)\)"
+    rf"(?:(vfi|bd)\s+(\S+)|(\S+)\s+(?:({INTERFACE_NAME})\(([^)]+)\)"
     rf"|({IPV4_ADDRESS}):(\d+)|(Invalid Segment)))\s+(\S+)"
 )
 _ROW = re.compile(rf"(\S+)\s+(\S+)\s+{_SEGMENT}(?:\s+{_SEGMENT})?")
@@ -65,13 +72,16 @@ _ROW = re.compile(rf"(\S+)\s+(\S+)\s+{_SEGMENT}(?:\s+{_SEGMENT})?")
 
 def _segment(groups: Sequence[str | None]) -> tuple[str, Segment]:
     """Return the name of this end and its fields."""
-    is_vfi, vfi, kind, circuit, encapsulation, peer, vc_id, text, state = groups
-    segment = Segment(type=is_vfi or kind or "")
+    named, name, kind, circuit, encapsulation, peer, vc_id, text, state = groups
+    segment = Segment(type=named or kind or "")
     if state and state != "--":
         segment["state"] = state
-    if vfi:
-        segment["vfi"] = vfi
-        return vfi, segment
+    if name and named == "bd":
+        segment["bridge_domain"] = int(name)
+        return f"bd {name}", segment
+    if name:
+        segment["vfi"] = name
+        return name, segment
     if peer and vc_id:
         segment["peer"] = peer
         segment["vc_id"] = int(vc_id)
@@ -110,8 +120,8 @@ def _xconnect(line: str) -> tuple[str, str, Xconnect]:
         return "", "", entry
     second, other = _segment(rest[9:])
     entry["segment_2"] = other
-    # The circuit is the local end, whichever segment it is in, then the VFI.
-    for kind in ("interface", "vfi"):
+    # The first kind found is the local end, whichever segment it is in.
+    for kind in ("interface", "bridge_domain", "vfi"):
         if kind in segment:
             return first, second, entry
         if kind in other:
