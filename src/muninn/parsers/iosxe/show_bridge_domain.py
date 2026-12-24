@@ -42,6 +42,12 @@ class SplitHorizonGroup(TypedDict):
     service_instances: dict[InterfaceName, list[int]]
 
 
+class BridgeDomainInterface(TypedDict):
+    """State of the bridge domain's own interface."""
+
+    state: str
+
+
 class BridgeDomain(TypedDict):
     """State, member ports, and MAC table."""
 
@@ -51,6 +57,7 @@ class BridgeDomain(TypedDict):
     aging_timer_seconds: NotRequired[int]
     unknown_unicast_flooding_suppression: NotRequired[str]
     maximum_address_limit: NotRequired[int]
+    bridge_domain_interfaces: NotRequired[dict[InterfaceName, BridgeDomainInterface]]
     service_instances: NotRequired[dict[InterfaceName, list[int]]]
     split_horizon_groups: NotRequired[dict[GroupId, SplitHorizonGroup]]
     evpn_instances: NotRequired[list[int]]
@@ -74,6 +81,7 @@ _HEADER = re.compile(
 _SERVICE = re.compile(
     rf"({INTERFACE_NAME}) service instance (\d+)( \(split-horizon\))?"
 )
+_BDI = re.compile(r"(?m)^(BDI\d+) \((.+)\)$")
 _MAC = re.compile(rf"(\d+|-) ({MAC_ADDRESS}) (\S+) (\S+) (\d+) (\S+)")
 
 
@@ -95,9 +103,20 @@ def _mac_table(rows: str) -> dict[str, MacEntry]:
     return entries
 
 
+def _own_interfaces(domain: BridgeDomain, members: str) -> str:
+    """Read the BDI lines and return the other member lines."""
+    if interfaces := _BDI.findall(members):
+        domain["bridge_domain_interfaces"] = {
+            name: BridgeDomainInterface(state=state) for name, state in interfaces
+        }
+    return _BDI.sub("", members)
+
+
 def _members(domain: BridgeDomain, members: str) -> None:
     group = None
-    for line in members.strip().splitlines():
+    for line in members.split("\n"):
+        if not line:
+            continue
         if match := re.fullmatch(
             r"(\d+) ports belonging to split-horizon group (\d+)", line
         ):
@@ -177,7 +196,7 @@ class ShowBridgeDomainParser(
                 domain["maximum_address_limit"] = int(limit)
             if marker:
                 domain["mac_addresses"] = _mac_table(rows)
-            _members(domain, members)
+            _members(domain, _own_interfaces(domain, members))
             domains[identifier] = domain
         if not domains:
             raise ValueError("No bridge domains found")

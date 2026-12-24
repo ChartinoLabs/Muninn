@@ -24,6 +24,7 @@ class PeerModel(MuninnModel):
     """Discovered peer and proposed hold times."""
 
     protocol: str
+    note: str | None = None
     source_address: str | None = None
     transport_address: str | None = None
     hold_time_seconds: int | None = None
