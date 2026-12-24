@@ -19,7 +19,7 @@
             "fields": {
               "ports": {
                 "type": "int",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "card_type": {
@@ -29,7 +29,7 @@
               },
               "model": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "serial": {
@@ -81,11 +81,50 @@
                 "type": "str",
                 "required": false,
                 "description": null
+              },
+              "submodules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Submodule name.",
+                  "value": {
+                    "name": "SubmoduleDetails",
+                    "fields": {
+                      "model": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "serial": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "hw_ver": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "online_diag_status": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       },
       "chassis": {
@@ -106,6 +145,51 @@
               "type": "str",
               "required": true,
               "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "SwitchEntry",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "chassis_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "modules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Module number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "ModuleEntry"
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "chassis": {
+                "type": {
+                  "type": "ref",
+                  "name": "ChassisInfo"
+                },
+                "required": false,
+                "description": null
+              }
             }
           }
         },
@@ -254,6 +338,449 @@
             "mac_address": "5254.00ef.9b8c",
             "hw": "V01",
             "sw": "17.18.02"
+          }
+        }
+      }
+    },
+    {
+      "name": "Redundancy status column and a failed standby supervisor",
+      "input": "Chassis Type: C9407R              \n\nMod Ports Card Type                                   Model          Serial No.\n---+-----+--------------------------------------+--------------+--------------\n1   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAD22390034\n2   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAD22380DJQ\n3   11   Supervisor 1 Module                         C9400-SUP-1      JAE22350LWE\n4   11   Supervisor 1 Module                         C9400-SUP-1                 \n\nMod MAC addresses                    Hw   Fw           Sw                 Status\n---+--------------------------------+----+------------+------------------+--------\n1   F80F.6F63.1330 to F80F.6F63.135F 1.1  17.10.1r      S2C                ok         \n2   706D.1573.30E0 to 706D.1573.310F 1.1  17.10.1r      S2C                ok         \n3   00B7.7188.16EC to 00B7.7188.16F6 2.0  17.10.1r      S2C                ok         \n4   unknown                          unkn unknown       unknown            other      \n\nMod Redundancy Role     Operating Mode  Configured Mode  Redundancy Status\n---+-------------------+---------------+---------------+------------------\n3   Active              non-redundant   sso              Active           \n4   Standby             non-redundant   sso              Disabled         \n\nChassis MAC address range: 44 addresses from 00b7.7188.16c0 to 00b7.7188.16eb \n",
+      "expected": {
+        "chassis_type": "C9407R",
+        "modules": {
+          "1": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAD22390034",
+            "mac_address": "F80F.6F63.1330 to F80F.6F63.135F",
+            "hw": "1.1",
+            "fw": "17.10.1r",
+            "sw": "S2C",
+            "status": "ok"
+          },
+          "2": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAD22380DJQ",
+            "mac_address": "706D.1573.30E0 to 706D.1573.310F",
+            "hw": "1.1",
+            "fw": "17.10.1r",
+            "sw": "S2C",
+            "status": "ok"
+          },
+          "3": {
+            "ports": 11,
+            "card_type": "Supervisor 1 Module",
+            "model": "C9400-SUP-1",
+            "serial": "JAE22350LWE",
+            "mac_address": "00B7.7188.16EC to 00B7.7188.16F6",
+            "hw": "2.0",
+            "fw": "17.10.1r",
+            "sw": "S2C",
+            "status": "ok",
+            "redundancy_role": "Active",
+            "operating_redundancy_mode": "non-redundant",
+            "configured_redundancy_mode": "sso",
+            "redundancy_status": "Active"
+          },
+          "4": {
+            "ports": 11,
+            "card_type": "Supervisor 1 Module",
+            "model": "C9400-SUP-1",
+            "status": "other",
+            "redundancy_role": "Standby",
+            "operating_redundancy_mode": "non-redundant",
+            "configured_redundancy_mode": "sso",
+            "redundancy_status": "Disabled"
+          }
+        },
+        "chassis": {
+          "number_of_mac_addresses": 44,
+          "mac_address_lower": "00b7.7188.16c0",
+          "mac_address_upper": "00b7.7188.16eb"
+        }
+      }
+    },
+    {
+      "name": "Two switches in a StackWise Virtual pair",
+      "input": "Chassis Type: C9407R              \n\nSwitch Number 1 \n\nMod Ports Card Type                                   Model          Serial No.\n---+-----+--------------------------------------+--------------+--------------\n1   24   24-port 25/10 Gig (SFP28/SFP+/SFP)          C9400-LC-24XY    JAE26351TLU\n2   48   48-Port UPOE+ mGig (RJ-45)                  C9400-LC-48HX    JAE25380LZR\n4   10   Supervisor 2XL Module                       C9400X-SUP-2XL   JAE2432006A\n5   12   12-port 40/100 Gig (QSFP/QSFP28)            C9400-LC-12QC    JAE262317UE\n6   48   48-Port 10/100/1000 (RJ-45)                 C9400-LC-48T     JAE220504RY\n7   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE2132075L\n\nMod MAC addresses                    Hw   Fw           Sw                 Status\n---+--------------------------------+----+------------+------------------+--------\n1   341B.2DA3.C160 to 341B.2DA3.C177 0.2  17.8.0.15     S2C                ok         \n2   D4EB.6817.9890 to D4EB.6817.98BF 0.6  17.8.0.15     S2C                ok         \n4   380E.4D5A.9776 to 380E.4D5A.977F 0.3  17.8.0.15     S2C                ok         \n5   F8E5.7EE1.85BC to F8E5.7EE1.85C7 0.4  17.8.0.15     S2C                ok         \n6   005D.73D2.90E4 to 005D.73D2.9113 1.1  17.8.0.15     S2C                ok         \n7   E4AA.5D5A.157C to E4AA.5D5A.15AB 1.0  17.8.0.15     S2C                ok         \n\nMod Redundancy Role     Operating Mode  Configured Mode  Redundancy Status\n---+-------------------+---------------+---------------+------------------\n4   Standby             sso             sso              Standby Hot      \n\nSwitch Number 2 \n\nMod Ports Card Type                                   Model          Serial No.\n---+-----+--------------------------------------+--------------+--------------\n1   48   48-Port 10 Gigabit Ethernet (SFP+)          C9400-LC-48XS    JAE25260X32\n2   48   48-Port UPOE w/ 24p mGig 24p RJ-45          C9400-LC-48UX    JAE22270FWS\n4   10   Supervisor 2 Module                         C9400X-SUP-2     JAE252803WV\n5   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE221107LP\n6   48   48-Port POE+ 10/100/1000 (RJ-45)            C9400-LC-48P     JAD23271BA4\n7   12   12-port 40/100 Gig (QSFP/QSFP28)            C9400-LC-12QC    JAE262317UW\n\nMod MAC addresses                    Hw   Fw           Sw                 Status\n---+--------------------------------+----+------------+------------------+--------\n1   74AD.9878.D5F0 to 74AD.9878.D61F 0.3  17.12.1r[FC1] S2C                ok         \n2   B08B.CFA1.5110 to B08B.CFA1.513F 1.0  17.12.1r[FC1] S2C                ok         \n4   380E.4D5A.9836 to 380E.4D5A.983F 0.4  17.12.1r[FC1] S2C                ok         \n5   28AC.9EF4.1848 to 28AC.9EF4.1877 1.1  17.12.1r[FC1] S2C                ok         \n6   A453.0E8F.FE68 to A453.0E8F.FE97 1.0  17.12.1r[FC1] S2C                ok         \n7   F8E5.7EE1.8580 to F8E5.7EE1.858B 0.4  17.12.1r[FC1] S2C                ok         \n\nMod Redundancy Role     Operating Mode  Configured Mode  Redundancy Status\n---+-------------------+---------------+---------------+------------------\n4   Active              sso             sso              Active           \n\nChassis 1 MAC address range: 44 addresses from 380e.4d5a.9740 to 380e.4d5a.976b \n\nChassis 2 MAC address range: 44 addresses from 380e.4d5a.9800 to 380e.4d5a.982b \n",
+      "expected": {
+        "chassis_type": "C9407R",
+        "switches": {
+          "1": {
+            "modules": {
+              "1": {
+                "ports": 24,
+                "card_type": "24-port 25/10 Gig (SFP28/SFP+/SFP)",
+                "model": "C9400-LC-24XY",
+                "serial": "JAE26351TLU",
+                "mac_address": "341B.2DA3.C160 to 341B.2DA3.C177",
+                "hw": "0.2",
+                "fw": "17.8.0.15",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "2": {
+                "ports": 48,
+                "card_type": "48-Port UPOE+ mGig (RJ-45)",
+                "model": "C9400-LC-48HX",
+                "serial": "JAE25380LZR",
+                "mac_address": "D4EB.6817.9890 to D4EB.6817.98BF",
+                "hw": "0.6",
+                "fw": "17.8.0.15",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "4": {
+                "ports": 10,
+                "card_type": "Supervisor 2XL Module",
+                "model": "C9400X-SUP-2XL",
+                "serial": "JAE2432006A",
+                "mac_address": "380E.4D5A.9776 to 380E.4D5A.977F",
+                "hw": "0.3",
+                "fw": "17.8.0.15",
+                "sw": "S2C",
+                "status": "ok",
+                "redundancy_role": "Standby",
+                "operating_redundancy_mode": "sso",
+                "configured_redundancy_mode": "sso",
+                "redundancy_status": "Standby Hot"
+              },
+              "5": {
+                "ports": 12,
+                "card_type": "12-port 40/100 Gig (QSFP/QSFP28)",
+                "model": "C9400-LC-12QC",
+                "serial": "JAE262317UE",
+                "mac_address": "F8E5.7EE1.85BC to F8E5.7EE1.85C7",
+                "hw": "0.4",
+                "fw": "17.8.0.15",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "6": {
+                "ports": 48,
+                "card_type": "48-Port 10/100/1000 (RJ-45)",
+                "model": "C9400-LC-48T",
+                "serial": "JAE220504RY",
+                "mac_address": "005D.73D2.90E4 to 005D.73D2.9113",
+                "hw": "1.1",
+                "fw": "17.8.0.15",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "7": {
+                "ports": 48,
+                "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+                "model": "C9400-LC-48U",
+                "serial": "JAE2132075L",
+                "mac_address": "E4AA.5D5A.157C to E4AA.5D5A.15AB",
+                "hw": "1.0",
+                "fw": "17.8.0.15",
+                "sw": "S2C",
+                "status": "ok"
+              }
+            },
+            "chassis": {
+              "number_of_mac_addresses": 44,
+              "mac_address_lower": "380e.4d5a.9740",
+              "mac_address_upper": "380e.4d5a.976b"
+            }
+          },
+          "2": {
+            "modules": {
+              "1": {
+                "ports": 48,
+                "card_type": "48-Port 10 Gigabit Ethernet (SFP+)",
+                "model": "C9400-LC-48XS",
+                "serial": "JAE25260X32",
+                "mac_address": "74AD.9878.D5F0 to 74AD.9878.D61F",
+                "hw": "0.3",
+                "fw": "17.12.1r[FC1]",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "2": {
+                "ports": 48,
+                "card_type": "48-Port UPOE w/ 24p mGig 24p RJ-45",
+                "model": "C9400-LC-48UX",
+                "serial": "JAE22270FWS",
+                "mac_address": "B08B.CFA1.5110 to B08B.CFA1.513F",
+                "hw": "1.0",
+                "fw": "17.12.1r[FC1]",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "4": {
+                "ports": 10,
+                "card_type": "Supervisor 2 Module",
+                "model": "C9400X-SUP-2",
+                "serial": "JAE252803WV",
+                "mac_address": "380E.4D5A.9836 to 380E.4D5A.983F",
+                "hw": "0.4",
+                "fw": "17.12.1r[FC1]",
+                "sw": "S2C",
+                "status": "ok",
+                "redundancy_role": "Active",
+                "operating_redundancy_mode": "sso",
+                "configured_redundancy_mode": "sso",
+                "redundancy_status": "Active"
+              },
+              "5": {
+                "ports": 48,
+                "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+                "model": "C9400-LC-48U",
+                "serial": "JAE221107LP",
+                "mac_address": "28AC.9EF4.1848 to 28AC.9EF4.1877",
+                "hw": "1.1",
+                "fw": "17.12.1r[FC1]",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "6": {
+                "ports": 48,
+                "card_type": "48-Port POE+ 10/100/1000 (RJ-45)",
+                "model": "C9400-LC-48P",
+                "serial": "JAD23271BA4",
+                "mac_address": "A453.0E8F.FE68 to A453.0E8F.FE97",
+                "hw": "1.0",
+                "fw": "17.12.1r[FC1]",
+                "sw": "S2C",
+                "status": "ok"
+              },
+              "7": {
+                "ports": 12,
+                "card_type": "12-port 40/100 Gig (QSFP/QSFP28)",
+                "model": "C9400-LC-12QC",
+                "serial": "JAE262317UW",
+                "mac_address": "F8E5.7EE1.8580 to F8E5.7EE1.858B",
+                "hw": "0.4",
+                "fw": "17.12.1r[FC1]",
+                "sw": "S2C",
+                "status": "ok"
+              }
+            },
+            "chassis": {
+              "number_of_mac_addresses": 44,
+              "mac_address_lower": "380e.4d5a.9800",
+              "mac_address_upper": "380e.4d5a.982b"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Faulty module without a model",
+      "input": "Chassis Type: C9410R\n\nMod Ports Card Type                                   Model          Serial No.\n---+-----+--------------------------------------+--------------+--------------\n1   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE22AAAAAA\n2   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE22AAAAAB\n3   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE22AAAAAC\n4   0    Unknown Module\n5   11   Supervisor 1 XL Module                      C9400-SUP-1XL    JAE22AAAAAD\n7   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE22AAAAAE\n8   48   48-Port UPOE 10/100/1000 (RJ-45)            C9400-LC-48U     JAE22AAAAAF\n9   48   48-Port UPOE w/ 24p mGig 24p RJ-45          C9400-LC-48UX    JAE22AAAAAG\n10  48   48-Port UPOE w/ 24p mGig 24p RJ-45          C9400-LC-48UX    JAE22AAAAAH\n\nMod MAC addresses                    Hw   Fw           Sw                 Status\n---+--------------------------------+----+------------+------------------+--------\n1   A093.511A.AAAA to A093.511C.BBBB 1.1  17.6.1r[FC2]  17.09.03           ok\n2   780C.F01A.BBBB to 780C.F0BC.CCCC 1.1  17.6.1r[FC2]  17.09.03           ok\n3   40CE.241A.CCCC to 40CE.2499.DDDD 1.0  17.6.1r[FC2]  17.09.03           ok\n4                                         17.6.1r[FC2]  17.09.03           hw-faulty\n5   00FC.BA1A.DDDD to 00FC.BA9D.AAAA 1.0  17.6.1r[FC2]  17.09.03           ok\n7   502F.A81A.1111 to 502F.A87D.2222 1.1  17.6.1r[FC2]  17.09.03           ok\n8   A093.511A.2222 to A093.51B6.3333 1.1  17.6.1r[FC2]  17.09.03           ok\n9   DC77.4C1A.4444 to DC77.4CB3.5555 3.0  17.6.1r[FC2]  17.09.03           ok\n10  689E.0B1A.6666 to 689E.0B7A.7777 3.0  17.6.1r[FC2]  17.09.03           ok\n\nMod Redundancy Role     Operating Mode  Configured Mode  Redundancy Status\n---+-------------------+---------------+---------------+------------------\n5   Active              non-redundant   sso              Active\n\nChassis MAC address range: 44 addresses from 00fc.AAAA.1111 to 00fc.BBBB.2222\n",
+      "expected": {
+        "chassis_type": "C9410R",
+        "modules": {
+          "1": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAE22AAAAAA",
+            "mac_address": "A093.511A.AAAA to A093.511C.BBBB",
+            "hw": "1.1",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          },
+          "2": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAE22AAAAAB",
+            "mac_address": "780C.F01A.BBBB to 780C.F0BC.CCCC",
+            "hw": "1.1",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          },
+          "3": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAE22AAAAAC",
+            "mac_address": "40CE.241A.CCCC to 40CE.2499.DDDD",
+            "hw": "1.0",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          },
+          "4": {
+            "ports": 0,
+            "card_type": "Unknown Module",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "hw-faulty"
+          },
+          "5": {
+            "ports": 11,
+            "card_type": "Supervisor 1 XL Module",
+            "model": "C9400-SUP-1XL",
+            "serial": "JAE22AAAAAD",
+            "mac_address": "00FC.BA1A.DDDD to 00FC.BA9D.AAAA",
+            "hw": "1.0",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok",
+            "redundancy_role": "Active",
+            "operating_redundancy_mode": "non-redundant",
+            "configured_redundancy_mode": "sso",
+            "redundancy_status": "Active"
+          },
+          "7": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAE22AAAAAE",
+            "mac_address": "502F.A81A.1111 to 502F.A87D.2222",
+            "hw": "1.1",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          },
+          "8": {
+            "ports": 48,
+            "card_type": "48-Port UPOE 10/100/1000 (RJ-45)",
+            "model": "C9400-LC-48U",
+            "serial": "JAE22AAAAAF",
+            "mac_address": "A093.511A.2222 to A093.51B6.3333",
+            "hw": "1.1",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          },
+          "9": {
+            "ports": 48,
+            "card_type": "48-Port UPOE w/ 24p mGig 24p RJ-45",
+            "model": "C9400-LC-48UX",
+            "serial": "JAE22AAAAAG",
+            "mac_address": "DC77.4C1A.4444 to DC77.4CB3.5555",
+            "hw": "3.0",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          },
+          "10": {
+            "ports": 48,
+            "card_type": "48-Port UPOE w/ 24p mGig 24p RJ-45",
+            "model": "C9400-LC-48UX",
+            "serial": "JAE22AAAAAH",
+            "mac_address": "689E.0B1A.6666 to 689E.0B7A.7777",
+            "hw": "3.0",
+            "fw": "17.6.1r[FC2]",
+            "sw": "17.09.03",
+            "status": "ok"
+          }
+        },
+        "chassis": {
+          "number_of_mac_addresses": 44,
+          "mac_address_lower": "00fc.AAAA.1111",
+          "mac_address_upper": "00fc.BBBB.2222"
+        }
+      }
+    },
+    {
+      "name": "Line cards without firmware and an undetected supervisor",
+      "input": "Chassis Type : WS-C4510R+E\n\nPower consumed by backplane : 40 Watts\n\nMod Ports Card Type                              Model              Serial No.\n---+-----+--------------------------------------+------------------+-----------\n 1    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L2XQ \n 2    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L610 \n 3    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L00D \n 4    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L040 \n 5        Supervisor\n 6     4  Sup 7-E 10GE (SFP+), 1000BaseX (SFP)   AS-T45-SUP7-E      ABC1234L1TE \n 7    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L2DR \n 8    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L2EM \n 9    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L1ND \n10    48  10/100/1000BaseT UPOE E Series         AS-T4748-UPOE+E    ABC1234L0N7 \n\n M MAC addresses                    Hw  Fw           Sw               Status\n--+--------------------------------+---+------------+----------------+---------\n 1 ffff.50b0.ffff to ffff.50b0.ffff 1.0                               Ok       \n 2 ffff.50b0.ffff to ffff.50b0.ffff 1.0                               Ok       \n 3 ffff.50b0.ffff to ffff.50b0.ffff 1.0                               Ok       \n 4 ffff.50b0.ffff to ffff.50b0.ffff 1.0                               Ok       \n 5 Unknown                              Unknown      Unknown          Other    \n 6 ffff.35a0.ffff to ffff.35a0.ffff 2.1 15.0(1r)SG5  03.11.03a.E      Ok       \n 7 ffff.fc79.ffff to ffff.fc79.ffff 1.0                               Ok       \n 8 ffff.f972.ffff to ffff.f972.ffff 1.0                               Ok       \n 9 ffff.fc08.ffff to ffff.fc08.ffff 1.0                               Ok       \n10 ffff.50e2.ffff to ffff.50e2.ffff 1.0                               Ok       \n\nMod  Redundancy role     Operating mode      Redundancy status\n----+-------------------+-------------------+----------------------------------\n 5   Standby Supervisor  SSO                 Disabled                          \n 6   Active Supervisor   SSO                 Active                            \n\nSystem Failures:\n----------------\nPower Supply: \tbad/off (see 'show power')\n",
+      "expected": {
+        "chassis_type": "WS-C4510R+E",
+        "modules": {
+          "1": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L2XQ",
+            "mac_address": "ffff.50b0.ffff to ffff.50b0.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "2": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L610",
+            "mac_address": "ffff.50b0.ffff to ffff.50b0.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "3": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L00D",
+            "mac_address": "ffff.50b0.ffff to ffff.50b0.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "4": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L040",
+            "mac_address": "ffff.50b0.ffff to ffff.50b0.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "5": {
+            "card_type": "Supervisor",
+            "status": "Other",
+            "redundancy_role": "Standby Supervisor",
+            "operating_redundancy_mode": "SSO",
+            "redundancy_status": "Disabled"
+          },
+          "6": {
+            "ports": 4,
+            "card_type": "Sup 7-E 10GE (SFP+), 1000BaseX (SFP)",
+            "model": "AS-T45-SUP7-E",
+            "serial": "ABC1234L1TE",
+            "mac_address": "ffff.35a0.ffff to ffff.35a0.ffff",
+            "hw": "2.1",
+            "fw": "15.0(1r)SG5",
+            "sw": "03.11.03a.E",
+            "status": "Ok",
+            "redundancy_role": "Active Supervisor",
+            "operating_redundancy_mode": "SSO",
+            "redundancy_status": "Active"
+          },
+          "7": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L2DR",
+            "mac_address": "ffff.fc79.ffff to ffff.fc79.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "8": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L2EM",
+            "mac_address": "ffff.f972.ffff to ffff.f972.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "9": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L1ND",
+            "mac_address": "ffff.fc08.ffff to ffff.fc08.ffff",
+            "hw": "1.0",
+            "status": "Ok"
+          },
+          "10": {
+            "ports": 48,
+            "card_type": "10/100/1000BaseT UPOE E Series",
+            "model": "AS-T4748-UPOE+E",
+            "serial": "ABC1234L0N7",
+            "mac_address": "ffff.50e2.ffff to ffff.50e2.ffff",
+            "hw": "1.0",
+            "status": "Ok"
           }
         }
       }

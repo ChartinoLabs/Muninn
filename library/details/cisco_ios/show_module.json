@@ -1,0 +1,343 @@
+{
+  "os": "cisco_ios",
+  "command": "show module",
+  "schema": {
+    "name": "ShowModuleResult",
+    "fields": {
+      "chassis_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": {
+            "name": "ModuleEntry",
+            "fields": {
+              "ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "card_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hw": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fw": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sw": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redundancy_role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operating_redundancy_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "configured_redundancy_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redundancy_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "submodules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Submodule name.",
+                  "value": {
+                    "name": "SubmoduleDetails",
+                    "fields": {
+                      "model": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "serial": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "hw_ver": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "online_diag_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "chassis": {
+        "type": {
+          "name": "ChassisInfo",
+          "fields": {
+            "number_of_mac_addresses": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "mac_address_lower": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "mac_address_upper": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "SwitchEntry",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "chassis_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "modules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Module number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "ModuleEntry"
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "chassis": {
+                "type": {
+                  "type": "ref",
+                  "name": "ChassisInfo"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Submodules and online diagnostics",
+      "input": "Mod Ports Card Type                              Model              Serial No.\n--- ----- -------------------------------------- ------------------ -----------\n  1   16  CEF720 16 port 10GE                    WS-X6816-10GE      SAL11111111\n  2   24  CEF720 24 port 1000mb SFP              WS-X6724-SFP       SAL22222222\n  3   48  CEF720 48 port 10/100/1000mb Ethernet  WS-X6748-GE-TX     SAL33333333\n  4   16  CEF720 16 port 10GE                    WS-X6816-10GE      SAL44444444\n  5    5  Supervisor Engine 2T 10GE w/ CTS (Acti VS-SUP2T-10G       SAL55555555\n  6    5  Supervisor Engine 2T 10GE w/ CTS (Hot) VS-SUP2T-10G       SAL66666666\n\nMod MAC addresses                       Hw    Fw           Sw           Status\n--- ---------------------------------- ------ ------------ ------------ -------\n  1  aaaa.aaaa.0000 to aaaa.aaaa.ffff   2.1   12.2(18r)S1  15.2(1)SY5   Ok\n  2  bbbb.bbbb.0000 to bbbb.bbbb.ffff   2.5   12.2(14r)S5  15.2(1)SY5   Ok\n  3  cccc.cccc.0000 to cccc.cccc.ffff   2.5   12.2(14r)S5  15.2(1)SY5   Ok\n  4  dddd.dddd.0000 to dddd.dddd.ffff   2.3   12.2(18r)S1  15.2(1)SY5   Ok\n  5  eeee.eeee.0000 to eeee.eeee.ffff   1.5   12.2(50r)SYS 15.2(1)SY5   Ok\n  6  ffff.ffff.0000 to ffff.ffff.ffff   1.5   12.2(50r)SYS 15.2(1)SY5   Ok\n\nMod  Sub-Module                  Model              Serial       Hw     Status \n---- --------------------------- ------------------ ----------- ------- -------\n  1  Distributed Forwarding Card WS-F6K-DFC4-E      SMD11111111  1.2    Ok\n  2  Centralized Forwarding Card WS-F6700-CFC       SMD22222222  3.1    Ok\n  3  Centralized Forwarding Card WS-F6700-CFC       SMD33333333  3.1    Ok\n  4  Distributed Forwarding Card WS-F6K-DFC4-E      SMD44444444  1.2    Ok\n  5  Policy Feature Card 4       VS-F6K-PFC4        SMD55555555  2.1    Ok\n  5  CPU Daughterboard           VS-F6K-MSFC5       SMD66666666  2.0    Ok\n  6  Policy Feature Card 4       VS-F6K-PFC4        SMD77777777  2.1    Ok\n  6  CPU Daughterboard           VS-F6K-MSFC5       SMD88888888  2.0    Ok\n\nMod  Online Diag Status \n---- -------------------\n  1  Pass\n  2  Pass\n  3  Pass\n  4  Pass\n  5  Pass\n  6  Pass\n",
+      "expected": {
+        "modules": {
+          "1": {
+            "ports": 16,
+            "card_type": "CEF720 16 port 10GE",
+            "model": "WS-X6816-10GE",
+            "serial": "SAL11111111",
+            "mac_address": "aaaa.aaaa.0000 to aaaa.aaaa.ffff",
+            "hw": "2.1",
+            "fw": "12.2(18r)S1",
+            "sw": "15.2(1)SY5",
+            "status": "Ok",
+            "submodules": {
+              "Distributed Forwarding Card": {
+                "model": "WS-F6K-DFC4-E",
+                "serial": "SMD11111111",
+                "hw_ver": "1.2",
+                "status": "Ok"
+              }
+            },
+            "online_diag_status": "Pass"
+          },
+          "2": {
+            "ports": 24,
+            "card_type": "CEF720 24 port 1000mb SFP",
+            "model": "WS-X6724-SFP",
+            "serial": "SAL22222222",
+            "mac_address": "bbbb.bbbb.0000 to bbbb.bbbb.ffff",
+            "hw": "2.5",
+            "fw": "12.2(14r)S5",
+            "sw": "15.2(1)SY5",
+            "status": "Ok",
+            "submodules": {
+              "Centralized Forwarding Card": {
+                "model": "WS-F6700-CFC",
+                "serial": "SMD22222222",
+                "hw_ver": "3.1",
+                "status": "Ok"
+              }
+            },
+            "online_diag_status": "Pass"
+          },
+          "3": {
+            "ports": 48,
+            "card_type": "CEF720 48 port 10/100/1000mb Ethernet",
+            "model": "WS-X6748-GE-TX",
+            "serial": "SAL33333333",
+            "mac_address": "cccc.cccc.0000 to cccc.cccc.ffff",
+            "hw": "2.5",
+            "fw": "12.2(14r)S5",
+            "sw": "15.2(1)SY5",
+            "status": "Ok",
+            "submodules": {
+              "Centralized Forwarding Card": {
+                "model": "WS-F6700-CFC",
+                "serial": "SMD33333333",
+                "hw_ver": "3.1",
+                "status": "Ok"
+              }
+            },
+            "online_diag_status": "Pass"
+          },
+          "4": {
+            "ports": 16,
+            "card_type": "CEF720 16 port 10GE",
+            "model": "WS-X6816-10GE",
+            "serial": "SAL44444444",
+            "mac_address": "dddd.dddd.0000 to dddd.dddd.ffff",
+            "hw": "2.3",
+            "fw": "12.2(18r)S1",
+            "sw": "15.2(1)SY5",
+            "status": "Ok",
+            "submodules": {
+              "Distributed Forwarding Card": {
+                "model": "WS-F6K-DFC4-E",
+                "serial": "SMD44444444",
+                "hw_ver": "1.2",
+                "status": "Ok"
+              }
+            },
+            "online_diag_status": "Pass"
+          },
+          "5": {
+            "ports": 5,
+            "card_type": "Supervisor Engine 2T 10GE w/ CTS (Acti",
+            "model": "VS-SUP2T-10G",
+            "serial": "SAL55555555",
+            "mac_address": "eeee.eeee.0000 to eeee.eeee.ffff",
+            "hw": "1.5",
+            "fw": "12.2(50r)SYS",
+            "sw": "15.2(1)SY5",
+            "status": "Ok",
+            "submodules": {
+              "Policy Feature Card 4": {
+                "model": "VS-F6K-PFC4",
+                "serial": "SMD55555555",
+                "hw_ver": "2.1",
+                "status": "Ok"
+              },
+              "CPU Daughterboard": {
+                "model": "VS-F6K-MSFC5",
+                "serial": "SMD66666666",
+                "hw_ver": "2.0",
+                "status": "Ok"
+              }
+            },
+            "online_diag_status": "Pass"
+          },
+          "6": {
+            "ports": 5,
+            "card_type": "Supervisor Engine 2T 10GE w/ CTS (Hot)",
+            "model": "VS-SUP2T-10G",
+            "serial": "SAL66666666",
+            "mac_address": "ffff.ffff.0000 to ffff.ffff.ffff",
+            "hw": "1.5",
+            "fw": "12.2(50r)SYS",
+            "sw": "15.2(1)SY5",
+            "status": "Ok",
+            "submodules": {
+              "Policy Feature Card 4": {
+                "model": "VS-F6K-PFC4",
+                "serial": "SMD77777777",
+                "hw_ver": "2.1",
+                "status": "Ok"
+              },
+              "CPU Daughterboard": {
+                "model": "VS-F6K-MSFC5",
+                "serial": "SMD88888888",
+                "hw_ver": "2.0",
+                "status": "Ok"
+              }
+            },
+            "online_diag_status": "Pass"
+          }
+        }
+      }
+    }
+  ]
+}
