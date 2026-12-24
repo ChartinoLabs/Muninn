@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan control summary",
+  "schema": {
+    "name": "ShowSdwanControlSummaryResult",
+    "fields": {
+      "control_summary": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Identifier printed after control summary.",
+          "value": {
+            "name": "ControlCounts",
+            "fields": {
+              "vbond_counts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "vmanage_counts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "vsmart_counts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Control summary with vBond, vManage, and vSmart counts",
+      "input": "\n    cedge# show sdwan control summary\n    control summary 0\n     vbond_counts   0\n     vmanage_counts 1\n     vsmart_counts  6",
+      "expected": {
+        "control_summary": {
+          "0": {
+            "vbond_counts": 0,
+            "vmanage_counts": 1,
+            "vsmart_counts": 6
+          }
+        }
+      }
+    }
+  ]
+}

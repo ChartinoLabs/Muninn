@@ -1,0 +1,325 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan system status",
+  "schema": {
+    "name": "ShowSystemStatusResult",
+    "fields": {
+      "controller_compatibility": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "testbed_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "engineering_signed": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "build": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "logging_to_host": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "logging_to_disk": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "system_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_state_detail": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fips_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_reboot": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cpu_reported_reboot": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_loader_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "load_average": {
+        "type": {
+          "name": "LoadAverage",
+          "fields": {
+            "one_minute": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "five_minutes": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "fifteen_minutes": {
+              "type": "float",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "processes_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_control_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_data_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_user_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "cpu_system_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "cpu_idle_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "memory": {
+        "type": {
+          "name": "Memory",
+          "fields": {
+            "total_kb": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "used_kb": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "free_kb": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "buffers_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cache_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "disks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File system mount point.",
+          "value": {
+            "name": "Disk",
+            "fields": {
+              "section": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "filesystem": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size_mb": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "used_mb": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "available_mb": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "use_percent": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "personality": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "model_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "services": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "vmanaged": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "commit_pending": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "configuration_template": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "policy_template": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "policy_template_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "chassis_serial_number": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "vEdge status with control and data CPU allocations",
+      "input": "\nsrp_vedge# show system status\n\nViptela (tm) vedge Operating System Software\nCopyright (c) 2013-2020 by Viptela, Inc.\nController Compatibility: 20.3\nVersion: 99.99.999-4567\nBuild: 4567\n\n\nSystem logging to host  is disabled\nSystem logging to disk is enabled\n\nSystem state:            GREEN. All daemons up\nSystem FIPS state:       Enabled\nTestbed mode:            Enabled\nEngineering Signed       True\n\nLast reboot:             Initiated by user - activate 99.99.999-4567.\nCPU-reported reboot:     Not Applicable\nBoot loader version:     Not applicable\nSystem uptime:           0 days 21 hrs 35 min 28 sec\nCurrent time:            Thu Aug 06 02:49:25 PDT 2020\n\nLoad average:            1 minute: 3.20, 5 minutes: 3.13, 15 minutes: 3.10\nProcesses:               250 total\nCPU allocation:          4 total,   1 control,   3 data\nCPU states:              1.25% user,   5.26% system,   93.48% idle\nMemory usage:            1907024K total,    1462908K used,   444116K free\n                        0K buffers,  0K cache\n\nDisk usage:              Filesystem      Size   Used  Avail   Use %  Mounted on\n                        /dev/root       7615M  447M  6741M   6%   /\n\n\nPersonality:             vedge\nModel name:              vedge-cloud\nServices:                None\nvManaged:                true\nCommit pending:          false\nConfiguration template:  CLItemplate_srp_vedge\nChassis serial number:   None\n    ",
+      "expected": {
+        "controller_compatibility": "20.3",
+        "version": "99.99.999-4567",
+        "build": 4567,
+        "logging_to_host": false,
+        "logging_to_disk": true,
+        "system_state": "GREEN",
+        "system_state_detail": "All daemons up",
+        "fips_state": "Enabled",
+        "testbed_mode": "Enabled",
+        "engineering_signed": true,
+        "last_reboot": "Initiated by user - activate 99.99.999-4567.",
+        "uptime": "0 days 21 hrs 35 min 28 sec",
+        "current_time": "Thu Aug 06 02:49:25 PDT 2020",
+        "load_average": {
+          "one_minute": 3.2,
+          "five_minutes": 3.13,
+          "fifteen_minutes": 3.1
+        },
+        "processes_total": 250,
+        "cpu_count": 4,
+        "cpu_control_count": 1,
+        "cpu_data_count": 3,
+        "cpu_user_percent": 1.25,
+        "cpu_system_percent": 5.26,
+        "cpu_idle_percent": 93.48,
+        "memory": {
+          "total_kb": 1907024,
+          "used_kb": 1462908,
+          "free_kb": 444116,
+          "buffers_kb": 0,
+          "cache_kb": 0
+        },
+        "disks": {
+          "/": {
+            "filesystem": "/dev/root",
+            "size_mb": 7615,
+            "used_mb": 447,
+            "available_mb": 6741,
+            "use_percent": 6,
+            "section": "Disk usage"
+          }
+        },
+        "personality": "vedge",
+        "model_name": "vedge-cloud",
+        "services": [],
+        "vmanaged": true,
+        "commit_pending": false,
+        "configuration_template": "CLItemplate_srp_vedge"
+      }
+    }
+  ]
+}
