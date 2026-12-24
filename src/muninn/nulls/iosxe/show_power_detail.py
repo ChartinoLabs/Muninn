@@ -41,6 +41,14 @@ class PowerSummaryEntryWithNulls(TypedDict):
     maximum_available_watts: int
 
 
+class PowerModuleEntryWithNulls(TypedDict):
+    """Mode and capacity of a router's power module."""
+
+    configured_mode: str | None
+    current_runtime_state_same: str | None
+    total_power_available_watts: int | None
+
+
 class SwitchPowerDetailWithNulls(TypedDict):
     """Schema for power detail of a single switch."""
 
@@ -101,6 +109,15 @@ class ShowPowerDetailResultWithNulls(TypedDict):
                 ),
             ],
             PowerSummaryEntryWithNulls,
+        ]
+        | None
+    )
+    power_modules: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power module heading, `Main PSU` or `POE Module`.")
+            ],
+            PowerModuleEntryWithNulls,
         ]
         | None
     )
