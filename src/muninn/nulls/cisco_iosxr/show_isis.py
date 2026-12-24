@@ -88,6 +88,15 @@ class IsisInstanceWithNulls(TypedDict):
     te_connection_status: str | None
     xtc_connection_status: str | None
     overload_bit: str | None
+    overload_bit_levels: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IS-IS level label, either `Level-1` or `Level-2`.")
+            ],
+            str,
+        ]
+        | None
+    )
     maximum_metric: str | None
     topologies: (
         dict[

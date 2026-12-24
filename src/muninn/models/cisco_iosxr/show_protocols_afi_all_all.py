@@ -162,6 +162,10 @@ class IsisModel(MuninnModel):
     te_connection_status: str | None = None
     xtc_connection_status: str | None = None
     overload_bit: str | None = None
+    overload_bit_levels: (
+        dict[Annotated[str, SchemaDoc(text="IS-IS level, such as Level-2.")], str]
+        | None
+    ) = None
     maximum_metric: str | None = None
     topologies: (
         dict[
@@ -173,6 +177,8 @@ class IsisModel(MuninnModel):
     srlb_start: int | None = None
     srlb_end: int | None = None
     srgb: str | None = None
+    srgb_start: int | None = None
+    srgb_end: int | None = None
     interfaces: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceModel] | None
     ) = None

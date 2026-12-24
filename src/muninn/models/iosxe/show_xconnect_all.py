@@ -11,10 +11,11 @@ from muninn.schema import SchemaDoc
 
 
 class SegmentModel(MuninnModel):
-    """Attachment circuit or MPLS pseudowire."""
+    """Attachment circuit, MPLS pseudowire or unprovisioned segment."""
 
     type: str
-    state: str
+    state: str | None = None
+    description: str | None = None
     interface: str | None = None
     dlci: int | None = None
     vlan: int | None = None
@@ -27,9 +28,18 @@ class SegmentModel(MuninnModel):
 class XconnectModel(MuninnModel):
     """Overall state and the two segment states."""
 
-    state: str
+    state: str | None = None
     segment_1: SegmentModel
     segment_2: SegmentModel | None = None
+
+
+class UnkeyedXconnectModel(MuninnModel):
+    """Row that names no attachment circuit."""
+
+    state: str | None = None
+    segment_1: SegmentModel
+    segment_2: SegmentModel | None = None
+    role: str
 
 
 class ShowXconnectAllModel(MuninnModel):
@@ -47,6 +57,7 @@ class ShowXconnectAllModel(MuninnModel):
             XconnectModel,
         ],
     ]
+    xconnects_without_circuit: list[UnkeyedXconnectModel] | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

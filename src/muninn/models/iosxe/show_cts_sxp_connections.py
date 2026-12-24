@@ -41,6 +41,7 @@ class ConnectionModel(MuninnModel):
     tcp_conn_fd: int | None = None
     tcp_conn_password: str | None = None
     keepalive_timer: str | None = None
+    hold_timer: str | None = None
 
 
 class FamilyModel(MuninnModel):
@@ -50,7 +51,7 @@ class FamilyModel(MuninnModel):
         Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
         dict[Annotated[str, SchemaDoc(text="Source IP address.")], ConnectionModel],
     ]
-    total_connections: int
+    total_connections: int | None = None
 
 
 class ShowCtsSxpConnectionsModel(MuninnModel):

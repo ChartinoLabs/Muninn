@@ -95,6 +95,7 @@ class IsisInstance(TypedDict):
     te_connection_status: NotRequired[str]
     xtc_connection_status: NotRequired[str]
     overload_bit: NotRequired[str]
+    overload_bit_levels: NotRequired[dict[LevelLabel, str]]
     maximum_metric: NotRequired[str]
     topologies: NotRequired[dict[AddressFamily, IsisTopology]]
     sr_mpls: NotRequired[IsisSrMpls]
@@ -132,6 +133,9 @@ _XTC_CONNECTION_PATTERN = re.compile(
     r"^\s+XTC\s+connection\s+status:\s+(?P<val>\S+)\s*$"
 )
 _OVERLOAD_PATTERN = re.compile(r"^\s+Overload\s+Bit:\s+(?P<val>.+?)\s*$")
+_OVERLOAD_LEVEL_PATTERN = re.compile(
+    r"^\s+Overload\s+Bit\s+(?P<level>Level-\d+):\s+(?P<val>.+?)\s*$"
+)
 _MAX_METRIC_PATTERN = re.compile(r"^\s+Maximum\s+Metric:\s+(?P<val>.+?)\s*$")
 _TOPOLOGY_HEADER_PATTERN = re.compile(r"^\s+(?P<name>IPv[46]\s+\w+)\s*$")
 _RIB_CONNECTED_PATTERN = re.compile(r"^\s+Rib\s+connected\s*$")
@@ -586,6 +590,12 @@ class ShowIsisParser(BaseParser["ShowIsisResult", "ShowIsisResultWithNulls"]):
             if m:
                 current[key] = int(m.group("val"))  # ty: ignore[non-literal-typed-dict-key]
                 return
+
+        m = _OVERLOAD_LEVEL_PATTERN.match(line)
+        if m:
+            levels = current.setdefault("overload_bit_levels", {})
+            levels[m.group("level")] = m.group("val")
+            return
 
         m = _LSP_FULL_PATTERN.match(line)
         if m:

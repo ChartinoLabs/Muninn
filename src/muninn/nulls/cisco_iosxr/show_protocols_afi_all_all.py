@@ -159,6 +159,10 @@ class IsisWithNulls(TypedDict):
     te_connection_status: str | None
     xtc_connection_status: str | None
     overload_bit: str | None
+    overload_bit_levels: (
+        dict[Annotated[str, SchemaDoc(text="IS-IS level, such as Level-2.")], str]
+        | None
+    )
     maximum_metric: str | None
     topologies: (
         dict[
@@ -170,6 +174,8 @@ class IsisWithNulls(TypedDict):
     srlb_start: int | None
     srlb_end: int | None
     srgb: str | None
+    srgb_start: int | None
+    srgb_end: int | None
     interfaces: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceWithNulls]
         | None

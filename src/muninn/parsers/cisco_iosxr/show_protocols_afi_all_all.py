@@ -136,11 +136,14 @@ class Isis(TypedDict):
     te_connection_status: NotRequired[str]
     xtc_connection_status: NotRequired[str]
     overload_bit: NotRequired[str]
+    overload_bit_levels: NotRequired[dict[LevelName, str]]
     maximum_metric: NotRequired[str]
     topologies: NotRequired[dict[AddressFamily, Topology]]
     srlb_start: NotRequired[int]
     srlb_end: NotRequired[int]
     srgb: NotRequired[str]
+    srgb_start: NotRequired[int]
+    srgb_end: NotRequired[int]
     interfaces: NotRequired[dict[InterfaceName, Interface]]
 
 
@@ -316,9 +319,12 @@ def _isis_tables(lines: Lines, result: Isis) -> None:
             topologies = result.setdefault("topologies", {})
             check_new(topologies, family[1], family[0])
             topologies[family[1]] = _topology(lines)
+    lines.take("SR-MPLS:")
     if block := lines.take(r"SRLB allocated: (\d+) - (\d+)"):
         result.update(srlb_start=int(block[1]), srlb_end=int(block[2]))
-    if srgb := lines.take(r"SRGB (.+)"):
+    if block := lines.take(r"SRGB allocated: (\d+) - (\d+)"):
+        result.update(srgb_start=int(block[1]), srgb_end=int(block[2]))
+    elif srgb := lines.take(r"SRGB (.+)"):
         result["srgb"] = srgb[1]
     if lines.take(r"Interfaces supported by IS-IS(?: \S+)?:"):
         while row := lines.take(
@@ -371,6 +377,12 @@ def _isis_property(lines: Lines) -> tuple[str, object] | None:
     if field := _ISIS_ADDRESSES.get(label):
         lines.require(rf"{prefix}:")
         return field, _addresses(lines)
+    if label.startswith("Overload Bit Level-"):
+        levels: dict[str, str] = {}
+        while level := lines.take(r"Overload Bit (Level-\d+): (.+)"):
+            check_new(levels, level[1], level[0])
+            levels[level[1]] = level[2]
+        return "overload_bit_levels", levels
     if label == "LSP Full":
         full = lines.require(r"LSP Full: (level-\d: \S+(?:, level-\d: \S+)*)")[1]
         return "lsp_full", dict(pair.split(": ") for pair in full.split(", "))
