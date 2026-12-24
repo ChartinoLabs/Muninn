@@ -40,6 +40,14 @@
                     "required": false,
                     "description": null
                   },
+                  "enabled_by": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
                   "hello_interval_ms": {
                     "type": "int",
                     "required": false,
@@ -134,7 +142,7 @@
                 }
               }
             },
-            "required": true,
+            "required": false,
             "description": null
           },
           "targeted_hellos": {
@@ -218,6 +226,97 @@
                   "IPv4",
                   "mLDP"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Targeted hello enabled by a pseudowire",
+      "input": " Local LDP Identifier:\n    10.0.0.31:0\n    Discovery Sources:\n    Interfaces:\n\tGigabitEthernet2 (ldp): xmit/recv\n\t    Enabled: Interface config\n\t    Hello interval: 5000 ms; Transport IP addr: 10.0.0.31\n\t    LDP Id: 10.0.0.32:0\n\t      Src IP addr: 10.33.0.2; Transport IP addr: 10.0.0.32\n\t      Hold time: 15 sec; Proposed local/peer: 15/15 sec\n\t      Reachable via 10.0.0.32/32\n\t      Password: not required, none, in use\n            Clients: IPv4, mLDP \n    Targeted Hellos:\n\t10.0.0.31 -> 10.0.0.32 (ldp): active/passive, xmit/recv\n\tEnabled by: MPLS AToM Circuit, \n\t    Hello interval: 10000 ms; Transport IP addr: 10.0.0.31\n\t    LDP Id: 10.0.0.32:0\n\t      Src IP addr: 10.0.0.32; Transport IP addr: 10.0.0.32\n\t      Hold time: 90 sec; Proposed local/peer: 90/90 sec\n\t      Reachable via 10.0.0.32/32\n\t      Password: not required, none, in use",
+      "expected": {
+        "default": {
+          "10.0.0.31:0": {
+            "interfaces": {
+              "GigabitEthernet2": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "enabled": "Interface config",
+                "hello_interval_ms": 5000,
+                "transport_address": "10.0.0.31",
+                "peers": {
+                  "10.0.0.32:0": {
+                    "protocol": "LDP",
+                    "source_address": "10.33.0.2",
+                    "transport_address": "10.0.0.32",
+                    "hold_time_seconds": 15,
+                    "local_hold_time_seconds": 15,
+                    "peer_hold_time_seconds": 15,
+                    "reachable_via": "10.0.0.32/32",
+                    "password": {
+                      "required": false,
+                      "status": "in use"
+                    }
+                  }
+                },
+                "clients": [
+                  "IPv4",
+                  "mLDP"
+                ]
+              }
+            },
+            "targeted_hellos": {
+              "10.0.0.31": {
+                "10.0.0.32": {
+                  "protocol": "ldp",
+                  "direction": "xmit/recv",
+                  "enabled_by": [
+                    "MPLS AToM Circuit"
+                  ],
+                  "hello_interval_ms": 10000,
+                  "transport_address": "10.0.0.31",
+                  "peers": {
+                    "10.0.0.32:0": {
+                      "protocol": "LDP",
+                      "source_address": "10.0.0.32",
+                      "transport_address": "10.0.0.32",
+                      "hold_time_seconds": 90,
+                      "local_hold_time_seconds": 90,
+                      "peer_hold_time_seconds": 90,
+                      "reachable_via": "10.0.0.32/32",
+                      "password": {
+                        "required": false,
+                        "status": "in use"
+                      }
+                    }
+                  },
+                  "mode": "active/passive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Targeted hello without a peer or interfaces",
+      "input": " Local LDP Identifier:\n    10.0.0.31:0\n    Discovery Sources:\n    Targeted Hellos:\n\t10.0.0.31 -> 10.0.0.32 (ldp): active/passive, xmit\n\tEnabled by: MPLS AToM Circuit, \n\t    Hello interval: 10000 ms; Transport IP addr: 0.0.0.0",
+      "expected": {
+        "default": {
+          "10.0.0.31:0": {
+            "targeted_hellos": {
+              "10.0.0.31": {
+                "10.0.0.32": {
+                  "protocol": "ldp",
+                  "direction": "xmit",
+                  "enabled_by": [
+                    "MPLS AToM Circuit"
+                  ],
+                  "hello_interval_ms": 10000,
+                  "transport_address": "0.0.0.0",
+                  "mode": "active/passive"
+                }
               }
             }
           }

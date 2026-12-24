@@ -45,6 +45,16 @@
                         "required": false,
                         "description": null
                       },
+                      "vlan": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "circuit_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
                       "encapsulation": {
                         "type": "str",
                         "required": false,
@@ -159,6 +169,32 @@
                 "type": "mpls",
                 "peer": "10.55.55.3",
                 "vc_id": 7151,
+                "state": "DN"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN attachment circuit that is down",
+      "input": "Legend:    XC ST=Xconnect State  S1=Segment1 State  S2=Segment2 State\n  UP=Up       DN=Down            AD=Admin Down      IA=Inactive\n  SB=Standby  HS=Hot Standby     RV=Recovering      NH=No Hardware\n\nXC ST  Segment 1                         S1 Segment 2                         S2\n------+---------------------------------+--+---------------------------------+--\nDN pri   ac Gi4:200(Eth VLAN)            DN mpls 10.0.0.32:200                DN",
+      "expected": {
+        "xconnects": {
+          "GigabitEthernet4:200": {
+            "pri": {
+              "state": "DN",
+              "segment_1": {
+                "type": "ac",
+                "state": "DN",
+                "encapsulation": "Eth VLAN",
+                "interface": "GigabitEthernet4",
+                "vlan": 200
+              },
+              "segment_2": {
+                "type": "mpls",
+                "peer": "10.0.0.32",
+                "vc_id": 200,
                 "state": "DN"
               }
             }

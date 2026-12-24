@@ -118,7 +118,7 @@
                 },
                 "down_interface": {
                   "type": "str",
-                  "required": true,
+                  "required": false,
                   "description": null
                 },
                 "state": {
@@ -321,6 +321,214 @@
           "heads": {
             "displayed": 0,
             "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        },
+        "p2mp_heads": {
+          "displayed": 0,
+          "total": 0
+        },
+        "p2mp_sub_lsps_displayed": 0,
+        "p2mp_sub_lsp_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "MPLS traffic engineering not configured",
+      "input": "Signalling Summary:\n    LSP Tunnels Process:            not running, disabled\n    Passive LSP Listener:           not registered with RSVP\n    RSVP Process:                   not running\n    Forwarding:                     disabled\n    auto-tunnel:\n\tp2p    Disabled (0), id-range:62336-64335\n\n    Periodic reoptimization:        every 3600 seconds, next in 0 seconds\n    Periodic FRR Promotion:         Not Running\n    Periodic auto-bw collection:    every 300 seconds, next in 0 seconds\n    SR tunnel max label push:       0 primary path labels (0 repair path labels)\n\nP2P TUNNELS/LSPs:\nDisplayed 0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails\n\nP2MP TUNNELS:\nDisplayed 0 (of 0) P2MP heads\n\nP2MP SUB-LSPS:\nDisplayed 0 P2MP sub-LSPs:\n          0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails",
+      "expected": {
+        "signalling_summary": {
+          "lsp_tunnels_process": "not running, disabled",
+          "passive_lsp_listener": "not registered with RSVP",
+          "rsvp_process": "not running",
+          "forwarding": "disabled",
+          "auto_tunnel_p2p": {
+            "status": "Disabled",
+            "count": 0,
+            "id_range": "62336-64335"
+          },
+          "periodic_reoptimization": {
+            "interval_seconds": 3600,
+            "next_in_seconds": 0
+          },
+          "periodic_frr_promotion": "Not Running",
+          "periodic_auto_bw_collection": {
+            "interval_seconds": 300,
+            "next_in_seconds": 0
+          },
+          "sr_max_primary_path_labels": 0,
+          "sr_max_repair_path_labels": 0
+        },
+        "p2p_tunnels": {},
+        "p2p_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        },
+        "p2mp_heads": {
+          "displayed": 0,
+          "total": 0
+        },
+        "p2mp_sub_lsps_displayed": 0,
+        "p2mp_sub_lsp_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "One tunnel that starts here and one that ends here",
+      "input": "Signalling Summary:\n    LSP Tunnels Process:            running\n    Passive LSP Listener:           running\n    RSVP Process:                   running\n    Forwarding:                     enabled\n    auto-tunnel:\n\tp2p    Disabled (0), id-range:62336-64335\n\n    Periodic reoptimization:        every 3600 seconds, next in 3421 seconds\n    Periodic FRR Promotion:         Not Running\n    Periodic auto-bw collection:    every 300 seconds, next in 121 seconds\n    SR tunnel max label push:       13 primary path labels (13 repair path labels)\n\nP2P TUNNELS/LSPs:\nTUNNEL NAME                      DESTINATION      UP IF     DOWN IF   STATE/PROT\nhuginn-c8kv1_t10                 10.0.0.32        -         Gi2       up/up      \nhuginn-c8kv2_t10                 10.0.0.31        Gi2       -         up/up\nDisplayed 1 (of 1) heads, 0 (of 0) midpoints, 1 (of 1) tails\n\nP2MP TUNNELS:\nDisplayed 0 (of 0) P2MP heads\n\nP2MP SUB-LSPS:\nDisplayed 0 P2MP sub-LSPs:\n          0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails",
+      "expected": {
+        "signalling_summary": {
+          "lsp_tunnels_process": "running",
+          "passive_lsp_listener": "running",
+          "rsvp_process": "running",
+          "forwarding": "enabled",
+          "auto_tunnel_p2p": {
+            "status": "Disabled",
+            "count": 0,
+            "id_range": "62336-64335"
+          },
+          "periodic_reoptimization": {
+            "interval_seconds": 3600,
+            "next_in_seconds": 3421
+          },
+          "periodic_frr_promotion": "Not Running",
+          "periodic_auto_bw_collection": {
+            "interval_seconds": 300,
+            "next_in_seconds": 121
+          },
+          "sr_max_primary_path_labels": 13,
+          "sr_max_repair_path_labels": 13
+        },
+        "p2p_tunnels": {
+          "huginn-c8kv1_t10": {
+            "10.0.0.32": {
+              "state": "up",
+              "prot": "up",
+              "down_interface": "GigabitEthernet2"
+            }
+          },
+          "huginn-c8kv2_t10": {
+            "10.0.0.31": {
+              "state": "up",
+              "prot": "up",
+              "up_interface": "GigabitEthernet2"
+            }
+          }
+        },
+        "p2p_counts": {
+          "heads": {
+            "displayed": 1,
+            "total": 1
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 1,
+            "total": 1
+          }
+        },
+        "p2mp_heads": {
+          "displayed": 0,
+          "total": 0
+        },
+        "p2mp_sub_lsps_displayed": 0,
+        "p2mp_sub_lsp_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Tunnel that is down",
+      "input": "Signalling Summary:\n    LSP Tunnels Process:            running\n    Passive LSP Listener:           running\n    RSVP Process:                   running\n    Forwarding:                     enabled\n    auto-tunnel:\n\tp2p    Disabled (0), id-range:62336-64335\n\n    Periodic reoptimization:        every 3600 seconds, next in 3157 seconds\n    Periodic FRR Promotion:         Not Running\n    Periodic auto-bw collection:    every 300 seconds, next in 157 seconds\n    SR tunnel max label push:       13 primary path labels (13 repair path labels)\n\nP2P TUNNELS/LSPs:\nTUNNEL NAME                      DESTINATION      UP IF     DOWN IF   STATE/PROT\nhuginn-c8kv1_t10                 10.0.0.32        -         unknown   up/down    \nDisplayed 1 (of 1) heads, 0 (of 0) midpoints, 0 (of 0) tails\n\nP2MP TUNNELS:\nDisplayed 0 (of 0) P2MP heads\n\nP2MP SUB-LSPS:\nDisplayed 0 P2MP sub-LSPs:\n          0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails",
+      "expected": {
+        "signalling_summary": {
+          "lsp_tunnels_process": "running",
+          "passive_lsp_listener": "running",
+          "rsvp_process": "running",
+          "forwarding": "enabled",
+          "auto_tunnel_p2p": {
+            "status": "Disabled",
+            "count": 0,
+            "id_range": "62336-64335"
+          },
+          "periodic_reoptimization": {
+            "interval_seconds": 3600,
+            "next_in_seconds": 3157
+          },
+          "periodic_frr_promotion": "Not Running",
+          "periodic_auto_bw_collection": {
+            "interval_seconds": 300,
+            "next_in_seconds": 157
+          },
+          "sr_max_primary_path_labels": 13,
+          "sr_max_repair_path_labels": 13
+        },
+        "p2p_tunnels": {
+          "huginn-c8kv1_t10": {
+            "10.0.0.32": {
+              "state": "up",
+              "prot": "down"
+            }
+          }
+        },
+        "p2p_counts": {
+          "heads": {
+            "displayed": 1,
+            "total": 1
           },
           "midpoints": {
             "displayed": 0,

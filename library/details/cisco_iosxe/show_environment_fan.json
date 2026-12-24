@@ -63,7 +63,20 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "fan_power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply number.",
+          "value": {
+            "type": "ref",
+            "name": "FanPsEntry"
+          }
+        },
+        "required": false,
         "description": null
       }
     }
@@ -135,6 +148,20 @@
                 "state": "NOT PRESENT"
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "Virtual switch that lists only power supply fans",
+      "input": "Switch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\nFAN PS-1 is INVALID STATE\nFAN PS-2 is INVALID STATE",
+      "expected": {
+        "fan_power_supplies": {
+          "1": {
+            "state": "INVALID STATE"
+          },
+          "2": {
+            "state": "INVALID STATE"
           }
         }
       }

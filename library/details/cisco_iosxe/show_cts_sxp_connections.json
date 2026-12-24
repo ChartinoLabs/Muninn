@@ -375,6 +375,30 @@
         "retry_open_timer": "not running",
         "connections": {}
       }
+    },
+    {
+      "name": "SXP listener whose peer is not connected",
+      "input": " SXP              : Enabled\n Highest Version Supported: 5\n Default Password : Not Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n----------------------------------------------\nPeer IP          : 10.34.0.2\nSource IP        : 10.34.0.1\nConn status      : Off\nConn version     : 5\nLocal mode       : SXP Listener\nConnection inst# : 1\nTCP conn fd      : -1\nTCP conn password: none\nDuration since last state change: 0:00:00:41 (dd:hr:mm:sec)\n\n\nTotal num of SXP Connections = 1",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 5,
+        "connection_retry_open_period_seconds": 120,
+        "reconcile_period_seconds": 120,
+        "retry_open_timer": "running",
+        "connections": {
+          "10.34.0.2": {
+            "10.34.0.1": {
+              "status": "Off",
+              "version": 5,
+              "local_mode": "SXP Listener",
+              "instance": 1,
+              "tcp_conn_fd": -1,
+              "duration": "0:00:00:41"
+            }
+          }
+        },
+        "total_connections": 1
+      }
     }
   ]
 }

@@ -17,6 +17,11 @@
             "required": true,
             "description": null
           },
+          "no_route": {
+            "type": "bool",
+            "required": false,
+            "description": null
+          },
           "local_label": {
             "type": "str",
             "required": false,
@@ -113,6 +118,40 @@
               }
             },
             "local_label": "17"
+          }
+        }
+      }
+    },
+    {
+      "name": "Prefixes without a route while the link is down",
+      "input": "  lib entry: 0.0.0.0/0, rev 2\n\tlocal binding:  label: imp-null\n  lib entry: 10.0.0.31/32, rev 4\n\tlocal binding:  label: imp-null\n  lib entry: 10.0.0.32/32, rev 12(no route)\n\tlocal binding:  label: 18\n  lib entry: 10.33.0.0/24, rev 6(no route)\n\tlocal binding:  label: imp-null\n  lib entry: 10.34.0.0/24, rev 8\n\tlocal binding:  label: imp-null\n  lib entry: 192.168.255.0/24, rev 10\n\tlocal binding:  label: imp-null",
+      "expected": {
+        "default": {
+          "0.0.0.0/0": {
+            "revision": 2,
+            "local_label": "imp-null"
+          },
+          "10.0.0.31/32": {
+            "revision": 4,
+            "local_label": "imp-null"
+          },
+          "10.0.0.32/32": {
+            "revision": 12,
+            "local_label": "18",
+            "no_route": true
+          },
+          "10.33.0.0/24": {
+            "revision": 6,
+            "local_label": "imp-null",
+            "no_route": true
+          },
+          "10.34.0.0/24": {
+            "revision": 8,
+            "local_label": "imp-null"
+          },
+          "192.168.255.0/24": {
+            "revision": 10,
+            "local_label": "imp-null"
           }
         }
       }

@@ -32,6 +32,16 @@
                 "required": false,
                 "description": null
               },
+              "unknown_unicast_flooding_suppression": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "maximum_address_limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
               "service_instances": {
                 "type": {
                   "type": "dict",
@@ -282,6 +292,28 @@
                   ]
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Bridge domain without learned MAC addresses",
+      "input": "Bridge-domain 100 (1 ports in all)\nState: UP                    Mac learning: Enabled\nAging-Timer: 300 second(s)\nUnknown Unicast Flooding Suppression: Disabled\nMaximum address limit: 65536\n    GigabitEthernet4 service instance 100\n   AED MAC address    Policy  Tag       Age  Pseudoport\n   -----------------------------------------------------------------------------",
+      "expected": {
+        "bridge_domains": {
+          "100": {
+            "ports": 1,
+            "state": "UP",
+            "mac_learning": "Enabled",
+            "aging_timer_seconds": 300,
+            "unknown_unicast_flooding_suppression": "Disabled",
+            "maximum_address_limit": 65536,
+            "mac_addresses": {},
+            "service_instances": {
+              "GigabitEthernet4": [
+                100
+              ]
             }
           }
         }
