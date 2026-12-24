@@ -80,6 +80,8 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # The installed server list repeats an identical address, port, and A-ID.
+        "iosxe/show_cts_environment-data/001_installed_list/expected.json",
         # --- Arista EOS ---
         # paths is a list-of-dicts; no natural unique key for multiple BGP paths
         # (locally originated routes have no next_hop to key on).
