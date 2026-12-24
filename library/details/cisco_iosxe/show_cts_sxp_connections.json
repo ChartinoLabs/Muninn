@@ -155,13 +155,13 @@
                   "required": false,
                   "description": null
                 },
-                "keepalive_timer": {
-                  "type": "str",
-                  "required": false,
-                  "description": null
-                },
-                "hold_timer": {
-                  "type": "str",
+                "timers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Timer name, such as `Keepalive` or `Hold`.",
+                    "value": "str"
+                  },
                   "required": false,
                   "description": null
                 }
@@ -236,7 +236,9 @@
               "local_mode": "SXP Speaker",
               "instance": 1,
               "tcp_conn_fd": 1,
-              "keepalive_timer": "running",
+              "timers": {
+                "Keepalive": "running"
+              },
               "duration": "0:00:02:09"
             }
           },
@@ -249,7 +251,9 @@
               "local_mode": "SXP Speaker",
               "instance": 1,
               "tcp_conn_fd": 2,
-              "keepalive_timer": "running",
+              "timers": {
+                "Keepalive": "running"
+              },
               "duration": "0:00:00:30"
             }
           }
@@ -289,7 +293,9 @@
               "local_mode": "Both",
               "instance": 1,
               "tcp_conn_password": "default SXP password",
-              "keepalive_timer": "running"
+              "timers": {
+                "Keepalive": "running"
+              }
             }
           }
         },
@@ -331,7 +337,9 @@
                   "local_mode": "Both",
                   "instance": 1,
                   "tcp_conn_password": "default SXP password",
-                  "keepalive_timer": "running"
+                  "timers": {
+                    "Keepalive": "running"
+                  }
                 }
               }
             },
@@ -360,7 +368,9 @@
                   "local_mode": "Both",
                   "instance": 1,
                   "tcp_conn_password": "default SXP password",
-                  "keepalive_timer": "running"
+                  "timers": {
+                    "Keepalive": "running"
+                  }
                 }
               }
             },
@@ -424,8 +434,37 @@
               "local_mode": "SXP Listener",
               "instance": 1,
               "tcp_conn_fd": 1,
-              "hold_timer": "running",
+              "timers": {
+                "Hold": "running"
+              },
               "duration": "0:01:42:18"
+            }
+          }
+        },
+        "total_connections": 1
+      }
+    },
+    {
+      "name": "SXP listener whose peer has just gone away",
+      "input": " SXP              : Enabled\n Highest Version Supported: 5\n Default Password : Not Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n----------------------------------------------\nPeer IP          : 10.34.0.2\nSource IP        : 10.34.0.1\nConn status      : Delete_Hold_Down\nConn version     : 5\nLocal mode       : SXP Listener\nConnection inst# : 2\nTCP conn fd      : 1\nTCP conn password: none\nDelete hold down timer is running\nDuration since last state change: 0:00:00:37 (dd:hr:mm:sec)\n\n\nTotal num of SXP Connections = 1",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 5,
+        "connection_retry_open_period_seconds": 120,
+        "reconcile_period_seconds": 120,
+        "retry_open_timer": "running",
+        "connections": {
+          "10.34.0.2": {
+            "10.34.0.1": {
+              "status": "Delete_Hold_Down",
+              "version": 5,
+              "local_mode": "SXP Listener",
+              "instance": 2,
+              "tcp_conn_fd": 1,
+              "timers": {
+                "Delete hold down": "running"
+              },
+              "duration": "0:00:00:37"
             }
           }
         },

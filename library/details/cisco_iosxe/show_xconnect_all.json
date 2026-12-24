@@ -8,14 +8,19 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Local attachment circuit, including the DLCI when printed.",
+          "key_description": "Attachment circuit including its number, or the VFI name.",
           "value": {
             "type": "dict",
             "key": "str",
-            "key_description": "Primary (pri) or secondary (sec) role.",
+            "key_description": "Pseudowire peer and VC ID separated by a colon, or the other circuit.",
             "value": {
               "name": "Xconnect",
               "fields": {
+                "role": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
                 "state": {
                   "type": "str",
                   "required": false,
@@ -65,6 +70,11 @@
                         "required": false,
                         "description": null
                       },
+                      "vfi": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "peer": {
                         "type": "str",
                         "required": false,
@@ -99,35 +109,8 @@
         "type": {
           "type": "list",
           "items": {
-            "name": "UnkeyedXconnect",
-            "fields": {
-              "state": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "segment_1": {
-                "type": {
-                  "type": "ref",
-                  "name": "Segment"
-                },
-                "required": true,
-                "description": null
-              },
-              "segment_2": {
-                "type": {
-                  "type": "ref",
-                  "name": "Segment"
-                },
-                "required": false,
-                "description": null
-              },
-              "role": {
-                "type": "str",
-                "required": true,
-                "description": null
-              }
-            }
+            "type": "ref",
+            "name": "Xconnect"
           }
         },
         "required": false,
@@ -142,34 +125,36 @@
       "expected": {
         "xconnects": {
           "Ethernet0/0": {
-            "pri": {
-              "state": "UP",
+            "10.55.55.2:1000": {
+              "role": "pri",
               "segment_1": {
                 "type": "ac",
                 "state": "UP",
                 "encapsulation": "Ethernet",
                 "interface": "Ethernet0/0"
               },
+              "state": "UP",
               "segment_2": {
                 "type": "mpls",
+                "state": "UP",
                 "peer": "10.55.55.2",
-                "vc_id": 1000,
-                "state": "UP"
+                "vc_id": 1000
               }
             },
-            "sec": {
-              "state": "IA",
+            "10.55.55.3:1001": {
+              "role": "sec",
               "segment_1": {
                 "type": "ac",
                 "state": "UP",
                 "encapsulation": "Ethernet",
                 "interface": "Ethernet0/0"
               },
+              "state": "IA",
               "segment_2": {
                 "type": "mpls",
+                "state": "DN",
                 "peer": "10.55.55.3",
-                "vc_id": 1001,
-                "state": "DN"
+                "vc_id": 1001
               }
             }
           }
@@ -182,8 +167,8 @@
       "expected": {
         "xconnects": {
           "Serial6/0:150": {
-            "pri": {
-              "state": "UP",
+            "Serial8/0:150": {
+              "role": "pri",
               "segment_1": {
                 "type": "ac",
                 "state": "UP",
@@ -191,6 +176,7 @@
                 "interface": "Serial6/0",
                 "dlci": 150
               },
+              "state": "UP",
               "segment_2": {
                 "type": "ac",
                 "state": "UP",
@@ -199,8 +185,8 @@
                 "dlci": 150
               }
             },
-            "sec": {
-              "state": "IA",
+            "10.55.55.3:7151": {
+              "role": "sec",
               "segment_1": {
                 "type": "ac",
                 "state": "UP",
@@ -208,11 +194,12 @@
                 "interface": "Serial6/0",
                 "dlci": 150
               },
+              "state": "IA",
               "segment_2": {
                 "type": "mpls",
+                "state": "DN",
                 "peer": "10.55.55.3",
-                "vc_id": 7151,
-                "state": "DN"
+                "vc_id": 7151
               }
             }
           }
@@ -225,8 +212,8 @@
       "expected": {
         "xconnects": {
           "GigabitEthernet4:200": {
-            "pri": {
-              "state": "DN",
+            "10.0.0.32:200": {
+              "role": "pri",
               "segment_1": {
                 "type": "ac",
                 "state": "DN",
@@ -234,11 +221,12 @@
                 "interface": "GigabitEthernet4",
                 "vlan": 200
               },
+              "state": "DN",
               "segment_2": {
                 "type": "mpls",
+                "state": "DN",
                 "peer": "10.0.0.32",
-                "vc_id": 200,
-                "state": "DN"
+                "vc_id": 200
               }
             }
           }
@@ -251,8 +239,8 @@
       "expected": {
         "xconnects": {
           "GigabitEthernet4:200": {
-            "pri": {
-              "state": "UP",
+            "10.0.0.32:200": {
+              "role": "pri",
               "segment_1": {
                 "type": "ac",
                 "state": "UP",
@@ -260,11 +248,12 @@
                 "interface": "GigabitEthernet4",
                 "vlan": 200
               },
+              "state": "UP",
               "segment_2": {
                 "type": "mpls",
+                "state": "UP",
                 "peer": "10.0.0.32",
-                "vc_id": 200,
-                "state": "UP"
+                "vc_id": 200
               }
             }
           }
