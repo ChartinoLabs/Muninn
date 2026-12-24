@@ -481,6 +481,7 @@ def _dispatch_line(
 
 
 @register(OS.CISCO_IOSXE, "show vrf detail")
+@register(OS.CISCO_IOS, "show vrf detail")
 class ShowVrfDetailParser(
     BaseParser[ShowVrfDetailResult, "ShowVrfDetailResultWithNulls"]
 ):

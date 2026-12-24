@@ -320,6 +320,7 @@ def _parse_interface_block(raw_name: str, block: str) -> Dot1xInterfaceEntry:
 
 @register(OS.CISCO_IOSXE, "show dot1x all details")
 @register(OS.CISCO_IOS, "show dot1x all")
+@register(OS.CISCO_IOSXE, "show dot1x all")
 class ShowDot1xAllParser(BaseParser[ShowDot1xAllResult, "ShowDot1xAllResultWithNulls"]):
     """Parser for 'show dot1x all' on IOS.
 

@@ -399,6 +399,7 @@ def _parse_routes(
 
 
 @register(OS.CISCO_IOSXE, "show ip bgp")
+@register(OS.CISCO_IOS, "show ip bgp")
 @register(OS.CISCO_IOSXE, r"show ip bgp regexp (?P<pattern>.*)")
 class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):
     """Parser for 'show ip bgp' command on IOS-XE.

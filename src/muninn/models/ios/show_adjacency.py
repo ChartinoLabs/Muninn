@@ -14,6 +14,7 @@ class AdjacencyEntryModel(MuninnModel):
     """Schema for a single adjacency entry."""
 
     protocol: str
+    reference_count: int
     incomplete: bool | None = None
 
 

@@ -97,6 +97,7 @@ def _try_cache_counts(line: str, result: dict) -> str | None:
 
 
 @register(OS.CISCO_IOSXE, "show hosts summary")
+@register(OS.CISCO_IOS, "show hosts summary")
 class ShowHostsSummaryParser(
     BaseParser[ShowHostsSummaryResult, "ShowHostsSummaryResultWithNulls"]
 ):

@@ -115,6 +115,7 @@ def _parse_sub_line(match: re.Match[str]) -> tuple[str, PowerSupplyEntry]:
 
 
 @register(OS.CISCO_IOS, "show power status")
+@register(OS.CISCO_IOSXE, "show power status")
 class ShowPowerStatusParser(
     BaseParser[ShowPowerStatusResult, "ShowPowerStatusResultWithNulls"]
 ):

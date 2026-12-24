@@ -164,6 +164,7 @@ def _parse_output(
 
 
 @register(OS.CISCO_IOSXE, "show switch detail")
+@register(OS.CISCO_IOS, "show switch detail")
 class ShowSwitchDetailParser(
     BaseParser[ShowSwitchDetailResult, "ShowSwitchDetailResultWithNulls"]
 ):

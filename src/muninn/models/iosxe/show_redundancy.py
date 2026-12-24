@@ -32,8 +32,8 @@ class ShowRedundancyModel(MuninnModel):
     standby_failures: int
     last_switchover_reason: str
     hardware_mode: str
-    configured_redundancy_mode: str
-    operating_redundancy_mode: str
+    configured_redundancy_mode: str | None = None
+    operating_redundancy_mode: str | None = None
     maintenance_mode: str
     communications: str
     communications_reason: str | None = None

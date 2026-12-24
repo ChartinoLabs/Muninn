@@ -35,8 +35,8 @@ class ShowRedundancyResult(TypedDict):
     standby_failures: int
     last_switchover_reason: str
     hardware_mode: str
-    configured_redundancy_mode: str
-    operating_redundancy_mode: str
+    configured_redundancy_mode: NotRequired[str]
+    operating_redundancy_mode: NotRequired[str]
     maintenance_mode: str
     communications: str
     communications_reason: NotRequired[str]
@@ -255,6 +255,7 @@ def _parse_processor_section(
 
 
 @register(OS.CISCO_IOSXE, "show redundancy")
+@register(OS.CISCO_IOS, "show redundancy")
 class ShowRedundancyParser(
     BaseParser[ShowRedundancyResult, "ShowRedundancyResultWithNulls"]
 ):
@@ -325,8 +326,6 @@ def _validate_required_fields(result: dict[str, object]) -> None:
         "standby_failures",
         "last_switchover_reason",
         "hardware_mode",
-        "configured_redundancy_mode",
-        "operating_redundancy_mode",
         "maintenance_mode",
         "communications",
     )

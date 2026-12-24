@@ -39,6 +39,7 @@ class ShowIpPrefixListResult(TypedDict):
 
 
 @register(OS.CISCO_IOS, "show ip prefix-list")
+@register(OS.CISCO_IOSXE, "show ip prefix-list")
 class ShowIpPrefixListParser(
     BaseParser[ShowIpPrefixListResult, "ShowIpPrefixListResultWithNulls"]
 ):

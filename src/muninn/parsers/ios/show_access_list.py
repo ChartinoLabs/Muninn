@@ -104,6 +104,7 @@ def _parse_ace_body(full_line: str, acl_type: str) -> AclParsedFields:
 @register(OS.CISCO_IOS, r"show access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOS, "show access-list")
+@register(OS.CISCO_IOS, "show ip access-lists")
 class ShowAccessListParser(
     BaseParser[ShowAccessListResult, "ShowAccessListResultWithNulls"]
 ):

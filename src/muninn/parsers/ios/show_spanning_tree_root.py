@@ -53,6 +53,7 @@ ShowSpanningTreeRootResult = dict[VlanId, VlanRootEntry]
 
 
 @register(OS.CISCO_IOS, "show spanning-tree root")
+@register(OS.CISCO_IOSXE, "show spanning-tree root")
 class ShowSpanningTreeRootParser(
     BaseParser[ShowSpanningTreeRootResult, "ShowSpanningTreeRootResultWithNulls"]
 ):

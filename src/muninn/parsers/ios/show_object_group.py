@@ -238,6 +238,7 @@ def _parse_object_groups(output: str) -> dict[str, ObjectGroup]:
 
 
 @register(OS.CISCO_IOS, "show object-group")
+@register(OS.CISCO_IOSXE, "show object-group")
 class ShowObjectGroupParser(
     BaseParser[ShowObjectGroupResult, "ShowObjectGroupResultWithNulls"]
 ):

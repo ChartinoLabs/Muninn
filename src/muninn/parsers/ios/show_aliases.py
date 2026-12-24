@@ -49,6 +49,7 @@ def _normalize_mode(raw_mode: str) -> str:
 
 
 @register(OS.CISCO_IOS, "show aliases")
+@register(OS.CISCO_IOSXE, "show aliases")
 class ShowAliasesParser(BaseParser["ShowAliasesResult", "ShowAliasesResultWithNulls"]):
     """Parser for 'show aliases' on IOS.
 

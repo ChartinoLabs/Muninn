@@ -1,4 +1,4 @@
-"""Parser for 'show adjacency' command on IOS."""
+"""Parser for 'show adjacency' command on IOS and IOS-XE."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
@@ -20,6 +20,7 @@ class AdjacencyEntry(TypedDict):
     """Schema for a single adjacency entry."""
 
     protocol: str
+    reference_count: int
     incomplete: NotRequired[bool]
 
 
@@ -39,13 +40,14 @@ _ENTRY_PATTERN = re.compile(
     r"^(?P<protocol>\S+)\s+"
     r"(?P<interface>\S+)\s+"
     r"(?P<address>\S+?)"
-    r"\(\d+\)"
+    r"\((?P<reference_count>\d+)\)"
     r"(?:\s+\((?P<flags>[^)]+)\))?"
     r"\s*$",
 )
 
 
 @register(OS.CISCO_IOS, "show adjacency")
+@register(OS.CISCO_IOSXE, "show adjacency")
 class ShowAdjacencyParser(
     BaseParser[ShowAdjacencyResult, "ShowAdjacencyResultWithNulls"]
 ):
@@ -90,6 +92,7 @@ class ShowAdjacencyParser(
 
             entry: AdjacencyEntry = {
                 "protocol": protocol,
+                "reference_count": int(match.group("reference_count")),
             }
 
             if flags and "incomplete" in flags.lower():

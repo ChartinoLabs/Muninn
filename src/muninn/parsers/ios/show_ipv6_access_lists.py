@@ -113,6 +113,7 @@ def _parse_ace_line(line: str) -> Ipv6AccessListEntry | None:
     doc_template="show ipv6 access-list [<name>]",
 )
 @register(OS.CISCO_IOS, "show ipv6 access-lists")
+@register(OS.CISCO_IOSXE, "show ipv6 access-lists")
 class ShowIpv6AccessListsParser(
     BaseParser[ShowIpv6AccessListsResult, "ShowIpv6AccessListsResultWithNulls"]
 ):

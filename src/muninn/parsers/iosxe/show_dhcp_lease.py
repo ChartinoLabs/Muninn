@@ -158,6 +158,7 @@ def _parse_lease_block(lines: list[str]) -> tuple[str, DhcpLeaseEntry]:
 
 
 @register(OS.CISCO_IOSXE, "show dhcp lease")
+@register(OS.CISCO_IOS, "show dhcp lease")
 class ShowDhcpLeaseParser(
     BaseParser[ShowDhcpLeaseResult, "ShowDhcpLeaseResultWithNulls"]
 ):

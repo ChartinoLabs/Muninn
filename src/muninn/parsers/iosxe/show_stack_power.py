@@ -94,6 +94,7 @@ def _is_skip_line(line: str) -> bool:
 
 
 @register(OS.CISCO_IOSXE, "show stack-power")
+@register(OS.CISCO_IOS, "show stack-power")
 class ShowStackPowerParser(
     BaseParser[ShowStackPowerResult, "ShowStackPowerResultWithNulls"]
 ):
