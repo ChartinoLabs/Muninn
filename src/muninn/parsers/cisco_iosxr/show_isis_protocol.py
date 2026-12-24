@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_isis_protocol import ResultWithNulls
 
 LevelNumber = Annotated[str, SchemaDoc("IS-IS level number, such as `1` or `2`.")]
+LevelName = Annotated[str, SchemaDoc("IS-IS level, such as `Level-2`.")]
 LspLevel = Annotated[
     str, SchemaDoc("IS-IS level label, either `level-1` or `level-2`.")
 ]
@@ -68,6 +69,7 @@ class Router(TypedDict, total=False):
     te_connection_status: str
     xtc_connection_status: str
     overload_bit: str
+    overload_bit_levels: dict[LevelName, str]
     maximum_metric: str
     topologies: dict[AddressFamily, Topology]
     srlb_allocated: bool
@@ -98,6 +100,8 @@ def _setting(router: Router, line: str) -> None:
             router["system_id_status"] = status.removesuffix(")")
     elif label == "LSP Full":
         router["lsp_full"] = dict(item.split(": ", 1) for item in value.split(", "))
+    elif label.startswith("Overload Bit Level-"):
+        router.setdefault("overload_bit_levels", {})[label.split()[-1]] = value
     elif label == "LSP MTU":
         router["lsp_mtu"] = int(value)
     elif key in {

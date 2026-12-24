@@ -90,6 +90,15 @@ class IsisInstanceModel(MuninnModel):
     te_connection_status: str | None = None
     xtc_connection_status: str | None = None
     overload_bit: str | None = None
+    overload_bit_levels: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IS-IS level label, either `Level-1` or `Level-2`.")
+            ],
+            str,
+        ]
+        | None
+    ) = None
     maximum_metric: str | None = None
     topologies: (
         dict[

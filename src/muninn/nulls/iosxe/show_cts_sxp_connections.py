@@ -39,6 +39,7 @@ class ConnectionWithNulls(TypedDict):
     tcp_conn_fd: int | None
     tcp_conn_password: str | None
     keepalive_timer: str | None
+    hold_timer: str | None
 
 
 class FamilyWithNulls(TypedDict):
@@ -48,7 +49,7 @@ class FamilyWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
         dict[Annotated[str, SchemaDoc(text="Source IP address.")], ConnectionWithNulls],
     ]
-    total_connections: int
+    total_connections: int | None
 
 
 class ShowCtsSxpConnectionsResultWithNulls(TypedDict):

@@ -43,13 +43,14 @@ class Connection(TypedDict):
     tcp_conn_fd: NotRequired[int]
     tcp_conn_password: NotRequired[str]
     keepalive_timer: NotRequired[str]
+    hold_timer: NotRequired[str]
 
 
 class Family(TypedDict):
     """Connections and printed total for one address family."""
 
     connections: dict[NeighborAddress, dict[SourceAddress, Connection]]
-    total_connections: int
+    total_connections: NotRequired[int]
 
 
 class ShowCtsSxpConnectionsResult(TypedDict):
@@ -171,8 +172,14 @@ def _tcp(lines: Lines, entry: Connection) -> None:
                 role["tcp_conn_fd"] = int(match[1])
     if password := lines.value("TCP conn password: (.+)"):
         entry["tcp_conn_password"] = password
-    if timer := lines.value("Keepalive timer is (.+)"):
-        entry["keepalive_timer"] = timer
+
+
+def _timers(lines: Lines, entry: Connection) -> None:
+    while timer := lines.take("(Keepalive|Hold) timer is (.+)"):
+        if timer[1] == "Hold":
+            entry["hold_timer"] = timer[2]
+        else:
+            entry["keepalive_timer"] = timer[2]
 
 
 def _detail(lines: Lines) -> tuple[str, str, Connection]:
@@ -189,12 +196,16 @@ def _detail(lines: Lines) -> tuple[str, str, Connection]:
     if instance := lines.take(r"Connection inst#\s*: (\d+)"):
         entry["instance"] = int(instance[1])
     _tcp(lines, entry)
+    _timers(lines, entry)
     if duration := lines.value("Duration since last state change: (.+)"):
         _durations(entry, duration)
+    _timers(lines, entry)
     return peer[1], source[1], entry
 
 
 def _table(lines: Lines, family: str = "") -> Family:
+    if lines.take(rf"There are no SXP {family}Connections\."):
+        return Family(connections={})
     lines.expect(SEPARATOR_DASH)
     brief = lines.take(r"Peer_IP\s+Source_IP\s+Conn Status\s+Duration")
     if brief:

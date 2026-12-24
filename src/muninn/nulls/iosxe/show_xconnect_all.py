@@ -9,10 +9,11 @@ from muninn.schema import SchemaDoc
 
 
 class SegmentWithNulls(TypedDict):
-    """Attachment circuit or MPLS pseudowire."""
+    """Attachment circuit, MPLS pseudowire or unprovisioned segment."""
 
     type: str
-    state: str
+    state: str | None
+    description: str | None
     interface: str | None
     dlci: int | None
     vlan: int | None
@@ -25,9 +26,18 @@ class SegmentWithNulls(TypedDict):
 class XconnectWithNulls(TypedDict):
     """Overall state and the two segment states."""
 
-    state: str
+    state: str | None
     segment_1: SegmentWithNulls
     segment_2: SegmentWithNulls | None
+
+
+class UnkeyedXconnectWithNulls(TypedDict):
+    """Row that names no attachment circuit."""
+
+    state: str | None
+    segment_1: SegmentWithNulls
+    segment_2: SegmentWithNulls | None
+    role: str
 
 
 class ShowXconnectAllResultWithNulls(TypedDict):
@@ -45,3 +55,4 @@ class ShowXconnectAllResultWithNulls(TypedDict):
             XconnectWithNulls,
         ],
     ]
+    xconnects_without_circuit: list[UnkeyedXconnectWithNulls] | None
