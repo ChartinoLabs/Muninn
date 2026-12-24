@@ -20,6 +20,7 @@ class PeerWithNulls(TypedDict):
     """Discovered peer and proposed hold times."""
 
     protocol: str
+    note: str | None
     source_address: str | None
     transport_address: str | None
     hold_time_seconds: int | None

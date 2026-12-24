@@ -8,6 +8,12 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class BridgeDomainInterfaceWithNulls(TypedDict):
+    """State of the bridge domain's own interface."""
+
+    state: str
+
+
 class SplitHorizonGroupWithNulls(TypedDict):
     """Port count and service instances in a split-horizon group."""
 
@@ -36,6 +42,13 @@ class BridgeDomainWithNulls(TypedDict):
     aging_timer_seconds: int | None
     unknown_unicast_flooding_suppression: str | None
     maximum_address_limit: int | None
+    bridge_domain_interfaces: (
+        dict[
+            Annotated[str, SchemaDoc(text="Interface name.")],
+            BridgeDomainInterfaceWithNulls,
+        ]
+        | None
+    )
     service_instances: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], list[int]] | None
     )

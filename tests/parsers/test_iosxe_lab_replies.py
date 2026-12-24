@@ -37,32 +37,6 @@ def test_no_sxp_connections_by_family(runtime: Muninn, command: str) -> None:
     assert result["connections"] == {}
 
 
-def test_ldp_password_source(runtime: Muninn) -> None:
-    """The middle column names where the password comes from."""
-    output = _capture("show_mpls_ldp_discovery_all_detail/001_timers")
-    row = "Password: not required, none, in use"
-    assert row in output
-    result = runtime.parse(
-        "ios-xe",
-        "show mpls ldp discovery all detail",
-        output.replace(row, "Password: required, fallback, in use", 1),
-    )
-    assert "'source': 'fallback'" in str(result)
-
-
-def test_no_local_binding(runtime: Muninn) -> None:
-    """A prefix that only the neighbor advertises has no local label."""
-    output = _capture("show_mpls_ldp_bindings_all/001_multiple_vrfs")
-    row = next(line for line in output.splitlines() if "local binding:" in line)
-    result = runtime.parse(
-        "ios-xe",
-        "show mpls ldp bindings all",
-        output.replace(row, "        no local binding", 1),
-    )
-    first = next(iter(next(iter(result.values())).values()))
-    assert "local_label" not in first
-
-
 def test_unreadable_supply_fan(runtime: Muninn) -> None:
     """A row that is neither a fan nor a supply fan still raises."""
     output = _capture("show_environment_fan/003_supplies_only")

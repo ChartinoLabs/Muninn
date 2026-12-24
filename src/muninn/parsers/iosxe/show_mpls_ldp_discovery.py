@@ -33,6 +33,7 @@ class Peer(TypedDict):
     """Discovered peer and proposed hold times."""
 
     protocol: str
+    note: NotRequired[str]
     source_address: NotRequired[str]
     transport_address: NotRequired[str]
     hold_time_seconds: NotRequired[int]
@@ -106,11 +107,13 @@ def _source(lines: MplsLines, protocol: str, direction: str) -> Source:
     ):
         source["hello_interval_ms"] = int(hello[1])
         source["transport_address"] = hello[2]
-    while row := lines.accept(rf"(LDP|TDP) Id:\s*({LDP_ID})"):
+    while row := lines.accept(rf"(LDP|TDP) Id:\s*({LDP_ID})(?:; (.+))?"):
         peers = source.setdefault("peers", {})
         if row[2] in peers:
             raise ValueError(f"Duplicate discovery peer: {row[0]}")
         peers[row[2]] = _peer(lines, row[1])
+        if row[3]:
+            peers[row[2]]["note"] = row[3]
     if clients := lines.accept(r"Clients: (\w+(?:, \w+)*)"):
         source["clients"] = clients[1].split(", ")
     return source
