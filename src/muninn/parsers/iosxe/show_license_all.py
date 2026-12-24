@@ -15,7 +15,7 @@ from .show_license_status import (
     ShowLicenseStatusParser,
 )
 from .show_license_udi import ShowLicenseUdiParser, ShowLicenseUdiResult
-from .show_license_usage import License, ShowLicenseUsageParser
+from .show_license_usage import EntitlementTag, License, ShowLicenseUsageParser
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_all import ShowLicenseAllResultWithNulls
@@ -27,7 +27,6 @@ LicenseField = Annotated[
         "Licensing field label in lowercase with words separated by underscores."
     ),
 ]
-EntitlementTag = Annotated[str, SchemaDoc("License entitlement tag.")]
 SerialNumber = Annotated[str, SchemaDoc("Product serial number.")]
 ReportCounter = Annotated[
     str,
@@ -50,7 +49,7 @@ class ShowLicenseAllResult(LicenseStatusSections):
 
     load: NotRequired[CpuLoad]
     usage_reporting: NotRequired[dict[LicenseField, str | int]]
-    license_usage: dict[EntitlementTag, License]
+    license_usage: NotRequired[dict[EntitlementTag, License]]
     product_information: ShowLicenseUdiResult
     agent_version: str
     license_reservation: NotRequired[str]
@@ -131,7 +130,7 @@ def _status(text: str) -> ShowLicenseAllResult:
         interval = reporting.pop("reporting_push_interval", None)
         result["usage_reporting"] = dict(reporting)
         if interval is not None:
-            match = re.fullmatch(r"(\d+)\s+days", interval)
+            match = re.fullmatch(r"(\d+)\s+(?:days|\(no reporting\))", interval)
             if not match:
                 raise ValueError(f"Invalid reporting push interval: {interval}")
             result["usage_reporting"]["reporting_push_interval_days"] = int(match[1])
@@ -149,13 +148,23 @@ class ShowLicenseAllParser(
     @classmethod
     def parse(cls, output: str) -> ShowLicenseAllResult:
         """Extract the reported values."""
-        status, usage, products, details = re.split(
-            r"(?m)^(?:License Usage|Product Information|Agent Version)\s*$", output
+        status, *parts = re.split(
+            r"(?m)^(License Usage|Product Information|Agent Version)\s*$", output
         )
+        sections = dict(zip(parts[::2], parts[1::2], strict=True))
+        if len(sections) * 2 != len(parts) or not (
+            sections.keys() >= {"Product Information", "Agent Version"}
+        ):
+            raise ValueError("Missing or repeated licensing section")
         result = _status(status)
-        result["license_usage"] = ShowLicenseUsageParser.parse(usage)["license_usage"]
-        result["product_information"] = ShowLicenseUdiParser.parse(products)
-        _details(details.splitlines(), result)
+        if usage := sections.get("License Usage"):
+            result["license_usage"] = ShowLicenseUsageParser.parse(usage)[
+                "license_usage"
+            ]
+        result["product_information"] = ShowLicenseUdiParser.parse(
+            sections["Product Information"]
+        )
+        _details(sections["Agent Version"].splitlines(), result)
         if "agent_version" not in result:
             raise ValueError("Missing licensing agent version")
         return result

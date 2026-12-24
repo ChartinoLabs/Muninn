@@ -21,6 +21,10 @@ class TrustCodeWithNulls(TypedDict):
     role: str
     pid: str
     installed_on: str
+    valid_on: str | None
+    expired_on: str | None
+    trust_code_type: str | None
+    attributes: str | None
 
 
 class CpuLoadWithNulls(TypedDict):
@@ -182,6 +186,7 @@ class ShowLicenseAllResultWithNulls(TypedDict):
         ]
         | None
     )
+    trust_code_installed_on: str | None
     registration: (
         dict[
             Annotated[
@@ -231,9 +236,18 @@ class ShowLicenseAllResultWithNulls(TypedDict):
         ]
         | None
     )
-    license_usage: dict[
-        Annotated[str, SchemaDoc(text="License entitlement tag.")], LicenseWithNulls
-    ]
+    license_usage: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="License entitlement tag, or the license name when the heading is only a name in parentheses."
+                ),
+            ],
+            LicenseWithNulls,
+        ]
+        | None
+    )
     product_information: ShowLicenseUdiResultWithNulls
     agent_version: str
     license_reservation: str | None

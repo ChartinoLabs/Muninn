@@ -21,6 +21,10 @@ class TrustCodeWithNulls(TypedDict):
     role: str
     pid: str
     installed_on: str
+    valid_on: str | None
+    expired_on: str | None
+    trust_code_type: str | None
+    attributes: str | None
 
 
 class ShowLicenseStatusResultWithNulls(TypedDict):
@@ -124,6 +128,7 @@ class ShowLicenseStatusResultWithNulls(TypedDict):
         ]
         | None
     )
+    trust_code_installed_on: str | None
     registration: (
         dict[
             Annotated[

@@ -23,6 +23,10 @@ class TrustCodeModel(MuninnModel):
     role: str
     pid: str
     installed_on: str
+    valid_on: str | None = None
+    expired_on: str | None = None
+    trust_code_type: str | None = None
+    attributes: str | None = None
 
 
 class ShowLicenseStatusModel(MuninnModel):
@@ -124,6 +128,7 @@ class ShowLicenseStatusModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeModel]
         | None
     ) = None
+    trust_code_installed_on: str | None = None
     registration: (
         dict[
             Annotated[
