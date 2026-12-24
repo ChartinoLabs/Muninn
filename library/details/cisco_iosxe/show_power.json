@@ -161,6 +161,35 @@
         "required": false,
         "description": null
       },
+      "power_modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power module heading, `Main PSU` or `POE Module`.",
+          "value": {
+            "name": "PowerModuleEntry",
+            "fields": {
+              "configured_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_runtime_state_same": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_power_available_watts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
@@ -415,6 +444,20 @@
         "operating_state": "StackPower",
         "active_power_supplies": 1,
         "available_power_supplies": 2
+      }
+    },
+    {
+      "name": "Power modules of a virtual router",
+      "input": "Main PSU :\n    Configured Mode : N/A\n    Current runtime state same : N/A\n    Total power available : 0 Watts\nPOE Module :\n    Configured Mode : N/A\n    Current runtime state same : N/A\n    Total power available : 150 Watts\n",
+      "expected": {
+        "power_modules": {
+          "Main PSU": {
+            "total_power_available_watts": 0
+          },
+          "POE Module": {
+            "total_power_available_watts": 150
+          }
+        }
       }
     }
   ]
