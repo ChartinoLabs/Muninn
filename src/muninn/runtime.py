@@ -90,7 +90,6 @@ _IOSXE_EMPTY_HEADERS = {
     r"(?:ACL (?:Downloaded From KS \S+|Configured Locally):\s*)*)+",
     "show policy-map control-plane": r"Control Plane(?:\s+Service-policy input: \S+)?",
     "show policy-map interface": r"\S+\d(?:\s+Service-policy output: \S+)?",
-    "show ip route 0.0.0.0": r"% Network not in table",
     "show vlan private-vlan": r"Primary\s+Secondary\s+Type\s+Ports(?:\s+-+){4}",
     "show storm-control": r"(?:Key: U - Unicast[^\n]*\n\s*)?Interface\s+Filter State"
     r"\s+Upper\s+Lower\s+Current\s+Action\s+Type(?:\s+-+){7}",
@@ -329,6 +328,8 @@ _NO_EIGRP_NEIGHBORS = (
     # Requiring the line breaks keeps one heading from matching several ways.
     r"(?:H[ \t]+Address[^\n]+\n[ \t]*\(sec\)[^\n]+Cnt Num[ \t\r]*(?:\n\s*|$))?)+"
 )
+_NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
+
 _NOTHING_TO_REPORT = {
     OS.CISCO_ACI: re.compile(r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?", re.I),
     OS.CISCO_NXOS: re.compile(
@@ -346,7 +347,7 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
-        rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}|{_NO_MULTICAST_ROUTES}"
+        rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|(?:%\s*)?not (?:active|running)\.?"
         r"|port-security feature is not supported on this interface \S+"
         r"|(?:%\s*)?(?:VTP|spanning[ -]tree|port-security|EtherChannel) "
@@ -387,7 +388,7 @@ _NOTHING_TO_REPORT = {
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
         r"|PIM Group-to-RP Mappings"
-        rf"|{_NO_MULTICAST_ROUTES}"
+        rf"|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|No table maps configured\."
         r"|(?:Flags: I -- IGMP snooping[^\n]*(?:\n[ \t]+E -- EVPN sync)?\s+)?"
         r"Vlan\s+Group(?:/source)?\s+Type\s+Version\s+Port List\s+-+"
