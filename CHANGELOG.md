@@ -4,6 +4,105 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.17.0 - 2026-12-24
+
+### Upgrading from 0.16.0
+
+This release returns data that 0.16.0 left out without an error, and changes the results of the commands below. Pin `muninn-parsers<0.17` if your scripts use them and aren't ready. The entries under Breaking Changes and Fixed Parsers have the details.
+
+#### Renamed or moved values
+
+| Platform | Command | Change |
+|---|---|---|
+| IOS, IOS-XE | `show bfd neighbors details` | Six interval names now end in `_us` |
+| IOS, IOS-XE | `show ip nat statistics` | Dynamic mappings keyed by policy instead of ID |
+| IOS, IOS-XE | `show mpls l2transport vc` | `virtual_circuits[vc_id][destination]` |
+| IOS-XE | `show dmvpn` | `peers[tunnel_address]` is a list of entries |
+| IOS-XE | `show nve vni` | `bridge_domain` instead of `vlan` when the CLI prints `BD` |
+| IOS-XE | `show radius statistics` | `last_source_port_identifiers[port]` |
+| IOS-XR | `show access-lists afi-all`, `show access-lists ethernet-services` | Hit counter in `matches` instead of at the end of `match` |
+| IOS-XR | `show bfd session destination <address> detail` | Latencies are floats |
+| IOS-XR | `show l2vpn xconnect detail` | `vccv_cv_type` and `vccv_cc_type` hold the printed value, such as `0x6` |
+
+#### Fields that can now be missing
+
+Read these with `.get()`, or call `parse_with_nulls()` to get `None` for them.
+
+| Platform | Command | Fields |
+|---|---|---|
+| IOS, IOS-XE | `show endpoint-tracker` | `probe_id`, `next_hop` |
+| IOS-XE | `show crypto ikev2 stats` | `init_sa_rejected_queue_limit`, `sa_strength_enforcement_rejects` |
+| IOS-XE | `show crypto map` | `type` |
+| IOS-XE | `show endpoint-tracker static-route` | `rtt_msec` |
+| IOS-XE | `show isis neighbors detail` | `ip_address` |
+| IOS-XR | `admin show environment power` | `supply_type`, `input_voltage_a`, `input_voltage_b`, `input_current_a`, `input_current_b` |
+| IOS-XR | `show ospfv3 neighbor` | `role` |
+
+#### More rows raise `ParseError`
+
+Some parsers skipped a row they couldn't read. The PIM, IGMP, MLD, endpoint tracker, certificate and power supply parsers listed under Fixed Parsers now raise `ParseError` instead.
+
+### Added Parsers
+
+- IOS: `show ip ospf`, `show ip ospf <process-id>`, `show ip bgp neighbors` and `show ip eigrp neighbors`, using the IOS-XE parsers.
+
+### Updated Parsers
+
+- IOS-XE parsers return more of the printed fields: `sessions_up_suspended` and `sessions_down_suspended` in `show sdwan bfd summary`, `source_interface` in `show flow exporter`, `trans_end_aging` in `show flow monitor`, `pending_event` in `show ip dhcp pool`, `relay_bindings_expired` and `port_based_allocation` in `show ip dhcp server statistics`, and `description` in `show ipv6 interface`.
+- IOS-XR `show ospf interface` returns the router ID and address of the DR and BDR in `dr_router_id`, `dr_address`, `bdr_router_id` and `bdr_address`.
+
+### Fixed Parsers
+
+- IOS and IOS-XE `show ip ospf interface` read the address and area when the line has no interface ID, such as `Internet Address 10.12.0.1/24, Area 0, Attached via Interface Enable`. They were left out without an error, along with `attached_via` and the unnumbered interface.
+- IOS and IOS-XE `show isis neighbors` and IOS-XE `show isis neighbors detail` return rows whose long system ID wraps onto a second line, and rows without an IP address. They were left out without an error. The detail command also returns `L1L2` adjacencies, and `show isis neighbors` returns the process tag of each interface in `tag`.
+- IOS and IOS-XE: `show standby` returns `active_router_mac` when a `BFD enabled` line comes before it, and the BFD lines as `active_router_bfd_enabled` and `standby_router_bfd_enabled`. `show isis neighbors` and `show ip eigrp neighbors` raise `EmptyOutputError` when they print headings without neighbors.
+- IOS-XE `show crypto pki certificates verbose` returns router self-signed certificates under their own heading instead of overwriting the certificate above, and also returns `storage` and an authority key ID printed after other extensions. `show crypto pki trustpoint status` returns a `certificate_requests` value of `None` and keeps masked fingerprints out of `subject_name`. `show cts role-based permissions` parses output without any policies, and `show endpoint-tracker tracker-group` raises `EmptyOutputError` when only the headings are printed.
+- IOS-XE `show endpoint-tracker static-route` raises `EmptyOutputError` when only the heading is printed.
+- IOS-XE `show endpoint-tracker tracker-group` reads the `Address Family` column into `address_family`. `show endpoint-tracker` and its `records`, `static-route` and `tracker-group` forms raise `ParseError` for a row they can't read, instead of leaving it out.
+- IOS-XE `show ip ospf nsr` parses output whose `Active RP` line starts with a space.
+- IOS-XE `show ip ospf traffic` parses output with only the global statistics. IOS-XE `show network-clocks synchronization` reads the `#` and `&` markers as `force_selected` and `manually_switched` instead of as part of the interface name. IOS and IOS-XE `show crypto pki certificates`, and IOS-XE `show crypto pki certificates verbose` and `show crypto pki certificate pem`, raise `ParseError` when a trustpoint has two different certificates of the same type, instead of returning only the last one.
+- IOS-XE `show ip ospf traffic` returns every header and LSA error counter, including those that are 0, and no longer reports a process's error counts on its last interface. It also returns the traffic summary of each process in `summary_traffic`, statistics by neighbor in `neighbors`, the queues' `max_delay`, and every process instead of only one.
+- IOS-XE `show ipv6 interface` returns interfaces that are administratively down, which it left out without an error while adding some of their values to the interface above. It also keeps addresses printed with flags such as `[TEN]`, and returns the flags.
+- IOS-XE `show radius statistics` returns the access reject and accept counters, last used source ports and elapsed time when their lines are indented.
+- IOS-XE `show switch stack-ports summary` parses a cable length of `No cable`, and IOS-XR `show install commit summary` parses the layout with a counted package list, in `package_count` and `committed_packages`. IOS-XE `show vlan private-vlan`, `show storm-control`, `show ip verify source` and `show interfaces transceiver detail` raise `EmptyOutputError` when there is nothing to list.
+- IOS-XR `admin show environment power` returns a supply status of several words in full, reads a used power value followed by `/-`, and raises `ParseError` for a card row it can't read instead of leaving it out.
+- IOS-XR `show access-lists afi-all` and `show access-lists ethernet-services` return a rule's hit counter in `matches` instead of at the end of `match`. IOS-XR `admin show environment power` raises `ParseError` for a power supply row it can't read, instead of leaving it out.
+- IOS-XR `show bfd session destination <address> detail` accepts a session owner whose intervals use different units. It also returns intervals printed in seconds and echo latency printed in microseconds, which it left out without an error.
+- IOS-XR `show eigrp ipv4 neighbors` and its `detail` form raise `FeatureNotEnabledError` when EIGRP isn't configured, and `show msdp statistics peer` raises `EmptyOutputError` when there are no peers.
+- IOS-XR `show igmp interface` and `show mld interface` read `protocol_status` from `IGMP_AFD is enabled on interface`, which was left out without an error. They also return the multihoming status and location, and raise `ParseError` on a line they don't recognize.
+- IOS-XR `show l2vpn xconnect detail` parses pseudowires that are down, backup pseudowires (in `backup`, as in `show l2vpn xconnect`) and ACs in a redundancy group. A value printed as `unknown` is left out. It also returns the encapsulation and protocol of LDP pseudowires, the pseudowire class, the reason a segment is down, the incoming and outgoing status, MAC withdraw counts and when the pseudowire last went down.
+- IOS-XR `show lldp` raises `FeatureNotEnabledError` when LLDP is off, and IOS-XE `show nve vni` and `show nve peers` raise `EmptyOutputError` when there are no entries. All three raised `ParseError`.
+- IOS-XR `show ospf interface` keeps adjacent neighbors printed with a note such as `(Designated Router)`, which it left out without an error.
+- IOS-XR `show ospfv3 interface` accepts interfaces that are administratively down.
+- IOS-XR `show ospfv3` accepts a process heading that ends with the VRF name, and `show ospfv3 interface` accepts broadcast interfaces and lines with an MTU. It also returns the bandwidth, RIB LC sync, MTU, priority, DR and BDR.
+- IOS-XR `show pim ipv4 interface` returns the interfaces whose DR is `this system` or `not elected`, which it left out without an error. `dr_address` holds that text as printed. This command and `show pim ipv4 neighbor` now raise `ParseError` for a row they can't read.
+- IOS-XR: `show rip` parses when the default metric is `Not set`, `show eigrp ipv4 neighbors` parses a process without a name (keyed `null`) and detail lines without a prefix count, and `show interfaces description` leaves out `description` for every interface that has none. `show lacp` and `show evpn ethernet-segment` raise `EmptyOutputError` when there is nothing to list.
+- These commands now raise `EmptyOutputError` instead of `ParseError` when the CLI output says there is nothing to report: `show hsrp`, `show isis segment-routing srv6 locators`, `show mld interface`, `show msdp peer`, `show msdp summary`, `show pim ipv4 group-map`, `show pim ipv4 interface`, `show pim ipv4 neighbor`, `show pim vrf all ipv4 interface detail` and `show static vrf all ipv6 topology detail` on IOS-XR, and `show dmvpn` and `show ip pim rp mapping` on IOS-XE. IOS-XR `show pce ipv4 peer` and `show pce lsp` raise `FeatureNotEnabledError` when the PCE process is not running.
+
+### Breaking Changes
+
+- IOS and IOS-XE `show bfd neighbors details`: intervals that the CLI prints in microseconds have names ending in `_us`. `timers.tx_interval_ms` and `timers.rx_interval_ms` are now `tx_interval_us` and `rx_interval_us`, `received_min_rx_interval` is `received_min_rx_interval_us`, and `min_tx_interval`, `min_rx_interval` and `min_echo_interval` under `last_packet` are `min_tx_interval_us`, `min_rx_interval_us` and `min_echo_interval_us`. The values don't change.
+- IOS and IOS-XE `show endpoint-tracker` returns tracker groups, whose rows were left out because they print `-` for the RTT, probe ID and next hop. `probe_id` and `next_hop` can now be missing, so read them with `.get()`.
+- IOS and IOS-XE `show ip nat statistics`: dynamic mappings are keyed by policy, such as `access-list 10`, instead of the mapping ID. `dynamic_mappings["inside_source"]["1"]` is now `dynamic_mappings["inside_source"]["access-list 10"]`, and the ID is in its `id` field.
+- IOS and IOS-XE `show mpls l2transport vc`: virtual circuits are keyed by VC ID, then destination address, so a backup pseudowire no longer replaces the primary with the same VC ID. `virtual_circuits["100"]` is now `virtual_circuits["100"]["10.0.0.2"]`.
+- IOS-XE `show crypto ikev2 stats`: `init_sa_rejected_queue_limit` and `sa_strength_enforcement_rejects` are left out when the release does not print them, instead of raising `ParseError`. Read them with `.get()`.
+- IOS-XE `show crypto map` parses the maps of SD-WAN tunnels, which print no map type and no access list name. `type` can now be missing, so read it with `.get()`. The entries of an access list without a name are in `access_list_entries`.
+- IOS-XE `show dmvpn`: `interfaces.<interface>.peers` is keyed by the peer's tunnel address instead of a row number, and each address holds a list of entries because the CLI can print an address more than once. Replace `peers["1"]` with `peers["10.253.0.1"][0]`.
+- IOS-XE `show endpoint-tracker static-route` returns a tracker whose RTT is `Timeout`, which was left out before. `rtt_msec` can now be missing, so read it with `.get()`.
+- IOS-XE `show isis neighbors detail`: `ip_address` is left out for a neighbor printed without one, instead of leaving out the neighbor. Read it with `.get()`.
+- IOS-XE `show nve vni`: when the CLI prints a `BD` column, its value is now `vnis.<vni>.bridge_domain` instead of `vlan`. Output with a `VLAN` column is unchanged.
+- IOS-XE `show radius statistics` returns every last used source port. Replace `last_source_port_identifier[1]` with `last_source_port_identifiers[port]`, where `port` is what `last_source_port_identifier[0]` returned. `triple_counters` no longer has a `Source Port Range` entry, and the range is in `source_port_range`.
+- IOS-XR `admin show environment power` reads power shelves, whose supplies have `input_voltage`, `input_current` and `power_shelf`, with totals in `power_shelf_totals`. `supply_type`, `input_voltage_a`, `input_voltage_b`, `input_current_a` and `input_current_b` can now be missing, so read them with `.get()`.
+- IOS-XR `show bfd session destination <address> detail`: `min_latency_ms`, `max_latency_ms` and `avg_latency_ms` are floats instead of integers, because the CLI can print microseconds. For example, `1105 us` is `1.105`.
+- IOS-XR `show l2vpn xconnect detail`: `vccv_cv_type` and `vccv_cc_type` hold the printed value, such as `0x6`, instead of the last name below it. All the names are in the lists `vccv_cv_type_names` and `vccv_cc_type_names`, as in `show l2vpn bridge-domain detail`.
+- IOS-XR `show ospfv3 neighbor`: `role` is left out for neighbors printed as `FULL/  -`, such as point-to-point ones, instead of raising `ParseError`. Read it with `.get()`.
+
+### Internal
+
+- Added real captures of a pseudowire that is down to the IOS-XR `show l2vpn xconnect detail` fixtures.
+- The check for an empty IOS-XE `show dmvpn` table no longer slows down on output with tunnels.
+
+
 ## 0.16.0 - 2026-12-22
 
 ### Upgrading from 0.15.0
