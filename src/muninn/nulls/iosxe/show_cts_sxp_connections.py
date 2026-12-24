@@ -38,8 +38,15 @@ class ConnectionWithNulls(TypedDict):
     instance: int | None
     tcp_conn_fd: int | None
     tcp_conn_password: str | None
-    keepalive_timer: str | None
-    hold_timer: str | None
+    timers: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Timer name, such as `Keepalive` or `Hold`.")
+            ],
+            str,
+        ]
+        | None
+    )
 
 
 class FamilyWithNulls(TypedDict):

@@ -72,7 +72,7 @@ def test_unconfigured_blocks() -> None:
 
     output = _capture("show_xconnect_all/001_ethernet").split("mpls")[0]
     result = Muninn.parse(OS.CISCO_IOSXE, "show xconnect all", output)
-    assert "segment_2" not in result["xconnects"]["Ethernet0/0"]["pri"]
+    assert "segment_2" not in result["xconnects_without_circuit"][0]
 
     output = _capture("show_ipv6_pim_neighbor_Te0_0_4/001_interface").split(
         "Neighbor Address:"

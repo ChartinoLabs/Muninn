@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._isis_overload import OverloadBit, overload_detail
 from muninn.registry import register
 from muninn.schema import (
     AddressFamily,
@@ -95,7 +96,7 @@ class IsisInstance(TypedDict):
     te_connection_status: NotRequired[str]
     xtc_connection_status: NotRequired[str]
     overload_bit: NotRequired[str]
-    overload_bit_levels: NotRequired[dict[LevelLabel, str]]
+    overload_bit_levels: NotRequired[dict[LevelLabel, OverloadBit]]
     maximum_metric: NotRequired[str]
     topologies: NotRequired[dict[AddressFamily, IsisTopology]]
     sr_mpls: NotRequired[IsisSrMpls]
@@ -594,7 +595,11 @@ class ShowIsisParser(BaseParser["ShowIsisResult", "ShowIsisResultWithNulls"]):
         m = _OVERLOAD_LEVEL_PATTERN.match(line)
         if m:
             levels = current.setdefault("overload_bit_levels", {})
-            levels[m.group("level")] = m.group("val")
+            levels[m.group("level")] = OverloadBit(status=m.group("val"))
+            return
+
+        overload = list(current.get("overload_bit_levels", {}).values())
+        if overload and overload_detail(overload[-1], line.strip()):
             return
 
         m = _LSP_FULL_PATTERN.match(line)

@@ -9,7 +9,7 @@ from muninn.schema import SchemaDoc
 
 
 class SegmentWithNulls(TypedDict):
-    """Attachment circuit, MPLS pseudowire or unprovisioned segment."""
+    """Attachment circuit, MPLS pseudowire, VFI or unprovisioned segment."""
 
     type: str
     state: str | None
@@ -19,40 +19,36 @@ class SegmentWithNulls(TypedDict):
     vlan: int | None
     circuit_id: int | None
     encapsulation: str | None
+    vfi: str | None
     peer: str | None
     vc_id: int | None
 
 
 class XconnectWithNulls(TypedDict):
-    """Overall state and the two segment states."""
+    """Role, overall state and the two segments in printed order."""
 
-    state: str | None
-    segment_1: SegmentWithNulls
-    segment_2: SegmentWithNulls | None
-
-
-class UnkeyedXconnectWithNulls(TypedDict):
-    """Row that names no attachment circuit."""
-
-    state: str | None
-    segment_1: SegmentWithNulls
-    segment_2: SegmentWithNulls | None
     role: str
+    state: str | None
+    segment_1: SegmentWithNulls
+    segment_2: SegmentWithNulls | None
 
 
 class ShowXconnectAllResultWithNulls(TypedDict):
-    """Cross-connects keyed by local attachment circuit and role."""
+    """Cross-connects by their two ends, and rows that lack one of them."""
 
     xconnects: dict[
         Annotated[
             str,
-            SchemaDoc(
-                text="Local attachment circuit, including the DLCI when printed."
-            ),
+            SchemaDoc(text="Attachment circuit including its number, or the VFI name."),
         ],
         dict[
-            Annotated[str, SchemaDoc(text="Primary (pri) or secondary (sec) role.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Pseudowire peer and VC ID separated by a colon, or the other circuit."
+                ),
+            ],
             XconnectWithNulls,
         ],
     ]
-    xconnects_without_circuit: list[UnkeyedXconnectWithNulls] | None
+    xconnects_without_circuit: list[XconnectWithNulls] | None

@@ -13,6 +13,7 @@ from typing import (
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_iosxr._cli_lines import Lines, check_new, placeholder
+from muninn.parsers.cisco_iosxr._isis_overload import OverloadBit, overload_detail
 from muninn.parsers.cisco_iosxr._protocols_rip_eigrp import (
     Eigrp,
     Rip,
@@ -136,7 +137,7 @@ class Isis(TypedDict):
     te_connection_status: NotRequired[str]
     xtc_connection_status: NotRequired[str]
     overload_bit: NotRequired[str]
-    overload_bit_levels: NotRequired[dict[LevelName, str]]
+    overload_bit_levels: NotRequired[dict[LevelName, OverloadBit]]
     maximum_metric: NotRequired[str]
     topologies: NotRequired[dict[AddressFamily, Topology]]
     srlb_start: NotRequired[int]
@@ -378,10 +379,12 @@ def _isis_property(lines: Lines) -> tuple[str, object] | None:
         lines.require(rf"{prefix}:")
         return field, _addresses(lines)
     if label.startswith("Overload Bit Level-"):
-        levels: dict[str, str] = {}
+        levels: dict[str, OverloadBit] = {}
         while level := lines.take(r"Overload Bit (Level-\d+): (.+)"):
             check_new(levels, level[1], level[0])
-            levels[level[1]] = level[2]
+            entry = levels[level[1]] = OverloadBit(status=level[2])
+            while overload_detail(entry, lines.line):
+                lines.take(".+")
         return "overload_bit_levels", levels
     if label == "LSP Full":
         full = lines.require(r"LSP Full: (level-\d: \S+(?:, level-\d: \S+)*)")[1]

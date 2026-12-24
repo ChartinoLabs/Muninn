@@ -10,6 +10,15 @@ from muninn.parsers.cisco_iosxr.show_isis import ShowIsisParser
 from muninn.schema import SchemaDoc
 
 
+class OverloadBitModel(MuninnModel):
+    """Overload bit of one level and the lines printed below it."""
+
+    status: str
+    suppressed_prefixes: list[str] | None = None
+    condition: str | None = None
+    set_since: str | None = None
+
+
 class IsisTopologyLevelModel(MuninnModel):
     """Schema for a topology level entry (Level-1 or Level-2)."""
 
@@ -95,7 +104,7 @@ class IsisInstanceModel(MuninnModel):
             Annotated[
                 str, SchemaDoc(text="IS-IS level label, either `Level-1` or `Level-2`.")
             ],
-            str,
+            OverloadBitModel,
         ]
         | None
     ) = None

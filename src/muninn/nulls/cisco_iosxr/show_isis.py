@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class OverloadBitWithNulls(TypedDict):
+    """Overload bit of one level and the lines printed below it."""
+
+    status: str
+    suppressed_prefixes: list[str] | None
+    condition: str | None
+    set_since: str | None
+
+
 class IsisTopologyLevelWithNulls(TypedDict):
     """Schema for a topology level entry (Level-1 or Level-2)."""
 
@@ -93,7 +102,7 @@ class IsisInstanceWithNulls(TypedDict):
             Annotated[
                 str, SchemaDoc(text="IS-IS level label, either `Level-1` or `Level-2`.")
             ],
-            str,
+            OverloadBitWithNulls,
         ]
         | None
     )

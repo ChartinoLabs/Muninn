@@ -40,8 +40,15 @@ class ConnectionModel(MuninnModel):
     instance: int | None = None
     tcp_conn_fd: int | None = None
     tcp_conn_password: str | None = None
-    keepalive_timer: str | None = None
-    hold_timer: str | None = None
+    timers: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Timer name, such as `Keepalive` or `Hold`.")
+            ],
+            str,
+        ]
+        | None
+    ) = None
 
 
 class FamilyModel(MuninnModel):
