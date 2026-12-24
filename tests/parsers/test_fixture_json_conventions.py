@@ -156,6 +156,14 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Parent and peer timers repeat with only a changing expiration reading.
         "iosxe/show_ip_eigrp_timers/001_basic/expected.json",
         "iosxe/show_ip_eigrp_timers/002_single_hello_peer/expected.json",
+        # Connected routing descriptors have no next-hop IP to key on.
+        "iosxe/show_ip_route_0.0.0.0_0/001_bgp/expected.json",
+        "iosxe/show_ip_route_0.0.0.0_0/002_redistribution/expected.json",
+        "iosxe/show_ip_route_10.13.115.1/001_connected/expected.json",
+        "iosxe/show_ip_route_10.16.2.2/001_ospf/expected.json",
+        "iosxe/show_ip_route_192.168.234.0/001_eigrp/expected.json",
+        "iosxe/show_ip_route_192.168.4.10/001_route_map/expected.json",
+        "iosxe/show_ip_route_vrf_Mgmt-intf_0.0.0.0/001_static/expected.json",
         # ECMP paths can share interfaces and connected routes lack next-hop IPs.
         "iosxe/show_ip_route/001_live_device/expected.json",
         "iosxe/show_ip_route/001_vrf_routes/expected.json",
