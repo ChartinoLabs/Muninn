@@ -125,10 +125,35 @@
                 "type": "str",
                 "required": true,
                 "description": null
+              },
+              "valid_on": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "expired_on": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trust_code_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "attributes": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
         },
+        "required": false,
+        "description": null
+      },
+      "trust_code_installed_on": {
+        "type": "str",
         "required": false,
         "description": null
       },
@@ -327,6 +352,104 @@
           "last_communication_attempt": "SUCCEEDED on Mar 13 08:09:28 2024 UTC",
           "next_communication_attempt": "Apr 12 08:09:28 2024 UTC",
           "communication_deadline": "Jun 11 08:05:02 2024 UTC"
+        }
+      }
+    },
+    {
+      "name": "Proxy with an address and port, and a trust code date (ntc-templates capture)",
+      "input": "Utility:\n  Status: DISABLED\n\nSmart Licensing Using Policy:\n  Status: ENABLED\n\nAccount Information:\n  Smart Account: Sample Smart Account As of Aug 03 09:03:25 2024 est\n  Virtual Account: DEFAULT\n\nData Privacy:\n  Sending Hostname: yes\n    Callhome hostname privacy: DISABLED\n    Smart Licensing hostname privacy: DISABLED\n  Version privacy: DISABLED\n\nTransport:\n  Type: Smart\n  URL: https://smartreceiver.cisco.com/licservice/license\n  Proxy:\n    Address: proxy.foo.bar.com\n    Port: 80\n    Username: <empty>\n    Password: <empty>\n  VRF: <empty>\n\nPolicy:\n  Policy in use: Merged from multiple sources.\n  Reporting ACK required: yes (CISCO default)\n  Unenforced/Non-Export Perpetual Attributes:\n    First report requirement (days): 365 (CISCO default)\n    Reporting frequency (days): 0 (CISCO default)\n    Report on change (days): 90 (CISCO default)\n  Unenforced/Non-Export Subscription Attributes:\n    First report requirement (days): 90 (CISCO default)\n    Reporting frequency (days): 90 (CISCO default)\n    Report on change (days): 90 (CISCO default)\n  Enforced (Perpetual/Subscription) License Attributes:\n    First report requirement (days): 0 (CISCO default)\n    Reporting frequency (days): 0 (CISCO default)\n    Report on change (days): 0 (CISCO default)\n  Export (Perpetual/Subscription) License Attributes:\n    First report requirement (days): 0 (CISCO default)\n    Reporting frequency (days): 0 (CISCO default)\n    Report on change (days): 0 (CISCO default)\n\nMiscellaneous:\n  Custom Id: <empty>\n\nUsage Reporting:\n  Last ACK received: Aug 03 09:03:25 2024 est\n  Next ACK deadline: Aug 03 09:03:25 2025 est\n  Reporting push interval: 0 (no reporting)\n  Next ACK push check: Aug 03 09:05:29 2024 est\n  Next report push: <none>\n  Last report push: Aug 03 09:03:26 2024 est\n  Last report file write: <none>\n\nTrust Code Installed: Aug 03 09:02:50 2024 est\n \nDevice Telemetry Report Summary:\n================================\nData Channel: AVAILABLE\nReports on disk: 0 \n",
+      "expected": {
+        "trust_code_installed_on": "Aug 03 09:02:50 2024 est",
+        "utility": {
+          "status": "DISABLED"
+        },
+        "smart_licensing_using_policy": {
+          "status": "ENABLED"
+        },
+        "account_information": {
+          "smart_account": "Sample Smart Account As of Aug 03 09:03:25 2024 est",
+          "virtual_account": "DEFAULT"
+        },
+        "data_privacy": {
+          "sending_hostname": "yes",
+          "callhome_hostname_privacy": "DISABLED",
+          "smart_licensing_hostname_privacy": "DISABLED",
+          "version_privacy": "DISABLED"
+        },
+        "transport": {
+          "type": "Smart",
+          "url": "https://smartreceiver.cisco.com/licservice/license",
+          "proxy_address": "proxy.foo.bar.com",
+          "proxy_port": "80"
+        },
+        "policy": {
+          "policy_in_use": "Merged from multiple sources.",
+          "reporting_ack_required": "yes (CISCO default)"
+        },
+        "policy_attributes": {
+          "Unenforced/Non-Export Perpetual": {
+            "first_report_requirement": {
+              "days": 365,
+              "source": "CISCO default"
+            },
+            "reporting_frequency": {
+              "days": 0,
+              "source": "CISCO default"
+            },
+            "report_on_change": {
+              "days": 90,
+              "source": "CISCO default"
+            }
+          },
+          "Unenforced/Non-Export Subscription": {
+            "first_report_requirement": {
+              "days": 90,
+              "source": "CISCO default"
+            },
+            "reporting_frequency": {
+              "days": 90,
+              "source": "CISCO default"
+            },
+            "report_on_change": {
+              "days": 90,
+              "source": "CISCO default"
+            }
+          },
+          "Enforced (Perpetual/Subscription) License": {
+            "first_report_requirement": {
+              "days": 0,
+              "source": "CISCO default"
+            },
+            "reporting_frequency": {
+              "days": 0,
+              "source": "CISCO default"
+            },
+            "report_on_change": {
+              "days": 0,
+              "source": "CISCO default"
+            }
+          },
+          "Export (Perpetual/Subscription) License": {
+            "first_report_requirement": {
+              "days": 0,
+              "source": "CISCO default"
+            },
+            "reporting_frequency": {
+              "days": 0,
+              "source": "CISCO default"
+            },
+            "report_on_change": {
+              "days": 0,
+              "source": "CISCO default"
+            }
+          }
+        },
+        "usage_reporting": {
+          "last_ack_received": "Aug 03 09:03:25 2024 est",
+          "next_ack_deadline": "Aug 03 09:03:25 2025 est",
+          "reporting_push_interval": "0 (no reporting)",
+          "next_ack_push_check": "Aug 03 09:05:29 2024 est",
+          "last_report_push": "Aug 03 09:03:26 2024 est"
         }
       }
     }
