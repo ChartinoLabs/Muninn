@@ -39,6 +39,9 @@ _DATA_RE = re.compile(
 # Header line used to skip the header row
 _HEADER_RE = re.compile(r"^Interface\s+Record Name\s+Status")
 
+# Prompt or command echo around the table
+_ECHO_RE = re.compile(r"\S+[#>]|(?:\S+[#>]\s*)?show endpoint-tracker", re.IGNORECASE)
+
 
 class EndpointTrackerEntry(TypedDict):
     """Schema for a single endpoint tracker entry."""
@@ -60,6 +63,23 @@ class ShowEndpointTrackerResult(TypedDict):
     """Schema for 'show endpoint-tracker' parsed output."""
 
     interfaces: dict[TrackerInterface, InterfaceTrackersEntry]
+
+
+def _build_entry(match: re.Match[str]) -> EndpointTrackerEntry:
+    """Build one tracker, leaving out values the CLI did not report."""
+    entry: EndpointTrackerEntry = {"status": match["status"].upper()}
+
+    # A tracker group has "-" for the RTT, probe ID and next hop.
+    if match["probe_id"] != "-":
+        entry["probe_id"] = int(match["probe_id"])
+    if match["next_hop"] != "-":
+        entry["next_hop"] = match["next_hop"]
+    if match["address_family"]:
+        entry["address_family"] = match["address_family"]
+    # RTT is omitted when the value is "Timeout"
+    if match["rtt"].isdecimal():
+        entry["rtt_msec"] = int(match["rtt"])
+    return entry
 
 
 @register(OS.CISCO_IOSXE, "show endpoint-tracker")
@@ -88,14 +108,20 @@ class ShowEndpointTrackerParser(
             Parsed endpoint tracker entries keyed by interface, then record name.
 
         Raises:
-            ValueError: If a data line cannot be parsed.
+            ValueError: If a data line cannot be parsed, or if there are no
+                trackers and the output is more than the table heading.
         """
         interfaces: dict[str, InterfaceTrackersEntry] = {}
+        has_header = False
+        unknown = ""
 
         for line in output.splitlines():
             stripped = line.strip()
 
-            if not stripped or _HEADER_RE.match(stripped):
+            if _HEADER_RE.match(stripped):
+                has_header = True
+                continue
+            if not stripped or _ECHO_RE.fullmatch(stripped):
                 continue
 
             match = _DATA_RE.match(stripped)
@@ -103,32 +129,16 @@ class ShowEndpointTrackerParser(
                 if re.search(r"\S\s{2,}\S", stripped):
                     msg = f"Unreadable endpoint tracker: {stripped}"
                     raise ValueError(msg)
+                unknown = unknown or stripped
                 continue
 
-            raw_interface = match.group("interface")
-            interface = canonical_interface_name(raw_interface, os=OS.CISCO_IOS)
-            record_name = match.group("record_name")
-            status = match.group("status").upper()
-            rtt_raw = match.group("rtt")
+            interface = canonical_interface_name(
+                match.group("interface"), os=OS.CISCO_IOS
+            )
+            trackers = interfaces.setdefault(interface, {"trackers": {}})["trackers"]
+            trackers[match.group("record_name")] = _build_entry(match)
 
-            entry: EndpointTrackerEntry = {"status": status}
-
-            # A tracker group has "-" for the RTT, probe ID and next hop.
-            if match["probe_id"] != "-":
-                entry["probe_id"] = int(match["probe_id"])
-            if match["next_hop"] != "-":
-                entry["next_hop"] = match["next_hop"]
-
-            if family := match.group("address_family"):
-                entry["address_family"] = family
-
-            # RTT is omitted when the value is "Timeout"
-            if rtt_raw.isdecimal():
-                entry["rtt_msec"] = int(rtt_raw)
-
-            if interface not in interfaces:
-                interfaces[interface] = {"trackers": {}}
-
-            interfaces[interface]["trackers"][record_name] = entry
-
+        if not interfaces and (unknown or not has_header):
+            msg = f"No endpoint tracker table found: {unknown}"
+            raise ValueError(msg)
         return {"interfaces": interfaces}

@@ -30,3 +30,16 @@ def test_unreadable_row_is_an_error(command: str, fixture: str, old: str) -> Non
         Muninn().parse(
             "iosxe", f"show endpoint-tracker{command}", output.replace(old, " ? ", 1)
         )
+
+
+@pytest.mark.parametrize("os_name", ["ios", "iosxe"])
+def test_only_the_heading_alone_means_no_trackers(os_name: str) -> None:
+    """Unrecognized text isn't reported as an empty table."""
+    output = (PARSERS / "show_endpoint-tracker/002_group_up/input.txt").read_text()
+    heading = output.splitlines()[0]
+    command = "show endpoint-tracker"
+    for text in (heading, f"R1#{command}\n{heading}\nR1#"):
+        assert Muninn().parse(os_name, command, text) == {"interfaces": {}}
+    for text in ("unrecognized text", f"{heading}\nunrecognized text", "R1#"):
+        with pytest.raises(ParseError):
+            Muninn().parse(os_name, command, text)
