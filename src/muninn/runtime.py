@@ -487,7 +487,7 @@ _NOTHING_TO_REPORT = {
         r"|Peer not found|No matching entries for Process summary"
         r"|No matching entry found|% EIGRP: EIGRP not configured"
         r"|PCE process may not be running|No routes in this topology"
-        r"|No data to retrieve"
+        r"|No data to retrieve|This command is only supported on LC"
         r"|(?:Legend:\n(?:[ \t]+\w+[ \t]+- [^\n]+\n)+\s*)?"
         r"Ethernet Segment Id\s+Interface\s+Nexthops(?:\s+-+){3}"
         r"|VPN-ID\s+Encap\s+Ethernet Segment Id\s+EtherTag\s+Label(?:\s+-+){5}"

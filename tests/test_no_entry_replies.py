@@ -17,6 +17,12 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
     (
+        "ios-xr",
+        "show lpts pifib hardware police location 0/RP0/CPU0",
+        EmptyOutputError,
+        "Thu Dec 24 16:41:48.569 UTC\nThis command is only supported on LC\n",
+    ),
+    (
         "ios-xe",
         "show ip igmp snooping groups",
         EmptyOutputError,
