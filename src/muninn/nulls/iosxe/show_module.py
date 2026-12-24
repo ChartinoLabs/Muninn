@@ -8,12 +8,21 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class SubmoduleDetailsWithNulls(TypedDict):
+    """Schema for a single sub-module's details."""
+
+    model: str
+    serial: str
+    hw_ver: str
+    status: str
+
+
 class ModuleEntryWithNulls(TypedDict):
     """Schema for a single module entry."""
 
-    ports: int
+    ports: int | None
     card_type: str | None
-    model: str
+    model: str | None
     serial: str | None
     mac_address: str | None
     hw: str | None
@@ -24,6 +33,13 @@ class ModuleEntryWithNulls(TypedDict):
     operating_redundancy_mode: str | None
     configured_redundancy_mode: str | None
     redundancy_status: str | None
+    submodules: (
+        dict[
+            Annotated[str, SchemaDoc(text="Submodule name.")], SubmoduleDetailsWithNulls
+        ]
+        | None
+    )
+    online_diag_status: str | None
 
 
 class ChassisInfoWithNulls(TypedDict):
@@ -34,11 +50,27 @@ class ChassisInfoWithNulls(TypedDict):
     mac_address_upper: str
 
 
-class ShowModuleResultWithNulls(TypedDict):
-    """Schema for 'show module' parsed output."""
+class SwitchEntryWithNulls(TypedDict):
+    """Schema for one switch in a virtual switch pair."""
 
+    role: str | None
     chassis_type: str | None
     modules: dict[
         Annotated[str, SchemaDoc(text="Module number.")], ModuleEntryWithNulls
     ]
     chassis: ChassisInfoWithNulls | None
+
+
+class ShowModuleResultWithNulls(TypedDict):
+    """Schema for 'show module' parsed output."""
+
+    chassis_type: str | None
+    modules: (
+        dict[Annotated[str, SchemaDoc(text="Module number.")], ModuleEntryWithNulls]
+        | None
+    )
+    chassis: ChassisInfoWithNulls | None
+    switches: (
+        dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchEntryWithNulls]
+        | None
+    )
