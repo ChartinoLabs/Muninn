@@ -20,7 +20,12 @@ class PowerSupplyEntryWithNulls(TypedDict):
 
     pid: str | None
     serial: str | None
-    status: str
+    status: str | None
+    type: str | None
+    voltage_volts: int | None
+    watts_pair: Annotated[
+        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
+    ]
     sys_pwr: str | None
     poe_pwr: str | None
     sensors: (
@@ -41,12 +46,13 @@ class PowerSourceWithNulls(TypedDict):
 class ShowEnvironmentPowerAllResultWithNulls(TypedDict):
     """Schema for 'show environment power all' parsed output."""
 
+    power_supply: PowerSupplyEntryWithNulls | None
     power_supplies: (
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Power supply number or switch number and slot letter, such as `1A`."
+                    text="Supply number, slot letter, switch number, or SW label, such as `1A`."
                 ),
             ],
             PowerSupplyEntryWithNulls,

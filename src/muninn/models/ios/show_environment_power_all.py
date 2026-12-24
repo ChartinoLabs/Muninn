@@ -22,7 +22,12 @@ class PowerSupplyEntryModel(MuninnModel):
 
     pid: str | None = None
     serial: str | None = None
-    status: str
+    status: str | None = None
+    type: str | None = None
+    voltage_volts: int | None = None
+    watts_pair: Annotated[
+        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
+    ] = None
     sys_pwr: str | None = None
     poe_pwr: str | None = None
     sensors: (
@@ -42,12 +47,13 @@ class PowerSourceModel(MuninnModel):
 class ShowEnvironmentPowerAllModel(MuninnModel):
     """Schema for 'show environment power all' parsed output."""
 
+    power_supply: PowerSupplyEntryModel | None = None
     power_supplies: (
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Power supply number or switch number and slot letter, such as `1A`."
+                    text="Supply number, slot letter, switch number, or SW label, such as `1A`."
                 ),
             ],
             PowerSupplyEntryModel,
