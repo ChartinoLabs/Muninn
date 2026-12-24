@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -232,6 +233,14 @@ def _build_entry_from_row(match: re.Match[str]) -> dict[str, object]:
     }
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show ip eigrp interfaces detail (?P<interface>{INTERFACE_ARGUMENT})",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip eigrp interfaces detail (?P<interface>{INTERFACE_ARGUMENT})",
+)
 @register(OS.CISCO_IOSXE, "show ip eigrp interfaces detail")
 @register(OS.CISCO_IOS, "show ip eigrp interfaces detail")
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp interfaces detail")

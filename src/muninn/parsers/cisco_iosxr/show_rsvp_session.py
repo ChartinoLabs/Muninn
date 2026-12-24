@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -36,6 +37,9 @@ ShowRsvpSessionResult = dict[
 ]
 
 
+@register(
+    OS.CISCO_IOSXR, rf"show rsvp session destination (?P<destination>{IPV4_ADDRESS})"
+)
 @register(OS.CISCO_IOSXR, "show rsvp session")
 class ShowRsvpSessionParser(
     BaseParser[ShowRsvpSessionResult, "ShowRsvpSessionResultWithNulls"]

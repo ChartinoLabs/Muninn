@@ -5,7 +5,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    INTERFACE_NAME,
+    IPV4_ADDRESS,
+    MAC_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import SchemaDoc, VlanId
 from muninn.tags import ParserTag
@@ -74,6 +79,11 @@ def _binding(result: ShowDeviceTrackingDatabaseResult, row: re.Match[str]) -> No
     result["vlans"].setdefault(vlan, {}).setdefault(address, []).append(entry)
 
 
+@register(OS.CISCO_IOSXE, r"show device-tracking database vlan (?P<vlan>\d+)")
+@register(
+    OS.CISCO_IOSXE,
+    rf"show device-tracking database interface (?P<interface>{INTERFACE_ARGUMENT})",
+)
 @register(OS.CISCO_IOSXE, r"show device-tracking database")
 class ShowDeviceTrackingDatabaseParser(
     BaseParser[

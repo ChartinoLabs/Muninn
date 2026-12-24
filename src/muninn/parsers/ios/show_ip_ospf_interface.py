@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, NeighborRouterId, SchemaDoc
 from muninn.tags import ParserTag
@@ -564,6 +565,12 @@ def _parse_block(lines: list[str]) -> OspfInterfaceEntry | None:
     return cast(OspfInterfaceEntry, entry)
 
 
+@register(OS.CISCO_IOS, rf"show ip ospf interface (?P<interface>{INTERFACE_ARGUMENT})")
+@register(OS.CISCO_IOS, r"show ip ospf (?P<process_id>\d+) interface")
+@register(
+    OS.CISCO_IOSXE, rf"show ip ospf interface (?P<interface>{INTERFACE_ARGUMENT})"
+)
+@register(OS.CISCO_IOSXE, r"show ip ospf (?P<process_id>\d+) interface")
 @register(OS.CISCO_IOS, "show ip ospf interface")
 @register(OS.CISCO_IOSXE, "show ip ospf interface")
 class ShowIpOspfInterfaceParser(

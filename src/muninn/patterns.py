@@ -56,3 +56,7 @@ SEPARATOR_DASH_SPACE_RE = re.compile(SEPARATOR_DASH_SPACE, re.MULTILINE)
 # and subinterface. Keep separators and capture groups in the caller.
 INTERFACE_NAME = r"[A-Za-z]+(?:-[A-Za-z]+)*\d+(?:/\d+)*(?::\d+)?(?:\.\d+)?"
 INTERFACE_NAME_RE = re.compile(INTERFACE_NAME)
+
+# Interface typed as a command argument, where a space may follow the type:
+# `GigabitEthernet 1/0/1`. The keywords `module 1` and `vrf 10` aren't interfaces.
+INTERFACE_ARGUMENT = r"(?!(?:module|vrf)\s)[A-Za-z][A-Za-z-]*\s?\d\S*"

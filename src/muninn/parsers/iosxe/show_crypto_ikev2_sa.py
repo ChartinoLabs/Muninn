@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
+from muninn.patterns import (
+    IPV4_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
@@ -274,6 +276,8 @@ def family_sections(output: str) -> dict[str, list[str]]:
     return sections
 
 
+@register(OS.CISCO_IOSXE, rf"show crypto ikev2 sa remote (?P<remote>{IPV4_ADDRESS})")
+@register(OS.CISCO_IOSXE, rf"show crypto ikev2 sa local (?P<local>{IPV4_ADDRESS})")
 @register(OS.CISCO_IOSXE, "show crypto ikev2 sa")
 @register(OS.CISCO_IOSXE, "show crypto ikev2 sa detail")
 class ShowCryptoIkev2SaParser(

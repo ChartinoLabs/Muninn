@@ -480,6 +480,10 @@ def _dispatch_line(
     return current_vrf, current_af, idx + 1
 
 
+@register(OS.CISCO_IOS, r"show vrf detail (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOS, r"show ip vrf detail (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOSXE, r"show vrf detail (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOSXE, r"show ip vrf detail (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, "show vrf detail")
 @register(OS.CISCO_IOS, "show vrf detail")
 class ShowVrfDetailParser(

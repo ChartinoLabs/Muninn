@@ -5,7 +5,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    INTERFACE_NAME,
+)
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -155,6 +158,12 @@ def _parse_data_line(line: str) -> tuple[str, InterfaceStatusEntry] | None:
     return port, entry
 
 
+@register(OS.CISCO_IOS, rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) status")
+@register(OS.CISCO_IOS, r"show interfaces status module (?P<module>\d+)")
+@register(
+    OS.CISCO_IOSXE, rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) status"
+)
+@register(OS.CISCO_IOSXE, r"show interfaces status module (?P<module>\d+)")
 @register(OS.CISCO_IOS, "show interfaces status")
 @register(OS.CISCO_IOSXE, "show interfaces status")
 class ShowInterfacesStatusParser(

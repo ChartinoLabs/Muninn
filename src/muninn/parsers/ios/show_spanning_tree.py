@@ -319,6 +319,7 @@ def _parse_instance(name: str, lines: list[str]) -> InstanceEntry:
     return entry
 
 
+@register(OS.CISCO_IOS, r"show spanning-tree vlan (?P<vlan>\d+)")
 @register(OS.CISCO_IOS, "show spanning-tree")
 @register(OS.CISCO_IOSXE, "show spanning-tree")
 @register(OS.CISCO_IOSXE, r"show spanning-tree vlan (?P<vlan>\d+)")

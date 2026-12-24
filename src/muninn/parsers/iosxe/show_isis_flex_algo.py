@@ -369,6 +369,7 @@ def _process_lines(
     return tags
 
 
+@register(OS.CISCO_IOSXE, r"show isis flex-algo (?P<flex_algo>\d+)")
 @register(OS.CISCO_IOSXE, "show isis flex-algo")
 class ShowIsisFlexAlgoParser(
     BaseParser["ShowIsisFlexAlgoResult", "ShowIsisFlexAlgoResultWithNulls"],

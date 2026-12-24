@@ -61,6 +61,7 @@ _NEIGHBOR_PATTERN = re.compile(
 )
 
 
+@register(OS.CISCO_IOSXR, r"show isis instance (?P<instance>[^\s*]+) neighbors")
 @register(OS.CISCO_IOSXR, "show isis neighbors")
 class ShowIsisNeighborsParser(
     BaseParser["ShowIsisNeighborsResult", "ShowIsisNeighborsResultWithNulls"]

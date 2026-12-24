@@ -27,6 +27,7 @@ class ForwardingResult(TypedDict, total=False):
 _AGG = re.compile(r"^\d+\s+Aggregate\s+(\S+): Per-VRF Aggr\[V\]\s+(\S+)\s+\d+\s*$")
 
 
+@register(OS.CISCO_IOSXR, r"show mpls forwarding prefix (?P<prefix>\d[\d./]+)")
 @register(OS.CISCO_IOSXR, "show mpls forwarding")
 class ShowMplsForwardingParser(
     BaseParser[ForwardingResult, "ForwardingResultWithNulls"]

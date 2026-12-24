@@ -61,6 +61,8 @@ _NEIGHBOR_PATTERN = re.compile(
 _UPTIME_PATTERN = re.compile(r"^\s+Neighbor is up for (?P<up_time>\S+)\s*$")
 
 
+@register(OS.CISCO_IOSXR, r"show ospf (?P<process>[^\s*]+) neighbor")
+@register(OS.CISCO_IOSXR, r"show ospf vrf (?P<vrf>[^\s*]+) neighbor")
 @register(OS.CISCO_IOSXR, "show ospf neighbor")
 class ShowOspfNeighborParser(
     BaseParser["ShowOspfNeighborResult", "ShowOspfNeighborResultWithNulls"]

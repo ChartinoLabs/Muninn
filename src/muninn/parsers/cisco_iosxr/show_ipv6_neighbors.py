@@ -5,7 +5,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import MAC_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    MAC_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
@@ -54,6 +57,8 @@ _NEIGHBOR_PATTERN = re.compile(
 )
 
 
+@register(OS.CISCO_IOSXR, r"show ipv6 neighbors vrf (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOSXR, rf"show ipv6 neighbors (?P<interface>{INTERFACE_ARGUMENT})")
 @register(OS.CISCO_IOSXR, "show ipv6 neighbors")
 class ShowIpv6NeighborsParser(
     BaseParser["ShowIpv6NeighborsResult", "ShowIpv6NeighborsResultWithNulls"]

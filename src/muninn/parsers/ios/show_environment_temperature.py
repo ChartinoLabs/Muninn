@@ -137,6 +137,7 @@ def _extract_field(
     return match.group(1)
 
 
+@register(OS.CISCO_IOSXE, r"show environment temperature all")
 @register(OS.CISCO_IOSXE, "show environment temperature")
 @register(OS.CISCO_IOSXE, "show env temperature")
 @register(OS.CISCO_IOS, "show environment temperature")

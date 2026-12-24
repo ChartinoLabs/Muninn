@@ -138,6 +138,8 @@ def _parse_route_line(line: str) -> RouteEntry | None:
     return route
 
 
+@register(OS.CISCO_IOS, r"show ipv6 route vrf (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOSXE, r"show ipv6 route vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOS, "show ipv6 route")
 @register(OS.CISCO_IOSXE, "show ipv6 route")
 @register(OS.CISCO_IOSXE, "show ipv6 route bgp")

@@ -15,7 +15,11 @@ from typing import (
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
-from muninn.patterns import MAC_ADDRESS, SEPARATOR_DASH_RE
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    MAC_ADDRESS,
+    SEPARATOR_DASH_RE,
+)
 from muninn.registry import register
 from muninn.schema import NeighborAddress, PortId, SchemaDoc
 from muninn.tags import ParserTag
@@ -328,6 +332,9 @@ def _add_link_fields(
             entry[key] = val
 
 
+@register(
+    OS.CISCO_IOS, rf"show lldp neighbors (?P<interface>{INTERFACE_ARGUMENT}) detail"
+)
 @register(
     OS.CISCO_IOSXE,
     r"show lldp neighbors (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*) detail",

@@ -60,7 +60,7 @@ class RipInterfaceEntry(TypedDict):
     send_version: str
     receive_version: str
     triggered_rip: bool
-    key_chain: str
+    key_chain: NotRequired[str]
 
 
 class OspfNetwork(TypedDict):
@@ -339,8 +339,9 @@ def _item_rip_interface(state: _State, proto: dict, raw: str) -> None:
             "send_version": m.group("send"),
             "receive_version": m.group("recv"),
             "triggered_rip": m.group("trig") == "Yes",
-            "key_chain": m.group("key"),
         }
+        if m.group("key") != "none":
+            row["key_chain"] = m.group("key")
         proto.setdefault("interfaces", {})[_canon(m.group("intf"))] = row
 
 
@@ -426,6 +427,7 @@ def _parse_key_line(state: _State, line: str) -> None:
         state.section = "rip_interfaces"
 
 
+@register(OS.CISCO_IOSXE, r"show ip protocols vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, "show ip protocols")
 class ShowIpProtocolsParser(
     BaseParser[ShowIpProtocolsResult, "ShowIpProtocolsResultWithNulls"]

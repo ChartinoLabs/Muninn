@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -323,6 +324,9 @@ _FIELD_DISPATCH: dict[str, _FieldApplier] = {
 }
 
 
+@register(
+    OS.CISCO_IOSXE, rf"show vrrp interface (?P<interface>{INTERFACE_ARGUMENT}) all"
+)
 @register(OS.CISCO_IOSXE, "show vrrp")
 @register(OS.CISCO_IOSXE, "show vrrp all")
 @register(OS.CISCO_IOS, "show vrrp all")

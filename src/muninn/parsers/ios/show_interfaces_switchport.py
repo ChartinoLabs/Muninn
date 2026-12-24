@@ -1,10 +1,20 @@
 """Parser for 'show interfaces switchport' command on Cisco IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    Any,
+    ClassVar,
+    Literal,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -44,7 +54,7 @@ class SwitchportEntry(TypedDict):
     trunk_native_vlan_name: NotRequired[str]
     administrative_native_vlan_tagging: NotRequired[str]
     operational_native_vlan_tagging: NotRequired[str]
-    voice_vlan: NotRequired[int]
+    voice_vlan: NotRequired[int | Literal["dot1p"]]
     voice_vlan_name: NotRequired[str]
     trunk_vlans_allowed: NotRequired[str]
     pruning_vlans_enabled: NotRequired[str]
@@ -227,6 +237,9 @@ def _apply_vlan_fields(
 
     raw_voice = fields.get("_voice_vlan", "")
     if raw_voice and not _is_placeholder(raw_voice):
+        if raw_voice == "dot1p":
+            entry["voice_vlan"] = "dot1p"
+            return
         voice_id, voice_name = _parse_vlan_field(raw_voice)
         entry["voice_vlan"] = voice_id
         if voice_name:
@@ -348,6 +361,12 @@ def _process_line(
 # ---------------------------------------------------------------------------
 
 
+@register(
+    OS.CISCO_IOS, rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) switchport"
+)
+@register(
+    OS.CISCO_IOSXE, rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) switchport"
+)
 @register(OS.CISCO_IOS, "show interfaces switchport")
 @register(OS.CISCO_IOSXE, "show interfaces switchport")
 class ShowInterfacesSwitchportParser(

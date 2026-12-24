@@ -6,7 +6,11 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    IPV4_ADDRESS,
+    IPV4_PREFIX,
+)
 from muninn.registry import register
 from muninn.schema import InterfaceName, OspfProcessId
 from muninn.tags import ParserTag
@@ -405,6 +409,8 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
 )
 
 
+@register(OS.CISCO_IOSXR, rf"show ospf interface (?P<interface>{INTERFACE_ARGUMENT})")
+@register(OS.CISCO_IOSXR, r"show ospf (?P<process>[^\s*]+) interface")
 @register(OS.CISCO_IOSXR, "show ospf interface")
 @register(
     OS.CISCO_IOSXR,

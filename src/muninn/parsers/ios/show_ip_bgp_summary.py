@@ -439,6 +439,10 @@ def _split_address_families(lines: list[str]) -> list[tuple[str, list[str]]]:
     return sections
 
 
+@register(OS.CISCO_IOS, r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) summary")
+@register(OS.CISCO_IOS, r"show ip bgp ipv4 unicast summary")
+@register(OS.CISCO_IOSXE, r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) summary")
+@register(OS.CISCO_IOSXE, r"show ip bgp ipv4 unicast summary")
 @register(OS.CISCO_IOS, "show ip bgp summary")
 @register(OS.CISCO_IOSXE, "show ip bgp summary")
 class ShowIpBgpSummaryParser(

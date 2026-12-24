@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
+from muninn.patterns import (
+    IPV4_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import LocalInterface, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -34,6 +36,9 @@ class ShowNvePeersResult(TypedDict):
     peers: dict[LocalInterface, dict[NeighborAddress, dict[Vni, NvePeerVniEntry]]]
 
 
+@register(OS.CISCO_IOSXE, rf"show nve peers peer-ip (?P<peer_ip>{IPV4_ADDRESS})")
+@register(OS.CISCO_IOSXE, r"show nve peers vni (?P<vni>\d+)")
+@register(OS.CISCO_IOSXE, r"show nve peers interface nve (?P<nve>\d+)")
 @register(OS.CISCO_IOSXE, "show nve peers")
 class ShowNvePeersParser(BaseParser[ShowNvePeersResult, "ShowNvePeersResultWithNulls"]):
     """Parser for 'show nve peers' command.

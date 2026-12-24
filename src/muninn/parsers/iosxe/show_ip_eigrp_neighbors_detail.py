@@ -104,6 +104,8 @@ def _apply_detail_fields(entry: EigrpDetailNeighborEntry, line: str) -> None:
         entry["topology_advert_to_peer"] = m.group("topo_advert")
 
 
+@register(OS.CISCO_IOS, r"show ip eigrp vrf (?P<vrf>[^\s*]+) neighbors detail")
+@register(OS.CISCO_IOSXE, r"show ip eigrp vrf (?P<vrf>[^\s*]+) neighbors detail")
 @register(OS.CISCO_IOSXE, "show ip eigrp neighbors detail")
 @register(OS.CISCO_IOS, "show ip eigrp neighbors detail")
 class ShowIpEigrpNeighborsDetailParser(

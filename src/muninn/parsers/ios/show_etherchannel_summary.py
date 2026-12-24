@@ -165,6 +165,8 @@ def _validate_required_fields(
         raise ValueError(msg)
 
 
+@register(OS.CISCO_IOS, r"show etherchannel (?P<group>\d+) summary")
+@register(OS.CISCO_IOSXE, r"show etherchannel (?P<group>\d+) summary")
 @register(OS.CISCO_IOS, "show etherchannel summary")
 @register(OS.CISCO_IOSXE, "show etherchannel summary")
 class ShowEtherchannelSummaryParser(
