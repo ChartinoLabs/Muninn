@@ -18,6 +18,12 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 REPLIES = [
     (
         "ios-xr",
+        "show rip database",
+        EmptyOutputError,
+        "Thu Dec 24 16:49:34.368 UTC\n\nNo routes in the RIP database to show\n",
+    ),
+    (
+        "ios-xr",
         "show lpts pifib hardware police location 0/RP0/CPU0",
         EmptyOutputError,
         "Thu Dec 24 16:41:48.569 UTC\nThis command is only supported on LC\n",
