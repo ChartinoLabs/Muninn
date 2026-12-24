@@ -9,7 +9,7 @@ from muninn.schema import SchemaDoc
 
 
 class SegmentWithNulls(TypedDict):
-    """Attachment circuit, MPLS pseudowire, VFI or unprovisioned segment."""
+    """Attachment circuit, pseudowire, bridge domain, VFI or unprovisioned segment."""
 
     type: str
     state: str | None
@@ -19,6 +19,7 @@ class SegmentWithNulls(TypedDict):
     vlan: int | None
     circuit_id: int | None
     encapsulation: str | None
+    bridge_domain: int | None
     vfi: str | None
     peer: str | None
     vc_id: int | None
@@ -39,13 +40,15 @@ class ShowXconnectAllResultWithNulls(TypedDict):
     xconnects: dict[
         Annotated[
             str,
-            SchemaDoc(text="Attachment circuit including its number, or the VFI name."),
+            SchemaDoc(
+                text="Attachment circuit including its number, bridge domain such as `bd 300`, or VFI name."
+            ),
         ],
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Pseudowire peer and VC ID separated by a colon, or the other circuit."
+                    text="Pseudowire peer and VC ID separated by a colon, VFI name or other circuit."
                 ),
             ],
             XconnectWithNulls,

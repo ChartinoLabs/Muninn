@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 
 
 class SegmentModel(MuninnModel):
-    """Attachment circuit, MPLS pseudowire, VFI or unprovisioned segment."""
+    """Attachment circuit, pseudowire, bridge domain, VFI or unprovisioned segment."""
 
     type: str
     state: str | None = None
@@ -21,6 +21,7 @@ class SegmentModel(MuninnModel):
     vlan: int | None = None
     circuit_id: int | None = None
     encapsulation: str | None = None
+    bridge_domain: int | None = None
     vfi: str | None = None
     peer: str | None = None
     vc_id: int | None = None
@@ -41,13 +42,15 @@ class ShowXconnectAllModel(MuninnModel):
     xconnects: dict[
         Annotated[
             str,
-            SchemaDoc(text="Attachment circuit including its number, or the VFI name."),
+            SchemaDoc(
+                text="Attachment circuit including its number, bridge domain such as `bd 300`, or VFI name."
+            ),
         ],
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Pseudowire peer and VC ID separated by a colon, or the other circuit."
+                    text="Pseudowire peer and VC ID separated by a colon, VFI name or other circuit."
                 ),
             ],
             XconnectModel,
