@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 
 
 class SegmentModel(MuninnModel):
-    """Attachment circuit, MPLS pseudowire or unprovisioned segment."""
+    """Attachment circuit, MPLS pseudowire, VFI or unprovisioned segment."""
 
     type: str
     state: str | None = None
@@ -21,43 +21,39 @@ class SegmentModel(MuninnModel):
     vlan: int | None = None
     circuit_id: int | None = None
     encapsulation: str | None = None
+    vfi: str | None = None
     peer: str | None = None
     vc_id: int | None = None
 
 
 class XconnectModel(MuninnModel):
-    """Overall state and the two segment states."""
+    """Role, overall state and the two segments in printed order."""
 
-    state: str | None = None
-    segment_1: SegmentModel
-    segment_2: SegmentModel | None = None
-
-
-class UnkeyedXconnectModel(MuninnModel):
-    """Row that names no attachment circuit."""
-
-    state: str | None = None
-    segment_1: SegmentModel
-    segment_2: SegmentModel | None = None
     role: str
+    state: str | None = None
+    segment_1: SegmentModel
+    segment_2: SegmentModel | None = None
 
 
 class ShowXconnectAllModel(MuninnModel):
-    """Cross-connects keyed by local attachment circuit and role."""
+    """Cross-connects by their two ends, and rows that lack one of them."""
 
     xconnects: dict[
         Annotated[
             str,
-            SchemaDoc(
-                text="Local attachment circuit, including the DLCI when printed."
-            ),
+            SchemaDoc(text="Attachment circuit including its number, or the VFI name."),
         ],
         dict[
-            Annotated[str, SchemaDoc(text="Primary (pri) or secondary (sec) role.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Pseudowire peer and VC ID separated by a colon, or the other circuit."
+                ),
+            ],
             XconnectModel,
         ],
     ]
-    xconnects_without_circuit: list[UnkeyedXconnectModel] | None = None
+    xconnects_without_circuit: list[XconnectModel] | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

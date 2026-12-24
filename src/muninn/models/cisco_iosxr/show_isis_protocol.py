@@ -10,6 +10,15 @@ from muninn.parsers.cisco_iosxr.show_isis_protocol import ShowIsisProtocolParser
 from muninn.schema import SchemaDoc
 
 
+class OverloadBitModel(MuninnModel):
+    """Overload bit of one level and the lines printed below it."""
+
+    status: str
+    suppressed_prefixes: list[str] | None = None
+    condition: str | None = None
+    set_since: str | None = None
+
+
 class LevelModel(MuninnModel):
     """Topology level settings."""
 
@@ -68,7 +77,10 @@ class RouterModel(MuninnModel):
     xtc_connection_status: str | None = None
     overload_bit: str | None = None
     overload_bit_levels: (
-        dict[Annotated[str, SchemaDoc(text="IS-IS level, such as `Level-2`.")], str]
+        dict[
+            Annotated[str, SchemaDoc(text="IS-IS level, such as `Level-2`.")],
+            OverloadBitModel,
+        ]
         | None
     ) = None
     maximum_metric: str | None = None

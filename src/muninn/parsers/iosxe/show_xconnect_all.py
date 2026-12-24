@@ -15,14 +15,17 @@ from muninn.utils import canonical_interface_name
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_xconnect_all import ShowXconnectAllResultWithNulls
 
-Circuit = Annotated[
-    str, SchemaDoc("Local attachment circuit, including the DLCI when printed.")
+LocalEnd = Annotated[
+    str, SchemaDoc("Attachment circuit including its number, or the VFI name.")
 ]
-Role = Annotated[str, SchemaDoc("Primary (pri) or secondary (sec) role.")]
+RemoteEnd = Annotated[
+    str,
+    SchemaDoc("Pseudowire peer and VC ID separated by a colon, or the other circuit."),
+]
 
 
 class Segment(TypedDict):
-    """Attachment circuit, MPLS pseudowire or unprovisioned segment."""
+    """Attachment circuit, MPLS pseudowire, VFI or unprovisioned segment."""
 
     type: str
     state: NotRequired[str]
@@ -32,77 +35,88 @@ class Segment(TypedDict):
     vlan: NotRequired[int]
     circuit_id: NotRequired[int]
     encapsulation: NotRequired[str]
+    vfi: NotRequired[str]
     peer: NotRequired[str]
     vc_id: NotRequired[int]
 
 
 class Xconnect(TypedDict):
-    """Overall state and the two segment states."""
+    """Role, overall state and the two segments in printed order."""
 
+    role: str
     state: NotRequired[str]
     segment_1: Segment
     segment_2: NotRequired[Segment]
 
 
-class UnkeyedXconnect(Xconnect):
-    """Row that names no attachment circuit."""
-
-    role: str
-
-
 class ShowXconnectAllResult(TypedDict):
-    """Cross-connects keyed by local attachment circuit and role."""
+    """Cross-connects by their two ends, and rows that lack one of them."""
 
-    xconnects: dict[Circuit, dict[Role, Xconnect]]
-    xconnects_without_circuit: NotRequired[list[UnkeyedXconnect]]
+    xconnects: dict[LocalEnd, dict[RemoteEnd, Xconnect]]
+    xconnects_without_circuit: NotRequired[list[Xconnect]]
 
 
 _SEGMENT = (
-    rf"(\S+)\s+(?:({INTERFACE_NAME})\(([^)]+)\)|({IPV4_ADDRESS}):(\d+)"
-    r"|(Invalid Segment))\s+(\S+)"
+    rf"(?:(vfi)\s+(\S+)|(\S+)\s+(?:({INTERFACE_NAME})\(([^)]+)\)"
+    rf"|({IPV4_ADDRESS}):(\d+)|(Invalid Segment)))\s+(\S+)"
 )
 _ROW = re.compile(rf"(\S+)\s+(\S+)\s+{_SEGMENT}(?:\s+{_SEGMENT})?")
 
 
-def _segment(groups: Sequence[str | None]) -> Segment:
-    kind, circuit, encapsulation, peer, vc_id, text, state = groups
-    segment = Segment(type=kind or "")
+def _segment(groups: Sequence[str | None]) -> tuple[str, Segment]:
+    """Return the name of this end and its fields."""
+    is_vfi, vfi, kind, circuit, encapsulation, peer, vc_id, text, state = groups
+    segment = Segment(type=is_vfi or kind or "")
     if state and state != "--":
         segment["state"] = state
-    if text:
-        segment["description"] = text
+    if vfi:
+        segment["vfi"] = vfi
+        return vfi, segment
     if peer and vc_id:
         segment["peer"] = peer
         segment["vc_id"] = int(vc_id)
-    if circuit and encapsulation:
-        interface, _, number = circuit.partition(":")
-        segment["encapsulation"] = encapsulation
-        segment["interface"] = canonical_interface_name(interface, os=OS.CISCO_IOSXE)
-        if number and "DLCI" in encapsulation:
-            segment["dlci"] = int(number)
-        elif number and "VLAN" in encapsulation:
-            segment["vlan"] = int(number)
-        elif number:
-            segment["circuit_id"] = int(number)
-    return segment
+        return f"{peer}:{vc_id}", segment
+    if not circuit or not encapsulation:
+        segment["description"] = text or ""
+        return "", segment
+    interface, _, number = circuit.partition(":")
+    segment["encapsulation"] = encapsulation
+    segment["interface"] = canonical_interface_name(interface, os=OS.CISCO_IOSXE)
+    if number:
+        _circuit_number(segment, encapsulation, int(number))
+    return canonical_interface_name(circuit, os=OS.CISCO_IOSXE), segment
 
 
-def _xconnect(line: str) -> tuple[str | None, str, Xconnect]:
-    """Return the attachment circuit from either segment, the role and the row."""
+def _circuit_number(segment: Segment, encapsulation: str, number: int) -> None:
+    if "DLCI" in encapsulation:
+        segment["dlci"] = number
+    elif "VLAN" in encapsulation:
+        segment["vlan"] = number
+    else:
+        segment["circuit_id"] = number
+
+
+def _xconnect(line: str) -> tuple[str, str, Xconnect]:
+    """Return the local end, the remote end and the row."""
     match = _ROW.fullmatch(line.strip())
     if not match:
         raise ValueError(f"Invalid xconnect: {line}")
     state, role, *rest = match.groups()
-    first, second = rest[:7], rest[7:]
-    entry = Xconnect(segment_1=_segment(first))
+    first, segment = _segment(rest[:9])
+    entry = Xconnect(role=role, segment_1=segment)
     if state != "--":
         entry["state"] = state
-    if second[0]:
-        entry["segment_2"] = _segment(second)
-    circuit = first[1] or second[1]
-    if circuit:
-        circuit = canonical_interface_name(circuit, os=OS.CISCO_IOSXE)
-    return circuit, role, entry
+    if not rest[-1]:
+        return "", "", entry
+    second, other = _segment(rest[9:])
+    entry["segment_2"] = other
+    # The circuit is the local end, whichever segment it is in, then the VFI.
+    for kind in ("interface", "vfi"):
+        if kind in segment:
+            return first, second, entry
+        if kind in other:
+            return second, first, entry
+    return "", "", entry
 
 
 @register(OS.CISCO_IOSXE, "show xconnect all")
@@ -115,24 +129,23 @@ class ShowXconnectAllParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowXconnectAllResult:
-        """Preserve each primary and backup segment pair."""
+        """Keep every row, since two rows of a circuit can have the same role."""
         connections: dict[str, dict[str, Xconnect]] = {}
-        unkeyed: list[UnkeyedXconnect] = []
+        unkeyed: list[Xconnect] = []
         divider = re.search(r"(?m)^[-+]{6,} *$", output)
         if not divider:
             raise ValueError("Missing xconnect table")
-        table = output[divider.end() :]
-        for line in table.splitlines():
+        for line in output[divider.end() :].splitlines():
             if not line.strip():
                 continue
-            circuit, role, entry = _xconnect(line)
-            if not circuit:
-                unkeyed.append(UnkeyedXconnect(role=role, **entry))
+            local, remote, entry = _xconnect(line)
+            if not local or not remote:
+                unkeyed.append(entry)
                 continue
-            roles = connections.setdefault(circuit, {})
-            if role in roles:
+            remotes = connections.setdefault(local, {})
+            if remote in remotes:
                 raise ValueError(f"Duplicate xconnect: {line}")
-            roles[role] = entry
+            remotes[remote] = entry
         if not connections and not unkeyed:
             raise ValueError("No xconnects found")
         result = ShowXconnectAllResult(xconnects=connections)

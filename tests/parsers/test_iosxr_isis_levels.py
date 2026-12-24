@@ -8,7 +8,11 @@ from muninn import Muninn
 
 _ROOT = Path(__file__).parent / "cisco_iosxr"
 _PER_LEVEL = (
-    "Overload Bit Level-1: not configured\n  Overload Bit Level-2: configured, set"
+    "Overload Bit Level-1: not configured\n"
+    "  Overload Bit Level-2: configured, set\n"
+    "    interarea prefixes suppressed, external prefixes suppressed\n"
+    "      always set\n"
+    "    set since Fri Dec 18 2026 13:54:26.123 UTC"
 )
 
 
@@ -36,10 +40,16 @@ def test_overload_bit_by_level(runtime: Muninn, command: str, case: str) -> None
     assert row in text
     result = runtime.parse("ios-xr", command, text.replace(row, _PER_LEVEL))
     assert _find(result, "overload_bit_levels") == {
-        "Level-1": "not configured",
-        "Level-2": "configured, set",
+        "Level-1": {"status": "not configured"},
+        "Level-2": {
+            "status": "configured, set",
+            "suppressed_prefixes": ["interarea", "external"],
+            "condition": "always set",
+            "set_since": "Fri Dec 18 2026 13:54:26.123 UTC",
+        },
     }
     assert _find(result, "overload_bit") is None
+    assert _find(result, "maximum_metric") == "not configured"
 
 
 def test_sr_mpls_heading(runtime: Muninn) -> None:

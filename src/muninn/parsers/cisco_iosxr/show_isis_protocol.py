@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._isis_overload import OverloadBit, overload_detail
 from muninn.registry import register
 from muninn.schema import (
     AddressFamily,
@@ -69,7 +70,7 @@ class Router(TypedDict, total=False):
     te_connection_status: str
     xtc_connection_status: str
     overload_bit: str
-    overload_bit_levels: dict[LevelName, str]
+    overload_bit_levels: dict[LevelName, OverloadBit]
     maximum_metric: str
     topologies: dict[AddressFamily, Topology]
     srlb_allocated: bool
@@ -101,7 +102,8 @@ def _setting(router: Router, line: str) -> None:
     elif label == "LSP Full":
         router["lsp_full"] = dict(item.split(": ", 1) for item in value.split(", "))
     elif label.startswith("Overload Bit Level-"):
-        router.setdefault("overload_bit_levels", {})[label.split()[-1]] = value
+        levels = router.setdefault("overload_bit_levels", {})
+        levels[label.split()[-1]] = OverloadBit(status=value)
     elif label == "LSP MTU":
         router["lsp_mtu"] = int(value)
     elif key in {
@@ -120,6 +122,9 @@ def _setting(router: Router, line: str) -> None:
 def _attributes(router: Router, lines: list[str]) -> None:
     areas = None
     for line in lines:
+        overload = list(router.get("overload_bit_levels", {}).values())
+        if overload and overload_detail(overload[-1], line):
+            continue
         if line == "Manual area address(es):":
             areas = router.setdefault("manual_area_addresses", [])
         elif line == "Routing for area address(es):":

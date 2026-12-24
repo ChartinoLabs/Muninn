@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
 
 RoleName = Annotated[str, SchemaDoc("Role printed beside the SXP connection status.")]
+TimerName = Annotated[str, SchemaDoc("Timer name, such as `Keepalive` or `Hold`.")]
 
 
 class Role(TypedDict):
@@ -42,8 +43,7 @@ class Connection(TypedDict):
     instance: NotRequired[int]
     tcp_conn_fd: NotRequired[int]
     tcp_conn_password: NotRequired[str]
-    keepalive_timer: NotRequired[str]
-    hold_timer: NotRequired[str]
+    timers: NotRequired[dict[TimerName, str]]
 
 
 class Family(TypedDict):
@@ -175,11 +175,11 @@ def _tcp(lines: Lines, entry: Connection) -> None:
 
 
 def _timers(lines: Lines, entry: Connection) -> None:
-    while timer := lines.take("(Keepalive|Hold) timer is (.+)"):
-        if timer[1] == "Hold":
-            entry["hold_timer"] = timer[2]
-        else:
-            entry["keepalive_timer"] = timer[2]
+    while timer := lines.take("(.+) timer is ((?:not )?running)"):
+        timers = entry.setdefault("timers", {})
+        if timer[1] in timers:
+            raise ValueError(f"Duplicate SXP timer: {timer[0]}")
+        timers[timer[1]] = timer[2]
 
 
 def _detail(lines: Lines) -> tuple[str, str, Connection]:

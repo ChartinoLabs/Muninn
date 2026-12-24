@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class OverloadBitWithNulls(TypedDict):
+    """Overload bit of one level and the lines printed below it."""
+
+    status: str
+    suppressed_prefixes: list[str] | None
+    condition: str | None
+    set_since: str | None
+
+
 class LevelWithNulls(TypedDict):
     """Topology level settings."""
 
@@ -66,7 +75,10 @@ class RouterWithNulls(TypedDict):
     xtc_connection_status: str | None
     overload_bit: str | None
     overload_bit_levels: (
-        dict[Annotated[str, SchemaDoc(text="IS-IS level, such as `Level-2`.")], str]
+        dict[
+            Annotated[str, SchemaDoc(text="IS-IS level, such as `Level-2`.")],
+            OverloadBitWithNulls,
+        ]
         | None
     )
     maximum_metric: str | None
