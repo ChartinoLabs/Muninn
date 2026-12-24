@@ -11,10 +11,15 @@ from muninn.schema import SchemaDoc
 class FlowTypeEntryWithNulls(TypedDict):
     """Schema for a single LPTS flow type policer entry."""
 
-    policer_type: int
+    priority: str | None
+    policer_type: int | None
+    sw_police_id: int | None
+    hw_policer_addr: str | None
     type: str
     current_rate: int
-    default_rate: int
+    burst: int | None
+    default_rate: int | None
+    static_avgrate: int | None
     accepted: int
     dropped: int
     tos_value: str
@@ -32,7 +37,7 @@ class ShowLptsPifibHardwarePoliceLocationResultWithNulls(TypedDict):
     """Schema for 'show lpts pifib hardware police location' parsed output."""
 
     node: str
-    burst_ms: int
+    burst_ms: int | None
     flow_types: dict[
         Annotated[str, SchemaDoc(text="LPTS flow type.")], FlowTypeEntryWithNulls
     ]

@@ -7,19 +7,30 @@ from typing import TypedDict
 
 
 class CountsWithNulls(TypedDict):
-    """Attachment circuit or pseudowire totals."""
+    """Attachment circuit, pseudowire or VNI totals."""
 
     total: int
     up: int
     down: int
+    standby: int | None
+    partially_programmed: int | None
+    other_state: int | None
+    unresolved: int | None
 
 
 class SummaryWithNulls(TypedDict):
     """Bridge-domain state and member counts."""
 
     groups: int | None
+    vlan_switches: int | None
     bridge_domains: int | None
     up: int | None
     shutdown: int | None
+    partially_programmed: int | None
+    default: int | None
+    pbb_edge: int | None
+    pbb_core: int | None
     acs: CountsWithNulls | None
     pws: CountsWithNulls | None
+    p2mp_pws: CountsWithNulls | None
+    vnis: CountsWithNulls | None

@@ -20,11 +20,11 @@ class ProcessingWithNulls(TypedDict):
 class HopWithNulls(TypedDict):
     """Next hop table row."""
 
-    status: list[str]
-    metric: int
-    notifications: str
-    last_rib_event: str
-    event_type: str
+    status: list[str] | None
+    metric: int | None
+    notifications: str | None
+    last_rib_event: str | None
+    event_type: str | None
     reference_count: str
 
 
@@ -45,6 +45,8 @@ class FamilyWithNulls(TypedDict):
     )
     gateway_address_family: str | None
     table_id: str | None
+    gateway_reference_count: int | None
+    gateway_af_bits: str | None
     nexthop_count: int | None
     critical_trigger_delay_ms: int | None
     non_critical_trigger_delay_ms: int | None
@@ -58,7 +60,12 @@ class FamilyWithNulls(TypedDict):
         dict[
             Annotated[str, SchemaDoc(text="Next-hop address.")],
             dict[
-                Annotated[str, SchemaDoc(text="Routing table ID in hexadecimal.")],
+                Annotated[
+                    str,
+                    SchemaDoc(
+                        text="Routing table ID in hexadecimal, or `null` when the row does not print one."
+                    ),
+                ],
                 HopWithNulls,
             ],
         ]

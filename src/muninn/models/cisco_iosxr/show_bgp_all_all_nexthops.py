@@ -8,6 +8,7 @@ from typing import Annotated, Self
 from muninn.models import MuninnModel
 from muninn.parsers.cisco_iosxr.show_bgp_all_all_nexthops import (
     ShowBgpAllAllNexthopsParser,
+    ShowBgpIpv4NexthopsParser,
 )
 from muninn.schema import SchemaDoc
 
@@ -24,11 +25,11 @@ class ProcessingModel(MuninnModel):
 class HopModel(MuninnModel):
     """Next hop table row."""
 
-    status: list[str]
-    metric: int
-    notifications: str
-    last_rib_event: str
-    event_type: str
+    status: list[str] | None = None
+    metric: int | None = None
+    notifications: str | None = None
+    last_rib_event: str | None = None
+    event_type: str | None = None
     reference_count: str
 
 
@@ -49,6 +50,8 @@ class FamilyModel(MuninnModel):
     ) = None
     gateway_address_family: str | None = None
     table_id: str | None = None
+    gateway_reference_count: int | None = None
+    gateway_af_bits: str | None = None
     nexthop_count: int | None = None
     critical_trigger_delay_ms: int | None = None
     non_critical_trigger_delay_ms: int | None = None
@@ -62,7 +65,12 @@ class FamilyModel(MuninnModel):
         dict[
             Annotated[str, SchemaDoc(text="Next-hop address.")],
             dict[
-                Annotated[str, SchemaDoc(text="Routing table ID in hexadecimal.")],
+                Annotated[
+                    str,
+                    SchemaDoc(
+                        text="Routing table ID in hexadecimal, or `null` when the row does not print one."
+                    ),
+                ],
                 HopModel,
             ],
         ]
@@ -82,3 +90,17 @@ class ShowBgpAllAllNexthopsModel(MuninnModel):
     def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowBgpAllAllNexthopsParser``."""
         return cls.model_validate(ShowBgpAllAllNexthopsParser.parse(output))
+
+
+class ShowBgpIpv4NexthopsModel(MuninnModel):
+    """Next hop data by address family."""
+
+    address_families: dict[
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+        FamilyModel,
+    ]
+
+    @classmethod
+    def parse(cls, output: str) -> Self:
+        """Parse CLI output with ``ShowBgpIpv4NexthopsParser``."""
+        return cls.model_validate(ShowBgpIpv4NexthopsParser.parse(output))

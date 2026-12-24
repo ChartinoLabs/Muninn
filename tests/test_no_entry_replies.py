@@ -15,6 +15,43 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 REPLIES = [
     (
         "ios-xr",
+        "show evpn ethernet-segment carving detail",
+        EmptyOutputError,
+        "Thu Dec 24 14:32:58.627 UTC\n"
+        "Legend:\n"
+        "  B   - No Forwarders EVPN-enabled,\n"
+        "  C   - MAC missing (Backbone S-MAC PBB-EVPN / Grouping ES-MAC vES),\n"
+        "  RT  - ES-Import Route Target missing,\n"
+        "  E   - ESI missing,\n"
+        "  H   - Interface handle missing,\n"
+        "  I   - Name (Interface or Virtual Access) missing,\n"
+        "  M   - Interface in Down state,\n"
+        "  O   - BGP End of Download missing,\n"
+        "  P   - Interface already Access Protected,\n"
+        "  Pf  - Interface forced single-homed,\n"
+        "  R   - BGP RID not received,\n"
+        "  S   - Interface in redundancy standby state,\n"
+        "  X   - ESI-extracted MAC Conflict\n"
+        "  SHG - No local split-horizon-group label allocated\n"
+        "  Hp  - Interface blocked on peering complete during HA event\n"
+        "  Rc  - Recovery timer running during peering sequence\n"
+        "\n"
+        "Ethernet Segment Id      Interface                          "
+        "Nexthops            \n"
+        "------------------------ ---------------------------------- "
+        "--------------------\n",
+    ),
+    (
+        "ios-xr",
+        "show evpn internal-label",
+        EmptyOutputError,
+        "Thu Dec 24 14:32:58.870 UTC\n"
+        "\n"
+        "VPN-ID     Encap  Ethernet Segment Id         EtherTag     Label   \n"
+        "---------- ------ --------------------------- ----------   --------\n",
+    ),
+    (
+        "ios-xr",
         "show eigrp ipv4 neighbors",
         FeatureNotEnabledError,
         "Thu Dec 24 00:03:43.915 UTC\n\n% EIGRP: EIGRP not configured\n",
