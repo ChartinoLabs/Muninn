@@ -460,6 +460,7 @@ _NOTHING_TO_REPORT = {
         r"|No interfaces found\.|No ranges found\.|No PIM VRFs exist"
         r"|No (?:interfaces|neighbors) found for VRF \S+\."
         r"|Peer not found|No matching entries for Process summary"
+        r"|No matching entry found|% EIGRP: EIGRP not configured"
         r"|PCE process may not be running|No routes in this topology"
         r"|No data to retrieve"
         r"|Ethernet Segment Id\s+Interface\s+Nexthops(?:\s+-+){3}"

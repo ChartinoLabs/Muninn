@@ -14,6 +14,24 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
     (
+        "ios-xr",
+        "show eigrp ipv4 neighbors",
+        FeatureNotEnabledError,
+        "Thu Dec 24 00:03:43.915 UTC\n\n% EIGRP: EIGRP not configured\n",
+    ),
+    (
+        "ios-xr",
+        "show eigrp ipv4 neighbors detail",
+        FeatureNotEnabledError,
+        "Thu Dec 24 00:03:43.537 UTC\n\n% EIGRP: EIGRP not configured\n",
+    ),
+    (
+        "ios-xr",
+        "show msdp statistics peer",
+        EmptyOutputError,
+        "Thu Dec 24 00:03:43.737 UTC\nNo matching entry found\n",
+    ),
+    (
         "ios-xe",
         "show endpoint-tracker static-route",
         EmptyOutputError,
