@@ -312,6 +312,11 @@ def _empty_iosxe_table(command: str, text: str) -> bool:
 # not configured. IOS-XR prints a timestamp before every reply, even an empty one.
 _MAX_EMPTY_REPLY = 1500
 
+_NO_MULTICAST_ROUTES = (
+    r"(?:IP Multicast Forwarding is not enabled\.\s+)?"
+    r"IP Multicast Routing Table\s+Flags:[\s\S]*?\n Interface state: [^\n]+"
+    r"(?:\s+IP Multicast Forwarding is not enabled\.)?"
+)
 _NO_ISIS_NEIGHBORS = (
     r"(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
     r"State\s+Holdtime\s+Circuit Id\s*)+"
@@ -339,7 +344,7 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
-        rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}"
+        rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}|{_NO_MULTICAST_ROUTES}"
         r"|(?:%\s*)?not (?:active|running)\.?"
         r"|port-security feature is not supported on this interface \S+"
         r"|(?:%\s*)?(?:VTP|spanning[ -]tree|port-security|EtherChannel) "
@@ -380,6 +385,22 @@ _NOTHING_TO_REPORT = {
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
         r"|PIM Group-to-RP Mappings"
+        rf"|{_NO_MULTICAST_ROUTES}"
+        r"|No table maps configured\."
+        r"|(?:Flags: I -- IGMP snooping[^\n]*\s+)?"
+        r"Vlan\s+Group\s+Type\s+Version\s+Port List\s+-+"
+        r"|IPv4 Multicast Default Forwarding Table not found"
+        r"|IGMP Connected Group Membership\s+Group Address\s+Interface\s+Uptime\s+"
+        r"Expires\s+Last Reporter\s+Group Accounted"
+        r"|MSDP Source-Active Cache - 0 entries"
+        r"|no MPLS apps enabled or MPLS not enabled on any interfaces"
+        r"|MAC Address\s+EVI\s+BD\s+ESI\s+Ether Tag\s+Next Hop\(s\)(?:\s+-+){6}"
+        r"|IP Address\s+EVI\s+BD\s+MAC Address\s+Next Hop\(s\)(?:\s+-+){5}"
+        r"|Interface\s+Grp\s+A-F\s+Pri\s+Time\s+Own\s+Pre\s+State\s+"
+        r"Master addr/Group addr"
+        r"|Interface\s+Minimum\s+Reload"
+        r"|Record Name\s+Endpoint\s+EndPoint Type\s+Threshold\(ms\)\s+Multiplier\s+"
+        r"Interval\(s\)\s+Tracker-Type"
         r"|Interface\s+VNI\s+Multicast-group\s+VNI state\s+Mode\s+(?:VLAN|BD)"
         r"\s+cfg vrf"
         r"|(?:'M' - MAC entry download flag\s+'A' - Adjacency download flag\s+"

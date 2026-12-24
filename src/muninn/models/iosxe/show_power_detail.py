@@ -29,6 +29,15 @@ class FanTrayEntryModel(MuninnModel):
     fan_state_1: str | None = None
 
 
+class PowerSummaryEntryModel(MuninnModel):
+    """Watts of one row of the power summary."""
+
+    used_watts: int | None = None
+    allocated_watts: int | None = None
+    consumed_watts: int | None = None
+    maximum_available_watts: int
+
+
 class SwitchPowerDetailModel(MuninnModel):
     """Schema for power detail of a single switch."""
 
@@ -62,6 +71,23 @@ class ShowPowerDetailModel(MuninnModel):
         dict[
             Annotated[str, SchemaDoc(text="Fan tray label, such as `FT1`.")],
             FanTrayEntryModel,
+        ]
+        | None
+    ) = None
+    configuration_mode: str | None = None
+    operating_state: str | None = None
+    redundant_power_watts: int | None = None
+    active_power_supplies: int | None = None
+    available_power_supplies: int | None = None
+    power_summary: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Row of the power summary, such as `System Power` or `Total`."
+                ),
+            ],
+            PowerSummaryEntryModel,
         ]
         | None
     ) = None

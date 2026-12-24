@@ -27,6 +27,15 @@ class FanTrayEntryWithNulls(TypedDict):
     fan_state_1: str | None
 
 
+class PowerSummaryEntryWithNulls(TypedDict):
+    """Watts of one row of the power summary."""
+
+    used_watts: int | None
+    allocated_watts: int | None
+    consumed_watts: int | None
+    maximum_available_watts: int
+
+
 class SwitchPowerDetailWithNulls(TypedDict):
     """Schema for power detail of a single switch."""
 
@@ -60,6 +69,23 @@ class ShowPowerDetailResultWithNulls(TypedDict):
         dict[
             Annotated[str, SchemaDoc(text="Fan tray label, such as `FT1`.")],
             FanTrayEntryWithNulls,
+        ]
+        | None
+    )
+    configuration_mode: str | None
+    operating_state: str | None
+    redundant_power_watts: int | None
+    active_power_supplies: int | None
+    available_power_supplies: int | None
+    power_summary: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Row of the power summary, such as `System Power` or `Total`."
+                ),
+            ],
+            PowerSummaryEntryWithNulls,
         ]
         | None
     )

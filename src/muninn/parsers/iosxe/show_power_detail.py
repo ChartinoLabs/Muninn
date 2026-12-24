@@ -14,6 +14,9 @@ if TYPE_CHECKING:
 
 SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
 FanTrayLabel = Annotated[str, SchemaDoc("Fan tray label, such as `FT1`.")]
+PowerUse = Annotated[
+    str, SchemaDoc("Row of the power summary, such as `System Power` or `Total`.")
+]
 
 
 class PowerSupplyEntry(TypedDict):
@@ -42,9 +45,24 @@ class SwitchPowerDetail(TypedDict):
     fan_trays: NotRequired[dict[FanTrayLabel, FanTrayEntry]]
 
 
+class PowerSummaryEntry(TypedDict):
+    """Watts of one row of the power summary."""
+
+    used_watts: NotRequired[int]
+    allocated_watts: NotRequired[int]
+    consumed_watts: NotRequired[int]
+    maximum_available_watts: int
+
+
 class ShowPowerDetailResult(SwitchPowerDetail):
     """Schema for 'show power' and 'show power detail' parsed output."""
 
+    configuration_mode: NotRequired[str]
+    operating_state: NotRequired[str]
+    redundant_power_watts: NotRequired[int]
+    active_power_supplies: NotRequired[int]
+    available_power_supplies: NotRequired[int]
+    power_summary: NotRequired[dict[PowerUse, PowerSummaryEntry]]
     switches: NotRequired[dict[SwitchNumber, SwitchPowerDetail]]
 
 
@@ -69,6 +87,21 @@ _FT_ROW = re.compile(
     r"(?P<fan0>\S+)\s+"
     r"(?P<fan1>\S+)\s*$"
 )
+
+_CONFIGURATION_MODE = re.compile(r"PS (?:Current )?Configuration Mode\s*:\s*(.+)")
+_OPERATING_STATE = re.compile(r"PS (?:Current )?Operating State\s*:\s*(.+)", re.I)
+_REDUNDANT_POWER = re.compile(r"Redundant Power\s*:\s*(\d+)")
+_ACTIVE_SUPPLIES = re.compile(r"Power supplies currently active\s*:\s*(\d+)")
+_AVAILABLE_SUPPLIES = re.compile(r"Power supplies currently available\s*:\s*(\d+)")
+
+# (in Watts)    Allocated  Consumed   Available
+#  (in Watts)    Used    Available
+_SUMMARY_HEADING = re.compile(r"\(in Watts\)\s+(Allocated\s+Consumed|Used)\s+Available")
+# System Power   0          660        0
+_SUMMARY_ROW = re.compile(r"(System Power|POE Power|Total)((?:\s+\d+){2,3})")
+
+# This table of supplies has only been seen without rows.
+_STACK_TABLE = re.compile(r"SW\s+PID\s+Serial#\s+Status\s+Sys Pwr\s+PoE Pwr\s+Watts")
 
 _CAPACITY_PATTERN = re.compile(r"^(?P<watts>\d+)\s*W?$")
 
@@ -125,6 +158,57 @@ def _parse_ft_row(match: re.Match[str]) -> tuple[str, FanTrayEntry]:
     return match.group("name"), entry
 
 
+def _parse_redundancy(line: str, result: ShowPowerDetailResult) -> bool:
+    """Read a redundancy or supply count line. Returns False for another line."""
+    if m := _CONFIGURATION_MODE.fullmatch(line):
+        result["configuration_mode"] = m[1]
+    elif m := _OPERATING_STATE.fullmatch(line):
+        result["operating_state"] = m[1]
+    elif m := _REDUNDANT_POWER.fullmatch(line):
+        result["redundant_power_watts"] = int(m[1])
+    elif m := _ACTIVE_SUPPLIES.fullmatch(line):
+        result["active_power_supplies"] = int(m[1])
+    elif m := _AVAILABLE_SUPPLIES.fullmatch(line):
+        result["available_power_supplies"] = int(m[1])
+    else:
+        return False
+    return True
+
+
+def _parse_summary(lines: list[str]) -> dict[str, PowerSummaryEntry]:
+    """Read the rows under the power summary heading."""
+    summary: dict[str, PowerSummaryEntry] = {}
+    columns = 0
+    for line in lines:
+        if m := _SUMMARY_HEADING.fullmatch(line):
+            columns = len(m[1].split()) + 1
+        elif columns and (m := _SUMMARY_ROW.fullmatch(line)):
+            watts = [int(value) for value in m[2].split()]
+            if len(watts) != columns:
+                msg = f"Unreadable power summary row: {line}"
+                raise ValueError(msg)
+            entry = PowerSummaryEntry(maximum_available_watts=watts[-1])
+            if columns == 2:
+                entry["used_watts"] = watts[0]
+            else:
+                entry["allocated_watts"], entry["consumed_watts"] = watts[:2]
+            summary[m[1]] = entry
+    return summary
+
+
+def _check_stack_table(lines: list[str]) -> None:
+    """Reject rows of the per-switch supply table instead of leaving them out."""
+    in_table = False
+    for line in lines:
+        if _STACK_TABLE.fullmatch(line):
+            in_table = True
+        elif in_table and not line:
+            return
+        elif in_table and line.strip("- "):
+            msg = f"Unreadable power supply row: {line}"
+            raise ValueError(msg)
+
+
 @register(OS.CISCO_IOSXE, "show power")
 @register(OS.CISCO_IOSXE, "show power detail")
 class ShowPowerDetailParser(
@@ -158,17 +242,21 @@ class ShowPowerDetailParser(
             output: Raw CLI output from the command.
 
         Returns:
-            Power supplies and fan trays grouped by switch when headings are present.
+            Power supplies and fan trays grouped by switch when headings are present,
+            with the redundancy state and power summary.
 
         Raises:
-            ValueError: If no power supply or fan tray entries are found.
+            ValueError: If no power data is found or a row can't be read.
         """
         result = ShowPowerDetailResult()
         section: SwitchPowerDetail = result
+        lines = [line.strip() for line in output.splitlines()]
+        _check_stack_table(lines)
+        if summary := _parse_summary(lines):
+            result["power_summary"] = summary
 
-        for line in output.splitlines():
-            line = line.strip()
-            if not line or _COMMAND_LINE.match(line):
+        for line in lines:
+            if not line or _COMMAND_LINE.match(line) or _parse_redundancy(line, result):
                 continue
 
             if m := _SWITCH_HEADER.match(line):

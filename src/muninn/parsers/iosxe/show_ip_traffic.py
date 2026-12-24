@@ -39,7 +39,9 @@ class TrafficResult(TypedDict):
 _HEADER = re.compile(r"(\S+) statistics:( Sent/Received)?")
 _GROUP = re.compile(r"(Rcvd|Sent|Opts|Frags|Bcast|Mcast|Drop):\s*(.*)")
 _PAIR = re.compile(r"([\w /-]+):\s*(\d+)/(\d+)(.*)")
-_SINGLE = re.compile(r"(Queue drops|Drop due to input queue full):\s*(.*)")
+_SINGLE = re.compile(
+    r"(Queue drops|Report VRF mismatch drops|Drop due to input queue full):\s*(.*)"
+)
 
 
 def _counter_key(label: str) -> str:
@@ -47,10 +49,11 @@ def _counter_key(label: str) -> str:
 
 
 def _counters(text: str, group: dict[str, int]) -> None:
-    # Parentheses enclose subcounts. UDP prints "no port" and "finput"
-    # without a comma between them.
+    # Parentheses enclose subcounts. UDP and NHRP print counters without a comma
+    # between them, and NHRP prints "Total 0" with the label first.
     text = text.replace(" (", ", ").replace(")", "")
-    for part in re.split(r",\s*|\s+(?=\d+ finput)", text):
+    text = re.sub(r"^Total (\d+)$", r"\1 total", text)
+    for part in re.split(r",\s*|\s+(?=\d+ )", text):
         count, label = part.split(maxsplit=1)
         group[_counter_key(label)] = int(count)
 
