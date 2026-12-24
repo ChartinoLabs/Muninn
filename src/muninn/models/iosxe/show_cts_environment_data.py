@@ -54,6 +54,9 @@ class ShowCtsEnvironmentDataModel(MuninnModel):
     refreshes_in: str | None = None
     cache_data_applied: str | None = None
     state_machine: str | None = None
+    environment_data: str | None = None
+    retry_timer_seconds: int | None = None
+    retry_timer: str | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

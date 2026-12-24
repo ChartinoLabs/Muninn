@@ -40,6 +40,7 @@ class SourceModel(MuninnModel):
     direction: str
     mode: str | None = None
     enabled: str | None = None
+    enabled_by: list[str] | None = None
     hello_interval_ms: int | None = None
     transport_address: str | None = None
     peers: (
@@ -60,7 +61,9 @@ class SourceModel(MuninnModel):
 class DiscoveryModel(MuninnModel):
     """Discovery sources for one local LDP identifier."""
 
-    interfaces: dict[Annotated[str, SchemaDoc(text="Interface name.")], SourceModel]
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], SourceModel] | None
+    ) = None
     targeted_hellos: (
         dict[
             Annotated[str, SchemaDoc(text="Source IP address.")],

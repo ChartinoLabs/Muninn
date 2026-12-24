@@ -46,7 +46,7 @@ class TunnelModel(MuninnModel):
     """Interfaces and state of a P2P tunnel."""
 
     up_interface: str | None = None
-    down_interface: str
+    down_interface: str | None = None
     state: str
     prot: str
 

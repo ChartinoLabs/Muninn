@@ -63,6 +63,46 @@ REPLIES = [
         "Device is in Controller mode\nCheck in the Controller for Information\n\n\n",
     ),
     (
+        "ios-xe",
+        "show environment power",
+        EmptyOutputError,
+        "SW  PID                 Serial#     Status           Sys Pwr"
+        "  PoE Pwr  Watts\n"
+        "--  ------------------  ----------  ---------------  -------"
+        "  -------  -----",
+    ),
+    (
+        "ios-xe",
+        "show xconnect all",
+        EmptyOutputError,
+        "Legend:    XC ST=Xconnect State  S1=Segment1 State  S2=Segme"
+        "nt2 State\n"
+        "  UP=Up       DN=Down            AD=Admin Down      IA=Inact"
+        "ive\n"
+        "  SB=Standby  HS=Hot Standby     RV=Recovering      NH=No Ha"
+        "rdware\n"
+        "\n"
+        "XC ST  Segment 1                         S1 Segment 2       "
+        "                  S2\n"
+        "------+---------------------------------+--+----------------"
+        "-----------------+--",
+    ),
+    (
+        "ios-xe",
+        "show ip igmp groups detail",
+        EmptyOutputError,
+        "Flags: L - Local, U - User, SG - Static Group, VG - Virtual "
+        "Group,\n"
+        "       SS - Static Source, VS - Virtual Source,\n"
+        "       Ac - Group accounted towards access control limit\n",
+    ),
+    (
+        "ios-xe",
+        "show ipv6 pim neighbor",
+        EmptyOutputError,
+        "No neighbors found.",
+    ),
+    (
         "ios",
         "show ip mroute",
         EmptyOutputError,

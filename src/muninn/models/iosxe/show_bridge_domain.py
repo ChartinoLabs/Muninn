@@ -36,6 +36,8 @@ class BridgeDomainModel(MuninnModel):
     state: str
     mac_learning: str | None = None
     aging_timer_seconds: int | None = None
+    unknown_unicast_flooding_suppression: str | None = None
+    maximum_address_limit: int | None = None
     service_instances: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], list[int]] | None
     ) = None

@@ -19,6 +19,7 @@ class BindingWithNulls(TypedDict):
     """LIB entry for a prefix."""
 
     revision: int
+    no_route: bool | None
     local_label: str | None
     owner: str | None
     advertised_to: list[str] | None

@@ -28,6 +28,7 @@ class Binding(TypedDict):
     """LIB entry for a prefix."""
 
     revision: int
+    no_route: NotRequired[bool]
     local_label: NotRequired[str]
     owner: NotRequired[str]
     advertised_to: NotRequired[list[str]]
@@ -35,13 +36,14 @@ class Binding(TypedDict):
 
 
 ShowMplsLdpBindingsResult = dict[VrfNameOrDefault, dict[Prefix, Binding]]
-_ENTRY = rf"lib entry: ({IPV4_PREFIX}), rev (\d+)(?:, chkpt: none)?"
+_ENTRY = rf"lib entry: ({IPV4_PREFIX}), rev (\d+)(?:, chkpt: none)?(\(no route\))?"
 _LOCAL = r"local binding:\s+label: (\S+)(?: \(owner (\S+)\))?"
 _REMOTE = rf"remote binding: lsr: ({LDP_ID}), label: (\S+)( checkpointed)?"
 
 
 def _binding(lines: MplsLines, revision: int) -> Binding:
     entry = Binding(revision=revision)
+    lines.accept("no local binding")
     if local := lines.accept(_LOCAL):
         entry["local_label"] = local[1]
         if local[2]:
@@ -84,7 +86,10 @@ class ShowMplsLdpBindingsParser(
             prefixes = result.setdefault(vrf, {})
             if row[1] in prefixes:
                 raise ValueError(f"Duplicate binding: {row[0]}")
-            prefixes[row[1]] = _binding(lines, int(row[2]))
+            entry = _binding(lines, int(row[2]))
+            if row[3]:
+                entry["no_route"] = True
+            prefixes[row[1]] = entry
         if not result:
             raise ValueError("No LDP bindings")
         return result

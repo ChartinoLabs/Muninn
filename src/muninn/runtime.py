@@ -318,6 +318,7 @@ _NO_MULTICAST_ROUTES = (
     r"IP Multicast Routing Table\s+Flags:[\s\S]*?\n Interface state: [^\n]+"
     r"(?:\s+IP Multicast Forwarding is not enabled\.)?"
 )
+_NO_IGMP_GROUPS = r"Flags: L - Local, U - User[^\n]*(?:\n[ \t]+\w+ - [^\n]+)+"
 _NO_ISIS_NEIGHBORS = (
     r"(?:(?:Tag \S+:\s+)?System Id\s+Type\s+Interface\s+IP Address\s+"
     r"State\s+Holdtime\s+Circuit Id\s*)+"
@@ -398,6 +399,10 @@ _NOTHING_TO_REPORT = {
         r"|IGMP Connected Group Membership\s+Group Address\s+Interface\s+Uptime\s+"
         r"Expires\s+Last Reporter\s+Group Accounted"
         r"|MSDP Source-Active Cache - 0 entries"
+        rf"|No neighbors found\.|{_NO_IGMP_GROUPS}"
+        r"|Legend:\s+XC ST=[^\n]+\n(?:[ \t]+\S[^\n]*\n)+\s*XC ST\s+Segment 1\s+S1\s+"
+        r"Segment 2\s+S2\s+[-+]+"
+        r"|SW\s+PID\s+Serial#\s+Status\s+Sys Pwr\s+PoE Pwr\s+Watts(?:\s+-+){7}"
         r"|no MPLS apps enabled or MPLS not enabled on any interfaces"
         r"|MAC Address\s+EVI\s+BD\s+ESI\s+Ether Tag\s+Next Hop\(s\)(?:\s+-+){6}"
         r"|IP Address\s+EVI\s+BD\s+MAC Address\s+Next Hop\(s\)(?:\s+-+){5}"

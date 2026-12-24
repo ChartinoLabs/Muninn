@@ -13,6 +13,7 @@ class SshSettingsModel(MuninnModel):
     """SSH port and algorithms in CLI order."""
 
     port: int | None = None
+    trustpoint: str | None = None
     hostkey_algorithms: list[str] | None = None
     encryption_algorithms: list[str] | None = None
     mac_algorithms: list[str] | None = None

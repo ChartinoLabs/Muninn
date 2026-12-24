@@ -5,7 +5,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
+from muninn.patterns import (
+    INTERFACE_NAME,
+    IPV4_ADDRESS,
+    MAC_ADDRESS,
+    SEPARATOR_DASH_RE,
+)
 from muninn.registry import register
 from muninn.schema import InterfaceName, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -44,6 +49,8 @@ class BridgeDomain(TypedDict):
     state: str
     mac_learning: NotRequired[str]
     aging_timer_seconds: NotRequired[int]
+    unknown_unicast_flooding_suppression: NotRequired[str]
+    maximum_address_limit: NotRequired[int]
     service_instances: NotRequired[dict[InterfaceName, list[int]]]
     split_horizon_groups: NotRequired[dict[GroupId, SplitHorizonGroup]]
     evpn_instances: NotRequired[list[int]]
@@ -61,6 +68,8 @@ _HEADER = re.compile(
     r"Bridge-domain (\d+) \((\d+) ports in all\)\n"
     r"State: (.+?)(?: Mac learning: (.+))?(?:\n|$)"
     r"(?:Aging-Timer: (\d+) second\(s\)(?:\n|$))?"
+    r"(?:Unknown Unicast Flooding Suppression: (.+)(?:\n|$))?"
+    r"(?:Maximum address limit: (\d+)(?:\n|$))?"
 )
 _SERVICE = re.compile(
     rf"({INTERFACE_NAME}) service instance (\d+)( \(split-horizon\))?"
@@ -71,6 +80,8 @@ _MAC = re.compile(rf"(\d+|-) ({MAC_ADDRESS}) (\S+) (\S+) (\d+) (\S+)")
 def _mac_table(rows: str) -> dict[str, MacEntry]:
     entries: dict[str, MacEntry] = {}
     for line in rows.strip().splitlines():
+        if SEPARATOR_DASH_RE.fullmatch(line):
+            continue
         match = _MAC.fullmatch(line)
         if not match or match[2] in entries:
             raise ValueError(f"Invalid or duplicate MAC entry: {line}")
@@ -148,7 +159,7 @@ class ShowBridgeDomainParser(
             match = _HEADER.match(block)
             if not match or match[1] in domains:
                 raise ValueError(f"Invalid or duplicate bridge domain: {block}")
-            identifier, count, state, learning, timer = match.groups()
+            identifier, count, state, learning, timer, flooding, limit = match.groups()
             members, marker, rows = block[match.end() :].partition(
                 "AED MAC address Policy Tag Age Pseudoport"
             )
@@ -160,6 +171,10 @@ class ShowBridgeDomainParser(
                 domain["mac_learning"] = learning
             if timer:
                 domain["aging_timer_seconds"] = int(timer)
+            if flooding:
+                domain["unknown_unicast_flooding_suppression"] = flooding
+            if limit:
+                domain["maximum_address_limit"] = int(limit)
             if marker:
                 domain["mac_addresses"] = _mac_table(rows)
             _members(domain, members)

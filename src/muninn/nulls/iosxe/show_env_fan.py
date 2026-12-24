@@ -35,6 +35,14 @@ class SwitchWithNulls(TypedDict):
 
 
 class ShowEnvFanResultWithNulls(TypedDict):
-    """Fans by stack member."""
+    """Fans by stack member, and supply fans printed without one."""
 
-    switches: dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchWithNulls]
+    switches: (
+        dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchWithNulls] | None
+    )
+    fan_power_supplies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power supply number.")], FanPsEntryWithNulls
+        ]
+        | None
+    )

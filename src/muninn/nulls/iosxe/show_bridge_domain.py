@@ -34,6 +34,8 @@ class BridgeDomainWithNulls(TypedDict):
     state: str
     mac_learning: str | None
     aging_timer_seconds: int | None
+    unknown_unicast_flooding_suppression: str | None
+    maximum_address_limit: int | None
     service_instances: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], list[int]] | None
     )

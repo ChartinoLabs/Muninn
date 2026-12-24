@@ -157,13 +157,14 @@ def _holds(lines: Lines, entry: Connection) -> None:
 
 def _tcp(lines: Lines, entry: Connection) -> None:
     if descriptors := lines.value(r"TCP conn fd\s*: (.+)"):
-        if descriptors.isdigit():
+        # The CLI prints -1 for a connection that isn't up.
+        if re.fullmatch(r"-?\d+", descriptors):
             entry["tcp_conn_fd"] = int(descriptors)
         else:
-            while continuation := lines.take(r"\d+\([^()]+\)(?:\s+\d+\([^()]+\))*"):
+            while continuation := lines.take(r"-?\d+\([^()]+\)(?:\s+-?\d+\([^()]+\))*"):
                 descriptors += " " + continuation[0]
             for token in descriptors.split():
-                match = re.fullmatch(r"(\d+)\(([^()]+)\)", token)
+                match = re.fullmatch(r"(-?\d+)\(([^()]+)\)", token)
                 role = entry.get("roles", {}).get(match[2]) if match else None
                 if not match or not role or "tcp_conn_fd" in role:
                     raise ValueError(f"Invalid TCP conn fd: {descriptors}")
@@ -228,10 +229,12 @@ class ShowCtsSxpConnectionsParser(
         lines = Lines(output)
         lines.take("show cts sxp connections(?: brief)?")
         # A brief capture has a stale no-connections message before the SXP header.
-        empty = r"There are no SXP Connections\."
+        empty = r"There are no SXP (?:IPv[46] )?Connections\."
         lines.take(empty)
         result = _settings(lines)
         if lines.take(empty):
+            while lines.take(empty):
+                pass
             result["connections"] = {}
         elif lines.next_line.startswith("==="):
             families: dict[str, Family] = {}

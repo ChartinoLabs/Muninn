@@ -17,6 +17,8 @@ class SegmentModel(MuninnModel):
     state: str
     interface: str | None = None
     dlci: int | None = None
+    vlan: int | None = None
+    circuit_id: int | None = None
     encapsulation: str | None = None
     peer: str | None = None
     vc_id: int | None = None

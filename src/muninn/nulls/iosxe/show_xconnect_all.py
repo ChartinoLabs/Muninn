@@ -15,6 +15,8 @@ class SegmentWithNulls(TypedDict):
     state: str
     interface: str | None
     dlci: int | None
+    vlan: int | None
+    circuit_id: int | None
     encapsulation: str | None
     peer: str | None
     vc_id: int | None
