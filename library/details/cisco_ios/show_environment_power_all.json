@@ -4,69 +4,95 @@
   "schema": {
     "name": "ShowEnvironmentPowerAllResult",
     "fields": {
+      "power_supply": {
+        "type": {
+          "name": "PowerSupplyEntry",
+          "fields": {
+            "pid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "serial": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "voltage_volts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "watts_pair": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": "Slash-separated wattages in printed order."
+            },
+            "sys_pwr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "poe_pwr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "sensors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sensor name.",
+                "value": {
+                  "name": "SensorReading",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "reading": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "watts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "power_supplies": {
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Power supply number or switch number and slot letter, such as `1A`.",
+          "key_description": "Supply number, slot letter, switch number, or SW label, such as `1A`.",
           "value": {
-            "name": "PowerSupplyEntry",
-            "fields": {
-              "pid": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "serial": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "status": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "sys_pwr": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "poe_pwr": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "sensors": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "key_description": "Sensor name.",
-                  "value": {
-                    "name": "SensorReading",
-                    "fields": {
-                      "status": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "reading": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      }
-                    }
-                  }
-                },
-                "required": false,
-                "description": null
-              },
-              "watts": {
-                "type": "int",
-                "required": false,
-                "description": null
-              }
-            }
+            "type": "ref",
+            "name": "PowerSupplyEntry"
           }
         },
         "required": false,
@@ -152,9 +178,7 @@
             "watts": 1100
           },
           "3A": {
-            "pid": "Unknown",
             "poe_pwr": "Bad",
-            "serial": "Unknown",
             "status": "No Input Power",
             "sys_pwr": "Bad",
             "watts": 235

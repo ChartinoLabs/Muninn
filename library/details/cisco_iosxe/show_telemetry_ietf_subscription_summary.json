@@ -1,0 +1,103 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry ietf subscription summary",
+  "schema": {
+    "name": "ShowTelemetryIetfSubscriptionSummaryResult",
+    "fields": {
+      "maximum_supported": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "subscriptions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Subscription type or the All summary row.",
+          "value": {
+            "name": "SubscriptionCounts",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "valid": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "invalid": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Zero counts for all subscription types",
+      "input": "Subscription Summary\n====================\nMaximum supported: 128\n\nSubscription     Total       Valid      Invalid\n-----------------------------------------------\nAll              0           0          0\nDynamic          0           0          0\nConfigured       0           0          0\nPermanent        0           0          0\n",
+      "expected": {
+        "maximum_supported": 128,
+        "subscriptions": {
+          "All": {
+            "total": 0,
+            "valid": 0,
+            "invalid": 0
+          },
+          "Dynamic": {
+            "total": 0,
+            "valid": 0,
+            "invalid": 0
+          },
+          "Configured": {
+            "total": 0,
+            "valid": 0,
+            "invalid": 0
+          },
+          "Permanent": {
+            "total": 0,
+            "valid": 0,
+            "invalid": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Valid and invalid subscriptions",
+      "input": "Subscription Summary\n====================\nMaximum supported: 128\n\nSubscription     Total       Valid      Invalid\n-----------------------------------------------\nAll              4           2          2\nDynamic          1           1          0\nConfigured       2           1          1\nPermanent        1           0          1\n",
+      "expected": {
+        "maximum_supported": 128,
+        "subscriptions": {
+          "All": {
+            "total": 4,
+            "valid": 2,
+            "invalid": 2
+          },
+          "Dynamic": {
+            "total": 1,
+            "valid": 1,
+            "invalid": 0
+          },
+          "Configured": {
+            "total": 2,
+            "valid": 1,
+            "invalid": 1
+          },
+          "Permanent": {
+            "total": 1,
+            "valid": 0,
+            "invalid": 1
+          }
+        }
+      }
+    }
+  ]
+}

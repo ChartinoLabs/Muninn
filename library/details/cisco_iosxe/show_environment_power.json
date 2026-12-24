@@ -1,0 +1,187 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show environment power",
+  "schema": {
+    "name": "ShowEnvironmentPowerAllResult",
+    "fields": {
+      "power_supply": {
+        "type": {
+          "name": "PowerSupplyEntry",
+          "fields": {
+            "pid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "serial": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "voltage_volts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "watts_pair": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": "Slash-separated wattages in printed order."
+            },
+            "sys_pwr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "poe_pwr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "sensors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sensor name.",
+                "value": {
+                  "name": "SensorReading",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "reading": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "watts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Supply number, slot letter, switch number, or SW label, such as `1A`.",
+          "value": {
+            "type": "ref",
+            "name": "PowerSupplyEntry"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switch": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "available_poe_watts": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "power_sources": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power source label or interface name.",
+          "value": {
+            "name": "PowerSource",
+            "fields": {
+              "watts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two DC supplies with a disabled slot",
+      "input": "Pwr Supply         Type     Status\n\n------------------------------------\n\nPOWER SUPPLY A      DC      Disabled\n\nPOWER SUPPLY B      DC      OK",
+      "expected": {
+        "power_supplies": {
+          "A": {
+            "type": "DC",
+            "status": "Disabled"
+          },
+          "B": {
+            "type": "DC",
+            "status": "OK"
+          }
+        }
+      }
+    },
+    {
+      "name": "DC supply without a slot identifier",
+      "input": "Pwr Supply         Type     Status\n\n------------------------------------\n\nPOWER SUPPLY        DC      OK",
+      "expected": {
+        "power_supply": {
+          "type": "DC",
+          "status": "OK"
+        }
+      }
+    },
+    {
+      "name": "DC voltage and a multiword alarm status",
+      "input": "Pwr Supply         Type     Status     Voltage\n\n------------------------------------------------\nPOWER SUPPLY-A      DC      OK      24V\n\nPOWER SUPPLY-B      DC      Alarm Disabled",
+      "expected": {
+        "power_supplies": {
+          "A": {
+            "type": "DC",
+            "status": "OK",
+            "voltage_volts": 24
+          },
+          "B": {
+            "type": "DC",
+            "status": "Alarm Disabled"
+          }
+        }
+      }
+    }
+  ]
+}

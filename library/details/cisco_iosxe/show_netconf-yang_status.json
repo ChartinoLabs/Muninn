@@ -1,0 +1,126 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show netconf-yang status",
+  "schema": {
+    "name": "ShowNetconfYangStatusResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "candidate_datastore": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "side_effect_sync": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "turbocli": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ssh": {
+        "type": {
+          "name": "SshSettings",
+          "fields": {
+            "port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hostkey_algorithms": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "encryption_algorithms": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "mac_algorithms": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "kex_algorithms": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Enabled NETCONF-YANG with a CLI prompt",
+      "input": "cedge#show netconf-yang status \nnetconf-yang: enabled\nnetconf-yang ssh port: 830\nnetconf-yang candidate-datastore: enabled\n\ncedge#",
+      "expected": {
+        "status": "enabled",
+        "ssh": {
+          "port": 830
+        },
+        "candidate_datastore": "enabled"
+      }
+    },
+    {
+      "name": "Disabled NETCONF-YANG with SSH algorithm lists",
+      "input": "show netconf-yang status\nnetconf-yang: disabled\nnetconf-yang candidate-datastore: disabled\nnetconf-yang side-effect-sync: enabled\nnetconf-yang ssh port: 830\nnetconf-yang turbocli: disabled\nnetconf-yang ssh hostkey algorithms: rsa-sha2-256,rsa-sha2-512,ssh-rsa\nnetconf-yang ssh encryption algorithms: aes128-ctr,aes192-ctr,aes256-ctr,aes128-cbc,aes256-cbc\nnetconf-yang ssh MAC algorithms: hmac-sha2-256,hmac-sha2-512,hmac-sha1\nnetconf-yang ssh KEX algorithms: diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group16-sha512",
+      "expected": {
+        "status": "disabled",
+        "ssh": {
+          "port": 830,
+          "hostkey_algorithms": [
+            "rsa-sha2-256",
+            "rsa-sha2-512",
+            "ssh-rsa"
+          ],
+          "encryption_algorithms": [
+            "aes128-ctr",
+            "aes192-ctr",
+            "aes256-ctr",
+            "aes128-cbc",
+            "aes256-cbc"
+          ],
+          "mac_algorithms": [
+            "hmac-sha2-256",
+            "hmac-sha2-512",
+            "hmac-sha1"
+          ],
+          "kex_algorithms": [
+            "diffie-hellman-group14-sha1",
+            "diffie-hellman-group14-sha256",
+            "ecdh-sha2-nistp256",
+            "ecdh-sha2-nistp384",
+            "ecdh-sha2-nistp521",
+            "diffie-hellman-group16-sha512"
+          ]
+        },
+        "candidate_datastore": "disabled",
+        "side_effect_sync": "enabled",
+        "turbocli": "disabled"
+      }
+    }
+  ]
+}

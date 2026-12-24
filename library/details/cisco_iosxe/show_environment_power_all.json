@@ -4,69 +4,95 @@
   "schema": {
     "name": "ShowEnvironmentPowerAllResult",
     "fields": {
+      "power_supply": {
+        "type": {
+          "name": "PowerSupplyEntry",
+          "fields": {
+            "pid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "serial": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "voltage_volts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "watts_pair": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": "Slash-separated wattages in printed order."
+            },
+            "sys_pwr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "poe_pwr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "sensors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sensor name.",
+                "value": {
+                  "name": "SensorReading",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "reading": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "watts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "power_supplies": {
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Power supply number or switch number and slot letter, such as `1A`.",
+          "key_description": "Supply number, slot letter, switch number, or SW label, such as `1A`.",
           "value": {
-            "name": "PowerSupplyEntry",
-            "fields": {
-              "pid": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "serial": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "status": {
-                "type": "str",
-                "required": true,
-                "description": null
-              },
-              "sys_pwr": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "poe_pwr": {
-                "type": "str",
-                "required": false,
-                "description": null
-              },
-              "sensors": {
-                "type": {
-                  "type": "dict",
-                  "key": "str",
-                  "key_description": "Sensor name.",
-                  "value": {
-                    "name": "SensorReading",
-                    "fields": {
-                      "status": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      },
-                      "reading": {
-                        "type": "str",
-                        "required": true,
-                        "description": null
-                      }
-                    }
-                  }
-                },
-                "required": false,
-                "description": null
-              },
-              "watts": {
-                "type": "int",
-                "required": false,
-                "description": null
-              }
-            }
+            "type": "ref",
+            "name": "PowerSupplyEntry"
           }
         },
         "required": false,
@@ -190,6 +216,158 @@
           }
         },
         "switch": "1"
+      }
+    },
+    {
+      "name": "Built-in supplies with system power only",
+      "input": " SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n---  ------------------  ----------  ---------------  -------  -------  -----\n 1  Built-in                                         Good\n 2  Built-in                                         Good\n 3  Built-in                                         Good\n 4  Built-in                                         Good\n",
+      "expected": {
+        "power_supplies": {
+          "1": {
+            "pid": "Built-in",
+            "sys_pwr": "Good"
+          },
+          "2": {
+            "pid": "Built-in",
+            "sys_pwr": "Good"
+          },
+          "3": {
+            "pid": "Built-in",
+            "sys_pwr": "Good"
+          },
+          "4": {
+            "pid": "Built-in",
+            "sys_pwr": "Good"
+          }
+        }
+      }
+    },
+    {
+      "name": "Paired wattages on two switches",
+      "input": " SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n---  ------------------  ----------  ---------------  -------  -------  -----\n1A  C3KX-PWR-350WAC     DCB11111111 OK              Good     Good     350/0\n1B  C3KX-PWR-350WAC     DTN22222222 OK              Good     Good     350/0\n2A  C3KX-PWR-350WAC     DTN33333333 OK              Good     Good     350/0\n2B  C3KX-PWR-350WAC     DTN44444444 OK              Good     Good     350/0\n",
+      "expected": {
+        "power_supplies": {
+          "1A": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "C3KX-PWR-350WAC",
+            "serial": "DCB11111111",
+            "poe_pwr": "Good",
+            "watts_pair": [
+              350,
+              0
+            ]
+          },
+          "1B": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "C3KX-PWR-350WAC",
+            "serial": "DTN22222222",
+            "poe_pwr": "Good",
+            "watts_pair": [
+              350,
+              0
+            ]
+          },
+          "2A": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "C3KX-PWR-350WAC",
+            "serial": "DTN33333333",
+            "poe_pwr": "Good",
+            "watts_pair": [
+              350,
+              0
+            ]
+          },
+          "2B": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "C3KX-PWR-350WAC",
+            "serial": "DTN44444444",
+            "poe_pwr": "Good",
+            "watts_pair": [
+              350,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Absent slots and a supply without input power",
+      "input": "SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n1A  PWR-C1-715WAC       LIT11111111  OK              Good     Good     715\n1B  Not Present\n2A  Not Present\n2B  PWR-C1-715WAC       DCB22222222  No Input Power  Bad      Bad      715\n3A  PWR-C1-715WAC       DCA33333333  OK              Good     Good     715\n3B  Not Present\n",
+      "expected": {
+        "power_supplies": {
+          "1A": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "PWR-C1-715WAC",
+            "serial": "LIT11111111",
+            "poe_pwr": "Good",
+            "watts": 715
+          },
+          "1B": {
+            "status": "Not Present"
+          },
+          "2A": {
+            "status": "Not Present"
+          },
+          "2B": {
+            "status": "No Input Power",
+            "sys_pwr": "Bad",
+            "pid": "PWR-C1-715WAC",
+            "serial": "DCB22222222",
+            "poe_pwr": "Bad",
+            "watts": 715
+          },
+          "3A": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "PWR-C1-715WAC",
+            "serial": "DCA33333333",
+            "poe_pwr": "Good",
+            "watts": 715
+          },
+          "3B": {
+            "status": "Not Present"
+          }
+        }
+      }
+    },
+    {
+      "name": "Power available from an external adapter",
+      "input": "Power Source        Type           Power(w)  Mode      \n----------------    -------------- --------- --------- \nExternal Adapter    Auxilliary     80(w)     Available \n------------------------------------------------------\n",
+      "expected": {
+        "power_sources": {
+          "External Adapter": {
+            "watts": 80,
+            "type": "Auxilliary",
+            "mode": "Available"
+          }
+        }
+      }
+    },
+    {
+      "name": "Supplies without PoE readings",
+      "input": "SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts\n--  ------------------  ----------  ---------------  -------  -------  -----\n1A  PWR-C1-1100WAC      ABC123456AB  OK              Good     n/a      1100\n1B  PWR-C1-1100WAC      ABC123456CD  OK              Good     n/a      1100\n",
+      "expected": {
+        "power_supplies": {
+          "1A": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "PWR-C1-1100WAC",
+            "serial": "ABC123456AB",
+            "watts": 1100
+          },
+          "1B": {
+            "status": "OK",
+            "sys_pwr": "Good",
+            "pid": "PWR-C1-1100WAC",
+            "serial": "ABC123456CD",
+            "watts": 1100
+          }
+        }
       }
     }
   ]
