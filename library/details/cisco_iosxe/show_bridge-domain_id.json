@@ -1,0 +1,154 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bridge-domain <id>",
+  "schema": {
+    "name": "ShowBridgeDomainResult",
+    "fields": {
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Bridge domain ID.",
+          "value": {
+            "name": "BridgeDomain",
+            "fields": {
+              "ports": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mac_learning": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "aging_timer_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "service_instances": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "list",
+                    "items": "int"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "split_horizon_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Split-horizon group number.",
+                  "value": {
+                    "name": "SplitHorizonGroup",
+                    "fields": {
+                      "ports": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "service_instances": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "list",
+                            "items": "int"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "evpn_instances": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "vfis": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Virtual forwarding instance name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's IP address.",
+                    "value": {
+                      "type": "list",
+                      "items": "int"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_addresses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "MAC address in dotted notation.",
+                  "value": {
+                    "name": "MacEntry",
+                    "fields": {
+                      "aed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "policy": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "tag": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "age": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "pseudoport": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

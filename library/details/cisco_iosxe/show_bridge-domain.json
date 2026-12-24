@@ -1,0 +1,291 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bridge-domain",
+  "schema": {
+    "name": "ShowBridgeDomainResult",
+    "fields": {
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Bridge domain ID.",
+          "value": {
+            "name": "BridgeDomain",
+            "fields": {
+              "ports": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mac_learning": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "aging_timer_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "service_instances": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "list",
+                    "items": "int"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "split_horizon_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Split-horizon group number.",
+                  "value": {
+                    "name": "SplitHorizonGroup",
+                    "fields": {
+                      "ports": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "service_instances": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "list",
+                            "items": "int"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "evpn_instances": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "vfis": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Virtual forwarding instance name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's IP address.",
+                    "value": {
+                      "type": "list",
+                      "items": "int"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_addresses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "MAC address in dotted notation.",
+                  "value": {
+                    "name": "MacEntry",
+                    "fields": {
+                      "aed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "policy": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "tag": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "age": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "pseudoport": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bridge domain with no ports and an empty MAC table",
+      "input": "\n#show bridge-domain\nBridge-domain 4050 (0 ports in all)\nState: UP                    Mac learning: Enabled\nAging-Timer: 3600 second(s)\n    AED MAC address    Policy  Tag       Age  Pseudoport\n    ",
+      "expected": {
+        "bridge_domains": {
+          "4050": {
+            "ports": 0,
+            "state": "UP",
+            "mac_learning": "Enabled",
+            "aging_timer_seconds": 3600,
+            "mac_addresses": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Two VPLS domains with split-horizon service instances",
+      "input": "Router#show bridge-domain\nLoad for five secs: 55%/0%; one minute: 15%; five minutes: 10%\nTime source is NTP, 20:29:29.871 EST Fri Nov 11 2016\n\nBridge-domain 2051 (2 ports in all)\nState: UP                    Mac learning: Enabled\nAging-Timer: 3600 second(s)\n    vfi VPLS-2051 neighbor 10.120.202.64 2051\n1 ports belonging to split-horizon group 0\n    Port-channel1 service instance 2051 (split-horizon)\n   AED MAC address    Policy  Tag       Age  Pseudoport\n   0   0000.A0FF.0027 forward dynamic   3142 Port-channel1.EFP2051\n   0   0000.A0FF.00BF forward dynamic   3125 Port-channel1.EFP2051\n   0   0000.A0FF.013A forward dynamic   3137 Port-channel1.EFP2051\n   0   0000.A0FF.010F forward dynamic   3133 Port-channel1.EFP2051\n   0   0000.57FF.6D9E forward dynamic   3153 VPLS-2051.10200e6\n   0   0000.A0FF.0097 forward dynamic   3153 Port-channel1.EFP2051\n   0   0000.A0FF.010C forward dynamic   3133 Port-channel1.EFP2051\n\nBridge-domain 2052 (2 ports in all)\nState: UP                    Mac learning: Enabled\nAging-Timer: 3600 second(s)\n    vfi VPLS-2052 neighbor 10.120.202.64 2052\n1 ports belonging to split-horizon group 0\n    Port-channel1 service instance 2052 (split-horizon)\n   AED MAC address    Policy  Tag       Age  Pseudoport\n   0   0000.A0FF.0015 forward dynamic   3141 Port-channel1.EFP2052\n   0   0000.A0FF.002C forward dynamic   3143 Port-channel1.EFP2052\n    ",
+      "expected": {
+        "bridge_domains": {
+          "2051": {
+            "ports": 2,
+            "state": "UP",
+            "mac_learning": "Enabled",
+            "aging_timer_seconds": 3600,
+            "mac_addresses": {
+              "0000.A0FF.0027": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3142,
+                "pseudoport": "Port-channel1.EFP2051",
+                "aed": 0
+              },
+              "0000.A0FF.00BF": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3125,
+                "pseudoport": "Port-channel1.EFP2051",
+                "aed": 0
+              },
+              "0000.A0FF.013A": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3137,
+                "pseudoport": "Port-channel1.EFP2051",
+                "aed": 0
+              },
+              "0000.A0FF.010F": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3133,
+                "pseudoport": "Port-channel1.EFP2051",
+                "aed": 0
+              },
+              "0000.57FF.6D9E": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3153,
+                "pseudoport": "VPLS-2051.10200e6",
+                "aed": 0
+              },
+              "0000.A0FF.0097": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3153,
+                "pseudoport": "Port-channel1.EFP2051",
+                "aed": 0
+              },
+              "0000.A0FF.010C": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3133,
+                "pseudoport": "Port-channel1.EFP2051",
+                "aed": 0
+              }
+            },
+            "vfis": {
+              "VPLS-2051": {
+                "10.120.202.64": [
+                  2051
+                ]
+              }
+            },
+            "split_horizon_groups": {
+              "0": {
+                "ports": 1,
+                "service_instances": {
+                  "Port-channel1": [
+                    2051
+                  ]
+                }
+              }
+            }
+          },
+          "2052": {
+            "ports": 2,
+            "state": "UP",
+            "mac_learning": "Enabled",
+            "aging_timer_seconds": 3600,
+            "mac_addresses": {
+              "0000.A0FF.0015": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3141,
+                "pseudoport": "Port-channel1.EFP2052",
+                "aed": 0
+              },
+              "0000.A0FF.002C": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 3143,
+                "pseudoport": "Port-channel1.EFP2052",
+                "aed": 0
+              }
+            },
+            "vfis": {
+              "VPLS-2052": {
+                "10.120.202.64": [
+                  2052
+                ]
+              }
+            },
+            "split_horizon_groups": {
+              "0": {
+                "ports": 1,
+                "service_instances": {
+                  "Port-channel1": [
+                    2052
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

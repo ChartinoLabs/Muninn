@@ -1,0 +1,170 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show xconnect all",
+  "schema": {
+    "name": "ShowXconnectAllResult",
+    "fields": {
+      "xconnects": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local attachment circuit, including the DLCI when printed.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Primary (pri) or secondary (sec) role.",
+            "value": {
+              "name": "Xconnect",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "segment_1": {
+                  "type": {
+                    "name": "Segment",
+                    "fields": {
+                      "type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dlci": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "encapsulation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "peer": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vc_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "segment_2": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Segment"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet circuit with primary and backup pseudowires",
+      "input": "\nRouter# show xconnect all\nLegend: XC ST=Xconnect State, S1=Segment1 State, S2=Segment2 State\nUP=Up, DN=Down, AD=Admin Down, IA=Inactive, NH=No Hardware\nXC ST  Segment 1                         S1 Segment 2                         S2\n------+---------------------------------+--+---------------------------------+--\nUP pri ac   Et0/0(Ethernet)              UP mpls 10.55.55.2:1000              UP\nIA sec ac   Et0/0(Ethernet)              UP mpls 10.55.55.3:1001              DN\n        \n        ",
+      "expected": {
+        "xconnects": {
+          "Ethernet0/0": {
+            "pri": {
+              "state": "UP",
+              "segment_1": {
+                "type": "ac",
+                "state": "UP",
+                "encapsulation": "Ethernet",
+                "interface": "Ethernet0/0"
+              },
+              "segment_2": {
+                "type": "mpls",
+                "peer": "10.55.55.2",
+                "vc_id": 1000,
+                "state": "UP"
+              }
+            },
+            "sec": {
+              "state": "IA",
+              "segment_1": {
+                "type": "ac",
+                "state": "UP",
+                "encapsulation": "Ethernet",
+                "interface": "Ethernet0/0"
+              },
+              "segment_2": {
+                "type": "mpls",
+                "peer": "10.55.55.3",
+                "vc_id": 1001,
+                "state": "DN"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Frame Relay local switching and a backup MPLS segment",
+      "input": "\nRouter# show xconnect all\nLegend: XC ST=Xconnect State, S1=Segment1 State, S2=Segment2 State\nUP=Up, DN=Down, AD=Admin Down, IA=Inactive, NH=No Hardware\nXC ST  Segment 1                         S1 Segment 2                         S2\n------+---------------------------------+--+---------------------------------+--\nUP pri ac   Se6/0:150(FR DLCI)           UP ac   Se8/0:150(FR DLCI)           UP\nIA sec ac   Se6/0:150(FR DLCI)           UP mpls 10.55.55.3:7151              DN\n    ",
+      "expected": {
+        "xconnects": {
+          "Serial6/0:150": {
+            "pri": {
+              "state": "UP",
+              "segment_1": {
+                "type": "ac",
+                "state": "UP",
+                "encapsulation": "FR DLCI",
+                "interface": "Serial6/0",
+                "dlci": 150
+              },
+              "segment_2": {
+                "type": "ac",
+                "state": "UP",
+                "encapsulation": "FR DLCI",
+                "interface": "Serial8/0",
+                "dlci": 150
+              }
+            },
+            "sec": {
+              "state": "IA",
+              "segment_1": {
+                "type": "ac",
+                "state": "UP",
+                "encapsulation": "FR DLCI",
+                "interface": "Serial6/0",
+                "dlci": 150
+              },
+              "segment_2": {
+                "type": "mpls",
+                "peer": "10.55.55.3",
+                "vc_id": 7151,
+                "state": "DN"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

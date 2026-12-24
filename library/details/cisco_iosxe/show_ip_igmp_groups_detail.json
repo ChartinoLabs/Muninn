@@ -1,0 +1,404 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp groups detail",
+  "schema": {
+    "name": "ShowIpIgmpGroupsDetailResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Membership",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "group_mode": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "expires": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_reporter": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "sources": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "name": "Source",
+                      "fields": {
+                        "uptime": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "v3_exp": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "csr_exp": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "forwarding": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "flags": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and static memberships with multiple sources and accounting flags",
+      "input": "Flags: L - Local, U - User, SG - Static Group, VG - Virtual Group,\n       SS - Static Source, VS - Virtual Source,\n       Ac - Group accounted towards access control limit\n\nInterface:        GigabitEthernet1\nGroup:                239.1.1.1\nFlags:                L U \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        10.1.2.1\nSource list is empty\n\nInterface:        GigabitEthernet1\nGroup:                239.3.3.3\nFlags:                L \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        10.1.2.1\nGroup source list: (C - Cisco Src Report, U - URD, R - Remote, S - Static,\n                    V - Virtual, M - SSM Mapping, L - Local,\n                    Ac - Channel accounted towards access control limit)\n  Source Address   Uptime    v3 Exp   CSR Exp   Fwd  Flags\n  10.4.1.1         00:05:06  stopped   stopped   Yes  L\n\nInterface:        GigabitEthernet1\nGroup:                239.2.2.2\nFlags:                L U \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        10.1.2.1\nSource list is empty\n\nInterface:        GigabitEthernet1\nGroup:                239.5.5.5\nFlags:                SG \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        0.0.0.0\nSource list is empty\n\nInterface:        GigabitEthernet1\nGroup:                239.4.4.4\nFlags:                L \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        10.1.2.1\nGroup source list: (C - Cisco Src Report, U - URD, R - Remote, S - Static,\n                    V - Virtual, M - SSM Mapping, L - Local,\n                    Ac - Channel accounted towards access control limit)\n  Source Address   Uptime    v3 Exp   CSR Exp   Fwd  Flags\n  10.4.1.2         00:05:06  stopped   stopped   Yes  L\n\nInterface:        GigabitEthernet1\nGroup:                239.7.7.7\nFlags:                SS \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        0.0.0.0\nGroup source list: (C - Cisco Src Report, U - URD, R - Remote, S - Static,\n                    V - Virtual, M - SSM Mapping, L - Local,\n                    Ac - Channel accounted towards access control limit)\n  Source Address   Uptime    v3 Exp   CSR Exp   Fwd  Flags\n  10.16.2.1        00:05:06  stopped   stopped   Yes  S\n\nInterface:        GigabitEthernet1\nGroup:                239.6.6.6\nFlags:                SG \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        0.0.0.0\nSource list is empty\n\nInterface:        GigabitEthernet1\nGroup:                239.9.9.9\nFlags:                Ac \nUptime:                00:23:15\nGroup mode:        EXCLUDE (Expires: 00:06:06)\nLast reporter:        10.1.2.2\nSource list is empty\n\nInterface:        GigabitEthernet1\nGroup:                239.8.8.8\nFlags:                SS \nUptime:                00:05:06\nGroup mode:        INCLUDE\nLast reporter:        0.0.0.0\nGroup source list: (C - Cisco Src Report, U - URD, R - Remote, S - Static,\n                    V - Virtual, M - SSM Mapping, L - Local,\n                    Ac - Channel accounted towards access control limit)\n  Source Address   Uptime    v3 Exp   CSR Exp   Fwd  Flags\n  10.16.2.1        00:05:06  stopped   stopped   Yes  S\n  10.16.2.2        00:05:06  stopped   stopped   Yes  S\n\nInterface:        GigabitEthernet1\nGroup:                224.0.1.40\nFlags:                L U \nUptime:                00:25:33\nGroup mode:        INCLUDE\nLast reporter:        10.1.2.1\nSource list is empty\n    ",
+      "expected": {
+        "groups": {
+          "239.1.1.1": {
+            "GigabitEthernet1": {
+              "flags": [
+                "L",
+                "U"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "10.1.2.1",
+              "sources": {}
+            }
+          },
+          "239.3.3.3": {
+            "GigabitEthernet1": {
+              "flags": [
+                "L"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "10.1.2.1",
+              "sources": {
+                "10.4.1.1": {
+                  "uptime": "00:05:06",
+                  "v3_exp": "stopped",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "L"
+                  ]
+                }
+              }
+            }
+          },
+          "239.2.2.2": {
+            "GigabitEthernet1": {
+              "flags": [
+                "L",
+                "U"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "10.1.2.1",
+              "sources": {}
+            }
+          },
+          "239.5.5.5": {
+            "GigabitEthernet1": {
+              "flags": [
+                "SG"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "0.0.0.0",
+              "sources": {}
+            }
+          },
+          "239.4.4.4": {
+            "GigabitEthernet1": {
+              "flags": [
+                "L"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "10.1.2.1",
+              "sources": {
+                "10.4.1.2": {
+                  "uptime": "00:05:06",
+                  "v3_exp": "stopped",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "L"
+                  ]
+                }
+              }
+            }
+          },
+          "239.7.7.7": {
+            "GigabitEthernet1": {
+              "flags": [
+                "SS"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "0.0.0.0",
+              "sources": {
+                "10.16.2.1": {
+                  "uptime": "00:05:06",
+                  "v3_exp": "stopped",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "S"
+                  ]
+                }
+              }
+            }
+          },
+          "239.6.6.6": {
+            "GigabitEthernet1": {
+              "flags": [
+                "SG"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "0.0.0.0",
+              "sources": {}
+            }
+          },
+          "239.9.9.9": {
+            "GigabitEthernet1": {
+              "flags": [
+                "Ac"
+              ],
+              "uptime": "00:23:15",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "10.1.2.2",
+              "sources": {},
+              "expires": "00:06:06"
+            }
+          },
+          "239.8.8.8": {
+            "GigabitEthernet1": {
+              "flags": [
+                "SS"
+              ],
+              "uptime": "00:05:06",
+              "group_mode": "INCLUDE",
+              "last_reporter": "0.0.0.0",
+              "sources": {
+                "10.16.2.1": {
+                  "uptime": "00:05:06",
+                  "v3_exp": "stopped",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "S"
+                  ]
+                },
+                "10.16.2.2": {
+                  "uptime": "00:05:06",
+                  "v3_exp": "stopped",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "S"
+                  ]
+                }
+              }
+            }
+          },
+          "224.0.1.40": {
+            "GigabitEthernet1": {
+              "flags": [
+                "L",
+                "U"
+              ],
+              "uptime": "00:25:33",
+              "group_mode": "INCLUDE",
+              "last_reporter": "10.1.2.1",
+              "sources": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Shared group on two VLANs with blank flags and running timers",
+      "input": "Flags: L - Local, U - User, SG - Static Group, VG - Virtual Group,\n       SS - Static Source, VS - Virtual Source,\n       Ac - Group accounted towards access control limit\n\nInterface:  Vlan211\nGroup:    239.1.1.1\nFlags:    L U SG \nUptime:   4d11h\nGroup mode: EXCLUDE (Expires: 00:02:29)\nLast reporter:  192.168.76.1\nSource list is empty\n\nInterface:  Vlan211\nGroup:    232.1.1.1\nFlags:    SSM \nUptime:   1w0d\nGroup mode: INCLUDE\nLast reporter:  192.168.76.4\nGroup source list: (C - Cisco Src Report, U - URD, R - Remote, S - Static,\n                    V - Virtual, M - SSM Mapping, L - Local,\n                    Ac - Channel accounted towards access control limit)\n  Source Address   Uptime    v3 Exp   CSR Exp   Fwd  Flags\n  192.168.34.2     1w0d      00:02:30  stopped   Yes  R\n\nInterface:  Vlan210\nGroup:    227.1.1.1\nFlags:    \nUptime:   1w0d\nGroup mode: EXCLUDE (Expires: 00:02:25)\nLast reporter:  192.168.135.4\nSource list is empty\n\nInterface:  Vlan210\nGroup:    226.1.1.1\nFlags:    \nUptime:   1w0d\nGroup mode: EXCLUDE (Expires: 00:02:22)\nLast reporter:  192.168.135.4\nSource list is empty\n\nInterface:  Vlan210\nGroup:    225.1.1.1\nFlags:    \nUptime:   1w0d\nGroup mode: EXCLUDE (Expires: 00:02:26)\nLast reporter:  192.168.135.4\nSource list is empty\n\nInterface:  Vlan211\nGroup:    224.0.1.39\nFlags:    \nUptime:   1w0d\nGroup mode: EXCLUDE (Expires: 00:02:30)\nLast reporter:  192.168.76.2\nSource list is empty\n\nInterface:  Vlan210\nGroup:    224.0.1.39\nFlags:    \nUptime:   1w0d\nGroup mode: EXCLUDE (Expires: 00:01:29)\nLast reporter:  192.168.135.2\nSource list is empty\n\nInterface:  Loopback10\nGroup:    224.0.1.40\nFlags:    L U \nUptime:   1w0d\nGroup mode: EXCLUDE (Expires: 00:02:08)\nLast reporter:  192.168.151.1\nSource list is empty\n    ",
+      "expected": {
+        "groups": {
+          "239.1.1.1": {
+            "Vlan211": {
+              "flags": [
+                "L",
+                "U",
+                "SG"
+              ],
+              "uptime": "4d11h",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.76.1",
+              "sources": {},
+              "expires": "00:02:29"
+            }
+          },
+          "232.1.1.1": {
+            "Vlan211": {
+              "flags": [
+                "SSM"
+              ],
+              "uptime": "1w0d",
+              "group_mode": "INCLUDE",
+              "last_reporter": "192.168.76.4",
+              "sources": {
+                "192.168.34.2": {
+                  "uptime": "1w0d",
+                  "v3_exp": "00:02:30",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "R"
+                  ]
+                }
+              }
+            }
+          },
+          "227.1.1.1": {
+            "Vlan210": {
+              "flags": [],
+              "uptime": "1w0d",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.135.4",
+              "sources": {},
+              "expires": "00:02:25"
+            }
+          },
+          "226.1.1.1": {
+            "Vlan210": {
+              "flags": [],
+              "uptime": "1w0d",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.135.4",
+              "sources": {},
+              "expires": "00:02:22"
+            }
+          },
+          "225.1.1.1": {
+            "Vlan210": {
+              "flags": [],
+              "uptime": "1w0d",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.135.4",
+              "sources": {},
+              "expires": "00:02:26"
+            }
+          },
+          "224.0.1.39": {
+            "Vlan211": {
+              "flags": [],
+              "uptime": "1w0d",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.76.2",
+              "sources": {},
+              "expires": "00:02:30"
+            },
+            "Vlan210": {
+              "flags": [],
+              "uptime": "1w0d",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.135.2",
+              "sources": {},
+              "expires": "00:01:29"
+            }
+          },
+          "224.0.1.40": {
+            "Loopback10": {
+              "flags": [
+                "L",
+                "U"
+              ],
+              "uptime": "1w0d",
+              "group_mode": "EXCLUDE",
+              "last_reporter": "192.168.151.1",
+              "sources": {},
+              "expires": "00:02:08"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Compact source table with an active v3 expiration timer",
+      "input": "Flags: L - Local, U - User, SG - Static Group, VG - Virtual Group,\n       SS - Static Source, VS - Virtual Source,\n       Ac - Group accounted towards access control limit\nInterface: TwentyFiveGigE1/0/3\nGroup: 232.1.1.1\nFlags: SSM\nUptime: 00:00:13\nGroup mode: INCLUDE\nLast reporter: 10.20.99.2\nGroup source list: (C - Cisco Src Report, U - URD, R - Remote, S - Static,\n                   V - Virtual, M - SSM Mapping, L - Local,\n                   Ac - Channel accounted towards access control limit)\nSource Address Uptime v3 Exp CSR Exp Fwd Flags\n20.20.20.100 00:00:13 00:02:49 stopped Yes R\n",
+      "expected": {
+        "groups": {
+          "232.1.1.1": {
+            "TwentyFiveGigE1/0/3": {
+              "flags": [
+                "SSM"
+              ],
+              "uptime": "00:00:13",
+              "group_mode": "INCLUDE",
+              "last_reporter": "10.20.99.2",
+              "sources": {
+                "20.20.20.100": {
+                  "uptime": "00:00:13",
+                  "v3_exp": "00:02:49",
+                  "csr_exp": "stopped",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "R"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
