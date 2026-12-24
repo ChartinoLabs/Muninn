@@ -24,6 +24,18 @@ REPLIES = [
     ),
     (
         "ios-xr",
+        "show rip database",
+        EmptyOutputError,
+        "Thu Dec 24 16:49:34.368 UTC\n\nRoutes held in RIP's topology database:\n",
+    ),
+    (
+        "ios-xr",
+        "show rip ipv6 database",
+        EmptyOutputError,
+        "Thu Dec 24 16:49:34.368 UTC\n\nRoutes held in RIP's topology database:\n",
+    ),
+    (
+        "ios-xr",
         "show rip ipv6 interface",
         EmptyOutputError,
         "Thu Dec 24 19:23:37.921 UTC\n\nNo interfaces to show",

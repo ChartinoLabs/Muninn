@@ -199,7 +199,6 @@ def _detail(lines: Lines) -> tuple[str, str, Connection]:
     _timers(lines, entry)
     if duration := lines.value("Duration since last state change: (.+)"):
         _durations(entry, duration)
-    _timers(lines, entry)
     return peer[1], source[1], entry
 
 
