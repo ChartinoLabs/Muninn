@@ -330,6 +330,7 @@ def _copy_optional_fields(header: dict, result: NeighborDetail) -> None:
         result["last_reset_reason"] = header["last_reset_reason"]
 
 
+@register(OS.CISCO_IOSXR, r"show bgp neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
 @register(OS.CISCO_IOSXR, "show bgp neighbors")
 @register(OS.CISCO_IOSXR, "show bgp vrf default ipv4 unicast neighbors")
 class ShowBgpNeighborsParser(

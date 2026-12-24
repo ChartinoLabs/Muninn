@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import GroupAddress, InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -186,6 +187,7 @@ def _parse_source_entry(
     return cast(SourceEntry, entry)
 
 
+@register(OS.CISCO_IOS, rf"show ip mroute (?P<group>{IPV4_ADDRESS})")
 @register(OS.CISCO_IOS, "show ip mroute")
 class ShowIpMrouteParser(BaseParser[ShowIpMrouteResult, "ShowIpMrouteResultWithNulls"]):
     """Parser for 'show ip mroute' on IOS.

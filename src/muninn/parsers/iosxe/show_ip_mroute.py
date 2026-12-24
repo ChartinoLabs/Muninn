@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import GroupAddress, InterfaceName, SchemaDoc, VrfName
 from muninn.tags import ParserTag
@@ -234,6 +235,7 @@ def _parse_body_line(line: str, entry: dict[str, object], state: dict) -> None:
         receivers[state["vrf"]] = _extranet_entry(m)
 
 
+@register(OS.CISCO_IOSXE, rf"show ip mroute (?P<group>{IPV4_ADDRESS})")
 @register(OS.CISCO_IOSXE, "show ip mroute")
 @register(OS.CISCO_IOSXE, r"show ip mroute vrf (?P<vrf>\S+)")
 @register(

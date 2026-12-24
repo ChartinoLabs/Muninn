@@ -31,6 +31,7 @@ class ShowBgpAllNeighborsResult(TypedDict):
     vrfs: dict[VrfNameOrDefault, VrfEntry]
 
 
+@register(OS.CISCO_IOSXE, r"show bgp all neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show ip bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show ip bgp vpnv4 all neighbors")

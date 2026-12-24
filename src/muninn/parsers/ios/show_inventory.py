@@ -160,6 +160,8 @@ class _InventoryParser:
         return result
 
 
+@register(OS.CISCO_IOS, r"show inventory raw")
+@register(OS.CISCO_IOSXE, r"show inventory raw")
 @register(OS.CISCO_IOS, "show inventory")
 @register(OS.CISCO_IOSXE, "show inventory")
 @register(OS.CISCO_NXOS, "show inventory")

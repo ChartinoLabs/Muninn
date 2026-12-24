@@ -46,6 +46,7 @@ def _normalize(value: str | None) -> str | None:
     return value
 
 
+@register(OS.CISCO_IOSXE, r"show nve vni (?P<vni>\d+)")
 @register(OS.CISCO_IOSXE, "show nve vni")
 class ShowNveVniParser(BaseParser[ShowNveVniResult, "ShowNveVniResultWithNulls"]):
     """Parser for 'show nve vni' command.

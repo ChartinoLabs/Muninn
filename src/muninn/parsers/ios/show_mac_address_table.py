@@ -13,6 +13,7 @@ from typing import (
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -527,6 +528,28 @@ def _parse_output(output: str) -> ShowMacAddressTableResult:
     return result
 
 
+@register(OS.CISCO_IOS, r"show mac address-table vlan (?P<vlan>\d+)")
+@register(
+    OS.CISCO_IOS,
+    rf"show mac address-table interface (?P<interface>{INTERFACE_ARGUMENT})",
+)
+@register(
+    OS.CISCO_IOS,
+    rf"show mac address-table interface (?P<interface>{INTERFACE_ARGUMENT}) vlan "
+    r"(?P<vlan>\d+)",
+)
+@register(OS.CISCO_IOS, r"show mac address-table address (?P<mac>[\dA-Fa-f.:-]+)")
+@register(OS.CISCO_IOSXE, r"show mac address-table vlan (?P<vlan>\d+)")
+@register(
+    OS.CISCO_IOSXE,
+    rf"show mac address-table interface (?P<interface>{INTERFACE_ARGUMENT})",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show mac address-table interface (?P<interface>{INTERFACE_ARGUMENT}) vlan "
+    r"(?P<vlan>\d+)",
+)
+@register(OS.CISCO_IOSXE, r"show mac address-table address (?P<mac>[\dA-Fa-f.:-]+)")
 @register(OS.CISCO_IOS, "show mac address-table")
 @register(OS.CISCO_IOS, "show mac-address-table")
 @register(OS.CISCO_IOSXE, "show mac address-table")

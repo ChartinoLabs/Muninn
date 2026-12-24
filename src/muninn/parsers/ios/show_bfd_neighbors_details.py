@@ -6,7 +6,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    IPV4_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
@@ -331,6 +334,22 @@ def _sessions(output: str) -> Iterator[BfdSessionEntry]:
         yield _parse_session(summary, lines, family)
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show bfd neighbors interface (?P<interface>{INTERFACE_ARGUMENT}) details",
+)
+@register(OS.CISCO_IOS, r"show bfd neighbors client (?P<client>[^\s*]+) details")
+@register(OS.CISCO_IOS, rf"show bfd neighbors ipv4 (?P<address>{IPV4_ADDRESS}) details")
+@register(OS.CISCO_IOS, r"show bfd neighbors ipv6 (?P<address>[\dA-Fa-f:.]+) details")
+@register(
+    OS.CISCO_IOSXE,
+    rf"show bfd neighbors interface (?P<interface>{INTERFACE_ARGUMENT}) details",
+)
+@register(OS.CISCO_IOSXE, r"show bfd neighbors client (?P<client>[^\s*]+) details")
+@register(
+    OS.CISCO_IOSXE, rf"show bfd neighbors ipv4 (?P<address>{IPV4_ADDRESS}) details"
+)
+@register(OS.CISCO_IOSXE, r"show bfd neighbors ipv6 (?P<address>[\dA-Fa-f:.]+) details")
 @register(OS.CISCO_IOSXE, "show bfd neighbors details")
 @register(OS.CISCO_IOS, "show bfd neighbors details")
 class ShowBfdNeighborsDetailsParser(

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -146,6 +147,7 @@ _STR_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
+@register(OS.CISCO_IOSXE, rf"show ipv6 interface (?P<interface>{INTERFACE_ARGUMENT})")
 @register(OS.CISCO_IOSXE, "show ipv6 interface")
 class ShowIpv6InterfaceParser(
     BaseParser[ShowIpv6InterfaceResult, "ShowIpv6InterfaceResultWithNulls"]

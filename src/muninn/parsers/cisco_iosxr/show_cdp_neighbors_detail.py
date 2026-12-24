@@ -5,7 +5,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    SEPARATOR_DASH_RE,
+)
 from muninn.registry import register
 from muninn.schema import DeviceId, LocalInterface, PortId
 from muninn.tags import ParserTag
@@ -41,6 +44,9 @@ class ShowCdpNeighborsDetailResult(TypedDict):
     ]
 
 
+@register(
+    OS.CISCO_IOSXR, rf"show cdp neighbors (?P<interface>{INTERFACE_ARGUMENT}) detail"
+)
 @register(OS.CISCO_IOSXR, "show cdp neighbors detail")
 class ShowCdpNeighborsDetailParser(
     BaseParser[ShowCdpNeighborsDetailResult, "ShowCdpNeighborsDetailResultWithNulls"]

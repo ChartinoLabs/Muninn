@@ -518,6 +518,37 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
     return entry
 
 
+@register(OS.CISCO_IOS, r"show ip bgp neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
+@register(OS.CISCO_IOS, r"show ip bgp ipv4 unicast neighbors")
+@register(
+    OS.CISCO_IOS, r"show ip bgp ipv4 unicast neighbors (?P<neighbor>[\dA-Fa-f:.]+)"
+)
+@register(OS.CISCO_IOS, r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) neighbors")
+@register(
+    OS.CISCO_IOS,
+    r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) neighbors (?P<neighbor>[\dA-Fa-f:.]+)",
+)
+@register(OS.CISCO_IOSXE, r"show ip bgp neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
+@register(OS.CISCO_IOSXE, r"show ip bgp ipv4 unicast neighbors")
+@register(
+    OS.CISCO_IOSXE, r"show ip bgp ipv4 unicast neighbors (?P<neighbor>[\dA-Fa-f:.]+)"
+)
+@register(OS.CISCO_IOSXE, r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) neighbors")
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) neighbors (?P<neighbor>[\dA-Fa-f:.]+)",
+)
+@register(OS.CISCO_IOSXE, r"show bgp neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
+@register(OS.CISCO_IOSXE, r"show bgp ipv4 unicast neighbors")
+@register(
+    OS.CISCO_IOSXE, r"show bgp ipv4 unicast neighbors (?P<neighbor>[\dA-Fa-f:.]+)"
+)
+@register(OS.CISCO_IOSXE, r"show bgp vpnv4 unicast vrf (?P<vrf>[^\s*]+) neighbors")
+@register(
+    OS.CISCO_IOSXE,
+    r"show bgp vpnv4 unicast vrf (?P<vrf>[^\s*]+) neighbors "
+    r"(?P<neighbor>[\dA-Fa-f:.]+)",
+)
 @register(OS.CISCO_IOSXE, "show ip bgp neighbors")
 @register(OS.CISCO_IOSXE, "show bgp neighbors")
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")

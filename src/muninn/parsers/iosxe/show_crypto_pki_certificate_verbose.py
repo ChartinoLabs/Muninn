@@ -458,6 +458,9 @@ def _extract_trustpoint(entry: dict) -> str:
     return raw.split()[0].strip(",") if raw else ""
 
 
+@register(
+    OS.CISCO_IOSXE, r"show crypto pki certificates verbose (?P<trustpoint>[^\s*]+)"
+)
 @register(OS.CISCO_IOSXE, "show crypto pki certificates verbose")
 class ShowCryptoPkiCertificateVerboseParser(
     BaseParser[

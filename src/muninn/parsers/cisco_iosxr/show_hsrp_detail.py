@@ -6,7 +6,10 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import MAC_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    MAC_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -271,6 +274,7 @@ def _validate(result: dict) -> None:
                     raise ValueError(msg)
 
 
+@register(OS.CISCO_IOSXR, rf"show hsrp (?P<interface>{INTERFACE_ARGUMENT}) detail")
 @register(OS.CISCO_IOSXR, "show hsrp detail")
 class ShowHsrpDetailParser(
     BaseParser[ShowHsrpDetailResult, "ShowHsrpDetailResultWithNulls"]

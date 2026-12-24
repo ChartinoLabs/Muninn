@@ -21,7 +21,10 @@ from typing import (
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    SEPARATOR_DASH_RE,
+)
 from muninn.registry import register
 from muninn.schema import LocalInterface, SchemaDoc
 from muninn.tags import ParserTag
@@ -422,6 +425,13 @@ def read_neighbors(
     return entries, total
 
 
+@register(
+    OS.CISCO_IOSXR, rf"show lldp neighbors (?P<interface>{INTERFACE_ARGUMENT}) detail"
+)
+@register(
+    OS.CISCO_IOSXR,
+    rf"show lldp neighbors detail (?P<interface>{INTERFACE_ARGUMENT})",
+)
 @register(OS.CISCO_IOSXR, "show lldp neighbors detail")
 class ShowLldpNeighborsDetailParser(
     BaseParser[ShowLldpNeighborsDetailResult, "ShowLldpNeighborsDetailResultWithNulls"]

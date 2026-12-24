@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -661,6 +662,13 @@ def _parse_session_block(
     return cast(CryptoSessionEntry, entry)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show crypto session interface (?P<interface>{INTERFACE_ARGUMENT}) detail",
+)
+@register(
+    OS.CISCO_IOSXE, rf"show crypto session remote (?P<remote>{IPV4_ADDRESS}) detail"
+)
 @register(OS.CISCO_IOSXE, "show crypto session")
 @register(OS.CISCO_IOSXE, "show crypto session detail")
 @register(OS.CISCO_IOS, "show crypto session detail")

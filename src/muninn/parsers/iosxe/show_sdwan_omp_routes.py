@@ -48,8 +48,9 @@ class ShowSdwanOmpRoutesResult(TypedDict):
     vpns: dict[VpnId, dict[Prefix, dict[FromPeer, dict[PathId, OmpRoutePath]]]]
 
 
+# A prefix's further paths leave the tenant, VPN and prefix columns blank.
 _ROW_RE = re.compile(
-    r"^(?:(?P<tenant>\d+)\s+)?(?P<vpn>\d+)\s+(?P<prefix>[\da-fA-F.:]+/\d+)\s+"
+    r"^(?:(?:(?P<tenant>\d+)\s+)?(?P<vpn>\d+)\s+(?P<prefix>[\da-fA-F.:]+/\d+)\s+)?"
     rf"(?P<peer>{IPV4_ADDRESS})\s+(?P<path_id>\d+)\s+(?P<label>\d+)\s+"
     r"(?P<status>\S+)\s+(?P<type>\S+)\s+(?P<tloc>\S+)\s+(?P<color>\S+)\s+"
     r"(?P<encap>\S+)\s+(?P<preference>\S+)"
@@ -57,7 +58,7 @@ _ROW_RE = re.compile(
 )
 
 
-def _path(match: re.Match[str]) -> OmpRoutePath:
+def _path(match: re.Match[str], tenant: str | None) -> OmpRoutePath:
     path = OmpRoutePath(
         label=int(match["label"]),
         status=match["status"].split(","),
@@ -66,8 +67,8 @@ def _path(match: re.Match[str]) -> OmpRoutePath:
         color=match["color"],
         encapsulation=match["encap"],
     )
-    if match["tenant"] is not None:
-        path["tenant"] = int(match["tenant"])
+    if tenant is not None:
+        path["tenant"] = int(tenant)
     if match["preference"].isdigit():
         path["preference"] = int(match["preference"])
     if match["affinity"] and match["affinity"].isdigit():
@@ -79,6 +80,8 @@ def _path(match: re.Match[str]) -> OmpRoutePath:
     return path
 
 
+@register(OS.CISCO_IOSXE, r"show sdwan omp routes vpn (?P<vpn>\d+)")
+@register(OS.CISCO_IOSXE, r"show sdwan omp routes (?P<prefix>\d[\d./]+)")
 @register(OS.CISCO_IOSXE, "show sdwan omp routes")
 class ShowSdwanOmpRoutesParser(
     BaseParser[ShowSdwanOmpRoutesResult, "ShowSdwanOmpRoutesResultWithNulls"]
@@ -98,12 +101,23 @@ class ShowSdwanOmpRoutesParser(
     def parse(cls, output: str) -> ShowSdwanOmpRoutesResult:
         """Parse 'show sdwan omp routes' output."""
         vpns: dict[str, dict[str, dict[str, dict[str, OmpRoutePath]]]] = {}
-        for line in output.splitlines():
-            match = _ROW_RE.match(line.strip())
-            if not match:
+        peers: dict[str, dict[str, OmpRoutePath]] | None = None
+        tenant: str | None = None
+        _, _, table = output.partition("-----")
+        for line in table.splitlines()[1:]:
+            row = line.strip()
+            if not row or row.endswith("#"):
                 continue
-            peers = vpns.setdefault(match["vpn"], {}).setdefault(match["prefix"], {})
-            peers.setdefault(match["peer"], {})[match["path_id"]] = _path(match)
+            match = _ROW_RE.match(row)
+            if match and match["vpn"]:
+                tenant = match["tenant"]
+                peers = vpns.setdefault(match["vpn"], {}).setdefault(
+                    match["prefix"], {}
+                )
+            if not match or peers is None:
+                msg = f"Invalid OMP route row: {row}"
+                raise ValueError(msg)
+            peers.setdefault(match["peer"], {})[match["path_id"]] = _path(match, tenant)
         if not vpns:
             msg = "No OMP routes parsed"
             raise ValueError(msg)

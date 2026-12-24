@@ -38,7 +38,7 @@ class RipInterfaceEntryModel(MuninnModel):
     send_version: str
     receive_version: str
     triggered_rip: bool
-    key_chain: str
+    key_chain: str | None = None
 
 
 class AddressSummaryModel(MuninnModel):

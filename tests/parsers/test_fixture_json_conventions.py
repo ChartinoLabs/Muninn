@@ -172,6 +172,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ipv6_route/003_vrf1_isis_rip/expected.json",
         "iosxe/show_ipv6_route/004_static_nexthop_only/expected.json",
         "iosxe/show_ipv6_route_bgp/001_two_routers/expected.json",
+        "iosxe/show_ipv6_route_vrf_Red/001_genie/expected.json",
         "iosxe/show_ipv6_route_ospf/001_two_routers/expected.json",
         # paths is a list-of-dicts; a local label can print identical path rows
         # (same outgoing label/interface/next hop), so no natural unique key.
@@ -257,6 +258,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_route_ipv4/006_static_null0_gateway_set/expected.json",
         "cisco_iosxr/show_route_vrf_all_ipv4/001_multi_vrf_empty_vrf/expected.json",
         "cisco_iosxr/show_route_vrf_VRF1_ipv4/001_nexthop_in_default_vrf/expected.json",
+        "cisco_iosxr/show_route_ipv4_next-hop_MgmtEth0_RP0_CPU0_0/001_genie/expected.json",
         "cisco_iosxr/show_route_ipv4_prefix_connected/001_redist_advertisers/expected.json",
         "cisco_iosxr/show_route_ipv4_prefix_default/001_isis_candidate_default/expected.json",
         "cisco_iosxr/show_route_ipv4_prefix_detail/001_bgp_srv6_detail/expected.json",

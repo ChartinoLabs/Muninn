@@ -6,7 +6,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
-from muninn.patterns import INTERFACE_NAME_RE
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    INTERFACE_NAME_RE,
+)
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -35,6 +38,12 @@ class ShowInterfacesDescriptionResult(TypedDict):
     interfaces: dict[InterfaceName, InterfaceDescription]
 
 
+@register(
+    OS.CISCO_IOS, rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) description"
+)
+@register(
+    OS.CISCO_IOSXE, rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) description"
+)
 @register(OS.CISCO_IOSXE, "show interfaces description")
 @register(OS.CISCO_IOS, "show interfaces description")
 class ShowInterfacesDescriptionParser(

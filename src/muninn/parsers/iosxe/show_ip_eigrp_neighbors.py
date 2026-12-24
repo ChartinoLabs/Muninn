@@ -5,7 +5,10 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    IPV4_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import LocalInterface, NeighborAddress
 from muninn.tags import ParserTag
@@ -35,6 +38,12 @@ class ShowIpEigrpNeighborsResult(TypedDict):
     neighbors: dict[LocalInterface, dict[NeighborAddress, EigrpNeighborEntry]]
 
 
+@register(OS.CISCO_IOS, r"show ip eigrp vrf (?P<vrf>[^\s*]+) neighbors")
+@register(OS.CISCO_IOS, rf"show ip eigrp neighbors (?P<interface>{INTERFACE_ARGUMENT})")
+@register(OS.CISCO_IOSXE, r"show ip eigrp vrf (?P<vrf>[^\s*]+) neighbors")
+@register(
+    OS.CISCO_IOSXE, rf"show ip eigrp neighbors (?P<interface>{INTERFACE_ARGUMENT})"
+)
 @register(OS.CISCO_IOSXE, "show ip eigrp neighbors")
 @register(OS.CISCO_IOS, "show ip eigrp neighbors")
 class ShowIpEigrpNeighborsParser(

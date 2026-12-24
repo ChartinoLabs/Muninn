@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -881,6 +882,9 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
     return result
 
 
+@register(
+    OS.CISCO_IOSXE, rf"show policy-map interface (?P<interface>{INTERFACE_ARGUMENT})"
+)
 @register(OS.CISCO_IOS, r"show policy-map interface (?P<interface>\S+) input")
 @register(OS.CISCO_IOS, r"show policy-map interface (?P<interface>\S+) output")
 @register(OS.CISCO_IOSXE, "show policy-map interface")

@@ -5,7 +5,11 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    IPV4_ADDRESS,
+    MAC_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -32,6 +36,16 @@ class ShowIpArpResult(TypedDict):
     arp_entries: dict[ArpAddress, ArpEntry]
 
 
+@register(OS.CISCO_IOS, rf"show ip arp (?P<address>{IPV4_ADDRESS})")
+@register(OS.CISCO_IOS, rf"show ip arp (?P<interface>{INTERFACE_ARGUMENT})")
+@register(
+    OS.CISCO_IOS, rf"show ip arp vrf (?P<vrf>[^\s*]+) (?P<address>{IPV4_ADDRESS})"
+)
+@register(OS.CISCO_IOSXE, rf"show ip arp (?P<address>{IPV4_ADDRESS})")
+@register(OS.CISCO_IOSXE, rf"show ip arp (?P<interface>{INTERFACE_ARGUMENT})")
+@register(
+    OS.CISCO_IOSXE, rf"show ip arp vrf (?P<vrf>[^\s*]+) (?P<address>{IPV4_ADDRESS})"
+)
 @register(OS.CISCO_IOS, "show ip arp")
 @register(OS.CISCO_IOSXE, "show ip arp")
 @register(OS.CISCO_IOSXE, r"show ip arp vrf (?P<vrf>[^\s*]+)")

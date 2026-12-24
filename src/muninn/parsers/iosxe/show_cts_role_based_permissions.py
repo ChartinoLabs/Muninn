@@ -74,6 +74,11 @@ def _permission(result: ShowCtsRoleBasedPermissionsResult, line: str) -> Permiss
     return policy
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show cts role-based permissions "
+    r"from (?P<source_sgt>\d+) to (?P<destination_sgt>\d+)",
+)
 @register(OS.CISCO_IOSXE, r"show cts role-based permissions")
 class ShowCtsRoleBasedPermissionsParser(
     BaseParser[

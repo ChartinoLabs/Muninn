@@ -68,6 +68,7 @@ def _mapping(lines: list[str]) -> tuple[str, Mapping]:
     return canonical_interface_name(timing[1], os=OS.CISCO_IOSXE), entry
 
 
+@register(OS.CISCO_IOSXE, r"show ip nhrp vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, "show ip nhrp")
 class ShowIpNhrpParser(BaseParser[ShowIpNhrpResult, "ShowIpNhrpResultWithNulls"]):
     """Parse the NHRP cache."""

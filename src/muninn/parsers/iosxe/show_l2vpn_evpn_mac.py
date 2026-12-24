@@ -114,6 +114,9 @@ def _is_address(value: str, address_type: str) -> bool:
     return True
 
 
+@register(OS.CISCO_IOSXE, r"show l2vpn evpn mac vlan (?P<vlan>\d+)")
+@register(OS.CISCO_IOSXE, r"show l2vpn evpn mac evi (?P<evi>\d+)")
+@register(OS.CISCO_IOSXE, r"show l2vpn evpn mac bridge-domain (?P<bridge_domain>\d+)")
 @register(OS.CISCO_IOSXE, "show l2vpn evpn mac")
 class ShowL2vpnEvpnMacParser(BaseParser[EvpnTable, "EvpnTableWithNulls"]):
     """Parse EVPN MAC advertisements."""
