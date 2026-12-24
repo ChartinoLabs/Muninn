@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
@@ -40,13 +41,26 @@ class ShowEnvFanResult(TypedDict):
 
 
 def _fan_row(line: str) -> tuple[str, str, Fan]:
-    number, key, speed, state, airflow = (part.strip() for part in line.split("\t"))
+    # Tabs preserve an empty speed column and multiword state.
+    if "\t" in line:
+        columns = line.split("\t")
+    else:
+        columns = line.split(maxsplit=3)
+        if len(columns) == 4:
+            columns[3:] = re.split(r"\s{2,}", columns[3], maxsplit=1)
+    if len(columns) == 4:
+        columns.append("")
+    if len(columns) != 5:
+        raise ValueError(f"Invalid fan: {line}")
+    number, key, speed, state, airflow = (part.strip() for part in columns)
     if not number.isdecimal() or not key.isdecimal() or not state:
         raise ValueError(f"Invalid fan: {line}")
+    if not speed.isdecimal() and speed.lower() not in {"", "none", "n/a", "-", "--"}:
+        raise ValueError(f"Invalid fan speed: {line}")
     fan = Fan(state=state)
-    if speed.lower() not in {"", "none", "n/a", "-"}:
+    if speed.isdecimal():
         fan["speed"] = int(speed)
-    if airflow.lower() not in {"none", "n/a", "-"}:
+    if airflow.lower() not in {"", "none", "n/a", "-", "--"}:
         fan["airflow"] = airflow
     return number, key, fan
 
@@ -55,7 +69,8 @@ _STATUS = re.compile(r"Switch (\d+) FAN (\d+) is (.+)")
 _PS = re.compile(r"FAN PS-(\d+) is (.+)")
 
 
-@register(OS.CISCO_IOSXE, r"show env fan")
+@register(OS.CISCO_IOSXE, "show environment fan")
+@register(OS.CISCO_IOSXE, "show env fan")
 class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]):
     """Parse env fan data."""
 
@@ -68,12 +83,16 @@ class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]
         current = None
         for raw in output.splitlines():
             line = raw.strip()
+            if (
+                not line
+                or line == "show environment fan"
+                or SEPARATOR_DASH_RE.fullmatch(line)
+            ):
+                continue
             if re.match(r"Switch\s+FAN\s+Speed", line):
                 current = None
                 continue
-            if re.match(r"\d+[ ]*\t", line):
-                number, key, fan = _fan_row(line)
-            elif match := _STATUS.fullmatch(line):
+            if match := _STATUS.fullmatch(line):
                 number, key, state = match.groups()
                 fan = Fan(state=state)
             elif match := _PS.fullmatch(line):
@@ -84,10 +103,8 @@ class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]
                     state=state
                 )
                 continue
-            elif re.match(r"(?:Switch \d+ FAN|FAN PS-)", line):
-                raise ValueError(f"Invalid fan: {line}")
             else:
-                continue
+                number, key, fan = _fan_row(line)
             current = switches.setdefault(number, Switch(fans={}))
             if key in current["fans"]:
                 raise ValueError(f"Duplicate fan: {line}")
