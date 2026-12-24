@@ -61,6 +61,16 @@
                                   "required": false,
                                   "description": null
                                 },
+                                "enhanced_app_route": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "sla_dampening_index": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
                                 "app_probe_class_list": {
                                   "type": {
                                     "type": "list",
@@ -70,7 +80,7 @@
                                   "description": null
                                 },
                                 "mean_loss": {
-                                  "type": "int",
+                                  "type": "float",
                                   "required": false,
                                   "description": null
                                 },
@@ -157,5 +167,100 @@
       }
     }
   },
-  "examples": []
+  "examples": [
+    {
+      "name": "Lab SD-WAN edge with one tunnel and six intervals",
+      "input": "Generating output, this might take time, please wait ...\napp-route statistics 10.10.0.21 10.10.0.22 ipsec 12366 12366\n remote-system-ip         1.1.1.12\n local-color              default\n remote-color             default\n sla-class-index          0\n fallback-sla-class-index None\n enhanced-app-route       Disabled\n sla-dampening-index      None\n app-probe-class-list None\n  mean-loss    0.000\n  mean-latency 1\n  mean-jitter  0\n  interval 0\n   total-packets     660\n   loss              0\n   average-latency   1\n   average-jitter    0\n   tx-data-pkts      0\n   rx-data-pkts      0\n   ipv6-tx-data-pkts 0\n   ipv6-rx-data-pkts 0\n  interval 1\n   total-packets     659\n   loss              1\n   average-latency   1\n   average-jitter    0\n   tx-data-pkts      0\n   rx-data-pkts      0\n   ipv6-tx-data-pkts 0\n   ipv6-rx-data-pkts 0\n  interval 2\n   total-packets     659\n   loss              1\n   average-latency   1\n   average-jitter    0\n   tx-data-pkts      0\n   rx-data-pkts      0\n   ipv6-tx-data-pkts 0\n   ipv6-rx-data-pkts 0\n  interval 3\n   total-packets     662\n   loss              0\n   average-latency   1\n   average-jitter    0\n   tx-data-pkts      0\n   rx-data-pkts      0\n   ipv6-tx-data-pkts 0\n   ipv6-rx-data-pkts 0\n  interval 4\n   total-packets     661\n   loss              1\n   average-latency   1\n   average-jitter    0\n   tx-data-pkts      0\n   rx-data-pkts      0\n   ipv6-tx-data-pkts 0\n   ipv6-rx-data-pkts 0\n  interval 5\n   total-packets     665\n   loss              0\n   average-latency   1\n   average-jitter    0\n   tx-data-pkts      0\n   rx-data-pkts      0\n   ipv6-tx-data-pkts 0\n   ipv6-rx-data-pkts 0",
+      "expected": {
+        "tunnels": {
+          "10.10.0.21": {
+            "10.10.0.22": {
+              "ipsec": {
+                "12366": {
+                  "12366": {
+                    "paths": {
+                      "default": {
+                        "default": {
+                          "remote_system_ip": "1.1.1.12",
+                          "sla_class_index": [
+                            0
+                          ],
+                          "enhanced_app_route": "Disabled",
+                          "mean_loss": 0.0,
+                          "mean_latency": 1,
+                          "mean_jitter": 0,
+                          "intervals": {
+                            "0": {
+                              "total_packets": 660,
+                              "loss": 0,
+                              "average_latency": 1,
+                              "average_jitter": 0,
+                              "tx_data_pkts": 0,
+                              "rx_data_pkts": 0,
+                              "ipv6_tx_data_pkts": 0,
+                              "ipv6_rx_data_pkts": 0
+                            },
+                            "1": {
+                              "total_packets": 659,
+                              "loss": 1,
+                              "average_latency": 1,
+                              "average_jitter": 0,
+                              "tx_data_pkts": 0,
+                              "rx_data_pkts": 0,
+                              "ipv6_tx_data_pkts": 0,
+                              "ipv6_rx_data_pkts": 0
+                            },
+                            "2": {
+                              "total_packets": 659,
+                              "loss": 1,
+                              "average_latency": 1,
+                              "average_jitter": 0,
+                              "tx_data_pkts": 0,
+                              "rx_data_pkts": 0,
+                              "ipv6_tx_data_pkts": 0,
+                              "ipv6_rx_data_pkts": 0
+                            },
+                            "3": {
+                              "total_packets": 662,
+                              "loss": 0,
+                              "average_latency": 1,
+                              "average_jitter": 0,
+                              "tx_data_pkts": 0,
+                              "rx_data_pkts": 0,
+                              "ipv6_tx_data_pkts": 0,
+                              "ipv6_rx_data_pkts": 0
+                            },
+                            "4": {
+                              "total_packets": 661,
+                              "loss": 1,
+                              "average_latency": 1,
+                              "average_jitter": 0,
+                              "tx_data_pkts": 0,
+                              "rx_data_pkts": 0,
+                              "ipv6_tx_data_pkts": 0,
+                              "ipv6_rx_data_pkts": 0
+                            },
+                            "5": {
+                              "total_packets": 665,
+                              "loss": 0,
+                              "average_latency": 1,
+                              "average_jitter": 0,
+                              "tx_data_pkts": 0,
+                              "rx_data_pkts": 0,
+                              "ipv6_tx_data_pkts": 0,
+                              "ipv6_rx_data_pkts": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -79,6 +79,16 @@
         "required": false,
         "description": null
       },
+      "hypervisor_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cloud_hosted_instance": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
       "load_average": {
         "type": {
           "name": "LoadAverage",
@@ -187,7 +197,7 @@
               },
               "filesystem": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "size_mb": {
@@ -222,6 +232,11 @@
         "description": null
       },
       "model_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_role": {
         "type": "str",
         "required": false,
         "description": null
@@ -319,6 +334,68 @@
         "vmanaged": true,
         "commit_pending": false,
         "configuration_template": "CLItemplate_srp_vedge"
+      }
+    },
+    {
+      "name": "Lab SD-WAN edge on KVM",
+      "input": "Viptela (tm) vEdge Operating System Software\nCopyright (c) 2013-2026 by Viptela, Inc.\nController Compatibility: 20.15\nVersion: 17.15.04c.0.107\nBuild: Not applicable\n\nSystem logging to host  is disabled\nSystem logging to disk is enabled\n\nSystem state:            GREEN. All daemons up\nSystem FIPS state:       Disabled\n\nLast reboot:             Enabling controller-mode. \nCPU-reported reboot:     Initiated by other\nBoot loader version:     Not applicable\nSystem uptime:           3 days 16 hrs 22 min 15 sec\nCurrent time:            Thu Dec 24 19:23:26 UTC 2026\n\nHypervisor Type:         KVM\nCloud Hosted Instance:   false\n\nLoad average:            1 minute: 2.41, 5 minutes: 2.14, 15 minutes: 2.17\nProcesses:               359 total\nCPU allocation:          4 total,   1 control,   3 data\nCPU states:              17.32% user,   29.71% system,   52.94% idle\nMemory usage:            4985764K total,    3316752K used,   1669012K free\n                         85768K buffers,  1765408K cache\n\nDisk usage:              Filesystem      Size   Used  Avail   Use %  Mounted on\n                         /dev/disk/by-label/fs-bootflash       4933M  1340M  3321M   29%   /bootflash\n                                387M  166M  216M   43   /bootflash/.sdwaninstaller\n\nPersonality:             vEdge\nModel name:              C8000V\nDevice role:             cEdge-SDWAN\nServices:                None\nvManaged:                false\nCommit pending:          false\nConfiguration template:  None\nChassis serial number:   SSI130300YK",
+      "expected": {
+        "controller_compatibility": "20.15",
+        "version": "17.15.04c.0.107",
+        "logging_to_host": false,
+        "logging_to_disk": true,
+        "system_state": "GREEN",
+        "system_state_detail": "All daemons up",
+        "fips_state": "Disabled",
+        "last_reboot": "Enabling controller-mode.",
+        "cpu_reported_reboot": "Initiated by other",
+        "uptime": "3 days 16 hrs 22 min 15 sec",
+        "current_time": "Thu Dec 24 19:23:26 UTC 2026",
+        "hypervisor_type": "KVM",
+        "cloud_hosted_instance": false,
+        "load_average": {
+          "one_minute": 2.41,
+          "five_minutes": 2.14,
+          "fifteen_minutes": 2.17
+        },
+        "processes_total": 359,
+        "cpu_count": 4,
+        "cpu_control_count": 1,
+        "cpu_data_count": 3,
+        "cpu_user_percent": 17.32,
+        "cpu_system_percent": 29.71,
+        "cpu_idle_percent": 52.94,
+        "memory": {
+          "total_kb": 4985764,
+          "used_kb": 3316752,
+          "free_kb": 1669012,
+          "buffers_kb": 85768,
+          "cache_kb": 1765408
+        },
+        "disks": {
+          "/bootflash": {
+            "size_mb": 4933,
+            "used_mb": 1340,
+            "available_mb": 3321,
+            "use_percent": 29,
+            "filesystem": "/dev/disk/by-label/fs-bootflash",
+            "section": "Disk usage"
+          },
+          "/bootflash/.sdwaninstaller": {
+            "size_mb": 387,
+            "used_mb": 166,
+            "available_mb": 216,
+            "use_percent": 43,
+            "section": "Disk usage"
+          }
+        },
+        "personality": "vEdge",
+        "model_name": "C8000V",
+        "device_role": "cEdge-SDWAN",
+        "services": [],
+        "vmanaged": false,
+        "commit_pending": false,
+        "chassis_serial_number": "SSI130300YK"
       }
     }
   ]

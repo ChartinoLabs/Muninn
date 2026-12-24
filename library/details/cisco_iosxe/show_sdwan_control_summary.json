@@ -8,7 +8,7 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Identifier printed after control summary.",
+          "key_description": "Control instance number.",
           "value": {
             "name": "ControlCounts",
             "fields": {
@@ -25,6 +25,11 @@
               "vsmart_counts": {
                 "type": "int",
                 "required": true,
+                "description": null
+              },
+              "valid_controller_counts": {
+                "type": "int",
+                "required": false,
                 "description": null
               }
             }
@@ -45,6 +50,19 @@
             "vbond_counts": 0,
             "vmanage_counts": 1,
             "vsmart_counts": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN edge printing the counts as a table",
+      "input": "                                   VALID       \n          VBOND   VMANAGE  VSMART  CONTROLLER  \nINSTANCE  COUNTS  COUNTS   COUNTS  COUNTS      \n-----------------------------------------------\n0         1       0        1       -           ",
+      "expected": {
+        "control_summary": {
+          "0": {
+            "vbond_counts": 1,
+            "vmanage_counts": 0,
+            "vsmart_counts": 1
           }
         }
       }

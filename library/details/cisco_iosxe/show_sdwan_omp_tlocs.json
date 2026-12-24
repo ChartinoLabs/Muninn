@@ -28,6 +28,16 @@
                       "value": {
                         "name": "TlocPath",
                         "fields": {
+                          "tenant_id": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "tenant_name": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
                           "status": {
                             "type": {
                               "type": "list",
@@ -139,6 +149,26 @@
                                   "required": false,
                                   "description": null
                                 },
+                                "device_group": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "region_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "mrf_route_originator": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "affinity_group": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
                                 "tag": {
                                   "type": "str",
                                   "required": false,
@@ -192,12 +222,77 @@
                                   "required": false,
                                   "description": null
                                 },
+                                "bandwidth_dmin": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bandwidth_down": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bandwidth_dmax": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "adapt_qos_period": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "adapt_qos_up": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
                                 "qos_group": {
                                   "type": "str",
                                   "required": false,
                                   "description": null
                                 },
                                 "border": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_ipsec_anti_replay": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_ipsec_antireplay": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ipv6_strict_control": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "gre_in_udp": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "eaar": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "management_gateway": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "management_region": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "site_type": {
                                   "type": "str",
                                   "required": false,
                                   "description": null
@@ -213,6 +308,19 @@
                             "description": null
                           }
                         }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "advertised_to": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Neighbor's IP address.",
+                      "value": {
+                        "type": "ref",
+                        "name": "TlocPath"
                       }
                     },
                     "required": false,
@@ -369,6 +477,166 @@
                       ],
                       "bandwidth": 0,
                       "qos_group": "default-group"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab SD-WAN edge with received and advertised TLOC paths",
+      "input": "Generating output, this might take time, please wait ...\n\n---------------------------------------------------\ntloc entries for 1.1.1.11\n                 default\n                 ipsec\n---------------------------------------------------\n            RECEIVED FROM:                   \ntenant-id       0\npeer            0.0.0.0\nstatus          C,Red,R\ntenant-name     [Default]\nloss-reason     not set\nlost-to-peer    not set\nlost-to-path-id not set\n    Attributes:\n     attribute-type    installed\n     encap-key         not set\n     encap-proto       0\n     encap-spi         264\n     encap-auth        sha1-hmac,ah-sha1-hmac\n     encap-encrypt     aes256\n     public-ip         10.10.0.21\n     public-port       12366\n     private-ip        10.10.0.21\n     private-port      12366\n     public-ip         ::\n     public-port       0\n     private-ip        ::\n     private-port      0\n     bfd-status        up\n     domain-id         not set\n     site-id           1\n     overlay-id        not set\n     preference        0\n     device-group      not set\n     region-id         None\n     mrf-route-originator    not set\n     affinity-group  None\n     tag               not set\n     stale             not set\n     weight            1\n     version           3\n    gen-id             0x80000000\n     carrier           default\n     restrict          0\n     on-demand          0\n     groups            [ 0 ]\n     bandwidth         0\n     bandwidth-dmin    0\n     bandwidth-down    0\n     bandwidth-dmax    0\n     adapt-qos-period  0\n     adapt-qos-up      0\n     qos-group         default-group\n     border             not set\n     extended-ipsec-anti-replay      not set\n     ipv6-strict-control  0\n     gre-in-udp        not set\n     eaar              not set\n     management-gateway   not set\n     management-region   not set\n     site-type        not set\n     unknown-attr-len  not set\n            ADVERTISED TO:                   \ntenant-id       0\npeer            1.1.1.2\ntenant-name     [Default]\n    Attributes:\n     encap-key         not set\n     encap-proto       0\n     encap-spi         264\n     encap-auth        sha1-hmac,ah-sha1-hmac\n     encap-encrypt     aes256\n     public-ip         10.10.0.21\n     public-port       12366\n     private-ip        10.10.0.21\n     private-port      12366\n     public-ip       ::\n     public-port     0\n     private-ip      ::\n     private-port     0\n     domain-id         not set\n     site-id           1\n     overlay-id        not set\n     preference        0\n     device-group      not set\n     region-id         None\n     mrf-route-originator   not set\n     affinity-group  None\n     tag               not set\n     stale             not set\n     weight            1\n     version           3\n     gen-id            0x80000000\n     carrier           default\n     restrict          0\n     on-demand          0\n     groups            [ 0 ]\n     bandwidth         0\n     bandwidth-dmin    0\n     bandwidth-down    0\n     bandwidth-dmax    0\n     adapt-qos-period         0\n     adapt-qos-up         0\n     qos-group         default-group\n     border              not set\n     extended-ipsec-antireplay         not set\n     ipv6-strict-control  0\n     gre-in-udp        not set\n     eaar              not set\n     management-gateway   not set\n     management-region   not set\n)     site-type        not set\n     unknown-attr-len  not set\n\n---------------------------------------------------\ntloc entries for 1.1.1.12\n                 default\n                 ipsec\n---------------------------------------------------\n            RECEIVED FROM:                   \ntenant-id       0\npeer            1.1.1.2\nstatus          C,I,R\ntenant-name     [Default]\nloss-reason     not set\nlost-to-peer    not set\nlost-to-path-id not set\n    Attributes:\n     attribute-type    installed\n     encap-key         not set\n     encap-proto       0\n     encap-spi         264\n     encap-auth        sha1-hmac,ah-sha1-hmac\n     encap-encrypt     aes256\n     public-ip         10.10.0.22\n     public-port       12366\n     private-ip        10.10.0.22\n     private-port      12366\n     public-ip         ::\n     public-port       0\n     private-ip        ::\n     private-port      0\n     bfd-status        up\n     domain-id         not set\n     site-id           2\n     overlay-id        not set\n     preference        0\n     device-group      not set\n     region-id         None\n     mrf-route-originator    not set\n     affinity-group  None\n     tag               not set\n     stale             not set\n     weight            1\n     version           3\n    gen-id             0x80000000\n     carrier           default\n     restrict          0\n     on-demand          0\n     groups            [ 0 ]\n     bandwidth         0\n     bandwidth-dmin    0\n     bandwidth-down    0\n     bandwidth-dmax    0\n     adapt-qos-period  0\n     adapt-qos-up      0\n     qos-group         default-group\n     border             not set\n     extended-ipsec-anti-replay      not set\n     ipv6-strict-control  0\n     gre-in-udp        not set\n     eaar              not set\n     management-gateway   not set\n     management-region   not set\n     site-type        not set\n     unknown-attr-len  not set",
+      "expected": {
+        "tlocs": {
+          "1.1.1.11": {
+            "default": {
+              "ipsec": {
+                "received_from": {
+                  "0.0.0.0": {
+                    "tenant_id": 0,
+                    "status": [
+                      "C",
+                      "Red",
+                      "R"
+                    ],
+                    "tenant_name": "[Default]",
+                    "attributes": {
+                      "attribute_type": "installed",
+                      "encap_proto": 0,
+                      "encap_spi": 264,
+                      "encap_auth": [
+                        "sha1-hmac",
+                        "ah-sha1-hmac"
+                      ],
+                      "encap_encrypt": "aes256",
+                      "public_ports": {
+                        "10.10.0.21": 12366,
+                        "::": 0
+                      },
+                      "private_ports": {
+                        "10.10.0.21": 12366,
+                        "::": 0
+                      },
+                      "bfd_status": "up",
+                      "site_id": 1,
+                      "preference": 0,
+                      "weight": 1,
+                      "version": 3,
+                      "gen_id": "0x80000000",
+                      "carrier": "default",
+                      "restrict": 0,
+                      "on_demand": 0,
+                      "groups": [
+                        0
+                      ],
+                      "bandwidth": 0,
+                      "bandwidth_dmin": 0,
+                      "bandwidth_down": 0,
+                      "bandwidth_dmax": 0,
+                      "adapt_qos_period": 0,
+                      "adapt_qos_up": 0,
+                      "qos_group": "default-group",
+                      "ipv6_strict_control": 0
+                    }
+                  }
+                },
+                "advertised_to": {
+                  "1.1.1.2": {
+                    "tenant_id": 0,
+                    "tenant_name": "[Default]",
+                    "attributes": {
+                      "encap_proto": 0,
+                      "encap_spi": 264,
+                      "encap_auth": [
+                        "sha1-hmac",
+                        "ah-sha1-hmac"
+                      ],
+                      "encap_encrypt": "aes256",
+                      "public_ports": {
+                        "10.10.0.21": 12366,
+                        "::": 0
+                      },
+                      "private_ports": {
+                        "10.10.0.21": 12366,
+                        "::": 0
+                      },
+                      "site_id": 1,
+                      "preference": 0,
+                      "weight": 1,
+                      "version": 3,
+                      "gen_id": "0x80000000",
+                      "carrier": "default",
+                      "restrict": 0,
+                      "on_demand": 0,
+                      "groups": [
+                        0
+                      ],
+                      "bandwidth": 0,
+                      "bandwidth_dmin": 0,
+                      "bandwidth_down": 0,
+                      "bandwidth_dmax": 0,
+                      "adapt_qos_period": 0,
+                      "adapt_qos_up": 0,
+                      "qos_group": "default-group",
+                      "ipv6_strict_control": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1.1.1.12": {
+            "default": {
+              "ipsec": {
+                "received_from": {
+                  "1.1.1.2": {
+                    "tenant_id": 0,
+                    "status": [
+                      "C",
+                      "I",
+                      "R"
+                    ],
+                    "tenant_name": "[Default]",
+                    "attributes": {
+                      "attribute_type": "installed",
+                      "encap_proto": 0,
+                      "encap_spi": 264,
+                      "encap_auth": [
+                        "sha1-hmac",
+                        "ah-sha1-hmac"
+                      ],
+                      "encap_encrypt": "aes256",
+                      "public_ports": {
+                        "10.10.0.22": 12366,
+                        "::": 0
+                      },
+                      "private_ports": {
+                        "10.10.0.22": 12366,
+                        "::": 0
+                      },
+                      "bfd_status": "up",
+                      "site_id": 2,
+                      "preference": 0,
+                      "weight": 1,
+                      "version": 3,
+                      "gen_id": "0x80000000",
+                      "carrier": "default",
+                      "restrict": 0,
+                      "on_demand": 0,
+                      "groups": [
+                        0
+                      ],
+                      "bandwidth": 0,
+                      "bandwidth_dmin": 0,
+                      "bandwidth_down": 0,
+                      "bandwidth_dmax": 0,
+                      "adapt_qos_period": 0,
+                      "adapt_qos_up": 0,
+                      "qos_group": "default-group",
+                      "ipv6_strict_control": 0
                     }
                   }
                 }
