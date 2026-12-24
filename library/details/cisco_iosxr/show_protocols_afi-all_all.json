@@ -1,0 +1,566 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show protocols afi-all all",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing protocol name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Routing process ID or autonomous system number.",
+            "value": {
+              "type": "union",
+              "options": [
+                {
+                  "name": "Bgp",
+                  "fields": {
+                    "non_stop_routing": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "graceful_restart": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "nsr_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "nsr_not_ready_reason": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "address_families": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address family, such as `IPv4 Unicast`.",
+                        "value": {
+                          "name": "Family",
+                          "fields": {
+                            "external_distance": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "internal_distance": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "local_distance": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "routing_information_sources": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Neighbor's IP address.",
+                                "value": {
+                                  "name": "Source",
+                                  "fields": {
+                                    "state_last_update_received": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "nsr_state": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "gr_enabled": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                {
+                  "name": "Ospf",
+                  "fields": {
+                    "router_id": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "distance": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "intra_area_distance": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "inter_area_distance": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "external_nssa_distance": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "non_stop_forwarding": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "graceful_restart": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "redistribution": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Routing protocol name.",
+                        "value": {
+                          "name": "Redistribution",
+                          "fields": {
+                            "metric": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "processes": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Routing process ID or autonomous system number.",
+                                "value": {
+                                  "name": "Metric",
+                                  "fields": {
+                                    "metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "areas": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "OSPF area ID, as a number or dotted decimal.",
+                        "value": {
+                          "name": "Area",
+                          "fields": {
+                            "mpls_te": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "interfaces": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                {
+                  "name": "Isis",
+                  "fields": {
+                    "system_id": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "instance_id": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "is_levels": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "manual_area_addresses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "routing_area_addresses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "non_stop_forwarding": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "most_recent_startup_mode": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "te_connection_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "topologies": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address family, such as `IPv4 Unicast`.",
+                        "value": {
+                          "name": "Topology",
+                          "fields": {
+                            "levels": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "IS-IS level, such as Level-2.",
+                                "value": {
+                                  "name": "Level",
+                                  "fields": {
+                                    "metric_style_generate": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "metric_style_accept": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "metric": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "ispf_status": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "redistributed_protocols": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "distance": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "advertise_passive_interface_prefixes_only": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "srlb_start": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "srlb_end": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "srgb": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "interfaces": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Interface name.",
+                        "value": {
+                          "name": "Interface",
+                          "fields": {
+                            "state": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "configuration_state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BGP neighbor updates and OSPF redistribution metrics",
+      "input": "\nRP/0/0/CPU0:R3_ospf_xr#show protocols afi-all all\nMon Jan  8 17:45:17.553 UTC\n\nRouting Protocol \"BGP 100\"\nNon-stop routing is enabled\nGraceful restart is not enabled\nCurrent BGP NSR state - Active Ready\nBGP NSR state not ready: Wait for standby ready msg\n\nAddress Family VPNv4 Unicast:\n  Distance: external 20 internal 200 local 200\n  Routing Information Sources:\n    Neighbor          State/Last update received  NSR-State  GR-Enabled\n    10.64.4.4           00:01:28                    None         No\n\nAddress Family VPNv6 Unicast:\n  Distance: external 20 internal 200 local 200\n  Routing Information Sources:\n    Neighbor          State/Last update received  NSR-State  GR-Enabled\n    10.64.4.4           00:01:28                    None         No\n\nRouting Protocol OSPF 1\n  Router Id: 10.36.3.3\n  Distance: 110\n  Distance: IntraArea 112 InterArea 113 External/NSSA 114\n  Non-Stop Forwarding: Disabled\n  Redistribution:\n    connected\n    static with metric 10\n    bgp 100 with metric 111\n    isis 10 with metric 3333\n  Area 0\n    MPLS/TE enabled\n    Loopback0\n    GigabitEthernet0/0/0/0\n    GigabitEthernet0/0/0/2\n",
+      "expected": {
+        "protocols": {
+          "BGP": {
+            "100": {
+              "non_stop_routing": "enabled",
+              "graceful_restart": "not enabled",
+              "nsr_state": "Active Ready",
+              "nsr_not_ready_reason": "Wait for standby ready msg",
+              "address_families": {
+                "VPNv4 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200,
+                  "routing_information_sources": {
+                    "10.64.4.4": {
+                      "state_last_update_received": "00:01:28",
+                      "gr_enabled": "No"
+                    }
+                  }
+                },
+                "VPNv6 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200,
+                  "routing_information_sources": {
+                    "10.64.4.4": {
+                      "state_last_update_received": "00:01:28",
+                      "gr_enabled": "No"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "OSPF": {
+            "1": {
+              "router_id": "10.36.3.3",
+              "distance": 110,
+              "intra_area_distance": 112,
+              "inter_area_distance": 113,
+              "external_nssa_distance": 114,
+              "non_stop_forwarding": "Disabled",
+              "redistribution": {
+                "connected": {},
+                "static": {
+                  "metric": 10
+                },
+                "bgp": {
+                  "processes": {
+                    "100": {
+                      "metric": 111
+                    }
+                  }
+                },
+                "isis": {
+                  "processes": {
+                    "10": {
+                      "metric": 3333
+                    }
+                  }
+                }
+              },
+              "areas": {
+                "0": {
+                  "mpls_te": "enabled",
+                  "interfaces": [
+                    "Loopback0",
+                    "GigabitEthernet0/0/0/0",
+                    "GigabitEthernet0/0/0/2"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IS-IS topologies with OSPF and OSPFv3 processes",
+      "input": "Routing Protocol \"BGP 100\"\nNon-stop routing is enabled\nGraceful restart is enabled\nCurrent BGP NSR state - TCP Initial Sync\nBGP NSR state not ready: TCP Initsync in progress\n\nAddress Family VPNv4 Unicast:\n  Distance: external 20 internal 200 local 200\n\nAddress Family VPNv6 Unicast:\n  Distance: external 20 internal 200 local 200\n\n\nIS-IS Router: 1\n  System Id: 1c53.00ff.0102 \n  Instance Id: 0\n  IS Levels: level-2-only\n  Manual area address(es):\n    49.0001\n  Routing for area address(es):\n    49.0001\n  Non-stop forwarding: Disabled\n  Most recent startup mode: Cold Restart\n  TE connection status: Up\n  Topologies supported by IS-IS:\n    IPv4 Unicast\n      Level-2\n\tMetric style (generate/accept): Narrow/Narrow\n\tMetric: 10\n\tISPF status: Disabled\n      No protocols redistributed\n      Distance: 115\n      Advertise Passive Interface Prefixes Only: No\n    IPv6 Unicast\n      Level-2\n\tMetric: 10\n\tISPF status: Disabled\n      No protocols redistributed\n      Distance: 115\n      Advertise Passive Interface Prefixes Only: No\n  SRLB allocated: 0 - 0\n  SRGB not allocated\n  Interfaces supported by IS-IS:\n    GigabitEthernet0/0/0/0.104 is disabled (active in configuration)\n    GigabitEthernet0/0/0/1.104 is disabled (active in configuration)\n\nRouting Protocol OSPF 1\n  Router Id: 192.168.205.1\n  Distance: 110\n  Non-Stop Forwarding: Enabled\n  Redistribution:\n    None\n  Area 0\n    Loopback0\n  Area 1\n    MPLS/TE enabled\n    Loopback5\n\nRouting Protocol OSPFv3 1\n  Router Id: 0.0.0.0\n  Distance: 110\n  Graceful Restart: Disabled\n  Redistribution:\n    None\n\n",
+      "expected": {
+        "protocols": {
+          "BGP": {
+            "100": {
+              "non_stop_routing": "enabled",
+              "graceful_restart": "enabled",
+              "nsr_state": "TCP Initial Sync",
+              "nsr_not_ready_reason": "TCP Initsync in progress",
+              "address_families": {
+                "VPNv4 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200
+                },
+                "VPNv6 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200
+                }
+              }
+            }
+          },
+          "IS-IS": {
+            "1": {
+              "system_id": "1c53.00ff.0102",
+              "instance_id": 0,
+              "is_levels": "level-2-only",
+              "manual_area_addresses": [
+                "49.0001"
+              ],
+              "routing_area_addresses": [
+                "49.0001"
+              ],
+              "non_stop_forwarding": "Disabled",
+              "most_recent_startup_mode": "Cold Restart",
+              "te_connection_status": "Up",
+              "topologies": {
+                "IPv4 Unicast": {
+                  "distance": 115,
+                  "advertise_passive_interface_prefixes_only": "No",
+                  "levels": {
+                    "Level-2": {
+                      "metric": 10,
+                      "ispf_status": "Disabled",
+                      "metric_style_generate": "Narrow",
+                      "metric_style_accept": "Narrow"
+                    }
+                  },
+                  "redistributed_protocols": []
+                },
+                "IPv6 Unicast": {
+                  "distance": 115,
+                  "advertise_passive_interface_prefixes_only": "No",
+                  "levels": {
+                    "Level-2": {
+                      "metric": 10,
+                      "ispf_status": "Disabled"
+                    }
+                  },
+                  "redistributed_protocols": []
+                }
+              },
+              "srlb_start": 0,
+              "srlb_end": 0,
+              "srgb": "not allocated",
+              "interfaces": {
+                "GigabitEthernet0/0/0/0.104": {
+                  "state": "disabled",
+                  "configuration_state": "active"
+                },
+                "GigabitEthernet0/0/0/1.104": {
+                  "state": "disabled",
+                  "configuration_state": "active"
+                }
+              }
+            }
+          },
+          "OSPF": {
+            "1": {
+              "router_id": "192.168.205.1",
+              "distance": 110,
+              "non_stop_forwarding": "Enabled",
+              "redistribution": {},
+              "areas": {
+                "0": {
+                  "interfaces": [
+                    "Loopback0"
+                  ]
+                },
+                "1": {
+                  "mpls_te": "enabled",
+                  "interfaces": [
+                    "Loopback5"
+                  ]
+                }
+              }
+            }
+          },
+          "OSPFv3": {
+            "1": {
+              "router_id": "0.0.0.0",
+              "distance": 110,
+              "graceful_restart": "Disabled",
+              "redistribution": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}
