@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import Lines, check_new
 from muninn.patterns import (
     IPV4_PREFIX_RE,
 )
@@ -53,11 +54,13 @@ def _prefix(line: str) -> bool:
     return False
 
 
-def _path(route: Route, line: str) -> None:
+def _path(route: Route, line: str, *, ipv6: bool = False) -> None:
     if m := re.fullmatch(r"\[(\d+)\]\s+directly connected, (\S+)", line):
-        route.setdefault("connected", {})[
-            canonical_interface_name(m[2], os=OS.CISCO_IOSXR)
-        ] = int(m[1])
+        connected = route.setdefault("connected", {})
+        name = canonical_interface_name(m[2], os=OS.CISCO_IOSXR)
+        if ipv6:
+            check_new(connected, name, line)
+        connected[name] = int(m[1])
     elif m := re.fullmatch(r"\[(\d+)\] distance: (\d+)\s+redistributed", line):
         route.update(redistributed_metric=int(m[1]), distance=int(m[2]))
     elif m := re.fullmatch(
@@ -111,4 +114,34 @@ class ShowRipDatabaseParser(BaseParser[Result, "ResultWithNulls"]):
             not routes and "Routes held in RIP's topology database:" not in output
         ) or not all(routes.values()):
             raise ValueError("Missing RIP database or route data")
+        return {"routes": routes}
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"show rip ipv6(?: vrf (?P<vrf>\S+))? database",
+    doc_template="show rip ipv6 [vrf <vrf>] database",
+)
+class ShowRipIpv6DatabaseParser(BaseParser[Result, "ResultWithNulls"]):
+    """Read show rip ipv6 [vrf <vrf>] database."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> Result:
+        """Read RIPng output."""
+        lines = Lines(output)
+        lines.require("Routes held in RIP's topology database:")
+        routes: dict[str, Route] = {}
+        while lines.line:
+            prefix = lines.require(r"[\da-fA-F:]+/\d+")[0]
+            IPv6Network(prefix, strict=False)
+            check_new(routes, prefix, prefix)
+            route: Route = {}
+            while lines.line.startswith("["):
+                row = lines.require(r"\[\d+\]\s+(?:via |directly connected, ).+")[0]
+                _path(route, row, ipv6=True)
+            routes[prefix] = route
+        if not routes:
+            raise ValueError("Missing RIP routes")
         return {"routes": routes}

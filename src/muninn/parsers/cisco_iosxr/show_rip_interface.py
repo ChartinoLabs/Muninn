@@ -1,10 +1,12 @@
 """Parse IOS-XR show rip [vrf <vrf>] interface."""
 
 import re
+from ipaddress import IPv6Address
 from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import Lines, check_new, placeholder
 from muninn.patterns import (
     INTERFACE_NAME_RE,
     IPV4_ADDRESS_RE,
@@ -111,3 +113,68 @@ class ShowRipInterfaceParser(BaseParser[Result, "ResultWithNulls"]):
         if not interfaces or not all(interfaces.values()):
             raise ValueError("Missing RIP interface data")
         return {"interfaces": interfaces}
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"show rip ipv6(?: vrf (?P<vrf>\S+))? interface",
+    doc_template="show rip ipv6 [vrf <vrf>] interface",
+)
+class ShowRipIpv6InterfaceParser(BaseParser[Result, "ResultWithNulls"]):
+    """Read show rip ipv6 [vrf <vrf>] interface."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> Result:
+        """Read RIPng output."""
+        lines = Lines(output)
+        interfaces: dict[str, Interface] = {}
+        while lines.line:
+            raw = lines.require(INTERFACE_NAME_RE.pattern)[0]
+            name = canonical_interface_name(raw, os=OS.CISCO_IOSXR)
+            check_new(interfaces, name, raw)
+            interfaces[name] = _interface(lines)
+        if not interfaces:
+            raise ValueError("Missing RIP interfaces")
+        return {"interfaces": interfaces}
+
+
+def _interface(lines: Lines) -> Interface:
+    iface: Interface = {}
+    while lines.line and not INTERFACE_NAME_RE.fullmatch(lines.line):
+        if lines.take("Socket set options:"):
+            continue
+        if lines.take("RIP peers attached to this interface:"):
+            if peers := _peers(lines):
+                iface["peers"] = peers
+            break
+        row = lines.require(r"[^:]+:\s+.+")[0]
+        if placeholder(row.partition(":")[2].strip()):
+            continue
+        before = len(iface)
+        try:
+            _field(iface, row)
+        except ValueError as exc:
+            raise ValueError(row) from exc
+        if len(iface) == before:
+            raise ValueError(row)
+    if not iface:
+        raise ValueError(lines.line or "Missing RIP interface settings")
+    return iface
+
+
+def _peers(lines: Lines) -> dict[str, Peer]:
+    peers: dict[str, Peer] = {}
+    while address := lines.take(r"[\da-fA-F:]+:[\da-fA-F:]+"):
+        IPv6Address(address[0])
+        check_new(peers, address[0], address[0])
+        peer: Peer = {}
+        while lines.line.startswith(("uptime ", "packets discarded:")):
+            row = lines.require(".+")[0]
+            before = len(peer)
+            _peer(peer, row)
+            if len(peer) == before:
+                raise ValueError(row)
+        peers[address[0]] = peer
+    return peers
