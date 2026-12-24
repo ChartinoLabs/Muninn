@@ -22,3 +22,10 @@ def test_unreadable_rows_are_errors(old: str, new: str) -> None:
     assert old in output
     with pytest.raises(ParseError):
         Muninn().parse("iosxe", "show power", output.replace(old, new, 1))
+
+
+def test_unreadable_module_lines_are_errors() -> None:
+    """A power module line isn't left out."""
+    output = (CAPTURE.parents[1] / "005_router_modules/input.txt").read_text()
+    with pytest.raises(ParseError):
+        Muninn().parse("iosxe", "show power", output.replace("0 Watts", "unfamiliar"))

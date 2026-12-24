@@ -43,6 +43,14 @@ class PowerSummaryEntryModel(MuninnModel):
     maximum_available_watts: int
 
 
+class PowerModuleEntryModel(MuninnModel):
+    """Mode and capacity of a router's power module."""
+
+    configured_mode: str | None = None
+    current_runtime_state_same: str | None = None
+    total_power_available_watts: int | None = None
+
+
 class SwitchPowerDetailModel(MuninnModel):
     """Schema for power detail of a single switch."""
 
@@ -103,6 +111,15 @@ class ShowPowerDetailModel(MuninnModel):
                 ),
             ],
             PowerSummaryEntryModel,
+        ]
+        | None
+    ) = None
+    power_modules: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Power module heading, `Main PSU` or `POE Module`.")
+            ],
+            PowerModuleEntryModel,
         ]
         | None
     ) = None

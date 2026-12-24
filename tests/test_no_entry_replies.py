@@ -5,7 +5,8 @@ IOSvL2 switch. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
 NVE headings, whose release and blank lines were not recorded, the switch tables,
 whose release was not recorded, and the tracker headings and multicast, MPLS, EVPN, VRRP
 and HSRP delay replies, from an SD-WAN edge on 17.15.4c. IGMP snooping groups and
-table maps: Catalyst 9000v 17.18.2.
+table maps: Catalyst 9000v 17.18.2, and snooping groups with sources, VLAN MTU and
+license usage from the SD-WAN edge.
 """
 
 import time
@@ -15,6 +16,34 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "ios-xe",
+        "show ip igmp snooping groups",
+        EmptyOutputError,
+        "Flags: I -- IGMP snooping, S -- Static, P -- PIM snooping, A -- ASM "
+        "mode\n"
+        "       E -- EVPN sync\n"
+        "\n"
+        "Vlan      Group/source             Type        Version     Port List"
+        "\n"
+        "--------------------------------------------------------------------"
+        "---\n"
+        "\n",
+    ),
+    (
+        "ios-xe",
+        "show vlan mtu",
+        EmptyOutputError,
+        "\n"
+        "VLAN    SVI_MTU    MinMTU(port)      MaxMTU(port)     MTU_Mismatch\n"
+        "---- ------------- ----------------  ---------------  ------------\n",
+    ),
+    (
+        "ios-xe",
+        "show license usage",
+        EmptyOutputError,
+        "Device is in Controller mode\nCheck in the Controller for Information\n\n\n",
+    ),
     (
         "ios",
         "show ip mroute",

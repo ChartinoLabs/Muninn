@@ -1,7 +1,7 @@
 """Parser for 'show power' and 'show power detail' commands on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -24,6 +24,9 @@ SupplyLabel = Annotated[
     SchemaDoc("Power supply label, such as `PS1`, or slot letter, such as `A`."),
 ]
 FanTrayLabel = Annotated[str, SchemaDoc("Fan tray label, such as `FT1`.")]
+PowerModule = Annotated[
+    str, SchemaDoc("Power module heading, `Main PSU` or `POE Module`.")
+]
 PowerUse = Annotated[
     str, SchemaDoc("Row of the power summary, such as `System Power` or `Total`.")
 ]
@@ -60,6 +63,14 @@ class SwitchPowerDetail(TypedDict):
     fan_trays: NotRequired[dict[FanTrayLabel, FanTrayEntry]]
 
 
+class PowerModuleEntry(TypedDict):
+    """Mode and capacity of a router's power module."""
+
+    configured_mode: NotRequired[str]
+    current_runtime_state_same: NotRequired[str]
+    total_power_available_watts: NotRequired[int]
+
+
 class PowerSummaryEntry(TypedDict):
     """Watts of one row of the power summary."""
 
@@ -78,6 +89,7 @@ class ShowPowerDetailResult(SwitchPowerDetail):
     active_power_supplies: NotRequired[int]
     available_power_supplies: NotRequired[int]
     power_summary: NotRequired[dict[PowerUse, PowerSummaryEntry]]
+    power_modules: NotRequired[dict[PowerModule, PowerModuleEntry]]
     switches: NotRequired[dict[SwitchNumber, SwitchPowerDetail]]
 
 
@@ -117,6 +129,15 @@ _SUMMARY_ROW = re.compile(r"(System Power|POE Power|Total)((?:\s+\d+){2,3})")
 
 # 1A  PWR-C1-1100WAC-P    XXXXXXXXXXX  OK              Good     Good     1100
 _STACK_TABLE = re.compile(r"SW\s+PID\s+Serial#\s+Status\s+Sys Pwr\s+PoE Pwr\s+Watts")
+
+# Main PSU :
+#     Configured Mode : N/A
+#     Total power available : 0 Watts
+_MODULE_HEADING = re.compile(r"(Main PSU|POE Module)\s*:")
+_MODULE_FIELD = re.compile(
+    r"(Configured Mode|Current runtime state same)\s*:\s*(\S.*)"
+    r"|Total power available\s*:\s*(\d+) Watts"
+)
 
 _CAPACITY_PATTERN = re.compile(r"^(?P<watts>\d+)\s*W?$")
 
@@ -234,7 +255,30 @@ def _parse_stack_table(lines: list[str]) -> dict[str, SwitchPowerDetail]:
     return switches
 
 
+def _parse_modules(lines: list[str]) -> dict[str, PowerModuleEntry]:
+    """Read the power modules of a router."""
+    modules: dict[str, dict[str, str | int]] = {}
+    entry: dict[str, str | int] | None = None
+    for line in lines:
+        if m := _MODULE_HEADING.fullmatch(line):
+            entry = modules.setdefault(m[1], {})
+        elif not line:
+            entry = None
+        elif entry is not None:
+            m = _MODULE_FIELD.fullmatch(line)
+            if not m:
+                msg = f"Unreadable power module line: {line}"
+                raise ValueError(msg)
+            if m[3]:
+                entry["total_power_available_watts"] = int(m[3])
+            elif m[2] != "N/A":
+                entry[m[1].lower().replace(" ", "_")] = m[2]
+    return cast(dict[str, PowerModuleEntry], modules)
+
+
 def _parse_tables(lines: list[str], result: ShowPowerDetailResult) -> None:
+    if modules := _parse_modules(lines):
+        result["power_modules"] = modules
     if switches := _parse_stack_table(lines):
         result["switches"] = switches
     if summary := _parse_summary(lines):
