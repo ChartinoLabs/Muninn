@@ -35,9 +35,15 @@ class SwitchModel(MuninnModel):
 
 
 class ShowEnvFanModel(MuninnModel):
-    """Fans by stack member."""
+    """Fans by stack member, and supply fans printed without one."""
 
-    switches: dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchModel]
+    switches: (
+        dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchModel] | None
+    ) = None
+    fan_power_supplies: (
+        dict[Annotated[str, SchemaDoc(text="Power supply number.")], FanPsEntryModel]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

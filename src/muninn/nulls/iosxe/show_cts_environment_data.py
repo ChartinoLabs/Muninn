@@ -52,3 +52,6 @@ class ShowCtsEnvironmentDataResultWithNulls(TypedDict):
     refreshes_in: str | None
     cache_data_applied: str | None
     state_machine: str | None
+    environment_data: str | None
+    retry_timer_seconds: int | None
+    retry_timer: str | None

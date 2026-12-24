@@ -23,6 +23,7 @@ class BindingModel(MuninnModel):
     """LIB entry for a prefix."""
 
     revision: int
+    no_route: bool | None = None
     local_label: str | None = None
     owner: str | None = None
     advertised_to: list[str] | None = None

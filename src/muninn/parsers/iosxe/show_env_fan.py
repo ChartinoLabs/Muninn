@@ -35,9 +35,10 @@ class Switch(TypedDict):
 
 
 class ShowEnvFanResult(TypedDict):
-    """Fans by stack member."""
+    """Fans by stack member, and supply fans printed without one."""
 
-    switches: dict[SwitchNumber, Switch]
+    switches: NotRequired[dict[SwitchNumber, Switch]]
+    fan_power_supplies: NotRequired[dict[SupplyNumber, FanPsEntry]]
 
 
 def _fan_row(line: str) -> tuple[str, str, Fan]:
@@ -69,6 +70,13 @@ _STATUS = re.compile(r"Switch (\d+) FAN (\d+) is (.+)")
 _PS = re.compile(r"FAN PS-(\d+) is (.+)")
 
 
+def _add_supply_fan(match: re.Match[str], fans: dict[str, FanPsEntry]) -> None:
+    slot, state = match.groups()
+    if slot in fans:
+        raise ValueError(f"Duplicate power supply fan: {match[0]}")
+    fans[slot] = FanPsEntry(state=state)
+
+
 @register(OS.CISCO_IOSXE, "show environment fan")
 @register(OS.CISCO_IOSXE, "show env fan")
 class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]):
@@ -80,6 +88,7 @@ class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]
     def parse(cls, output: str) -> ShowEnvFanResult:
         """Extract the reported values."""
         switches: dict[str, Switch] = {}
+        supplies: dict[str, FanPsEntry] = {}
         current = None
         for raw in output.splitlines():
             line = raw.strip()
@@ -96,11 +105,11 @@ class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]
                 number, key, state = match.groups()
                 fan = Fan(state=state)
             elif match := _PS.fullmatch(line):
-                slot, state = match.groups()
-                if current is None or slot in current.get("fan_power_supplies", {}):
-                    raise ValueError(f"Unmatched power supply fan: {line}")
-                current.setdefault("fan_power_supplies", {})[slot] = FanPsEntry(
-                    state=state
+                _add_supply_fan(
+                    match,
+                    supplies
+                    if current is None
+                    else current.setdefault("fan_power_supplies", {}),
                 )
                 continue
             else:
@@ -109,6 +118,11 @@ class ShowEnvFanParser(BaseParser[ShowEnvFanResult, "ShowEnvFanResultWithNulls"]
             if key in current["fans"]:
                 raise ValueError(f"Duplicate fan: {line}")
             current["fans"][key] = fan
-        if not switches:
+        if not switches and not supplies:
             raise ValueError("No fans")
-        return ShowEnvFanResult(switches=switches)
+        result = ShowEnvFanResult()
+        if switches:
+            result["switches"] = switches
+        if supplies:
+            result["fan_power_supplies"] = supplies
+        return result

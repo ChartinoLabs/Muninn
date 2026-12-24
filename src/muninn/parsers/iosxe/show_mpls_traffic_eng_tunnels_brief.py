@@ -56,7 +56,7 @@ class Tunnel(TypedDict):
     """Interfaces and state of a P2P tunnel."""
 
     up_interface: NotRequired[str]
-    down_interface: str
+    down_interface: NotRequired[str]
     state: str
     prot: str
 
@@ -90,8 +90,8 @@ class ShowMplsTrafficEngTunnelsBriefResult(TypedDict):
 _TIMER = r"\s+every (\d+) seconds, next in (\d+) seconds"
 _COUNT = r"(\d+) \(of (\d+)\)"
 _ROW = (
-    rf"(\S+)\s+({IPV4_ADDRESS})\s+(-|{INTERFACE_NAME})\s+"
-    rf"({INTERFACE_NAME})\s+(\w+)/(\w+)"
+    rf"(\S+)\s+({IPV4_ADDRESS})\s+(-|unknown|{INTERFACE_NAME})\s+"
+    rf"(-|unknown|{INTERFACE_NAME})\s+(\w+)/(\w+)"
 )
 
 
@@ -102,10 +102,10 @@ def _timer(lines: MplsLines, name: str) -> PeriodicTimer:
 
 def _summary(lines: MplsLines) -> SignallingSummary:
     lines.take("Signalling Summary:")
-    lsp = lines.take(r"LSP Tunnels Process:\s+(\w+)")
-    listener = lines.take(r"Passive LSP Listener:\s+(\w+)")
-    rsvp = lines.take(r"RSVP Process:\s+(\w+)")
-    forwarding = lines.take(r"Forwarding:\s+(\w+)")
+    lsp = lines.take(r"LSP Tunnels Process:\s+(.+)")
+    listener = lines.take(r"Passive LSP Listener:\s+(.+)")
+    rsvp = lines.take(r"RSVP Process:\s+(.+)")
+    forwarding = lines.take(r"Forwarding:\s+(.+)")
     lines.take("auto-tunnel:")
     auto = lines.take(r"p2p\s+(\w+) \((\d+)\), id-range:(\d+-\d+)")
     reopt = _timer(lines, "Periodic reoptimization:")
@@ -139,14 +139,14 @@ def _tunnels(lines: MplsLines) -> dict[TunnelName, dict[DestinationAddress, Tunn
             destinations = tunnels.setdefault(row[1], {})
             if row[2] in destinations:
                 raise ValueError(f"Duplicate tunnel: {row[0]}")
-            tunnel = Tunnel(
-                down_interface=canonical_interface_name(row[4], os=OS.CISCO_IOSXE),
-                state=row[5],
-                prot=row[6],
-            )
-            if row[3] != "-":
+            tunnel = Tunnel(state=row[5], prot=row[6])
+            if row[3] not in {"-", "unknown"}:
                 tunnel["up_interface"] = canonical_interface_name(
                     row[3], os=OS.CISCO_IOSXE
+                )
+            if row[4] not in {"-", "unknown"}:
+                tunnel["down_interface"] = canonical_interface_name(
+                    row[4], os=OS.CISCO_IOSXE
                 )
             destinations[row[2]] = tunnel
     return tunnels

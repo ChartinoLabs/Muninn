@@ -49,6 +49,7 @@ class Source(TypedDict):
     direction: str
     mode: NotRequired[str]
     enabled: NotRequired[str]
+    enabled_by: NotRequired[list[str]]
     hello_interval_ms: NotRequired[int]
     transport_address: NotRequired[str]
     peers: NotRequired[dict[LdpPeerId, Peer]]
@@ -58,7 +59,7 @@ class Source(TypedDict):
 class Discovery(TypedDict):
     """Discovery sources for one local LDP identifier."""
 
-    interfaces: dict[InterfaceName, Source]
+    interfaces: NotRequired[dict[InterfaceName, Source]]
     targeted_hellos: NotRequired[dict[SourceAddress, dict[TargetAddress, Source]]]
 
 
@@ -83,10 +84,12 @@ def _peer(lines: MplsLines, protocol: str) -> Peer:
         peer["local_hold_time_seconds"] = int(hold[2])
         peer["peer_hold_time_seconds"] = int(hold[3])
         peer["reachable_via"] = lines.take(rf"Reachable via ({IPV4_PREFIX})")[1]
-        password = lines.take(r"Password: ((?:not )?required), none, (in use)")
+        password = lines.take(r"Password: ((?:not )?required), ([^,]+), (.+)")
         peer["password"] = LdpPassword(
-            required=password[1] == "required", status=password[2]
+            required=password[1] == "required", status=password[3]
         )
+        if password[2] != "none":
+            peer["password"]["source"] = password[2]
     return peer
 
 
@@ -94,9 +97,13 @@ def _source(lines: MplsLines, protocol: str, direction: str) -> Source:
     source = Source(protocol=protocol, direction=direction)
     if enabled := lines.accept(r"Enabled: (.+)"):
         source["enabled"] = enabled[1]
-        hello = lines.take(
-            rf"Hello interval: (\d+) ms; Transport IP addr: ({IPV4_ADDRESS})"
-        )
+    if enabled_by := lines.accept(r"Enabled by: (.+)"):
+        source["enabled_by"] = [
+            name.strip() for name in enabled_by[1].split(",") if name.strip()
+        ]
+    if hello := lines.accept(
+        rf"Hello interval: (\d+) ms; Transport IP addr: ({IPV4_ADDRESS})"
+    ):
         source["hello_interval_ms"] = int(hello[1])
         source["transport_address"] = hello[2]
     while row := lines.accept(rf"(LDP|TDP) Id:\s*({LDP_ID})"):
@@ -109,19 +116,25 @@ def _source(lines: MplsLines, protocol: str, direction: str) -> Source:
     return source
 
 
-def _discovery(lines: MplsLines) -> Discovery:
-    lines.take("Discovery Sources:")
-    lines.take("Interfaces:")
-    entry = Discovery(interfaces={})
+def _interfaces(lines: MplsLines) -> dict[str, Source]:
+    interfaces: dict[str, Source] = {}
     while row := lines.accept(_INTERFACE):
         name = canonical_interface_name(row[1], os=OS.CISCO_IOSXE)
-        if name in entry["interfaces"]:
+        if name in interfaces:
             raise ValueError(f"Duplicate discovery interface: {row[0]}")
-        entry["interfaces"][name] = _source(lines, row[2], row[3])
-    if not entry["interfaces"]:
+        interfaces[name] = _source(lines, row[2], row[3])
+    if not interfaces:
         raise ValueError(
             f"Expected discovery interface at {lines.line or 'end of output'}"
         )
+    return interfaces
+
+
+def _discovery(lines: MplsLines) -> Discovery:
+    lines.take("Discovery Sources:")
+    entry: Discovery = {}
+    if lines.accept("Interfaces:"):
+        entry["interfaces"] = _interfaces(lines)
     if lines.accept("Targeted Hellos:"):
         targets = entry["targeted_hellos"] = {}
         while row := lines.accept(_TARGET):

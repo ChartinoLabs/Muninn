@@ -42,7 +42,7 @@ class TunnelWithNulls(TypedDict):
     """Interfaces and state of a P2P tunnel."""
 
     up_interface: str | None
-    down_interface: str
+    down_interface: str | None
     state: str
     prot: str
 

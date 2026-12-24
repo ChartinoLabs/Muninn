@@ -10,6 +10,7 @@ class SshSettingsWithNulls(TypedDict):
     """SSH port and algorithms in CLI order."""
 
     port: int | None
+    trustpoint: str | None
     hostkey_algorithms: list[str] | None
     encryption_algorithms: list[str] | None
     mac_algorithms: list[str] | None

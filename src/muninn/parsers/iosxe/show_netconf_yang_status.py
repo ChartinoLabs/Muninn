@@ -19,6 +19,7 @@ class SshSettings(TypedDict):
     """SSH port and algorithms in CLI order."""
 
     port: NotRequired[int]
+    trustpoint: NotRequired[str]
     hostkey_algorithms: NotRequired[list[str]]
     encryption_algorithms: NotRequired[list[str]]
     mac_algorithms: NotRequired[list[str]]
@@ -36,7 +37,8 @@ class ShowNetconfYangStatusResult(TypedDict):
 
 
 _SETTING = re.compile(
-    r"netconf-yang(?: (candidate-datastore|side-effect-sync|turbocli))?:\s+(.+)"
+    r"netconf-yang(?: (candidate-datastore|side-effect-sync|turbocli"
+    r"|ssh trustpoint))?:\s+(.+)"
 )
 _ALGORITHMS = re.compile(
     r"netconf-yang ssh (hostkey|encryption|MAC|KEX) algorithms:\s*(.*)"
@@ -97,6 +99,8 @@ def _ssh(settings: dict[str, str]) -> SshSettings:
     ssh = SshSettings()
     if "port" in settings:
         ssh["port"] = int(settings["port"])
+    if settings.get("ssh trustpoint", "None") != "None":
+        ssh["trustpoint"] = settings["ssh trustpoint"]
     if "hostkey" in settings:
         ssh["hostkey_algorithms"] = settings["hostkey"].split(",")
     if "encryption" in settings:

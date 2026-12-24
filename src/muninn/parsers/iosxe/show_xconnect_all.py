@@ -27,6 +27,8 @@ class Segment(TypedDict):
     state: str
     interface: NotRequired[str]
     dlci: NotRequired[int]
+    vlan: NotRequired[int]
+    circuit_id: NotRequired[int]
     encapsulation: NotRequired[str]
     peer: NotRequired[str]
     vc_id: NotRequired[int]
@@ -54,15 +56,19 @@ _ROW = re.compile(
 
 
 def _circuit(kind: str, endpoint: str, encapsulation: str, state: str) -> Segment:
-    interface, _, dlci = endpoint.partition(":")
+    interface, _, number = endpoint.partition(":")
     segment = Segment(
         type=kind,
         state=state,
         encapsulation=encapsulation,
         interface=canonical_interface_name(interface, os=OS.CISCO_IOSXE),
     )
-    if dlci:
-        segment["dlci"] = int(dlci)
+    if number and "DLCI" in encapsulation:
+        segment["dlci"] = int(number)
+    elif number and "VLAN" in encapsulation:
+        segment["vlan"] = int(number)
+    elif number:
+        segment["circuit_id"] = int(number)
     return segment
 
 

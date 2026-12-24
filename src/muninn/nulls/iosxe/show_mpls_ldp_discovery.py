@@ -36,6 +36,7 @@ class SourceWithNulls(TypedDict):
     direction: str
     mode: str | None
     enabled: str | None
+    enabled_by: list[str] | None
     hello_interval_ms: int | None
     transport_address: str | None
     peers: (
@@ -56,7 +57,9 @@ class SourceWithNulls(TypedDict):
 class DiscoveryWithNulls(TypedDict):
     """Discovery sources for one local LDP identifier."""
 
-    interfaces: dict[Annotated[str, SchemaDoc(text="Interface name.")], SourceWithNulls]
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], SourceWithNulls] | None
+    )
     targeted_hellos: (
         dict[
             Annotated[str, SchemaDoc(text="Source IP address.")],

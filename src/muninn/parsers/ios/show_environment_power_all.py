@@ -72,7 +72,7 @@ _ROW_PATTERN = re.compile(
     r"(\S+(?: \S+)*)\s{2,}"
     r"(\S+)\s+"
     r"(\S+)\s+"
-    r"(\d+(?:/\d+)?)\s*$"
+    r"(\d+(?:/\d+)?|(?i:unknown|n/a))\s*$"
 )
 
 
@@ -118,7 +118,7 @@ def _stack_supply(match: re.Match[str]) -> PowerSupplyEntry:
         entry["poe_pwr"] = poe
     if "/" in watts:
         entry["watts_pair"] = [int(value) for value in watts.split("/")]
-    else:
+    elif watts.isdecimal():
         entry["watts"] = int(watts)
     return entry
 

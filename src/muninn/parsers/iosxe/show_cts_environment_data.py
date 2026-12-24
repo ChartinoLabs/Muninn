@@ -56,6 +56,9 @@ class ShowCtsEnvironmentDataResult(TypedDict):
     refreshes_in: NotRequired[str]
     cache_data_applied: NotRequired[str]
     state_machine: NotRequired[str]
+    environment_data: NotRequired[str]
+    retry_timer_seconds: NotRequired[int]
+    retry_timer: NotRequired[str]
 
 
 def _servers(lines: Lines) -> ServerList:
@@ -100,6 +103,9 @@ def _timers(lines: Lines, result: ShowCtsEnvironmentDataResult) -> None:
         result["cache_data_applied"] = cache
     if state := lines.value("State Machine is (.+)"):
         result["state_machine"] = state
+    if retry := lines.take(r"Retry_timer \((\d+) secs\) is (.+)"):
+        result["retry_timer_seconds"] = int(retry[1])
+        result["retry_timer"] = retry[2]
 
 
 @register(OS.CISCO_IOSXE, "show cts environment-data")
@@ -134,6 +140,8 @@ class ShowCtsEnvironmentDataParser(
                     raise ValueError(f"Duplicate security group: {group[0]}")
                 names[group[1]] = group[2]
             result["security_group_names"] = names
+        if data := lines.take("Environment data is (.+)"):
+            result["environment_data"] = data[1]
         _timers(lines, result)
         lines.finish()
         return result
