@@ -23,6 +23,10 @@ class TrustCodeModel(MuninnModel):
     role: str
     pid: str
     installed_on: str
+    valid_on: str | None = None
+    expired_on: str | None = None
+    trust_code_type: str | None = None
+    attributes: str | None = None
 
 
 class CpuLoadModel(MuninnModel):
@@ -182,6 +186,7 @@ class ShowLicenseAllModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="Product serial number.")], TrustCodeModel]
         | None
     ) = None
+    trust_code_installed_on: str | None = None
     registration: (
         dict[
             Annotated[
@@ -231,9 +236,18 @@ class ShowLicenseAllModel(MuninnModel):
         ]
         | None
     ) = None
-    license_usage: dict[
-        Annotated[str, SchemaDoc(text="License entitlement tag.")], LicenseModel
-    ]
+    license_usage: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="License entitlement tag, or the license name when the heading is only a name in parentheses."
+                ),
+            ],
+            LicenseModel,
+        ]
+        | None
+    ) = None
     product_information: ShowLicenseUdiResultModel
     agent_version: str
     license_reservation: str | None = None

@@ -37,6 +37,10 @@ class TrustCode(TypedDict):
     role: str
     pid: str
     installed_on: str
+    valid_on: NotRequired[str]
+    expired_on: NotRequired[str]
+    trust_code_type: NotRequired[str]
+    attributes: NotRequired[str]
 
 
 class ReportingRequirement(TypedDict):
@@ -61,6 +65,7 @@ class LicenseStatusSections(TypedDict):
         dict[LicenseCategory, dict[RequirementName, ReportingRequirement]]
     ]
     trust_code_installed: NotRequired[dict[SerialNumber, TrustCode]]
+    trust_code_installed_on: NotRequired[str]
     registration: NotRequired[dict[LicenseField, str]]
     license_authorization: NotRequired[dict[LicenseField, str]]
     license_conversion: NotRequired[dict[LicenseField, str]]
@@ -73,9 +78,11 @@ class ShowLicenseStatusResult(LicenseStatusSections):
     usage_reporting: NotRequired[dict[LicenseField, str]]
 
 
+# Printed under "Proxy:" when a proxy is set.
+_PROXY_LABELS = ("Address", "Port", "Username", "Password")
 _SECTIONS = {
     "Utility": ("Status",),
-    "Smart Licensing Using Policy": ("Status",),
+    "Smart Licensing Using Policy": ("Status", "Reporting Mode"),
     "Account Information": ("Smart Account", "Virtual Account"),
     "Data Privacy": (
         "Sending Hostname",
@@ -83,7 +90,7 @@ _SECTIONS = {
         "Smart Licensing hostname privacy",
         "Version privacy",
     ),
-    "Transport": ("Type", "Cslu address", "Proxy", "VRF"),
+    "Transport": ("Type", "URL", "Cslu address", "Proxy", *_PROXY_LABELS, "VRF"),
     "Policy": (
         "Policy in use",
         "Policy name",
@@ -102,7 +109,13 @@ _SECTIONS = {
         "Last report push",
         "Last report file write",
     ),
-    "Trust Code Installed": ("Active", "Standby", "Member"),
+    "Trust Code Installed": (
+        "Active",
+        "Standby",
+        "Member",
+        "Trust Code Type",
+        "Attributes",
+    ),
     "Registration": (
         "Status",
         "Smart Account",
@@ -127,23 +140,67 @@ _SECTIONS = {
     ),
     "Export Authorization Key": ("Features Authorized",),
 }
-_TRUST = re.compile(r"(\S+): PID:([^,]+),SN:(\S+)\nINSTALLED on (.+)")
+_TRUST_DEVICE = re.compile(r"(\S+): PID:([^,]+),SN:(\S+)")
+_TRUST_DATES = re.compile(r"INSTALLED on (\S+(?: \S+)*)(?:\s{2,}Valid on (.+))?")
+# Trust Code Installed: Dec 03 08:23:45 2021 UTC
+# Trust Code Installed:    Trust Code Type: CSSM
+_TRUST_LINE = re.compile(r"Trust Code Installed:\s+(.+)")
 _PLACEHOLDERS = {"<empty>", "<none>", "None"}
+
+
+def _trust_detail(line: str, code: TrustCode) -> None:
+    """Read a line that follows the installation date of a trust code."""
+    if line.startswith("Expired on "):
+        code["expired_on"] = line.removeprefix("Expired on ")
+        return
+    label, _, value = line.partition(":")
+    value = value.strip()
+    if value in _PLACEHOLDERS:
+        return
+    if label == "Trust Code Type":
+        code["trust_code_type"] = value
+    elif label == "Attributes":
+        code["attributes"] = value
 
 
 def _trust_codes(lines: list[str]) -> dict[str, TrustCode]:
     codes: dict[str, TrustCode] = {}
-    for index in range(0, len(lines), 2):
-        match = _TRUST.fullmatch("\n".join(lines[index : index + 2]))
-        if not match:
-            msg = f"Invalid trust code: {lines[index]}"
+    device: tuple[str, ...] = ()
+    code: TrustCode | None = None
+    for line in lines:
+        dates = _TRUST_DATES.fullmatch(line)
+        if bool(device) != bool(dates):
+            msg = f"Invalid trust code: {line}"
             raise ValueError(msg)
-        role, pid, serial, installed = match.groups()
-        if serial in codes:
-            msg = f"Duplicate trust code for {serial}"
-            raise ValueError(msg)
-        codes[serial] = TrustCode(role=role, pid=pid, installed_on=installed)
+        if dates:
+            role, pid, serial = device
+            code = codes[serial] = TrustCode(role=role, pid=pid, installed_on=dates[1])
+            if dates[2]:
+                code["valid_on"] = dates[2]
+            device = ()
+        elif match := _TRUST_DEVICE.fullmatch(line):
+            device = match.groups()
+            if device[2] in codes:
+                msg = f"Duplicate trust code for {device[2]}"
+                raise ValueError(msg)
+        elif code:
+            _trust_detail(line, code)
+    if device:
+        msg = f"Missing installation date for {device[2]}"
+        raise ValueError(msg)
     return codes
+
+
+def _transport(lines: list[str]) -> list[str]:
+    """Name each proxy setting after its heading, as in `Proxy Address`."""
+    named: list[str] = []
+    for line in lines:
+        if line.partition(":")[0] in _PROXY_LABELS:
+            if named and named[-1] == "Proxy:":
+                named.pop()
+            line = f"Proxy {line}"
+        named.append(line)
+    return named
 
 
 def _fields(lines: list[str]) -> dict[str, str]:
@@ -220,7 +277,7 @@ def _parse_section(
     elif name == "Policy":
         _parse_policy(lines, result)
     else:
-        fields = _fields(lines)
+        fields = _fields(_transport(lines) if name == "Transport" else lines)
         if fields:
             key = name.lower().replace(" ", "_")
             if name in {"Miscellaneous", "Export Authorization Key"}:
@@ -240,6 +297,19 @@ def _parse_header(line: str, result: ShowLicenseStatusResult) -> None:
             return
 
 
+def _parse_trust_line(
+    value: str, sections: dict[str, list[str]], result: ShowLicenseStatusResult
+) -> str:
+    """Read the value beside the trust code heading. Returns the section it starts."""
+    if value.startswith("Trust Code Type:"):
+        # Each device below prints its own type.
+        sections["Trust Code Installed"] = []
+        return "Trust Code Installed"
+    if value not in _PLACEHOLDERS:
+        result["trust_code_installed_on"] = value
+    return ""
+
+
 def _is_section_data(section: str, line: str) -> bool:
     label, sep, _ = line.partition(":")
     if sep and label in _SECTIONS[section]:
@@ -247,7 +317,7 @@ def _is_section_data(section: str, line: str) -> bool:
     if section == "Policy":
         return line.endswith(" Attributes:")
     if section == "Trust Code Installed":
-        return line.startswith("INSTALLED on ")
+        return line.startswith(("INSTALLED on ", "Expired on "))
     return line in {"Not Configured", "<none>"}
 
 
@@ -274,6 +344,8 @@ class ShowLicenseStatusParser(
                     raise ValueError(msg)
                 current = name
                 sections[name] = []
+            elif match := _TRUST_LINE.fullmatch(line):
+                current = _parse_trust_line(match[1], sections, result)
             elif not current:
                 _parse_header(line, result)
             elif _is_section_data(current, line):
