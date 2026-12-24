@@ -18,7 +18,8 @@ class ShowSdwanVersionResult(TypedDict):
     version: str
 
 
-_VERSION_RE = re.compile(r"^[\d.]+\d$")
+# 10.145.1.0.214 or 17.15.04c.0.107
+_VERSION_RE = re.compile(r"^\d+(?:\.\w+)+$")
 
 
 def _extract_version_line(lines: list[str]) -> str | None:

@@ -1,9 +1,11 @@
 """Whole replies captured from devices where the feature has nothing to report.
 
-IOS: IOSv 15.9(3)M8. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
+IOS: IOSv 15.9(3)M8, except the multicast routes, from an
+IOSvL2 switch. IOS-XR: XRv 9000 7.11.1. IOS-XE: C8000V 17.15.1a, except the
 NVE headings, whose release and blank lines were not recorded, the switch tables,
-whose release was not recorded, and the static-route tracker heading, from an SD-WAN
-edge on 17.15.4c.
+whose release was not recorded, and the tracker headings and multicast, MPLS, EVPN, VRRP
+and HSRP delay replies, from an SD-WAN edge on 17.15.4c. IGMP snooping groups and
+table maps: Catalyst 9000v 17.18.2.
 """
 
 import time
@@ -13,6 +15,147 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "ios",
+        "show ip mroute",
+        EmptyOutputError,
+        "IP Multicast Forwarding is not enabled.\n"
+        "IP Multicast Routing Table\n"
+        "Flags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, C - Co"
+        "nnected,\n"
+        "       L - Local, P - Pruned, R - RP-bit set, F - Register flag,\n"
+        "       T - SPT-bit set, J - Join SPT, M - MSDP created entry, E - Ex"
+        "tranet,\n"
+        "       X - Proxy Join Timer Running, A - Candidate for MSDP Advertis"
+        "ement,\n"
+        "       U - URD, I - Received Source Specific Host Report, \n"
+        "       Z - Multicast Tunnel, z - MDT-data group sender, \n"
+        "       Y - Joined MDT-data group, y - Sending to MDT-data group, \n"
+        "       G - Received BGP C-Mroute, g - Sent BGP C-Mroute, \n"
+        "       N - Received BGP Shared-Tree Prune, n - BGP C-Mroute suppress"
+        "ed, \n"
+        "       Q - Received BGP S-A Route, q - Sent BGP S-A Route, \n"
+        "       V - RD & Vector, v - Vector, p - PIM Joins on route, \n"
+        "       x - VxLAN group\n"
+        "Outgoing interface flags: H - Hardware switched, A - Assert winner, "
+        "p - PIM Join\n"
+        " Timers: Uptime/Expires\n"
+        " Interface state: Interface, Next-Hop or VCD, State/Mode\n",
+    ),
+    (
+        "ios-xe",
+        "show ip igmp snooping groups",
+        EmptyOutputError,
+        "Flags: I -- IGMP snooping, S -- Static, E -- EVPN sync\n"
+        "\n"
+        "Vlan      Group                    Type        Version     Port List"
+        "\n"
+        "--------------------------------------------------------------------"
+        "---\n",
+    ),
+    (
+        "ios-xe",
+        "show table-map",
+        EmptyOutputError,
+        "No table maps configured.\n",
+    ),
+    (
+        "ios-xe",
+        "show ip mroute",
+        EmptyOutputError,
+        "IP Multicast Routing Table\n"
+        "Flags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, C - Co"
+        "nnected,\n"
+        "       L - Local, P - Pruned, R - RP-bit set, F - Register flag,\n"
+        "       T - SPT-bit set, J - Join SPT, M - MSDP created entry, E - Ex"
+        "tranet,\n"
+        "       X - Proxy Join Timer Running, A - Candidate for MSDP Advertis"
+        "ement,\n"
+        "       U - URD, I - Received Source Specific Host Report, \n"
+        "       Z - Multicast Tunnel, z - MDT-data group sender, \n"
+        "       Y - Joined MDT-data group, y - Sending to MDT-data group, \n"
+        "       G - Received BGP C-Mroute, g - Sent BGP C-Mroute, \n"
+        "       N - Received BGP Shared-Tree Prune, n - BGP C-Mroute suppress"
+        "ed, \n"
+        "       Q - Received BGP S-A Route, q - Sent BGP S-A Route, \n"
+        "       V - RD & Vector, v - Vector, p - PIM Joins on route, \n"
+        "       x - VxLAN group, c - PFP-SA cache created entry, \n"
+        "       * - determined by Assert, # - iif-starg configured on rpf int"
+        "f, \n"
+        "       e - encap-helper tunnel flag, l - LISP decap ref count contri"
+        "butor\n"
+        "Outgoing interface flags: H - Hardware switched, A - Assert winner, "
+        "p - PIM Join\n"
+        "                          t - LISP transit group\n"
+        " Timers: Uptime/Expires\n"
+        " Interface state: Interface, Next-Hop or VCD, State/Mode\n"
+        "\n"
+        "IP Multicast Forwarding is not enabled.\n",
+    ),
+    (
+        "ios-xe",
+        "show ip mfib",
+        EmptyOutputError,
+        "IPv4 Multicast Default Forwarding Table not found\n",
+    ),
+    (
+        "ios-xe",
+        "show ip igmp groups",
+        EmptyOutputError,
+        "IGMP Connected Group Membership\n"
+        "Group Address    Interface                Uptime    Expires   Last R"
+        "eporter   Group Accounted\n",
+    ),
+    (
+        "ios-xe",
+        "show ip msdp sa-cache",
+        EmptyOutputError,
+        "MSDP Source-Active Cache - 0 entries\n",
+    ),
+    (
+        "ios-xe",
+        "show mpls forwarding-table",
+        FeatureNotEnabledError,
+        "no MPLS apps enabled or MPLS not enabled on any interfaces\n",
+    ),
+    (
+        "ios-xe",
+        "show l2vpn evpn mac",
+        EmptyOutputError,
+        "MAC Address    EVI   BD    ESI                      Ether Tag  Next "
+        "Hop(s)\n"
+        "-------------- ----- ----- ------------------------ ---------- -----"
+        "----------\n",
+    ),
+    (
+        "ios-xe",
+        "show l2vpn evpn mac ip",
+        EmptyOutputError,
+        "IP Address                              EVI   BD    MAC Address    N"
+        "ext Hop(s)\n"
+        "--------------------------------------- ----- ----- -------------- -"
+        "----------\n",
+    ),
+    (
+        "ios-xe",
+        "show vrrp brief",
+        EmptyOutputError,
+        "  Interface          Grp  A-F Pri  Time Own Pre State   Master addr/"
+        "Group addr\n",
+    ),
+    (
+        "ios-xe",
+        "show standby delay",
+        EmptyOutputError,
+        "Interface          Minimum Reload\n",
+    ),
+    (
+        "ios-xe",
+        "show endpoint-tracker records",
+        EmptyOutputError,
+        "Record Name                      Endpoint                           "
+        "   EndPoint Type Threshold(ms) Multiplier Interval(s) Tracker-Type\n",
+    ),
     (
         "ios-xr",
         "show evpn ethernet-segment carving detail",
