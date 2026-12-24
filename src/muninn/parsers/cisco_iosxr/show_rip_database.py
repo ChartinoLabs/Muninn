@@ -110,9 +110,7 @@ class ShowRipDatabaseParser(BaseParser[Result, "ResultWithNulls"]):
                 if current is None:
                     raise ValueError(line)
                 _path(current, line)
-        if (
-            not routes and "Routes held in RIP's topology database:" not in output
-        ) or not all(routes.values()):
+        if not routes or not all(routes.values()):
             raise ValueError("Missing RIP database or route data")
         return {"routes": routes}
 

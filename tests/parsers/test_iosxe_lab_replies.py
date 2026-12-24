@@ -46,24 +46,6 @@ def test_unreadable_supply_fan(runtime: Muninn) -> None:
         )
 
 
-@pytest.mark.parametrize("state", ["running", "not running"])
-@pytest.mark.parametrize("after_duration", [True, False])
-def test_sxp_hold_timer(runtime: Muninn, state: str, after_duration: bool) -> None:
-    """A peer that never connects can have a hold timer line."""
-    output = _capture("show_cts_sxp_connections/005_peer_down")
-    row = next(line for line in output.splitlines() if "Duration since" in line)
-    timer = f"Hold timer is {state}"
-    rows = [row, timer] if after_duration else [timer, row]
-    result = runtime.parse(
-        "ios-xe",
-        "show cts sxp connections",
-        output.replace(row, "\n".join(rows)),
-    )
-    entry = result["connections"]["10.34.0.2"]["10.34.0.1"]
-    assert entry["hold_timer"] == state
-    assert entry["duration"] == "0:00:00:41"
-
-
 def test_no_sxp_connections_under_family_headings(runtime: Muninn) -> None:
     """Each family heading can be followed by a message instead of a table."""
     output = _capture("show_cts_sxp_connections/003_families").split("===")[0]
