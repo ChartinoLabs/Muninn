@@ -9,6 +9,11 @@
         "required": false,
         "description": null
       },
+      "vlan_switches": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
       "bridge_domains": {
         "type": "int",
         "required": false,
@@ -20,6 +25,26 @@
         "description": null
       },
       "shutdown": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "partially_programmed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "default": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pbb_edge": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pbb_core": {
         "type": "int",
         "required": false,
         "description": null
@@ -42,6 +67,26 @@
               "type": "int",
               "required": true,
               "description": null
+            },
+            "standby": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "partially_programmed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "other_state": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unresolved": {
+              "type": "int",
+              "required": false,
+              "description": null
             }
           }
         },
@@ -49,6 +94,22 @@
         "description": null
       },
       "pws": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": false,
+        "description": null
+      },
+      "p2mp_pws": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": false,
+        "description": null
+      },
+      "vnis": {
         "type": {
           "type": "ref",
           "name": "Counts"
@@ -76,6 +137,46 @@
           "total": 1,
           "up": 1,
           "down": 0
+        }
+      }
+    },
+    {
+      "name": "No bridge domains, with a count wrapped over two lines",
+      "input": "Thu Dec 24 14:32:59.540 UTC\nNumber of groups: 0, VLAN switches: 0\nNumber of bridge-domains: 0, Up: 0, Shutdown: 0, Partially-\nprogrammed: 0\nDefault: 0, pbb-edge: 0, pbb-core: 0\nNumber of ACs: 0 Up: 0, Down: 0, Partially-programmed: 0\nNumber of PWs: 0 Up: 0, Down: 0, Standby: 0, Partially-programmed: 0\nNumber of P2MP PWs: 0, Up: 0, Down: 0, other-state: 0\nNumber of VNIs: 0, Up: 0, Down: 0, Unresolved: 0\n",
+      "expected": {
+        "groups": 0,
+        "vlan_switches": 0,
+        "bridge_domains": 0,
+        "up": 0,
+        "shutdown": 0,
+        "partially_programmed": 0,
+        "default": 0,
+        "pbb_edge": 0,
+        "pbb_core": 0,
+        "acs": {
+          "total": 0,
+          "up": 0,
+          "down": 0,
+          "partially_programmed": 0
+        },
+        "pws": {
+          "total": 0,
+          "up": 0,
+          "down": 0,
+          "standby": 0,
+          "partially_programmed": 0
+        },
+        "p2mp_pws": {
+          "total": 0,
+          "up": 0,
+          "down": 0,
+          "other_state": 0
+        },
+        "vnis": {
+          "total": 0,
+          "up": 0,
+          "down": 0,
+          "unresolved": 0
         }
       }
     }

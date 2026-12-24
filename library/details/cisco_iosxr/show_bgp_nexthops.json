@@ -1,0 +1,235 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp nexthops",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "processing": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Processing statistic, either `total`, `maximum` or `last_notification`.",
+                  "value": {
+                    "name": "Processing",
+                    "fields": {
+                      "received": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bestpaths_deleted": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bestpaths_changed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "time_spent_seconds": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "gateway_address_family": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "table_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "gateway_reference_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "gateway_af_bits": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nexthop_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "critical_trigger_delay_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "non_critical_trigger_delay_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nexthop_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rib_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "epe_table_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "epe_label_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "epe_downloaded_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "epe_standby_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nexthops": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Next-hop address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Routing table ID in hexadecimal, or `null` when the row does not print one.",
+                    "value": {
+                      "name": "Hop",
+                      "fields": {
+                        "status": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "notifications": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "last_rib_event": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "event_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "reference_count": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Next hops without an address family heading, with a row that only has a reference count",
+      "input": "Thu Dec 24 14:32:54.611 UTC\nTotal Nexthop Processing\n  Time Spent: 0.001 secs\n\nMaximum Nexthop Processing\n  Received: 21:36:12\n  Bestpaths Deleted: 0\n  Bestpaths Changed: 4\n  Time Spent: 0.000 secs\n\nLast Notification Processing\n  Received: 14:41:44\n  Time Spent: 0.000 secs\n\nGateway Address Family: IPv4 Unicast\nTable ID: 0xe0000000\nGateway Reference Count: 3\nGateway AF Bits : 0x4111\nNexthop Count: 2\nCritical Trigger Delay: 3000msec\nNon-critical Trigger Delay: 10000msec\n\nNexthop Version: 2, RIB version: 2\nEPE Table Version: 1, EPE Label version: 1\nEPE Downloaded Version: 1, EPE Standby Version: 0\n\nStatus codes: R/UR Reachable/Unreachable\n              C/NC Connected/Not-connected\n              L/NL Local/Non-local\n              PR   Pending Registration\n              I    Invalid (Policy drop)\nNext Hop        Status          Metric     Tbl-ID   Notf   LastRIBEvent      RefCount\n0.0.0.0                 1/3\n10.255.0.2      [R][NC][NL]         10   e0000000  17/0    14:41:44 (Cri)        1/12\n",
+      "expected": {
+        "address_families": {
+          "IPv4 Unicast": {
+            "processing": {
+              "total": {
+                "time_spent_seconds": 0.001
+              },
+              "maximum": {
+                "received": "21:36:12",
+                "bestpaths_deleted": 0,
+                "bestpaths_changed": 4,
+                "time_spent_seconds": 0.0
+              },
+              "last_notification": {
+                "received": "14:41:44",
+                "time_spent_seconds": 0.0
+              }
+            },
+            "gateway_address_family": "IPv4 Unicast",
+            "table_id": "0xe0000000",
+            "gateway_reference_count": 3,
+            "gateway_af_bits": "0x4111",
+            "nexthop_count": 2,
+            "critical_trigger_delay_ms": 3000,
+            "non_critical_trigger_delay_ms": 10000,
+            "nexthop_version": 2,
+            "rib_version": 2,
+            "epe_table_version": 1,
+            "epe_label_version": 1,
+            "epe_downloaded_version": 1,
+            "epe_standby_version": 0,
+            "nexthops": {
+              "0.0.0.0": {
+                "null": {
+                  "reference_count": "1/3"
+                }
+              },
+              "10.255.0.2": {
+                "e0000000": {
+                  "status": [
+                    "R",
+                    "NC",
+                    "NL"
+                  ],
+                  "metric": 10,
+                  "notifications": "17/0",
+                  "last_rib_event": "14:41:44",
+                  "event_type": "Cri",
+                  "reference_count": "1/12"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
