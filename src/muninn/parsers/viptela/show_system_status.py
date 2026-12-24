@@ -48,6 +48,9 @@ class Disk(TypedDict):
 class ShowSystemStatusResult(TypedDict):
     """Software, health, resource use and identity of the controller."""
 
+    controller_compatibility: NotRequired[str]
+    testbed_mode: NotRequired[str]
+    engineering_signed: NotRequired[bool]
     version: NotRequired[str]
     build: NotRequired[int]
     logging_to_host: NotRequired[bool]
@@ -63,6 +66,8 @@ class ShowSystemStatusResult(TypedDict):
     load_average: NotRequired[LoadAverage]
     processes_total: NotRequired[int]
     cpu_count: NotRequired[int]
+    cpu_control_count: NotRequired[int]
+    cpu_data_count: NotRequired[int]
     cpu_user_percent: NotRequired[float]
     cpu_system_percent: NotRequired[float]
     cpu_idle_percent: NotRequired[float]
@@ -129,6 +134,9 @@ def _processes(result: ShowSystemStatusResult, value: str) -> None:
 def _cpus(result: ShowSystemStatusResult, value: str) -> None:
     if (total := _total(value)) is not None:
         result["cpu_count"] = total
+    if match := re.search(r"(\d+) control,\s+(\d+) data", value):
+        result["cpu_control_count"] = int(match[1])
+        result["cpu_data_count"] = int(match[2])
 
 
 def _cpu_states(result: ShowSystemStatusResult, value: str) -> None:
@@ -153,6 +161,8 @@ def _build(result: ShowSystemStatusResult, value: str) -> None:
 
 
 _HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
+    "Controller Compatibility": lambda r, v: r.update(controller_compatibility=v),
+    "Testbed mode": lambda r, v: r.update(testbed_mode=v),
     "Version": lambda r, v: r.update(version=v),
     "Build": _build,
     "System state": _state,
@@ -194,13 +204,16 @@ def _property(result: ShowSystemStatusResult, label: str, value: str) -> None:
         handler(result, value)
 
 
+@register(OS.CISCO_IOSXE, "show sdwan system status")
 @register(OS.CISCO_VIPTELA, "show system status")
 class ShowSystemStatusParser(
     BaseParser[ShowSystemStatusResult, "ShowSystemStatusResultWithNulls"]
 ):
     """Read the version, state, uptime, CPU, memory, disks and identity."""
 
-    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {ParserTag.SYSTEM, ParserTag.SDWAN}
+    )
 
     @classmethod
     def parse(cls, output: str) -> ShowSystemStatusResult:
@@ -236,6 +249,8 @@ class ShowSystemStatusParser(
             elif (match := _BUFFERS_RE.match(line)) and "memory" in result:
                 result["memory"]["buffers_kb"] = int(match["buffers"])
                 result["memory"]["cache_kb"] = int(match["cache"])
+            elif match := re.match(r"Engineering Signed\s+(True|False)\b", line):
+                result["engineering_signed"] = match[1] == "True"
             elif match := _LABEL_RE.match(line):
                 _property(result, match["label"].strip(), match["value"])
         if "version" not in result and "personality" not in result:

@@ -40,6 +40,9 @@ class DiskWithNulls(TypedDict):
 class ShowSystemStatusResultWithNulls(TypedDict):
     """Software, health, resource use and identity of the controller."""
 
+    controller_compatibility: str | None
+    testbed_mode: str | None
+    engineering_signed: bool | None
     version: str | None
     build: int | None
     logging_to_host: bool | None
@@ -55,6 +58,8 @@ class ShowSystemStatusResultWithNulls(TypedDict):
     load_average: LoadAverageWithNulls | None
     processes_total: int | None
     cpu_count: int | None
+    cpu_control_count: int | None
+    cpu_data_count: int | None
     cpu_user_percent: float | None
     cpu_system_percent: float | None
     cpu_idle_percent: float | None

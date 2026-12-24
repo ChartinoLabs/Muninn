@@ -42,6 +42,9 @@ class DiskModel(MuninnModel):
 class ShowSystemStatusModel(MuninnModel):
     """Software, health, resource use and identity of the controller."""
 
+    controller_compatibility: str | None = None
+    testbed_mode: str | None = None
+    engineering_signed: bool | None = None
     version: str | None = None
     build: int | None = None
     logging_to_host: bool | None = None
@@ -57,6 +60,8 @@ class ShowSystemStatusModel(MuninnModel):
     load_average: LoadAverageModel | None = None
     processes_total: int | None = None
     cpu_count: int | None = None
+    cpu_control_count: int | None = None
+    cpu_data_count: int | None = None
     cpu_user_percent: float | None = None
     cpu_system_percent: float | None = None
     cpu_idle_percent: float | None = None
