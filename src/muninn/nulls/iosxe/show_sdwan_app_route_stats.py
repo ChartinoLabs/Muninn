@@ -27,8 +27,10 @@ class AppRouteStatsWithNulls(TypedDict):
     remote_system_ip: str | None
     sla_class_index: list[int] | None
     fallback_sla_class_index: list[int] | None
+    enhanced_app_route: str | None
+    sla_dampening_index: str | None
     app_probe_class_list: list[str] | None
-    mean_loss: int | None
+    mean_loss: float | None
     mean_latency: int | None
     mean_jitter: int | None
     intervals: (

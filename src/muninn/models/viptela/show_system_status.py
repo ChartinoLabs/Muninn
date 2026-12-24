@@ -32,7 +32,7 @@ class DiskModel(MuninnModel):
     """One file system from a usage table, sizes in MB."""
 
     section: str | None = None
-    filesystem: str
+    filesystem: str | None = None
     size_mb: int
     used_mb: int
     available_mb: int
@@ -57,6 +57,8 @@ class ShowSystemStatusModel(MuninnModel):
     boot_loader_version: str | None = None
     uptime: str | None = None
     current_time: str | None = None
+    hypervisor_type: str | None = None
+    cloud_hosted_instance: bool | None = None
     load_average: LoadAverageModel | None = None
     processes_total: int | None = None
     cpu_count: int | None = None
@@ -72,6 +74,7 @@ class ShowSystemStatusModel(MuninnModel):
     ) = None
     personality: str | None = None
     model_name: str | None = None
+    device_role: str | None = None
     services: list[str] | None = None
     vmanaged: bool | None = None
     commit_pending: bool | None = None

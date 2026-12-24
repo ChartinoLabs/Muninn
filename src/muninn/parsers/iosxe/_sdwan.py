@@ -5,6 +5,16 @@ from collections import deque
 
 from muninn.patterns import IPV4_ADDRESS_RE
 
+_PROGRESS = "Generating output, this might take time, please wait ..."
+
+
+def read_rows(output: str) -> deque[str]:
+    """Return the printed rows without blank lines or the leading progress message."""
+    rows = deque(line.strip() for line in output.splitlines() if line.strip())
+    if rows and rows[0] == _PROGRESS:
+        rows.popleft()
+    return rows
+
 
 def read_row(rows: deque[str], pattern: str) -> re.Match[str]:
     """Consume a complete row and identify unexpected or truncated records."""
@@ -69,6 +79,8 @@ def _convert(kind: str, value: str) -> object:
         return value
     if kind == "number" and value.isdecimal():
         return int(value)
+    if kind == "decimal" and re.fullmatch(r"\d+(?:\.\d+)?", value):
+        return float(value)
     if kind == "groups" and re.fullmatch(r"\[\s*\d+(?:[\s,]+\d+)*\s*\]", value):
         return [int(group) for group in re.findall(r"\d+", value)]
     if kind in {"csv", "indices"}:

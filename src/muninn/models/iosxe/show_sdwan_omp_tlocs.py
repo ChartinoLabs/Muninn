@@ -30,6 +30,10 @@ class TlocAttributesModel(MuninnModel):
     site_id: int | None = None
     overlay_id: int | None = None
     preference: int | None = None
+    device_group: str | None = None
+    region_id: str | None = None
+    mrf_route_originator: str | None = None
+    affinity_group: str | None = None
     tag: str | None = None
     stale: str | None = None
     weight: int | None = None
@@ -40,14 +44,29 @@ class TlocAttributesModel(MuninnModel):
     on_demand: int | None = None
     groups: list[int] | None = None
     bandwidth: int | None = None
+    bandwidth_dmin: int | None = None
+    bandwidth_down: int | None = None
+    bandwidth_dmax: int | None = None
+    adapt_qos_period: int | None = None
+    adapt_qos_up: int | None = None
     qos_group: str | None = None
     border: str | None = None
+    extended_ipsec_anti_replay: str | None = None
+    extended_ipsec_antireplay: str | None = None
+    ipv6_strict_control: int | None = None
+    gre_in_udp: str | None = None
+    eaar: str | None = None
+    management_gateway: str | None = None
+    management_region: str | None = None
+    site_type: str | None = None
     unknown_attr_len: int | None = None
 
 
 class TlocPathModel(MuninnModel):
-    """Status and attributes received from one peer."""
+    """Status and attributes of a path received from or advertised to one peer."""
 
+    tenant_id: int | None = None
+    tenant_name: str | None = None
     status: list[str] | None = None
     loss_reason: str | None = None
     lost_to_peer: str | None = None
@@ -56,9 +75,13 @@ class TlocPathModel(MuninnModel):
 
 
 class TlocModel(MuninnModel):
-    """TLOC with any received paths."""
+    """TLOC with any received and advertised paths."""
 
     received_from: (
+        dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], TlocPathModel]
+        | None
+    ) = None
+    advertised_to: (
         dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], TlocPathModel]
         | None
     ) = None

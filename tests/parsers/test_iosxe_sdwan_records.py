@@ -107,3 +107,25 @@ def test_wrapped_lists(runtime: Muninn) -> None:
     stats = paths["public-internet"]["biz-internet"]
     assert stats["sla_class_index"] == [0, 1]
     assert "intervals" not in stats
+
+
+def test_control_summary_table(runtime: Muninn) -> None:
+    """Read every instance of the table layout and reject other rows."""
+    command = "show sdwan control summary"
+    output = (
+        Path(__file__).parent
+        / "iosxe/show_sdwan_control_summary/002_lab_edge1_table/input.txt"
+    ).read_text()
+    result = runtime.parse(OS.CISCO_IOSXE, command, output + "\n1  2  1  2  3")
+    assert result["control_summary"] == {
+        "0": {"vbond_counts": 1, "vmanage_counts": 0, "vsmart_counts": 1},
+        "1": {
+            "vbond_counts": 2,
+            "vmanage_counts": 1,
+            "vsmart_counts": 2,
+            "valid_controller_counts": 3,
+        },
+    }
+    for row, message in (("bad row", "bad row"), ("0  1  0  1  -", "Duplicate")):
+        with pytest.raises(ParseError, match=message):
+            runtime.parse(OS.CISCO_IOSXE, command, output + "\n" + row)

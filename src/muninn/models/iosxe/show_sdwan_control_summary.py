@@ -18,14 +18,14 @@ class ControlCountsModel(MuninnModel):
     vbond_counts: int
     vmanage_counts: int
     vsmart_counts: int
+    valid_controller_counts: int | None = None
 
 
 class ShowSdwanControlSummaryModel(MuninnModel):
-    """Control summaries keyed by the printed identifier."""
+    """Control summaries keyed by instance."""
 
     control_summary: dict[
-        Annotated[str, SchemaDoc(text="Identifier printed after control summary.")],
-        ControlCountsModel,
+        Annotated[str, SchemaDoc(text="Control instance number.")], ControlCountsModel
     ]
 
     @classmethod
