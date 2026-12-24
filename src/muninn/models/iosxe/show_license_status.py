@@ -148,6 +148,18 @@ class ShowLicenseStatusModel(MuninnModel):
         ]
         | None
     ) = None
+    license_conversion: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Licensing field label in lowercase with words separated by underscores."
+                ),
+            ],
+            str,
+        ]
+        | None
+    ) = None
     load: str | None = None
     usage_reporting: (
         dict[

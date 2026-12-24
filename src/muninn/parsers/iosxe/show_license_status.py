@@ -63,6 +63,7 @@ class LicenseStatusSections(TypedDict):
     trust_code_installed: NotRequired[dict[SerialNumber, TrustCode]]
     registration: NotRequired[dict[LicenseField, str]]
     license_authorization: NotRequired[dict[LicenseField, str]]
+    license_conversion: NotRequired[dict[LicenseField, str]]
 
 
 class ShowLicenseStatusResult(LicenseStatusSections):
@@ -117,6 +118,12 @@ _SECTIONS = {
         "Last Communication Attempt",
         "Next Communication Attempt",
         "Communication Deadline",
+    ),
+    "License Conversion": (
+        "Automatic Conversion Enabled",
+        "Status",
+        "Last Data Push",
+        "Last File Export",
     ),
     "Export Authorization Key": ("Features Authorized",),
 }

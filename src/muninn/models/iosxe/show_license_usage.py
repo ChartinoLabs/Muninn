@@ -22,7 +22,7 @@ class CpuLoadModel(MuninnModel):
 class LicenseModel(MuninnModel):
     """Usage for an entitlement."""
 
-    license: str
+    license: str | None = None
     description: str | None = None
     count: int | None = None
     version: str | None = None
@@ -41,7 +41,13 @@ class ShowLicenseUsageModel(MuninnModel):
     time_source: str | None = None
     authorization_status: str | None = None
     license_usage: dict[
-        Annotated[str, SchemaDoc(text="License entitlement tag.")], LicenseModel
+        Annotated[
+            str,
+            SchemaDoc(
+                text="License entitlement tag, or the license name when the heading is only a name in parentheses."
+            ),
+        ],
+        LicenseModel,
     ]
 
     @classmethod

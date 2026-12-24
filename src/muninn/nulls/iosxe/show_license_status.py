@@ -148,6 +148,18 @@ class ShowLicenseStatusResultWithNulls(TypedDict):
         ]
         | None
     )
+    license_conversion: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Licensing field label in lowercase with words separated by underscores."
+                ),
+            ],
+            str,
+        ]
+        | None
+    )
     load: str | None
     usage_reporting: (
         dict[

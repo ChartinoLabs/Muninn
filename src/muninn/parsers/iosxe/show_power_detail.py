@@ -1,7 +1,7 @@
 """Parser for 'show power' and 'show power detail' commands on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -9,10 +9,20 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
+from .show_environment_all import (
+    _PS_NOT_PRESENT,
+    _PS_ROW as _STACK_ROW,
+    _apply_ps_not_present,
+    _apply_ps_row,
+)
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_power_detail import ShowPowerDetailResultWithNulls
 
-SupplyLabel = Annotated[str, SchemaDoc("Power supply label, such as `PS1`.")]
+SupplyLabel = Annotated[
+    str,
+    SchemaDoc("Power supply label, such as `PS1`, or slot letter, such as `A`."),
+]
 FanTrayLabel = Annotated[str, SchemaDoc("Fan tray label, such as `FT1`.")]
 PowerUse = Annotated[
     str, SchemaDoc("Row of the power summary, such as `System Power` or `Total`.")
@@ -22,9 +32,14 @@ PowerUse = Annotated[
 class PowerSupplyEntry(TypedDict):
     """Schema for a single power supply entry."""
 
-    model_no: str
-    type: str
+    model_no: NotRequired[str]
+    type: NotRequired[str]
+    pid: NotRequired[str]
+    serial_number: NotRequired[str]
     status: str
+    system_power: NotRequired[str]
+    poe_power: NotRequired[str]
+    watts: NotRequired[int]
     capacity_watts: NotRequired[int]
     fan_state_0: NotRequired[str]
     fan_state_1: NotRequired[str]
@@ -100,7 +115,7 @@ _SUMMARY_HEADING = re.compile(r"\(in Watts\)\s+(Allocated\s+Consumed|Used)\s+Ava
 # System Power   0          660        0
 _SUMMARY_ROW = re.compile(r"(System Power|POE Power|Total)((?:\s+\d+){2,3})")
 
-# This table of supplies has only been seen without rows.
+# 1A  PWR-C1-1100WAC-P    XXXXXXXXXXX  OK              Good     Good     1100
 _STACK_TABLE = re.compile(r"SW\s+PID\s+Serial#\s+Status\s+Sys Pwr\s+PoE Pwr\s+Watts")
 
 _CAPACITY_PATTERN = re.compile(r"^(?P<watts>\d+)\s*W?$")
@@ -196,17 +211,34 @@ def _parse_summary(lines: list[str]) -> dict[str, PowerSummaryEntry]:
     return summary
 
 
-def _check_stack_table(lines: list[str]) -> None:
-    """Reject rows of the per-switch supply table instead of leaving them out."""
+def _parse_stack_table(lines: list[str]) -> dict[str, SwitchPowerDetail]:
+    """Read the supply table that names the switch and slot of each row.
+
+    `show environment all` prints the same table.
+    """
+    switches: dict[str, Any] = {}
     in_table = False
     for line in lines:
         if _STACK_TABLE.fullmatch(line):
             in_table = True
         elif in_table and not line:
-            return
+            break
         elif in_table and line.strip("- "):
-            msg = f"Unreadable power supply row: {line}"
-            raise ValueError(msg)
+            if m := _STACK_ROW.match(line):
+                _apply_ps_row(m, switches)
+            elif m := _PS_NOT_PRESENT.match(line):
+                _apply_ps_not_present(m, switches)
+            else:
+                msg = f"Unreadable power supply row: {line}"
+                raise ValueError(msg)
+    return switches
+
+
+def _parse_tables(lines: list[str], result: ShowPowerDetailResult) -> None:
+    if switches := _parse_stack_table(lines):
+        result["switches"] = switches
+    if summary := _parse_summary(lines):
+        result["power_summary"] = summary
 
 
 @register(OS.CISCO_IOSXE, "show power")
@@ -251,9 +283,7 @@ class ShowPowerDetailParser(
         result = ShowPowerDetailResult()
         section: SwitchPowerDetail = result
         lines = [line.strip() for line in output.splitlines()]
-        _check_stack_table(lines)
-        if summary := _parse_summary(lines):
-            result["power_summary"] = summary
+        _parse_tables(lines, result)
 
         for line in lines:
             if not line or _COMMAND_LINE.match(line) or _parse_redundancy(line, result):

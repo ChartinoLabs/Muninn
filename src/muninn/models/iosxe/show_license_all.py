@@ -37,7 +37,7 @@ class CpuLoadModel(MuninnModel):
 class LicenseModel(MuninnModel):
     """Usage for an entitlement."""
 
-    license: str
+    license: str | None = None
     description: str | None = None
     count: int | None = None
     version: str | None = None
@@ -195,6 +195,18 @@ class ShowLicenseAllModel(MuninnModel):
         | None
     ) = None
     license_authorization: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Licensing field label in lowercase with words separated by underscores."
+                ),
+            ],
+            str,
+        ]
+        | None
+    ) = None
+    license_conversion: (
         dict[
             Annotated[
                 str,

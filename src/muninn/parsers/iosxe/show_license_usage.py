@@ -15,13 +15,19 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_usage import ShowLicenseUsageResultWithNulls
 
 
-EntitlementTag = Annotated[str, SchemaDoc("License entitlement tag.")]
+EntitlementTag = Annotated[
+    str,
+    SchemaDoc(
+        "License entitlement tag, or the license name when the heading is only a name "
+        "in parentheses."
+    ),
+]
 
 
 class License(TypedDict):
     """Usage for an entitlement."""
 
-    license: str
+    license: NotRequired[str]
     description: NotRequired[str]
     count: NotRequired[int]
     version: NotRequired[str]
@@ -86,7 +92,7 @@ class ShowLicenseUsageParser(
     def parse(cls, output: str) -> ShowLicenseUsageResult:
         """Extract the reported values."""
         blocks = re.split(
-            r"(?m)^[ \t]*([^\s:()][^:\n()]*) \(([^()\n]+)\):[ \t]*\r?$", output
+            r"(?m)^[ \t]*(?:([^\s:()][^:\n()]*) )?\(([^()\n]+)\):[ \t]*\r?$", output
         )
         result = _header(blocks[0].splitlines())
         usage = result["license_usage"]
@@ -96,7 +102,8 @@ class ShowLicenseUsageParser(
             tag = tag.strip()
             if not tag or tag in usage or not fields:
                 raise ValueError(f"Invalid entitlement {tag}")
-            fields["license"] = name.strip()
+            if name:
+                fields["license"] = name.strip()
             usage[tag] = cast(License, fields)
         if not usage and not any(
             line.strip() == "No licenses in use" for line in blocks[0].splitlines()
