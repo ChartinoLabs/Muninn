@@ -1,0 +1,325 @@
+{
+  "os": "cisco_ios",
+  "command": "show vrrp all",
+  "schema": {
+    "name": "ShowVrrpResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "VrrpInterfaceEntry",
+            "fields": {
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRRP group number.",
+                  "value": {
+                    "name": "VrrpGroupContainer",
+                    "fields": {
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family or `IPv4` when the group heading omits it.",
+                          "value": {
+                            "name": "VrrpGroupEntry",
+                            "fields": {
+                              "state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "virtual_ip_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "virtual_mac_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "advertisement_interval_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "preemption": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "preemption_delay_min_secs": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "configured_priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_is_local": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_router_priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_advertisement_interval_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_down_interval_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_down_expires_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "master_advertisement_expires_msec": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "track_objects": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Tracked object number.",
+                                  "value": {
+                                    "name": "TrackObjectEntry",
+                                    "fields": {
+                                      "state": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "decrement": {
+                                        "type": "int",
+                                        "required": true,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "address_family": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "description": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "authentication": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "state_duration_secs": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "vrrs_group_name": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "state_change_reason": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Groups on several subinterfaces",
+      "input": "FastEthernet0/1 - Group 1  \n  State is Master  \n  Virtual IP address is 192.168.88.1\n  Virtual MAC address is 0000.5e00.0101\n  Advertisement interval is 1.000 sec\n  Preemption enabled\n  Priority is 110 \n    Track object 1 state Up decrement 10\n  Authentication MD5, key-string \"highavailability\"\n  Master Router is 192.168.88.2 (local), priority is 110 \n  Master Advertisement interval is 1.000 sec\n  Master Down interval is 3.570 sec\n\nFastEthernet0/1.2 - Group 2  \n  State is Master  \n  Virtual IP address is 10.0.2.1\n  Virtual MAC address is 0000.5e00.0102\n  Advertisement interval is 1.000 sec\n  Preemption enabled\n  Priority is 110 \n    Track object 1 state Up decrement 10\n  Master Router is 10.0.2.2 (local), priority is 110 \n  Master Advertisement interval is 1.000 sec\n  Master Down interval is 3.570 sec\n\nFastEthernet0/1.3 - Group 3  \n  State is Backup  \n  Virtual IP address is 10.0.3.1\n  Virtual MAC address is 0000.5e00.0103\n  Advertisement interval is 1.000 sec\n  Preemption enabled\n  Priority is 110 \n    Track object 1 state Up decrement 10\n  Master Router is 10.0.3.3, priority is 120 \n  Master Advertisement interval is 1.000 sec\n  Master Down interval is 3.570 sec (expires in 2.738 sec)\n\nFastEthernet0/1.4 - Group 4  \n  State is Init    \n  Virtual IP address is 10.0.4.1\n  Virtual MAC address is 0000.5e00.0104\n  Advertisement interval is 1.000 sec\n  Preemption enabled\n  Priority is 100 \n  Master Router is 10.0.4.3, priority is 120 \n  Master Advertisement interval is 1.000 sec\n  Master Down interval is 3.609 sec\n\nFastEthernet0/1.5 - Group 5  \n  State is Backup  \n  Virtual IP address is 10.0.5.1\n  Virtual MAC address is 0000.5e00.0105\n  Advertisement interval is 1.000 sec\n  Preemption enabled\n  Priority is 90  (cfgd 110)\n    Track object 2 state Down decrement 20\n  Master Router is 10.0.5.3, priority is 105 \n  Master Advertisement interval is 1.000 sec\n  Master Down interval is 3.570 sec (expires in 2.706 sec)\n",
+      "expected": {
+        "interfaces": {
+          "FastEthernet0/1": {
+            "groups": {
+              "1": {
+                "address_families": {
+                  "IPv4": {
+                    "state": "Master",
+                    "virtual_ip_address": "192.168.88.1",
+                    "virtual_mac_address": "0000.5e00.0101",
+                    "advertisement_interval_secs": 1.0,
+                    "preemption": "enabled",
+                    "priority": 110,
+                    "track_objects": {
+                      "1": {
+                        "state": "Up",
+                        "decrement": 10
+                      }
+                    },
+                    "authentication": "MD5, key-string \"highavailability\"",
+                    "master_router_ip": "192.168.88.2",
+                    "master_router_is_local": true,
+                    "master_router_priority": 110,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.57
+                  }
+                }
+              }
+            }
+          },
+          "FastEthernet0/1.2": {
+            "groups": {
+              "2": {
+                "address_families": {
+                  "IPv4": {
+                    "state": "Master",
+                    "virtual_ip_address": "10.0.2.1",
+                    "virtual_mac_address": "0000.5e00.0102",
+                    "advertisement_interval_secs": 1.0,
+                    "preemption": "enabled",
+                    "priority": 110,
+                    "track_objects": {
+                      "1": {
+                        "state": "Up",
+                        "decrement": 10
+                      }
+                    },
+                    "master_router_ip": "10.0.2.2",
+                    "master_router_is_local": true,
+                    "master_router_priority": 110,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.57
+                  }
+                }
+              }
+            }
+          },
+          "FastEthernet0/1.3": {
+            "groups": {
+              "3": {
+                "address_families": {
+                  "IPv4": {
+                    "state": "Backup",
+                    "virtual_ip_address": "10.0.3.1",
+                    "virtual_mac_address": "0000.5e00.0103",
+                    "advertisement_interval_secs": 1.0,
+                    "preemption": "enabled",
+                    "priority": 110,
+                    "track_objects": {
+                      "1": {
+                        "state": "Up",
+                        "decrement": 10
+                      }
+                    },
+                    "master_router_ip": "10.0.3.3",
+                    "master_router_priority": 120,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.57,
+                    "master_down_expires_secs": 2.738
+                  }
+                }
+              }
+            }
+          },
+          "FastEthernet0/1.4": {
+            "groups": {
+              "4": {
+                "address_families": {
+                  "IPv4": {
+                    "state": "Init",
+                    "virtual_ip_address": "10.0.4.1",
+                    "virtual_mac_address": "0000.5e00.0104",
+                    "advertisement_interval_secs": 1.0,
+                    "preemption": "enabled",
+                    "priority": 100,
+                    "master_router_ip": "10.0.4.3",
+                    "master_router_priority": 120,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.609
+                  }
+                }
+              }
+            }
+          },
+          "FastEthernet0/1.5": {
+            "groups": {
+              "5": {
+                "address_families": {
+                  "IPv4": {
+                    "state": "Backup",
+                    "virtual_ip_address": "10.0.5.1",
+                    "virtual_mac_address": "0000.5e00.0105",
+                    "advertisement_interval_secs": 1.0,
+                    "preemption": "enabled",
+                    "priority": 90,
+                    "configured_priority": 110,
+                    "track_objects": {
+                      "2": {
+                        "state": "Down",
+                        "decrement": 20
+                      }
+                    },
+                    "master_router_ip": "10.0.5.3",
+                    "master_router_priority": 105,
+                    "master_advertisement_interval_secs": 1.0,
+                    "master_down_interval_secs": 3.57,
+                    "master_down_expires_secs": 2.706
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

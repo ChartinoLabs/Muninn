@@ -1,0 +1,160 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip bgp neighbors advertised-routes",
+  "schema": {
+    "name": "ShowIpBgpNeighborsAdvertisedRoutesResult",
+    "fields": {
+      "local_router_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "table_version": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Advertised IPv4 network with or without a prefix length.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "RoutePath",
+              "fields": {
+                "status_codes": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "next_hop": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "local_pref": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "weight": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "path": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "origin": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_prefixes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "route_distinguisher": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrf": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrf_router_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Locally originated routes",
+      "input": "BGP table version is 143173748, local router ID is 192.168.88.2\nStatus codes: s suppressed, d damped, h history, * valid, > best, i - internal,\n              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,\n              x best-external, a additional-path, c RIB-compressed,\n              t secondary path,\nOrigin codes: i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>   113.55.45.0/24   0.0.0.0                            32768 i\n *>   113.55.48.0/24   0.0.0.0                            32768 i\n *>   113.55.50.0/24   0.0.0.0                            32768 i\n *>   113.55.51.0/24   0.0.0.0                            32768 i\n *>   113.55.53.0/24   0.0.0.0                            32768 i\n *>   113.55.54.0/24   0.0.0.0                            32768 i\n *>   113.55.58.0/24   0.0.0.0                            32768 i\n\nTotal number of prefixes 7\n",
+      "expected": {
+        "table_version": 143173748,
+        "local_router_id": "192.168.88.2",
+        "routes": {
+          "113.55.45.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ],
+          "113.55.48.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ],
+          "113.55.50.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ],
+          "113.55.51.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ],
+          "113.55.53.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ],
+          "113.55.54.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ],
+          "113.55.58.0/24": [
+            {
+              "status_codes": "*>",
+              "next_hop": "0.0.0.0",
+              "weight": 32768,
+              "origin": "i"
+            }
+          ]
+        },
+        "total_prefixes": 7
+      }
+    }
+  ]
+}

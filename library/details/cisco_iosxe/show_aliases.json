@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aliases",
+  "schema": {
+    "name": "ShowAliasesResult",
+    "fields": {
+      "modes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CLI mode name in lowercase with underscores in place of spaces.",
+          "value": {
+            "name": "ModeEntry",
+            "fields": {
+              "aliases": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Command alias.",
+                  "value": {
+                    "name": "AliasEntry",
+                    "fields": {
+                      "command": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Exec mode aliases",
+      "input": "Exec mode aliases:\n  h                     help\n  lo                    logout\n  p                     ping\n  r                     resume\n  s                     show\n  u                     undebug\n  un                    undebug\n  w                     where\n  sps                   show platform software vnic-if interface-mapping\n\nATM virtual circuit configuration mode aliases:\n  vbr                   vbr-nrt\n",
+      "expected": {
+        "modes": {
+          "exec": {
+            "aliases": {
+              "h": {
+                "command": "help"
+              },
+              "lo": {
+                "command": "logout"
+              },
+              "p": {
+                "command": "ping"
+              },
+              "r": {
+                "command": "resume"
+              },
+              "s": {
+                "command": "show"
+              },
+              "u": {
+                "command": "undebug"
+              },
+              "un": {
+                "command": "undebug"
+              },
+              "w": {
+                "command": "where"
+              },
+              "sps": {
+                "command": "show platform software vnic-if interface-mapping"
+              }
+            }
+          },
+          "atm_virtual_circuit_configuration": {
+            "aliases": {
+              "vbr": {
+                "command": "vbr-nrt"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

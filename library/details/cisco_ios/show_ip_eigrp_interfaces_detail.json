@@ -1,0 +1,244 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip eigrp interfaces detail",
+  "schema": {
+    "name": "ShowIpEigrpInterfacesDetailResult",
+    "fields": {
+      "as_number": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "EigrpInterfaceDetailEntry",
+            "fields": {
+              "peers": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "xmit_q_unreliable": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "xmit_q_reliable": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "peer_q_unreliable": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "peer_q_reliable": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "mean_srtt": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "pacing_time_unreliable": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "pacing_time_reliable": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "mcast_flow_timer": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "pending_routes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "hello_interval": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "hold_time": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "split_horizon_enabled": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "next_xmit_serial": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "packetized_sent": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "packetized_expedited": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "hellos_sent": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "hellos_expedited": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "unreliable_mcasts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "reliable_mcasts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "unreliable_ucasts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "reliable_ucasts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "mcast_exceptions": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "cr_packets": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "acks_suppressed": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "retransmissions_sent": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "out_of_sequence_rcvd": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "authentication_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "topologies_advertised": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two tunnel interfaces",
+      "input": "EIGRP-IPv4 Interfaces for AS(12345)\n                              Xmit Queue   PeerQ        Mean   Pacing Time   Multicast    Pending\nInterface              Peers  Un/Reliable  Un/Reliable  SRTT   Un/Reliable   Flow Timer   Routes\nTu10                   1        0/0       0/0          97       1/45         433           0\n  Hello-interval is 5, Hold-time is 15\n  Split-horizon is enabled\n  Next xmit serial <none>\n  Packetized sent/expedited: 13389/102\n  Hello's sent/expedited: 23525118/224\n  Un/reliable mcasts: 0/0  Un/reliable ucasts: 14237/1554\n  Mcast exceptions: 0  CR packets: 0  ACKs suppressed: 298\n  Retransmissions sent: 662  Out-of-sequence rcvd: 738\n  Topology-ids on interface - 0 \n  Authentication mode is not set\n  Topologies advertised on this interface:  base\n  Topologies not advertised on this interface:\n\nTu20                   1        0/0       0/0          88       1/45         397           0\n  Hello-interval is 5, Hold-time is 15\n  Split-horizon is enabled\n  Next xmit serial <none>\n  Packetized sent/expedited: 13095/136\n  Hello's sent/expedited: 23525540/259\n  Un/reliable mcasts: 0/0  Un/reliable ucasts: 17661/1561\n  Mcast exceptions: 0  CR packets: 0  ACKs suppressed: 713\n  Retransmissions sent: 701  Out-of-sequence rcvd: 2865\n  Topology-ids on interface - 0 \n  Authentication mode is not set\n  Topologies advertised on this interface:  base\n  Topologies not advertised on this interface:\n",
+      "expected": {
+        "as_number": 12345,
+        "interfaces": {
+          "Tunnel10": {
+            "peers": 1,
+            "xmit_q_unreliable": 0,
+            "xmit_q_reliable": 0,
+            "peer_q_unreliable": 0,
+            "peer_q_reliable": 0,
+            "mean_srtt": 97,
+            "pacing_time_unreliable": 1,
+            "pacing_time_reliable": 45,
+            "mcast_flow_timer": 433,
+            "pending_routes": 0,
+            "hello_interval": 5,
+            "hold_time": 15,
+            "split_horizon_enabled": true,
+            "next_xmit_serial": "<none>",
+            "packetized_sent": 13389,
+            "packetized_expedited": 102,
+            "hellos_sent": 23525118,
+            "hellos_expedited": 224,
+            "unreliable_mcasts": 0,
+            "reliable_mcasts": 0,
+            "unreliable_ucasts": 14237,
+            "reliable_ucasts": 1554,
+            "mcast_exceptions": 0,
+            "cr_packets": 0,
+            "acks_suppressed": 298,
+            "retransmissions_sent": 662,
+            "out_of_sequence_rcvd": 738,
+            "topologies_advertised": "base"
+          },
+          "Tunnel20": {
+            "peers": 1,
+            "xmit_q_unreliable": 0,
+            "xmit_q_reliable": 0,
+            "peer_q_unreliable": 0,
+            "peer_q_reliable": 0,
+            "mean_srtt": 88,
+            "pacing_time_unreliable": 1,
+            "pacing_time_reliable": 45,
+            "mcast_flow_timer": 397,
+            "pending_routes": 0,
+            "hello_interval": 5,
+            "hold_time": 15,
+            "split_horizon_enabled": true,
+            "next_xmit_serial": "<none>",
+            "packetized_sent": 13095,
+            "packetized_expedited": 136,
+            "hellos_sent": 23525540,
+            "hellos_expedited": 259,
+            "unreliable_mcasts": 0,
+            "reliable_mcasts": 0,
+            "unreliable_ucasts": 17661,
+            "reliable_ucasts": 1561,
+            "mcast_exceptions": 0,
+            "cr_packets": 0,
+            "acks_suppressed": 713,
+            "retransmissions_sent": 701,
+            "out_of_sequence_rcvd": 2865,
+            "topologies_advertised": "base"
+          }
+        }
+      }
+    }
+  ]
+}

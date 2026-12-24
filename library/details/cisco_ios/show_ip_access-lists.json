@@ -1,0 +1,641 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip access-lists",
+  "schema": {
+    "name": "ShowAccessListResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access list name or number.",
+          "value": {
+            "name": "AccessList",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entries": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": {
+                    "name": "AccessListEntry",
+                    "fields": {
+                      "sequence": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "line": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "parsed": {
+                        "type": {
+                          "name": "AclParsedFields",
+                          "fields": {
+                            "protocol": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "source": {
+                              "type": {
+                                "name": "AddressSpec",
+                                "fields": {
+                                  "kind": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "wildcard": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "name": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": "Object group name."
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "source_port": {
+                              "type": {
+                                "name": "PortSpec",
+                                "fields": {
+                                  "operator": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "ports": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "destination": {
+                              "type": {
+                                "type": "ref",
+                                "name": "AddressSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "destination_port": {
+                              "type": {
+                                "type": "ref",
+                                "name": "PortSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "log": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "ttl": {
+                              "type": {
+                                "name": "TtlSpec",
+                                "fields": {
+                                  "operator": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "tcp_flags": {
+                              "type": {
+                                "name": "TcpFlags",
+                                "fields": {
+                                  "flags": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "TCP flag name, such as `established`.",
+                                      "value": {
+                                        "type": "literal",
+                                        "values": [
+                                          "include"
+                                        ]
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "extra": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": "Unrecognized trailing tokens in command order."
+                            },
+                            "log_input": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "dscp": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "precedence": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "time_range": {
+                              "type": {
+                                "name": "TimeRange",
+                                "fields": {
+                                  "name": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "status": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "icmp_message": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Entries with object groups",
+      "input": "Extended IP access list access-acl\n    10 permit udp object-group SRC_NETWORK_OBJECT_GROUP object-group DST_NETWORK_OBJECT_GROUP eq domain\n    20 permit tcp object-group SRC_NETWORK_OBJECT_GROUP eq snmp object-group DST_NETWORK_OBJECT_GROUP\n    30 permit tcp object-group SRC_NETWORK_OBJECT_GROUP object-group DST_NETWORK_OBJECT_GROUP\n    40 permit udp object-group SRC_NETWORK_OBJECT_GROUP host 10.1.2.3 eq domain\n    50 permit udp object-group SRC_NETWORK_OBJECT_GROUP 10.1.2.0 0.0.0.255 eq www\n    60 permit udp host 10.1.2.3 object-group DST_NETWORK_OBJECT_GROUP eq domain\n    70 permit udp 10.1.2.0 0.0.0.255 object-group DST_NETWORK_OBJECT_GROUP eq www\n    80 permit tcp object-group SRC_NETWORK_OBJECT_GROUP eq snmp host 10.1.2.3\n    90 permit tcp object-group SRC_NETWORK_OBJECT_GROUP eq snmp 10.1.2.0 0.0.0.255\n    100 permit tcp host 10.1.2.3 eq snmp object-group DST_NETWORK_OBJECT_GROUP\n    110 permit tcp 10.1.2.0 0.0.0.255 eq snmp object-group DST_NETWORK_OBJECT_GROUP\n    120 permit tcp object-group SRC_NETWORK_OBJECT_GROUP host 10.1.2.3\n    130 permit tcp object-group SRC_NETWORK_OBJECT_GROUP 10.1.2.0 0.0.0.255\n    140 permit tcp host 10.1.2.3 object-group DST_NETWORK_OBJECT_GROUP\n    150 permit tcp 10.1.2.0 0.0.0.255 object-group DST_NETWORK_OBJECT_GROUP\n    160 permit SERVICE_OBJECT_GROUP object-group SRC_NETWORK_OBJECT_GROUP object-group DST_NETWORK_OBJECT_GROUP\n    170 permit SERVICE_OBJECT_GROUP object-group SRC_NETWORK_OBJECT_GROUP host 10.1.2.3 \n    180 permit SERVICE_OBJECT_GROUP object-group SRC_NETWORK_OBJECT_GROUP 10.1.2.0 0.0.0.255\n    190 permit SERVICE_OBJECT_GROUP host 10.1.2.3 object-group DST_NETWORK_OBJECT_GROUP\n    200 permit SERVICE_OBJECT_GROUP 10.1.2.0 0.0.0.255 object-group DST_NETWORK_OBJECT_GROUP\n",
+      "expected": {
+        "access_lists": {
+          "access-acl": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit udp object-group SRC_NETWORK_OBJECT_GROUP object-group DST_NETWORK_OBJECT_GROUP eq domain",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "domain"
+                    ]
+                  }
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "permit",
+                "line": "permit tcp object-group SRC_NETWORK_OBJECT_GROUP eq snmp object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "snmp"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "30": {
+                "sequence": 30,
+                "action": "permit",
+                "line": "permit tcp object-group SRC_NETWORK_OBJECT_GROUP object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "40": {
+                "sequence": 40,
+                "action": "permit",
+                "line": "permit udp object-group SRC_NETWORK_OBJECT_GROUP host 10.1.2.3 eq domain",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "domain"
+                    ]
+                  }
+                }
+              },
+              "50": {
+                "sequence": 50,
+                "action": "permit",
+                "line": "permit udp object-group SRC_NETWORK_OBJECT_GROUP 10.1.2.0 0.0.0.255 eq www",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "www"
+                    ]
+                  }
+                }
+              },
+              "60": {
+                "sequence": 60,
+                "action": "permit",
+                "line": "permit udp host 10.1.2.3 object-group DST_NETWORK_OBJECT_GROUP eq domain",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "domain"
+                    ]
+                  }
+                }
+              },
+              "70": {
+                "sequence": 70,
+                "action": "permit",
+                "line": "permit udp 10.1.2.0 0.0.0.255 object-group DST_NETWORK_OBJECT_GROUP eq www",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "www"
+                    ]
+                  }
+                }
+              },
+              "80": {
+                "sequence": 80,
+                "action": "permit",
+                "line": "permit tcp object-group SRC_NETWORK_OBJECT_GROUP eq snmp host 10.1.2.3",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "snmp"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  }
+                }
+              },
+              "90": {
+                "sequence": 90,
+                "action": "permit",
+                "line": "permit tcp object-group SRC_NETWORK_OBJECT_GROUP eq snmp 10.1.2.0 0.0.0.255",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "snmp"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  }
+                }
+              },
+              "100": {
+                "sequence": 100,
+                "action": "permit",
+                "line": "permit tcp host 10.1.2.3 eq snmp object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "snmp"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "110": {
+                "sequence": 110,
+                "action": "permit",
+                "line": "permit tcp 10.1.2.0 0.0.0.255 eq snmp object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "snmp"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "120": {
+                "sequence": 120,
+                "action": "permit",
+                "line": "permit tcp object-group SRC_NETWORK_OBJECT_GROUP host 10.1.2.3",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  }
+                }
+              },
+              "130": {
+                "sequence": 130,
+                "action": "permit",
+                "line": "permit tcp object-group SRC_NETWORK_OBJECT_GROUP 10.1.2.0 0.0.0.255",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  }
+                }
+              },
+              "140": {
+                "sequence": 140,
+                "action": "permit",
+                "line": "permit tcp host 10.1.2.3 object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "150": {
+                "sequence": 150,
+                "action": "permit",
+                "line": "permit tcp 10.1.2.0 0.0.0.255 object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "160": {
+                "sequence": 160,
+                "action": "permit",
+                "line": "permit SERVICE_OBJECT_GROUP object-group SRC_NETWORK_OBJECT_GROUP object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "SERVICE_OBJECT_GROUP",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "170": {
+                "sequence": 170,
+                "action": "permit",
+                "line": "permit SERVICE_OBJECT_GROUP object-group SRC_NETWORK_OBJECT_GROUP host 10.1.2.3",
+                "parsed": {
+                  "protocol": "SERVICE_OBJECT_GROUP",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  }
+                }
+              },
+              "180": {
+                "sequence": 180,
+                "action": "permit",
+                "line": "permit SERVICE_OBJECT_GROUP object-group SRC_NETWORK_OBJECT_GROUP 10.1.2.0 0.0.0.255",
+                "parsed": {
+                  "protocol": "SERVICE_OBJECT_GROUP",
+                  "source": {
+                    "kind": "object-group",
+                    "name": "SRC_NETWORK_OBJECT_GROUP"
+                  },
+                  "destination": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  }
+                }
+              },
+              "190": {
+                "sequence": 190,
+                "action": "permit",
+                "line": "permit SERVICE_OBJECT_GROUP host 10.1.2.3 object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "SERVICE_OBJECT_GROUP",
+                  "source": {
+                    "kind": "host",
+                    "value": "10.1.2.3"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              },
+              "200": {
+                "sequence": 200,
+                "action": "permit",
+                "line": "permit SERVICE_OBJECT_GROUP 10.1.2.0 0.0.0.255 object-group DST_NETWORK_OBJECT_GROUP",
+                "parsed": {
+                  "protocol": "SERVICE_OBJECT_GROUP",
+                  "source": {
+                    "kind": "network",
+                    "value": "10.1.2.0",
+                    "wildcard": "0.0.0.255"
+                  },
+                  "destination": {
+                    "kind": "object-group",
+                    "name": "DST_NETWORK_OBJECT_GROUP"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

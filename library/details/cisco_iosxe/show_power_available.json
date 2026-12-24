@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show power available",
+  "schema": {
+    "name": "ShowPowerAvailableResult",
+    "fields": {
+      "system_power": {
+        "type": {
+          "name": "PowerSummaryEntry",
+          "fields": {
+            "used": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "available": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "inline_power": {
+        "type": {
+          "type": "ref",
+          "name": "PowerSummaryEntry"
+        },
+        "required": true,
+        "description": null
+      },
+      "backplane_power": {
+        "type": {
+          "type": "ref",
+          "name": "PowerSummaryEntry"
+        },
+        "required": true,
+        "description": null
+      },
+      "total_used": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "total_maximum_available": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "measurements": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply label, such as `PS1`.",
+          "value": {
+            "name": "PowerMeasurementEntry",
+            "fields": {
+              "watts": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "measurement_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

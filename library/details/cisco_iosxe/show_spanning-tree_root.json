@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show spanning-tree root",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VLAN ID.",
+    "value": {
+      "name": "VlanRootEntry",
+      "fields": {
+        "root_id": {
+          "type": {
+            "name": "RootBridgeEntry",
+            "fields": {
+              "priority": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        },
+        "root_cost": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "hello_time": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "max_age": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "forward_delay": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "root_port": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Root bridge for two VLANs and a root port for one",
+      "input": "                                        Root    Hello Max Fwd\nVlan                   Root ID          Cost    Time  Age Dly  Root Port\n---------------- -------------------- --------- ----- --- ---  ------------\nVLAN0001         11175 5c6e.f0a7.a0b0         0    2   20  15                  \nVLAN0002         11185 5c6e.f0a7.a0b0         0    2   20  15                  \nVLAN0003         11195 5c6e.f0a7.a0b0         0    2   20  15  Po34\n",
+      "expected": {
+        "1": {
+          "root_id": {
+            "priority": 11175,
+            "address": "5c6e.f0a7.a0b0"
+          },
+          "root_cost": 0,
+          "hello_time": 2,
+          "max_age": 20,
+          "forward_delay": 15
+        },
+        "2": {
+          "root_id": {
+            "priority": 11185,
+            "address": "5c6e.f0a7.a0b0"
+          },
+          "root_cost": 0,
+          "hello_time": 2,
+          "max_age": 20,
+          "forward_delay": 15
+        },
+        "3": {
+          "root_id": {
+            "priority": 11195,
+            "address": "5c6e.f0a7.a0b0"
+          },
+          "root_cost": 0,
+          "hello_time": 2,
+          "max_age": 20,
+          "forward_delay": 15,
+          "root_port": "Port-channel34"
+        }
+      }
+    }
+  ]
+}

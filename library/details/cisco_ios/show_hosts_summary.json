@@ -1,0 +1,55 @@
+{
+  "os": "cisco_ios",
+  "command": "show hosts summary",
+  "schema": {
+    "name": "ShowHostsSummaryResult",
+    "fields": {
+      "default_domain": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "domain_list": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "name_servers": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "local_cache_entries": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "dynamic_cache_entries": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default domain and two name servers",
+      "input": "Default domain is test.com\nName servers are 127.0.0.2, 127.0.0.3\nLocal cache entries: 0\nDynamic cache entries: 0\n",
+      "expected": {
+        "default_domain": "test.com",
+        "name_servers": [
+          "127.0.0.2",
+          "127.0.0.3"
+        ],
+        "local_cache_entries": 0,
+        "dynamic_cache_entries": 0
+      }
+    }
+  ]
+}

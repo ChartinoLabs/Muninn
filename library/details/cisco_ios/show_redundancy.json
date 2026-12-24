@@ -1,0 +1,149 @@
+{
+  "os": "cisco_ios",
+  "command": "show redundancy",
+  "schema": {
+    "name": "ShowRedundancyResult",
+    "fields": {
+      "available_system_uptime": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "switchovers_system_experienced": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "standby_failures": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "last_switchover_reason": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "hardware_mode": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "configured_redundancy_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operating_redundancy_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "maintenance_mode": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "communications": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "communications_reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active": {
+        "type": {
+          "name": "ProcessorEntry",
+          "fields": {
+            "location": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "software_state": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "uptime_in_current_state": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "image_version": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "boot": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "config_file": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "bootldr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "config_register": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "fast_switchover": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "initial_garp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "standby": {
+        "type": {
+          "type": "ref",
+          "name": "ProcessorEntry"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Simplex mode without a standby processor",
+      "input": "Redundant System Information :\n------------------------------\n       Available system uptime = 0 minutes\nSwitchovers system experienced = 0\n              Standby failures = 0\n        Last switchover reason = unsupported\n\n                 Hardware Mode = Simplex\n              Maintenance Mode = Disabled\n                Communications = Down      Reason: Failure\n\nCurrent Processor Information :\n-------------------------------\n               Active Location = slot 0\n        Current Software state = ACTIVE\n       Uptime in current state = 1 day, 16 hours, 42 minutes\n                 Image Version = Cisco IOS Software, IOSv Software (VIOS-ADVENTERPRISEK9-M), Version 15.6(3)M2, RELEASE SOFTWARE (fc2)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2017 by Cisco Systems, Inc.\nCompiled Wed 29-Mar-17 14:05 by prod_rel_team\n        Configuration register = 0x0\n\nPeer (slot: 0) information is not available because it is in 'DISABLED' state\n    \n",
+      "expected": {
+        "available_system_uptime": "0 minutes",
+        "switchovers_system_experienced": 0,
+        "standby_failures": 0,
+        "last_switchover_reason": "unsupported",
+        "hardware_mode": "Simplex",
+        "maintenance_mode": "Disabled",
+        "communications": "Down",
+        "communications_reason": "Failure",
+        "active": {
+          "location": "slot 0",
+          "software_state": "ACTIVE",
+          "uptime_in_current_state": "1 day, 16 hours, 42 minutes",
+          "image_version": "Cisco IOS Software, IOSv Software (VIOS-ADVENTERPRISEK9-M), Version 15.6(3)M2, RELEASE SOFTWARE (fc2)",
+          "config_register": "0x0"
+        }
+      }
+    }
+  ]
+}

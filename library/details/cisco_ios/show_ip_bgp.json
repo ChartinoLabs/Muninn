@@ -1,0 +1,264 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip bgp",
+  "schema": {
+    "name": "ShowIpBgpResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "AddressFamilyEntry",
+                    "fields": {
+                      "table_version": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Advertised IPv4 network with or without a prefix length.",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "paths": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "PathEntry",
+                                    "fields": {
+                                      "status_codes": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "locprf": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "weight": {
+                                        "type": "int",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "as_path": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "origin": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Best and backup paths",
+      "input": "\n BGP table version is 22, local router ID is 10.1.1.1\n Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,\n               r RIB-failure, S Stale, m multipath, b backup-path, x best-external\n Origin codes: i - IGP, e - EGP, ? - incomplete\n  \n    Network          Next Hop            Metric LocPrf Weight Path\n *> 10.1.1.1/32      0.0.0.0                  0         32768 i\n *>i10.2.2.2/32      172.16.1.2               0    100      0 i\n *bi10.9.9.9/32      192.168.3.2              0    100      0 10 10 i\n *>                  192.168.1.2                            0 10 10 i\n * i172.16.1.0/24    172.16.1.2               0    100      0 i\n *>                  0.0.0.0                  0         32768 i\n *> 192.168.1.0      0.0.0.0                  0         32768 i\n *>i192.168.3.0      172.16.1.2               0    100      0 i\n *bi192.168.9.0      192.168.3.2              0    100      0 10 10 i\n *>                  192.168.1.2                            0 10 10 i\n *bi192.168.13.0     192.168.3.2              0    100      0 10 10 i\n *>                  192.168.1.2                            0 10 10 i\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "address_families": {
+              "IPv4 Unicast": {
+                "table_version": 22,
+                "router_id": "10.1.1.1",
+                "routes": {
+                  "10.1.1.1/32": {
+                    "paths": [
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "0.0.0.0",
+                        "weight": 32768,
+                        "origin": "i",
+                        "metric": 0
+                      }
+                    ]
+                  },
+                  "10.2.2.2/32": {
+                    "paths": [
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "172.16.1.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "path_type": "i",
+                        "metric": 0,
+                        "locprf": 100
+                      }
+                    ]
+                  },
+                  "10.9.9.9/32": {
+                    "paths": [
+                      {
+                        "status_codes": "*b",
+                        "next_hop": "192.168.3.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "path_type": "i",
+                        "as_path": "10 10",
+                        "metric": 0,
+                        "locprf": 100
+                      },
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "192.168.1.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "as_path": "10 10"
+                      }
+                    ]
+                  },
+                  "172.16.1.0/24": {
+                    "paths": [
+                      {
+                        "status_codes": "*",
+                        "next_hop": "172.16.1.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "path_type": "i",
+                        "metric": 0,
+                        "locprf": 100
+                      },
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "0.0.0.0",
+                        "weight": 32768,
+                        "origin": "i",
+                        "metric": 0
+                      }
+                    ]
+                  },
+                  "192.168.1.0": {
+                    "paths": [
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "0.0.0.0",
+                        "weight": 32768,
+                        "origin": "i",
+                        "metric": 0
+                      }
+                    ]
+                  },
+                  "192.168.3.0": {
+                    "paths": [
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "172.16.1.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "path_type": "i",
+                        "metric": 0,
+                        "locprf": 100
+                      }
+                    ]
+                  },
+                  "192.168.9.0": {
+                    "paths": [
+                      {
+                        "status_codes": "*b",
+                        "next_hop": "192.168.3.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "path_type": "i",
+                        "as_path": "10 10",
+                        "metric": 0,
+                        "locprf": 100
+                      },
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "192.168.1.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "as_path": "10 10"
+                      }
+                    ]
+                  },
+                  "192.168.13.0": {
+                    "paths": [
+                      {
+                        "status_codes": "*b",
+                        "next_hop": "192.168.3.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "path_type": "i",
+                        "as_path": "10 10",
+                        "metric": 0,
+                        "locprf": 100
+                      },
+                      {
+                        "status_codes": "*>",
+                        "next_hop": "192.168.1.2",
+                        "weight": 0,
+                        "origin": "i",
+                        "as_path": "10 10"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

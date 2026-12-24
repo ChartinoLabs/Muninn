@@ -1,0 +1,132 @@
+{
+  "os": "cisco_ios",
+  "command": "show stack-power",
+  "schema": {
+    "name": "ShowStackPowerResult",
+    "fields": {
+      "power_stacks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power stack name.",
+          "value": {
+            "name": "PowerStackEntry",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "topology": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "total_power": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "reserved_power": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "allocated_power": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "available_power": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "num_switches": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "num_power_supplies": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "switches": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Switch number.",
+                  "value": {
+                    "name": "SwitchPowerEntry",
+                    "fields": {
+                      "power_supply_a": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "power_supply_b": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "power_budget": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "allocated_power": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "available_power": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "consumed_power_sys": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "consumed_power_poe": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "One standalone power stack",
+      "input": "    Power Stack                      Stack   Stack    Total   Rsvd    Alloc   Sw_Avail Num  Num\n    Name                             Mode    Topolgy  Pwr(W)  Pwr(W)  Pwr(W)   Pwr(W)  SW   PS\n    --------------------             ------  -------  ------  ------  ------  ------  ----- -----\n    Powerstack-1                     SP-PS   Stndaln  1430    0       340     1090      1    2   \n",
+      "expected": {
+        "power_stacks": {
+          "Powerstack-1": {
+            "mode": "SP-PS",
+            "topology": "Stndaln",
+            "total_power": 1430,
+            "reserved_power": 0,
+            "allocated_power": 340,
+            "available_power": 1090,
+            "num_switches": 1,
+            "num_power_supplies": 2
+          }
+        }
+      }
+    }
+  ]
+}

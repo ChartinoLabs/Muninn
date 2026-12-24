@@ -1,0 +1,70 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show power status",
+  "schema": {
+    "name": "ShowPowerStatusResult",
+    "fields": {
+      "supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply or sub-supply label, such as `PS1` or `PS1-1`.",
+          "value": {
+            "name": "PowerSupplyEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fan_sensor": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inline_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two supplies without inputs",
+      "input": "Power                                             Fan      Inline\nSupply  Model No          Type       Status       Sensor   Status\n------  ----------------  ---------  -----------  -------  -------\nPS1     PWR-C4KX-750AC-R  AC 750W    good         good     n.a.   \nPS2     PWR-C4KX-750AC-R  AC 750W    good         good     n.a.   \n",
+      "expected": {
+        "supplies": {
+          "PS1": {
+            "status": "good",
+            "model": "PWR-C4KX-750AC-R",
+            "type": "AC 750W",
+            "fan_sensor": "good"
+          },
+          "PS2": {
+            "status": "good",
+            "model": "PWR-C4KX-750AC-R",
+            "type": "AC 750W",
+            "fan_sensor": "good"
+          }
+        }
+      }
+    }
+  ]
+}

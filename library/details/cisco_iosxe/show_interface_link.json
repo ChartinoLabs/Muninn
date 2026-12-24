@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interface link",
+  "schema": {
+    "name": "ShowInterfaceLinkResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceLinkEntry",
+            "fields": {
+              "down_time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "up_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "down_since": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Up Time column with 100G ports",
+      "input": "\nPort           Name               Down Time      Up Time\nTe1/0/1                           1y1w\nTe1/0/31       ***For Testing Aut 5w2d\nTe1/0/32       ***For Testing Aut 17w1d\nTe1/0/33       ***For Testing Aut 16w2d\nTe1/0/34       ***For Testing Aut 5w1d\nHu1/1/1        to_ucs-LAB-1360dc- 00:00:00       43w0d\nHu1/1/2        to_ucs-LAB-1360dc- 00:00:00       43w0d\nHu1/1/3                           1y1w\nHu1/1/4                           1y1w\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet1/0/1": {
+            "down_time": "1y1w"
+          },
+          "TenGigabitEthernet1/0/31": {
+            "down_time": "5w2d",
+            "name": "***For Testing Aut"
+          },
+          "TenGigabitEthernet1/0/32": {
+            "down_time": "17w1d",
+            "name": "***For Testing Aut"
+          },
+          "TenGigabitEthernet1/0/33": {
+            "down_time": "16w2d",
+            "name": "***For Testing Aut"
+          },
+          "TenGigabitEthernet1/0/34": {
+            "down_time": "5w1d",
+            "name": "***For Testing Aut"
+          },
+          "HundredGigabitEthernet1/1/1": {
+            "down_time": "00:00:00",
+            "name": "to_ucs-LAB-1360dc-",
+            "up_time": "43w0d"
+          },
+          "HundredGigabitEthernet1/1/2": {
+            "down_time": "00:00:00",
+            "name": "to_ucs-LAB-1360dc-",
+            "up_time": "43w0d"
+          },
+          "HundredGigabitEthernet1/1/3": {
+            "down_time": "1y1w"
+          },
+          "HundredGigabitEthernet1/1/4": {
+            "down_time": "1y1w"
+          }
+        }
+      }
+    }
+  ]
+}

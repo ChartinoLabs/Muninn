@@ -1,0 +1,117 @@
+{
+  "os": "cisco_ios",
+  "command": "show dhcp lease",
+  "schema": {
+    "name": "ShowDhcpLeaseResult",
+    "fields": {
+      "leases": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "DhcpLeaseEntry",
+            "fields": {
+              "ip_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "subnet_mask": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "server_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "transaction_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "lease_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lease_infinite": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "renewal_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rebind_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "default_gateway": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_timer_fires_after": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "retry_count": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "client_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "hostname": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "One bound lease",
+      "input": "Temp IP addr: 172.31.8.197  for peer on Interface: Vlan49\nTemp  sub net mask: 255.255.255.128\n   DHCP Lease server: 130.102.189.253, state: 5 Bound\n   DHCP transaction id: 45B\n   Lease: 86400 secs,  Renewal: 43200 secs,  Rebind: 75600 secs\n   Next timer fires after: 11:59:42\n   Retry count: 0   Client-ID: cisco-0025.8313.0d43-Vl49\n   Client-ID hex dump: 636973636F2D303032352E383331332E\n                       306434332D566C3431\n   Hostname: hostname-1\n",
+      "expected": {
+        "leases": {
+          "Vlan49": {
+            "ip_address": "172.31.8.197",
+            "subnet_mask": "255.255.255.128",
+            "server_id": "130.102.189.253",
+            "state": "Bound",
+            "transaction_id": "45B",
+            "lease_seconds": 86400,
+            "renewal_seconds": 43200,
+            "rebind_seconds": 75600,
+            "next_timer_fires_after": "11:59:42",
+            "retry_count": 0,
+            "client_id": "cisco-0025.8313.0d43-Vl49",
+            "hostname": "hostname-1"
+          }
+        }
+      }
+    }
+  ]
+}

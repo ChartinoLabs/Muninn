@@ -1,0 +1,121 @@
+{
+  "os": "cisco_ios",
+  "command": "show dmvpn",
+  "schema": {
+    "name": "ShowDmvpnResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "DmvpnInterfaceEntry",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nhrp_peer_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Peer's tunnel IP address.",
+                  "value": {
+                    "type": "list",
+                    "items": {
+                      "name": "DmvpnPeerEntry",
+                      "fields": {
+                        "peer_nbma_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_tunnel_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "attribute": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "entry_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "address_family": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Spoke with two static peers",
+      "input": "Legend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n        N - NATed, L - Local, X - No Socket\n        T1 - Route Installed, T2 - Nexthop-override\n        C - CTS Capable\n        # Ent --> Number of NHRP entries with same NBMA peer\n        NHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n        UpDn Time --> Up or Down Time for a Tunnel\n==========================================================================\n\nInterface: Tunnel100, IPv4 NHRP Details \nType:Spoke, NHRP Peers:2, \n\n # Ent  Peer NBMA Addr Peer Tunnel Add State  UpDn Tm Attrb\n ----- --------------- --------------- ----- -------- -----\n     1 10.200.0.3           10.253.0.1    UP 03:19:46     S\n     1 10.202.0.170         10.253.0.2  NHRP    48w0d     S\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel100": {
+            "type": "Spoke",
+            "nhrp_peer_count": 2,
+            "peers": {
+              "10.253.0.1": [
+                {
+                  "peer_nbma_address": "10.200.0.3",
+                  "peer_tunnel_address": "10.253.0.1",
+                  "state": "UP",
+                  "uptime": "03:19:46",
+                  "attribute": "S",
+                  "entry_count": 1
+                }
+              ],
+              "10.253.0.2": [
+                {
+                  "peer_nbma_address": "10.202.0.170",
+                  "peer_tunnel_address": "10.253.0.2",
+                  "state": "NHRP",
+                  "uptime": "48w0d",
+                  "attribute": "S",
+                  "entry_count": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

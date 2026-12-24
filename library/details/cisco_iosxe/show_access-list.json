@@ -1,0 +1,603 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show access-list",
+  "schema": {
+    "name": "ShowAccessListsResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access list name or number.",
+          "value": {
+            "name": "AccessList",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entries": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": {
+                    "name": "AccessListEntry",
+                    "fields": {
+                      "sequence": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "line": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "parsed": {
+                        "type": {
+                          "name": "AclParsedFields",
+                          "fields": {
+                            "protocol": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "source": {
+                              "type": {
+                                "name": "AddressSpec",
+                                "fields": {
+                                  "kind": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "wildcard": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "name": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": "Object group name."
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "source_port": {
+                              "type": {
+                                "name": "PortSpec",
+                                "fields": {
+                                  "operator": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "ports": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "destination": {
+                              "type": {
+                                "type": "ref",
+                                "name": "AddressSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "destination_port": {
+                              "type": {
+                                "type": "ref",
+                                "name": "PortSpec"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "log": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "ttl": {
+                              "type": {
+                                "name": "TtlSpec",
+                                "fields": {
+                                  "operator": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "tcp_flags": {
+                              "type": {
+                                "name": "TcpFlags",
+                                "fields": {
+                                  "flags": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "TCP flag name, such as `established`.",
+                                      "value": {
+                                        "type": "literal",
+                                        "values": [
+                                          "include"
+                                        ]
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "extra": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": "Unrecognized trailing tokens in command order."
+                            },
+                            "log_input": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "dscp": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "precedence": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "time_range": {
+                              "type": {
+                                "name": "TimeRange",
+                                "fields": {
+                                  "name": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "status": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "icmp_message": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Numbered, named and per-user access lists",
+      "input": "Extended IP access list Virtual-Access1.1#1\n    20 permit icmp host 1.1.1.1 any\n    30 deny ip host 44.33.66.36 host 1.1.1.1\n    40 permit udp any host 1.1.1.1\nExtended IP access list Virtual-Access1.1#2\n    10 permit igmp any host 13.1.1.2\n    20 permit icmp host 13.1.1.2 any\nExtended IP access list 102\n    10 permit tcp any host 192.168.1.100 eq ftp\n    20 permit tcp any host 192.168.1.100 gt 1024\nExtended IP access list VLAN-TEST\n    10 permit ip any any\n    20 deny ip any any\nStandard IP access list 1\n    10 permit 10.1.2.3 log\n    20 deny   10.1.1.1\n    30 deny   192.168.1.0, wildcard bits 0.0.0.255\n    40 deny   any log\nExtended IP access list ciao\n    10 permit tcp any eq www whois uucp domain ident host 10.10.10.10 tos normal\n    20 deny tcp any eq www any log\n    30 deny tcp any range www domain 10.10.10.10 0.0.0.255\nStandard IP access list 10\n    10 permit 192.168.1.0, wildcard bits 0.0.0.255 (5177 matches)\n    16 deny udp host 192.168.1.3 host 192.168.2.12 range 12 15\n    17 deny tcp host 192.168.1.12 eq 12 host 192.168.2.30 eq 40\n",
+      "expected": {
+        "access_lists": {
+          "Virtual-Access1.1#1": {
+            "type": "Extended IP access list",
+            "entries": {
+              "20": {
+                "sequence": 20,
+                "action": "permit",
+                "line": "permit icmp host 1.1.1.1 any",
+                "parsed": {
+                  "protocol": "icmp",
+                  "source": {
+                    "kind": "host",
+                    "value": "1.1.1.1"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  }
+                }
+              },
+              "30": {
+                "sequence": 30,
+                "action": "deny",
+                "line": "deny ip host 44.33.66.36 host 1.1.1.1",
+                "parsed": {
+                  "protocol": "ip",
+                  "source": {
+                    "kind": "host",
+                    "value": "44.33.66.36"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "1.1.1.1"
+                  }
+                }
+              },
+              "40": {
+                "sequence": 40,
+                "action": "permit",
+                "line": "permit udp any host 1.1.1.1",
+                "parsed": {
+                  "protocol": "udp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "1.1.1.1"
+                  }
+                }
+              }
+            }
+          },
+          "Virtual-Access1.1#2": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit igmp any host 13.1.1.2",
+                "parsed": {
+                  "protocol": "igmp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "13.1.1.2"
+                  }
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "permit",
+                "line": "permit icmp host 13.1.1.2 any",
+                "parsed": {
+                  "protocol": "icmp",
+                  "source": {
+                    "kind": "host",
+                    "value": "13.1.1.2"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  }
+                }
+              }
+            }
+          },
+          "102": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit tcp any host 192.168.1.100 eq ftp",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "192.168.1.100"
+                  },
+                  "destination_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "ftp"
+                    ]
+                  }
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "permit",
+                "line": "permit tcp any host 192.168.1.100 gt 1024",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "host",
+                    "value": "192.168.1.100"
+                  },
+                  "destination_port": {
+                    "operator": "gt",
+                    "ports": [
+                      "1024"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "VLAN-TEST": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit ip any any",
+                "parsed": {
+                  "protocol": "ip",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  }
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "deny",
+                "line": "deny ip any any",
+                "parsed": {
+                  "protocol": "ip",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "destination": {
+                    "kind": "any"
+                  }
+                }
+              }
+            }
+          },
+          "1": {
+            "type": "Standard IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit 10.1.2.3 log",
+                "parsed": {
+                  "source": {
+                    "kind": "address",
+                    "value": "10.1.2.3"
+                  },
+                  "log": true
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "deny",
+                "line": "deny 10.1.1.1",
+                "parsed": {
+                  "source": {
+                    "kind": "address",
+                    "value": "10.1.1.1"
+                  }
+                }
+              },
+              "30": {
+                "sequence": 30,
+                "action": "deny",
+                "line": "deny 192.168.1.0, wildcard bits 0.0.0.255",
+                "parsed": {
+                  "source": {
+                    "kind": "network",
+                    "value": "192.168.1.0",
+                    "wildcard": "0.0.0.255"
+                  }
+                }
+              },
+              "40": {
+                "sequence": 40,
+                "action": "deny",
+                "line": "deny any log",
+                "parsed": {
+                  "source": {
+                    "kind": "any"
+                  },
+                  "log": true
+                }
+              }
+            }
+          },
+          "ciao": {
+            "type": "Extended IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit tcp any eq www whois uucp domain ident host 10.10.10.10 tos normal",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "www"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "address",
+                    "value": "whois"
+                  },
+                  "extra": [
+                    "uucp",
+                    "domain",
+                    "ident",
+                    "host",
+                    "10.10.10.10",
+                    "tos",
+                    "normal"
+                  ]
+                }
+              },
+              "20": {
+                "sequence": 20,
+                "action": "deny",
+                "line": "deny tcp any eq www any log",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "source_port": {
+                    "operator": "eq",
+                    "ports": [
+                      "www"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "any"
+                  },
+                  "log": true
+                }
+              },
+              "30": {
+                "sequence": 30,
+                "action": "deny",
+                "line": "deny tcp any range www domain 10.10.10.10 0.0.0.255",
+                "parsed": {
+                  "protocol": "tcp",
+                  "source": {
+                    "kind": "any"
+                  },
+                  "source_port": {
+                    "operator": "range",
+                    "ports": [
+                      "www",
+                      "domain"
+                    ]
+                  },
+                  "destination": {
+                    "kind": "network",
+                    "value": "10.10.10.10",
+                    "wildcard": "0.0.0.255"
+                  }
+                }
+              }
+            }
+          },
+          "10": {
+            "type": "Standard IP access list",
+            "entries": {
+              "10": {
+                "sequence": 10,
+                "action": "permit",
+                "line": "permit 192.168.1.0, wildcard bits 0.0.0.255",
+                "parsed": {
+                  "source": {
+                    "kind": "network",
+                    "value": "192.168.1.0",
+                    "wildcard": "0.0.0.255"
+                  }
+                },
+                "matches": 5177
+              },
+              "16": {
+                "sequence": 16,
+                "action": "deny",
+                "line": "deny udp host 192.168.1.3 host 192.168.2.12 range 12 15",
+                "parsed": {
+                  "source": {
+                    "kind": "address",
+                    "value": "udp"
+                  },
+                  "extra": [
+                    "host",
+                    "192.168.1.3",
+                    "host",
+                    "192.168.2.12",
+                    "range",
+                    "12",
+                    "15"
+                  ]
+                }
+              },
+              "17": {
+                "sequence": 17,
+                "action": "deny",
+                "line": "deny tcp host 192.168.1.12 eq 12 host 192.168.2.30 eq 40",
+                "parsed": {
+                  "source": {
+                    "kind": "address",
+                    "value": "tcp"
+                  },
+                  "extra": [
+                    "host",
+                    "192.168.1.12",
+                    "eq",
+                    "12",
+                    "host",
+                    "192.168.2.30",
+                    "eq",
+                    "40"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
