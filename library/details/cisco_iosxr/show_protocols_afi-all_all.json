@@ -62,6 +62,14 @@
                               "required": true,
                               "description": null
                             },
+                            "sourced_networks": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
                             "routing_information_sources": {
                               "type": {
                                 "type": "dict",
@@ -212,9 +220,19 @@
                       "required": true,
                       "description": null
                     },
+                    "hostname": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
                     "instance_id": {
                       "type": "int",
-                      "required": true,
+                      "required": false,
+                      "description": null
+                    },
+                    "multi_instance_id": {
+                      "type": "int",
+                      "required": false,
                       "description": null
                     },
                     "is_levels": {
@@ -238,6 +256,46 @@
                       "required": false,
                       "description": null
                     },
+                    "job_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "pid": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "respawn_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "started": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "null0_ready": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "lsp_mtu": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "lsp_full": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "IS-IS level, such as level-2.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
                     "non_stop_forwarding": {
                       "type": "str",
                       "required": false,
@@ -253,6 +311,21 @@
                       "required": false,
                       "description": null
                     },
+                    "xtc_connection_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "overload_bit": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "maximum_metric": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
                     "topologies": {
                       "type": {
                         "type": "dict",
@@ -261,6 +334,11 @@
                         "value": {
                           "name": "Topology",
                           "fields": {
+                            "rib_status": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
                             "levels": {
                               "type": {
                                 "type": "dict",
@@ -286,7 +364,12 @@
                                     },
                                     "ispf_status": {
                                       "type": "str",
-                                      "required": true,
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "te_status": {
+                                      "type": "str",
+                                      "required": false,
                                       "description": null
                                     }
                                   }
@@ -359,12 +442,231 @@
                       "description": null
                     }
                   }
+                },
+                {
+                  "name": "Eigrp",
+                  "fields": {
+                    "default_context_as": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "router_id": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "address_families": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address family, such as `IPv4 Unicast`.",
+                        "value": {
+                          "name": "EigrpFamily",
+                          "fields": {
+                            "default_networks_outgoing_updates": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "default_networks_incoming_updates": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "internal_distance": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "external_distance": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "maximum_paths": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "metric_weights": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "EIGRP metric weight, such as K1.",
+                                "value": "int"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "metric_rib_scale": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "metric_version": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "maximum_hopcount": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "maximum_metric_variance": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "nsf": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "nsf_route_hold_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "nsf_signal_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "nsf_converge_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "time_since_last_restart": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "sia_active_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "interfaces": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
                 }
               ]
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "rip": {
+        "type": {
+          "name": "Rip",
+          "fields": {
+            "address_families": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Address family, such as `IPv4 Unicast`.",
+                "value": {
+                  "name": "RipFamily",
+                  "fields": {
+                    "vrfs_configured": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "vrfs_active": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "routes_allocated": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "paths_allocated": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "oom_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "udp_socket_descriptor": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "vrfs": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "VRF name.",
+                        "value": {
+                          "name": "RipVrf",
+                          "fields": {
+                            "active": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "interfaces_configured": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "interfaces_active": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "routes": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "paths": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "updates_seconds": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
         "description": null
       }
     }
@@ -557,6 +859,226 @@
               "distance": 110,
               "graceful_restart": "Disabled",
               "redistribution": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab router running BGP, RIP, IS-IS, OSPF, EIGRP and OSPFv3",
+      "input": "Thu Dec 24 19:26:55.881 UTC\n\nRouting Protocol \"BGP 65000\"\nNon-stop routing is enabled\nGraceful restart is not enabled\nCurrent BGP NSR state - Active Ready\nBGP NSR state not ready: Wait for standby ready msg\n\nAddress Family IPv4 Unicast:\n  Distance: external 20 internal 200 local 200\n  Sourced Networks:\n    10.255.0.1/32\n  Routing Information Sources:\n    Neighbor          State/Last update received  NSR-State  GR-Enabled\n    10.255.0.2        02:07:54                    None         No\n\nAddress Family VPNv4 Unicast:\n  Distance: external 20 internal 200 local 200\n  Routing Information Sources:\n    Neighbor          State/Last update received  NSR-State  GR-Enabled\n    10.255.0.2        02:07:55                    None         No\n\nAddress Family VPNv6 Unicast:\n  Distance: external 20 internal 200 local 200\n  Routing Information Sources:\n    Neighbor                                        State/Last update received  NSR-State  GR-Enabled\n    10.255.0.2                                      02:07:55                    None         No\n\nRouting Protocol RIP\n\n Address Family: IPV4\n  1 VRFs (including default) configured, 1 active\n  2 routes, 1 paths have been allocated\n  Current OOM state is \"Normal\"\n  UDP socket descriptor is 176\n    VRF              Active   If-config If-active Routes     Paths      Updates\n    default          Active   1         1         2          1              30s \n\n Address Family: IPV6\n  1 VRFs (including default) configured, 1 active\n  1 routes, 1 paths have been allocated\n  Current OOM state is \"Normal\"\n  UDP socket descriptor is 179\n    VRF              Active   If-config If-active Routes     Paths      Updates\n    default          Active   1         1         1          1              30s \n\nIS-IS Router: CORE\n  System Id: 0000.0000.0001 \n  Hostname: huginn-pe1\n  IS Levels: level-2-only\n  Manual area address(es):\n    49.0001\n  Routing for area address(es):\n    49.0001\n  Multi-Instance Id: 0\n  Job Id: 1007\n  PID: 8567\n  Respawn count: 1\n  Started: Fri Dec 18 13:54:26 2026\n  Null0 ready: Fri Dec 18 13:54:26 2026\n  LSP MTU: 1492\n  LSP Full: level-1: No, level-2: No\n  Non-stop forwarding: Disabled\n  Most recent startup mode: Cold Restart\n  TE connection status: Up\n  XTC connection status: Down\n  Overload Bit: not configured\n  Maximum Metric: not configured\n  Topologies supported by IS-IS:\n    IPv4 Unicast\n      Rib connected\n      Level-2\n        Metric style (generate/accept): Wide/Wide\n        Metric: 10\n        TE Enabled\n      No protocols redistributed\n      Distance: 115\n      Advertise Passive Interface Prefixes Only: No\n  Interfaces supported by IS-IS CORE:\n    Loopback0 is running passively (passive in configuration)\n    GigabitEthernet0/0/0/0 is running actively (active in configuration)\n\nRouting Protocol OSPF 1\n  Router Id: 10.101.0.1\n  Distance: 110\n  Non-Stop Forwarding: Disabled\n  Redistribution:\n    None\n  Area 0\n    Loopback110\n    GigabitEthernet0/0/0/0.100\n    GigabitEthernet0/0/0/0.200\n\nRouting Protocol: EIGRP, instance 100\n Default context AS: 100, Router ID: 10.255.0.1\n  Address Family: IPv4\n   Default networks not flagged in outgoing updates\n   Default networks not accepted from incoming updates\n   Distance: internal 90, external 170\n   Maximum paths: 4\n   EIGRP metric weight K1=1, K2=0, K3=1, K4=0, K5=0, K6=0\n   EIGRP metric rib scale 128\n   EIGRP metric version 64-bit\n   EIGRP maximum hopcount 100\n   EIGRP maximum metric variance 1\n   EIGRP NSF: enabled\n    NSF-aware route hold timer is 480s\n    NSF signal timer is 20s\n    NSF converge timer is 300s\n    Time since last restart is 02:09:29\n   SIA Active timer is 180s\n   Interfaces:\n    GigabitEthernet0/0/0/0.200\n\n\n% IPv6-EIGRP: Address family not configured in VRF default of EIGRP 100.\n\n\nRouting Protocol OSPFv3 1\n  Router Id: 10.101.0.1\n  Distance: 110\n  Graceful Restart: Disabled\n  Redistribution:\n    None\n  Area 0\n    Loopback110\n    GigabitEthernet0/0/0/0.200\n    GigabitEthernet0/0/0/0.100",
+      "expected": {
+        "protocols": {
+          "BGP": {
+            "65000": {
+              "non_stop_routing": "enabled",
+              "graceful_restart": "not enabled",
+              "nsr_state": "Active Ready",
+              "nsr_not_ready_reason": "Wait for standby ready msg",
+              "address_families": {
+                "IPv4 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200,
+                  "sourced_networks": [
+                    "10.255.0.1/32"
+                  ],
+                  "routing_information_sources": {
+                    "10.255.0.2": {
+                      "state_last_update_received": "02:07:54",
+                      "gr_enabled": "No"
+                    }
+                  }
+                },
+                "VPNv4 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200,
+                  "routing_information_sources": {
+                    "10.255.0.2": {
+                      "state_last_update_received": "02:07:55",
+                      "gr_enabled": "No"
+                    }
+                  }
+                },
+                "VPNv6 Unicast": {
+                  "external_distance": 20,
+                  "internal_distance": 200,
+                  "local_distance": 200,
+                  "routing_information_sources": {
+                    "10.255.0.2": {
+                      "state_last_update_received": "02:07:55",
+                      "gr_enabled": "No"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "IS-IS": {
+            "CORE": {
+              "system_id": "0000.0000.0001",
+              "hostname": "huginn-pe1",
+              "is_levels": "level-2-only",
+              "manual_area_addresses": [
+                "49.0001"
+              ],
+              "routing_area_addresses": [
+                "49.0001"
+              ],
+              "multi_instance_id": 0,
+              "job_id": 1007,
+              "pid": 8567,
+              "respawn_count": 1,
+              "started": "Fri Dec 18 13:54:26 2026",
+              "null0_ready": "Fri Dec 18 13:54:26 2026",
+              "lsp_mtu": 1492,
+              "lsp_full": {
+                "level-1": "No",
+                "level-2": "No"
+              },
+              "non_stop_forwarding": "Disabled",
+              "most_recent_startup_mode": "Cold Restart",
+              "te_connection_status": "Up",
+              "xtc_connection_status": "Down",
+              "overload_bit": "not configured",
+              "maximum_metric": "not configured",
+              "topologies": {
+                "IPv4 Unicast": {
+                  "distance": 115,
+                  "advertise_passive_interface_prefixes_only": "No",
+                  "rib_status": "connected",
+                  "levels": {
+                    "Level-2": {
+                      "metric": 10,
+                      "metric_style_generate": "Wide",
+                      "metric_style_accept": "Wide",
+                      "te_status": "Enabled"
+                    }
+                  },
+                  "redistributed_protocols": []
+                }
+              },
+              "interfaces": {
+                "Loopback0": {
+                  "state": "running passively",
+                  "configuration_state": "passive"
+                },
+                "GigabitEthernet0/0/0/0": {
+                  "state": "running actively",
+                  "configuration_state": "active"
+                }
+              }
+            }
+          },
+          "OSPF": {
+            "1": {
+              "router_id": "10.101.0.1",
+              "distance": 110,
+              "non_stop_forwarding": "Disabled",
+              "redistribution": {},
+              "areas": {
+                "0": {
+                  "interfaces": [
+                    "Loopback110",
+                    "GigabitEthernet0/0/0/0.100",
+                    "GigabitEthernet0/0/0/0.200"
+                  ]
+                }
+              }
+            }
+          },
+          "EIGRP": {
+            "100": {
+              "default_context_as": 100,
+              "router_id": "10.255.0.1",
+              "address_families": {
+                "IPv4": {
+                  "default_networks_outgoing_updates": "not flagged",
+                  "default_networks_incoming_updates": "not accepted",
+                  "internal_distance": 90,
+                  "external_distance": 170,
+                  "maximum_paths": 4,
+                  "metric_weights": {
+                    "K1": 1,
+                    "K2": 0,
+                    "K3": 1,
+                    "K4": 0,
+                    "K5": 0,
+                    "K6": 0
+                  },
+                  "metric_rib_scale": 128,
+                  "metric_version": "64-bit",
+                  "maximum_hopcount": 100,
+                  "maximum_metric_variance": 1,
+                  "nsf": "enabled",
+                  "nsf_route_hold_seconds": 480,
+                  "nsf_signal_seconds": 20,
+                  "nsf_converge_seconds": 300,
+                  "time_since_last_restart": "02:09:29",
+                  "sia_active_seconds": 180,
+                  "interfaces": [
+                    "GigabitEthernet0/0/0/0.200"
+                  ]
+                }
+              }
+            }
+          },
+          "OSPFv3": {
+            "1": {
+              "router_id": "10.101.0.1",
+              "distance": 110,
+              "graceful_restart": "Disabled",
+              "redistribution": {},
+              "areas": {
+                "0": {
+                  "interfaces": [
+                    "Loopback110",
+                    "GigabitEthernet0/0/0/0.200",
+                    "GigabitEthernet0/0/0/0.100"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "rip": {
+          "address_families": {
+            "IPV4": {
+              "vrfs_configured": 1,
+              "vrfs_active": 1,
+              "routes_allocated": 2,
+              "paths_allocated": 1,
+              "oom_state": "Normal",
+              "udp_socket_descriptor": 176,
+              "vrfs": {
+                "default": {
+                  "active": "Active",
+                  "interfaces_configured": 1,
+                  "interfaces_active": 1,
+                  "routes": 2,
+                  "paths": 1,
+                  "updates_seconds": 30
+                }
+              }
+            },
+            "IPV6": {
+              "vrfs_configured": 1,
+              "vrfs_active": 1,
+              "routes_allocated": 1,
+              "paths_allocated": 1,
+              "oom_state": "Normal",
+              "udp_socket_descriptor": 179,
+              "vrfs": {
+                "default": {
+                  "active": "Active",
+                  "interfaces_configured": 1,
+                  "interfaces_active": 1,
+                  "routes": 1,
+                  "paths": 1,
+                  "updates_seconds": 30
+                }
+              }
             }
           }
         }

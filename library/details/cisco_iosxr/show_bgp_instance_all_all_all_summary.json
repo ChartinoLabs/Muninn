@@ -60,6 +60,11 @@
                         "required": false,
                         "description": null
                       },
+                      "nexthop_route_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "main_routing_table_version": {
                         "type": "int",
                         "required": false,
@@ -234,6 +239,11 @@
                       },
                       "rd_version": {
                         "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "nexthop_route_policy": {
+                        "type": "str",
                         "required": false,
                         "description": null
                       },
@@ -614,6 +624,122 @@
               "out_queue": 0,
               "up_down": "11w5d",
               "state": "Idle (Admin)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Lab router with an empty nexthop route policy in each family",
+      "input": "Thu Dec 24 19:26:55.173 UTC\n\nBGP instance 0: 'default'\n=========================\n\nAddress Family: VPNv4 Unicast\n-----------------------------\n\nBGP router identifier 10.255.0.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0x0\nBGP table nexthop route policy: \nBGP main routing table version 83\nBGP NSR Initial initsync version 9 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess       RcvTblVer   bRIB/RIB   LabelVer  ImportVer  SendTblVer  StandbyVer\nSpeaker              83         83         83         83          83           0\n\nNeighbor        Spk    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.255.0.2        0 65000    9037    9057       83    0    0 02:07:59          2\n\n\nAddress Family: VPNv6 Unicast\n-----------------------------\n\nBGP router identifier 10.255.0.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0x0\nBGP table nexthop route policy: \nBGP main routing table version 79\nBGP NSR Initial initsync version 8 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess       RcvTblVer   bRIB/RIB   LabelVer  ImportVer  SendTblVer  StandbyVer\nSpeaker              79         79         79         79          79           0\n\nNeighbor        Spk    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.255.0.2        0 65000    9037    9057       79    0    0 02:07:59          2\n\n\nAddress Family: IPv4 Unicast\n----------------------------\n\nBGP router identifier 10.255.0.1, local AS number 65000\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000000   RD version: 21\nBGP table nexthop route policy: \nBGP main routing table version 21\nBGP NSR Initial initsync version 6 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess       RcvTblVer   bRIB/RIB   LabelVer  ImportVer  SendTblVer  StandbyVer\nSpeaker              21         21         21         21          21           0\n\nNeighbor        Spk    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.255.0.2        0 65000    9037    9057       21    0    0 02:07:59          1",
+      "expected": {
+        "instances": {
+          "default": {
+            "instance_id": 0,
+            "address_families": {
+              "VPNv4 Unicast": {
+                "router_id": "10.255.0.1",
+                "local_as": "65000",
+                "generic_scan_interval_seconds": 60,
+                "non_stop_routing": "enabled",
+                "table_state": "Active",
+                "table_id": "0x0",
+                "main_routing_table_version": 83,
+                "nsr_initial_initsync_version": "9 (Reached)",
+                "nsr_issu_sync_group_versions": "0/0",
+                "scan_interval_seconds": 60,
+                "operation_mode": "STANDALONE",
+                "process": {
+                  "rcv_tbl_ver": 83,
+                  "brib_rib": 83,
+                  "label_ver": 83,
+                  "import_ver": 83,
+                  "send_tbl_ver": 83,
+                  "standby_ver": 0
+                },
+                "neighbors": {
+                  "10.255.0.2": {
+                    "spk": 0,
+                    "remote_as": "65000",
+                    "msg_rcvd": 9037,
+                    "msg_sent": 9057,
+                    "tbl_ver": 83,
+                    "in_queue": 0,
+                    "out_queue": 0,
+                    "up_down": "02:07:59",
+                    "prefixes_received": 2
+                  }
+                }
+              },
+              "VPNv6 Unicast": {
+                "router_id": "10.255.0.1",
+                "local_as": "65000",
+                "generic_scan_interval_seconds": 60,
+                "non_stop_routing": "enabled",
+                "table_state": "Active",
+                "table_id": "0x0",
+                "main_routing_table_version": 79,
+                "nsr_initial_initsync_version": "8 (Reached)",
+                "nsr_issu_sync_group_versions": "0/0",
+                "scan_interval_seconds": 60,
+                "operation_mode": "STANDALONE",
+                "process": {
+                  "rcv_tbl_ver": 79,
+                  "brib_rib": 79,
+                  "label_ver": 79,
+                  "import_ver": 79,
+                  "send_tbl_ver": 79,
+                  "standby_ver": 0
+                },
+                "neighbors": {
+                  "10.255.0.2": {
+                    "spk": 0,
+                    "remote_as": "65000",
+                    "msg_rcvd": 9037,
+                    "msg_sent": 9057,
+                    "tbl_ver": 79,
+                    "in_queue": 0,
+                    "out_queue": 0,
+                    "up_down": "02:07:59",
+                    "prefixes_received": 2
+                  }
+                }
+              },
+              "IPv4 Unicast": {
+                "router_id": "10.255.0.1",
+                "local_as": "65000",
+                "generic_scan_interval_seconds": 60,
+                "non_stop_routing": "enabled",
+                "table_state": "Active",
+                "table_id": "0xe0000000",
+                "rd_version": 21,
+                "main_routing_table_version": 21,
+                "nsr_initial_initsync_version": "6 (Reached)",
+                "nsr_issu_sync_group_versions": "0/0",
+                "scan_interval_seconds": 60,
+                "operation_mode": "STANDALONE",
+                "process": {
+                  "rcv_tbl_ver": 21,
+                  "brib_rib": 21,
+                  "label_ver": 21,
+                  "import_ver": 21,
+                  "send_tbl_ver": 21,
+                  "standby_ver": 0
+                },
+                "neighbors": {
+                  "10.255.0.2": {
+                    "spk": 0,
+                    "remote_as": "65000",
+                    "msg_rcvd": 9037,
+                    "msg_sent": 9057,
+                    "tbl_ver": 21,
+                    "in_queue": 0,
+                    "out_queue": 0,
+                    "up_down": "02:07:59",
+                    "prefixes_received": 1
+                  }
+                }
+              }
             }
           }
         }
