@@ -483,6 +483,7 @@ _NOTHING_TO_REPORT = {
         r"(?: process)? (?:is )?not (?:active|running|configured)\.?)"
         r"|flow exporter-map \S+(?:\s+!)*"
         r"|% No IS-IS instances are configured to (?:use \S+|run IPv[46] Unicast)"
+        r"|No interfaces to show"
         r"|No interfaces found\.|No ranges found\.|No PIM VRFs exist"
         r"|No (?:interfaces|neighbors) found for VRF \S+\."
         r"|Peer not found|No matching entries for Process summary"

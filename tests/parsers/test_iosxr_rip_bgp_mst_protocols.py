@@ -101,3 +101,45 @@ def test_bad_rows(runtime: Muninn, command: str, marker: str) -> None:
         with pytest.raises(ParseError) as error:
             runtime.parse("ios-xr", command, text.replace(row, replacement, 1))
         assert replacement.splitlines()[-1].strip() in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "10.255.0.1/32",
+        "UDP socket descriptor is 176",
+        "default          Active",
+        "Hostname:",
+        "LSP Full:",
+        "Maximum paths:",
+        "EIGRP metric weight",
+        "GigabitEthernet0/0/0/0.200",
+    ],
+)
+def test_bad_protocol_rows(runtime: Muninn, marker: str) -> None:
+    """Reject unreadable and repeated rows in every protocol section."""
+    text = _capture(_PROTOCOLS, "003")
+    row = next(line for line in text.splitlines() if marker in line)
+    for replacement in ("broken row", row + "\n" + row):
+        with pytest.raises(ParseError) as error:
+            runtime.parse("ios-xr", _PROTOCOLS, text.replace(row, replacement, 1))
+        assert replacement.splitlines()[-1].strip() in str(error.value)
+
+
+def test_ipv6_bgp_source(runtime: Muninn) -> None:
+    """Read neighbors with an IPv6 address."""
+    text = _capture(_PROTOCOLS, "003").replace("10.255.0.2 ", "2001:db8::2 ")
+    family = runtime.parse("ios-xr", _PROTOCOLS, text)["protocols"]["BGP"]["65000"][
+        "address_families"
+    ]["VPNv6 Unicast"]
+    assert list(family["routing_information_sources"]) == ["2001:db8::2"]
+
+
+def test_nexthop_route_policy(runtime: Muninn) -> None:
+    """Return the nexthop policy when one is printed."""
+    text = _capture(_BGP, "005").replace("route policy: ", "route policy: core", 1)
+    families = runtime.parse("ios-xr", _BGP, text)["instances"]["default"][
+        "address_families"
+    ]
+    assert families["VPNv4 Unicast"]["nexthop_route_policy"] == "core"
+    assert "nexthop_route_policy" not in families["VPNv6 Unicast"]
