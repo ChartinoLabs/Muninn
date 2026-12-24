@@ -12,22 +12,33 @@ from muninn.parsers.cisco_iosxr.show_l2vpn_bridge_domain_summary import (
 
 
 class CountsModel(MuninnModel):
-    """Attachment circuit or pseudowire totals."""
+    """Attachment circuit, pseudowire or VNI totals."""
 
     total: int
     up: int
     down: int
+    standby: int | None = None
+    partially_programmed: int | None = None
+    other_state: int | None = None
+    unresolved: int | None = None
 
 
 class ShowL2vpnBridgeDomainSummaryModel(MuninnModel):
     """Bridge-domain state and member counts."""
 
     groups: int | None = None
+    vlan_switches: int | None = None
     bridge_domains: int | None = None
     up: int | None = None
     shutdown: int | None = None
+    partially_programmed: int | None = None
+    default: int | None = None
+    pbb_edge: int | None = None
+    pbb_core: int | None = None
     acs: CountsModel | None = None
     pws: CountsModel | None = None
+    p2mp_pws: CountsModel | None = None
+    vnis: CountsModel | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

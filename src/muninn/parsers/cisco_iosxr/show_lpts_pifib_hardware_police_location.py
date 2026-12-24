@@ -28,10 +28,15 @@ FlowType = Annotated[str, SchemaDoc("LPTS flow type.")]
 class FlowTypeEntry(TypedDict):
     """Schema for a single LPTS flow type policer entry."""
 
-    policer_type: int
+    priority: NotRequired[str]
+    policer_type: NotRequired[int]
+    sw_police_id: NotRequired[int]
+    hw_policer_addr: NotRequired[str]
     type: str
     current_rate: int
-    default_rate: int
+    burst: NotRequired[int]
+    default_rate: NotRequired[int]
+    static_avgrate: NotRequired[int]
     accepted: int
     dropped: int
     tos_value: str
@@ -49,7 +54,7 @@ class ShowLptsPifibHardwarePoliceLocationResult(TypedDict):
     """Schema for 'show lpts pifib hardware police location' parsed output."""
 
     node: str
-    burst_ms: int
+    burst_ms: NotRequired[int]
     flow_types: dict[FlowType, FlowTypeEntry]
     statistics: NotRequired[StatisticsEntry]
 
@@ -74,6 +79,25 @@ _FLOW_RE = re.compile(
     re.I,
 )
 
+# XRv 9000 layout, with a priority, the software and hardware policer and a burst:
+# flow_type  priority  sw_police_id  hw_policer_addr  Cur. Rate  burst
+# static_avgrate  avgrate_type  AggrAccepts  AggrDrops  TOS Value
+_AGGREGATE_FLOW_RE = re.compile(
+    r"^(?P<flow>\S+)"
+    r"\s+(?P<priority>[a-z]+)"
+    r"\s+(?P<sw_police_id>\d+)"
+    r"\s+(?P<hw_policer_addr>\S+)"
+    r"\s+(?P<cur_rate>\d+)"
+    r"\s+(?P<burst>\d+)"
+    r"\s+(?P<static_avgrate>\d+)"
+    r"\s+(?P<type>[a-z]+)"
+    r"\s+(?P<accepted>\d+)"
+    r"\s+(?P<dropped>\d+)"
+    r"\s+(?P<tos>\S+)$",
+    re.I,
+)
+_HEADING_RE = re.compile(r"^flow_?type\s", re.I)
+
 # Statistics lines
 _STAT_ACCEPTED_RE = re.compile(r"^Packets accepted by deleted entries:\s*(?P<val>\d+)")
 _STAT_DROPPED_RE = re.compile(r"^Packets dropped by deleted entries:\s*(?P<val>\d+)")
@@ -94,18 +118,29 @@ def _parse_flow_entry(stripped: str, flow_types: dict[str, FlowTypeEntry]) -> bo
 
     Returns True if the line was consumed.
     """
-    m = _FLOW_RE.match(stripped)
+    m = _FLOW_RE.match(stripped) or _AGGREGATE_FLOW_RE.match(stripped)
     if not m:
         return False
-    flow_types[m.group("flow")] = FlowTypeEntry(
-        policer_type=int(m.group("policer_type")),
-        type=m.group("type"),
-        current_rate=int(m.group("cur_rate")),
-        default_rate=int(m.group("def_rate")),
-        accepted=int(m.group("accepted")),
-        dropped=int(m.group("dropped")),
-        tos_value=m.group("tos"),
+    if m["flow"] in flow_types:
+        msg = f"Repeated flow type: {stripped}"
+        raise ValueError(msg)
+    entry = FlowTypeEntry(
+        type=m["type"],
+        current_rate=int(m["cur_rate"]),
+        accepted=int(m["accepted"]),
+        dropped=int(m["dropped"]),
+        tos_value=m["tos"],
     )
+    if m.re is _FLOW_RE:
+        entry["policer_type"] = int(m["policer_type"])
+        entry["default_rate"] = int(m["def_rate"])
+    else:
+        entry["priority"] = m["priority"]
+        entry["sw_police_id"] = int(m["sw_police_id"])
+        entry["hw_policer_addr"] = m["hw_policer_addr"]
+        entry["burst"] = int(m["burst"])
+        entry["static_avgrate"] = int(m["static_avgrate"])
+    flow_types[m["flow"]] = entry
     return True
 
 
@@ -144,14 +179,14 @@ class ShowLptsPifibHardwarePoliceLocationParser(
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.PLATFORM})
 
     @classmethod
-    def _parse_header(cls, lines: list[str]) -> tuple[str, int]:
+    def _parse_header(cls, lines: list[str]) -> tuple[str, int | None]:
         """Extract node identifier and burst value from header lines.
 
         Returns:
-            Tuple of (node, burst_ms).
+            Tuple of (node, burst_ms), with None for a burst that isn't printed.
 
         Raises:
-            ValueError: If node or burst cannot be found.
+            ValueError: If the node cannot be found.
         """
         node: str | None = None
         burst_ms: int | None = None
@@ -172,9 +207,6 @@ class ShowLptsPifibHardwarePoliceLocationParser(
         if node is None:
             msg = "No node identifier found in output"
             raise ValueError(msg)
-        if burst_ms is None:
-            msg = "No burst value found in output"
-            raise ValueError(msg)
 
         return node, burst_ms
 
@@ -189,21 +221,28 @@ class ShowLptsPifibHardwarePoliceLocationParser(
             Parsed LPTS policer information keyed by flow type name.
 
         Raises:
-            ValueError: If required fields (node, burst) cannot be parsed.
+            ValueError: If the node or a flow type row cannot be parsed.
         """
         lines = output.splitlines()
         node, burst_ms = cls._parse_header(lines)
 
         flow_types: dict[str, FlowTypeEntry] = {}
         statistics: dict[str, int] = {}
+        in_table = False
 
         for line in lines:
             stripped = line.strip()
-            if not stripped:
+            if not stripped.strip("- "):
                 continue
-            if _parse_flow_entry(stripped, flow_types):
+            if _HEADING_RE.match(stripped):
+                in_table = True
+            elif stripped == "statistics:":
+                in_table = False
+            elif _parse_flow_entry(stripped, flow_types):
                 continue
-            _parse_statistics_line(stripped, statistics)
+            elif not _parse_statistics_line(stripped, statistics) and in_table:
+                msg = f"Unreadable flow type: {stripped}"
+                raise ValueError(msg)
 
         if not flow_types:
             msg = "No flow type entries found in output"
@@ -211,9 +250,10 @@ class ShowLptsPifibHardwarePoliceLocationParser(
 
         result: ShowLptsPifibHardwarePoliceLocationResult = {
             "node": node,
-            "burst_ms": burst_ms,
             "flow_types": flow_types,
         }
+        if burst_ms is not None:
+            result["burst_ms"] = burst_ms
 
         if statistics:
             result["statistics"] = cast(StatisticsEntry, statistics)

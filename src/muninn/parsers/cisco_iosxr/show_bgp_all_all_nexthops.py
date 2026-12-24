@@ -1,4 +1,4 @@
-"""Parse IOS-XR show bgp [<afi> <safi>] nexthops."""
+"""Parse IOS-XR show bgp nexthops and show bgp all all nexthops."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
@@ -21,7 +21,12 @@ ProcessingSection = Annotated[
     ),
 ]
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop address.")]
-TableId = Annotated[str, SchemaDoc("Routing table ID in hexadecimal.")]
+TableId = Annotated[
+    str,
+    SchemaDoc(
+        "Routing table ID in hexadecimal, or `null` when the row does not print one."
+    ),
+]
 
 
 class Processing(TypedDict, total=False):
@@ -36,11 +41,11 @@ class Processing(TypedDict, total=False):
 class Hop(TypedDict):
     """Next hop table row."""
 
-    status: list[str]
-    metric: int
-    notifications: str
-    last_rib_event: str
-    event_type: str
+    status: NotRequired[list[str]]
+    metric: NotRequired[int]
+    notifications: NotRequired[str]
+    last_rib_event: NotRequired[str]
+    event_type: NotRequired[str]
     reference_count: str
 
 
@@ -50,6 +55,8 @@ class Family(TypedDict):
     processing: NotRequired[dict[ProcessingSection, Processing]]
     gateway_address_family: NotRequired[str]
     table_id: NotRequired[str]
+    gateway_reference_count: NotRequired[int]
+    gateway_af_bits: NotRequired[str]
     nexthop_count: NotRequired[int]
     critical_trigger_delay_ms: NotRequired[int]
     non_critical_trigger_delay_ms: NotRequired[int]
@@ -71,6 +78,8 @@ class Result(TypedDict):
 _FIELDS = {
     "Gateway Address Family:": r"(?P<gateway_address_family>.+)",
     "Table ID:": r"(?P<table_id>\S+)",
+    "Gateway Reference Count:": r"(?P<gateway_reference_count>\d+)",
+    "Gateway AF Bits :": r"(?P<gateway_af_bits>\S+)",
     "Nexthop Count:": r"(?P<nexthop_count>\d+)",
     "Critical Trigger Delay:": r"(?P<critical_trigger_delay_ms>\d+)msec",
     "Non-critical Trigger Delay:": r"(?P<non_critical_trigger_delay_ms>\d+)msec",
@@ -112,6 +121,7 @@ def _headers(family: Family, lines: list[str]) -> None:
                 line,
                 _FIELDS,
                 {
+                    "gateway_reference_count",
                     "nexthop_count",
                     "critical_trigger_delay_ms",
                     "non_critical_trigger_delay_ms",
@@ -123,6 +133,24 @@ def _headers(family: Family, lines: list[str]) -> None:
                     "epe_standby_version",
                 },
             )
+
+
+def _add_hop(family: Family, address: str, table: str, hop: Hop) -> None:
+    tables = family.setdefault("nexthops", {}).setdefault(address, {})
+    if table in tables:
+        raise ValueError(f"Repeated next hop: {address}")
+    tables[table] = hop
+
+
+def _take_flags(flags: list[str], line: str) -> str:
+    """Move leading status flags, such as `[R][NC]`, out of the line."""
+    if not line.startswith("["):
+        return line
+    groups = re.match(r"(?:\[[^]]+\]\s*)+", line)
+    if not groups:
+        raise ValueError(line)
+    flags.extend(re.findall(r"\[([^]]+)\]", groups[0]))
+    return line[groups.end() :]
 
 
 def _rows(family: Family, lines: list[str]) -> None:
@@ -138,18 +166,17 @@ def _rows(family: Family, lines: list[str]) -> None:
             line = line.strip()
         if not pending:
             continue
-        if line.startswith("["):
-            groups = re.match(r"(?:\[[^]]+\]\s*)+", line)
-            if not groups:
-                raise ValueError(line)
-            flags.extend(re.findall(r"\[([^]]+)\]", groups[0]))
-            line = line[groups.end() :]
+        if not flags and re.fullmatch(r"\d+/\d+", line):
+            # A row such as 0.0.0.0 can print only its reference count.
+            _add_hop(family, pending, "null", Hop(reference_count=line))
+            pending = None
+            continue
+        line = _take_flags(flags, line)
         if flags and re.match(r"\d+\s", line):
             metric, table, notifications, last, event, refs = line.split()
-            tables = family.setdefault("nexthops", {}).setdefault(pending, {})
-            if table in tables or not re.fullmatch(r"\([^)]+\)", event):
+            if not re.fullmatch(r"\([^)]+\)", event):
                 raise ValueError(line)
-            tables[table] = Hop(
+            hop = Hop(
                 status=flags,
                 metric=int(metric),
                 notifications=notifications,
@@ -157,27 +184,28 @@ def _rows(family: Family, lines: list[str]) -> None:
                 event_type=event.strip("()"),
                 reference_count=refs,
             )
+            _add_hop(family, pending, table, hop)
             pending = None
             flags = []
     if pending:
         raise ValueError("Incomplete next hop row")
 
 
-@register(
-    OS.CISCO_IOSXR,
-    r"show bgp(?: (?P<afi>all) (?P<safi>all))? nexthops",
-    doc_template="show bgp [<afi> <safi>] nexthops",
-)
-class ShowBgpAllAllNexthopsParser(BaseParser[Result, "ResultWithNulls"]):
-    """Read show bgp [<afi> <safi>] nexthops."""
+class BgpNexthopsMixin:
+    """Read the next hops of each address family."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING, ParserTag.BGP})
+    # Family the command asks for, when its output doesn't print a heading.
+    command_family: ClassVar[str | None] = None
 
     @classmethod
     def parse(cls, output: str) -> Result:
         """Parse the command output."""
         result = Result(address_families={})
-        for block in re.split(r"(?m)^[ \t]*Address Family: ", output)[1:]:
+        blocks = re.split(r"(?m)^[ \t]*Address Family: ", output)[1:]
+        if not blocks and cls.command_family:
+            blocks = [f"{cls.command_family}\n{output}"]
+        for block in blocks:
             name, *lines = map(str.strip, block.splitlines())
             family = Family()
             _headers(family, lines)
@@ -194,3 +222,19 @@ class ShowBgpAllAllNexthopsParser(BaseParser[Result, "ResultWithNulls"]):
         if not result["address_families"]:
             raise ValueError("Missing BGP address families")
         return result
+
+
+@register(OS.CISCO_IOSXR, "show bgp all all nexthops")
+class ShowBgpAllAllNexthopsParser(
+    BgpNexthopsMixin, BaseParser[Result, "ResultWithNulls"]
+):
+    """Read show bgp all all nexthops."""
+
+
+@register(OS.CISCO_IOSXR, "show bgp nexthops")
+class ShowBgpIpv4NexthopsParser(
+    BgpNexthopsMixin, BaseParser[Result, "ResultWithNulls"]
+):
+    """Read show bgp nexthops, which reports IPv4 unicast."""
+
+    command_family = "IPv4 Unicast"
