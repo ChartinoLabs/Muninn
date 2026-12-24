@@ -13,9 +13,14 @@ from muninn.schema import SchemaDoc
 class PowerSupplyEntryModel(MuninnModel):
     """Schema for a single power supply entry."""
 
-    model_no: str
-    type: str
+    model_no: str | None = None
+    type: str | None = None
+    pid: str | None = None
+    serial_number: str | None = None
     status: str
+    system_power: str | None = None
+    poe_power: str | None = None
+    watts: int | None = None
     capacity_watts: int | None = None
     fan_state_0: str | None = None
     fan_state_1: str | None = None
@@ -43,7 +48,12 @@ class SwitchPowerDetailModel(MuninnModel):
 
     power_supplies: (
         dict[
-            Annotated[str, SchemaDoc(text="Power supply label, such as `PS1`.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Power supply label, such as `PS1`, or slot letter, such as `A`."
+                ),
+            ],
             PowerSupplyEntryModel,
         ]
         | None
@@ -62,7 +72,12 @@ class ShowPowerDetailModel(MuninnModel):
 
     power_supplies: (
         dict[
-            Annotated[str, SchemaDoc(text="Power supply label, such as `PS1`.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Power supply label, such as `PS1`, or slot letter, such as `A`."
+                ),
+            ],
             PowerSupplyEntryModel,
         ]
         | None

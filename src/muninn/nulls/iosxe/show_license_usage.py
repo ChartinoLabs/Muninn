@@ -20,7 +20,7 @@ class CpuLoadWithNulls(TypedDict):
 class LicenseWithNulls(TypedDict):
     """Usage for an entitlement."""
 
-    license: str
+    license: str | None
     description: str | None
     count: int | None
     version: str | None
@@ -39,5 +39,11 @@ class ShowLicenseUsageResultWithNulls(TypedDict):
     time_source: str | None
     authorization_status: str | None
     license_usage: dict[
-        Annotated[str, SchemaDoc(text="License entitlement tag.")], LicenseWithNulls
+        Annotated[
+            str,
+            SchemaDoc(
+                text="License entitlement tag, or the license name when the heading is only a name in parentheses."
+            ),
+        ],
+        LicenseWithNulls,
     ]

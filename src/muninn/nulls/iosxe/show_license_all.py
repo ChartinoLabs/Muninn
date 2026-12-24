@@ -35,7 +35,7 @@ class CpuLoadWithNulls(TypedDict):
 class LicenseWithNulls(TypedDict):
     """Usage for an entitlement."""
 
-    license: str
+    license: str | None
     description: str | None
     count: int | None
     version: str | None
@@ -195,6 +195,18 @@ class ShowLicenseAllResultWithNulls(TypedDict):
         | None
     )
     license_authorization: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Licensing field label in lowercase with words separated by underscores."
+                ),
+            ],
+            str,
+        ]
+        | None
+    )
+    license_conversion: (
         dict[
             Annotated[
                 str,
