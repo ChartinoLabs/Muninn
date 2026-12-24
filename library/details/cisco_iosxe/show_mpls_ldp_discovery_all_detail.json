@@ -71,6 +71,11 @@
                             "required": true,
                             "description": null
                           },
+                          "note": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
                           "source_address": {
                             "type": "str",
                             "required": false,
@@ -305,6 +310,113 @@
       "expected": {
         "default": {
           "10.0.0.31:0": {
+            "targeted_hellos": {
+              "10.0.0.31": {
+                "10.0.0.32": {
+                  "protocol": "ldp",
+                  "direction": "xmit",
+                  "enabled_by": [
+                    "MPLS AToM Circuit"
+                  ],
+                  "hello_interval_ms": 10000,
+                  "transport_address": "0.0.0.0",
+                  "mode": "active/passive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "LDP peer without a host route to its transport address",
+      "input": " Local LDP Identifier:\n    10.0.0.31:0\n    Discovery Sources:\n    Interfaces:\n\tGigabitEthernet2 (ldp): xmit/recv\n\t    Enabled: Interface config\n\t    Hello interval: 5000 ms; Transport IP addr: 10.0.0.31\n\t    LDP Id: 10.0.0.32:0; no host route to transport addr\n\t      Src IP addr: 10.33.0.2; Transport IP addr: 10.0.0.32\n\t      Hold time: 15 sec; Proposed local/peer: 15/15 sec\n\t      Reachable via 0.0.0.0/0\n\t      Password: required, neighbor, in use\n            Clients: IPv4, mLDP \n    Targeted Hellos:\n\t10.0.0.31 -> 10.0.0.32 (ldp): active/passive, xmit\n\tEnabled by: MPLS AToM Circuit, \n\t    Hello interval: 10000 ms; Transport IP addr: 0.0.0.0",
+      "expected": {
+        "default": {
+          "10.0.0.31:0": {
+            "interfaces": {
+              "GigabitEthernet2": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "enabled": "Interface config",
+                "hello_interval_ms": 5000,
+                "transport_address": "10.0.0.31",
+                "peers": {
+                  "10.0.0.32:0": {
+                    "protocol": "LDP",
+                    "source_address": "10.33.0.2",
+                    "transport_address": "10.0.0.32",
+                    "hold_time_seconds": 15,
+                    "local_hold_time_seconds": 15,
+                    "peer_hold_time_seconds": 15,
+                    "reachable_via": "0.0.0.0/0",
+                    "password": {
+                      "required": true,
+                      "status": "in use",
+                      "source": "neighbor"
+                    },
+                    "note": "no host route to transport addr"
+                  }
+                },
+                "clients": [
+                  "IPv4",
+                  "mLDP"
+                ]
+              }
+            },
+            "targeted_hellos": {
+              "10.0.0.31": {
+                "10.0.0.32": {
+                  "protocol": "ldp",
+                  "direction": "xmit",
+                  "enabled_by": [
+                    "MPLS AToM Circuit"
+                  ],
+                  "hello_interval_ms": 10000,
+                  "transport_address": "0.0.0.0",
+                  "mode": "active/passive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "LDP peers with an optional password",
+      "input": " Local LDP Identifier:\n    10.0.0.31:0\n    Discovery Sources:\n    Interfaces:\n\tGigabitEthernet2 (ldp): xmit/recv\n\t    Enabled: Interface config\n\t    Hello interval: 5000 ms; Transport IP addr: 10.33.0.1\n\t    LDP Id: 10.0.0.32:0\n\t      Src IP addr: 10.33.0.2; Transport IP addr: 10.33.0.2\n\t      Hold time: 15 sec; Proposed local/peer: 15/15 sec\n\t      Reachable via 10.33.0.0/24\n\t      Password: not required, neighbor, in use\n            Clients: IPv4, mLDP \n    Targeted Hellos:\n\t10.0.0.31 -> 10.0.0.32 (ldp): active/passive, xmit\n\tEnabled by: MPLS AToM Circuit, \n\t    Hello interval: 10000 ms; Transport IP addr: 0.0.0.0",
+      "expected": {
+        "default": {
+          "10.0.0.31:0": {
+            "interfaces": {
+              "GigabitEthernet2": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "enabled": "Interface config",
+                "hello_interval_ms": 5000,
+                "transport_address": "10.33.0.1",
+                "peers": {
+                  "10.0.0.32:0": {
+                    "protocol": "LDP",
+                    "source_address": "10.33.0.2",
+                    "transport_address": "10.33.0.2",
+                    "hold_time_seconds": 15,
+                    "local_hold_time_seconds": 15,
+                    "peer_hold_time_seconds": 15,
+                    "reachable_via": "10.33.0.0/24",
+                    "password": {
+                      "required": false,
+                      "status": "in use",
+                      "source": "neighbor"
+                    }
+                  }
+                },
+                "clients": [
+                  "IPv4",
+                  "mLDP"
+                ]
+              }
+            },
             "targeted_hellos": {
               "10.0.0.31": {
                 "10.0.0.32": {

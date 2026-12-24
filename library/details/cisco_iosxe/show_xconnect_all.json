@@ -201,6 +201,32 @@
           }
         }
       }
+    },
+    {
+      "name": "Pseudowire that is up on both segments",
+      "input": "Legend:    XC ST=Xconnect State  S1=Segment1 State  S2=Segment2 State\n  UP=Up       DN=Down            AD=Admin Down      IA=Inactive\n  SB=Standby  HS=Hot Standby     RV=Recovering      NH=No Hardware\n\nXC ST  Segment 1                         S1 Segment 2                         S2\n------+---------------------------------+--+---------------------------------+--\nUP pri   ac Gi4:200(Eth VLAN)            UP mpls 10.0.0.32:200                UP",
+      "expected": {
+        "xconnects": {
+          "GigabitEthernet4:200": {
+            "pri": {
+              "state": "UP",
+              "segment_1": {
+                "type": "ac",
+                "state": "UP",
+                "encapsulation": "Eth VLAN",
+                "interface": "GigabitEthernet4",
+                "vlan": 200
+              },
+              "segment_2": {
+                "type": "mpls",
+                "peer": "10.0.0.32",
+                "vc_id": 200,
+                "state": "UP"
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

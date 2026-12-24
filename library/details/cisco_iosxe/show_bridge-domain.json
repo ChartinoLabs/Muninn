@@ -42,6 +42,25 @@
                 "required": false,
                 "description": null
               },
+              "bridge_domain_interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "BridgeDomainInterface",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
               "service_instances": {
                 "type": {
                   "type": "dict",
@@ -310,6 +329,81 @@
             "unknown_unicast_flooding_suppression": "Disabled",
             "maximum_address_limit": 65536,
             "mac_addresses": {},
+            "service_instances": {
+              "GigabitEthernet4": [
+                100
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Bridge domain interface that is up, with a static and a dynamic MAC address",
+      "input": "Bridge-domain 100 (2 ports in all)\nState: UP                    Mac learning: Enabled\nAging-Timer: 300 second(s)\nUnknown Unicast Flooding Suppression: Disabled\nMaximum address limit: 65536\n    BDI100  (up)\n    GigabitEthernet4 service instance 100\n   AED MAC address    Policy  Tag       Age  Pseudoport\n   -----------------------------------------------------------------------------\n   -   001E.BD6E.40BF to_bdi  static    0    BDI100\n   0   001E.E684.45BF forward dynamic   293  GigabitEthernet4.EFP100",
+      "expected": {
+        "bridge_domains": {
+          "100": {
+            "ports": 2,
+            "state": "UP",
+            "mac_learning": "Enabled",
+            "aging_timer_seconds": 300,
+            "unknown_unicast_flooding_suppression": "Disabled",
+            "maximum_address_limit": 65536,
+            "mac_addresses": {
+              "001E.BD6E.40BF": {
+                "policy": "to_bdi",
+                "tag": "static",
+                "age": 0,
+                "pseudoport": "BDI100"
+              },
+              "001E.E684.45BF": {
+                "policy": "forward",
+                "tag": "dynamic",
+                "age": 293,
+                "pseudoport": "GigabitEthernet4.EFP100",
+                "aed": 0
+              }
+            },
+            "bridge_domain_interfaces": {
+              "BDI100": {
+                "state": "up"
+              }
+            },
+            "service_instances": {
+              "GigabitEthernet4": [
+                100
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Bridge domain interface that is down",
+      "input": "Bridge-domain 100 (2 ports in all)\nState: UP                    Mac learning: Enabled\nAging-Timer: 300 second(s)\nUnknown Unicast Flooding Suppression: Disabled\nMaximum address limit: 65536\n    BDI100  (down)\n    GigabitEthernet4 service instance 100\n   AED MAC address    Policy  Tag       Age  Pseudoport\n   -----------------------------------------------------------------------------\n   -   001E.BD6E.40BF to_bdi  static    0    BDI100",
+      "expected": {
+        "bridge_domains": {
+          "100": {
+            "ports": 2,
+            "state": "UP",
+            "mac_learning": "Enabled",
+            "aging_timer_seconds": 300,
+            "unknown_unicast_flooding_suppression": "Disabled",
+            "maximum_address_limit": 65536,
+            "mac_addresses": {
+              "001E.BD6E.40BF": {
+                "policy": "to_bdi",
+                "tag": "static",
+                "age": 0,
+                "pseudoport": "BDI100"
+              }
+            },
+            "bridge_domain_interfaces": {
+              "BDI100": {
+                "state": "down"
+              }
+            },
             "service_instances": {
               "GigabitEthernet4": [
                 100
