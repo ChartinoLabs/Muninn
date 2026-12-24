@@ -11,7 +11,7 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
 
-from ._sdwan import read_field, read_number, read_properties, read_row
+from ._sdwan import read_field, read_number, read_properties, read_row, read_rows
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_app_route_stats import (
@@ -46,8 +46,10 @@ class AppRouteStats(TypedDict):
     remote_system_ip: NotRequired[str]
     sla_class_index: NotRequired[list[int]]
     fallback_sla_class_index: NotRequired[list[int]]
+    enhanced_app_route: NotRequired[str]
+    sla_dampening_index: NotRequired[str]
     app_probe_class_list: NotRequired[list[str]]
-    mean_loss: NotRequired[int]
+    mean_loss: NotRequired[float]
     mean_latency: NotRequired[int]
     mean_jitter: NotRequired[int]
     intervals: NotRequired[dict[IntervalId, Interval]]
@@ -74,8 +76,10 @@ class ShowSdwanAppRouteStatsResult(TypedDict):
 _MEASUREMENTS = {
     "sla-class-index": "indices",
     "fallback-sla-class-index": "indices",
+    "enhanced-app-route": "text",
+    "sla-dampening-index": "text",
     "app-probe-class-list": "csv",
-    "mean-loss": "number",
+    "mean-loss": "decimal",
     "mean-latency": "number",
     "mean-jitter": "number",
 }
@@ -154,7 +158,7 @@ class ShowSdwanAppRouteStatsParser(
     @classmethod
     def parse(cls, output: str) -> ShowSdwanAppRouteStatsResult:
         """Parse app route stats records."""
-        rows = deque(line.strip() for line in output.splitlines() if line.strip())
+        rows = read_rows(output)
         if rows and re.fullmatch(
             r"show sdwan app-route stats"
             r"(?: (?:local-color|remote-color|remote-system-ip) \S+)?",

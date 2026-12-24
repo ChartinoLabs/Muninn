@@ -28,6 +28,10 @@ class TlocAttributesWithNulls(TypedDict):
     site_id: int | None
     overlay_id: int | None
     preference: int | None
+    device_group: str | None
+    region_id: str | None
+    mrf_route_originator: str | None
+    affinity_group: str | None
     tag: str | None
     stale: str | None
     weight: int | None
@@ -38,14 +42,29 @@ class TlocAttributesWithNulls(TypedDict):
     on_demand: int | None
     groups: list[int] | None
     bandwidth: int | None
+    bandwidth_dmin: int | None
+    bandwidth_down: int | None
+    bandwidth_dmax: int | None
+    adapt_qos_period: int | None
+    adapt_qos_up: int | None
     qos_group: str | None
     border: str | None
+    extended_ipsec_anti_replay: str | None
+    extended_ipsec_antireplay: str | None
+    ipv6_strict_control: int | None
+    gre_in_udp: str | None
+    eaar: str | None
+    management_gateway: str | None
+    management_region: str | None
+    site_type: str | None
     unknown_attr_len: int | None
 
 
 class TlocPathWithNulls(TypedDict):
-    """Status and attributes received from one peer."""
+    """Status and attributes of a path received from or advertised to one peer."""
 
+    tenant_id: int | None
+    tenant_name: str | None
     status: list[str] | None
     loss_reason: str | None
     lost_to_peer: str | None
@@ -54,9 +73,15 @@ class TlocPathWithNulls(TypedDict):
 
 
 class TlocWithNulls(TypedDict):
-    """TLOC with any received paths."""
+    """TLOC with any received and advertised paths."""
 
     received_from: (
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")], TlocPathWithNulls
+        ]
+        | None
+    )
+    advertised_to: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")], TlocPathWithNulls
         ]

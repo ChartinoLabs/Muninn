@@ -29,8 +29,10 @@ class AppRouteStatsModel(MuninnModel):
     remote_system_ip: str | None = None
     sla_class_index: list[int] | None = None
     fallback_sla_class_index: list[int] | None = None
+    enhanced_app_route: str | None = None
+    sla_dampening_index: str | None = None
     app_probe_class_list: list[str] | None = None
-    mean_loss: int | None = None
+    mean_loss: float | None = None
     mean_latency: int | None = None
     mean_jitter: int | None = None
     intervals: (

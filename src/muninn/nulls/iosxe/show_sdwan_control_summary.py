@@ -14,12 +14,13 @@ class ControlCountsWithNulls(TypedDict):
     vbond_counts: int
     vmanage_counts: int
     vsmart_counts: int
+    valid_controller_counts: int | None
 
 
 class ShowSdwanControlSummaryResultWithNulls(TypedDict):
-    """Control summaries keyed by the printed identifier."""
+    """Control summaries keyed by instance."""
 
     control_summary: dict[
-        Annotated[str, SchemaDoc(text="Identifier printed after control summary.")],
+        Annotated[str, SchemaDoc(text="Control instance number.")],
         ControlCountsWithNulls,
     ]

@@ -38,7 +38,7 @@ class Disk(TypedDict):
     """One file system from a usage table, sizes in MB."""
 
     section: NotRequired[str]
-    filesystem: str
+    filesystem: NotRequired[str]
     size_mb: int
     used_mb: int
     available_mb: int
@@ -63,6 +63,8 @@ class ShowSystemStatusResult(TypedDict):
     boot_loader_version: NotRequired[str]
     uptime: NotRequired[str]
     current_time: NotRequired[str]
+    hypervisor_type: NotRequired[str]
+    cloud_hosted_instance: NotRequired[bool]
     load_average: NotRequired[LoadAverage]
     processes_total: NotRequired[int]
     cpu_count: NotRequired[int]
@@ -75,6 +77,7 @@ class ShowSystemStatusResult(TypedDict):
     disks: NotRequired[dict[MountPoint, Disk]]
     personality: NotRequired[str]
     model_name: NotRequired[str]
+    device_role: NotRequired[str]
     services: NotRequired[list[str]]
     vmanaged: NotRequired[bool]
     commit_pending: NotRequired[bool]
@@ -97,10 +100,11 @@ _MEMORY_RE = re.compile(
 )
 _BUFFERS_RE = re.compile(r"^\s+(?P<buffers>\d+)K buffers,\s+(?P<cache>\d+)K cache\s*$")
 _DISK_RE = re.compile(
-    r"^(?:(?P<section>[A-Za-z][A-Za-z ]*? usage):)?\s+(?P<fs>/\S+)\s+(?P<size>\d+)M"
-    r"\s+(?P<used>\d+)M\s+(?P<avail>\d+)M\s+(?P<pct>\d+)%\s+(?P<mount>/\S*)\s*$"
+    r"^(?:(?P<section>[A-Za-z][A-Za-z ]*? usage):)?\s+(?:(?P<fs>/\S+)\s+)?"
+    r"(?P<size>\d+)M\s+(?P<used>\d+)M\s+(?P<avail>\d+)M\s+(?P<pct>\d+)%?\s+(?P<mount>/\S*)\s*$"
 )
 _HEADING_RE = re.compile(r"^(?P<section>[A-Za-z][A-Za-z ]*? usage):\s+Filesystem\b")
+_FLAGS = {"vManaged", "Commit pending", "Cloud Hosted Instance"}
 # Values the device prints when a field has nothing to show.
 _EMPTY = {"", "None", ".", "-", "--", "N/A", "Not Applicable", "Not applicable"}
 
@@ -155,6 +159,20 @@ def _memory(result: ShowSystemStatusResult, value: str) -> None:
         )
 
 
+def _disk(match: re.Match[str], section: str) -> Disk:
+    disk = Disk(
+        size_mb=int(match["size"]),
+        used_mb=int(match["used"]),
+        available_mb=int(match["avail"]),
+        use_percent=int(match["pct"]),
+    )
+    if match["fs"]:
+        disk["filesystem"] = match["fs"]
+    if section:
+        disk["section"] = section
+    return disk
+
+
 def _build(result: ShowSystemStatusResult, value: str) -> None:
     if value.isdigit():
         result["build"] = int(value)
@@ -172,6 +190,10 @@ _HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
     "Boot loader version": lambda r, v: r.update(boot_loader_version=v),
     "System uptime": lambda r, v: r.update(uptime=v),
     "Current time": lambda r, v: r.update(current_time=v),
+    "Hypervisor Type": lambda r, v: r.update(hypervisor_type=v),
+    "Cloud Hosted Instance": lambda r, v: r.update(
+        cloud_hosted_instance=v.lower() == "true"
+    ),
     "Load average": _load,
     "Processes": _processes,
     "CPU allocation": _cpus,
@@ -179,6 +201,7 @@ _HANDLERS: dict[str, Callable[[ShowSystemStatusResult, str], None]] = {
     "Memory usage": _memory,
     "Personality": lambda r, v: r.update(personality=v),
     "Model name": lambda r, v: r.update(model_name=v),
+    "Device role": lambda r, v: r.update(device_role=v),
     "vManaged": lambda r, v: r.update(vmanaged=v.lower() == "true"),
     "Commit pending": lambda r, v: r.update(commit_pending=v.lower() == "true"),
     "Configuration template": lambda r, v: r.update(configuration_template=v),
@@ -195,10 +218,7 @@ def _property(result: ShowSystemStatusResult, label: str, value: str) -> None:
         return
     elif label == "Services":
         result["services"] = [service.strip() for service in value.split(",")]
-    elif label in {"vManaged", "Commit pending"} and value.lower() not in {
-        "true",
-        "false",
-    }:
+    elif label in _FLAGS and value.lower() not in {"true", "false"}:
         return
     elif handler := _HANDLERS.get(label):
         handler(result, value)
@@ -236,16 +256,7 @@ class ShowSystemStatusParser(
                 section = match["section"]
             elif match := _DISK_RE.match(line):
                 section = match["section"] or section
-                disk = Disk(
-                    filesystem=match["fs"],
-                    size_mb=int(match["size"]),
-                    used_mb=int(match["used"]),
-                    available_mb=int(match["avail"]),
-                    use_percent=int(match["pct"]),
-                )
-                if section:
-                    disk["section"] = section
-                result.setdefault("disks", {})[match["mount"]] = disk
+                result.setdefault("disks", {})[match["mount"]] = _disk(match, section)
             elif (match := _BUFFERS_RE.match(line)) and "memory" in result:
                 result["memory"]["buffers_kb"] = int(match["buffers"])
                 result["memory"]["cache_kb"] = int(match["cache"])

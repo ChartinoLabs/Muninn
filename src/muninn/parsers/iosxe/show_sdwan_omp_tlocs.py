@@ -10,7 +10,7 @@ from muninn.registry import register
 from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
-from ._sdwan import read_field, read_number, read_properties, read_row
+from ._sdwan import read_field, read_number, read_properties, read_row, read_rows
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_omp_tlocs import ShowSdwanOmpTlocsResultWithNulls
@@ -37,6 +37,10 @@ class TlocAttributes(TypedDict):
     site_id: NotRequired[int]
     overlay_id: NotRequired[int]
     preference: NotRequired[int]
+    device_group: NotRequired[str]
+    region_id: NotRequired[str]
+    mrf_route_originator: NotRequired[str]
+    affinity_group: NotRequired[str]
     tag: NotRequired[str]
     stale: NotRequired[str]
     weight: NotRequired[int]
@@ -47,14 +51,29 @@ class TlocAttributes(TypedDict):
     on_demand: NotRequired[int]
     groups: NotRequired[list[int]]
     bandwidth: NotRequired[int]
+    bandwidth_dmin: NotRequired[int]
+    bandwidth_down: NotRequired[int]
+    bandwidth_dmax: NotRequired[int]
+    adapt_qos_period: NotRequired[int]
+    adapt_qos_up: NotRequired[int]
     qos_group: NotRequired[str]
     border: NotRequired[str]
+    extended_ipsec_anti_replay: NotRequired[str]
+    extended_ipsec_antireplay: NotRequired[str]
+    ipv6_strict_control: NotRequired[int]
+    gre_in_udp: NotRequired[str]
+    eaar: NotRequired[str]
+    management_gateway: NotRequired[str]
+    management_region: NotRequired[str]
+    site_type: NotRequired[str]
     unknown_attr_len: NotRequired[int]
 
 
 class TlocPath(TypedDict):
-    """Status and attributes received from one peer."""
+    """Status and attributes of a path received from or advertised to one peer."""
 
+    tenant_id: NotRequired[int]
+    tenant_name: NotRequired[str]
     status: NotRequired[list[str]]
     loss_reason: NotRequired[str]
     lost_to_peer: NotRequired[str]
@@ -63,9 +82,10 @@ class TlocPath(TypedDict):
 
 
 class Tloc(TypedDict):
-    """TLOC with any received paths."""
+    """TLOC with any received and advertised paths."""
 
     received_from: NotRequired[dict[NeighborAddress, TlocPath]]
+    advertised_to: NotRequired[dict[NeighborAddress, TlocPath]]
 
 
 class ShowSdwanOmpTlocsResult(TypedDict):
@@ -76,6 +96,7 @@ class ShowSdwanOmpTlocsResult(TypedDict):
 
 _PATH = {
     "status": "csv",
+    "tenant-name": "text",
     "loss-reason": "text",
     "lost-to-peer": "ip",
     "lost-to-path-id": "number",
@@ -94,6 +115,10 @@ _TRANSPORT = {
     "site-id": "number",
     "overlay-id": "number",
     "preference": "number",
+    "device-group": "text",
+    "region-id": "text",
+    "mrf-route-originator": "text",
+    "affinity-group": "text",
     "tag": "text",
     "stale": "text",
     "weight": "number",
@@ -104,10 +129,27 @@ _TRANSPORT = {
     "on-demand": "number",
     "groups": "groups",
     "bandwidth": "number",
+    "bandwidth-dmin": "number",
+    "bandwidth-down": "number",
+    "bandwidth-dmax": "number",
+    "adapt-qos-period": "number",
+    "adapt-qos-up": "number",
     "qos-group": "text",
     "border": "text",
+    # Received and advertised paths spell this label differently.
+    "extended-ipsec-anti-replay": "text",
+    "extended-ipsec-antireplay": "text",
+    "ipv6-strict-control": "number",
+    "gre-in-udp": "text",
+    "eaar": "text",
+    "management-gateway": "text",
+    "management-region": "text",
+    "site-type": "text",
     "unknown-attr-len": "number",
 }
+
+
+_SECTIONS = {"RECEIVED FROM:", "ADVERTISED TO:"}
 
 
 def _endpoint(rows: deque[str], kind: str, ports: dict[str, int]) -> None:
@@ -129,13 +171,13 @@ def _attributes(rows: deque[str]) -> TlocAttributes:
     return attributes
 
 
-def _add_path(rows: deque[str], tloc: Tloc) -> None:
+def _add_path(rows: deque[str], peers: dict[str, TlocPath]) -> None:
+    tenant = read_properties(rows, {"tenant-id": "number"})
     peer = read_field(rows, "peer", IPV4_ADDRESS)
-    peers = tloc.setdefault("received_from", {})
     if peer in peers:
         msg = f"Duplicate TLOC peer: {peer}"
         raise ValueError(msg)
-    path = cast(TlocPath, read_properties(rows, _PATH))
+    path = cast(TlocPath, tenant | read_properties(rows, _PATH))
     if rows and rows[0] == "Attributes:":
         rows.popleft()
         if attributes := _attributes(rows):
@@ -144,12 +186,14 @@ def _add_path(rows: deque[str], tloc: Tloc) -> None:
 
 
 def _read_paths(rows: deque[str], tloc: Tloc) -> None:
-    if rows and rows[0] == "RECEIVED FROM:":
-        rows.popleft()
-        while rows and not rows[0].startswith("tloc entries for "):
-            if rows[0] == "RECEIVED FROM:":
-                rows.popleft()
-            _add_path(rows, tloc)
+    while rows and rows[0] in _SECTIONS:
+        if rows.popleft() == "RECEIVED FROM:":
+            peers = tloc.setdefault("received_from", {})
+        else:
+            peers = tloc.setdefault("advertised_to", {})
+        _add_path(rows, peers)
+        while rows and rows[0].split()[0] in {"tenant-id", "peer"}:
+            _add_path(rows, peers)
 
 
 @register(OS.CISCO_IOSXE, "show sdwan omp tlocs")
@@ -165,10 +209,11 @@ class ShowSdwanOmpTlocsParser(
     @classmethod
     def parse(cls, output: str) -> ShowSdwanOmpTlocsResult:
         """Parse OMP TLOC records."""
+        # IOS-XE 17.15 prints a stray ")" before one of the labels.
         rows = deque(
-            line.strip()
-            for line in output.splitlines()
-            if line.strip() and not SEPARATOR_DASH_RE.fullmatch(line.strip())
+            row.lstrip(") ")
+            for row in read_rows(output)
+            if not SEPARATOR_DASH_RE.fullmatch(row)
         )
         result = ShowSdwanOmpTlocsResult(tlocs={})
         while rows:
@@ -178,7 +223,7 @@ class ShowSdwanOmpTlocsParser(
             colors = result["tlocs"].setdefault(ip, {})
             encapsulations = colors.setdefault(color, {})
             if encapsulation in encapsulations and (
-                not rows or rows[0] != "RECEIVED FROM:"
+                not rows or rows[0] not in _SECTIONS
             ):
                 msg = f"Duplicate TLOC: {ip} {color} {encapsulation}"
                 raise ValueError(msg)

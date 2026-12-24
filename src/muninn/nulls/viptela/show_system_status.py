@@ -30,7 +30,7 @@ class DiskWithNulls(TypedDict):
     """One file system from a usage table, sizes in MB."""
 
     section: str | None
-    filesystem: str
+    filesystem: str | None
     size_mb: int
     used_mb: int
     available_mb: int
@@ -55,6 +55,8 @@ class ShowSystemStatusResultWithNulls(TypedDict):
     boot_loader_version: str | None
     uptime: str | None
     current_time: str | None
+    hypervisor_type: str | None
+    cloud_hosted_instance: bool | None
     load_average: LoadAverageWithNulls | None
     processes_total: int | None
     cpu_count: int | None
@@ -70,6 +72,7 @@ class ShowSystemStatusResultWithNulls(TypedDict):
     )
     personality: str | None
     model_name: str | None
+    device_role: str | None
     services: list[str] | None
     vmanaged: bool | None
     commit_pending: bool | None
