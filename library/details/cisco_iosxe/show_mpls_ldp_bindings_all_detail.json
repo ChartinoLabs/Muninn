@@ -1,0 +1,140 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp bindings all detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name or `default` when no VRF name is shown.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+      "value": {
+        "name": "Binding",
+        "fields": {
+          "revision": {
+            "type": "int",
+            "required": true,
+            "description": null
+          },
+          "local_label": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "owner": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "advertised_to": {
+            "type": {
+              "type": "list",
+              "items": "str"
+            },
+            "required": false,
+            "description": null
+          },
+          "remote_bindings": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+              "value": {
+                "name": "RemoteBinding",
+                "fields": {
+                  "label": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "checkpointed": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Detailed label bindings with advertised peers and checkpoint flags",
+      "input": "  Router#show mpls ldp bindings all detail\n  Load for five secs: 2%/0%; one minute: 5%; five minutes: 5%\n  Time source is NTP, 16:10:10.910 EST Tue Nov 8 2016\n\nlib entry: 10.120.202.48/30, rev 18, chkpt: none\n      local binding:  label: 2030 (owner LDP)\n        Advertised to:\n        10.169.197.252:0      10.169.197.253:0\n      remote binding: lsr: 10.169.197.252:0, label: imp-null checkpointed\nlib entry: 10.120.202.56/30, rev 1085, chkpt: none\n      local binding:  label: 6589 (owner LDP)\n        Advertised to:\n        10.169.197.252:0      10.169.197.253:0\n      remote binding: lsr: 10.169.197.252:0, label: 1014 checkpointed\nlib entry: 10.120.202.64/32, rev 12, chkpt: none\n      local binding:  label: 2027 (owner LDP)\n        Advertised to:\n        10.169.197.252:0      10.169.197.253:0\n      remote binding: lsr: 10.169.197.252:0, label: 516 checkpointed\n      remote binding: lsr: 10.169.197.253:0, label: 308016 checkpointed\nlib entry: 10.169.197.92/30, rev 4, chkpt: none\n      local binding:  label: imp-null (owner LDP)\n        Advertised to:\n        10.169.197.252:0      10.169.197.253:0\n      remote binding: lsr: 10.169.197.252:0, label: 126 checkpointed\n    ",
+      "expected": {
+        "default": {
+          "10.120.202.48/30": {
+            "revision": 18,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "imp-null",
+                "checkpointed": true
+              }
+            },
+            "local_label": "2030",
+            "owner": "LDP",
+            "advertised_to": [
+              "10.169.197.252:0",
+              "10.169.197.253:0"
+            ]
+          },
+          "10.120.202.56/30": {
+            "revision": 1085,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "1014",
+                "checkpointed": true
+              }
+            },
+            "local_label": "6589",
+            "owner": "LDP",
+            "advertised_to": [
+              "10.169.197.252:0",
+              "10.169.197.253:0"
+            ]
+          },
+          "10.120.202.64/32": {
+            "revision": 12,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "516",
+                "checkpointed": true
+              },
+              "10.169.197.253:0": {
+                "label": "308016",
+                "checkpointed": true
+              }
+            },
+            "local_label": "2027",
+            "owner": "LDP",
+            "advertised_to": [
+              "10.169.197.252:0",
+              "10.169.197.253:0"
+            ]
+          },
+          "10.169.197.92/30": {
+            "revision": 4,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "126",
+                "checkpointed": true
+              }
+            },
+            "local_label": "imp-null",
+            "owner": "LDP",
+            "advertised_to": [
+              "10.169.197.252:0",
+              "10.169.197.253:0"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

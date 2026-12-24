@@ -1,0 +1,215 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp discovery all",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name or `default` when no VRF name is shown.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Local LDP identifier including label space.",
+      "value": {
+        "name": "Discovery",
+        "fields": {
+          "interfaces": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "Source",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "direction": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "mode": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "enabled": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "hello_interval_ms": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "transport_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "peers": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+                      "value": {
+                        "name": "Peer",
+                        "fields": {
+                          "protocol": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "source_address": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "transport_address": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "hold_time_seconds": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "local_hold_time_seconds": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "peer_hold_time_seconds": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "reachable_via": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "password": {
+                            "type": {
+                              "name": "LdpPassword",
+                              "fields": {
+                                "required": {
+                                  "type": "bool",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "source": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "status": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "clients": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          },
+          "targeted_hellos": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source IP address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Target IPv4 address of the targeted hello.",
+                "value": {
+                  "type": "ref",
+                  "name": "Source"
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three local identifiers with LDP and TDP interfaces",
+      "input": "Router# show mpls ldp discovery all\n\n Local LDP Identifier:\n     10.66.12.12:0\n     Discovery Sources:\n     Interfaces:\n         ATM1/1/0.1 (tdp):xmit/recv\n             TDP Id:10.229.11.11:0\n VRF vpn1:Local LDP Identifier:\n     10.94.0.2:0\n     Discovery Sources:\n     Interfaces:\n         ATM3/0/0.1 (ldp):xmit/recv\n             LDP Id:10.19.14.14:0\n VRF vpn2:Local LDP Identifier:\n     10.64.0.2:0\n     Discovery Sources:\n     Interfaces:\n         ATM3/0/0.2 (ldp):xmit/recv\n             LDP Id:10.19.14.14:0\n    ",
+      "expected": {
+        "default": {
+          "10.66.12.12:0": {
+            "interfaces": {
+              "ATM1/1/0.1": {
+                "protocol": "tdp",
+                "direction": "xmit/recv",
+                "peers": {
+                  "10.229.11.11:0": {
+                    "protocol": "TDP"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vpn1": {
+          "10.94.0.2:0": {
+            "interfaces": {
+              "ATM3/0/0.1": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "peers": {
+                  "10.19.14.14:0": {
+                    "protocol": "LDP"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vpn2": {
+          "10.64.0.2:0": {
+            "interfaces": {
+              "ATM3/0/0.2": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "peers": {
+                  "10.19.14.14:0": {
+                    "protocol": "LDP"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

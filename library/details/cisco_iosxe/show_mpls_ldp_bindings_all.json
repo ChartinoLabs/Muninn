@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp bindings all",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name or `default` when no VRF name is shown.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+      "value": {
+        "name": "Binding",
+        "fields": {
+          "revision": {
+            "type": "int",
+            "required": true,
+            "description": null
+          },
+          "local_label": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "owner": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "advertised_to": {
+            "type": {
+              "type": "list",
+              "items": "str"
+            },
+            "required": false,
+            "description": null
+          },
+          "remote_bindings": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+              "value": {
+                "name": "RemoteBinding",
+                "fields": {
+                  "label": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "checkpointed": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Overlapping prefixes in the global table and vrf1",
+      "input": "  Router# show mpls ldp bindings all\n\n  lib entry: 10.0.0.0/24, rev 4\n        local binding:  label: imp-null\n        remote binding: lsr: 10.131.0.1:0, label: imp-null\n  lib entry: 10.11.0.0/24, rev 15\n        local binding:  label: imp-null\n        remote binding: lsr: 10.131.0.1:0, label: imp-null\nVRF vrf1:\n  lib entry: 10.0.0.0/24, rev 6\n        remote binding: lsr: 10.132.0.1:0, label: imp-null\n  lib entry: 10.11.0.0/24, rev 7\n        remote binding: lsr: 10.132.0.1:0, label: imp-null\n  lib entry: 10.12.0.0/24, rev 8\n        local binding:  label: 17\n        remote binding: lsr: 10.132.0.1:0, label: imp-null\n     ",
+      "expected": {
+        "default": {
+          "10.0.0.0/24": {
+            "revision": 4,
+            "remote_bindings": {
+              "10.131.0.1:0": {
+                "label": "imp-null"
+              }
+            },
+            "local_label": "imp-null"
+          },
+          "10.11.0.0/24": {
+            "revision": 15,
+            "remote_bindings": {
+              "10.131.0.1:0": {
+                "label": "imp-null"
+              }
+            },
+            "local_label": "imp-null"
+          }
+        },
+        "vrf1": {
+          "10.0.0.0/24": {
+            "revision": 6,
+            "remote_bindings": {
+              "10.132.0.1:0": {
+                "label": "imp-null"
+              }
+            }
+          },
+          "10.11.0.0/24": {
+            "revision": 7,
+            "remote_bindings": {
+              "10.132.0.1:0": {
+                "label": "imp-null"
+              }
+            }
+          },
+          "10.12.0.0/24": {
+            "revision": 8,
+            "remote_bindings": {
+              "10.132.0.1:0": {
+                "label": "imp-null"
+              }
+            },
+            "local_label": "17"
+          }
+        }
+      }
+    }
+  ]
+}

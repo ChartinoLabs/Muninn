@@ -1,0 +1,356 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng tunnels brief",
+  "schema": {
+    "name": "ShowMplsTrafficEngTunnelsBriefResult",
+    "fields": {
+      "signalling_summary": {
+        "type": {
+          "name": "SignallingSummary",
+          "fields": {
+            "lsp_tunnels_process": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "passive_lsp_listener": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "rsvp_process": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "forwarding": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "auto_tunnel_p2p": {
+              "type": {
+                "name": "AutoTunnel",
+                "fields": {
+                  "status": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "count": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "id_range": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "periodic_reoptimization": {
+              "type": {
+                "name": "PeriodicTimer",
+                "fields": {
+                  "interval_seconds": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "next_in_seconds": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "periodic_frr_promotion": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "periodic_auto_bw_collection": {
+              "type": {
+                "type": "ref",
+                "name": "PeriodicTimer"
+              },
+              "required": true,
+              "description": null
+            },
+            "sr_max_primary_path_labels": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "sr_max_repair_path_labels": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "p2p_tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Tunnel name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination IP address.",
+            "value": {
+              "name": "Tunnel",
+              "fields": {
+                "up_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "down_interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "prot": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "p2p_counts": {
+        "type": {
+          "name": "Counts",
+          "fields": {
+            "heads": {
+              "type": {
+                "name": "Count",
+                "fields": {
+                  "displayed": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "total": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "midpoints": {
+              "type": {
+                "type": "ref",
+                "name": "Count"
+              },
+              "required": true,
+              "description": null
+            },
+            "tails": {
+              "type": {
+                "type": "ref",
+                "name": "Count"
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "p2mp_heads": {
+        "type": {
+          "type": "ref",
+          "name": "Count"
+        },
+        "required": true,
+        "description": null
+      },
+      "p2mp_sub_lsps_displayed": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "p2mp_sub_lsp_counts": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three P2P heads on port channels",
+      "input": "Signalling Summary:\n    LSP Tunnels Process:            running\n    Passive LSP Listener:           running\n    RSVP Process:                   running\n    Forwarding:                     enabled\n    auto-tunnel:\n\tp2p    Disabled (0), id-range:62336-64335\n\n    Periodic reoptimization:        every 3600 seconds, next in 273 seconds\n    Periodic FRR Promotion:         Not Running\n    Periodic auto-bw collection:    every 300 seconds, next in 273 seconds\n    SR tunnel max label push:       2 primary path labels (2 repair path labels)\n\nP2P TUNNELS/LSPs:\nTUNNEL NAME                      DESTINATION      UP IF     DOWN IF   STATE/PROT\nR3_t100                          2.2.2.2          -         Po20      up/up      \nR3_t101                          2.2.2.2          -         Po30      up/up      \nR3_t102                          2.2.2.2          -         Po40      up/up      \nDisplayed 3 (of 3) heads, 0 (of 0) midpoints, 0 (of 0) tails\n\nP2MP TUNNELS:\nDisplayed 0 (of 0) P2MP heads\n\nP2MP SUB-LSPS:\nDisplayed 0 P2MP sub-LSPs:\n          0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails\n\n",
+      "expected": {
+        "signalling_summary": {
+          "lsp_tunnels_process": "running",
+          "passive_lsp_listener": "running",
+          "rsvp_process": "running",
+          "forwarding": "enabled",
+          "auto_tunnel_p2p": {
+            "status": "Disabled",
+            "count": 0,
+            "id_range": "62336-64335"
+          },
+          "periodic_reoptimization": {
+            "interval_seconds": 3600,
+            "next_in_seconds": 273
+          },
+          "periodic_frr_promotion": "Not Running",
+          "periodic_auto_bw_collection": {
+            "interval_seconds": 300,
+            "next_in_seconds": 273
+          },
+          "sr_max_primary_path_labels": 2,
+          "sr_max_repair_path_labels": 2
+        },
+        "p2p_tunnels": {
+          "R3_t100": {
+            "2.2.2.2": {
+              "down_interface": "Port-channel20",
+              "state": "up",
+              "prot": "up"
+            }
+          },
+          "R3_t101": {
+            "2.2.2.2": {
+              "down_interface": "Port-channel30",
+              "state": "up",
+              "prot": "up"
+            }
+          },
+          "R3_t102": {
+            "2.2.2.2": {
+              "down_interface": "Port-channel40",
+              "state": "up",
+              "prot": "up"
+            }
+          }
+        },
+        "p2p_counts": {
+          "heads": {
+            "displayed": 3,
+            "total": 3
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        },
+        "p2mp_heads": {
+          "displayed": 0,
+          "total": 0
+        },
+        "p2mp_sub_lsps_displayed": 0,
+        "p2mp_sub_lsp_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Signalling summary with zero tunnels",
+      "input": "Signalling Summary:\n    LSP Tunnels Process:            running\n    Passive LSP Listener:           running\n    RSVP Process:                   running\n    Forwarding:                     enabled\n    auto-tunnel:\n\tp2p    Disabled (0), id-range:62336-64335\n\n    Periodic reoptimization:        every 3600 seconds, next in 3309 seconds\n    Periodic FRR Promotion:         Not Running\n    Periodic auto-bw collection:    every 300 seconds, next in 9 seconds\n    SR tunnel max label push:       2 primary path labels (2 repair path labels)\n\nP2P TUNNELS/LSPs:\nDisplayed 0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails\n\nP2MP TUNNELS:\nDisplayed 0 (of 0) P2MP heads\n\nP2MP SUB-LSPS:\nDisplayed 0 P2MP sub-LSPs:\n          0 (of 0) heads, 0 (of 0) midpoints, 0 (of 0) tails\n",
+      "expected": {
+        "signalling_summary": {
+          "lsp_tunnels_process": "running",
+          "passive_lsp_listener": "running",
+          "rsvp_process": "running",
+          "forwarding": "enabled",
+          "auto_tunnel_p2p": {
+            "status": "Disabled",
+            "count": 0,
+            "id_range": "62336-64335"
+          },
+          "periodic_reoptimization": {
+            "interval_seconds": 3600,
+            "next_in_seconds": 3309
+          },
+          "periodic_frr_promotion": "Not Running",
+          "periodic_auto_bw_collection": {
+            "interval_seconds": 300,
+            "next_in_seconds": 9
+          },
+          "sr_max_primary_path_labels": 2,
+          "sr_max_repair_path_labels": 2
+        },
+        "p2p_tunnels": {},
+        "p2p_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        },
+        "p2mp_heads": {
+          "displayed": 0,
+          "total": 0
+        },
+        "p2mp_sub_lsps_displayed": 0,
+        "p2mp_sub_lsp_counts": {
+          "heads": {
+            "displayed": 0,
+            "total": 0
+          },
+          "midpoints": {
+            "displayed": 0,
+            "total": 0
+          },
+          "tails": {
+            "displayed": 0,
+            "total": 0
+          }
+        }
+      }
+    }
+  ]
+}

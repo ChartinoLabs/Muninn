@@ -1,0 +1,119 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp igp sync",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "Sync",
+      "fields": {
+        "ldp_configured": {
+          "type": "bool",
+          "required": true,
+          "description": null
+        },
+        "sync_enabled": {
+          "type": "bool",
+          "required": true,
+          "description": null
+        },
+        "status": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "peer_reachable": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "delay_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "delay_remaining_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "igp_holddown_ms": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "igp_holddown_infinite": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "peer_ldp_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "igp_enabled": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SYNC status without a delay timer",
+      "input": "\nRouter#show mpls ldp igp sync\n    FastEthernet0/0/0:\n        LDP configured;  SYNC enabled.\n        SYNC status: sync not achieved; peer reachable.\n        IGP holddown time: infinite.\n        Peer LDP Ident: 10.0.0.1:0\n        IGP enabled: OSPF 1\n\n    ",
+      "expected": {
+        "FastEthernet0/0/0": {
+          "ldp_configured": true,
+          "sync_enabled": true,
+          "status": "sync not achieved",
+          "peer_reachable": true,
+          "igp_holddown_infinite": true,
+          "peer_ldp_id": "10.0.0.1:0",
+          "igp_enabled": "OSPF 1"
+        }
+      }
+    },
+    {
+      "name": "Finite and infinite IGP holddown times and an unconfigured interface",
+      "input": "show mpls ldp igp sync\n\nGigabitEthernet0/0/0:\n    LDP not configured; LDP-IGP Synchronization enabled.\n    Sync status: sync not achieved; peer not reachable.\n    Sync delay time: 0 seconds (0 seconds left)\n    IGP holddown time: infinite.\n    IGP enabled: OSPF 88\nTenGigabitEthernet0/1/0:\n    LDP configured; LDP-IGP Synchronization enabled.\n    Sync status: sync achieved; peer reachable.\n    Sync delay time: 0 seconds (0 seconds left)\n    IGP holddown time: 1 milliseconds.\n    Peer LDP Ident: 10.169.197.252:0\n    IGP enabled: OSPF 88\nTenGigabitEthernet0/2/0:\n    LDP configured; LDP-IGP Synchronization enabled.\n    Sync status: sync achieved; peer reachable.\n    Sync delay time: 0 seconds (0 seconds left)\n    IGP holddown time: infinite.\n    Peer LDP Ident: 192.168.36.220:0\n    IGP enabled: OSPF 88\n    ",
+      "expected": {
+        "GigabitEthernet0/0/0": {
+          "ldp_configured": false,
+          "sync_enabled": true,
+          "status": "sync not achieved",
+          "peer_reachable": false,
+          "delay_seconds": 0,
+          "delay_remaining_seconds": 0,
+          "igp_holddown_infinite": true,
+          "igp_enabled": "OSPF 88"
+        },
+        "TenGigabitEthernet0/1/0": {
+          "ldp_configured": true,
+          "sync_enabled": true,
+          "status": "sync achieved",
+          "peer_reachable": true,
+          "delay_seconds": 0,
+          "delay_remaining_seconds": 0,
+          "igp_holddown_ms": 1,
+          "peer_ldp_id": "10.169.197.252:0",
+          "igp_enabled": "OSPF 88"
+        },
+        "TenGigabitEthernet0/2/0": {
+          "ldp_configured": true,
+          "sync_enabled": true,
+          "status": "sync achieved",
+          "peer_reachable": true,
+          "delay_seconds": 0,
+          "delay_remaining_seconds": 0,
+          "igp_holddown_infinite": true,
+          "peer_ldp_id": "192.168.36.220:0",
+          "igp_enabled": "OSPF 88"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp bindings",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name or `default` when no VRF name is shown.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+      "value": {
+        "name": "Binding",
+        "fields": {
+          "revision": {
+            "type": "int",
+            "required": true,
+            "description": null
+          },
+          "local_label": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "owner": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "advertised_to": {
+            "type": {
+              "type": "list",
+              "items": "str"
+            },
+            "required": false,
+            "description": null
+          },
+          "remote_bindings": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+              "value": {
+                "name": "RemoteBinding",
+                "fields": {
+                  "label": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "checkpointed": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Numeric and implicit null labels from multiple peers",
+      "input": "Router#show mpls ldp bindings\n Load for five secs: 55%/0%; one minute: 15%; five minutes: 10%\n Time source is NTP, 20:29:28.227 EST Fri Nov 11 2016\n\n   lib entry: 10.186.1.0/24, rev 1028\n         local binding:  label: 2536\n         remote binding: lsr: 10.169.197.252:0, label: 508\n   lib entry: 10.120.202.48/30, rev 1034\n         local binding:  label: 2539\n         remote binding: lsr: 10.169.197.252:0, label: imp-null\n   lib entry: 10.120.202.56/30, rev 1024\n         local binding:  label: 2534\n         remote binding: lsr: 10.169.197.252:0, label: 505\n   lib entry: 10.120.202.64/32, rev 1020\n         local binding:  label: 2532\n         remote binding: lsr: 10.169.197.252:0, label: 506\n         remote binding: lsr: 10.169.197.253:0, label: 399712\n   lib entry: 10.169.197.92/30, rev 2\n         local binding:  label: imp-null\n         remote binding: lsr: 10.169.197.252:0, label: imp-null\n         remote binding: lsr: 10.169.197.253:0, label: 736112\n   lib entry: 10.169.197.96/30, rev 4\n         local binding:  label: imp-null\n         remote binding: lsr: 10.169.197.252:0, label: 1002\n            ",
+      "expected": {
+        "default": {
+          "10.186.1.0/24": {
+            "revision": 1028,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "508"
+              }
+            },
+            "local_label": "2536"
+          },
+          "10.120.202.48/30": {
+            "revision": 1034,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "imp-null"
+              }
+            },
+            "local_label": "2539"
+          },
+          "10.120.202.56/30": {
+            "revision": 1024,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "505"
+              }
+            },
+            "local_label": "2534"
+          },
+          "10.120.202.64/32": {
+            "revision": 1020,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "506"
+              },
+              "10.169.197.253:0": {
+                "label": "399712"
+              }
+            },
+            "local_label": "2532"
+          },
+          "10.169.197.92/30": {
+            "revision": 2,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "imp-null"
+              },
+              "10.169.197.253:0": {
+                "label": "736112"
+              }
+            },
+            "local_label": "imp-null"
+          },
+          "10.169.197.96/30": {
+            "revision": 4,
+            "remote_bindings": {
+              "10.169.197.252:0": {
+                "label": "1002"
+              }
+            },
+            "local_label": "imp-null"
+          }
+        }
+      }
+    }
+  ]
+}

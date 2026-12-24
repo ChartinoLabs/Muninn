@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp igp sync all",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "Sync",
+      "fields": {
+        "ldp_configured": {
+          "type": "bool",
+          "required": true,
+          "description": null
+        },
+        "sync_enabled": {
+          "type": "bool",
+          "required": true,
+          "description": null
+        },
+        "status": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "peer_reachable": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "delay_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "delay_remaining_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "igp_holddown_ms": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "igp_holddown_infinite": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "peer_ldp_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "igp_enabled": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Enabled and disabled LDP-IGP synchronization",
+      "input": "\nRouter#show mpls ldp igp sync all\nLoad for five secs: 2%/0%; one minute: 5%; five minutes: 5%\nTime source is NTP, 16:10:10.780 EST Tue Nov 8 2016\n\nGigabitEthernet0/0/0:\n    LDP configured; LDP-IGP Synchronization enabled.\n    Sync status: sync achieved; peer reachable.\n    Sync delay time: 0 seconds (0 seconds left)\n    IGP holddown time: infinite.\n    Peer LDP Ident: 10.169.197.252:0\n    IGP enabled: OSPF 65109\nGigabitEthernet0/0/2:\n    LDP configured; LDP-IGP Synchronization not enabled.\n\nRouter#\n    ",
+      "expected": {
+        "GigabitEthernet0/0/0": {
+          "ldp_configured": true,
+          "sync_enabled": true,
+          "status": "sync achieved",
+          "peer_reachable": true,
+          "delay_seconds": 0,
+          "delay_remaining_seconds": 0,
+          "igp_holddown_infinite": true,
+          "peer_ldp_id": "10.169.197.252:0",
+          "igp_enabled": "OSPF 65109"
+        },
+        "GigabitEthernet0/0/2": {
+          "ldp_configured": true,
+          "sync_enabled": false
+        }
+      }
+    }
+  ]
+}

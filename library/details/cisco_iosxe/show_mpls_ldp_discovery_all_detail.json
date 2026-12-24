@@ -1,0 +1,228 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp discovery all detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "VRF name or `default` when no VRF name is shown.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Local LDP identifier including label space.",
+      "value": {
+        "name": "Discovery",
+        "fields": {
+          "interfaces": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "Source",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "direction": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "mode": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "enabled": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "hello_interval_ms": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "transport_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "peers": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+                      "value": {
+                        "name": "Peer",
+                        "fields": {
+                          "protocol": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "source_address": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "transport_address": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "hold_time_seconds": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "local_hold_time_seconds": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "peer_hold_time_seconds": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "reachable_via": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "password": {
+                            "type": {
+                              "name": "LdpPassword",
+                              "fields": {
+                                "required": {
+                                  "type": "bool",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "source": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "status": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "clients": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          },
+          "targeted_hellos": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source IP address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Target IPv4 address of the targeted hello.",
+                "value": {
+                  "type": "ref",
+                  "name": "Source"
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface hello timers, peer addresses, and password status",
+      "input": "\nRouter#show mpls ldp discovery all detail\nLoad for five secs: 2%/0%; one minute: 5%; five minutes: 5%\nTime source is NTP, 16:10:10.682 EST Tue Nov 8 2016\n Local LDP Identifier:\n    10.169.197.254:0\n    Discovery Sources:\n    Interfaces:\n        GigabitEthernet0/0/0 (ldp): xmit/recv\n            Enabled: Interface config\n            Hello interval: 5000 ms; Transport IP addr: 10.169.197.254\n            LDP Id: 10.169.197.252:0\n              Src IP addr: 10.169.197.93; Transport IP addr: 10.169.197.252\n              Hold time: 15 sec; Proposed local/peer: 15/15 sec\n              Reachable via 10.169.197.252/32\n              Password: not required, none, in use\n            Clients: IPv4, mLDP\n        GigabitEthernet0/0/2 (ldp): xmit/recv\n            Enabled: Interface config\n            Hello interval: 5000 ms; Transport IP addr: 10.169.197.254\n            LDP Id: 10.169.197.253:0\n              Src IP addr: 10.169.197.97; Transport IP addr: 10.169.197.253\n              Hold time: 15 sec; Proposed local/peer: 15/15 sec\n              Reachable via 10.169.197.253/32\n              Password: not required, none, in use\n            Clients: IPv4, mLDP\n    ",
+      "expected": {
+        "default": {
+          "10.169.197.254:0": {
+            "interfaces": {
+              "GigabitEthernet0/0/0": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "peers": {
+                  "10.169.197.252:0": {
+                    "protocol": "LDP",
+                    "source_address": "10.169.197.93",
+                    "transport_address": "10.169.197.252",
+                    "hold_time_seconds": 15,
+                    "local_hold_time_seconds": 15,
+                    "peer_hold_time_seconds": 15,
+                    "reachable_via": "10.169.197.252/32",
+                    "password": {
+                      "required": false,
+                      "status": "in use"
+                    }
+                  }
+                },
+                "enabled": "Interface config",
+                "hello_interval_ms": 5000,
+                "transport_address": "10.169.197.254",
+                "clients": [
+                  "IPv4",
+                  "mLDP"
+                ]
+              },
+              "GigabitEthernet0/0/2": {
+                "protocol": "ldp",
+                "direction": "xmit/recv",
+                "peers": {
+                  "10.169.197.253:0": {
+                    "protocol": "LDP",
+                    "source_address": "10.169.197.97",
+                    "transport_address": "10.169.197.253",
+                    "hold_time_seconds": 15,
+                    "local_hold_time_seconds": 15,
+                    "peer_hold_time_seconds": 15,
+                    "reachable_via": "10.169.197.253/32",
+                    "password": {
+                      "required": false,
+                      "status": "in use"
+                    }
+                  }
+                },
+                "enabled": "Interface config",
+                "hello_interval_ms": 5000,
+                "transport_address": "10.169.197.254",
+                "clients": [
+                  "IPv4",
+                  "mLDP"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
