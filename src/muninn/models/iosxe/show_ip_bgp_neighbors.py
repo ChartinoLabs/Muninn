@@ -59,7 +59,6 @@ class NeighborEntryModel(MuninnModel):
     remote_as: int
     local_as: int | None = None
     link_type: str
-    vrf: str | None = None
     description: str | None = None
     peer_group: str | None = None
     bgp_version: int | None = None
@@ -85,6 +84,7 @@ class NeighborEntryModel(MuninnModel):
     local_port: int | None = None
     foreign_host: str | None = None
     foreign_port: int | None = None
+    vrf: str | None = None
 
 
 class ShowIpBgpNeighborsModel(MuninnModel):

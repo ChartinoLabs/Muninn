@@ -58,13 +58,12 @@ class AddressFamilyInfo(TypedDict):
     prefix_activity: NotRequired[PrefixActivity]
 
 
-class NeighborEntry(TypedDict):
-    """Schema for a single BGP neighbor."""
+class NeighborSession(TypedDict):
+    """Schema for a BGP neighbor without its VRF."""
 
     remote_as: int
     local_as: NotRequired[int]
     link_type: str
-    vrf: NotRequired[str]
     description: NotRequired[str]
     peer_group: NotRequired[str]
     bgp_version: NotRequired[int]
@@ -84,6 +83,12 @@ class NeighborEntry(TypedDict):
     local_port: NotRequired[int]
     foreign_host: NotRequired[str]
     foreign_port: NotRequired[int]
+
+
+class NeighborEntry(NeighborSession):
+    """Schema for a single BGP neighbor."""
+
+    vrf: NotRequired[str]
 
 
 class ShowIpBgpNeighborsResult(TypedDict):
@@ -514,12 +519,9 @@ def _parse_neighbor_block(lines: list[str]) -> NeighborEntry:
 
 
 @register(OS.CISCO_IOSXE, "show ip bgp neighbors")
-@register(OS.CISCO_IOSXE, "show ip bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp neighbors")
-@register(OS.CISCO_IOSXE, "show bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast neighbors")
 @register(OS.CISCO_IOS, "show ip bgp neighbors")
-@register(OS.CISCO_IOS, "show ip bgp vpnv4 all neighbors")
 class ShowIpBgpNeighborsParser(
     BaseParser["ShowIpBgpNeighborsResult", "ShowIpBgpNeighborsResultWithNulls"]
 ):

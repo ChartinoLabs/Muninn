@@ -57,7 +57,6 @@ class NeighborEntryWithNulls(TypedDict):
     remote_as: int
     local_as: int | None
     link_type: str
-    vrf: str | None
     description: str | None
     peer_group: str | None
     bgp_version: int | None
@@ -83,6 +82,7 @@ class NeighborEntryWithNulls(TypedDict):
     local_port: int | None
     foreign_host: str | None
     foreign_port: int | None
+    vrf: str | None
 
 
 class ShowIpBgpNeighborsResultWithNulls(TypedDict):
