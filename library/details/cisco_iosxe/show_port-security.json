@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show port-security",
+  "schema": {
+    "name": "ShowPortSecurityResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "SecurePort",
+            "fields": {
+              "maximum_mac_addresses": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "current_addresses": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "security_violation_count": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "security_action": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_addresses_in_system": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "max_addresses_limit_in_system": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three secure ports with shutdown actions",
+      "input": "Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action\n                (Count)       (Count)          (Count)\n---------------------------------------------------------------------------\n    Te2/0/4              5            3                  0         Shutdown\n    Tw3/0/4              4            2                  0         Shutdown\n    Gi4/0/4              3            1                  0         Shutdown\n---------------------------------------------------------------------------\nTotal Addresses in System (excluding one mac per port)     : 0\nMax Addresses limit in System (excluding one mac per port) : 4096",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet2/0/4": {
+            "maximum_mac_addresses": 5,
+            "current_addresses": 3,
+            "security_violation_count": 0,
+            "security_action": "Shutdown"
+          },
+          "TwoGigabitEthernet3/0/4": {
+            "maximum_mac_addresses": 4,
+            "current_addresses": 2,
+            "security_violation_count": 0,
+            "security_action": "Shutdown"
+          },
+          "GigabitEthernet4/0/4": {
+            "maximum_mac_addresses": 3,
+            "current_addresses": 1,
+            "security_violation_count": 0,
+            "security_action": "Shutdown"
+          }
+        },
+        "total_addresses_in_system": 0,
+        "max_addresses_limit_in_system": 4096
+      }
+    },
+    {
+      "name": "Empty secure port table with system limits",
+      "input": "Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action\n                (Count)       (Count)          (Count)\n---------------------------------------------------------------------------\n---------------------------------------------------------------------------\nTotal Addresses in System (excluding one mac per port)     : 0\nMax Addresses limit in System (excluding one mac per port) : 4096\n",
+      "expected": {
+        "interfaces": {},
+        "total_addresses_in_system": 0,
+        "max_addresses_limit_in_system": 4096
+      }
+    }
+  ]
+}

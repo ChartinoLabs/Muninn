@@ -1,0 +1,380 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts sxp connections",
+  "schema": {
+    "name": "ShowCtsSxpConnectionsResult",
+    "fields": {
+      "sxp": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "default_key_chain": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_key_chain_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_sequence_traverse_limit_import": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "highest_version_supported": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "default_password": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_source_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_source_ipv6": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "connection_retry_open_period_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reconcile_period_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retry_open_timer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_sequence_traverse_limit_export": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Source IP address.",
+            "value": {
+              "name": "Connection",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "duration": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "roles": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Role printed beside the SXP connection status.",
+                    "value": {
+                      "name": "Role",
+                      "fields": {
+                        "status": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "duration": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tcp_conn_fd": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "version": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "capability": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hold_time_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "local_mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "instance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_conn_fd": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_conn_password": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "keepalive_timer": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "connections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Connection"
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_connections": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two speaker connections",
+      "input": " SXP              : Enabled\n Highest Version Supported: 5\n Default Password : Not Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is not running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n----------------------------------------------\nPeer IP          : 10.1.1.2\nSource IP        : 10.1.1.1\nConn status      : On\nConn version     : 5\nConn capability  : IPv4-IPv6-Subnet\nConn hold time   : 120 seconds\nLocal mode       : SXP Speaker\nConnection inst# : 1\nTCP conn fd      : 1\nTCP conn password: none\nKeepalive timer is running\nDuration since last state change: 0:00:02:09 (dd:hr:mm:sec)\n\n----------------------------------------------\nPeer IP          : 20.1.1.2\nSource IP        : 20.1.1.1\nConn status      : On\nConn version     : 5\nConn capability  : IPv4-IPv6-Subnet\nConn hold time   : 120 seconds\nLocal mode       : SXP Speaker\nConnection inst# : 1\nTCP conn fd      : 2\nTCP conn password: none\nKeepalive timer is running\nDuration since last state change: 0:00:00:30 (dd:hr:mm:sec)\n\n\nTotal num of SXP Connections = 2",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 5,
+        "connection_retry_open_period_seconds": 120,
+        "reconcile_period_seconds": 120,
+        "retry_open_timer": "not running",
+        "connections": {
+          "10.1.1.2": {
+            "10.1.1.1": {
+              "status": "On",
+              "version": 5,
+              "capability": "IPv4-IPv6-Subnet",
+              "hold_time_seconds": 120,
+              "local_mode": "SXP Speaker",
+              "instance": 1,
+              "tcp_conn_fd": 1,
+              "keepalive_timer": "running",
+              "duration": "0:00:02:09"
+            }
+          },
+          "20.1.1.2": {
+            "20.1.1.1": {
+              "status": "On",
+              "version": 5,
+              "capability": "IPv4-IPv6-Subnet",
+              "hold_time_seconds": 120,
+              "local_mode": "SXP Speaker",
+              "instance": 1,
+              "tcp_conn_fd": 2,
+              "keepalive_timer": "running",
+              "duration": "0:00:00:30"
+            }
+          }
+        },
+        "total_connections": 2
+      }
+    },
+    {
+      "name": "Speaker and listener on one peer",
+      "input": " SXP              : Enabled\n Highest Version Supported: 5\n Default Password : Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is not running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n----------------------------------------------\nPeer IP          : 10.1.1.2\nSource IP        : 10.1.1.1\nConn status      : On (Speaker) :: On (Listener)\nConn version     : 5\nConn capability  : IPv4-IPv6-Subnet\nSpeaker Conn hold time   : 120 seconds\nListener Conn hold time   : 120 seconds\nLocal mode       : Both\nConnection inst# : 1\nTCP conn fd      : 1(Speaker) 2(Listener)\nTCP conn password: default SXP password\nKeepalive timer is running\nDuration since last state change: 0:00:00:57 (dd:hr:mm:sec) :: 0:00:00:55 (dd:hr:mm:sec)\n\n\nTotal num of SXP Connections = 1",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 5,
+        "default_password": "Set",
+        "connection_retry_open_period_seconds": 120,
+        "reconcile_period_seconds": 120,
+        "retry_open_timer": "not running",
+        "connections": {
+          "10.1.1.2": {
+            "10.1.1.1": {
+              "roles": {
+                "Speaker": {
+                  "status": "On",
+                  "hold_time_seconds": 120,
+                  "tcp_conn_fd": 1,
+                  "duration": "0:00:00:57"
+                },
+                "Listener": {
+                  "status": "On",
+                  "hold_time_seconds": 120,
+                  "tcp_conn_fd": 2,
+                  "duration": "0:00:00:55"
+                }
+              },
+              "version": 5,
+              "capability": "IPv4-IPv6-Subnet",
+              "local_mode": "Both",
+              "instance": 1,
+              "tcp_conn_password": "default SXP password",
+              "keepalive_timer": "running"
+            }
+          }
+        },
+        "total_connections": 1
+      }
+    },
+    {
+      "name": "Separate IPv4 and IPv6 totals",
+      "input": "show cts sxp connections\n SXP              : Enabled\n Highest Version Supported: 5\n Default Password : Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\n Default Source IPv6: 2200:1:1::1\nConnection retry open period: 10 secs\nReconcile period: 30 secs\nRetry open timer is not running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n\n=== IPv4 SXP Connections ===\n----------------------------------------------\nPeer IP          : 33.1.1.1\nSource IP        : 33.1.1.2\nConn status      : On (Speaker) :: On (Listener)\nConn version     : 5\nConn capability  : IPv4-IPv6-Subnet\nSpeaker Conn hold time   : 120 seconds\nListener Conn hold time   : 120 seconds\nLocal mode       : Both\nConnection inst# : 1\nTCP conn fd      : 4(Speaker) 2(Listener)\nTCP conn password: default SXP password\nKeepalive timer is running\nDuration since last state change: 0:00:00:02 (dd:hr:mm:sec) :: 0:00:01:41 (dd:hr:mm:sec)\n\n\nTotal num of SXP IPv4 Connections = 1\n\n\n=== IPv6 SXP Connections ===\n----------------------------------------------\nPeer IP          : 1133:1:1::1\nSource IP        : 1133:1:1::2\nConn status      : On (Speaker) :: On (Listener)\nConn version     : 5\nConn capability  : IPv4-IPv6-Subnet\nSpeaker Conn hold time   : 120 seconds\nListener Conn hold time   : 120 seconds\nLocal mode       : Both\nConnection inst# : 1\nTCP conn fd      : 5(Speaker) 3(Listener)\nTCP conn password: default SXP password\nKeepalive timer is running\nDuration since last state change: 0:00:00:02 (dd:hr:mm:sec) :: 0:00:01:43 (dd:hr:mm:sec)\n\n\nTotal num of SXP IPv6 Connections = 1\n",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 5,
+        "default_password": "Set",
+        "default_source_ipv6": "2200:1:1::1",
+        "connection_retry_open_period_seconds": 10,
+        "reconcile_period_seconds": 30,
+        "retry_open_timer": "not running",
+        "families": {
+          "IPv4": {
+            "connections": {
+              "33.1.1.1": {
+                "33.1.1.2": {
+                  "roles": {
+                    "Speaker": {
+                      "status": "On",
+                      "hold_time_seconds": 120,
+                      "tcp_conn_fd": 4,
+                      "duration": "0:00:00:02"
+                    },
+                    "Listener": {
+                      "status": "On",
+                      "hold_time_seconds": 120,
+                      "tcp_conn_fd": 2,
+                      "duration": "0:00:01:41"
+                    }
+                  },
+                  "version": 5,
+                  "capability": "IPv4-IPv6-Subnet",
+                  "local_mode": "Both",
+                  "instance": 1,
+                  "tcp_conn_password": "default SXP password",
+                  "keepalive_timer": "running"
+                }
+              }
+            },
+            "total_connections": 1
+          },
+          "IPv6": {
+            "connections": {
+              "1133:1:1::1": {
+                "1133:1:1::2": {
+                  "roles": {
+                    "Speaker": {
+                      "status": "On",
+                      "hold_time_seconds": 120,
+                      "tcp_conn_fd": 5,
+                      "duration": "0:00:00:02"
+                    },
+                    "Listener": {
+                      "status": "On",
+                      "hold_time_seconds": 120,
+                      "tcp_conn_fd": 3,
+                      "duration": "0:00:01:43"
+                    }
+                  },
+                  "version": 5,
+                  "capability": "IPv4-IPv6-Subnet",
+                  "local_mode": "Both",
+                  "instance": 1,
+                  "tcp_conn_password": "default SXP password",
+                  "keepalive_timer": "running"
+                }
+              }
+            },
+            "total_connections": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Disabled SXP with no connections",
+      "input": " SXP              : Disabled\n Highest Version Supported: 5\n Default Password : Not Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is not running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n\nThere are no SXP Connections.",
+      "expected": {
+        "sxp": "Disabled",
+        "highest_version_supported": 5,
+        "connection_retry_open_period_seconds": 120,
+        "reconcile_period_seconds": 120,
+        "retry_open_timer": "not running",
+        "connections": {}
+      }
+    }
+  ]
+}

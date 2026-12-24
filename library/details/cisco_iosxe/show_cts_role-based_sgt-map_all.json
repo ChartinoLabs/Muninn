@@ -1,0 +1,203 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts role-based sgt-map all",
+  "schema": {
+    "name": "ShowCtsRoleBasedSgtMapAllResult",
+    "fields": {
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "bindings": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IP address or prefix in the active binding table.",
+                  "value": {
+                    "name": "Binding",
+                    "fields": {
+                      "sgt": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "source": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "summary": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Binding source or 'active' for the family total.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 CLI bindings",
+      "input": "Active IPv4-SGT Bindings Information\n\nIP Address              SGT     Source\n============================================\n100.1.1.0               10      CLI\n100.1.1.1               20      CLI\n100.1.1.2               10      CLI\n100.1.1.3               20      CLI\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of CLI      bindings = 4\nTotal number of active   bindings = 4\n",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "bindings": {
+              "100.1.1.0": {
+                "sgt": 10,
+                "source": "CLI"
+              },
+              "100.1.1.1": {
+                "sgt": 20,
+                "source": "CLI"
+              },
+              "100.1.1.2": {
+                "sgt": 10,
+                "source": "CLI"
+              },
+              "100.1.1.3": {
+                "sgt": 20,
+                "source": "CLI"
+              }
+            },
+            "summary": {
+              "CLI": 4,
+              "active": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv4 and IPv6 interface prefixes",
+      "input": "Active IPv4-SGT Bindings Information\n\nIP Address              SGT     Source\n============================================\n100.1.1.0/24            100     L3IF\n200.1.1.0/24            200     L3IF\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of L3IF     bindings = 2\nTotal number of active   bindings = 2\n\nActive IPv6-SGT Bindings Information\n\nIP Address                                  SGT     Source\n================================================================\n100:1::/64                                  100     L3IF\n200:1::/64                                  200     L3IF\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of L3IF     bindings = 2\nTotal number of active   bindings = 2\n",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "bindings": {
+              "100.1.1.0/24": {
+                "sgt": 100,
+                "source": "L3IF"
+              },
+              "200.1.1.0/24": {
+                "sgt": 200,
+                "source": "L3IF"
+              }
+            },
+            "summary": {
+              "L3IF": 2,
+              "active": 2
+            }
+          },
+          "IPv6": {
+            "bindings": {
+              "100:1::/64": {
+                "sgt": 100,
+                "source": "L3IF"
+              },
+              "200:1::/64": {
+                "sgt": 200,
+                "source": "L3IF"
+              }
+            },
+            "summary": {
+              "L3IF": 2,
+              "active": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple binding sources in each family",
+      "input": "show cts role-based sgt-map all\nActive IPv4-SGT Bindings Information\n\nIP Address              SGT     Source\n============================================\n30.0.0.2                30      LOCAL\n40.0.0.2                40      LOCAL\n100.8.18.56             2       INTERNAL\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of LOCAL    bindings = 2\nTotal number of INTERNAL bindings = 1\nTotal number of active   bindings = 3\n\nActive IPv6-SGT Bindings Information\n\nIP Address                                  SGT     Source\n================================================================\n30::1200:FF:FE00:1101                       30      LOCAL\n30::9895:7599:F301:809B                     30      LOCAL\n40::2                                       40      LOCAL\n40::1200:FF:FE00:2202                       40      LOCAL\n1133:1:1::1                                 2       CLI-HI\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of LOCAL    bindings = 4\nTotal number of CLI-HI   bindings = 1\nTotal number of active   bindings = 5",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "bindings": {
+              "30.0.0.2": {
+                "sgt": 30,
+                "source": "LOCAL"
+              },
+              "40.0.0.2": {
+                "sgt": 40,
+                "source": "LOCAL"
+              },
+              "100.8.18.56": {
+                "sgt": 2,
+                "source": "INTERNAL"
+              }
+            },
+            "summary": {
+              "LOCAL": 2,
+              "INTERNAL": 1,
+              "active": 3
+            }
+          },
+          "IPv6": {
+            "bindings": {
+              "30::1200:FF:FE00:1101": {
+                "sgt": 30,
+                "source": "LOCAL"
+              },
+              "30::9895:7599:F301:809B": {
+                "sgt": 30,
+                "source": "LOCAL"
+              },
+              "40::2": {
+                "sgt": 40,
+                "source": "LOCAL"
+              },
+              "40::1200:FF:FE00:2202": {
+                "sgt": 40,
+                "source": "LOCAL"
+              },
+              "1133:1:1::1": {
+                "sgt": 2,
+                "source": "CLI-HI"
+              }
+            },
+            "summary": {
+              "LOCAL": 4,
+              "CLI-HI": 1,
+              "active": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two empty binding tables",
+      "input": "Active IPv4-SGT Bindings Information\n\nIP Address              SGT     Source\n============================================\nActive IPv6-SGT Bindings Information\n\nIP Address                                  SGT     Source\n================================================================",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "bindings": {}
+          },
+          "IPv6": {
+            "bindings": {}
+          }
+        }
+      }
+    }
+  ]
+}

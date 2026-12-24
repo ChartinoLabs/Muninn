@@ -1,0 +1,396 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts sxp connections brief",
+  "schema": {
+    "name": "ShowCtsSxpConnectionsResult",
+    "fields": {
+      "sxp": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "default_key_chain": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_key_chain_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_sequence_traverse_limit_import": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "highest_version_supported": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "default_password": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_source_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_source_ipv6": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "connection_retry_open_period_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reconcile_period_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retry_open_timer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_sequence_traverse_limit_export": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Source IP address.",
+            "value": {
+              "name": "Connection",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "duration": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "roles": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Role printed beside the SXP connection status.",
+                    "value": {
+                      "name": "Role",
+                      "fields": {
+                        "status": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "duration": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tcp_conn_fd": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "version": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "capability": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hold_time_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "local_mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "instance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_conn_fd": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_conn_password": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "keepalive_timer": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "connections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Connection"
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_connections": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Paired speaker and listener states and durations",
+      "input": "show cts sxp connections brief\n SXP              : Enabled\n Highest Version Supported: 5\n Default Password : Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: Not Set\n Default Source IPv6: 2200:1:1::1\nConnection retry open period: 10 secs\nReconcile period: 30 secs\nRetry open timer is running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n\n=== IPv4 SXP Connections ===\n\n----------------------------------------------------------------------------------------------------------------------------------\nPeer_IP          Source_IP        Conn Status                                          Duration\n----------------------------------------------------------------------------------------------------------------------------------\n33.1.1.1         33.1.1.2         Off(Speaker)::Pending_On(Listener)        0:02:44:45 (dd:hr:mm:sec)::0:00:00:24 (dd:hr:mm:sec)\n\nTotal num of SXP IPv4 Connections = 1\n\n\n=== IPv6 SXP Connections ===\n\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nPeer_IP                                        Source_IP                                      Conn Status                                          Duration\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n1100:1:1::1                                    2200:1:1::1                                    Off(Speaker)::Off(Listener)               0:02:44:45 (dd:hr:mm:sec)::0:02:44:45 (dd:hr:mm:sec)\n1133:1:1::1                                    1133:1:1::2                                    Off(Speaker)::Off(Listener)               0:02:44:45 (dd:hr:mm:sec)::0:00:00:04 (dd:hr:mm:sec)\n\nTotal num of SXP IPv6 Connections = 2 \n",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 5,
+        "default_password": "Set",
+        "default_source_ipv6": "2200:1:1::1",
+        "connection_retry_open_period_seconds": 10,
+        "reconcile_period_seconds": 30,
+        "retry_open_timer": "running",
+        "families": {
+          "IPv4": {
+            "connections": {
+              "33.1.1.1": {
+                "33.1.1.2": {
+                  "roles": {
+                    "Speaker": {
+                      "status": "Off",
+                      "duration": "0:02:44:45"
+                    },
+                    "Listener": {
+                      "status": "Pending_On",
+                      "duration": "0:00:00:24"
+                    }
+                  }
+                }
+              }
+            },
+            "total_connections": 1
+          },
+          "IPv6": {
+            "connections": {
+              "1100:1:1::1": {
+                "2200:1:1::1": {
+                  "roles": {
+                    "Speaker": {
+                      "status": "Off",
+                      "duration": "0:02:44:45"
+                    },
+                    "Listener": {
+                      "status": "Off",
+                      "duration": "0:02:44:45"
+                    }
+                  }
+                }
+              },
+              "1133:1:1::1": {
+                "1133:1:1::2": {
+                  "roles": {
+                    "Speaker": {
+                      "status": "Off",
+                      "duration": "0:02:44:45"
+                    },
+                    "Listener": {
+                      "status": "Off",
+                      "duration": "0:00:00:04"
+                    }
+                  }
+                }
+              }
+            },
+            "total_connections": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv4 connections with a traverse limit",
+      "input": "       There are no SXP Connections.\n SXP              : Enabled\n Highest Version Supported: 4\n Default Password : Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: 192.168.2.24\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is not running\nPeer-Sequence traverse limit for export: 2\nPeer-Sequence traverse limit for import: Not Set\n\n----------------------------------------------------------------------------------------------------------------------------------\nPeer_IP          Source_IP        Conn Status                                          Duration\n----------------------------------------------------------------------------------------------------------------------------------\n10.100.123.1    192.168.2.24   On                                                   44:19:54:52 (dd:hr:mm:sec)\n10.100.123.2    192.168.2.24   On                                                   44:19:54:52 (dd:hr:mm:sec)\n10.100.123.3    192.168.2.24   On                                                   44:19:54:52 (dd:hr:mm:sec)\n10.100.123.4    192.168.2.24   On                                                   44:19:54:52 (dd:hr:mm:sec)\n10.100.123.5    192.168.2.24   On                                                   44:18:58:47 (dd:hr:mm:sec)\n10.100.123.6    192.168.2.24   On                                                   20:12:53:40 (dd:hr:mm:sec)\n10.100.123.7    192.168.2.24   On                                                   44:18:58:47 (dd:hr:mm:sec)\n10.100.123.8    192.168.2.24   On                                                   20:12:40:41 (dd:hr:mm:sec)\n10.100.123.9    192.168.2.24   On                                                   44:18:58:47 (dd:hr:mm:sec)\n10.100.123.10   192.168.2.24   On                                                   44:18:58:47 (dd:hr:mm:sec)\n10.100.123.11   192.168.2.24   On                                                   44:22:21:10 (dd:hr:mm:sec)\n10.100.123.12   192.168.2.24   On                                                   44:18:58:47 (dd:hr:mm:sec)\n10.100.123.13   192.168.2.24   On                                                   45:08:24:37 (dd:hr:mm:sec)\n10.100.123.14   192.168.2.24   On                                                   45:08:24:37 (dd:hr:mm:sec)\n10.100.123.15   192.168.2.24   On                                                   36:11:31:08 (dd:hr:mm:sec)\n10.100.123.16   192.168.2.24   On                                                   36:12:13:50 (dd:hr:mm:sec)\n\nTotal num of SXP Connections = 16",
+      "expected": {
+        "sxp": "Enabled",
+        "highest_version_supported": 4,
+        "default_password": "Set",
+        "default_source_ip": "192.168.2.24",
+        "connection_retry_open_period_seconds": 120,
+        "reconcile_period_seconds": 120,
+        "retry_open_timer": "not running",
+        "peer_sequence_traverse_limit_export": 2,
+        "connections": {
+          "10.100.123.1": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:19:54:52"
+            }
+          },
+          "10.100.123.2": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:19:54:52"
+            }
+          },
+          "10.100.123.3": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:19:54:52"
+            }
+          },
+          "10.100.123.4": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:19:54:52"
+            }
+          },
+          "10.100.123.5": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:18:58:47"
+            }
+          },
+          "10.100.123.6": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "20:12:53:40"
+            }
+          },
+          "10.100.123.7": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:18:58:47"
+            }
+          },
+          "10.100.123.8": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "20:12:40:41"
+            }
+          },
+          "10.100.123.9": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:18:58:47"
+            }
+          },
+          "10.100.123.10": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:18:58:47"
+            }
+          },
+          "10.100.123.11": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:22:21:10"
+            }
+          },
+          "10.100.123.12": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "44:18:58:47"
+            }
+          },
+          "10.100.123.13": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "45:08:24:37"
+            }
+          },
+          "10.100.123.14": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "45:08:24:37"
+            }
+          },
+          "10.100.123.15": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "36:11:31:08"
+            }
+          },
+          "10.100.123.16": {
+            "192.168.2.24": {
+              "status": "On",
+              "duration": "36:12:13:50"
+            }
+          }
+        },
+        "total_connections": 16
+      }
+    }
+  ]
+}

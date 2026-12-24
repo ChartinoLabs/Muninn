@@ -1,0 +1,214 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts environment-data",
+  "schema": {
+    "name": "ShowCtsEnvironmentDataResult",
+    "fields": {
+      "current_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "last_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "local_device_sgt": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "server_list_info": {
+        "type": {
+          "name": "ServerList",
+          "fields": {
+            "installed_list": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "server_count": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "servers": {
+              "type": {
+                "type": "list",
+                "items": {
+                  "name": "Server",
+                  "fields": {
+                    "address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "port": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "a_id": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "auto_test": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "keywrap_enable": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "idle_time_minutes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deadtime_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "security_group_names": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Security group tag including the printed suffix.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "transport_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "environment_data_lifetime_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_update_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "expires_in": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "refreshes_in": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cache_data_applied": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "state_machine": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Installed servers and security group names with environment timers",
+      "input": "CTS Environment Data\n====================\nCurrent state = COMPLETE\nLast status = Successful\nLocal Device SGT:\n  SGT tag = 0-16:Unknown\nServer List Info:\nInstalled list: CTSServerList1-0089, 4 server(s):\n *Server: 10.1.100.4, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.1.100.5, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.1.100.6, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.1.100.6, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\nSecurity Group Name Table:\n    0-15:Unit0\n    2-12:Unit1\n    3-10:Unit2\n    4-11:Device11\n    3215-08:K2\n    9999-06:Q1\n    68-10:North\n    5016-00:Quarantine\n    8000-00:TEST_8000\nTransport type = CTS_TRANSPORT_IP_UDP\nEnvironment Data Lifetime = 86400 secs\nLast update time = 20:04:42 PDT Tue Jul 21 2020\nEnv-data expires in   0:00:46:51 (dd:hr:mm:sec)\nEnv-data refreshes in 0:00:46:51 (dd:hr:mm:sec)\nCache data applied           = NONE\nState Machine is running\n",
+      "expected": {
+        "current_state": "COMPLETE",
+        "last_status": "Successful",
+        "local_device_sgt": "0-16:Unknown",
+        "server_list_info": {
+          "installed_list": "CTSServerList1-0089",
+          "server_count": 4,
+          "servers": [
+            {
+              "address": "10.1.100.4",
+              "port": 1812,
+              "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+              "status": "ALIVE",
+              "auto_test": "FALSE",
+              "keywrap_enable": "FALSE",
+              "idle_time_minutes": 60,
+              "deadtime_seconds": 20
+            },
+            {
+              "address": "10.1.100.5",
+              "port": 1812,
+              "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+              "status": "ALIVE",
+              "auto_test": "FALSE",
+              "keywrap_enable": "FALSE",
+              "idle_time_minutes": 60,
+              "deadtime_seconds": 20
+            },
+            {
+              "address": "10.1.100.6",
+              "port": 1812,
+              "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+              "status": "ALIVE",
+              "auto_test": "FALSE",
+              "keywrap_enable": "FALSE",
+              "idle_time_minutes": 60,
+              "deadtime_seconds": 20
+            },
+            {
+              "address": "10.1.100.6",
+              "port": 1812,
+              "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+              "status": "ALIVE",
+              "auto_test": "FALSE",
+              "keywrap_enable": "FALSE",
+              "idle_time_minutes": 60,
+              "deadtime_seconds": 20
+            }
+          ]
+        },
+        "security_group_names": {
+          "0-15": "Unit0",
+          "2-12": "Unit1",
+          "3-10": "Unit2",
+          "4-11": "Device11",
+          "3215-08": "K2",
+          "9999-06": "Q1",
+          "68-10": "North",
+          "5016-00": "Quarantine",
+          "8000-00": "TEST_8000"
+        },
+        "transport_type": "CTS_TRANSPORT_IP_UDP",
+        "environment_data_lifetime_seconds": 86400,
+        "last_update_time": "20:04:42 PDT Tue Jul 21 2020",
+        "expires_in": "0:00:46:51",
+        "refreshes_in": "0:00:46:51",
+        "state_machine": "running"
+      }
+    }
+  ]
+}

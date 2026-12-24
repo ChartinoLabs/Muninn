@@ -1,0 +1,144 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show port-security address",
+  "schema": {
+    "name": "ShowPortSecurityAddressResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Secure MAC address.",
+            "value": {
+              "name": "SecureAddress",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "vlan_marked": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "remaining_age_minutes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "age_flag": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_addresses_in_system": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "max_addresses_limit_in_system": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sticky addresses on four interfaces",
+      "input": "               Secure Mac Address Table\n-------------------------------------------------------------------------------\nVlan    Mac Address       Type                          Ports   Remaining Age\n                                                                   (mins)    \n----    -----------       ----                          -----   -------------\n1047    00da.5516.1905    SecureSticky                  Gi3/0/5      -\n1047    00da.5516.1906    SecureSticky                  Gi3/0/6      -\n1047    00da.5516.1907    SecureSticky                  Gi3/0/7      -\n1047    00da.5516.1908    SecureSticky                  Gi3/0/8      -\n-------------------------------------------------------------------------------\nTotal Addresses in System (excluding one mac per port)     : 0\nMax Addresses limit in System (excluding one mac per port) : 4096",
+      "expected": {
+        "vlans": {
+          "1047": {
+            "00da.5516.1905": {
+              "type": "SecureSticky",
+              "port": "GigabitEthernet3/0/5"
+            },
+            "00da.5516.1906": {
+              "type": "SecureSticky",
+              "port": "GigabitEthernet3/0/6"
+            },
+            "00da.5516.1907": {
+              "type": "SecureSticky",
+              "port": "GigabitEthernet3/0/7"
+            },
+            "00da.5516.1908": {
+              "type": "SecureSticky",
+              "port": "GigabitEthernet3/0/8"
+            }
+          }
+        },
+        "total_addresses_in_system": 0,
+        "max_addresses_limit_in_system": 4096
+      }
+    },
+    {
+      "name": "Dynamic and configured addresses with an aging flag and a marked VLAN",
+      "input": "               Secure Mac Address Table\n-------------------------------------------------------------------------------\nVlan    Mac Address       Type                          Ports   Remaining Age\n                                                                   (mins)\n----    -----------       ----                          -----   -------------\n100     00aa.bbcc.ddee    SecureDynamic                 Fif1/0/19    5 (I)\n100     0011.2233.4455    SecureConfigured              Fif1/0/19    -\n100     0011.2233.4456    SecureConfigured              Fif1/0/19    -\n100     00ff.eedd.ccbb    SecureConfigured              Hu1/0/36\n*100    00ff.eedd.cccc    SecureConfigured              HundredGigE1/0/36\n-------------------------------------------------------------------------------\nTotal Addresses in System (excluding one mac per port)     : 1\nMax Addresses limit in System (excluding one mac per port) : 4096\n",
+      "expected": {
+        "vlans": {
+          "100": {
+            "00aa.bbcc.ddee": {
+              "type": "SecureDynamic",
+              "port": "Fif1/0/19",
+              "remaining_age_minutes": 5,
+              "age_flag": "I"
+            },
+            "0011.2233.4455": {
+              "type": "SecureConfigured",
+              "port": "Fif1/0/19"
+            },
+            "0011.2233.4456": {
+              "type": "SecureConfigured",
+              "port": "Fif1/0/19"
+            },
+            "00ff.eedd.ccbb": {
+              "type": "SecureConfigured",
+              "port": "HundredGigabitEthernet1/0/36"
+            },
+            "00ff.eedd.cccc": {
+              "type": "SecureConfigured",
+              "port": "HundredGigabitEthernet1/0/36",
+              "vlan_marked": true
+            }
+          }
+        },
+        "total_addresses_in_system": 1,
+        "max_addresses_limit_in_system": 4096
+      }
+    },
+    {
+      "name": "Configured address with V in the Ports column",
+      "input": "               Secure Mac Address Table\n-------------------------------------------------------------------------------\nVlan    Mac Address       Type                          Ports   Remaining Age\n                                                                   (mins)\n----    -----------       ----                          -----   -------------\n100     0011.2233.4455    SecureConfigured              V\n-------------------------------------------------------------------------------\nTotal Addresses in System (excluding one mac per port)     : 1\nMax Addresses limit in System (excluding one mac per port) : 4096\n",
+      "expected": {
+        "vlans": {
+          "100": {
+            "0011.2233.4455": {
+              "type": "SecureConfigured",
+              "port": "V"
+            }
+          }
+        },
+        "total_addresses_in_system": 1,
+        "max_addresses_limit_in_system": 4096
+      }
+    }
+  ]
+}

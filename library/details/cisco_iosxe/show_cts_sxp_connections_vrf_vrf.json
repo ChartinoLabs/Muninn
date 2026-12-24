@@ -1,0 +1,215 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts sxp connections vrf <vrf>",
+  "schema": {
+    "name": "ShowCtsSxpConnectionsResult",
+    "fields": {
+      "sxp": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "default_key_chain": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_key_chain_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_sequence_traverse_limit_import": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "highest_version_supported": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "default_password": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_source_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_source_ipv6": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "connection_retry_open_period_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reconcile_period_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retry_open_timer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_sequence_traverse_limit_export": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Source IP address.",
+            "value": {
+              "name": "Connection",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "duration": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "roles": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Role printed beside the SXP connection status.",
+                    "value": {
+                      "name": "Role",
+                      "fields": {
+                        "status": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "duration": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tcp_conn_fd": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "version": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "capability": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hold_time_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "local_mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "instance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_conn_fd": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_conn_password": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "keepalive_timer": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "connections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Connection"
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_connections": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

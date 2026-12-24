@@ -1,0 +1,182 @@
+{
+  "os": "cisco_ios",
+  "command": "show cts pacs",
+  "schema": {
+    "name": "ShowCtsPacsResult",
+    "fields": {
+      "pacs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "PAC authority identifier (AID).",
+          "value": {
+            "name": "Pac",
+            "fields": {
+              "pac_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "i_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "a_id_info": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "credential_lifetime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pac_opaque": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "refresh_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "refresh_delayed_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "refresh_delay_reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "refresh_timer_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "provisioning_jobs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Provisioning job request ID.",
+                  "value": {
+                    "name": "Job",
+                    "fields": {
+                      "address": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "port": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PAC with an I-ID and credential lifetime",
+      "input": "AID: 0123456789ABCDEF0123456789ABCDEF\nPAC-Info:\n  PAC-type = Cisco Trustsec\n  AID: 0123456789ABCDEF0123456789ABCDEF\n  I-ID: switch0001\n  A-ID-Info: Identity Services Engine\n  Credential Lifetime: 09:52:42 UTC Sat Oct 04 2025\nPAC-Opaque: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567\nRefresh timer is set for 6w6d\n",
+      "expected": {
+        "pacs": {
+          "0123456789ABCDEF0123456789ABCDEF": {
+            "pac_type": "Cisco Trustsec",
+            "i_id": "switch0001",
+            "a_id_info": "Identity Services Engine",
+            "credential_lifetime": "09:52:42 UTC Sat Oct 04 2025",
+            "pac_opaque": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567",
+            "refresh_timer": "6w6d"
+          }
+        }
+      }
+    },
+    {
+      "name": "Empty key store",
+      "input": "No PACs found in the key store.\n",
+      "expected": {
+        "pacs": {}
+      }
+    },
+    {
+      "name": "Repeated load headers before PAC information",
+      "input": "Load for five secs: 2%/0%; one minute: 2%; five minutes: 2%\nTime source is NTP, 21:03:05.703 CEST Sat Aug 16 2025\n------------------ show cts pacs  ------------------\nLoad for five secs: 2%/0%; one minute: 2%; five minutes: 2%\nTime source is NTP, 21:03:05.704 CEST Sat Aug 16 2025\n------------------ show sga-binos pacs  ------------------\nAID: 0123456789ABCDEF0123456789ABCDEF\nPAC-Info:\n  PAC-type = Cisco Trustsec\n  AID: 0123456789ABCDEF0123456789ABCDEF\n  I-ID: switch0001\n  A-ID-Info: Identity Services Engine\n  Credential Lifetime: 21:03:46 CEST Sat Aug 16 !W[^Ke\nPAC-Opaque: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567\nRefresh timer is set for 00:00:59\n",
+      "expected": {
+        "pacs": {
+          "0123456789ABCDEF0123456789ABCDEF": {
+            "pac_type": "Cisco Trustsec",
+            "i_id": "switch0001",
+            "a_id_info": "Identity Services Engine",
+            "credential_lifetime": "21:03:46 CEST Sat Aug 16 !W[^Ke",
+            "pac_opaque": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567",
+            "refresh_timer": "00:00:59"
+          }
+        }
+      }
+    },
+    {
+      "name": "Stopped refresh timer with three provisioning jobs",
+      "input": "AID: 0123456789ABCDEF0123456789ABCDEF\nPAC-Info:\n  PAC-type = Cisco Trustsec\n  AID: 0123456789ABCDEF0123456789ABCDEF\n  I-ID: switch0001\n  A-ID-Info: Identity Services Engine\n  Credential Lifetime: 21:03:46 CEST Sat Aug 16 !W[^Ke\nPAC-Opaque: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567\nRefresh timer is set for 00:00:59\nRefresh timer stopped, provisioning jobs in session:\nReqid=40b30053  -1407954565:1812\nReqid=5f850054  -1407954564:1812\nReqid=32f20055  -1407954563:1812\n",
+      "expected": {
+        "pacs": {
+          "0123456789ABCDEF0123456789ABCDEF": {
+            "pac_type": "Cisco Trustsec",
+            "i_id": "switch0001",
+            "a_id_info": "Identity Services Engine",
+            "credential_lifetime": "21:03:46 CEST Sat Aug 16 !W[^Ke",
+            "pac_opaque": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567",
+            "refresh_timer": "00:00:59",
+            "refresh_timer_state": "stopped",
+            "provisioning_jobs": {
+              "40b30053": {
+                "address": -1407954565,
+                "port": 1812
+              },
+              "5f850054": {
+                "address": -1407954564,
+                "port": 1812
+              },
+              "32f20055": {
+                "address": -1407954563,
+                "port": 1812
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wrapped credential lifetime and delayed refresh",
+      "input": "AID: 0123456789ABCDEF0123456789ABCDEF\nPAC-Info:\n  PAC-type = Cisco Trustsec\n  AID: 0123456789ABCDEF0123456789ABCDEF\n  I-ID: switch0001\n  A-ID-Info: Identity Services Engine\n  Credential Lifetime: 20:42:42 CEST Wed Jun 08 )\nb^Lz\nPAC-Opaque: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567\nRefresh timer is set for 00:00:24\nRefresh delayed for 4286610 seconds waiting for server address information.",
+      "expected": {
+        "pacs": {
+          "0123456789ABCDEF0123456789ABCDEF": {
+            "pac_type": "Cisco Trustsec",
+            "i_id": "switch0001",
+            "a_id_info": "Identity Services Engine",
+            "credential_lifetime": "20:42:42 CEST Wed Jun 08 )\nb^Lz",
+            "pac_opaque": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567",
+            "refresh_timer": "00:00:24",
+            "refresh_delayed_seconds": 4286610,
+            "refresh_delay_reason": "waiting for server address information"
+          }
+        }
+      }
+    }
+  ]
+}
