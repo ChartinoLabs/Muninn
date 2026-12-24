@@ -1,12 +1,17 @@
-"""Parser for 'show module' command on IOS-XE."""
+"""Parser for 'show module' command on IOS and IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.ios.show_module_submodule import (
+    ShowModuleSubmoduleParser,
+    SubmoduleDetails,
+    SubmoduleName,
+)
 from muninn.registry import register
-from muninn.schema import ModuleNumber
+from muninn.schema import ModuleNumber, SwitchNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -16,9 +21,9 @@ if TYPE_CHECKING:
 class ModuleEntry(TypedDict):
     """Schema for a single module entry."""
 
-    ports: int
+    ports: NotRequired[int]
     card_type: NotRequired[str]
-    model: str
+    model: NotRequired[str]
     serial: NotRequired[str]
     mac_address: NotRequired[str]
     hw: NotRequired[str]
@@ -29,6 +34,8 @@ class ModuleEntry(TypedDict):
     operating_redundancy_mode: NotRequired[str]
     configured_redundancy_mode: NotRequired[str]
     redundancy_status: NotRequired[str]
+    submodules: NotRequired[dict[SubmoduleName, SubmoduleDetails]]
+    online_diag_status: NotRequired[str]
 
 
 class ChassisInfo(TypedDict):
@@ -39,162 +46,190 @@ class ChassisInfo(TypedDict):
     mac_address_upper: str
 
 
-class ShowModuleResult(TypedDict):
-    """Schema for 'show module' parsed output."""
+class SwitchEntry(TypedDict):
+    """Schema for one switch in a virtual switch pair."""
 
+    role: NotRequired[str]
     chassis_type: NotRequired[str]
     modules: dict[ModuleNumber, ModuleEntry]
     chassis: NotRequired[ChassisInfo]
 
 
+class ShowModuleResult(TypedDict):
+    """Schema for 'show module' parsed output."""
+
+    chassis_type: NotRequired[str]
+    modules: NotRequired[dict[ModuleNumber, ModuleEntry]]
+    chassis: NotRequired[ChassisInfo]
+    switches: NotRequired[dict[SwitchNumber, SwitchEntry]]
+
+
+_HEADINGS = (
+    ("card", re.compile(r"Mod\s+Ports\s+Card Type\b")),
+    ("switch", re.compile(r"Switch\s+Ports\s+Model\b")),
+    ("mac", re.compile(r"M(?:od)?\s+MAC addresses\b")),
+    ("redundancy", re.compile(r"Mod\s+Redundancy role\b.*Configured", re.I)),
+    ("redundancy_status", re.compile(r"Mod\s+Redundancy role\b", re.I)),
+    ("submodule", re.compile(r"Mod\s+Sub-Module\b")),
+    ("diag", re.compile(r"Mod\s+Online Diag Status\b")),
+)
+
 # Fixed switches report inventory and versions in one row, without Card Type.
 _SWITCH_ROW = re.compile(
     r"^(?P<mod>\d+)\s+(?P<ports>\d+)\s+(?P<model>\S+)\s+(?P<serial>\S+)\s+"
-    r"(?P<mac>\w{4}\.\w{4}\.\w{4})\s+(?P<hw>\S+)\s+(?P<sw>\S+)$"
+    r"(?P<mac_address>\w{4}\.\w{4}\.\w{4})\s+(?P<hw>\S+)\s+(?P<sw>\S+)$"
 )
 
-# Module card table row:
-# 1   48   48-Port 10GE / 25GE        C9600-LC-48YL  CAT2431L0MD
-# 4   0    Unknown Module
-_MODULE_ROW = re.compile(
-    r"^(?P<mod>\d+)\s+"
-    r"(?P<ports>\d+)\s+"
-    r"(?P<card_type>.+?)\s{2,}"
-    r"(?P<model>\S+)"
-    r"(?:\s+(?P<serial>\S+))?\s*$"
+_CARD_ROWS = (
+    # A long card type leaves one space before the model.
+    re.compile(
+        r"^(?P<mod>\d+)\s+(?P<ports>\d+)\s+(?P<card_type>\S.*?)\s+"
+        r"(?P<model>[^\s-]+-\S+)\s{2,}(?P<serial>\S+)$"
+    ),
+    re.compile(
+        r"^(?P<mod>\d+)\s+(?P<ports>\d+)\s+(?P<card_type>\S.*?)\s{2,}"
+        r"(?P<model>\S+)(?:\s+(?P<serial>\S+))?$"
+    ),
+    # A slot without a readable card.
+    re.compile(r"^(?P<mod>\d+)\s+(?:(?P<ports>\d+)\s+)?(?P<card_type>\D.*)$"),
 )
 
-# MAC/Status table row:
-# 1   E41F.7B6D.F280 to E41F.7B6D.F2FF 1.1  17.8.1r  S2C  ok
+_MAC = r"\w{4}\.\w{4}\.\w{4}"
 _MAC_ROW = re.compile(
-    r"^(?P<mod>\d+)\s+"
-    r"(?:(?P<mac_lower>\S{4}\.\S{4}\.\S{4})"
-    r"\s+to\s+"
-    r"(?P<mac_upper>\S{4}\.\S{4}\.\S{4})\s+)?"
-    r"(?P<hw>\S+)\s+"
-    r"(?P<fw>\S+)\s+"
-    r"(?P<sw>\S+)\s+"
-    r"(?P<status>\S+)\s*$"
+    rf"^(?P<mod>\d+)\s+(?:(?P<mac_address>{_MAC}\s+to\s+{_MAC})\s+|[Uu]nknown\s+)?"
+    r"(?P<rest>\S.*)$"
 )
+_VERSION = re.compile(r"\S+(?: \[\S+\])?")
+# Cells can be blank, so the number of values tells which columns are filled.
+_VERSION_FIELDS = {
+    4: ("hw", "fw", "sw", "status"),
+    3: ("fw", "sw", "status"),
+    2: ("hw", "status"),
+}
 
-# Redundancy table row:
-# 3   Active              non-redundant             sso
-# 4   Standby             sso             sso       Standby Hot
-_REDUNDANCY_ROW = re.compile(
-    r"^(?P<mod>\d+)\s+"
-    r"(?P<role>Active|Standby(?:\s+Supervisor)?)\s+"
-    r"(?P<operating>\S+)\s+"
-    r"(?P<configured>\S+)"
-    r"(?:\s+(?P<redundancy_status>.+?))?\s*$"
-)
+_REDUNDANCY_FIELDS = {
+    "redundancy": (
+        "redundancy_role",
+        "operating_redundancy_mode",
+        "configured_redundancy_mode",
+        "redundancy_status",
+    ),
+    "redundancy_status": (
+        "redundancy_role",
+        "operating_redundancy_mode",
+        "redundancy_status",
+    ),
+}
 
-# Chassis MAC address range:
-# Chassis MAC address range: 64 addresses from 3c57.31bc.2b80 ...
 _CHASSIS_MAC = re.compile(
-    r"^Chassis(?:\s+\d+)?\s+MAC\s+address\s+range:\s+"
-    r"(?P<count>\d+)\s+addresses\s+from\s+"
-    r"(?P<lower>\S+)\s+to\s+(?P<upper>\S+)\s*$",
+    r"^Chassis(?:\s+(?P<switch>\d+))?\s+MAC\s+address\s+range:\s+"
+    r"(?P<count>\d+)\s+addresses\s+from\s+(?P<lower>\S+)\s+to\s+(?P<upper>\S+)$",
     re.IGNORECASE,
 )
+_CHASSIS_TYPE = re.compile(r"^Chassis\s+Type\s*:\s+(?P<chassis_type>\S+)$")
+_SWITCH_HEADING = re.compile(
+    r"^Switch Number:?\s+(?P<switch>\d+)(?:\s+Role:\s+(?P<role>\S.*))?$"
+)
 
-# Chassis type line: Chassis Type: C9606R
-_CHASSIS_TYPE = re.compile(r"^Chassis\s+Type:\s+(?P<chassis_type>\S+)\s*$")
+_PLACEHOLDERS = frozenset({"--", "N/A", "unknown", "Unknown", "unkn"})
 
 
-def _normalize(value: str | None) -> str | None:
-    """Normalize sentinel values to None."""
-    if value is None:
+def _card_values(line: str) -> dict[str, str | None] | None:
+    for pattern in _CARD_ROWS:
+        if match := pattern.match(line):
+            return match.groupdict()
+    return None
+
+
+def _mac_values(line: str) -> dict[str, str | None] | None:
+    match = _MAC_ROW.match(line)
+    versions = _VERSION.findall(match["rest"]) if match else []
+    if not match or len(versions) not in _VERSION_FIELDS:
         return None
-    value = value.strip()
-    if not value or value in ("--", "N/A", "unknown"):
-        return None
-    return value
-
-
-def _parse_module_row(m: re.Match[str], modules: dict[str, ModuleEntry]) -> None:
-    """Extract a module card table row into the modules dict."""
-    mod = m.group("mod")
-    serial = _normalize(m.group("serial"))
-    entry: ModuleEntry = {
-        "ports": int(m.group("ports")),
-        "card_type": m.group("card_type").strip(),
-        "model": m.group("model"),
+    fields = _VERSION_FIELDS[len(versions)]
+    return {
+        "mod": match["mod"],
+        "mac_address": match["mac_address"],
+        **dict(zip(fields, versions, strict=True)),
     }
-    if serial:
-        entry["serial"] = serial
-    modules[mod] = entry
 
 
-def _parse_mac_row(m: re.Match[str], modules: dict[str, ModuleEntry]) -> None:
-    """Extract a MAC/status table row into the modules dict."""
-    mod = m.group("mod")
-    if mod not in modules:
-        return
-    mac_lower = m.group("mac_lower")
-    mac_upper = m.group("mac_upper")
-    if mac_lower and mac_upper:
-        modules[mod]["mac_address"] = f"{mac_lower} to {mac_upper}"
-    hw = _normalize(m.group("hw"))
-    if hw:
-        modules[mod]["hw"] = hw
-    fw = _normalize(m.group("fw"))
-    if fw:
-        modules[mod]["fw"] = fw
-    sw = _normalize(m.group("sw"))
-    if sw:
-        modules[mod]["sw"] = sw
-    modules[mod]["status"] = m.group("status").strip()
+def _redundancy_values(section: str, line: str) -> dict[str, str | None] | None:
+    mod, *values = re.split(r"\s{2,}", line)
+    fields = _REDUNDANCY_FIELDS[section]
+    if not 2 <= len(values) <= len(fields):
+        return None
+    return {"mod": mod, **dict(zip(fields, values, strict=False))}
 
 
-def _parse_redundancy_row(m: re.Match[str], modules: dict[str, ModuleEntry]) -> None:
-    """Extract a redundancy table row into the modules dict."""
-    mod = m.group("mod")
-    if mod not in modules:
-        return
-    modules[mod]["redundancy_role"] = m.group("role").strip()
-    modules[mod]["operating_redundancy_mode"] = m.group("operating").strip()
-    modules[mod]["configured_redundancy_mode"] = m.group("configured").strip()
-    redundancy_status = _normalize(m.group("redundancy_status"))
-    if redundancy_status:
-        modules[mod]["redundancy_status"] = redundancy_status
+def _row_values(section: str, line: str) -> dict[str, str | None] | None:
+    """Read one table row, or return None when it doesn't match its table."""
+    if section == "card":
+        return _card_values(line)
+    if section == "mac":
+        return _mac_values(line)
+    if section in _REDUNDANCY_FIELDS:
+        return _redundancy_values(section, line)
+    if section == "diag":
+        mod, _, status = line.partition(" ")
+        return {"mod": mod, "online_diag_status": status.strip()} if status else None
+    match = _SWITCH_ROW.match(line)
+    return match.groupdict() if match else None
 
 
-def _parse_line(
-    line: str,
-    modules: dict[str, ModuleEntry],
-) -> tuple[str | None, ChassisInfo | None]:
-    """Parse a single line, returning chassis info if found."""
-    chassis_type: str | None = None
-    chassis_info: ChassisInfo | None = None
+def _add_submodule(line: str, modules: dict[str, ModuleEntry]) -> bool:
+    match = ShowModuleSubmoduleParser._ROW_PATTERN.match(line)
+    if not match:
+        return False
+    submodules = modules.setdefault(match["mod"], {}).setdefault("submodules", {})
+    submodules[match["sub_module"]] = {
+        "model": match["model"],
+        "serial": match["serial"],
+        "hw_ver": match["hw_ver"],
+        "status": match["status"],
+    }
+    return True
 
-    if m := _CHASSIS_TYPE.match(line):
-        chassis_type = m.group("chassis_type")
-    elif m := _SWITCH_ROW.match(line):
-        modules[m["mod"]] = ModuleEntry(
-            ports=int(m["ports"]),
-            model=m["model"],
-            serial=m["serial"],
-            mac_address=m["mac"],
-            hw=m["hw"],
-            sw=m["sw"],
-        )
-    elif m := _MODULE_ROW.match(line):
-        _parse_module_row(m, modules)
-    elif m := _MAC_ROW.match(line):
-        _parse_mac_row(m, modules)
-    elif m := _REDUNDANCY_ROW.match(line):
-        _parse_redundancy_row(m, modules)
-    elif m := _CHASSIS_MAC.match(line):
-        chassis_info = ChassisInfo(
-            number_of_mac_addresses=int(m.group("count")),
-            mac_address_lower=m.group("lower"),
-            mac_address_upper=m.group("upper"),
-        )
 
-    return chassis_type, chassis_info
+def _add_row(section: str, line: str, modules: dict[str, ModuleEntry]) -> None:
+    """Add one table row to its module."""
+    if section == "submodule":
+        found = _add_submodule(line, modules)
+    elif found := (values := _row_values(section, line)) is not None:
+        entry = cast(dict[str, object], modules.setdefault(str(values.pop("mod")), {}))
+        for field, value in values.items():
+            if value and value not in _PLACEHOLDERS:
+                entry[field] = int(value) if field == "ports" else value
+    if not found:
+        msg = f"Invalid module row: {line}"
+        raise ValueError(msg)
+
+
+def _add_detail(
+    line: str, result: ShowModuleResult, target: ShowModuleResult | SwitchEntry
+) -> None:
+    """Add a chassis line to the switch it belongs to."""
+    if match := _CHASSIS_TYPE.match(line):
+        target["chassis_type"] = match["chassis_type"]
+    elif match := _CHASSIS_MAC.match(line):
+        owner = result.get("switches", {}).get(match["switch"] or "", result)
+        owner["chassis"] = {
+            "number_of_mac_addresses": int(match["count"]),
+            "mac_address_lower": match["lower"],
+            "mac_address_upper": match["upper"],
+        }
+
+
+def _add_switch(match: re.Match[str], result: ShowModuleResult) -> SwitchEntry:
+    entry: SwitchEntry = {"modules": {}}
+    if match["role"]:
+        entry["role"] = match["role"]
+    result.setdefault("switches", {})[match["switch"]] = entry
+    return entry
 
 
 @register(OS.CISCO_IOSXE, "show module")
+@register(OS.CISCO_IOS, "show module")
 class ShowModuleParser(BaseParser[ShowModuleResult, "ShowModuleResultWithNulls"]):
     """Parser for 'show module' command.
 
@@ -221,33 +256,26 @@ class ShowModuleParser(BaseParser[ShowModuleResult, "ShowModuleResultWithNulls"]
             output: Raw CLI output from 'show module' command.
 
         Returns:
-            Parsed module data keyed by module number.
+            Modules keyed by number, under their switch when the CLI prints one.
 
         Raises:
-            ValueError: If no module entries are found.
+            ValueError: If a row can't be read or no module entries are found.
         """
-        modules: dict[str, ModuleEntry] = {}
-        chassis_type: str | None = None
-        chassis_info: ChassisInfo | None = None
+        result: ShowModuleResult = {}
+        target: ShowModuleResult | SwitchEntry = result
+        section: str | None = None
+        for raw in output.splitlines():
+            line = raw.strip()
+            if match := _SWITCH_HEADING.match(line):
+                target, section = _add_switch(match, result), None
+            elif section and line[:1].isdigit():
+                _add_row(section, line, target.setdefault("modules", {}))
+            elif line.strip("-+ "):
+                section = next((n for n, p in _HEADINGS if p.match(line)), None)
+                _add_detail(line, result, target)
 
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            ct, ci = _parse_line(line, modules)
-            if ct:
-                chassis_type = ct
-            if ci:
-                chassis_info = ci
-
-        if not modules:
+        parsed = [result, *result.get("switches", {}).values()]
+        if not any(entry.get("modules") for entry in parsed):
             msg = "No module entries found in output"
             raise ValueError(msg)
-
-        result = ShowModuleResult(modules=modules)
-        if chassis_type:
-            result["chassis_type"] = chassis_type
-        if chassis_info:
-            result["chassis"] = chassis_info
-
         return result

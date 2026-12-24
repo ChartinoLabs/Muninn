@@ -10,12 +10,21 @@ from muninn.parsers.iosxe.show_module import ShowModuleParser
 from muninn.schema import SchemaDoc
 
 
+class SubmoduleDetailsModel(MuninnModel):
+    """Schema for a single sub-module's details."""
+
+    model: str
+    serial: str
+    hw_ver: str
+    status: str
+
+
 class ModuleEntryModel(MuninnModel):
     """Schema for a single module entry."""
 
-    ports: int
+    ports: int | None = None
     card_type: str | None = None
-    model: str
+    model: str | None = None
     serial: str | None = None
     mac_address: str | None = None
     hw: str | None = None
@@ -26,6 +35,11 @@ class ModuleEntryModel(MuninnModel):
     operating_redundancy_mode: str | None = None
     configured_redundancy_mode: str | None = None
     redundancy_status: str | None = None
+    submodules: (
+        dict[Annotated[str, SchemaDoc(text="Submodule name.")], SubmoduleDetailsModel]
+        | None
+    ) = None
+    online_diag_status: str | None = None
 
 
 class ChassisInfoModel(MuninnModel):
@@ -36,12 +50,26 @@ class ChassisInfoModel(MuninnModel):
     mac_address_upper: str
 
 
+class SwitchEntryModel(MuninnModel):
+    """Schema for one switch in a virtual switch pair."""
+
+    role: str | None = None
+    chassis_type: str | None = None
+    modules: dict[Annotated[str, SchemaDoc(text="Module number.")], ModuleEntryModel]
+    chassis: ChassisInfoModel | None = None
+
+
 class ShowModuleModel(MuninnModel):
     """Schema for 'show module' parsed output."""
 
     chassis_type: str | None = None
-    modules: dict[Annotated[str, SchemaDoc(text="Module number.")], ModuleEntryModel]
+    modules: (
+        dict[Annotated[str, SchemaDoc(text="Module number.")], ModuleEntryModel] | None
+    ) = None
     chassis: ChassisInfoModel | None = None
+    switches: (
+        dict[Annotated[str, SchemaDoc(text="Switch number.")], SwitchEntryModel] | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
