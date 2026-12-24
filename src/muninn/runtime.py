@@ -98,6 +98,8 @@ _IOSXE_EMPTY_HEADERS = {
     r"\s+(?:Address Family\s+)?Status\s+RTT in msec\s+Probe ID",
     "show endpoint-tracker static-route": r"Tracker Name\s+Status"
     r"\s+RTT in msec\s+Probe ID",
+    "show power inline priority": r"Interface\s+Admin\s+Oper\s+Admin(?:\s+Oper)?"
+    r"\s+State\s+State\s+Priority(?:\s+Priority)?(?:\s+-+){4,5}",
     "show ip verify source": r"Interface\s+Filter-type\s+Filter-mode\s+IP-address"
     r"\s+Mac-address\s+Vlan(?:\s+EFP ID)?(?:\s+-+){6,7}",
     "show memory": r"Head\s+Total\(b\)\s+Used\(b\)\s+Free\(b\)"
