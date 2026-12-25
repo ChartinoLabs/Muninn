@@ -195,8 +195,10 @@ def _statistics(lines: Lines, entry: ClassMapEntry) -> None:
 
 def _sessions(lines: Lines) -> dict[str, Session]:
     sessions: dict[str, Session] = {}
-    while row := lines.take(
-        rf"Session ID (\S+) \((\S+):({NUMBER})\)=>\((\S+):({NUMBER})\) (\S+) (.+)"
+    ipv4 = rf"\((\S+):({NUMBER})\)"
+    ipv6 = rf"\[([\da-fA-F:]+)\]:({NUMBER})"
+    while (row := lines.take(rf"Session ID (\S+) {ipv4}=>{ipv4} (\S+) (.+)")) or (
+        row := lines.take(rf"Session ID (\S+) {ipv6}=>{ipv6} (\S+) (.+)")
     ):
         if row[1] in sessions:
             raise ValueError(f"Duplicate session: {row[0]}")
@@ -289,6 +291,12 @@ def _pair(block: str) -> ZonePairEntry:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show policy-map type inspect zone-pair (?P<zone_pair>[^\s|]+) session",
+    doc_template="show policy-map type inspect zone-pair <zone-pair> session",
+)
+@register(OS.CISCO_IOSXE, "show policy-map type inspect zone-pair session")
+@register(
+    OS.CISCO_IOSXE,
     r"show policy-map type inspect zone-pair (?P<zone_pair>[^\s|]+) sessions",
     doc_template="show policy-map type inspect zone-pair <zone-pair> sessions",
 )
@@ -313,7 +321,7 @@ class ShowPolicyMapTypeInspectZonePairParser(
     def parse(cls, output: str) -> ShowPolicyMapTypeInspectZonePairResult:
         """Read the CLI output."""
         body = command_body(
-            output, r"show policy-map type inspect zone-pair(?: \S+)?(?: sessions)?"
+            output, r"show policy-map type inspect zone-pair(?: \S+)?(?: sessions?)?"
         )
         pairs: dict[str, ZonePairEntry] = {}
         for block in re.split(r"(?m)(?=^[ \t]*Zone-pair:)", body):

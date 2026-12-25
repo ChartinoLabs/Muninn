@@ -195,6 +195,11 @@ def _maps(lines: Lines) -> dict[str, ParameterMapEntry]:
     return maps
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show policy-firewall config zone-pair (?P<zone_pair>[^\s|]+)",
+    doc_template="show policy-firewall config zone-pair <zone-pair>",
+)
 @register(OS.CISCO_IOSXE, "show policy-firewall config")
 class ShowPolicyFirewallConfigParser(
     BaseParser[
@@ -209,7 +214,9 @@ class ShowPolicyFirewallConfigParser(
     def parse(cls, output: str) -> ShowPolicyFirewallConfigResult:
         """Read the CLI output."""
         lines = Lines(
-            join_class_headers(command_body(output, "show policy-firewall config"))
+            join_class_headers(
+                command_body(output, r"show policy-firewall config(?: zone-pair \S+)?")
+            )
         )
         pairs: dict[str, ZonePairEntry] = {}
         while row := lines.take(r"Zone-pair\s*:\s*(\S+)"):

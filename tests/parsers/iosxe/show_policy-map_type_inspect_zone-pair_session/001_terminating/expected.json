@@ -1,0 +1,43 @@
+{
+    "zone_pairs": {
+        "in-to-out": {
+            "classes": {
+                "cl4": {
+                    "match_type": "match-all",
+                    "match": [
+                        "protocol msrpc",
+                        "protocol tcp"
+                    ],
+                    "action": "Inspect",
+                    "sessions": {
+                        "Terminating": {
+                            "0x00000001": {
+                                "initiator_address": "61.0.0.10",
+                                "responder_address": "170.100.1.3",
+                                "initiator_port": 35176,
+                                "responder_port": 135,
+                                "protocol": "msrpc",
+                                "state": "SIS_CLOSED",
+                                "created": "00",
+                                "last_heard": "00",
+                                "initiator_bytes_sent": 72,
+                                "responder_bytes_sent": 1
+                            }
+                        }
+                    }
+                },
+                "class-default": {
+                    "match_type": "match-any",
+                    "match": [
+                        "any"
+                    ],
+                    "action": "Drop",
+                    "default_action": true,
+                    "packets": 0,
+                    "bytes": 0
+                }
+            },
+            "service_policy": "pl4"
+        }
+    }
+}
