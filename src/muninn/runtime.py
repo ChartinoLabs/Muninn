@@ -80,6 +80,15 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
 
 
 _IOSXE_EMPTY_HEADERS = {
+    "show ip ospf segment-routing protected-adjacencies": (
+        r"(?:(?:\S+[#>]\s*)?sh(?:ow)? ip ospf "
+        r"segment-routing protected-adjacencies\s+)?"
+        r"OSPF Router with ID \((?:\d+\.){3}\d+\) \(Process ID \d+\)(?:\s+\S+[#>])?"
+    ),
+    "show ip ospf segment-routing sid-database": (
+        r"(?:(?:\S+[#>]\s*)?sh(?:ow)? ip ospf segment-routing sid-database\s+)?"
+        r"OSPF Router with ID \((?:\d+\.){3}\d+\) \(Process ID \d+\)(?:\s+\S+[#>])?"
+    ),
     "show crypto isakmp sa": r"(?:IPv[46] Crypto ISAKMP SA\s*(?:"
     r"dst\s+src\s+state\s+conn-id\s+status\s*)?)+",
     "show crypto isakmp key": r"Keyring\s+Hostname/Address\s+Preshared Key",

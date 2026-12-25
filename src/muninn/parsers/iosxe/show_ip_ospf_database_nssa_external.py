@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._ospf import NUMBER, check_key, processes, reported, sections
 from muninn.registry import register
 from muninn.schema import (
     AdvertisingRouter,
@@ -32,6 +33,9 @@ class NssaExternalLsaEntry(TypedDict):
     checksum: str
     length: int
     network_mask: str
+    mtid: NotRequired[int]
+    link_state_id_description: NotRequired[str]
+    metric_type_description: NotRequired[str]
     metric_type: NotRequired[int]
     tos: NotRequired[int]
     metric: NotRequired[int]
@@ -59,9 +63,6 @@ class ShowIpOspfDatabaseNssaExternalResult(TypedDict):
 
 
 # --- Header patterns ---
-_PROCESS_RE = re.compile(
-    r"^\s*OSPF Router with ID\s*\((\S+)\)\s*\(Process ID (\d+)\)\s*$"
-)
 _AREA_RE = re.compile(
     r"^\s*(?:Displaying\s+)?Type-7 AS External Link States"
     r"\s*\(Area (\S+)\)\s*$"
@@ -71,17 +72,17 @@ _AREA_RE = re.compile(
 _LS_AGE_RE = re.compile(r"^\s*LS age:\s*(\d+)\s*$")
 _OPTIONS_RE = re.compile(r"^\s*Options:\s*\((.+?)\)\s*$")
 _LS_TYPE_RE = re.compile(r"^\s*LS Type:\s*(.+?)\s*$")
-_LINK_STATE_ID_RE = re.compile(r"^\s*Link State ID:\s*(\S+)\s*(?:\(.+\))?\s*$")
+_LINK_STATE_ID_RE = re.compile(r"^\s*Link State ID:\s*(\S+)\s*(?:\((.+?)\s*\))?\s*$")
 _ADV_ROUTER_RE = re.compile(r"^\s*Advertising Router:\s*(\S+)\s*$")
 _LS_SEQ_RE = re.compile(r"^\s*LS Seq Number:\s*(\S+)\s*$")
 _CHECKSUM_RE = re.compile(r"^\s*Checksum:\s*(\S+)\s*$")
 _LENGTH_RE = re.compile(r"^\s*Length:\s*(\d+)\s*$")
 _NETWORK_MASK_RE = re.compile(r"^\s*Network Mask:\s*(/\d+|\S+)\s*$")
-_METRIC_TYPE_RE = re.compile(r"^\s*Metric Type:\s*(\d+)\s*(?:\(.+\))?\s*$")
+_METRIC_TYPE_RE = re.compile(rf"^\s*Metric Type:\s*({NUMBER})\s*(?:\((.+?)\s*\))?\s*$")
 _TOS_RE = re.compile(r"^\s*TOS:\s*(\d+)\s*$")
-_METRIC_RE = re.compile(r"^\s*Metric:\s*(\d+)\s*$")
+_METRIC_RE = re.compile(rf"^\s*Metric:\s*({NUMBER})\s*$")
 _FORWARD_ADDR_RE = re.compile(r"^\s*Forward Address:\s*(\S+)\s*$")
-_EXT_ROUTE_TAG_RE = re.compile(r"^\s*External Route Tag:\s*(\d+)\s*$")
+_EXT_ROUTE_TAG_RE = re.compile(rf"^\s*External Route Tag:\s*({NUMBER})\s*$")
 
 
 # Table-driven field matchers: (pattern, field_name, converter)
@@ -99,109 +100,67 @@ _INT_FIELDS: tuple[tuple[re.Pattern[str], str], ...] = (
     (_LS_AGE_RE, "ls_age"),
     (_LENGTH_RE, "length"),
     (_METRIC_TYPE_RE, "metric_type"),
+    (re.compile(rf"MTID:\s*({NUMBER})"), "mtid"),
     (_TOS_RE, "tos"),
     (_METRIC_RE, "metric"),
     (_EXT_ROUTE_TAG_RE, "external_route_tag"),
 )
 
 
-def _match_field(line: str, entry: dict[str, object]) -> bool:
-    """Try matching a field pattern. Returns True if matched."""
-    for pattern, field_name in _STR_FIELDS:
-        m = pattern.match(line)
-        if m:
-            entry[field_name] = m.group(1)
-            return True
-    for pattern, field_name in _INT_FIELDS:
-        m = pattern.match(line)
-        if m:
-            entry[field_name] = int(m.group(1))
-            return True
-    return False
-
-
-def _try_forward_address(line: str, entry: dict[str, object]) -> bool:
-    """Handle forward address with placeholder omission."""
-    m = _FORWARD_ADDR_RE.match(line)
-    if m:
-        if m.group(1) != "0.0.0.0":  # nosec B104
-            entry["forward_address"] = m.group(1)
-        return True
-    return False
-
-
-def _parse_lsa_block(lines: list[str]) -> NssaExternalLsaEntry | None:
-    """Parse a single NSSA external LSA block from its lines."""
+def _parse_lsa_block(lines: list[str]) -> NssaExternalLsaEntry:
+    """Parse a single NSSA external LSA without dropping unknown fields."""
     entry: dict[str, object] = {}
-
+    seen: set[str] = set()
     for line in lines:
-        if _match_field(line, entry):
-            continue
-        _try_forward_address(line, entry)
-
-    if not entry:
-        return None
+        for pattern, field in (
+            *_STR_FIELDS,
+            *_INT_FIELDS,
+            (_FORWARD_ADDR_RE, "forward_address"),
+        ):
+            if match := pattern.fullmatch(line):
+                if field in seen:
+                    raise ValueError(f"Duplicate NSSA field: {line}")
+                seen.add(field)
+                value = match[1]
+                if match.lastindex == 2 and reported(match[2]):
+                    entry[f"{field}_description"] = match[2]
+                if not reported(value) or (
+                    field == "forward_address" and value == "0.0.0.0"
+                ):
+                    break
+                entry[field] = int(value) if (pattern, field) in _INT_FIELDS else value
+                break
+        else:
+            raise ValueError(f"Invalid NSSA external LSA field: {line}")
+    missing = NssaExternalLsaEntry.__required_keys__.difference(entry)
+    if missing:
+        raise ValueError(
+            f"Incomplete NSSA external LSA at {lines[0]}: missing {sorted(missing)}"
+        )
     return cast(NssaExternalLsaEntry, entry)
 
 
-def _parse_processes(
-    output: str,
-) -> dict[str, ProcessEntry]:
-    """Parse all OSPF processes and their NSSA external LSAs."""
-    processes: dict[str, ProcessEntry] = {}
-    current_process_id: str | None = None
-    current_area: str | None = None
-    lsa_lines: list[str] = []
-
-    def _flush_lsa() -> None:
-        nonlocal lsa_lines
-        if not lsa_lines or current_process_id is None or current_area is None:
-            lsa_lines = []
-            return
-        lsa = _parse_lsa_block(lsa_lines)
-        lsa_lines = []
-        if lsa is None:
-            return
-        process = processes[current_process_id]
-        area_entry = process["areas"].setdefault(current_area, {"lsas": {}})
-        link_state_id = str(lsa.get("link_state_id", ""))
-        adv_router = str(lsa.get("advertising_router", ""))
-        if link_state_id and adv_router:
-            lsid_entry = area_entry["lsas"].setdefault(link_state_id, {})
-            lsid_entry[adv_router] = lsa
-
-    for line in output.splitlines():
-        m = _PROCESS_RE.match(line)
-        if m:
-            _flush_lsa()
-            router_id = m.group(1)
-            process_id = m.group(2)
-            current_process_id = process_id
-            current_area = None
-            processes[process_id] = {
-                "router_id": router_id,
-            }
-            continue
-
-        m = _AREA_RE.match(line)
-        if m and current_process_id is not None:
-            _flush_lsa()
-            current_area = m.group(1)
-            processes[current_process_id].setdefault("areas", {})
-            continue
-
-        if _LS_AGE_RE.match(line):
-            _flush_lsa()
-            lsa_lines = [line]
-            continue
-
-        if current_area is not None and lsa_lines:
-            lsa_lines.append(line)
-
-    _flush_lsa()
-    return processes
+def _parse_areas(lines: list[str]) -> dict[str, AreaEntry]:
+    areas: dict[str, AreaEntry] = {}
+    # The routing bit line precedes an LSA and is not part of the one above it.
+    lines = [line for line in lines if not line.startswith("Routing Bit Set on this")]
+    for header, rows in sections(lines, _AREA_RE):
+        check_key(areas, header[1], header[0])
+        area: AreaEntry = {"lsas": {}}
+        for age, fields in sections(rows, _LS_AGE_RE):
+            lsa = _parse_lsa_block([age[0], *fields])
+            routers = area["lsas"].setdefault(lsa["link_state_id"], {})
+            check_key(
+                routers,
+                lsa["advertising_router"],
+                f"Advertising Router: {lsa['advertising_router']}",
+            )
+            routers[lsa["advertising_router"]] = lsa
+        areas[header[1]] = area
+    return areas
 
 
+@register(OS.CISCO_IOSXE, "show ip ospf database nssa")
 @register(OS.CISCO_IOSXE, "show ip ospf database nssa-external")
 class ShowIpOspfDatabaseNssaExternalParser(
     BaseParser[
@@ -218,10 +177,10 @@ class ShowIpOspfDatabaseNssaExternalParser(
     @classmethod
     def parse(cls, output: str) -> ShowIpOspfDatabaseNssaExternalResult:
         """Parse 'show ip ospf database nssa-external' output."""
-        processes = _parse_processes(output)
-
-        if not processes:
-            msg = "No OSPF process headers found in output"
-            raise ValueError(msg)
-
-        return {"processes": processes}
+        result: ShowIpOspfDatabaseNssaExternalResult = {"processes": {}}
+        for pid, router, lines in processes(output):
+            entry: ProcessEntry = {"router_id": router}
+            if lines:
+                entry["areas"] = _parse_areas(lines)
+            result["processes"][pid] = entry
+        return result

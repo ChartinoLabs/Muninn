@@ -18,7 +18,8 @@ _LONG = (
 ).split()
 _PORT = re.compile(
     rf"(?<![\w-])({'|'.join(_SHORT + _LONG)})"
-    r"( ?\d+(?:/\d+)*(?:[.:]\d+)?)(?![\w/.-])( *)"
+    # Fixed-width columns can truncate a port after a slash (OSPF TI-LFA).
+    r"( ?\d+(?:/\d+)*(?:[.:]\d+|/)?)(?![\w/.-])( *)"
 )
 
 

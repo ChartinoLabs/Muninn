@@ -20,6 +20,9 @@ class NssaExternalLsaEntryWithNulls(TypedDict):
     checksum: str
     length: int
     network_mask: str
+    mtid: int | None
+    link_state_id_description: str | None
+    metric_type_description: str | None
     metric_type: int | None
     tos: int | None
     metric: int | None
