@@ -27,10 +27,21 @@ class EventEntryModel(MuninnModel):
     ) = None
 
 
+class CpuLoadModel(MuninnModel):
+    """CPU percentages from the load header."""
+
+    five_seconds_percent: int
+    five_seconds_interrupt_percent: int
+    one_minute_percent: int
+    five_minutes_percent: int
+
+
 class ShowLicenseEventlogModel(MuninnModel):
     """Schema for 'show license eventlog' parsed output."""
 
     events: list[EventEntryModel]
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

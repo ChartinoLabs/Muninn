@@ -25,7 +25,18 @@ class EventEntryWithNulls(TypedDict):
     )
 
 
+class CpuLoadWithNulls(TypedDict):
+    """CPU percentages from the load header."""
+
+    five_seconds_percent: int
+    five_seconds_interrupt_percent: int
+    one_minute_percent: int
+    five_minutes_percent: int
+
+
 class ShowLicenseEventlogResultWithNulls(TypedDict):
     """Schema for 'show license eventlog' parsed output."""
 
     events: list[EventEntryWithNulls]
+    load: CpuLoadWithNulls | None
+    time_source: str | None

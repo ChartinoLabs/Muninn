@@ -1,7 +1,8 @@
 """Extract labeled values from IOS-XE reports."""
 
 import re
-from collections.abc import Iterable, Iterator
+from bisect import bisect_right
+from collections.abc import Iterable, Iterator, Mapping
 from typing import TypedDict, TypeVar
 
 from muninn.parsers.iosxe._columns import is_unset
@@ -107,7 +108,7 @@ def number_fields(row: re.Match[str], *keys: str) -> dict[str, int]:
 
 def read_fields(
     lines: list[str],
-    labels: dict[str, str],
+    labels: Mapping[str, str],
     integers: set[str],
     *,
     strict: bool = False,
@@ -157,6 +158,50 @@ def counter_fields(lines: list[str], labels: dict[str, str]) -> dict[str, int]:
     if not seen:
         raise ValueError("Missing counters")
     return counters
+
+
+def report_cells(line: str, starts: list[int]) -> list[str]:
+    """Keep empty columns and allow a wide gap to end a shortened field."""
+    values = [""] * len(starts)
+    offset = end = column = 0
+    for word in re.finditer(CELL, line):
+        position = bisect_right(starts, word.start() - offset) - 1
+        if word.start() - end > 1:
+            position = max(position, column + 1)
+        column = max(column, position)
+        if column == len(starts) - 1:
+            values[column] = line[word.start() :]
+            break
+        values[column] = (values[column] + " " + word[0]).strip()
+        end = word.end()
+        # A name or state that fills its field pushes later columns right.
+        offset = max(offset, end + 1 - starts[column + 1])
+    return values
+
+
+def labeled_fields(
+    lines: list[str],
+    labels: Mapping[str, str],
+    integers: set[str] | None = None,
+    *,
+    units: dict[str, str] | None = None,
+) -> dict[str, object]:
+    """Validate unique labels even when their values are blank or omitted."""
+    seen: set[str] = set()
+    rows = []
+    for line in lines:
+        label, sep, value = line.partition(":")
+        key = labels.get(" ".join(label.split()))
+        if not sep or not key or key in seen:
+            raise ValueError(f"Unexpected or duplicate field: {line}")
+        seen.add(key)
+        value = value.strip()
+        if is_placeholder(value) or value.casefold() in {"<none>", "not specified"}:
+            continue
+        if units and key in units and not value.endswith(" " + units[key]):
+            raise ValueError(f"Invalid unit: {line}")
+        rows.append(line)
+    return dict(read_fields(rows, labels, integers or set(), strict=True, units=units))
 
 
 def add(entries: dict[str, T], key: str, entry: T, line: str) -> None:

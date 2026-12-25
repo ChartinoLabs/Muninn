@@ -60,6 +60,11 @@ def _record(lines: list[str]) -> FlowRecord:
     return record
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show flow record (?P<name>[^\s|]+)",
+    doc_template="show flow record <name>",
+)
 @register(OS.CISCO_IOSXE, "show flow record")
 class ShowFlowRecordParser(
     BaseParser[ShowFlowRecordResult, "ShowFlowRecordResultWithNulls"]
@@ -71,6 +76,6 @@ class ShowFlowRecordParser(
     @classmethod
     def parse(cls, output: str) -> ShowFlowRecordResult:
         """Extract the reported values."""
-        output = command_body(output, r"show flow record")
+        output = command_body(output, r"show flow record(?: [^\s|]+)?")
         blocks = named_blocks(output.splitlines(), re.compile(r"flow record (.+):"))
         return {"records": {name: _record(lines) for name, lines in blocks.items()}}
