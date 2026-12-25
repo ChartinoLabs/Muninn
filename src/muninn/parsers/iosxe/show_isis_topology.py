@@ -170,6 +170,11 @@ def _process_entry(
     return last_system_id, last_metric
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show isis topology (?P<level>level-[12])",
+    doc_template="show isis topology <level>",
+)
 @register(OS.CISCO_IOSXE, "show isis topology")
 class ShowIsisTopologyParser(
     BaseParser["ShowIsisTopologyResult", "ShowIsisTopologyResultWithNulls"]
