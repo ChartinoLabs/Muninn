@@ -1,0 +1,323 @@
+{
+  "os": "cisco_iosxr",
+  "command": "admin show diag chassis",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "racks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Rack number from the chassis heading.",
+          "value": {
+            "name": "Chassis",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "diag_information_for": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "idprom": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rack_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "clei": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "eci": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "main": {
+                "type": {
+                  "name": "Board",
+                  "fields": {
+                    "board_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "part_number": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "revision": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "dev": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "serial_number": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "pca_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pca_revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "top_assembly_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "top_assembly_revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "controller_family": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "controller_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "chassis_serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pcb_serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hardware_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capabilities": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "top_assembly": {
+                "type": {
+                  "name": "Assembly",
+                  "fields": {
+                    "serial_number": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "part_number": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "part_revision": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "hardware_version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "mfg_deviation": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "mfg_bits": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Rack inventory and top assembly number",
+      "input": "\nRack 0 - ASR 9006 4 Line Card Slot Chassis with V2 AC PEM\n  RACK NUM: 0\n  S/N:   FOX1810G8LR\n  PID:   ASR-9006-AC-V2\n  VID:   V02\n  Desc:  ASR 9006 4 Line Card Slot Chassis with V2 AC PEM\n  CLEI:  IPMUP00BRB\n  Top Assy. Number:   68-4235-02\n",
+      "expected": {
+        "racks": {
+          "0": {
+            "name": "ASR 9006 4 Line Card Slot Chassis with V2 AC PEM",
+            "rack_number": "0",
+            "serial_number": "FOX1810G8LR",
+            "pid": "ASR-9006-AC-V2",
+            "vid": "V02",
+            "description": "ASR 9006 4 Line Card Slot Chassis with V2 AC PEM",
+            "clei": "IPMUP00BRB",
+            "top_assembly_number": "68-4235-02"
+          }
+        }
+      }
+    },
+    {
+      "name": "Main board and PCA revisions",
+      "input": "\nadmin show diag chassis\n\nMon Oct 14 17:45:40.649 EDT\n\nRack 0 - Cisco CRS Series 16 Slots Line Card Chassis\nMAIN:  board type 500060\n\t800-25021-05 rev B0\n\tdev 079239\n\tS/N SAD0925050J\nPCA:   73-7648-08 rev B0\nPID:   CRS-MSC\nVID:   V02\nCLEI:  IPUCAC1BAA\nECI:   132502\nRACK NUM: 0\n",
+      "expected": {
+        "racks": {
+          "0": {
+            "name": "Cisco CRS Series 16 Slots Line Card Chassis",
+            "main": {
+              "board_type": "500060",
+              "part_number": "800-25021-05",
+              "revision": "B0",
+              "dev": "079239",
+              "serial_number": "SAD0925050J"
+            },
+            "pca_number": "73-7648-08",
+            "pca_revision": "B0",
+            "pid": "CRS-MSC",
+            "vid": "V02",
+            "clei": "IPUCAC1BAA",
+            "eci": "132502",
+            "rack_number": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "Split diagnostic heading and top assembly block",
+      "input": "\n\nDiag Information For : \n0 Rack 0-IDPROM Info\n    Product ID      : NCS-5501\n    VID             : V01\n    Serial Number   : FOC23158XXX\n    CLEI Code       : INM1J10ARA\n    Part Number     : 73-101057-02\n    Part Revision   : D0\n    H/W Version     : 1.0\nTop Assembly Block:\n    Serial Number   : FOC231XXXHW\n    Part Number     : 68-6098-01\n    Part Revision   : F0\n    Mfg Deviation   : 0\n    H/W Version     : 1.0\n    Mfg Bits        : 1\n",
+      "expected": {
+        "racks": {
+          "0": {
+            "diag_information_for": "0",
+            "idprom": "IDPROM",
+            "pid": "NCS-5501",
+            "vid": "V01",
+            "serial_number": "FOC23158XXX",
+            "clei": "INM1J10ARA",
+            "part_number": "73-101057-02",
+            "part_revision": "D0",
+            "hardware_version": "1.0",
+            "top_assembly": {
+              "serial_number": "FOC231XXXHW",
+              "part_number": "68-6098-01",
+              "part_revision": "F0",
+              "mfg_deviation": "0",
+              "hardware_version": "1.0",
+              "mfg_bits": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Controller identifiers with separate chassis and PCB serial numbers",
+      "input": "RP/0/RSP1/CPU0:pp-r1-POD41#admin show diag chassis\nTue Jul 30 22:58:33.148 UTC\n\nDiag Information For : 0\n  \n Rack 0-IDPROM Info\n    Controller Family        : 00ef\n    Controller Type          : 02f5\n    PID                      : ASR-9910\n    Version Identifier       : V02\n    UDI Description          : ASR 9910 8 Line Card Slot Chassis\n    Top Assy. Part Number    : 68-5774-02\n    Top Assy. Revision       : E0  \n    Chassis Serial Number    : FOX2344P7LL\n    PCB Serial Number        : NWG23410303\n    PCA Number               : 73-11674-03\n    CLEI Code                : INMA600CRB\n    Capabilities             : 00\n",
+      "expected": {
+        "racks": {
+          "0": {
+            "diag_information_for": "0",
+            "idprom": "IDPROM",
+            "controller_family": "00ef",
+            "controller_type": "02f5",
+            "pid": "ASR-9910",
+            "vid": "V02",
+            "description": "ASR 9910 8 Line Card Slot Chassis",
+            "top_assembly_number": "68-5774-02",
+            "top_assembly_revision": "E0",
+            "chassis_serial_number": "FOX2344P7LL",
+            "pcb_serial_number": "NWG23410303",
+            "pca_number": "73-11674-03",
+            "clei": "INMA600CRB",
+            "capabilities": "00"
+          }
+        }
+      }
+    },
+    {
+      "name": "Chassis IDPROM with UDI description and CLEI code",
+      "input": "\nRP/0/RP0/CPU0:ios#admin show diag chassis\nTue Sep 22 23:23:54.013 UTC\n\nDiag Information For : 0\n\nRack 0-Chassis IDPROM Info\n    Controller Family        : 0009\n    Controller Type          : 09d2\n    PID                      : NCS1004\n    Version Identifier       : V01\n    UDI Description          : Network Convergence System 1004 4 line card slots\n    CLEI Code                : WOMS400GRA\n    Top Assy. Part Number    : 800-47655-01\n    Top Assy. Revision       : A0\n    PCB Serial Number        : CAT2311B0AK\nRP/0/RP0/CPU0:ios#\n",
+      "expected": {
+        "racks": {
+          "0": {
+            "diag_information_for": "0",
+            "idprom": "Chassis IDPROM",
+            "controller_family": "0009",
+            "controller_type": "09d2",
+            "pid": "NCS1004",
+            "vid": "V01",
+            "description": "Network Convergence System 1004 4 line card slots",
+            "clei": "WOMS400GRA",
+            "top_assembly_number": "800-47655-01",
+            "top_assembly_revision": "A0",
+            "pcb_serial_number": "CAT2311B0AK"
+          }
+        }
+      }
+    }
+  ]
+}

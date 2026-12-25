@@ -1,0 +1,68 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show segment-routing mapping-server prefix-sid-map ipv4 detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "Mapping",
+            "fields": {
+              "sid_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "range": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_prefix": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_sid_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Prefix SID ranges with optional last prefix and SID index",
+      "input": "\nRP/0/0/CPU0:router# show segment-routing mapping-server prefix-sid-map ipv4 detail\nPrefix\n10.186.1.0/24\n    SID Index:      400\n    Range:          300\n    Last Prefix:    10.229.44.0/24\n    Last SID Index: 699\n    Flags:\n10.1.1.1/32\n    SID Index:      10\n    Range:          200\n",
+      "expected": {
+        "prefixes": {
+          "10.186.1.0/24": {
+            "sid_index": 400,
+            "range": 300,
+            "last_prefix": "10.229.44.0/24",
+            "last_sid_index": 699
+          },
+          "10.1.1.1/32": {
+            "sid_index": 10,
+            "range": 200
+          }
+        }
+      }
+    }
+  ]
+}

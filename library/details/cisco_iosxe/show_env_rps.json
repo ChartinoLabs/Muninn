@@ -1,0 +1,56 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show env rps",
+  "schema": {
+    "name": "ShowEnvRpsResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "RedundantPowerSupply",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "rps_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rps_serial": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rps_port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RPS reported as not present",
+      "input": "SW  Status          RPS Name          RPS Serial#  RPS Port#\n--  -------------   ----------------  -----------  ---------\n1   Not Present     <>",
+      "expected": {
+        "switches": {
+          "1": {
+            "status": "Not Present"
+          }
+        }
+      }
+    }
+  ]
+}

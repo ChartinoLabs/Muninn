@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show lslib cache ospf <process-id> links attributes",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "links": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LSLIB identifier following the I code.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface IPv4 address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's IP address.",
+              "value": {
+                "name": "Link",
+                "fields": {
+                  "nlri_type_code": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "protocol_code": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "local_node": {
+                    "type": {
+                      "name": "Node",
+                      "fields": {
+                        "as_number": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "bgp_identifier": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "area_id": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "router_id": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "remote_node": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Node"
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "attributes": {
+                    "type": {
+                      "name": "Attributes",
+                      "fields": {
+                        "local_id": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "remote_id": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "opaque_link_attr": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "retrieved_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

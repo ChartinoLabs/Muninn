@@ -1,0 +1,128 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 map-t",
+  "schema": {
+    "name": "ShowNat64MapTResult",
+    "fields": {
+      "domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MAP-T domain number.",
+          "value": {
+            "name": "MapDomain",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "default_mapping_rule": {
+                "type": {
+                  "name": "DefaultMappingRule",
+                  "fields": {
+                    "ipv6_prefix": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "basic_mapping_rule": {
+                "type": {
+                  "name": "BasicMappingRule",
+                  "fields": {
+                    "ipv6_prefix": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ipv4_prefix": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "port_parameters": {
+                      "type": {
+                        "name": "PortParameters",
+                        "fields": {
+                          "share_ratio": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "contiguous_ports": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "start_port": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "share_ratio_bits": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "contiguous_ports_bits": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "port_offset_bits": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAP mode domain with default and basic mapping rules",
+      "input": "MAP-T Domain 1\n\n   Mode MAP\n\n   Default-mapping-rule\n\n      Ip-v6-prefix 2001:DA8:B001:FFFF::/64\n\n   Basic-mapping-rule\n\n      Ip-v6-prefix 2001:DA8:B001::/56\n\n      Ip-v4-prefix 202.1.0.128/28\n\n      Port-parameters\n\n         Share-ratio 16   Contiguous-ports 64   Start-port 1024\n\n         Share-ratio-bits 4   Contiguous-ports-bits 6   Port-offset-bits 6\n",
+      "expected": {
+        "domains": {
+          "1": {
+            "mode": "MAP",
+            "default_mapping_rule": {
+              "ipv6_prefix": "2001:DA8:B001:FFFF::/64"
+            },
+            "basic_mapping_rule": {
+              "ipv6_prefix": "2001:DA8:B001::/56",
+              "ipv4_prefix": "202.1.0.128/28",
+              "port_parameters": {
+                "share_ratio": 16,
+                "contiguous_ports": 64,
+                "start_port": 1024,
+                "share_ratio_bits": 4,
+                "contiguous_ports_bits": 6,
+                "port_offset_bits": 6
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

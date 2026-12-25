@@ -1,0 +1,54 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show facility-alarm relay major",
+  "schema": {
+    "name": "ShowFacilityAlarmRelayMajorResult",
+    "fields": {
+      "alarms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface or component reporting an alarm.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Alarm timestamp.",
+            "value": {
+              "name": "Alarm",
+              "fields": {
+                "description": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "relay": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Major link fault with an interface source",
+      "input": "show facility-alarm relay major\nSource                  Description                         Relay    Time\nGigabitEthernet1/8      1 Link Fault                        MAJ      Mar 02 2023 10:19:20\n\n",
+      "expected": {
+        "alarms": {
+          "GigabitEthernet1/8": {
+            "Mar 02 2023 10:19:20": {
+              "description": "1 Link Fault",
+              "relay": "MAJ"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

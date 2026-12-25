@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show drops history qfp",
+  "schema": {
+    "name": "ShowDropsHistoryQfpResult",
+    "fields": {
+      "last_clearing": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "elapsed": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_drop_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Global QFP drop reason.",
+          "value": {
+            "name": "DropCounts",
+            "fields": {
+              "one_minute": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "five_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "thirty_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "all": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "QFP drop history with elapsed time",
+      "input": "------------------ show platform hardware qfp active statistics drop history ------------------\n\nLast clearing of QFP drops statistics : Mon Jun 26 07:29:14 2023\n (36m 56s ago)\n\n-------------------------------------------------------------------------------------------------------------------------\nGlobal Drop Stats                           1-Min                   5-Min                  30-Min                     All\n-------------------------------------------------------------------------------------------------------------------------\nIpv4NoAdj                                       0                       0                       0                  199674\nIpv4NoRoute                                     0                       0                       0                  199711\nIpv6NoRoute                                     1                       1                       2                       3\n",
+      "expected": {
+        "last_clearing": "Mon Jun 26 07:29:14 2023",
+        "global_drop_stats": {
+          "Ipv4NoAdj": {
+            "one_minute": 0,
+            "five_minutes": 0,
+            "thirty_minutes": 0,
+            "all": 199674
+          },
+          "Ipv4NoRoute": {
+            "one_minute": 0,
+            "five_minutes": 0,
+            "thirty_minutes": 0,
+            "all": 199711
+          },
+          "Ipv6NoRoute": {
+            "one_minute": 1,
+            "five_minutes": 1,
+            "thirty_minutes": 2,
+            "all": 3
+          }
+        },
+        "elapsed": "36m 56s"
+      }
+    }
+  ]
+}

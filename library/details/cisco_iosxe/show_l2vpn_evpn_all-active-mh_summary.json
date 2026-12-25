@@ -1,0 +1,181 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn all-active-mh summary",
+  "schema": {
+    "name": "ShowL2vpnEvpnAllActiveMhSummaryResult",
+    "fields": {
+      "bgp": {
+        "type": {
+          "name": "Bgp",
+          "fields": {
+            "router_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "asn": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "neighbors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Neighbor's IP address.",
+                "value": {
+                  "name": "Neighbor",
+                  "fields": {
+                    "up_down": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "prefixes_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "source_interface": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_port_channel_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_vlan_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_mac_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Segment",
+            "fields": {
+              "esi": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Received BGP prefixes and ready port-channels",
+      "input": "Local BGP RouterID : 10.0.1.14, ASN : 65034\nNeighbor IP : 10.0.1.13, Up/Down : 00:22:25, State/PfxRcd : 2560, Source Interface : Loopback1\n\n\nTotal Port-Channel Count       : 3\nTotal VLAN Count               : 300\nTotal MAC Count                : 1048\n\n\nInterface       ESI                      State\n--------------- ------------------------ ------------\nPo6             0150.F722.D491.0000.0600 Ready\nPo5             0170.1F53.9AB0.8000.0500 Ready\n",
+      "expected": {
+        "bgp": {
+          "router_id": "10.0.1.14",
+          "asn": "65034",
+          "neighbors": {
+            "10.0.1.13": {
+              "up_down": "00:22:25",
+              "prefixes_received": 2560,
+              "source_interface": "Loopback1"
+            }
+          }
+        },
+        "total_port_channel_count": 3,
+        "total_vlan_count": 300,
+        "total_mac_count": 1048,
+        "interfaces": {
+          "Port-channel6": {
+            "esi": "0150.F722.D491.0000.0600",
+            "state": "Ready"
+          },
+          "Port-channel5": {
+            "esi": "0170.1F53.9AB0.8000.0500",
+            "state": "Ready"
+          }
+        }
+      }
+    },
+    {
+      "name": "Idle BGP neighbor and an empty interface table",
+      "input": "Local BGP RouterID : 10.0.1.13, ASN : 65034\nNeighbor IP : 10.0.1.14, Up/Down : never, State/PfxRcd : Idle, Source Interface : Loopback1\n\n\nTotal Port-Channel Count       : 1\nTotal VLAN Count               : 300\nTotal MAC Count                : 0\n\n\nInterface       ESI                      State\n--------------- ------------------------ ------------\n",
+      "expected": {
+        "bgp": {
+          "router_id": "10.0.1.13",
+          "asn": "65034",
+          "neighbors": {
+            "10.0.1.14": {
+              "up_down": "never",
+              "state": "Idle",
+              "source_interface": "Loopback1"
+            }
+          }
+        },
+        "total_port_channel_count": 1,
+        "total_vlan_count": 300,
+        "total_mac_count": 0,
+        "interfaces": {}
+      }
+    },
+    {
+      "name": "Unavailable BGP and incomplete port-channels",
+      "input": "BGP is not configured or not up\n\nTotal Port-Channel Count       : 3\nTotal VLAN Count               : 300\nTotal MAC Count                : 0\n\n\nInterface       ESI                      State\n--------------- ------------------------ ------------\nPo6             0150.F722.D491.0000.0600 Global Incomplete\nPo5             0170.1F53.9AB0.8000.0500 Global Incomplete\n",
+      "expected": {
+        "bgp": {
+          "status": "not configured or not up"
+        },
+        "total_port_channel_count": 3,
+        "total_vlan_count": 300,
+        "total_mac_count": 0,
+        "interfaces": {
+          "Port-channel6": {
+            "esi": "0150.F722.D491.0000.0600",
+            "state": "Global Incomplete"
+          },
+          "Port-channel5": {
+            "esi": "0170.1F53.9AB0.8000.0500",
+            "state": "Global Incomplete"
+          }
+        }
+      }
+    }
+  ]
+}

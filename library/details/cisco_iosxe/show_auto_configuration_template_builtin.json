@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show auto configuration template builtin",
+  "schema": {
+    "name": "ShowAutoConfigurationTemplateBuiltinResult",
+    "fields": {
+      "templates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Built-in interface template name.",
+          "value": {
+            "name": "InterfaceTemplate",
+            "fields": {
+              "definition": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Four built-in interface templates with ordered configuration commands",
+      "input": "\nTemplate Name:   IP_CAMERA_INTERFACE_TEMPLATE\nTemplate Definition:switchport mode access \nswitchport block unicast\nspanning-tree portfast\nswitchport port-security\nspanning-tree bpduguard enable \nservice-policy input AutoConf-4.0-Trust-Dscp-Input-Policy\nservice-policy output AutoConf-4.0-Output-Policy\nexit\n\nTemplate Name:   DMP_INTERFACE_TEMPLATE\nTemplate Definition:switchport mode access \nswitchport block unicast\nspanning-tree portfast\nswitchport port-security\nspanning-tree bpduguard enable \nservice-policy input AutoConf-4.0-Trust-Dscp-Input-Policy\nservice-policy output AutoConf-4.0-Output-Policy\nexit\n\nTemplate Name:   LAP_INTERFACE_TEMPLATE\nTemplate Definition:switchport mode access \nswitchport block unicast \nswitchport port-security \nswitchport port-security aging time 2 \nswitchport port-security violation protect \nswitchport port-security aging type inactivity \nload-interval 30 \nstorm-control broadcast level pps 1k \nstorm-control multicast level pps 2k  \nstorm-control action trap\nspanning-tree portfast\nspanning-tree bpduguard enable \nip dhcp snooping limit rate 15\nexit\n\nTemplate Name:   TP_INTERFACE_TEMPLATE\nTemplate Definition:switchport port-security maximum 3 \nswitchport mode access \nswitchport port-security maximum 2 vlan access\nswitchport port-security\nswitchport port-security aging time 2 \nswitchport port-security violation restrict \nswitchport port-security aging type inactivity \nload-interval 30 \nstorm-control broadcast level pps 1k \nstorm-control multicast level pps 2k \nstorm-control action trap\nspanning-tree portfast\nspanning-tree bpduguard enable\nip dhcp snooping limit rate 15\nservice-policy input AutoConf-4.0-Trust-Dscp-Input-Policy\nservice-policy output AutoConf-4.0-Output-Policy\nexit\n",
+      "expected": {
+        "templates": {
+          "IP_CAMERA_INTERFACE_TEMPLATE": {
+            "definition": [
+              "switchport mode access",
+              "switchport block unicast",
+              "spanning-tree portfast",
+              "switchport port-security",
+              "spanning-tree bpduguard enable",
+              "service-policy input AutoConf-4.0-Trust-Dscp-Input-Policy",
+              "service-policy output AutoConf-4.0-Output-Policy",
+              "exit"
+            ]
+          },
+          "DMP_INTERFACE_TEMPLATE": {
+            "definition": [
+              "switchport mode access",
+              "switchport block unicast",
+              "spanning-tree portfast",
+              "switchport port-security",
+              "spanning-tree bpduguard enable",
+              "service-policy input AutoConf-4.0-Trust-Dscp-Input-Policy",
+              "service-policy output AutoConf-4.0-Output-Policy",
+              "exit"
+            ]
+          },
+          "LAP_INTERFACE_TEMPLATE": {
+            "definition": [
+              "switchport mode access",
+              "switchport block unicast",
+              "switchport port-security",
+              "switchport port-security aging time 2",
+              "switchport port-security violation protect",
+              "switchport port-security aging type inactivity",
+              "load-interval 30",
+              "storm-control broadcast level pps 1k",
+              "storm-control multicast level pps 2k",
+              "storm-control action trap",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable",
+              "ip dhcp snooping limit rate 15",
+              "exit"
+            ]
+          },
+          "TP_INTERFACE_TEMPLATE": {
+            "definition": [
+              "switchport port-security maximum 3",
+              "switchport mode access",
+              "switchport port-security maximum 2 vlan access",
+              "switchport port-security",
+              "switchport port-security aging time 2",
+              "switchport port-security violation restrict",
+              "switchport port-security aging type inactivity",
+              "load-interval 30",
+              "storm-control broadcast level pps 1k",
+              "storm-control multicast level pps 2k",
+              "storm-control action trap",
+              "spanning-tree portfast",
+              "spanning-tree bpduguard enable",
+              "ip dhcp snooping limit rate 15",
+              "service-policy input AutoConf-4.0-Trust-Dscp-Input-Policy",
+              "service-policy output AutoConf-4.0-Output-Policy",
+              "exit"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospfv3 vrf all-inclusive database ext-router",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF process name or number.",
+            "value": {
+              "name": "Database",
+              "fields": {
+                "router_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "areas": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF area ID, as a number or dotted decimal.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF link state ID.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Advertising router's OSPF router ID.",
+                        "value": {
+                          "name": "Lsa",
+                          "fields": {
+                            "age": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ls_type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "sequence_number": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "checksum": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "length": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "routing_bit": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "options": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "tlv_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "links": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "OSPFv3 interface ID.",
+                                "value": {
+                                  "name": "Link",
+                                  "fields": {
+                                    "type": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "name": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "length": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "connection": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "neighbor_interface_id": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "neighbor_router_id": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "sub_tlv_count": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "sub_tlvs": {
+                                      "type": {
+                                        "type": "dict",
+                                        "key": "str",
+                                        "key_description": "Numeric sub-TLV type.",
+                                        "value": {
+                                          "name": "SubTlv",
+                                          "fields": {
+                                            "name": {
+                                              "type": "str",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "length": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "enterprise_number": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "optical_info": {
+                                              "type": "str",
+                                              "required": true,
+                                              "description": null
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Extended router LSAs with optical information sub-TLVs",
+      "input": "show ospfv3 vrf all-inclusive database ext-router\nThu Aug 14 07:39:11.552 UTC\n\n            OSPFv3 Router with ID (1.1.1.2) (Process ID 1 VRF default)\n\n            Extended Router Link States (Area 0)\n\n  LS age: 69\n  LS Type: Extended Router Links\n  Link State ID: 0\n  Advertising Router: 1.1.1.1\n  LS Seq Number: 80000001\n  Checksum: 0xb361\n  Length: 72\n  Number of TLVs: 1\n\n    TLV Type: 1, Router Link\n    TLV Length: 44\n      Link connected to: another Router (point-to-point)\n      Link Metric: 1\n      Local Interface ID: 109\n      Neighbor Interface ID: 16\n      Neighbor Router ID: 1.1.1.2\n      Number of sub-TLVs: 1\n\n        Sub-TLV Type: 32770, Optical Link Info\n        Sub-TLV Length: 24\n        Enterprise number: 9\n        Optical Info: 76 31 2e 30 30 2d 4f 4c 54 2d 43 5f 30 5f 30 5f 30 20 20 20\n\n\n  LS age: 39\n  LS Type: Extended Router Links\n  Link State ID: 0\n  Advertising Router: 1.1.1.2\n  LS Seq Number: 80000002\n  Checksum: 0xc3d\n  Length: 120\n  Number of TLVs: 2\n\n    TLV Type: 1, Router Link\n    TLV Length: 44\n      Link connected to: another Router (point-to-point)\n      Link Metric: 1\n      Local Interface ID: 16\n      Neighbor Interface ID: 109\n      Neighbor Router ID: 1.1.1.1\n      Number of sub-TLVs: 1\n\n        Sub-TLV Type: 32770, Optical Link Info\n        Sub-TLV Length: 24\n        Enterprise number: 9\n        Optical Info: 76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 32 20 20 20\n\n    TLV Type: 1, Router Link\n    TLV Length: 44\n      Link connected to: another Router (point-to-point)\n      Link Metric: 1\n      Local Interface ID: 15\n      Neighbor Interface ID: 16\n      Neighbor Router ID: 1.1.1.3\n      Number of sub-TLVs: 1\n\n        Sub-TLV Type: 32770, Optical Link Info\n        Sub-TLV Length: 24\n        Enterprise number: 9\n        Optical Info: 76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 30 20 20 20\n\n\n  LS age: 15\n  LS Type: Extended Router Links\n  Link State ID: 0\n  Advertising Router: 1.1.1.3\n  LS Seq Number: 80000002\n  Checksum: 0xfd8a\n  Length: 120\n  Number of TLVs: 2\n\n    TLV Type: 1, Router Link\n    TLV Length: 44\n      Link connected to: another Router (point-to-point)\n      Link Metric: 1\n      Local Interface ID: 16\n      Neighbor Interface ID: 15\n      Neighbor Router ID: 1.1.1.2\n      Number of sub-TLVs: 1\n\n        Sub-TLV Type: 32770, Optical Link Info\n        Sub-TLV Length: 24\n        Enterprise number: 9\n        Optical Info: 76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 32 20 20 20\n\n    TLV Type: 1, Router Link\n    TLV Length: 44\n      Link connected to: another Router (point-to-point)\n      Link Metric: 1\n      Local Interface ID: 15\n      Neighbor Interface ID: 44\n      Neighbor Router ID: 1.1.1.4\n      Number of sub-TLVs: 1\n\n        Sub-TLV Type: 32770, Optical Link Info\n        Sub-TLV Length: 24\n        Enterprise number: 9\n        Optical Info: 76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 30 20 20 20\n\n\n  LS age: 16\n  LS Type: Extended Router Links\n  Link State ID: 0\n  Advertising Router: 1.1.1.4\n  LS Seq Number: 80000001\n  Checksum: 0xf44\n  Length: 72\n  Number of TLVs: 1\n\n    TLV Type: 1, Router Link\n    TLV Length: 44\n      Link connected to: another Router (point-to-point)\n      Link Metric: 1\n      Local Interface ID: 44\n      Neighbor Interface ID: 15\n      Neighbor Router ID: 1.1.1.3\n      Number of sub-TLVs: 1\n\n        Sub-TLV Type: 32770, Optical Link Info\n        Sub-TLV Length: 24\n        Enterprise number: 9\n        Optical Info: 76 31 2e 30 30 2d 4f 4c 54 2d 43 5f 30 5f 30 5f 30 20 20 20\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "1": {
+              "router_id": "1.1.1.2",
+              "areas": {
+                "0": {
+                  "0": {
+                    "1.1.1.1": {
+                      "ls_type": "Extended Router Links",
+                      "sequence_number": "80000001",
+                      "checksum": "0xb361",
+                      "length": 72,
+                      "age": 69,
+                      "tlv_count": 1,
+                      "links": {
+                        "109": {
+                          "type": 1,
+                          "name": "Router Link",
+                          "length": 44,
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 16,
+                          "neighbor_router_id": "1.1.1.2",
+                          "sub_tlv_count": 1,
+                          "sub_tlvs": {
+                            "32770": {
+                              "name": "Optical Link Info",
+                              "length": 24,
+                              "enterprise_number": 9,
+                              "optical_info": "76 31 2e 30 30 2d 4f 4c 54 2d 43 5f 30 5f 30 5f 30 20 20 20"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "1.1.1.2": {
+                      "ls_type": "Extended Router Links",
+                      "sequence_number": "80000002",
+                      "checksum": "0xc3d",
+                      "length": 120,
+                      "age": 39,
+                      "tlv_count": 2,
+                      "links": {
+                        "16": {
+                          "type": 1,
+                          "name": "Router Link",
+                          "length": 44,
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 109,
+                          "neighbor_router_id": "1.1.1.1",
+                          "sub_tlv_count": 1,
+                          "sub_tlvs": {
+                            "32770": {
+                              "name": "Optical Link Info",
+                              "length": 24,
+                              "enterprise_number": 9,
+                              "optical_info": "76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 32 20 20 20"
+                            }
+                          }
+                        },
+                        "15": {
+                          "type": 1,
+                          "name": "Router Link",
+                          "length": 44,
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 16,
+                          "neighbor_router_id": "1.1.1.3",
+                          "sub_tlv_count": 1,
+                          "sub_tlvs": {
+                            "32770": {
+                              "name": "Optical Link Info",
+                              "length": 24,
+                              "enterprise_number": 9,
+                              "optical_info": "76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 30 20 20 20"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "1.1.1.3": {
+                      "ls_type": "Extended Router Links",
+                      "sequence_number": "80000002",
+                      "checksum": "0xfd8a",
+                      "length": 120,
+                      "age": 15,
+                      "tlv_count": 2,
+                      "links": {
+                        "16": {
+                          "type": 1,
+                          "name": "Router Link",
+                          "length": 44,
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 15,
+                          "neighbor_router_id": "1.1.1.2",
+                          "sub_tlv_count": 1,
+                          "sub_tlvs": {
+                            "32770": {
+                              "name": "Optical Link Info",
+                              "length": 24,
+                              "enterprise_number": 9,
+                              "optical_info": "76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 32 20 20 20"
+                            }
+                          }
+                        },
+                        "15": {
+                          "type": 1,
+                          "name": "Router Link",
+                          "length": 44,
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 44,
+                          "neighbor_router_id": "1.1.1.4",
+                          "sub_tlv_count": 1,
+                          "sub_tlvs": {
+                            "32770": {
+                              "name": "Optical Link Info",
+                              "length": 24,
+                              "enterprise_number": 9,
+                              "optical_info": "76 31 2e 30 30 2d 49 4c 41 2d 43 5f 30 5f 30 5f 30 20 20 20"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "1.1.1.4": {
+                      "ls_type": "Extended Router Links",
+                      "sequence_number": "80000001",
+                      "checksum": "0xf44",
+                      "length": 72,
+                      "age": 16,
+                      "tlv_count": 1,
+                      "links": {
+                        "44": {
+                          "type": 1,
+                          "name": "Router Link",
+                          "length": 44,
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 15,
+                          "neighbor_router_id": "1.1.1.3",
+                          "sub_tlv_count": 1,
+                          "sub_tlvs": {
+                            "32770": {
+                              "name": "Optical Link Info",
+                              "length": 24,
+                              "enterprise_number": 9,
+                              "optical_info": "76 31 2e 30 30 2d 4f 4c 54 2d 43 5f 30 5f 30 5f 30 20 20 20"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

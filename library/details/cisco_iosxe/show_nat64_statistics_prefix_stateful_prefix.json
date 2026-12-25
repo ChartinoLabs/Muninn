@@ -1,0 +1,321 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 statistics prefix stateful <prefix>",
+  "schema": {
+    "name": "ShowNat64StatisticsResult",
+    "fields": {
+      "nat64_enabled_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "stateful_nat64": {
+        "type": {
+          "name": "PacketCounts",
+          "fields": {
+            "packets_translated_ipv4_to_ipv6": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_translated_ipv6_to_ipv4": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "global_statistics": {
+        "type": {
+          "name": "GlobalStats",
+          "fields": {
+            "prefixes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                "value": {
+                  "name": "PrefixStats",
+                  "fields": {
+                    "packets_translated_ipv4_to_ipv6": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_translated_ipv6_to_ipv4": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_dropped": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "vrfs": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VRF name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PrefixStats"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "prefix_statistics": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "ref",
+            "name": "PrefixStats"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceStats",
+            "fields": {
+              "ipv4_configured": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "ipv6_configured": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "stateful_prefix": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packets_translated_ipv4_to_ipv6": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_translated_ipv6_to_ipv4": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ipv4_to_ipv6_by_type": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Translation type, such as Stateful or MAP-T.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipv6_to_ipv4_by_type": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Translation type, such as Stateful or MAP-T.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "packets_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_active_translations": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static_translations": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic_translations": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "extended_translations": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "expired_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "hits": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "misses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic_mappings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access list name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT pool name.",
+            "value": {
+              "name": "DynamicMapping",
+              "fields": {
+                "refcount": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "address_ranges": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "First IP address in the range.",
+                    "value": {
+                      "name": "AddressRange",
+                      "fields": {
+                        "start_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "end_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "total_addresses": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "allocated_addresses": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "allocated_percent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "address_exhaustion_packet_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "packets": {
+        "type": {
+          "name": "PacketStats",
+          "fields": {
+            "cef_translated_packets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cef_punted_packets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hits": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "misses": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

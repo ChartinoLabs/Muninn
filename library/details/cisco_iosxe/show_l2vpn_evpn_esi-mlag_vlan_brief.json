@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn esi-mlag vlan brief",
+  "schema": {
+    "name": "ShowL2vpnEvpnAllActiveMhVlanBriefResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "vni": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_mac": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_mac": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Established ESI-MLAG VLANs with local MAC addresses",
+      "input": "VLAN  VNI      Local MAC Remote MAC State\n----- -------- --------- ---------- --------------------\n1400  21400    2         0          Established\n1401  21401    2         0          Established\n1402  21402    2         0          Established\n1403  21403    2         0          Established\n1404  21404    2         0          Established\n",
+      "expected": {
+        "vlans": {
+          "1400": {
+            "vni": 21400,
+            "local_mac": 2,
+            "remote_mac": 0,
+            "state": "Established"
+          },
+          "1401": {
+            "vni": 21401,
+            "local_mac": 2,
+            "remote_mac": 0,
+            "state": "Established"
+          },
+          "1402": {
+            "vni": 21402,
+            "local_mac": 2,
+            "remote_mac": 0,
+            "state": "Established"
+          },
+          "1403": {
+            "vni": 21403,
+            "local_mac": 2,
+            "remote_mac": 0,
+            "state": "Established"
+          },
+          "1404": {
+            "vni": 21404,
+            "local_mac": 2,
+            "remote_mac": 0,
+            "state": "Established"
+          }
+        }
+      }
+    }
+  ]
+}

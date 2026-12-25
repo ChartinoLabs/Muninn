@@ -1,0 +1,110 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ntp config",
+  "schema": {
+    "name": "ShowNtpConfigResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NTP peer address.",
+          "value": {
+            "name": "NtpServer",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "key": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefer": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NTP peer address.",
+            "value": {
+              "type": "ref",
+              "name": "NtpServer"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NTP servers with and without an explicit VRF",
+      "input": "        R1#show ntp config\n        ntp server 10.4.1.1\n        ntp server 10.16.2.2\n        ntp server vrf VRF1 10.64.4.4\n        ntp server 10.2.1.1 prefer\n    ",
+      "expected": {
+        "servers": {
+          "10.4.1.1": {
+            "address": "10.4.1.1"
+          },
+          "10.16.2.2": {
+            "address": "10.16.2.2"
+          },
+          "10.2.1.1": {
+            "address": "10.2.1.1",
+            "prefer": true
+          }
+        },
+        "vrfs": {
+          "VRF1": {
+            "10.64.4.4": {
+              "address": "10.64.4.4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "NTP server keys and preference in the management VRF",
+      "input": "R1#show ntp config\nntp server vrf Mgmt 10.1.1.1 key 2\nntp server vrf Mgmt 10.2.2.2 key 3\nntp server vrf Mgmt 10.3.3.3 key 4\nntp server vrf Mgmt 10.4.4.4 key 5 prefer",
+      "expected": {
+        "vrfs": {
+          "Mgmt": {
+            "10.1.1.1": {
+              "address": "10.1.1.1",
+              "key": 2
+            },
+            "10.2.2.2": {
+              "address": "10.2.2.2",
+              "key": 3
+            },
+            "10.3.3.3": {
+              "address": "10.3.3.3",
+              "key": 4
+            },
+            "10.4.4.4": {
+              "address": "10.4.4.4",
+              "key": 5,
+              "prefer": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

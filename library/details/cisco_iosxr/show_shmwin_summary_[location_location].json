@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show shmwin summary [location <location>]",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "virtual_memory": {
+        "type": {
+          "name": "Memory",
+          "fields": {
+            "size_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "range_start": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "range_end": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "virtual_memory_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual memory group number.",
+          "value": {
+            "type": "ref",
+            "name": "Memory"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "windows": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Shared memory window name.",
+          "value": {
+            "name": "Window",
+            "fields": {
+              "id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "users": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "writers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "owner": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "usage_kb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peak_kb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peak_timestamp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_usage_mb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

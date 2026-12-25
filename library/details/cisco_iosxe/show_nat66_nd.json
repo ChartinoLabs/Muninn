@@ -1,0 +1,42 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat66 nd",
+  "schema": {
+    "name": "ShowNat66NdResult",
+    "fields": {
+      "nd_prefix_db": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "ipv6_nd_entries": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NAT66 neighbor discovery prefix database and IPv6 entries",
+      "input": "do show nat66 nd\n\n\nNAT66 Neighbor Discovery\n\n\nND prefix DB:\n  2001:4888:41:1011:404:1::/120\n  2001:4888:AFFB:1201::/112\n  2001:4888:AFFB:1202::/112\n  2001:4888:AFFB:1203::/112\n\nipv6 ND entries:\n  2001:4888:41:1011:404:1:0:1",
+      "expected": {
+        "nd_prefix_db": [
+          "2001:4888:41:1011:404:1::/120",
+          "2001:4888:AFFB:1201::/112",
+          "2001:4888:AFFB:1202::/112",
+          "2001:4888:AFFB:1203::/112"
+        ],
+        "ipv6_nd_entries": [
+          "2001:4888:41:1011:404:1:0:1"
+        ]
+      }
+    }
+  ]
+}

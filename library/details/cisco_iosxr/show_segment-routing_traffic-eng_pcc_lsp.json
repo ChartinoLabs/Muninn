@@ -1,0 +1,96 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show segment-routing traffic-eng pcc lsp",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Symbolic name of the SR policy.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LSP index in brackets under the tunnel name.",
+            "value": {
+              "name": "Lsp",
+              "fields": {
+                "source": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "destination": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "tunnel_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lsp_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "admin_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "operational_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "setup_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "binding_sid": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SR policy with an operational LSP and binding SID",
+      "input": "show segment-routing traffic-eng pcc lsp\nWed Sep 27 13:23:31.579 UTC\n\nPCC's SR policy database:\n-------------------------\nSymbolic Name: cfg_srte_c_30_ep_10.0.0.14_discr_100\n LSP[0]:\n  Source 10.0.0.2, Destination 10.0.0.14, Tunnel ID 1, LSP ID 1048\n  State: Admin up, Operation up\n  Setup type: SR\n  Binding SID: 26276",
+      "expected": {
+        "policies": {
+          "cfg_srte_c_30_ep_10.0.0.14_discr_100": {
+            "0": {
+              "tunnel_id": 1,
+              "lsp_id": 1048,
+              "source": "10.0.0.2",
+              "destination": "10.0.0.14",
+              "admin_state": "up",
+              "operational_state": "up",
+              "setup_type": "SR",
+              "binding_sid": 26276
+            }
+          }
+        }
+      }
+    }
+  ]
+}

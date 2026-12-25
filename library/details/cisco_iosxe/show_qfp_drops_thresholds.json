@@ -1,0 +1,34 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show qfp drops thresholds",
+  "schema": {
+    "name": "ShowQfpDropsThresholdsResult",
+    "fields": {
+      "thresholds": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "QFP drop ID or the aggregate 'total'.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Total and per-ID drop thresholds",
+      "input": "-------------------------------\n Drop ID             Threshold\n-------------------------------\n   total             40\n    19               30\n    33               60\n    94               10\n    140              40\n",
+      "expected": {
+        "thresholds": {
+          "total": 40,
+          "19": 30,
+          "33": 60,
+          "94": 10,
+          "140": 40
+        }
+      }
+    }
+  ]
+}

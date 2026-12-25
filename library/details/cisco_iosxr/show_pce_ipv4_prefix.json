@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show pce ipv4 prefix",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TE router ID of the PCE node.",
+          "value": {
+            "name": "Node",
+            "fields": {
+              "node_number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "host_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "isis_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS system ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IS-IS level, such as level-1.",
+                    "value": {
+                      "name": "LevelEntry",
+                      "fields": {
+                        "domain_ids": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Autonomous system number.",
+                            "value": {
+                              "type": "list",
+                              "items": "str"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "advertised_prefixes": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated prefix advertisements across IS-IS levels and domains",
+      "input": "\nRP/0/RSP0/CPU0:router# show pce ipv4 prefix\n\nPCE's prefix database:\n----------------------\nNode 1\nTE router ID: 192.168.0.4\nHost name: rtrD\nISIS system ID: 1921.68ff.1004 level-1 ASN: 65001 domain ID: 1111\nISIS system ID: 1921.68ff.1004 level-2 ASN: 65001 domain ID: 1111\nISIS system ID: 1921.68ff.1004 level-2 ASN: 65001 domain ID: 9999\nAdvertised Prefixes:\n192.168.0.4\n192.168.0.4\n192.168.0.4\n192.168.0.6\n\nNode 2\nTE router ID: 192.168.0.1\nHost name: rtrA\nISIS system ID: 1921.68ff.1001 level-2\nAdvertised Prefixes:\n192.168.0.1\n",
+      "expected": {
+        "nodes": {
+          "192.168.0.4": {
+            "node_number": 1,
+            "host_name": "rtrD",
+            "isis_systems": {
+              "1921.68ff.1004": {
+                "level-1": {
+                  "domain_ids": {
+                    "65001": [
+                      "1111"
+                    ]
+                  }
+                },
+                "level-2": {
+                  "domain_ids": {
+                    "65001": [
+                      "1111",
+                      "9999"
+                    ]
+                  }
+                }
+              }
+            },
+            "advertised_prefixes": [
+              "192.168.0.4",
+              "192.168.0.4",
+              "192.168.0.4",
+              "192.168.0.6"
+            ]
+          },
+          "192.168.0.1": {
+            "node_number": 2,
+            "host_name": "rtrA",
+            "isis_systems": {
+              "1921.68ff.1001": {
+                "level-2": {}
+              }
+            },
+            "advertised_prefixes": [
+              "192.168.0.1"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

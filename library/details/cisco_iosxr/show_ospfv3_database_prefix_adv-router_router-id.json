@@ -1,0 +1,160 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospfv3 database prefix adv-router <router-id>",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "Database",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF link state ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Advertising router's OSPF router ID.",
+                      "value": {
+                        "name": "Lsa",
+                        "fields": {
+                          "age": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "ls_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "sequence_number": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "checksum": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "length": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "routing_bit": {
+                            "type": "bool",
+                            "required": false,
+                            "description": null
+                          },
+                          "options": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "reference_ls_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "reference_ls_id": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "reference_advertising_router": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "prefix_count": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "prefixes": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IPv6 prefix address without the length.",
+                              "value": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "IPv6 prefix length in bits.",
+                                "value": {
+                                  "name": "PrefixEntry",
+                                  "fields": {
+                                    "metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "priority": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "options": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF process name or number.",
+            "value": {
+              "type": "ref",
+              "name": "Database"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

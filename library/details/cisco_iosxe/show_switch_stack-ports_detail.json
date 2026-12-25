@@ -1,0 +1,209 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show switch stack-ports detail",
+  "schema": {
+    "name": "ShowSwitchStackPortsDetailResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Stack port number.",
+            "value": {
+              "name": "StackPort",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "in_loopback": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "cable_length_cm": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "neighbor": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "link_ok": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "sync_ok": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "link_active": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "link_ok_changes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "five_minute_input_bytes_per_second": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "five_minute_output_bytes_per_second": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bytes_input": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bytes_output": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "crc_errors": {
+                  "type": {
+                    "name": "CrcErrors",
+                    "fields": {
+                      "data_crc": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ringword_crc": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "inv_ring_word": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pcs_code_word": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Stack links with and without neighbors",
+      "input": "1/1 is DOWN Loopback No\nCable Length 50cm     Neighbor NONE\nLink Ok Yes Sync Ok Yes Link Active No\nChanges to LinkOK 0\nFive minute input rate  0 bytes/sec\nFive minute output rate 0 bytes/sec\n    0 bytes input\n    0 bytes output\nCRC Errors\n            Data CRC 0 \n        Ringword CRC 0 \n        InvRingWord  0 \n        PcsCodeWord 0 \n1/2 is OK Loopback No\nCable Length 50cm     Neighbor 2\nLink Ok Yes Sync Ok Yes Link Active Yes\nChanges to LinkOK 2\nFive minute input rate  18 bytes/sec\nFive minute output rate 0 bytes/sec\n    10756024 bytes input\n    0 bytes output\nCRC Errors\n            Data CRC 0 \n        Ringword CRC 0 \n        InvRingWord  0 \n        PcsCodeWord 0 \n2/1 is OK Loopback No\nCable Length 50cm     Neighbor 1\nLink Ok Yes Sync Ok Yes Link Active Yes\nChanges to LinkOK 1\nFive minute input rate  2489 bytes/sec\nFive minute output rate 15 bytes/sec\n    817400398 bytes input\n    9071644 bytes output\nCRC Errors\n            Data CRC 0 \n        Ringword CRC 0 \n        InvRingWord  0 \n        PcsCodeWord 0 \n2/2 is DOWN Loopback No\nCable Length 50cm     Neighbor NONE\nLink Ok Yes Sync Ok Yes Link Active No\nChanges to LinkOK 0\nFive minute input rate  0 bytes/sec\nFive minute output rate 0 bytes/sec\n    0 bytes input\n    0 bytes output\nCRC Errors\n            Data CRC 0 \n        Ringword CRC 0 \n        InvRingWord  0 \n        PcsCodeWord 0 ",
+      "expected": {
+        "switches": {
+          "1": {
+            "1": {
+              "status": "DOWN",
+              "in_loopback": "No",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "sync_ok": "Yes",
+              "link_active": "No",
+              "link_ok_changes": 0,
+              "five_minute_input_bytes_per_second": 0,
+              "five_minute_output_bytes_per_second": 0,
+              "bytes_input": 0,
+              "bytes_output": 0,
+              "crc_errors": {
+                "data_crc": 0,
+                "ringword_crc": 0,
+                "inv_ring_word": 0,
+                "pcs_code_word": 0
+              }
+            },
+            "2": {
+              "status": "OK",
+              "in_loopback": "No",
+              "cable_length_cm": 50,
+              "neighbor": 2,
+              "link_ok": "Yes",
+              "sync_ok": "Yes",
+              "link_active": "Yes",
+              "link_ok_changes": 2,
+              "five_minute_input_bytes_per_second": 18,
+              "five_minute_output_bytes_per_second": 0,
+              "bytes_input": 10756024,
+              "bytes_output": 0,
+              "crc_errors": {
+                "data_crc": 0,
+                "ringword_crc": 0,
+                "inv_ring_word": 0,
+                "pcs_code_word": 0
+              }
+            }
+          },
+          "2": {
+            "1": {
+              "status": "OK",
+              "in_loopback": "No",
+              "cable_length_cm": 50,
+              "neighbor": 1,
+              "link_ok": "Yes",
+              "sync_ok": "Yes",
+              "link_active": "Yes",
+              "link_ok_changes": 1,
+              "five_minute_input_bytes_per_second": 2489,
+              "five_minute_output_bytes_per_second": 15,
+              "bytes_input": 817400398,
+              "bytes_output": 9071644,
+              "crc_errors": {
+                "data_crc": 0,
+                "ringword_crc": 0,
+                "inv_ring_word": 0,
+                "pcs_code_word": 0
+              }
+            },
+            "2": {
+              "status": "DOWN",
+              "in_loopback": "No",
+              "cable_length_cm": 50,
+              "link_ok": "Yes",
+              "sync_ok": "Yes",
+              "link_active": "No",
+              "link_ok_changes": 0,
+              "five_minute_input_bytes_per_second": 0,
+              "five_minute_output_bytes_per_second": 0,
+              "bytes_input": 0,
+              "bytes_output": 0,
+              "crc_errors": {
+                "data_crc": 0,
+                "ringword_crc": 0,
+                "inv_ring_word": 0,
+                "pcs_code_word": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

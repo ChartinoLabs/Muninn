@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn all-active-mh vlan brief",
+  "schema": {
+    "name": "ShowL2vpnEvpnAllActiveMhVlanBriefResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "vni": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_mac": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_mac": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Incomplete all-active VLANs without BGP",
+      "input": "VLAN  VNI      Local MAC Remote MAC State\n----- -------- --------- ---------- --------------------\n1100  21100    0         0          No BGP, Incomplete\n1101  21101    0         0          No BGP, Incomplete\n1102  21102    0         0          No BGP, Incomplete\n",
+      "expected": {
+        "vlans": {
+          "1100": {
+            "vni": 21100,
+            "local_mac": 0,
+            "remote_mac": 0,
+            "state": "No BGP, Incomplete"
+          },
+          "1101": {
+            "vni": 21101,
+            "local_mac": 0,
+            "remote_mac": 0,
+            "state": "No BGP, Incomplete"
+          },
+          "1102": {
+            "vni": 21102,
+            "local_mac": 0,
+            "remote_mac": 0,
+            "state": "No BGP, Incomplete"
+          }
+        }
+      }
+    }
+  ]
+}

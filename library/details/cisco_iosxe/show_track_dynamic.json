@@ -1,0 +1,208 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show track dynamic",
+  "schema": {
+    "name": "ShowTrackResult",
+    "fields": {
+      "tracks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Tracked object number.",
+          "value": {
+            "name": "TrackEntry",
+            "fields": {
+              "track_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "change_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "object_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "parameter": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "delayed": {
+                "type": {
+                  "name": "DelayedInfo",
+                  "fields": {
+                    "delayed_state": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "secs_remaining": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "connection_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "delay_up_secs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "delay_down_secs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "first_hop_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tracked_by_route_maps": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "first_hop_interface_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prev_first_hop_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "threshold_down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "threshold_up": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "latest_op_return_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "latest_rtt_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tracked_by": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Tracking protocol, such as `HSRP` or `VRRP`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Group number of the protocol tracking the object.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Interface name.",
+                      "value": {
+                        "name": "TrackedByEntry",
+                        "fields": {
+                          "name": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "interface": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "group_id": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic service chain tracked by a route map",
+      "input": "Track 20\n  Service-Chain\n  State is Up\n    2 changes, last change 16:33:53\n  Tracked by:\n    Route Map 0\n\n",
+      "expected": {
+        "tracks": {
+          "20": {
+            "track_type": "Service-Chain",
+            "state": "Up",
+            "change_count": 2,
+            "last_change": "16:33:53",
+            "tracked_by_route_maps": [
+              "0"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

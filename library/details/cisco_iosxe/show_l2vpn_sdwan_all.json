@@ -1,0 +1,377 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn sdwan all",
+  "schema": {
+    "name": "ShowL2vpnSdwanAllResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2VPN SD-WAN instance ID.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "vpn_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_local_learning": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flooding_suppression": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "virtual_circuits": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Virtual circuit ID.",
+                  "value": {
+                    "name": "VirtualCircuit",
+                    "fields": {
+                      "bridge_domain": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_l2vpn_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_pseudoports": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "name": "Pseudoport",
+                            "fields": {
+                              "service_instance": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_sites": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Remote site ID.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Remote system IP address.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "TLOC transport color.",
+                              "value": {
+                                "name": "Transport",
+                                "fields": {
+                                  "status": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "up_down": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "encapsulation": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "label": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "df": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Point-to-point and multipoint instances with and without remote sites",
+      "input": "L2VPN sdwan Instance : 1001\nVPN Type : point-to-point\n  VC_ID: 1001 Bridge-domain: 1001 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1001\n    Remote Site: 603\n      System IP          status       up/down    color           encap    label  DF\n      6.0.0.3            UP           2d04h      gold            ipsec    1039   N/A                 \n      6.0.0.3            UP           2d04h      blue            ipsec    1039   N/A                 \n\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1002\nVPN Type : point-to-point\n  VC_ID: 1002 Bridge-domain: 1002 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1002\n    Remote Site: 605\n      System IP          status       up/down    color           encap    label  DF\n      6.0.0.5            UP           2d04h      blue            ipsec    1115   N/A                 \n      6.0.0.5            UP           2d04h      gold            ipsec    1115   N/A                 \n      6.0.0.5            UP           2d04h      bronze          ipsec    1115   N/A                 \n\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1003\nVPN Type : point-to-point\n  VC_ID: 1003 Bridge-domain: 1003 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1003\n    Remote Site: 702\n      System IP          status       up/down    color           encap    label  DF\n      7.0.0.2            UP           2d04h      gold            ipsec    1012   N/A                 \n\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1004\nVPN Type : point-to-point\n  VC_ID: 1004 Bridge-domain: 1004 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1004\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1101\nVPN Type : multipoint\nIP Local-learning    : Disabled\nFlooding Suppression : Disabled\n  VC_ID: 1101 Bridge-domain: 1101 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1101\n    Remote Site: 603\n      System IP          status       up/down    color           encap    label  DF\n      6.0.0.3            UP           2d04h      gold            ipsec    1041   N/A                 \n      6.0.0.3            UP           2d04h      blue            ipsec    1041   N/A                 \n\n    Remote Site: 605\n      System IP          status       up/down    color           encap    label  DF\n      6.0.0.5            UP           2d04h      blue            ipsec    1123   N/A                 \n      6.0.0.5            UP           2d04h      gold            ipsec    1123   N/A                 \n      6.0.0.5            UP           2d04h      bronze          ipsec    1123   N/A                 \n\n    Remote Site: 702\n      System IP          status       up/down    color           encap    label  DF\n      7.0.0.2            UP           2d04h      gold            ipsec    1014   N/A                 \n\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1102\nVPN Type : multipoint\nIP Local-learning    : Disabled\nFlooding Suppression : Disabled\n  VC_ID: 1102 Bridge-domain: 1102 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1102\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1103\nVPN Type : multipoint\nIP Local-learning    : Disabled\nFlooding Suppression : Disabled\n  VC_ID: 1103 Bridge-domain: 1103 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1103\n------------------------------------------------------------------------------------------\nL2VPN sdwan Instance : 1104\nVPN Type : multipoint\nIP Local-learning    : Disabled\nFlooding Suppression : Disabled\n  VC_ID: 1104 Bridge-domain: 1104 UP\n    Local l2vpn status: UP\n    Local Pseudoports: HundredGigE0/1/4 service instance 1104\n------------------------------------------------------------------------------------------",
+      "expected": {
+        "instances": {
+          "1001": {
+            "vpn_type": "point-to-point",
+            "virtual_circuits": {
+              "1001": {
+                "bridge_domain": 1001,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1001
+                  }
+                },
+                "remote_sites": {
+                  "603": {
+                    "6.0.0.3": {
+                      "gold": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1039
+                      },
+                      "blue": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1039
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1002": {
+            "vpn_type": "point-to-point",
+            "virtual_circuits": {
+              "1002": {
+                "bridge_domain": 1002,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1002
+                  }
+                },
+                "remote_sites": {
+                  "605": {
+                    "6.0.0.5": {
+                      "blue": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1115
+                      },
+                      "gold": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1115
+                      },
+                      "bronze": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1115
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1003": {
+            "vpn_type": "point-to-point",
+            "virtual_circuits": {
+              "1003": {
+                "bridge_domain": 1003,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1003
+                  }
+                },
+                "remote_sites": {
+                  "702": {
+                    "7.0.0.2": {
+                      "gold": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1012
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1004": {
+            "vpn_type": "point-to-point",
+            "virtual_circuits": {
+              "1004": {
+                "bridge_domain": 1004,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1004
+                  }
+                }
+              }
+            }
+          },
+          "1101": {
+            "vpn_type": "multipoint",
+            "ip_local_learning": "Disabled",
+            "flooding_suppression": "Disabled",
+            "virtual_circuits": {
+              "1101": {
+                "bridge_domain": 1101,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1101
+                  }
+                },
+                "remote_sites": {
+                  "603": {
+                    "6.0.0.3": {
+                      "gold": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1041
+                      },
+                      "blue": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1041
+                      }
+                    }
+                  },
+                  "605": {
+                    "6.0.0.5": {
+                      "blue": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1123
+                      },
+                      "gold": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1123
+                      },
+                      "bronze": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1123
+                      }
+                    }
+                  },
+                  "702": {
+                    "7.0.0.2": {
+                      "gold": {
+                        "status": "UP",
+                        "up_down": "2d04h",
+                        "encapsulation": "ipsec",
+                        "label": 1014
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1102": {
+            "vpn_type": "multipoint",
+            "ip_local_learning": "Disabled",
+            "flooding_suppression": "Disabled",
+            "virtual_circuits": {
+              "1102": {
+                "bridge_domain": 1102,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1102
+                  }
+                }
+              }
+            }
+          },
+          "1103": {
+            "vpn_type": "multipoint",
+            "ip_local_learning": "Disabled",
+            "flooding_suppression": "Disabled",
+            "virtual_circuits": {
+              "1103": {
+                "bridge_domain": 1103,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1103
+                  }
+                }
+              }
+            }
+          },
+          "1104": {
+            "vpn_type": "multipoint",
+            "ip_local_learning": "Disabled",
+            "flooding_suppression": "Disabled",
+            "virtual_circuits": {
+              "1104": {
+                "bridge_domain": 1104,
+                "status": "UP",
+                "local_l2vpn_status": "UP",
+                "local_pseudoports": {
+                  "HundredGigabitEthernet0/1/4": {
+                    "service_instance": 1104
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show firmware version fantray",
+  "schema": {
+    "name": "ShowFirmwareVersionResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot, fan tray, or power supply identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Device name or model.",
+            "value": {
+              "name": "Firmware",
+              "fields": {
+                "current": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bundled": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mismatch": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "firmware_versions": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "components": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Firmware component name.",
+                    "value": {
+                      "name": "Versions",
+                      "fields": {
+                        "current": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "bundled": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mismatch": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "power_supply_versions": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Firmware component name.",
+                    "value": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "unassigned": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Device name or model.",
+          "value": {
+            "type": "ref",
+            "name": "Firmware"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "no_line_card": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Fan tray firmware comparison",
+      "input": "                                         Current              Bundled\nSlot  Device Name / Model           Firmware Version      Firmware Version    Mismatch\n----- ----------------------------- --------------------- ------------------- ---------\n FT1  Fantray                       25010624              25010624            No\n FT2  Fantray                       25010624              25010624            No\n FT3  Fantray                       25010624              25010624            No\n FT4  Fantray                       25010624              25010624            No",
+      "expected": {
+        "slots": {
+          "FT1": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "FT2": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "FT3": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "FT4": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

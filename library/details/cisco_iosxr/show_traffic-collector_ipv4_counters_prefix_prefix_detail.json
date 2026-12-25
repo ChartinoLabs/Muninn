@@ -1,0 +1,95 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show traffic-collector ipv4 counters prefix <prefix> detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "Entry",
+            "fields": {
+              "label": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "base": {
+                "type": {
+                  "name": "Counters",
+                  "fields": {
+                    "collection_intervals": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packet_rate_pps": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "byte_rate_bps": {
+                      "type": "int",
+                      "required": false,
+                      "description": "Byte rate in bytes per second (Bps)."
+                    },
+                    "history": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Collection interval start time (HH:MM).",
+                        "value": {
+                          "name": "Interval",
+                          "fields": {
+                            "end_time": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "packets": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tm_counters": {
+                "type": {
+                  "type": "ref",
+                  "name": "Counters"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

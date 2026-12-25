@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nat limits all-host",
+  "schema": {
+    "name": "ShowIpNatLimitsAllHostResult",
+    "fields": {
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 address of the host with a NAT limit.",
+          "value": {
+            "name": "HostLimit",
+            "fields": {
+              "max_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "use_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "miss_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_limit_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single NAT host limit and total entry count",
+      "input": "Host            Max Entries Use Count  Miss Count\n-------------------------------------------------\n\n15.0.0.5        100         1          0\n\nTotal number of limit entries: 1\n",
+      "expected": {
+        "hosts": {
+          "15.0.0.5": {
+            "max_entries": 100,
+            "use_count": 1,
+            "miss_count": 0
+          }
+        },
+        "total_limit_entries": 1
+      }
+    }
+  ]
+}

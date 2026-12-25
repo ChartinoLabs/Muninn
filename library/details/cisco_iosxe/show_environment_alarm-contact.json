@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show environment alarm-contact",
+  "schema": {
+    "name": "ShowEnvironmentAlarmContactResult",
+    "fields": {
+      "contacts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "External alarm contact number.",
+          "value": {
+            "name": "AlarmContact",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "severity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trigger": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two external alarm contacts",
+      "input": "ALARM CONTACT 1\n   Status:      not asserted\n   Description: external alarm contact 1\n   Severity:    minor\n   Trigger:     closed\nALARM CONTACT 2\n   Status:      not asserted\n   Description: external alarm contact 2\n   Severity:    minor\n   Trigger:     closed",
+      "expected": {
+        "contacts": {
+          "1": {
+            "status": "not asserted",
+            "description": "external alarm contact 1",
+            "severity": "minor",
+            "trigger": "closed"
+          },
+          "2": {
+            "status": "not asserted",
+            "description": "external alarm contact 2",
+            "severity": "minor",
+            "trigger": "closed"
+          }
+        }
+      }
+    }
+  ]
+}

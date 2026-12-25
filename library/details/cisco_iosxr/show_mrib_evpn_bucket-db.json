@@ -1,0 +1,132 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show mrib evpn bucket-db",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "interface_handle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "buckets": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "EVPN bucket ID.",
+                  "value": {
+                    "name": "Bucket",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "uptime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "delete_in_progress": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Forwarding and blocked buckets on a bundle",
+      "input": "\n\t\t\t\t\t    EVPN Bucket Database\n\t\t\t\t    --------------------\n\nIFName                      IFHandle      BucketID      State      Uptime       Delete In Progress\nBundle-Ether1                  0x400b920        0         Forward    01:56:04            N\nBundle-Ether1                  0x400b920        1         Blocked    01:56:04            N\nBundle-Ether1                  0x400b920        2         Forward    01:56:04            N\nBundle-Ether1                  0x400b920        3         Blocked    01:56:04            N\nBundle-Ether1                  0x400b920        4         Forward    01:56:04            N\nBundle-Ether1                  0x400b920        5         Blocked    01:56:04            N\nBundle-Ether1                  0x400b920        6         Forward    01:56:04            N\nBundle-Ether1                  0x400b920        7         Blocked    01:56:04            N\nBundle-Ether1                  0x400b920        8         Forward    01:56:04            N\nBundle-Ether1                  0x400b920        9         Blocked    01:56:04            N\nBundle-Ether1                  0x400b920        10        Forward    01:56:04            N\nBundle-Ether1                  0x400b920        11        Blocked    01:56:04            N\n",
+      "expected": {
+        "interfaces": {
+          "Bundle-Ether1": {
+            "buckets": {
+              "0": {
+                "state": "Forward",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "1": {
+                "state": "Blocked",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "2": {
+                "state": "Forward",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "3": {
+                "state": "Blocked",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "4": {
+                "state": "Forward",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "5": {
+                "state": "Blocked",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "6": {
+                "state": "Forward",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "7": {
+                "state": "Blocked",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "8": {
+                "state": "Forward",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "9": {
+                "state": "Blocked",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "10": {
+                "state": "Forward",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              },
+              "11": {
+                "state": "Blocked",
+                "uptime": "01:56:04",
+                "delete_in_progress": "N"
+              }
+            },
+            "interface_handle": "0x400b920"
+          }
+        }
+      }
+    }
+  ]
+}

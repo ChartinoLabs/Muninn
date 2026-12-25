@@ -1,0 +1,534 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show firmware version all",
+  "schema": {
+    "name": "ShowFirmwareVersionResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot, fan tray, or power supply identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Device name or model.",
+            "value": {
+              "name": "Firmware",
+              "fields": {
+                "current": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bundled": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mismatch": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "firmware_versions": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "components": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Firmware component name.",
+                    "value": {
+                      "name": "Versions",
+                      "fields": {
+                        "current": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "bundled": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mismatch": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "power_supply_versions": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Firmware component name.",
+                    "value": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "unassigned": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Device name or model.",
+          "value": {
+            "type": "ref",
+            "name": "Firmware"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "no_line_card": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Component comparisons and power supply firmware",
+      "input": "                                         Current              Bundled\nSlot  Device Name / Model           Firmware Version      Firmware Version    Mismatch  \n----- ----------------------------- --------------------- ------------------- --------- \n 6    Supervisor Rommon (Active)    17.18.1r              N/A                 N/A       \n 5    Supervisor Rommon (Standby)   17.18.1r              N/A                 N/A       \n FT1  Fantray                       25010624              25010624            No        \n FT2  Fantray                       25010624              25010624            No        \n FT3  Fantray                       25010624              25010624            No        \n FT4  Fantray                       25010624              25010624            No        \n 6    Supervisor (Active)            \n        Sup IOFPGA                  25060231              25060231            No        \n        TAM FW                      290008                290010              Yes       \n        Sup SBFPGA                  2503062c              25061844            Yes       \n        Sup DBFPGA                  2408291c              25030622            Yes       \n        Sup PMFPGA                  24071111              25022721            Yes       \n        Sup TMFPGA                  24051408              25030621            Yes       \n 5    Supervisor (Standby)           \n        Sup IOFPGA                  25060231              25060231            No        \n        TAM FW                      290008                290010              Yes       \n        Sup SBFPGA                  2503062c              25061844            Yes       \n        Sup DBFPGA                  2408291c              25030622            Yes       \n        Sup PMFPGA                  24071111              25022721            Yes       \n        Sup TMFPGA                  24051408              25030621            Yes       \n 1    Line Card                      \n        LC IOFPGA Upgrade           21121742              21121742            No        \n        LC PMFPGA                   101887                N/A                 N/A       \n        Phy Firmware                2.36.0                2.36.0              No        \n 2    Line Card                      \n        LC IOFPGA Upgrade           23102385              23102385            No        \n        LC PMFPGA                   1201a2                N/A                 N/A       \n        Phy Firmware                23.11.1501            23.11.1501          No        \n 3    Line Card                      \n        LC IOFPGA Upgrade           24030144              24030144            No        \n        LC PMFPGA                   1318b                 N/A                 N/A       \n        Phy Firmware                2.36.0                2.36.0              No        \n 4    Line Card                      \n        LC IOFPGA                   24030144              24030144            No        \n        LC PMFPGA                   1318b                 N/A                 N/A       \n        Phy Firmware                2.36.0                2.36.0              No        \n 9    Line Card                      \n        LC IOFPGA                   21121742              21121742            No        \n        LC PMFPGA                   101887                N/A                 N/A       \n        Phy Firmware                2.36.0                2.36.0              No        \n\nSlot      Device Name / Model                     Firmware Version              \n--------- --------------------------------------- ----------------------------- \n PS1      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS2      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS3      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS4      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS5      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS6      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS7      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n PS8      Power Supply (PS PRI, PS_SEC, PS_I2C)   (0:0:3, 0:0:2, N/A)           \n\n\n\n\n",
+      "expected": {
+        "slots": {
+          "6": {
+            "Supervisor Rommon (Active)": {
+              "current": "17.18.1r"
+            },
+            "Supervisor (Active)": {
+              "components": {
+                "Sup IOFPGA": {
+                  "current": "25060231",
+                  "bundled": "25060231",
+                  "mismatch": "No"
+                },
+                "TAM FW": {
+                  "current": "290008",
+                  "bundled": "290010",
+                  "mismatch": "Yes"
+                },
+                "Sup SBFPGA": {
+                  "current": "2503062c",
+                  "bundled": "25061844",
+                  "mismatch": "Yes"
+                },
+                "Sup DBFPGA": {
+                  "current": "2408291c",
+                  "bundled": "25030622",
+                  "mismatch": "Yes"
+                },
+                "Sup PMFPGA": {
+                  "current": "24071111",
+                  "bundled": "25022721",
+                  "mismatch": "Yes"
+                },
+                "Sup TMFPGA": {
+                  "current": "24051408",
+                  "bundled": "25030621",
+                  "mismatch": "Yes"
+                }
+              }
+            }
+          },
+          "5": {
+            "Supervisor Rommon (Standby)": {
+              "current": "17.18.1r"
+            },
+            "Supervisor (Standby)": {
+              "components": {
+                "Sup IOFPGA": {
+                  "current": "25060231",
+                  "bundled": "25060231",
+                  "mismatch": "No"
+                },
+                "TAM FW": {
+                  "current": "290008",
+                  "bundled": "290010",
+                  "mismatch": "Yes"
+                },
+                "Sup SBFPGA": {
+                  "current": "2503062c",
+                  "bundled": "25061844",
+                  "mismatch": "Yes"
+                },
+                "Sup DBFPGA": {
+                  "current": "2408291c",
+                  "bundled": "25030622",
+                  "mismatch": "Yes"
+                },
+                "Sup PMFPGA": {
+                  "current": "24071111",
+                  "bundled": "25022721",
+                  "mismatch": "Yes"
+                },
+                "Sup TMFPGA": {
+                  "current": "24051408",
+                  "bundled": "25030621",
+                  "mismatch": "Yes"
+                }
+              }
+            }
+          },
+          "FT1": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "FT2": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "FT3": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "FT4": {
+            "Fantray": {
+              "current": "25010624",
+              "bundled": "25010624",
+              "mismatch": "No"
+            }
+          },
+          "1": {
+            "Line Card": {
+              "components": {
+                "LC IOFPGA Upgrade": {
+                  "current": "21121742",
+                  "bundled": "21121742",
+                  "mismatch": "No"
+                },
+                "LC PMFPGA": {
+                  "current": "101887"
+                },
+                "Phy Firmware": {
+                  "current": "2.36.0",
+                  "bundled": "2.36.0",
+                  "mismatch": "No"
+                }
+              }
+            }
+          },
+          "2": {
+            "Line Card": {
+              "components": {
+                "LC IOFPGA Upgrade": {
+                  "current": "23102385",
+                  "bundled": "23102385",
+                  "mismatch": "No"
+                },
+                "LC PMFPGA": {
+                  "current": "1201a2"
+                },
+                "Phy Firmware": {
+                  "current": "23.11.1501",
+                  "bundled": "23.11.1501",
+                  "mismatch": "No"
+                }
+              }
+            }
+          },
+          "3": {
+            "Line Card": {
+              "components": {
+                "LC IOFPGA Upgrade": {
+                  "current": "24030144",
+                  "bundled": "24030144",
+                  "mismatch": "No"
+                },
+                "LC PMFPGA": {
+                  "current": "1318b"
+                },
+                "Phy Firmware": {
+                  "current": "2.36.0",
+                  "bundled": "2.36.0",
+                  "mismatch": "No"
+                }
+              }
+            }
+          },
+          "4": {
+            "Line Card": {
+              "components": {
+                "LC IOFPGA": {
+                  "current": "24030144",
+                  "bundled": "24030144",
+                  "mismatch": "No"
+                },
+                "LC PMFPGA": {
+                  "current": "1318b"
+                },
+                "Phy Firmware": {
+                  "current": "2.36.0",
+                  "bundled": "2.36.0",
+                  "mismatch": "No"
+                }
+              }
+            }
+          },
+          "9": {
+            "Line Card": {
+              "components": {
+                "LC IOFPGA": {
+                  "current": "21121742",
+                  "bundled": "21121742",
+                  "mismatch": "No"
+                },
+                "LC PMFPGA": {
+                  "current": "101887"
+                },
+                "Phy Firmware": {
+                  "current": "2.36.0",
+                  "bundled": "2.36.0",
+                  "mismatch": "No"
+                }
+              }
+            }
+          },
+          "PS1": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS2": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS3": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS4": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS5": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS6": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS7": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          },
+          "PS8": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "0:0:3",
+                "PS_SEC": "0:0:2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Supervisor CPLD and unassigned firmware with no line card",
+      "input": "Slot  Device Name / Model           Firmware Version      Firmware Version    Mismatch\n----- ----------------------------- --------------------- ------------------- ---------\n 3    Supervisor Rommon (Active)    17.1.1[FC2]           N/A                 N/A\n -    Eth Lan Spi                   0x800005d3            N/A                 N/A\n PS5  Fantray                       17012402              N/A                 N/A\n 3    Supervisor CPLD\n        IO FPGA                     1901211e              21071424            Yes\n        Flash FPGA                  190308b9              201221ba            Yes\n N/A  No Line Card                  N/A                   N/A                 N/A\n\nSlot      Device Name / Model                     Firmware Version\n--------- --------------------------------------- -----------------------------\n PS2       Power Supply (PS PRI, PS_SEC, PS_I2C)   (00.05.01, 00.02.01, N/A)\n PS3       Power Supply (PS PRI, PS_SEC, PS_I2C)   (00.05.01, 00.01.01, N/A)\n",
+      "expected": {
+        "slots": {
+          "3": {
+            "Supervisor Rommon (Active)": {
+              "current": "17.1.1[FC2]"
+            },
+            "Supervisor CPLD": {
+              "components": {
+                "IO FPGA": {
+                  "current": "1901211e",
+                  "bundled": "21071424",
+                  "mismatch": "Yes"
+                },
+                "Flash FPGA": {
+                  "current": "190308b9",
+                  "bundled": "201221ba",
+                  "mismatch": "Yes"
+                }
+              }
+            }
+          },
+          "PS5": {
+            "Fantray": {
+              "current": "17012402"
+            }
+          },
+          "PS2": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "00.05.01",
+                "PS_SEC": "00.02.01"
+              }
+            }
+          },
+          "PS3": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "00.05.01",
+                "PS_SEC": "00.01.01"
+              }
+            }
+          }
+        },
+        "unassigned": {
+          "Eth Lan Spi": {
+            "current": "0x800005d3"
+          }
+        },
+        "no_line_card": true
+      }
+    },
+    {
+      "name": "Multiple firmware versions for each line card",
+      "input": "Slot      Device Name / Model                     Firmware Version\n--------- --------------------------------------- -----------------------------\n 3         Supervisor Rommon (Active)              17.6.1r[FC2]\n 4         Supervisor Rommon (Standby)             N/A\n 3         Supervisor CPLD                         18041605\n 4         Supervisor CPLD                         18041605\n -         Eth Lan Spi                             0x8000065a\n PS17      Fantray                                 17050302\n 1         Line Card / C9400-LC-48T                0x0d (170503)\n 6         Line Card / C9400-LC-24S                0x0d (170503)\n 7         Line Card / C9400-LC-48T                0x0d (170503)\n PS5       Power Supply (PS PRI, PS_SEC, PS_I2C)   (7.3, 7.0, 6.0)\n PS8       Power Supply (PS PRI, PS_SEC, PS_I2C)   (7.3, 7.0, 6.0)\n 1         Line Card / C9400-LC-48T                0xae025011\n 3         SUP / C9400-SUP-1                       0x0000521e\n 4         SUP / C9400-SUP-1                       0x0000521e\n 6         Line Card / C9400-LC-24S                0xae025019\n 7         Line Card / C9400-LC-48T                0xae025011\n 1         Line Card / C9400-LC-48T                0x31\n 6         Line Card / C9400-LC-24S                0x32\n 7         Line Card / C9400-LC-48T                0x32\n",
+      "expected": {
+        "slots": {
+          "3": {
+            "Supervisor Rommon (Active)": {
+              "firmware_versions": [
+                "17.6.1r[FC2]"
+              ]
+            },
+            "Supervisor CPLD": {
+              "firmware_versions": [
+                "18041605"
+              ]
+            },
+            "SUP / C9400-SUP-1": {
+              "firmware_versions": [
+                "0x0000521e"
+              ]
+            }
+          },
+          "4": {
+            "Supervisor Rommon (Standby)": {},
+            "Supervisor CPLD": {
+              "firmware_versions": [
+                "18041605"
+              ]
+            },
+            "SUP / C9400-SUP-1": {
+              "firmware_versions": [
+                "0x0000521e"
+              ]
+            }
+          },
+          "PS17": {
+            "Fantray": {
+              "firmware_versions": [
+                "17050302"
+              ]
+            }
+          },
+          "1": {
+            "Line Card / C9400-LC-48T": {
+              "firmware_versions": [
+                "0x0d (170503)",
+                "0xae025011",
+                "0x31"
+              ]
+            }
+          },
+          "6": {
+            "Line Card / C9400-LC-24S": {
+              "firmware_versions": [
+                "0x0d (170503)",
+                "0xae025019",
+                "0x32"
+              ]
+            }
+          },
+          "7": {
+            "Line Card / C9400-LC-48T": {
+              "firmware_versions": [
+                "0x0d (170503)",
+                "0xae025011",
+                "0x32"
+              ]
+            }
+          },
+          "PS5": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "7.3",
+                "PS_SEC": "7.0",
+                "PS_I2C": "6.0"
+              }
+            }
+          },
+          "PS8": {
+            "Power Supply": {
+              "power_supply_versions": {
+                "PS PRI": "7.3",
+                "PS_SEC": "7.0",
+                "PS_I2C": "6.0"
+              }
+            }
+          }
+        },
+        "unassigned": {
+          "Eth Lan Spi": {
+            "firmware_versions": [
+              "0x8000065a"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
