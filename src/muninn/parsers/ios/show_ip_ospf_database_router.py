@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._ospf_database import split_processes
+from muninn.parsers.iosxe._fields import CpuLoad, cpu_load, reported
 from muninn.registry import register
 from muninn.schema import AdvertisingRouter, AreaId, OspfProcessId, SchemaDoc
 from muninn.tags import ParserTag
@@ -38,6 +39,7 @@ class LinkEntry(TypedDict):
 class RouterLsaEntry(TypedDict):
     """A single router LSA entry."""
 
+    exception_flag: NotRequired[str]
     ls_age: int
     options: NotRequired[str]
     ls_type: NotRequired[str]
@@ -68,6 +70,8 @@ class ProcessEntry(TypedDict):
 class ShowIpOspfDatabaseRouterResult(TypedDict):
     """OSPF processes keyed by process ID."""
 
+    load: NotRequired[CpuLoad]
+    time_source: NotRequired[str]
     processes: dict[OspfProcessId, ProcessEntry]
 
 
@@ -132,11 +136,15 @@ def _split_lsa_blocks(lines: list[str]) -> list[list[str]]:
     blocks: list[list[str]] = []
     current: list[str] | None = None
 
+    flag = None
     for line in lines:
-        if _LS_AGE_RE.match(line):
+        if line.startswith("Exception Flag:"):
+            flag = line
+        elif _LS_AGE_RE.match(line):
             if current is not None:
                 blocks.append(current)
-            current = [line]
+            current = [flag, line] if flag else [line]
+            flag = None
         elif current is not None:
             current.append(line)
 
@@ -149,6 +157,11 @@ def _split_lsa_blocks(lines: list[str]) -> list[list[str]]:
 def _parse_lsa_header(lines: list[str], entry: dict) -> None:
     """Extract LSA header fields and router flags from lines."""
     for line in lines:
+        if line.startswith("Exception Flag:"):
+            flag = line.partition(":")[2].strip()
+            if reported(flag):
+                entry["exception_flag"] = flag
+            continue
         for pattern, key, converter in _LSA_FIELD_MATCHERS:
             m = pattern.match(line)
             if m:
@@ -232,6 +245,7 @@ def _parse_areas(lines: list[str]) -> dict[str, AreaEntry]:
     return areas
 
 
+@register(OS.CISCO_IOSXE, "show ip ospf database router self-originate")
 @register(OS.CISCO_IOSXE, "show ip ospf database router")
 @register(OS.CISCO_IOS, "show ip ospf database router")
 class ShowIpOspfDatabaseRouterParser(
@@ -251,10 +265,19 @@ class ShowIpOspfDatabaseRouterParser(
     @classmethod
     def parse(cls, output: str) -> ShowIpOspfDatabaseRouterResult:
         """Parse 'show ip ospf database router' output."""
-        processes: dict[str, ProcessEntry] = {}
+        result = ShowIpOspfDatabaseRouterResult(processes={})
+        for raw in output.splitlines():
+            line = raw.strip()
+            if line.startswith("OSPF Router with"):
+                break
+            if line.startswith("Load for "):
+                if load := cpu_load(line.removeprefix("Load for ")):
+                    result["load"] = load
+            elif line.startswith("Time source is "):
+                result["time_source"] = line.removeprefix("Time source is ")
         for router_id, pid, lines in split_processes(output):
             process = ProcessEntry(router_id=router_id)
             if areas := _parse_areas(lines):
                 process["areas"] = areas
-            processes[str(pid)] = process
-        return ShowIpOspfDatabaseRouterResult(processes=processes)
+            result["processes"][str(pid)] = process
+        return result

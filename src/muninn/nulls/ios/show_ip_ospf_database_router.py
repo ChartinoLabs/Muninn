@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadWithNulls(TypedDict):
+    """CPU percentages from the load header."""
+
+    five_seconds_percent: int
+    five_seconds_interrupt_percent: int
+    one_minute_percent: int
+    five_minutes_percent: int
+
+
 class LinkEntryWithNulls(TypedDict):
     """A single link within a router LSA."""
 
@@ -25,6 +34,7 @@ class LinkEntryWithNulls(TypedDict):
 class RouterLsaEntryWithNulls(TypedDict):
     """A single router LSA entry."""
 
+    exception_flag: str | None
     ls_age: int
     options: str | None
     ls_type: str | None
@@ -77,6 +87,8 @@ class ProcessEntryWithNulls(TypedDict):
 class ShowIpOspfDatabaseRouterResultWithNulls(TypedDict):
     """OSPF processes keyed by process ID."""
 
+    load: CpuLoadWithNulls | None
+    time_source: str | None
     processes: dict[
         Annotated[str, SchemaDoc(text="OSPF process name or number.")],
         ProcessEntryWithNulls,

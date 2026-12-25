@@ -134,6 +134,8 @@ def _instance(rows: list[str]) -> StaggerInstance:
     return result
 
 
+@register(OS.CISCO_IOSXE, "show isis adjacency stagger detail")
+@register(OS.CISCO_IOSXE, "show isis adjacency stagger all")
 @register(OS.CISCO_IOSXE, "show isis adjacency stagger")
 class ShowIsisAdjacencyStaggerParser(
     BaseParser[

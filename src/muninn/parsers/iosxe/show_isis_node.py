@@ -1,7 +1,7 @@
 """Parse 'show isis node' on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -58,12 +58,16 @@ class NodePolicy(TypedDict, total=False):
     flag: int
 
 
+AffinityType = Annotated[str, SchemaDoc("Affinity constraint such as Include-any.")]
+
+
 class FlexDefinition(TypedDict):
     """Flex algorithm parameters."""
 
     metric_type: str
     algorithm_type: str
     priority: int
+    affinity: NotRequired[dict[AffinityType, str]]
 
 
 class IsisNode(TypedDict, total=False):
@@ -163,8 +167,17 @@ def _detail(node: IsisNode, row: str) -> None:
 def _node(system: str, rows: list[str]) -> IsisNode:
     node = IsisNode()
     adj = None
-    for row in rows:
-        if match := re.fullmatch(r"Adj-sid from (\S+) to (\S+)", row):
+    pending = iter(rows)
+    for row in pending:
+        if match := re.fullmatch(r"Affinity (\S+):", row):
+            value = next(pending, "")
+            if not node.get("flex_algorithms") or not re.fullmatch(
+                r"0x[\da-fA-F]+", value
+            ):
+                raise ValueError(f"Invalid affinity: {row} {value}")
+            definition = next(reversed(node["flex_algorithms"].values()))
+            fields(definition.setdefault("affinity", {}), row, **{match[1]: value})
+        elif match := re.fullmatch(r"Adj-sid from (\S+) to (\S+)", row):
             if match[1] != system:
                 raise ValueError(f"Inconsistent adjacency source: {row}")
             adj = node.setdefault("adjacency_sids", {}).setdefault(match[2], {})
@@ -179,6 +192,11 @@ def _node(system: str, rows: list[str]) -> IsisNode:
     return node
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show isis node (?P<level>level-[12])",
+    doc_template="show isis node <level>",
+)
 @register(OS.CISCO_IOSXE, "show isis node")
 class ShowIsisNodeParser(BaseParser[ShowIsisNodeResult, "ShowIsisNodeResultWithNulls"]):
     """Parser for 'show isis node'."""

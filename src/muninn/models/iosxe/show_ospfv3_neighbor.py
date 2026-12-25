@@ -33,13 +33,26 @@ class FamilyEntryModel(MuninnModel):
     ]
 
 
-class ProcessEntryModel(MuninnModel):
-    """Address families in one OSPFv3 process."""
+class VrfEntryModel(MuninnModel):
+    """Address families in a named VRF."""
 
     address_families: dict[
         Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         FamilyEntryModel,
     ]
+
+
+class ProcessEntryModel(MuninnModel):
+    """Unscoped address families and named VRFs in one OSPFv3 process."""
+
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            FamilyEntryModel,
+        ]
+        | None
+    ) = None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryModel] | None = None
 
 
 class ShowOspfv3NeighborModel(MuninnModel):

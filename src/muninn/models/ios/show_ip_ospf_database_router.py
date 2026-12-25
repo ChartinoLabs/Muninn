@@ -12,6 +12,15 @@ from muninn.parsers.ios.show_ip_ospf_database_router import (
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadModel(MuninnModel):
+    """CPU percentages from the load header."""
+
+    five_seconds_percent: int
+    five_seconds_interrupt_percent: int
+    one_minute_percent: int
+    five_minutes_percent: int
+
+
 class LinkEntryModel(MuninnModel):
     """A single link within a router LSA."""
 
@@ -29,6 +38,7 @@ class LinkEntryModel(MuninnModel):
 class RouterLsaEntryModel(MuninnModel):
     """A single router LSA entry."""
 
+    exception_flag: str | None = None
     ls_age: int
     options: str | None = None
     ls_type: str | None = None
@@ -81,6 +91,8 @@ class ProcessEntryModel(MuninnModel):
 class ShowIpOspfDatabaseRouterModel(MuninnModel):
     """OSPF processes keyed by process ID."""
 
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
     processes: dict[
         Annotated[str, SchemaDoc(text="OSPF process name or number.")],
         ProcessEntryModel,
