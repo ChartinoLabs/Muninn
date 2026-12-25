@@ -80,6 +80,10 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
 
 
 _IOSXE_EMPTY_HEADERS = {
+    "show ipv6 mfib": (
+        r"(?:(?:\S+[#>]\s*)?sh(?:ow)? ipv6 mfib[^\n]*\n\s*)?"
+        r"Group [\da-fA-F.]*:[\da-fA-F:.]+ not found(?:\s+\S+[#>])?"
+    ),
     "show ip ospf segment-routing protected-adjacencies": (
         r"(?:(?:\S+[#>]\s*)?sh(?:ow)? ip ospf "
         r"segment-routing protected-adjacencies\s+)?"
@@ -123,6 +127,8 @@ def _empty_feature_table(command: str, text: str) -> bool:
         command = "show policy-map interface"
     elif command.startswith("show crypto gdoi gm acl "):
         command = "show crypto gdoi gm acl"
+    elif command.startswith("show ipv6 mfib ") and command != "show ipv6 mfib summary":
+        command = "show ipv6 mfib"
     header = _IOSXE_EMPTY_HEADERS.get(command)
     return bool(header and re.fullmatch(header, text, re.IGNORECASE))
 
