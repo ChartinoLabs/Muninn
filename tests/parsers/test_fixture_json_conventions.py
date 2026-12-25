@@ -119,6 +119,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_processes_memory_sorted/001_basic/expected.json",
         "ios/show_processes_memory_sorted/002_single_pool/expected.json",
         # --- IOS-XE ---
+        # Forwarding paths can share an interface and lack a next hop.
+        "iosxe/show_mpls_forwarding-table_detail/001_repeated_header/expected.json",
+        "iosxe/show_mpls_forwarding-table_labels_40_detail/001_tunnel/expected.json",
+        "iosxe/show_mpls_forwarding-table_vrf_L3VPN-0051_detail/001_vpn/expected.json",
         # Advertised paths for a prefix can share a next hop.
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",
