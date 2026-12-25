@@ -1,0 +1,141 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 vrf <vrf> rib redistribution",
+  "schema": {
+    "name": "ShowOspfv3RibRedistributionResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "type": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "metric": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "source_protocol": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "source_process_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "source_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "connected": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "VrfEntry",
+                    "fields": {
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family, such as `IPv4 Unicast`.",
+                          "value": {
+                            "type": "ref",
+                            "name": "FamilyEntry"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,181 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 vrf <vrf> database external",
+  "schema": {
+    "name": "ShowOspfv3DatabaseExternalResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsa_type": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF link state ID.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Advertising router's OSPF router ID.",
+                            "value": {
+                              "name": "ExternalLsaEntry",
+                              "fields": {
+                                "ls_age": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ls_type": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "link_state_id": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "advertising_router": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "ls_seq_number": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "checksum": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "length": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "prefix_address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "prefix_length": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "options": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "metric_type": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "str",
+                                      "int"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "metric_type_description": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "metric": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "str",
+                                      "int"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "external_route_tag": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "forward_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "VrfEntry",
+                    "fields": {
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family, such as `IPv4 Unicast`.",
+                          "value": {
+                            "type": "ref",
+                            "name": "FamilyEntry"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

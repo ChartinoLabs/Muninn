@@ -1,0 +1,366 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 database nssa-external",
+  "schema": {
+    "name": "ShowOspfv3DatabaseNssaExternalResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "areas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF area ID, as a number or dotted decimal.",
+                          "value": {
+                            "name": "AreaEntry",
+                            "fields": {
+                              "lsa_type": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "lsas": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "OSPF link state ID.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Advertising router's OSPF router ID.",
+                                    "value": {
+                                      "name": "ExternalLsaEntry",
+                                      "fields": {
+                                        "ls_age": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ls_type": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "link_state_id": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "advertising_router": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "ls_seq_number": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "checksum": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "length": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "prefix_address": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "prefix_length": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "options": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "metric_type": {
+                                          "type": {
+                                            "type": "union",
+                                            "options": [
+                                              "str",
+                                              "int"
+                                            ]
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "metric_type_description": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "metric": {
+                                          "type": {
+                                            "type": "union",
+                                            "options": [
+                                              "str",
+                                              "int"
+                                            ]
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "external_route_tag": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "forward_address": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Type-7 LSAs with default routes and a forwarding address",
+      "input": "show ospfv3 database nssa-external\n\n          OSPFv3 100 address-family ipv4 (router-id 3.3.3.3)\n\n\t\tType-7 AS External Link States (Area 10)\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 10\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0xE043\n  Length: 28\n  Prefix Address: 0.0.0.0\n  Prefix Length: 0, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 1 \n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 11\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0x8C4\n  Length: 36\n  Prefix Address: 10.30.0.1\n  Prefix Length: 32, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 20 \n  External Route Tag: 3300\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 12\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0xFAB2\n  Length: 32\n  Prefix Address: 10.50.0.0\n  Prefix Length: 24, Options: None\n  Metric Type: 1 (Comparable directly to link state metric)\n  Metric: 33 \n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 13\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0x3868\n  Length: 36\n  Prefix Address: 10.100.0.1\n  Prefix Length: 32, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 1 \n  External Route Tag: 65001\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 14\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0xF91B\n  Length: 32\n  Prefix Address: 10.200.0.1\n  Prefix Length: 32, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 20 \n\n\n          OSPFv3 100 address-family ipv6 (router-id 3.3.3.3)\n\n\t\tType-7 AS External Link States (Area 10)\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 10\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0x9E67\n  Length: 44\n  Prefix Address: ::\n  Prefix Length: 0, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 1 \n  Forward Address: 2001:DB8:23::2\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 13\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0xFABF\n  Length: 48\n  Prefix Address: 2001:DB8:100::1\n  Prefix Length: 128, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 1 \n  External Route Tag: 65001\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 14\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0x385A\n  Length: 44\n  Prefix Address: 2001:DB8:200::1\n  Prefix Length: 128, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 20 \n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 15\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0x7822\n  Length: 48\n  Prefix Address: 2001:DB8:300::1\n  Prefix Length: 128, Options: None\n  Metric Type: 2 (Larger than any link state path)\n  Metric: 20 \n  External Route Tag: 3300\n\n  LS age: 8\n  LS Type: AS External Link\n  Link State ID: 16\n  Advertising Router: 2.2.2.2\n  LS Seq Number: 80000001\n  Checksum: 0xA726\n  Length: 36\n  Prefix Address: 2001:DB8:500::\n  Prefix Length: 64, Options: None\n  Metric Type: 1 (Comparable directly to link state metric)\n  Metric: 33 \n\niolR3#\n",
+      "expected": {
+        "processes": {
+          "100": {
+            "address_families": {
+              "ipv4": {
+                "router_id": "3.3.3.3",
+                "areas": {
+                  "10": {
+                    "lsa_type": 7,
+                    "lsas": {
+                      "10": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "10",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0xE043",
+                          "length": 28,
+                          "prefix_address": "0.0.0.0",
+                          "prefix_length": 0,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 1
+                        }
+                      },
+                      "11": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "11",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0x8C4",
+                          "length": 36,
+                          "prefix_address": "10.30.0.1",
+                          "prefix_length": 32,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 20,
+                          "external_route_tag": 3300
+                        }
+                      },
+                      "12": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "12",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0xFAB2",
+                          "length": 32,
+                          "prefix_address": "10.50.0.0",
+                          "prefix_length": 24,
+                          "metric_type": 1,
+                          "metric_type_description": "Comparable directly to link state metric",
+                          "metric": 33
+                        }
+                      },
+                      "13": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "13",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0x3868",
+                          "length": 36,
+                          "prefix_address": "10.100.0.1",
+                          "prefix_length": 32,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 1,
+                          "external_route_tag": 65001
+                        }
+                      },
+                      "14": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "14",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0xF91B",
+                          "length": 32,
+                          "prefix_address": "10.200.0.1",
+                          "prefix_length": 32,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 20
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "ipv6": {
+                "router_id": "3.3.3.3",
+                "areas": {
+                  "10": {
+                    "lsa_type": 7,
+                    "lsas": {
+                      "10": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "10",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0x9E67",
+                          "length": 44,
+                          "prefix_address": "::",
+                          "prefix_length": 0,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 1,
+                          "forward_address": "2001:DB8:23::2"
+                        }
+                      },
+                      "13": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "13",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0xFABF",
+                          "length": 48,
+                          "prefix_address": "2001:DB8:100::1",
+                          "prefix_length": 128,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 1,
+                          "external_route_tag": 65001
+                        }
+                      },
+                      "14": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "14",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0x385A",
+                          "length": 44,
+                          "prefix_address": "2001:DB8:200::1",
+                          "prefix_length": 128,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 20
+                        }
+                      },
+                      "15": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "15",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0x7822",
+                          "length": 48,
+                          "prefix_address": "2001:DB8:300::1",
+                          "prefix_length": 128,
+                          "metric_type": 2,
+                          "metric_type_description": "Larger than any link state path",
+                          "metric": 20,
+                          "external_route_tag": 3300
+                        }
+                      },
+                      "16": {
+                        "2.2.2.2": {
+                          "ls_age": 8,
+                          "ls_type": "AS External Link",
+                          "link_state_id": "16",
+                          "advertising_router": "2.2.2.2",
+                          "ls_seq_number": "80000001",
+                          "checksum": "0xA726",
+                          "length": 36,
+                          "prefix_address": "2001:DB8:500::",
+                          "prefix_length": 64,
+                          "metric_type": 1,
+                          "metric_type_description": "Comparable directly to link state metric",
+                          "metric": 33
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

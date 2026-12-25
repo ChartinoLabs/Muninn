@@ -1,0 +1,93 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 <process-id> neighbor",
+  "schema": {
+    "name": "ShowOspfv3NeighborResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Local interface the neighbor is seen on.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Neighbor's OSPF router ID.",
+                            "value": {
+                              "name": "NeighborEntry",
+                              "fields": {
+                                "priority": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "role": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "dead_time": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "interface_id": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      "str"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

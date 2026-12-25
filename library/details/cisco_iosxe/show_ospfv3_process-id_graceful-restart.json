@@ -1,0 +1,80 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 <process-id> graceful-restart",
+  "schema": {
+    "name": "ShowOspfv3GracefulRestartResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "enabled": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "bool",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "restart_interval_limit_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mode": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "helper_enabled": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "bool",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "restarting_neighbors": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

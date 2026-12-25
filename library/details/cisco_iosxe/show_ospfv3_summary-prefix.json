@@ -1,0 +1,110 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 summary-prefix",
+  "schema": {
+    "name": "ShowOspfv3SummaryPrefixResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "prefixes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "SummaryPrefix",
+                            "fields": {
+                              "metric": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "external_metric_type": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unreachable and tagged summary prefixes",
+      "input": "          OSPFv3 10000 address-family ipv6 (router-id 10.2.2.21)\n\n10:2::/96           Metric <unreachable>\n10:2:2::/96         Metric 123, External metric type 2, Tag 111\n\n",
+      "expected": {
+        "processes": {
+          "10000": {
+            "address_families": {
+              "ipv6": {
+                "router_id": "10.2.2.21",
+                "prefixes": {
+                  "10:2::/96": {
+                    "metric": "<unreachable>"
+                  },
+                  "10:2:2::/96": {
+                    "metric": 123,
+                    "external_metric_type": 2,
+                    "tag": 111
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
