@@ -6,11 +6,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._fhs import MISSING, NUMBER, counts, present, report_lines
+from muninn.parsers.iosxe._fields import add
 from muninn.parsers.iosxe._security import Lines
 from muninn.parsers.iosxe.show_device_tracking_database import (
     BindingAddress,
-    BindingCode,
-    PreferenceFlag,
+    BindingReport,
+    read_legend,
+    read_mac_summary,
 )
 from muninn.patterns import (
     INTERFACE_ARGUMENT,
@@ -56,7 +58,18 @@ class DetailedBinding(TypedDict):
     feature: NotRequired[str]
 
 
-class ShowDeviceTrackingDatabaseDetailsResult(TypedDict):
+TransactionId = Annotated[str, SchemaDoc("Transaction ID from the TID column.")]
+
+
+class Transaction(TypedDict):
+    """MAC and port associated with one TID."""
+
+    vlan: NotRequired[int]
+    mac_address: str
+    interface: str
+
+
+class ShowDeviceTrackingDatabaseDetailsResult(BindingReport):
     """Binding table settings, counters, and VLAN observations."""
 
     interface: NotRequired[str]
@@ -66,8 +79,7 @@ class ShowDeviceTrackingDatabaseDetailsResult(TypedDict):
     configuration: NotRequired[dict[LimitScope, str | int]]
     current_counters: NotRequired[dict[Counter, int]]
     counters_by_state: NotRequired[dict[State, int]]
-    codes: NotRequired[dict[BindingCode, str]]
-    preference_flags: NotRequired[dict[PreferenceFlag, str]]
+    transactions: NotRequired[dict[TransactionId, Transaction]]
     vlans: dict[VlanId, dict[BindingAddress, list[DetailedBinding]]]
 
 
@@ -93,6 +105,18 @@ _POLICY = r"(?:\s+(?P<policy>\S+)\s+\((?P<feature>[^)]+)\))?"
 
 
 def _summary(lines: Lines, result: ShowDeviceTrackingDatabaseDetailsResult) -> None:
+    if lines.take(r"TID\s+Vlan\s+MAC\s+Interface"):
+        result["transactions"] = {}
+        while tid := lines.take(
+            rf"(\S+)\s+({NUMBER})\s+({MAC_ADDRESS})\s+({INTERFACE_NAME})"
+        ):
+            transaction = Transaction(
+                mac_address=tid[3],
+                interface=canonical_interface_name(tid[4], os=OS.CISCO_IOSXE),
+            )
+            if tid[2].isdecimal():
+                transaction["vlan"] = int(tid[2])
+            add(result["transactions"], tid[1], transaction, tid[0])
     if row := lines.take(
         rf"portDB has ({NUMBER}) entries for interface ({INTERFACE_NAME}), "
         rf"({NUMBER}) dynamic"
@@ -111,7 +135,7 @@ def _summary(lines: Lines, result: ShowDeviceTrackingDatabaseDetailsResult) -> N
 
 
 def _configuration(lines: Lines) -> dict[str, str | int]:
-    lines.expect(SEPARATOR_DASH)
+    lines.take(SEPARATOR_DASH)
     limits: dict[str, str] = {}
     while row := lines.take(r"(max/\S+?)\s*:\s*(.+)"):
         if row[1] in limits:
@@ -125,34 +149,13 @@ def _configuration(lines: Lines) -> dict[str, str | int]:
 
 
 def _counters(lines: Lines) -> dict[str, int]:
-    lines.expect(SEPARATOR_DASH)
+    lines.take(SEPARATOR_DASH)
     values: dict[str, str] = {}
     while row := lines.take(rf"(\S+)\s*:\s*({NUMBER})"):
         if row[1] in values:
             raise ValueError(f"Duplicate counter: {row[0]}")
         values[row[1]] = row[2]
     return counts(values)
-
-
-def _legend(lines: Lines, result: ShowDeviceTrackingDatabaseDetailsResult) -> None:
-    if row := lines.take(r"Codes: (.+)"):
-        codes: dict[str, str] = {}
-        for item in row[1].split(", "):
-            name, sep, desc = item.partition(" - ")
-            if not sep or not desc or name in codes:
-                raise ValueError(f"Invalid binding code: {row[0]}")
-            codes[name] = desc
-        result["codes"] = codes
-    if lines.take(r"Preflevel flags \(prlvl\):"):
-        flags: dict[str, str] = {}
-        while lines.next_line and not lines.next_line.startswith("Network Layer"):
-            row = lines.expect(r".+")
-            for item in re.split(r"\s{2,}", row[0]):
-                key, _, value = item.partition(":")
-                if not value or not re.fullmatch(r"[\da-fA-F]{4}", key) or key in flags:
-                    raise ValueError(f"Invalid preference flag: {row[0]}")
-                flags[key] = value
-        result["preference_flags"] = flags
 
 
 def _binding_row(lines: Lines, pattern: str) -> re.Match[str]:
@@ -208,6 +211,7 @@ def _binding(
     observations.append(entry)
 
 
+_MAC_COMMAND = rf"show device-tracking database mac (?P<mac>{MAC_ADDRESS}) details"
 _COMMAND = "show device-tracking database details"
 _VLAN_COMMAND = r"show device-tracking database vlan (?P<vlan>\d+) details"
 
@@ -218,6 +222,11 @@ _INTERFACE_COMMAND = (
 )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    _MAC_COMMAND,
+    doc_template="show device-tracking database mac <mac> details",
+)
 @register(
     OS.CISCO_IOSXE,
     _VLAN_COMMAND,
@@ -242,7 +251,9 @@ class ShowDeviceTrackingDatabaseDetailsParser(
     @classmethod
     def parse(cls, output: str) -> ShowDeviceTrackingDatabaseDetailsResult:
         """Read the CLI output."""
-        lines = report_lines(output, f"{_VLAN_COMMAND}|{_INTERFACE_COMMAND}|{_COMMAND}")
+        lines = report_lines(
+            output, f"{_MAC_COMMAND}|{_VLAN_COMMAND}|{_INTERFACE_COMMAND}|{_COMMAND}"
+        )
         result = ShowDeviceTrackingDatabaseDetailsResult(vlans={})
         _summary(lines, result)
         if lines.take("Binding table configuration:"):
@@ -251,12 +262,14 @@ class ShowDeviceTrackingDatabaseDetailsParser(
             result["current_counters"] = _counters(lines)
         if lines.take("Binding table counters by state:"):
             result["counters_by_state"] = _counters(lines)
-        _legend(lines, result)
+        read_legend(lines, result)
         header = lines.expect(_HEADER)
         # Some rows print the unspecified marker even without a Session ID heading.
         session = r"\S+" if "Session ID" in header[0] else r"\(unspecified\)"
         pattern = _ROW + rf"(?:\s+(?P<session_id>{session}))?" + _POLICY
         while lines.next_line:
+            if read_mac_summary(lines, result):
+                continue
             _binding(result, _binding_row(lines, pattern))
         if not result["vlans"]:
             raise ValueError("Missing detailed bindings")

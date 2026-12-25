@@ -12,13 +12,21 @@ from muninn.parsers.iosxe.show_device_tracking_database import (
 from muninn.schema import SchemaDoc
 
 
+class MacSummaryModel(MuninnModel):
+    """Binding counts for the requested MAC on one VLAN."""
+
+    mac_address: str
+    entries: int | None = None
+    dynamic: int | None = None
+
+
 class BindingModel(MuninnModel):
     """One observation of a network layer address."""
 
     code: str
     link_layer_address: str
     interface: str
-    age: str
+    age: str | None = None
     preference_level: str | None = None
     state: str | None = None
     time_left: str | None = None
@@ -27,6 +35,9 @@ class BindingModel(MuninnModel):
 class ShowDeviceTrackingDatabaseModel(MuninnModel):
     """Table totals and ordered observations by VLAN and address."""
 
+    mac_summaries: (
+        dict[Annotated[str, SchemaDoc(text="VLAN ID.")], MacSummaryModel] | None
+    ) = None
     codes: (
         dict[
             Annotated[str, SchemaDoc(text="Binding source code from the legend.")], str

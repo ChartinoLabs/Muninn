@@ -12,6 +12,22 @@ from muninn.parsers.iosxe.show_device_tracking_database_details import (
 from muninn.schema import SchemaDoc
 
 
+class MacSummaryModel(MuninnModel):
+    """Binding counts for the requested MAC on one VLAN."""
+
+    mac_address: str
+    entries: int | None = None
+    dynamic: int | None = None
+
+
+class TransactionModel(MuninnModel):
+    """MAC and port associated with one TID."""
+
+    vlan: int | None = None
+    mac_address: str
+    interface: str
+
+
 class DetailedBindingModel(MuninnModel):
     """A binding with port mode, primary VLAN, and policy details."""
 
@@ -36,6 +52,21 @@ class DetailedBindingModel(MuninnModel):
 class ShowDeviceTrackingDatabaseDetailsModel(MuninnModel):
     """Binding table settings, counters, and VLAN observations."""
 
+    mac_summaries: (
+        dict[Annotated[str, SchemaDoc(text="VLAN ID.")], MacSummaryModel] | None
+    ) = None
+    codes: (
+        dict[
+            Annotated[str, SchemaDoc(text="Binding source code from the legend.")], str
+        ]
+        | None
+    ) = None
+    preference_flags: (
+        dict[
+            Annotated[str, SchemaDoc(text="Preference level flag in hexadecimal.")], str
+        ]
+        | None
+    ) = None
     interface: str | None = None
     vlan: int | None = None
     entries: int | None = None
@@ -55,15 +86,10 @@ class ShowDeviceTrackingDatabaseDetailsModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="Binding state or the printed total.")], int]
         | None
     ) = None
-    codes: (
+    transactions: (
         dict[
-            Annotated[str, SchemaDoc(text="Binding source code from the legend.")], str
-        ]
-        | None
-    ) = None
-    preference_flags: (
-        dict[
-            Annotated[str, SchemaDoc(text="Preference level flag in hexadecimal.")], str
+            Annotated[str, SchemaDoc(text="Transaction ID from the TID column.")],
+            TransactionModel,
         ]
         | None
     ) = None
