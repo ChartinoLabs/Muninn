@@ -1,0 +1,145 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 proposal",
+  "schema": {
+    "name": "ShowCryptoIkev2ProposalResult",
+    "fields": {
+      "proposals": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IKEv2 proposal name.",
+          "value": {
+            "name": "Proposal",
+            "fields": {
+              "encryption": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "integrity": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "prf": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "dh_groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "pqc_key_exchange": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default and named proposals with ordered DH groups",
+      "input": "IKEv2 proposal: default\n     Encryption : AES-CBC-256\n     Integrity  : SHA512 SHA384\n     PRF        : SHA512 SHA384\n     DH Group   : DH_GROUP_256_ECP/Group 19 DH_GROUP_2048_MODP/Group 14 DH_GROUP_521_ECP/Group 21 DH_GROUP_1536_MODP/Group 5\nIKEv2 proposal: ikev2proposal\n     Encryption : AES-CBC-128\n     Integrity  : SHA96\n     PRF        : SHA1\n     DH Group   : DH_GROUP_4096_MODP/Group 16\n\n",
+      "expected": {
+        "proposals": {
+          "default": {
+            "encryption": [
+              "AES-CBC-256"
+            ],
+            "integrity": [
+              "SHA512",
+              "SHA384"
+            ],
+            "prf": [
+              "SHA512",
+              "SHA384"
+            ],
+            "dh_groups": [
+              "DH_GROUP_256_ECP/Group 19",
+              "DH_GROUP_2048_MODP/Group 14",
+              "DH_GROUP_521_ECP/Group 21",
+              "DH_GROUP_1536_MODP/Group 5"
+            ]
+          },
+          "ikev2proposal": {
+            "encryption": [
+              "AES-CBC-128"
+            ],
+            "integrity": [
+              "SHA96"
+            ],
+            "prf": [
+              "SHA1"
+            ],
+            "dh_groups": [
+              "DH_GROUP_4096_MODP/Group 16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "IKEv2 proposals with optional PQC key exchange",
+      "input": " IKEv2 proposal: default \n     Encryption : AES-CBC-256\n     Integrity  : SHA512 SHA384\n     PRF        : SHA512 SHA384\n     DH Group   : DH_GROUP_256_ECP/Group 19 DH_GROUP_2048_MODP/Group 14 DH_GROUP_521_ECP/Group 21\n     PQC Key Exchange: ML-KEM-768 ML-KEM-1024 Optional\n IKEv2 proposal: ikev2proposal\n     Encryption : AES-CBC-256\n     Integrity  : SHA512\n     PRF        : SHA512\n     DH Group   : DH_GROUP_521_ECP/Group 21\n     PQC Key Exchange: ML-KEM-1024 Optional",
+      "expected": {
+        "proposals": {
+          "default": {
+            "encryption": [
+              "AES-CBC-256"
+            ],
+            "integrity": [
+              "SHA512",
+              "SHA384"
+            ],
+            "prf": [
+              "SHA512",
+              "SHA384"
+            ],
+            "dh_groups": [
+              "DH_GROUP_256_ECP/Group 19",
+              "DH_GROUP_2048_MODP/Group 14",
+              "DH_GROUP_521_ECP/Group 21"
+            ],
+            "pqc_key_exchange": "ML-KEM-768 ML-KEM-1024 Optional"
+          },
+          "ikev2proposal": {
+            "encryption": [
+              "AES-CBC-256"
+            ],
+            "integrity": [
+              "SHA512"
+            ],
+            "prf": [
+              "SHA512"
+            ],
+            "dh_groups": [
+              "DH_GROUP_521_ECP/Group 21"
+            ],
+            "pqc_key_exchange": "ML-KEM-1024 Optional"
+          }
+        }
+      }
+    }
+  ]
+}

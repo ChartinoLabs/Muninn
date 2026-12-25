@@ -1,0 +1,93 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip dhcp relay address",
+  "schema": {
+    "name": "ShowIpDhcpRelayAddressResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "RelayInterfaces",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Relay addresses with both named and blank VRF columns.",
+      "input": " Interface        Relay Address     VRF Name\n -------------    -------------     --------\n\n Vlan100           10.40.15.152      my_vrf\n Vlan100           10.40.10.162\n Vlan200           10.40.15.152\n Vlan200           10.40.10.162\n Ethernet1         10.40.15.152\n Ethernet1         10.40.10.162      my_vrf2\n Ethernet1/1       10.40.15.152\n Ethernet1/1       10.40.10.162\n Ethernet1/1.1     10.40.15.152\n Ethernet1/1.1     10.40.10.162",
+      "expected": {
+        "vrfs": {
+          "my_vrf": {
+            "interfaces": {
+              "Vlan100": [
+                "10.40.15.152"
+              ]
+            }
+          },
+          "my_vrf2": {
+            "interfaces": {
+              "Ethernet1": [
+                "10.40.10.162"
+              ]
+            }
+          }
+        },
+        "interfaces": {
+          "Vlan100": [
+            "10.40.10.162"
+          ],
+          "Vlan200": [
+            "10.40.15.152",
+            "10.40.10.162"
+          ],
+          "Ethernet1": [
+            "10.40.15.152"
+          ],
+          "Ethernet1/1": [
+            "10.40.15.152",
+            "10.40.10.162"
+          ],
+          "Ethernet1/1.1": [
+            "10.40.15.152",
+            "10.40.10.162"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show controllers optics * appsel advertised",
+  "schema": {
+    "name": "ShowControllersOpticsAppselAdvertisedResult",
+    "fields": {
+      "applications": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Application ID.",
+          "value": {
+            "name": "Application",
+            "fields": {
+              "host_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "media_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "media_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "standard": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_supported": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "power_consumption_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Advertised",
+            "fields": {
+              "applications": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Application ID.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Application"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Advertised applications across four ports",
+      "input": "sh controllers optics * appsel advertised\nMon Mar 16 20:54:53.180 UTC\n Port:    Optics0/0/0/1\n------------------------------------------------------------------------------------------------------------------------------------------\n  App-ID  |  Host-ID                        |  Media-ID                       |  Standard                 |  Host     |  Power           |\n          |                                 |                                 |                           |  Supported|  Consumption(W)  |\n------------------------------------------------------------------------------------------------------------------------------------------\n  1       |  29    ETH 400G CR8 (Ethernet T |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  2       |  49    Unknown                  |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  3       |  20    ETH 25GBASE-CR CA-25G-L  |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  4       |  48    Unknown                  |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  5       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  6       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  7       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  8       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n------------------------------------------------------------------------------------------------------------------------------------------\n\n Port:    Optics0/0/0/3\n------------------------------------------------------------------------------------------------------------------------------------------\n  App-ID  |  Host-ID                        |  Media-ID                       |  Standard                 |  Host     |  Power           |\n          |                                 |                                 |                           |  Supported|  Consumption(W)  |\n------------------------------------------------------------------------------------------------------------------------------------------\n  1       |  29    ETH 400G CR8 (Ethernet T |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  2       |  28    ETH 200GBASE-CR4 (Clause |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  3       |  27    ETH 100GBASE-CR2 (Clause |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  4       |  26    ETH 100GBASE-CR4 (Clause |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  5       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  6       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  7       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  8       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n------------------------------------------------------------------------------------------------------------------------------------------\n\n Port:    Optics0/0/0/8\n------------------------------------------------------------------------------------------------------------------------------------------\n  App-ID  |  Host-ID                        |  Media-ID                       |  Standard                 |  Host     |  Power           |\n          |                                 |                                 |                           |  Supported|  Consumption(W)  |\n------------------------------------------------------------------------------------------------------------------------------------------\n  1       |  29    ETH 400G CR8 (Ethernet T |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  2       |  49    Unknown                  |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  3       |  20    ETH 25GBASE-CR CA-25G-L  |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  4       |  48    Unknown                  |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  5       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  6       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  7       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  8       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n------------------------------------------------------------------------------------------------------------------------------------------\n\n Port:    Optics0/2/0/4\n------------------------------------------------------------------------------------------------------------------------------------------\n  App-ID  |  Host-ID                        |  Media-ID                       |  Standard                 |  Host     |  Power           |\n          |                                 |                                 |                           |  Supported|  Consumption(W)  |\n------------------------------------------------------------------------------------------------------------------------------------------\n  1       |  29    ETH 400G CR8 (Ethernet T |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  2       |  28    ETH 200GBASE-CR4 (Clause |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  3       |  27    ETH 100GBASE-CR2 (Clause |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  4       |  26    ETH 100GBASE-CR4 (Clause |  1     ETH 10GBASE-LW (Clause 5 |  ETH                      |  Yes      |  n/a             |\n  5       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  6       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  7       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n  8       |  0     Unknown                  |  0     Unknown                  |  Unknown                  |  Yes      |  n/a             |\n------------------------------------------------------------------------------------------------------------------------------------------",
+      "expected": {
+        "ports": {
+          "Optics0/0/0/1": {
+            "applications": {
+              "1": {
+                "host_id": "29",
+                "host_description": "ETH 400G CR8 (Ethernet T",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "2": {
+                "host_id": "49",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "3": {
+                "host_id": "20",
+                "host_description": "ETH 25GBASE-CR CA-25G-L",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "4": {
+                "host_id": "48",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "5": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "6": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "7": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "8": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              }
+            }
+          },
+          "Optics0/0/0/3": {
+            "applications": {
+              "1": {
+                "host_id": "29",
+                "host_description": "ETH 400G CR8 (Ethernet T",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "2": {
+                "host_id": "28",
+                "host_description": "ETH 200GBASE-CR4 (Clause",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "3": {
+                "host_id": "27",
+                "host_description": "ETH 100GBASE-CR2 (Clause",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "4": {
+                "host_id": "26",
+                "host_description": "ETH 100GBASE-CR4 (Clause",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "5": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "6": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "7": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "8": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              }
+            }
+          },
+          "Optics0/0/0/8": {
+            "applications": {
+              "1": {
+                "host_id": "29",
+                "host_description": "ETH 400G CR8 (Ethernet T",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "2": {
+                "host_id": "49",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "3": {
+                "host_id": "20",
+                "host_description": "ETH 25GBASE-CR CA-25G-L",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "4": {
+                "host_id": "48",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "5": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "6": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "7": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "8": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              }
+            }
+          },
+          "Optics0/2/0/4": {
+            "applications": {
+              "1": {
+                "host_id": "29",
+                "host_description": "ETH 400G CR8 (Ethernet T",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "2": {
+                "host_id": "28",
+                "host_description": "ETH 200GBASE-CR4 (Clause",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "3": {
+                "host_id": "27",
+                "host_description": "ETH 100GBASE-CR2 (Clause",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "4": {
+                "host_id": "26",
+                "host_description": "ETH 100GBASE-CR4 (Clause",
+                "media_id": "1",
+                "media_description": "ETH 10GBASE-LW (Clause 5",
+                "standard": "ETH",
+                "host_supported": "Yes"
+              },
+              "5": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "6": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "7": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              },
+              "8": {
+                "host_id": "0",
+                "media_id": "0",
+                "host_supported": "Yes"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

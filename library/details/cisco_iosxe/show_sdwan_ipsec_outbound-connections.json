@@ -1,0 +1,134 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan ipsec outbound-connections",
+  "schema": {
+    "name": "ShowSdwanIpsecOutboundConnectionsResult",
+    "fields": {
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Tunnel source port.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Tunnel destination port.",
+                "value": {
+                  "name": "Connection",
+                  "fields": {
+                    "spi": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tunnel_mtu": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "remote_tloc_address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "remote_tloc_color": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "authentication_used": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "key_hash": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "negotiated_encryption_algorithm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "tc_spis": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Outbound connections sharing a remote TLOC",
+      "input": "\n#show sdwan ipsec outbound-connections \nSOURCE                                  SOURCE  DEST                                    DEST                        REMOTE           REMOTE           AUTHENTICATION            NEGOTIATED                   \nIP                                      PORT    IP                                      PORT    SPI     TUNNEL MTU  TLOC ADDRESS     TLOC COLOR       USED           KEY HASH   ENCRYPTION ALGORITHM  TC SPIs\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n10.106.8.2                               12346   10.106.2.2                               12366   271     1438        10.111.0.6        biz-internet     AH_SHA1_HMAC   *****b384  AES-GCM-256           8\n10.106.8.2                               12346   10.106.3.2                               12366   271     1438        10.111.0.6        biz-internet     AH_SHA1_HMAC   *****b384  AES-GCM-256           8\n10.106.9.2                               12346   10.106.2.2                               12366   271     1438        10.111.0.6        biz-internet     AH_SHA1_HMAC   *****b384  AES-GCM-256           8\n    ",
+      "expected": {
+        "connections": {
+          "10.106.8.2": {
+            "10.106.2.2": {
+              "12346": {
+                "12366": {
+                  "spi": 271,
+                  "tunnel_mtu": 1438,
+                  "remote_tloc_address": "10.111.0.6",
+                  "remote_tloc_color": "biz-internet",
+                  "authentication_used": "AH_SHA1_HMAC",
+                  "key_hash": "*****b384",
+                  "negotiated_encryption_algorithm": "AES-GCM-256",
+                  "tc_spis": 8
+                }
+              }
+            },
+            "10.106.3.2": {
+              "12346": {
+                "12366": {
+                  "spi": 271,
+                  "tunnel_mtu": 1438,
+                  "remote_tloc_address": "10.111.0.6",
+                  "remote_tloc_color": "biz-internet",
+                  "authentication_used": "AH_SHA1_HMAC",
+                  "key_hash": "*****b384",
+                  "negotiated_encryption_algorithm": "AES-GCM-256",
+                  "tc_spis": 8
+                }
+              }
+            }
+          },
+          "10.106.9.2": {
+            "10.106.2.2": {
+              "12346": {
+                "12366": {
+                  "spi": 271,
+                  "tunnel_mtu": 1438,
+                  "remote_tloc_address": "10.111.0.6",
+                  "remote_tloc_color": "biz-internet",
+                  "authentication_used": "AH_SHA1_HMAC",
+                  "key_hash": "*****b384",
+                  "negotiated_encryption_algorithm": "AES-GCM-256",
+                  "tc_spis": 8
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

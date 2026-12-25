@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan app-route sla-class",
+  "schema": {
+    "name": "ShowSdwanAppRouteSlaClassResult",
+    "fields": {
+      "sla_classes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SLA class index.",
+          "value": {
+            "name": "SlaClass",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "loss": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "latency": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "jitter": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "app_probe_class_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "app_probe_class": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fallback_best_tunnel": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SLA class thresholds and fallback selection",
+      "input": "show sdwan app-route sla-class\nINDEX   NAME                  LOSS  LATENCY  JITTER   CLASS ID   APP PROBE CLASS       FALLBACK BEST TUNNEL\n-------------------------------------------------------------------------------------------------------------------------------------------\n0       __all_tunnels__       0     0        0        0          None                  None\n1       aarSla                3     150      50       0          None                  Latency\n",
+      "expected": {
+        "sla_classes": {
+          "0": {
+            "name": "__all_tunnels__",
+            "loss": 0,
+            "latency": 0,
+            "jitter": 0,
+            "app_probe_class_id": 0
+          },
+          "1": {
+            "name": "aarSla",
+            "loss": 3,
+            "latency": 150,
+            "jitter": 50,
+            "app_probe_class_id": 0,
+            "fallback_best_tunnel": "Latency"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,434 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 interface vrf all",
+  "schema": {
+    "name": "ShowIpv6InterfaceVrfAllResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Ipv6Interface",
+                    "fields": {
+                      "protocol_status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "link_status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "admin_status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "iod": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv6_addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "subnet": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "anycast_addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "link_local": {
+                        "type": {
+                          "name": "LinkLocal",
+                          "fields": {
+                            "address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "origin": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "virtual_addresses": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_routing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "report_link_local": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "forwarding": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_groups": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_sg_entries": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv6_mtu": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mtu_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "unicast_reverse_path_forwarding": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "load_sharing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "statistics_last_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rp_traffic": {
+                        "type": {
+                          "name": "RpTraffic",
+                          "fields": {
+                            "unicast_packets": {
+                              "type": {
+                                "name": "Counters",
+                                "fields": {
+                                  "forwarded": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "originated": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "consumed": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "unicast_bytes": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Counters"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "multicast_packets": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Counters"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "multicast_bytes": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Counters"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "ref",
+            "name": "Ipv6Interface"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Anycast addresses, empty VRFs, and repeated multicast groups.",
+      "input": "IPv6 Interface Status for VRF \"default\"\n\nIPv6 Interface Status for VRF \"management\"\n\nIPv6 Interface Status for VRF \"VRF1\"\nEthernet2/1, Interface status: protocol-up/link-up/admin-up, iod: 36\n  IPv6 address:\n\t2001:db8:1:1::1/64 [VALID]\n\t2001:db8:3:3::3/64 [VALID]\n\t2001:db8:4:4:a8aa:bbff:feff:8888/64 [VALID]\n\t2001:db8:2:2::2/64 [VALID]\n  IPv6 subnet:  2001:db8:1:1::/64\n  Anycast configured addresses:\n\t2001:db8:2:2::2/64 [VALID]\n  IPv6 link-local address: fe80::a8aa:bbff:feff:8888 (default) [VALID]\n  IPv6 virtual addresses configured: none\n  IPv6 multicast routing: disabled\n  IPv6 report link local: disabled\n  IPv6 Forwarding feature: disabled\n  IPv6 multicast groups locally joined:\n\t  ff02::1:ffbb:cccc  ff02::1:ff00:3  ff02::1:ff00:2  ff02::2\n\t  ff02::1  ff02::1:ff00:1  ff02::1:ffbb:cccc  ff02::1:ff00:0\n  IPv6 multicast (S,G) entries joined: none\n  IPv6 MTU: 1600 (using link MTU)\n  IPv6 unicast reverse path forwarding: loose allow default\n  IPv6 load sharing: none\n  IPv6 interface statistics last reset: never\n  IPv6 interface RP-traffic statistics: (forwarded/originated/consumed)\n\tUnicast packets:      0/0/0\n\tUnicast bytes:        0/0/0\n\tMulticast packets:    0/12/9\n\tMulticast bytes:      0/1144/640 ",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "interfaces": {}
+          },
+          "management": {
+            "interfaces": {}
+          },
+          "VRF1": {
+            "interfaces": {
+              "Ethernet2/1": {
+                "protocol_status": "up",
+                "link_status": "up",
+                "admin_status": "up",
+                "iod": 36,
+                "ipv6_addresses": {
+                  "2001:db8:1:1::1/64": "VALID",
+                  "2001:db8:3:3::3/64": "VALID",
+                  "2001:db8:4:4:a8aa:bbff:feff:8888/64": "VALID",
+                  "2001:db8:2:2::2/64": "VALID"
+                },
+                "subnet": "2001:db8:1:1::/64",
+                "anycast_addresses": {
+                  "2001:db8:2:2::2/64": "VALID"
+                },
+                "link_local": {
+                  "address": "fe80::a8aa:bbff:feff:8888",
+                  "origin": "default",
+                  "flags": [
+                    "VALID"
+                  ]
+                },
+                "virtual_addresses": [],
+                "multicast_routing": "disabled",
+                "report_link_local": "disabled",
+                "forwarding": "disabled",
+                "multicast_groups": [
+                  "ff02::1:ffbb:cccc",
+                  "ff02::1:ff00:3",
+                  "ff02::1:ff00:2",
+                  "ff02::2",
+                  "ff02::1",
+                  "ff02::1:ff00:1",
+                  "ff02::1:ffbb:cccc",
+                  "ff02::1:ff00:0"
+                ],
+                "multicast_sg_entries": [],
+                "ipv6_mtu": 1600,
+                "mtu_source": "using link MTU",
+                "unicast_reverse_path_forwarding": "loose allow default",
+                "statistics_last_reset": "never",
+                "rp_traffic": {
+                  "unicast_packets": {
+                    "forwarded": 0,
+                    "originated": 0,
+                    "consumed": 0
+                  },
+                  "unicast_bytes": {
+                    "forwarded": 0,
+                    "originated": 0,
+                    "consumed": 0
+                  },
+                  "multicast_packets": {
+                    "forwarded": 0,
+                    "originated": 12,
+                    "consumed": 9
+                  },
+                  "multicast_bytes": {
+                    "forwarded": 0,
+                    "originated": 1144,
+                    "consumed": 640
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VLANs without VRF headings and a noncompliant link-local address.",
+      "input": "Vlan902, Interface status: protocol-up/link-up/admin-up, iod: 923\n  IPv6 address: \n    7:11:66:1::1/64 [VALID] \n  IPv6 subnet:  7:11:66:1::/64\n  IPv6 link-local address: fe80::200:12ff:fe34:5678 (default) [VALID] \n  IPv6 virtual addresses configured: none\n  IPv6 multicast routing: disabled\n  IPv6 report link local: disabled\n  IPv6 Forwarding feature: disabled\n  IPv6 multicast groups locally joined:   \n      ff02::2  ff02::1  ff02::1:ff00:1  ff02::1:ff34:5678   \n      ff02::1:ff00:0  \n  IPv6 multicast (S,G) entries joined: none\n  IPv6 MTU: 1500 (using link MTU)\n  IPv6 unicast reverse path forwarding: none\n  IPv6 load sharing: none \n  IPv6 interface statistics last reset: never\n  IPv6 interface RP-traffic statistics: (forwarded/originated/consumed)\n    Unicast packets:      0/0/0\n    Unicast bytes:        0/0/0\n    Multicast packets:    0/3399/99323\n    Multicast bytes:      0/414438/8043228\nVlan2401, Interface status: protocol-up/link-up/admin-up, iod: 1175\n  IPv6 address: none\n  IPv6 link-local address: 0:: (default) [NONE] [Non RFC compliant]\n  IPv6 virtual addresses configured: none\n  IPv6 multicast routing: disabled\n  IPv6 report link local: disabled\n  IPv6 Forwarding feature: enabled\n  IPv6 multicast groups locally joined: none\n  IPv6 multicast (S,G) entries joined: none\n  IPv6 MTU: 1500 (using link MTU)\n  IPv6 unicast reverse path forwarding: none\n  IPv6 load sharing: none \n  IPv6 interface statistics last reset: never\n  IPv6 interface RP-traffic statistics: (forwarded/originated/consumed)\n    Unicast packets:      0/0/0\n    Unicast bytes:        0/0/0\n    Multicast packets:    0/0/0\n    Multicast bytes:      0/0/0",
+      "expected": {
+        "interfaces": {
+          "Vlan902": {
+            "protocol_status": "up",
+            "link_status": "up",
+            "admin_status": "up",
+            "iod": 923,
+            "ipv6_addresses": {
+              "7:11:66:1::1/64": "VALID"
+            },
+            "subnet": "7:11:66:1::/64",
+            "link_local": {
+              "address": "fe80::200:12ff:fe34:5678",
+              "origin": "default",
+              "flags": [
+                "VALID"
+              ]
+            },
+            "virtual_addresses": [],
+            "multicast_routing": "disabled",
+            "report_link_local": "disabled",
+            "forwarding": "disabled",
+            "multicast_groups": [
+              "ff02::2",
+              "ff02::1",
+              "ff02::1:ff00:1",
+              "ff02::1:ff34:5678",
+              "ff02::1:ff00:0"
+            ],
+            "multicast_sg_entries": [],
+            "ipv6_mtu": 1500,
+            "mtu_source": "using link MTU",
+            "statistics_last_reset": "never",
+            "rp_traffic": {
+              "unicast_packets": {
+                "forwarded": 0,
+                "originated": 0,
+                "consumed": 0
+              },
+              "unicast_bytes": {
+                "forwarded": 0,
+                "originated": 0,
+                "consumed": 0
+              },
+              "multicast_packets": {
+                "forwarded": 0,
+                "originated": 3399,
+                "consumed": 99323
+              },
+              "multicast_bytes": {
+                "forwarded": 0,
+                "originated": 414438,
+                "consumed": 8043228
+              }
+            }
+          },
+          "Vlan2401": {
+            "protocol_status": "up",
+            "link_status": "up",
+            "admin_status": "up",
+            "iod": 1175,
+            "ipv6_addresses": {},
+            "link_local": {
+              "address": "0::",
+              "origin": "default",
+              "flags": [
+                "Non RFC compliant"
+              ]
+            },
+            "virtual_addresses": [],
+            "multicast_routing": "disabled",
+            "report_link_local": "disabled",
+            "forwarding": "enabled",
+            "multicast_groups": [],
+            "multicast_sg_entries": [],
+            "ipv6_mtu": 1500,
+            "mtu_source": "using link MTU",
+            "statistics_last_reset": "never",
+            "rp_traffic": {
+              "unicast_packets": {
+                "forwarded": 0,
+                "originated": 0,
+                "consumed": 0
+              },
+              "unicast_bytes": {
+                "forwarded": 0,
+                "originated": 0,
+                "consumed": 0
+              },
+              "multicast_packets": {
+                "forwarded": 0,
+                "originated": 0,
+                "consumed": 0
+              },
+              "multicast_bytes": {
+                "forwarded": 0,
+                "originated": 0,
+                "consumed": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

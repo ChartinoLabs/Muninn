@@ -1,0 +1,93 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vrrp summary",
+  "schema": {
+    "name": "ShowVrrpSummaryResult",
+    "fields": {
+      "stats": {
+        "type": {
+          "name": "GroupStats",
+          "fields": {
+            "total_groups": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "init": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "backup": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "master": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "intf_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_mts": {
+        "type": {
+          "name": "Traffic",
+          "fields": {
+            "rx": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tx": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_packets": {
+        "type": {
+          "type": "ref",
+          "name": "Traffic"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Zero configured groups with nonzero MTS traffic.",
+      "input": "\n\nVRRP Summary\n------------\n\nTotal Number of Groups Configured: 0\n\n        Init : 0        Backup : 0      Master : 0\n\n\nNumber of VRRP enabled interfaces : 0\n\n\nTotal MTS: Rx: 38, Tx: 1\n\n\nTotal Pkts: Rx: 0, Tx: 0",
+      "expected": {
+        "intf_total": 0,
+        "total_mts": {
+          "rx": 38,
+          "tx": 1
+        },
+        "total_packets": {
+          "rx": 0,
+          "tx": 0
+        },
+        "stats": {
+          "total_groups": 0,
+          "init": 0,
+          "backup": 0,
+          "master": 0
+        }
+      }
+    }
+  ]
+}

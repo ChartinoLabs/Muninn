@@ -1,0 +1,64 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vrf all interface",
+  "schema": {
+    "name": "ShowVrfInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "VrfInterfaceEntry",
+            "fields": {
+              "vrf_name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "vrf_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "site_of_origin": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN interfaces in one VRF without a header.",
+      "input": "Vlan1199                  KVTC_TEST_SU_KLAIDA                 31  --\nVlan1999                  KVTC_TEST_SU_KLAIDA                 31  --\nVlan3959                  KVTC_TEST_SU_KLAIDA                 31  --\nVlan3960                  KVTC_TEST_SU_KLAIDA                 31  --",
+      "expected": {
+        "interfaces": {
+          "Vlan1199": {
+            "vrf_name": "KVTC_TEST_SU_KLAIDA",
+            "vrf_id": 31
+          },
+          "Vlan1999": {
+            "vrf_name": "KVTC_TEST_SU_KLAIDA",
+            "vrf_id": 31
+          },
+          "Vlan3959": {
+            "vrf_name": "KVTC_TEST_SU_KLAIDA",
+            "vrf_id": 31
+          },
+          "Vlan3960": {
+            "vrf_name": "KVTC_TEST_SU_KLAIDA",
+            "vrf_id": 31
+          }
+        }
+      }
+    }
+  ]
+}

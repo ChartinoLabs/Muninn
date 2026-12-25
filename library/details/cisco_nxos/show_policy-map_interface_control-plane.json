@@ -1,0 +1,189 @@
+{
+  "os": "cisco_nxos",
+  "command": "show policy-map interface control-plane",
+  "schema": {
+    "name": "ShowPolicyMapInterfaceControlPlaneResult",
+    "fields": {
+      "service_policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service policy direction.",
+          "value": {
+            "name": "ServicePolicy",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "class_maps": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassMap",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "set_cos": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "police_cir_kbps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "police_bc_bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "modules": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Module number.",
+                          "value": {
+                            "name": "ModuleStats",
+                            "fields": {
+                              "transmitted_packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "transmitted_bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "dropped_packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "dropped_bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "offered_rate_5_minute_bytes_per_second": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "conformed_peak_rate_bytes_per_second": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "conformed_peak_at": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "violate_rate_5_minute_bytes_per_second": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "violated_peak_rate_bytes_per_second": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Byte counters, rates, and a peak timestamp for the default class.",
+      "input": "Control Plane\n\n  Service-policy  input: copp-system-p-policy-strict\n\n    class-map class-default (match-any)\n      set cos 0\n      police cir 400 kbps , bc 32000 bytes\n      module 23 :\n        transmitted 57928 bytes;\n        5-minute offered rate 0 bytes/sec\n        conformed 23 peak-rate bytes/sec\n          at Sat Sep 05 11:17:39 2026\n\n        dropped 0 bytes;\n        5-min violate rate 0 byte/sec\n        violated 0 peak-rate byte/sec\n",
+      "expected": {
+        "service_policies": {
+          "input": {
+            "name": "copp-system-p-policy-strict",
+            "class_maps": {
+              "class-default": {
+                "match_type": "match-any",
+                "set_cos": 0,
+                "police_cir_kbps": 400,
+                "police_bc_bytes": 32000,
+                "modules": {
+                  "23": {
+                    "transmitted_bytes": 57928,
+                    "offered_rate_5_minute_bytes_per_second": 0,
+                    "conformed_peak_rate_bytes_per_second": 23,
+                    "conformed_peak_at": "Sat Sep 05 11:17:39 2026",
+                    "dropped_bytes": 0,
+                    "violate_rate_5_minute_bytes_per_second": 0,
+                    "violated_peak_rate_bytes_per_second": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Packet counters and an exception match.",
+      "input": "Control Plane\n\n  Service-policy  input: copp-system-p-policy-strict\n\n    class-map copp-system-p-class-l3uc-data (match-any)\n      match exception glean\n      set cos 1\n      police cir 800 kbps , bc 32000 bytes\n      module 1 :\n        transmitted 373977 packets;\n        dropped 0 packets;\n",
+      "expected": {
+        "service_policies": {
+          "input": {
+            "name": "copp-system-p-policy-strict",
+            "class_maps": {
+              "copp-system-p-class-l3uc-data": {
+                "match_type": "match-any",
+                "matches": [
+                  "exception glean"
+                ],
+                "set_cos": 1,
+                "police_cir_kbps": 800,
+                "police_bc_bytes": 32000,
+                "modules": {
+                  "1": {
+                    "transmitted_packets": 373977,
+                    "dropped_packets": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

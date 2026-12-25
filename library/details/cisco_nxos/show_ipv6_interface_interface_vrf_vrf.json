@@ -1,0 +1,244 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 interface <interface> vrf <vrf>",
+  "schema": {
+    "name": "ShowIpv6InterfaceVrfAllResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Ipv6Interface",
+                    "fields": {
+                      "protocol_status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "link_status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "admin_status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "iod": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv6_addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "subnet": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "anycast_addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "link_local": {
+                        "type": {
+                          "name": "LinkLocal",
+                          "fields": {
+                            "address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "origin": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "virtual_addresses": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_routing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "report_link_local": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "forwarding": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_groups": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_sg_entries": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv6_mtu": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mtu_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "unicast_reverse_path_forwarding": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "load_sharing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "statistics_last_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rp_traffic": {
+                        "type": {
+                          "name": "RpTraffic",
+                          "fields": {
+                            "unicast_packets": {
+                              "type": {
+                                "name": "Counters",
+                                "fields": {
+                                  "forwarded": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "originated": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "consumed": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "unicast_bytes": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Counters"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "multicast_packets": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Counters"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "multicast_bytes": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Counters"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "ref",
+            "name": "Ipv6Interface"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

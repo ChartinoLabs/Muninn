@@ -1,0 +1,210 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp nhs detail",
+  "schema": {
+    "name": "ShowIpNhrpNhsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Next hop server IPv4 address.",
+            "value": {
+              "name": "Server",
+              "fields": {
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nbma_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "cluster": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "requests_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "requests_failed": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "replies_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "last_reply_ago": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "current_request_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ack": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "protection_socket_requested": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "pending_registration_requests": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Pending registration request ID.",
+          "value": {
+            "name": "Registration",
+            "fields": {
+              "ret": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nhs": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NHS request counters and pending registrations across tunnels",
+      "input": "show ip nhrp nhs detail\nLegend: E=Expecting replies, R=Responding, W=Waiting, D=Dynamic\nTunnel0:\n111.0.0.100   E NBMA Address: 111.1.1.1 priority = 0 cluster = 0  req-sent 0  req-failed 0  repl-recv 0\n Current Request ID: 94\n Protection Socket Requested: FALSE\n\nTunnel100:\n100.0.0.100  RE  NBMA Address: 101.1.1.1 priority = 0 cluster = 0  req-sent 105434  req-failed 0  repl-recv 105434 (00:00:49 ago)\n Current Request ID: 35914 (Ack: 35914)\n Protection Socket Requested: FALSE\n172.16.0.1   E  priority = 0 cluster = 0  req-sent 124174  req-failed 0  repl-recv 0\n Current Request ID: 35915\n Protection Socket Requested: FALSE\n\nTunnel111:\n111.0.0.100   E  NBMA Address: 111.1.1.1 priority = 0 cluster = 0  req-sent 184399  req-failed 0  repl-recv 0\n Current Request ID: 35916\n\n\nPending Registration Requests:\nRegistration Request: Reqid 16248, Ret 64  NHS 111.0.0.100 expired (Tu111)\nRegistration Request: Reqid 57, Ret 64  NHS 172.16.0.1 expired (Tu100)\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel0": {
+            "111.0.0.100": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "E",
+              "nbma_address": "111.1.1.1",
+              "requests_sent": 0,
+              "requests_failed": 0,
+              "replies_received": 0,
+              "current_request_id": 94,
+              "protection_socket_requested": false
+            }
+          },
+          "Tunnel100": {
+            "100.0.0.100": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "RE",
+              "nbma_address": "101.1.1.1",
+              "requests_sent": 105434,
+              "requests_failed": 0,
+              "replies_received": 105434,
+              "last_reply_ago": "00:00:49",
+              "current_request_id": 35914,
+              "ack": 35914,
+              "protection_socket_requested": false
+            },
+            "172.16.0.1": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "E",
+              "requests_sent": 124174,
+              "requests_failed": 0,
+              "replies_received": 0,
+              "current_request_id": 35915,
+              "protection_socket_requested": false
+            }
+          },
+          "Tunnel111": {
+            "111.0.0.100": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "E",
+              "nbma_address": "111.1.1.1",
+              "requests_sent": 184399,
+              "requests_failed": 0,
+              "replies_received": 0,
+              "current_request_id": 35916
+            }
+          }
+        },
+        "pending_registration_requests": {
+          "16248": {
+            "ret": 64,
+            "nhs": "111.0.0.100",
+            "status": "expired",
+            "interface": "Tunnel111"
+          },
+          "57": {
+            "ret": 64,
+            "nhs": "172.16.0.1",
+            "status": "expired",
+            "interface": "Tunnel100"
+          }
+        }
+      }
+    },
+    {
+      "name": "NHS counters without additional request or socket lines",
+      "input": "Legend: E=Expecting replies, R=Responding, W=Waiting, D=Dynamic\nTunnel1:\n10.0.0.1 RE priority = 0 cluster = 0 req-sent 34560 req-failed 0 repl-recv 26580 (00:03:14 ago)",
+      "expected": {
+        "interfaces": {
+          "Tunnel1": {
+            "10.0.0.1": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "RE",
+              "requests_sent": 34560,
+              "requests_failed": 0,
+              "replies_received": 26580,
+              "last_reply_ago": "00:03:14"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

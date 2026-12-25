@@ -1,0 +1,52 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan omp tloc-paths",
+  "schema": {
+    "name": "ShowSdwanOmpTlocPathsResult",
+    "fields": {
+      "tloc_paths": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TLOC address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "TLOC transport color.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three default transport paths",
+      "input": "\n        show omp tloc-paths\n        tloc-paths entries 10.220.100.10 default ipsec\n        tloc-paths entries 10.220.100.20 default ipsec\n        tloc-paths entries 10.220.100.30 default ipsec\n    ",
+      "expected": {
+        "tloc_paths": {
+          "10.220.100.10": {
+            "default": [
+              "ipsec"
+            ]
+          },
+          "10.220.100.20": {
+            "default": [
+              "ipsec"
+            ]
+          },
+          "10.220.100.30": {
+            "default": [
+              "ipsec"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

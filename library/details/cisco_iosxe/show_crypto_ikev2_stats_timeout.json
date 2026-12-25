@@ -1,0 +1,33 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 stats timeout",
+  "schema": {
+    "name": "ShowCryptoIkev2StatsTimeoutResult",
+    "fields": {
+      "timed_out": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IKEv2 timer name.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IKEv2 timer counts with packet retransmissions",
+      "input": "-----------------------------------------\nIKEV2 TIMER                     TIMED OUT\n-----------------------------------------\nEXT SERVICE TIMER                       0\nAUTH TIMER                              0\nPACKET MAXIMUM RETRANS TIMER         7736\nDPD MAX RETRANS TIMER                   0\n",
+      "expected": {
+        "timed_out": {
+          "EXT SERVICE TIMER": 0,
+          "AUTH TIMER": 0,
+          "PACKET MAXIMUM RETRANS TIMER": 7736,
+          "DPD MAX RETRANS TIMER": 0
+        }
+      }
+    }
+  ]
+}

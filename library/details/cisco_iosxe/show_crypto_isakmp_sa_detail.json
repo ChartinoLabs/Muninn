@@ -1,0 +1,156 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto isakmp sa detail",
+  "schema": {
+    "name": "ShowCryptoIsakmpSaDetailResult",
+    "fields": {
+      "ipv4_sa": {
+        "type": {
+          "name": "Family",
+          "fields": {
+            "connections": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "ISAKMP C-id.",
+                "value": {
+                  "name": "Association",
+                  "fields": {
+                    "local": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "remote": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "encryption": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "hash": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "auth": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "dh_group": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "lifetime": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "capabilities": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "engine_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "conn_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "vrfs": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VRF name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "ISAKMP C-id.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Association"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ipv6_sa": {
+        "type": {
+          "type": "ref",
+          "name": "Family"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ISAKMP associations with and without an inside VRF and an empty IPv6 section",
+      "input": "IPv4 Crypto ISAKMP SA\n \nC-id  Local           Remote          I-VRF  Status Encr Hash   Auth DH Lifetime Cap.\n \n29609 100.0.10.2      100.13.220.2     RED      ACTIVE aes  sha    psk  16 00:01:47 D  \n       Engine-id:Conn-id =  SW:12609\n \n29493 100.0.10.2      100.12.134.2           ACTIVE aes  sha    psk  16 00:01:12 D  \n       Engine-id:Conn-id =  SW:12493\n         \nIPv6 Crypto ISAKMP SA\n\n",
+      "expected": {
+        "ipv4_sa": {
+          "vrfs": {
+            "RED": {
+              "29609": {
+                "local": "100.0.10.2",
+                "remote": "100.13.220.2",
+                "status": "ACTIVE",
+                "encryption": "aes",
+                "hash": "sha",
+                "auth": "psk",
+                "dh_group": 16,
+                "lifetime": "00:01:47",
+                "capabilities": "D",
+                "engine_id": "SW",
+                "conn_id": 12609
+              }
+            }
+          },
+          "connections": {
+            "29493": {
+              "local": "100.0.10.2",
+              "remote": "100.12.134.2",
+              "status": "ACTIVE",
+              "encryption": "aes",
+              "hash": "sha",
+              "auth": "psk",
+              "dh_group": 16,
+              "lifetime": "00:01:12",
+              "capabilities": "D",
+              "engine_id": "SW",
+              "conn_id": 12493
+            }
+          }
+        },
+        "ipv6_sa": {}
+      }
+    }
+  ]
+}

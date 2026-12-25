@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 policy",
+  "schema": {
+    "name": "ShowCryptoIkev2PolicyResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IKEv2 policy name.",
+          "value": {
+            "name": "Policy",
+            "fields": {
+              "match_fvrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "match_address_local": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "proposals": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default and named IKEv2 policies with different FVRF matches",
+      "input": " IKEv2 policy : default\n      Match fvrf : any\n      Match address local : any\n      Proposal    : default\n\n IKEv2 policy : ikev2policy\n      Match fvrf  : global\n      Match address local : any\n      Proposal    : ikev2proposal\n\n",
+      "expected": {
+        "policies": {
+          "default": {
+            "match_fvrf": "any",
+            "match_address_local": "any",
+            "proposals": [
+              "default"
+            ]
+          },
+          "ikev2policy": {
+            "match_fvrf": "global",
+            "match_address_local": "any",
+            "proposals": [
+              "ikev2proposal"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "os": "cisco_nxos",
+  "command": "show port-channel database",
+  "schema": {
+    "name": "ShowPortChannelDatabaseResult",
+    "fields": {
+      "port_channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PortChannel",
+            "fields": {
+              "last_membership_update": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports_total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ports_up": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "first_operational_port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "age": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_since_last_bundle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_bundled_member": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_since_last_unbundle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_unbundled_member": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "mode": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "marker": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and passive members with bundle and unbundle history.",
+      "input": "\nport-channel1\n    Last membership update is successful\n    2 ports in total, 2 ports up\n    First operational port is Ethernet1/1\n    Age of the port-channel is 0d:02h:31m:22s\n    Time since last bundle is 0d:02h:28m:30s\n    Last bundled member is Ethernet1/2\n    Ports:   Ethernet1/1     [active ] [up] *\n             Ethernet1/2     [active ] [up]\n\nport-channel2\n    Last membership update is successful\n    3 ports in total, 2 ports up\n    First operational port is Ethernet1/4\n    Age of the port-channel is 0d:02h:27m:37s\n    Time since last bundle is 0d:00h:12m:50s\n    Last bundled member is Ethernet1/5\n    Time since last unbundle is 0d:00h:14m:05s\n    Last unbundled member is Ethernet1/5\n    Ports:   Ethernet1/3     [passive] [up]\n             Ethernet1/4     [passive] [up] *\n             Ethernet1/5     [passive] [hot-standy]\n",
+      "expected": {
+        "port_channels": {
+          "Port-channel1": {
+            "last_membership_update": "successful",
+            "ports_total": 2,
+            "ports_up": 2,
+            "first_operational_port": "Ethernet1/1",
+            "age": "0d:02h:31m:22s",
+            "time_since_last_bundle": "0d:02h:28m:30s",
+            "last_bundled_member": "Ethernet1/2",
+            "members": {
+              "Ethernet1/1": {
+                "mode": "active",
+                "status": "up",
+                "marker": "*"
+              },
+              "Ethernet1/2": {
+                "mode": "active",
+                "status": "up"
+              }
+            }
+          },
+          "Port-channel2": {
+            "last_membership_update": "successful",
+            "ports_total": 3,
+            "ports_up": 2,
+            "first_operational_port": "Ethernet1/4",
+            "age": "0d:02h:27m:37s",
+            "time_since_last_bundle": "0d:00h:12m:50s",
+            "last_bundled_member": "Ethernet1/5",
+            "time_since_last_unbundle": "0d:00h:14m:05s",
+            "last_unbundled_member": "Ethernet1/5",
+            "members": {
+              "Ethernet1/3": {
+                "mode": "passive",
+                "status": "up"
+              },
+              "Ethernet1/4": {
+                "mode": "passive",
+                "status": "up",
+                "marker": "*"
+              },
+              "Ethernet1/5": {
+                "mode": "passive",
+                "status": "hot-standy"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Static and active members with uneven indentation and a command echo.",
+      "input": "show port-channel database\nport-channel10\n    Last membership update is successful\n    2 ports in total, 2 ports up\n    First operational port is Ethernet1/26\n    Age of the port-channel is 0d:00h:13m:14s\n    Time since last bundle is 0d:00h:13m:10s\n    Last bundled member is Ethernet1/26\n    Ports:   Ethernet1/25    [on] [up]\n             Ethernet1/26    [on] [up] *\n\nport-channel100\n    Last membership update is successful\n    1 ports in total, 1 ports up\n    First operational port is Ethernet1/5\n    Age of the port-channel is 0d:00h:12m:30s\n    Time since last bundle is 0d:00h:12m:30s\n   Last bundled member is Ethernet1/5\n    Ports:   Ethernet1/5     [active ] [up] *\n\nport-channel200\n    Last membership update is successful\n    1 ports in total, 1 ports up\n    First operational port is Ethernet1/6\n    Age of the port-channel is 0d:00h:12m:25s\n    Time since last bundle is 0d:00h:12m:25s\n    Last bundled member is Ethernet1/6\n    Ports:   Ethernet1/6     [active ] [up] *\n",
+      "expected": {
+        "port_channels": {
+          "Port-channel10": {
+            "last_membership_update": "successful",
+            "ports_total": 2,
+            "ports_up": 2,
+            "first_operational_port": "Ethernet1/26",
+            "age": "0d:00h:13m:14s",
+            "time_since_last_bundle": "0d:00h:13m:10s",
+            "last_bundled_member": "Ethernet1/26",
+            "members": {
+              "Ethernet1/25": {
+                "mode": "on",
+                "status": "up"
+              },
+              "Ethernet1/26": {
+                "mode": "on",
+                "status": "up",
+                "marker": "*"
+              }
+            }
+          },
+          "Port-channel100": {
+            "last_membership_update": "successful",
+            "ports_total": 1,
+            "ports_up": 1,
+            "first_operational_port": "Ethernet1/5",
+            "age": "0d:00h:12m:30s",
+            "time_since_last_bundle": "0d:00h:12m:30s",
+            "last_bundled_member": "Ethernet1/5",
+            "members": {
+              "Ethernet1/5": {
+                "mode": "active",
+                "status": "up",
+                "marker": "*"
+              }
+            }
+          },
+          "Port-channel200": {
+            "last_membership_update": "successful",
+            "ports_total": 1,
+            "ports_up": 1,
+            "first_operational_port": "Ethernet1/6",
+            "age": "0d:00h:12m:25s",
+            "time_since_last_bundle": "0d:00h:12m:25s",
+            "last_bundled_member": "Ethernet1/6",
+            "members": {
+              "Ethernet1/6": {
+                "mode": "active",
+                "status": "up",
+                "marker": "*"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

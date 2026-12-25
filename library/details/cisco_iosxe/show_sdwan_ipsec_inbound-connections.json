@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan ipsec inbound-connections",
+  "schema": {
+    "name": "ShowSdwanIpsecInboundConnectionsResult",
+    "fields": {
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Tunnel source port.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Tunnel destination port.",
+                "value": {
+                  "name": "Connection",
+                  "fields": {
+                    "remote_tloc_address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "remote_tloc_color": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_tloc_address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_tloc_color": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "negotiated_encryption_algorithm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "tc_spis": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inbound connection with local and remote TLOCs",
+      "input": "\n#show sdwan ipsec inbound-connections \nSOURCE                                  SOURCE  DEST                                    DEST    REMOTE           REMOTE           LOCAL            LOCAL            NEGOTIATED                   \nIP                                      PORT    IP                                      PORT    TLOC ADDRESS     TLOC COLOR       TLOC ADDRESS     TLOC COLOR       ENCRYPTION ALGORITHM  TC SPIs\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n10.106.2.2                               12366   10.106.8.2                               12346   10.111.0.6        biz-internet     10.111.0.9        biz-internet     AES-GCM-256           8      \n    ",
+      "expected": {
+        "connections": {
+          "10.106.2.2": {
+            "10.106.8.2": {
+              "12366": {
+                "12346": {
+                  "remote_tloc_address": "10.111.0.6",
+                  "remote_tloc_color": "biz-internet",
+                  "local_tloc_address": "10.111.0.9",
+                  "local_tloc_color": "biz-internet",
+                  "negotiated_encryption_algorithm": "AES-GCM-256",
+                  "tc_spis": 8
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

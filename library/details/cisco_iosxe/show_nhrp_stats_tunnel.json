@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nhrp stats <tunnel>",
+  "schema": {
+    "name": "ShowNhrpStatsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Statistics",
+            "fields": {
+              "sections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Statistics heading, including Stats.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Event direction code, S for sent or R for received.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Event name as printed after the direction code.",
+                      "value": {
+                        "name": "Event",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "errors": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Statistics heading, including Stats.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Event direction code, S for sent or R for received.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Event name as printed after the direction code.",
+              "value": {
+                "type": "ref",
+                "name": "Event"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

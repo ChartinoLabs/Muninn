@@ -1,0 +1,186 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vdc detail",
+  "schema": {
+    "name": "ShowVdcDetailResult",
+    "fields": {
+      "switchwide_mode": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "vdcs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual device context ID.",
+          "value": {
+            "name": "VdcDetail",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ha_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dual_sup_ha_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "boot_order": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_share": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_share_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "create_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reload_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "restart_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "restart_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "supported_linecards": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three VDCs with HA policies and CPU shares.",
+      "input": "\n\nSwitchwide mode is m1 f1 m1xl f2 m2xl f2e f3 m3\n\nvdc id: 1\nvdc name: PE1\nvdc state: active\nvdc mac address: 84:78:ac:ff:e0:1c\nvdc ha policy: RELOAD\nvdc dual-sup ha policy: SWITCHOVER\nvdc boot Order: 1\nCPU Share: 5\nCPU Share Percentage: 33%\nvdc create time: Fri Apr 28 03:36:26 2017\nvdc reload count: 0\nvdc uptime: 0 day(s), 10 hour(s), 35 minute(s), 47 second(s)\nvdc restart count: 1\nvdc restart time: Fri Apr 28 03:36:26 2017\nvdc type: Ethernet\nvdc supported linecards: f3\n\nvdc id: 2\nvdc name: PE2\nvdc state: active\nvdc mac address: 84:78:ac:ff:e0:1d\nvdc ha policy: RESTART\nvdc dual-sup ha policy: SWITCHOVER\nvdc boot Order: 1\nCPU Share: 5\nCPU Share Percentage: 33%\nvdc create time: Fri Apr 28 03:48:01 2017\nvdc reload count: 0\nvdc uptime: 0 day(s), 10 hour(s), 25 minute(s), 2 second(s)\nvdc restart count: 1\nvdc restart time: Fri Apr 28 03:48:01 2017\nvdc type: Ethernet\nvdc supported linecards: f3\n\nvdc id: 3\nvdc name: CORE\nvdc state: active\nvdc mac address: 84:78:ac:ff:e0:1e\nvdc ha policy: RESTART\nvdc dual-sup ha policy: SWITCHOVER\nvdc boot Order: 1\nCPU Share: 5\nCPU Share Percentage: 33%\nvdc create time: Fri Apr 28 03:49:33 2017\nvdc reload count: 0\nvdc uptime: 0 day(s), 10 hour(s), 23 minute(s), 39 second(s)\nvdc restart count: 1\nvdc restart time: Fri Apr 28 03:49:33 2017\nvdc type: Ethernet\nvdc supported linecards: f3\n\n",
+      "expected": {
+        "switchwide_mode": [
+          "m1",
+          "f1",
+          "m1xl",
+          "f2",
+          "m2xl",
+          "f2e",
+          "f3",
+          "m3"
+        ],
+        "vdcs": {
+          "1": {
+            "name": "PE1",
+            "state": "active",
+            "mac_address": "84:78:ac:ff:e0:1c",
+            "ha_policy": "RELOAD",
+            "dual_sup_ha_policy": "SWITCHOVER",
+            "boot_order": 1,
+            "cpu_share": 5,
+            "cpu_share_percent": 33,
+            "create_time": "Fri Apr 28 03:36:26 2017",
+            "reload_count": 0,
+            "uptime": "0 day(s), 10 hour(s), 35 minute(s), 47 second(s)",
+            "restart_count": 1,
+            "restart_time": "Fri Apr 28 03:36:26 2017",
+            "type": "Ethernet",
+            "supported_linecards": [
+              "f3"
+            ]
+          },
+          "2": {
+            "name": "PE2",
+            "state": "active",
+            "mac_address": "84:78:ac:ff:e0:1d",
+            "ha_policy": "RESTART",
+            "dual_sup_ha_policy": "SWITCHOVER",
+            "boot_order": 1,
+            "cpu_share": 5,
+            "cpu_share_percent": 33,
+            "create_time": "Fri Apr 28 03:48:01 2017",
+            "reload_count": 0,
+            "uptime": "0 day(s), 10 hour(s), 25 minute(s), 2 second(s)",
+            "restart_count": 1,
+            "restart_time": "Fri Apr 28 03:48:01 2017",
+            "type": "Ethernet",
+            "supported_linecards": [
+              "f3"
+            ]
+          },
+          "3": {
+            "name": "CORE",
+            "state": "active",
+            "mac_address": "84:78:ac:ff:e0:1e",
+            "ha_policy": "RESTART",
+            "dual_sup_ha_policy": "SWITCHOVER",
+            "boot_order": 1,
+            "cpu_share": 5,
+            "cpu_share_percent": 33,
+            "create_time": "Fri Apr 28 03:49:33 2017",
+            "reload_count": 0,
+            "uptime": "0 day(s), 10 hour(s), 23 minute(s), 39 second(s)",
+            "restart_count": 1,
+            "restart_time": "Fri Apr 28 03:49:33 2017",
+            "type": "Ethernet",
+            "supported_linecards": [
+              "f3"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

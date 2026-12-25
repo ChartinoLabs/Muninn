@@ -1,0 +1,58 @@
+{
+  "os": "cisco_nxos",
+  "command": "show lldp all",
+  "schema": {
+    "name": "ShowLldpAllResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "LldpInterface",
+            "fields": {
+              "tx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dcbx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLDP and DCBX settings on Ethernet and management interfaces.",
+      "input": "\nInterface Information: Eth1/64 Enable (tx/rx/dcbx): Y/Y/Y\nInterface Information: mgmt0 Enable (tx/rx/dcbx): Y/Y/N\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/64": {
+            "tx": "Y",
+            "rx": "Y",
+            "dcbx": "Y"
+          },
+          "mgmt0": {
+            "tx": "Y",
+            "rx": "Y",
+            "dcbx": "N"
+          }
+        }
+      }
+    }
+  ]
+}

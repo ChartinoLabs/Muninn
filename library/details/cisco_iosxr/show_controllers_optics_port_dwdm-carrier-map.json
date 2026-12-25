@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show controllers optics <port> dwdm-carrier-map",
+  "schema": {
+    "name": "ShowControllersOpticsDwdmCarrierMapResult",
+    "fields": {
+      "band": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "msa_itu_channel_range_supported": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MSA ITU channel number.",
+          "value": {
+            "name": "Carrier",
+            "fields": {
+              "g_694_1_channel_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "frequency_thz": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "wavelength_nm": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "CarrierMap",
+            "fields": {
+              "band": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "msa_itu_channel_range_supported": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "channels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "MSA ITU channel number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Carrier"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

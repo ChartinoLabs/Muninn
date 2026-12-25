@@ -1,0 +1,434 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp stats",
+  "schema": {
+    "name": "ShowNhrpStatsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Statistics",
+            "fields": {
+              "sections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Statistics heading, including Stats.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Event direction code, S for sent or R for received.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Event name as printed after the direction code.",
+                      "value": {
+                        "name": "Event",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "errors": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Statistics heading, including Stats.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Event direction code, S for sent or R for received.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Event name as printed after the direction code.",
+              "value": {
+                "type": "ref",
+                "name": "Event"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sent and received NHRP events by tunnel",
+      "input": "Codes: T - Transport, O - Overlay, EP - End Point\n       TP - Tunnel Protection, VA - Virtual Access\n       [S] - Sent from NHRP, [R] - Received by NHRP\n       [number] - Error associated with an event\nTunnel100\n\n Interface State Event Stats:\n        [R]UP                         : 2[0]    [R]Down                       : 0[0]\n        [R]Deleted                    : 0[0]\n\n Tunnel Stats:\n        [S]End Point Addition         : 252[0]  [S]End Point Deletion         : 152[0]\n\n Tunnel Protection Stats:\n        [S]Create TP socket           : 0[0]    [S]Del TP socket              : 0[0]\n        [S]Create VA                  : 0[0]    [S]Del VA                     : 0[0]\n        [R]UP                         : 42[0]   [R]Down                       : 19[0]\n        [S]Reset Socket               : 0[0]\n\n Tunnel QoS Stats:\n        [S]QoS APPLY                  : 0[0]    [S]QoS Remove                 : 0[0]\n\n RIB Events Stats:\n        [S]Add Route                  : 76[0]   [S]Del Route                  : 76[0]\n        [S]Add NHO                    : 0[0]    [S]Del NHO                    : 0[0]\n        [S]Rwatch w/o route           : 0[0]    [R]Route Evicted              : 0[0]\n\n MPLS Stats:\n        [S]Label Alloc                : 0[0]    [S]Label Release              : 0[0]\n        [S]MPLS IP Key Bind           : 0[0]    [S]MPLS VPN Key Bind          : 0[0]\n\n BFD Stats:\n        [S]Client Create              : 0[0]    [S]Client Destroy             : 0[0]\n        [R]Session Down               : 0[0]    [R]Session Up                 : 0[0]\n\n BGP Stats:\n        [S]Route Export               : 0[0]    [S]Route Withdrawal           : 0[0]\n        [S]Route Import               : 0[0]    [R]Imported Route Changed     : 0[0]\n\nTunnel111\n\n Interface State Event Stats:\n        [R]UP                         : 3[0]    [R]Down                       : 4[0]\n        [R]Deleted                    : 0[0]\n\n Tunnel Stats:\n        [S]End Point Addition         : 8[0]    [S]End Point Deletion         : 2[0]\n\n Tunnel Protection Stats:\n        [S]Create TP socket           : 0[0]    [S]Del TP socket              : 0[0]\n        [S]Create VA                  : 0[0]    [S]Del VA                     : 0[0]\n        [R]UP                         : 0[0]    [R]Down                       : 0[0]\n        [S]Reset Socket               : 0[0]\n\n Tunnel QoS Stats:\n        [S]QoS APPLY                  : 0[0]    [S]QoS Remove                 : 0[0]\n\n RIB Events Stats:\n        [S]Add Route                  : 0[0]    [S]Del Route                  : 0[0]\n        [S]Add NHO                    : 0[0]    [S]Del NHO                    : 0[0]\n        [S]Rwatch w/o route           : 0[0]    [R]Route Evicted              : 0[0]\n\n MPLS Stats:\n        [S]Label Alloc                : 0[0]    [S]Label Release              : 0[0]\n        [S]MPLS IP Key Bind           : 0[0]    [S]MPLS VPN Key Bind          : 0[0]\n\n BFD Stats:\n        [S]Client Create              : 0[0]    [S]Client Destroy             : 0[0]\n        [R]Session Down               : 0[0]    [R]Session Up                 : 0[0]\n\n BGP Stats:\n        [S]Route Export               : 0[0]    [S]Route Withdrawal           : 0[0]\n        [S]Route Import               : 0[0]    [R]Imported Route Changed     : 0[0]\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel100": {
+            "sections": {
+              "Interface State Event Stats": {
+                "R": {
+                  "UP": {
+                    "count": 2,
+                    "errors": 0
+                  },
+                  "Down": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Deleted": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "Tunnel Stats": {
+                "S": {
+                  "End Point Addition": {
+                    "count": 252,
+                    "errors": 0
+                  },
+                  "End Point Deletion": {
+                    "count": 152,
+                    "errors": 0
+                  }
+                }
+              },
+              "Tunnel Protection Stats": {
+                "S": {
+                  "Create TP socket": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del TP socket": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Create VA": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del VA": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Reset Socket": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "UP": {
+                    "count": 42,
+                    "errors": 0
+                  },
+                  "Down": {
+                    "count": 19,
+                    "errors": 0
+                  }
+                }
+              },
+              "Tunnel QoS Stats": {
+                "S": {
+                  "QoS APPLY": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "QoS Remove": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "RIB Events Stats": {
+                "S": {
+                  "Add Route": {
+                    "count": 76,
+                    "errors": 0
+                  },
+                  "Del Route": {
+                    "count": 76,
+                    "errors": 0
+                  },
+                  "Add NHO": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del NHO": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Rwatch w/o route": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "Route Evicted": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "MPLS Stats": {
+                "S": {
+                  "Label Alloc": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Label Release": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "MPLS IP Key Bind": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "MPLS VPN Key Bind": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "BFD Stats": {
+                "S": {
+                  "Client Create": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Client Destroy": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "Session Down": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Session Up": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "BGP Stats": {
+                "S": {
+                  "Route Export": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Route Withdrawal": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Route Import": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "Imported Route Changed": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              }
+            }
+          },
+          "Tunnel111": {
+            "sections": {
+              "Interface State Event Stats": {
+                "R": {
+                  "UP": {
+                    "count": 3,
+                    "errors": 0
+                  },
+                  "Down": {
+                    "count": 4,
+                    "errors": 0
+                  },
+                  "Deleted": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "Tunnel Stats": {
+                "S": {
+                  "End Point Addition": {
+                    "count": 8,
+                    "errors": 0
+                  },
+                  "End Point Deletion": {
+                    "count": 2,
+                    "errors": 0
+                  }
+                }
+              },
+              "Tunnel Protection Stats": {
+                "S": {
+                  "Create TP socket": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del TP socket": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Create VA": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del VA": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Reset Socket": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "UP": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Down": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "Tunnel QoS Stats": {
+                "S": {
+                  "QoS APPLY": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "QoS Remove": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "RIB Events Stats": {
+                "S": {
+                  "Add Route": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del Route": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Add NHO": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Del NHO": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Rwatch w/o route": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "Route Evicted": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "MPLS Stats": {
+                "S": {
+                  "Label Alloc": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Label Release": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "MPLS IP Key Bind": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "MPLS VPN Key Bind": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "BFD Stats": {
+                "S": {
+                  "Client Create": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Client Destroy": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "Session Down": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Session Up": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              },
+              "BGP Stats": {
+                "S": {
+                  "Route Export": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Route Withdrawal": {
+                    "count": 0,
+                    "errors": 0
+                  },
+                  "Route Import": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                },
+                "R": {
+                  "Imported Route Changed": {
+                    "count": 0,
+                    "errors": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

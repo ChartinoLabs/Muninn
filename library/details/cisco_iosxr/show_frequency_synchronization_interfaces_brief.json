@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show frequency synchronization interfaces brief",
+  "schema": {
+    "name": "ShowFrequencySynchronizationInterfacesBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "received_ql": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "used_ql": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sent_ql": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "output_driven_by": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Frequency synchronization with an internal clock",
+      "input": "Flags:  > - Up                D - Down              S - Assigned for selection\n        d - SSM Disabled      x - Peer timed out    i - Init state\n        s - Output squelched\nFl   Interface                QLrcv QLuse Pri QLsnd Output driven by\n==== ======================== ===== ===== === ===== ========================\n>S   TenGigE0/0/0/1/0         PRC   PRC   100 PRC   Internal0 [0/RP0/CPU0]  \n>S   TenGigE0/0/0/1/1         PRC   PRC   100 PRC   Internal0 [0/RP0/CPU0]  ",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet0/0/0/1/0": {
+            "flags": ">S",
+            "received_ql": "PRC",
+            "used_ql": "PRC",
+            "priority": 100,
+            "sent_ql": "PRC",
+            "output_driven_by": "Internal0",
+            "source_location": "0/RP0/CPU0"
+          },
+          "TenGigabitEthernet0/0/0/1/1": {
+            "flags": ">S",
+            "received_ql": "PRC",
+            "used_ql": "PRC",
+            "priority": 100,
+            "sent_ql": "PRC",
+            "output_driven_by": "Internal0",
+            "source_location": "0/RP0/CPU0"
+          }
+        }
+      }
+    }
+  ]
+}

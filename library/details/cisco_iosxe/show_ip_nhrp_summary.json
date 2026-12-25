@@ -1,0 +1,217 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp summary",
+  "schema": {
+    "name": "ShowIpNhrpSummaryResult",
+    "fields": {
+      "entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "incomplete": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "remote": {
+        "type": {
+          "name": "RemoteCounts",
+          "fields": {
+            "entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "static": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dynamic": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "incomplete": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lfib": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "nhop": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bfd": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "default": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "temporary": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "route": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "rib": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "h": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "nho": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bgp": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "local": {
+        "type": {
+          "name": "LocalCounts",
+          "fields": {
+            "entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "static": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dynamic": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "incomplete": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lfib": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NHRP cache with zero entries",
+      "input": "IP NHRP cache 0 entries, 0 bytes\n    0 static   0 dynamic    0 incomplete\n0 Remote\n    0 static   0 dynamic    0 incomplete\n    0 nhop     0 bfd\n    0 default  0 temporary\n    0 route\n        0 rib (0 H    0 nho)\n        0 bgp\n    0 lfib\n0 Local\n    0 static   0 dynamic    0 incomplete\n    0 lfib\n\n",
+      "expected": {
+        "entries": 0,
+        "bytes": 0,
+        "static": 0,
+        "dynamic": 0,
+        "incomplete": 0,
+        "remote": {
+          "entries": 0,
+          "static": 0,
+          "dynamic": 0,
+          "incomplete": 0,
+          "nhop": 0,
+          "bfd": 0,
+          "default": 0,
+          "temporary": 0,
+          "route": 0,
+          "rib": 0,
+          "h": 0,
+          "nho": 0,
+          "bgp": 0,
+          "lfib": 0
+        },
+        "local": {
+          "entries": 0,
+          "static": 0,
+          "dynamic": 0,
+          "incomplete": 0,
+          "lfib": 0
+        }
+      }
+    },
+    {
+      "name": "NHRP cache with one dynamic remote entry",
+      "input": "IP NHRP cache 1 entry, 784 bytes\n    0 static   1 dynamic    0 incomplete\n1 Remote\n    0 static   1 dynamic    0 incomplete\n    1 nhop     0 bfd\n    0 default  0 temporary\n    0 route\n        0 rib (0 H    0 nho)\n        0 bgp\n    0 lfib\n0 Local\n    0 static   0 dynamic    0 incomplete\n    0 lfib",
+      "expected": {
+        "entries": 1,
+        "bytes": 784,
+        "static": 0,
+        "dynamic": 1,
+        "incomplete": 0,
+        "remote": {
+          "entries": 1,
+          "static": 0,
+          "dynamic": 1,
+          "incomplete": 0,
+          "nhop": 1,
+          "bfd": 0,
+          "default": 0,
+          "temporary": 0,
+          "route": 0,
+          "rib": 0,
+          "h": 0,
+          "nho": 0,
+          "bgp": 0,
+          "lfib": 0
+        },
+        "local": {
+          "entries": 0,
+          "static": 0,
+          "dynamic": 0,
+          "incomplete": 0,
+          "lfib": 0
+        }
+      }
+    }
+  ]
+}

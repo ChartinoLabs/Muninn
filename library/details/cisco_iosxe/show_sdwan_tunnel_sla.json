@@ -1,0 +1,1815 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan tunnel sla",
+  "schema": {
+    "name": "ShowSdwanTunnelSlaResult",
+    "fields": {
+      "sla_classes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SLA class index.",
+          "value": {
+            "name": "SlaClass",
+            "fields": {
+              "sla_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sla_loss": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sla_latency": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sla_jitter": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Destination IP address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Tunnel protocol.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Tunnel source port.",
+                        "value": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Tunnel destination port.",
+                          "value": {
+                            "name": "TunnelSla",
+                            "fields": {
+                              "remote_system_ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "local_color": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "remote_color": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "mean_loss": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "mean_latency": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "mean_jitter": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sla_class_index": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "int"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "sla_class_name": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "fallback_sla_class_index": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "int"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "system_ips": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Remote system IP address.",
+          "value": {
+            "name": "RemoteSystem",
+            "fields": {
+              "tunnel_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Destination IP address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Tunnel protocol.",
+                      "value": {
+                        "name": "SystemTunnel",
+                        "fields": {
+                          "number": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "local_color": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "remote_color": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "sla_class_name": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tunnel measurements for two SLA classes",
+      "input": "show sdwan tunnel sla\ntunnel sla-class 0\n sla-name    __all_tunnels__\n sla-loss    0\n sla-latency 0\n sla-jitter  0\n                                                                                                                                                 FALLBACK\n                                                                                                                 SLA                             SLA\n                              SRC    DST    REMOTE                        T REMOTE        MEAN  MEAN     MEAN    CLASS                           CLASS\nPROTO  SRC IP     DST IP      PORT   PORT   SYSTEM IP    T LOCAL COLOR    COLOR           LOSS  LATENCY  JITTER  INDEX  SLA CLASS NAME           INDEX\n-----------------------------------------------------------------------------------------------------------------------------------------------------------\nipsec  150.0.5.1  150.0.0.1   12346  12346  20.0.0.20    public-internet  bronze          0     0        1       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.1.1   12346  12346  21.0.0.21    public-internet  3g              0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.2.1   12346  12346  22.0.0.22    public-internet  private1        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.3.1   12346  12346  23.0.0.23    public-internet  biz-internet    0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.4.1   12346  12346  24.0.0.24    public-internet  blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.6.1   12346  12346  26.0.0.26    public-internet  green           0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.7.1   12346  12346  27.0.0.27    public-internet  silver          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.8.1   12346  12346  28.0.0.28    public-internet  custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.10.1  12346  12346  30.0.0.30    public-internet  mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.40.4  12346  12366  140.0.1.140  public-internet  gold            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.0.1   12346  12346  20.0.0.20    public-internet  silver          0     1        1       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.1.1   12346  12346  21.0.0.21    public-internet  lte             0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.2.1   12346  12346  22.0.0.22    public-internet  private2        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.3.1   12346  12346  23.0.0.23    public-internet  bronze          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.4.1   12346  12346  24.0.0.24    public-internet  metro-ethernet  0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.6.1   12346  12346  26.0.0.26    public-internet  custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.7.1   12346  12346  27.0.0.27    public-internet  blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.40.4  12346  12366  140.0.1.140  public-internet  mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.0.1   12346  12346  20.0.0.20    silver           bronze          0     1        1       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.1.1   12346  12346  21.0.0.21    silver           3g              0     6        8       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.2.1   12346  12346  22.0.0.22    silver           private1        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.3.1   12346  12346  23.0.0.23    silver           biz-internet    0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.4.1   12346  12346  24.0.0.24    silver           blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.6.1   12346  12346  26.0.0.26    silver           green           0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.7.1   12346  12346  27.0.0.27    silver           silver          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.8.1   12346  12346  28.0.0.28    silver           custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.10.1  12346  12346  30.0.0.30    silver           mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.40.4  12346  12366  140.0.1.140  silver           gold            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.0.1   12346  12346  20.0.0.20    silver           silver          0     1        1       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.1.1   12346  12346  21.0.0.21    silver           lte             0     6        8       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.2.1   12346  12346  22.0.0.22    silver           private2        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.3.1   12346  12346  23.0.0.23    silver           bronze          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.4.1   12346  12346  24.0.0.24    silver           metro-ethernet  0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.6.1   12346  12346  26.0.0.26    silver           custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.7.1   12346  12346  27.0.0.27    silver           blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.40.4  12346  12366  140.0.1.140  silver           mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\n\ntunnel sla-class 1\n sla-name    aarSla\n sla-loss    3\n sla-latency 150\n sla-jitter  50\n                                                                                                                                                 FALLBACK\n                                                                                                                 SLA                             SLA\n                              SRC    DST    REMOTE                        T REMOTE        MEAN  MEAN     MEAN    CLASS                           CLASS\nPROTO  SRC IP     DST IP      PORT   PORT   SYSTEM IP    T LOCAL COLOR    COLOR           LOSS  LATENCY  JITTER  INDEX  SLA CLASS NAME           INDEX\n-----------------------------------------------------------------------------------------------------------------------------------------------------------\nipsec  150.0.5.1  150.0.0.1   12346  12346  20.0.0.20    public-internet  bronze          0     0        1       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.1.1   12346  12346  21.0.0.21    public-internet  3g              0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.2.1   12346  12346  22.0.0.22    public-internet  private1        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.3.1   12346  12346  23.0.0.23    public-internet  biz-internet    0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.4.1   12346  12346  24.0.0.24    public-internet  blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.6.1   12346  12346  26.0.0.26    public-internet  green           0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.7.1   12346  12346  27.0.0.27    public-internet  silver          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.8.1   12346  12346  28.0.0.28    public-internet  custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.10.1  12346  12346  30.0.0.30    public-internet  mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  150.0.40.4  12346  12366  140.0.1.140  public-internet  gold            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.0.1   12346  12346  20.0.0.20    public-internet  silver          0     1        1       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.1.1   12346  12346  21.0.0.21    public-internet  lte             0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.2.1   12346  12346  22.0.0.22    public-internet  private2        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.3.1   12346  12346  23.0.0.23    public-internet  bronze          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.4.1   12346  12346  24.0.0.24    public-internet  metro-ethernet  0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.6.1   12346  12346  26.0.0.26    public-internet  custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.7.1   12346  12346  27.0.0.27    public-internet  blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  150.0.5.1  151.0.40.4  12346  12366  140.0.1.140  public-internet  mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.0.1   12346  12346  20.0.0.20    silver           bronze          0     1        1       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.1.1   12346  12346  21.0.0.21    silver           3g              0     6        8       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.2.1   12346  12346  22.0.0.22    silver           private1        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.3.1   12346  12346  23.0.0.23    silver           biz-internet    0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.4.1   12346  12346  24.0.0.24    silver           blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.6.1   12346  12346  26.0.0.26    silver           green           0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.7.1   12346  12346  27.0.0.27    silver           silver          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.8.1   12346  12346  28.0.0.28    silver           custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.10.1  12346  12346  30.0.0.30    silver           mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  150.0.40.4  12346  12366  140.0.1.140  silver           gold            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.0.1   12346  12346  20.0.0.20    silver           silver          0     1        1       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.1.1   12346  12346  21.0.0.21    silver           lte             0     6        8       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.2.1   12346  12346  22.0.0.22    silver           private2        0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.3.1   12346  12346  23.0.0.23    silver           bronze          0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.4.1   12346  12346  24.0.0.24    silver           metro-ethernet  0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.6.1   12346  12346  26.0.0.26    silver           custom1         0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.7.1   12346  12346  27.0.0.27    silver           blue            0     0        0       0,1    __all_tunnels__, aarSla  None\nipsec  151.0.5.1  151.0.40.4  12346  12366  140.0.1.140  silver           mpls            0     0        0       0,1    __all_tunnels__, aarSla  None\n",
+      "expected": {
+        "sla_classes": {
+          "0": {
+            "sla_name": "__all_tunnels__",
+            "sla_loss": 0,
+            "sla_latency": 0,
+            "sla_jitter": 0,
+            "tunnels": {
+              "150.0.5.1": {
+                "150.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "public-internet",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "150.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "public-internet",
+                        "remote_color": "3g"
+                      }
+                    }
+                  }
+                },
+                "150.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "public-internet",
+                        "remote_color": "private1"
+                      }
+                    }
+                  }
+                },
+                "150.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "public-internet",
+                        "remote_color": "biz-internet"
+                      }
+                    }
+                  }
+                },
+                "150.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "public-internet",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "150.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "public-internet",
+                        "remote_color": "green"
+                      }
+                    }
+                  }
+                },
+                "150.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "public-internet",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "150.0.8.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "28.0.0.28",
+                        "local_color": "public-internet",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "150.0.10.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "30.0.0.30",
+                        "local_color": "public-internet",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                },
+                "150.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "public-internet",
+                        "remote_color": "gold"
+                      }
+                    }
+                  }
+                },
+                "151.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 1,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "public-internet",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "151.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "public-internet",
+                        "remote_color": "lte"
+                      }
+                    }
+                  }
+                },
+                "151.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "public-internet",
+                        "remote_color": "private2"
+                      }
+                    }
+                  }
+                },
+                "151.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "public-internet",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "151.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "public-internet",
+                        "remote_color": "metro-ethernet"
+                      }
+                    }
+                  }
+                },
+                "151.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "public-internet",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "151.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "public-internet",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "151.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "public-internet",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                }
+              },
+              "151.0.5.1": {
+                "150.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 1,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "silver",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "150.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 6,
+                        "mean_jitter": 8,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "silver",
+                        "remote_color": "3g"
+                      }
+                    }
+                  }
+                },
+                "150.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "silver",
+                        "remote_color": "private1"
+                      }
+                    }
+                  }
+                },
+                "150.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "silver",
+                        "remote_color": "biz-internet"
+                      }
+                    }
+                  }
+                },
+                "150.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "silver",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "150.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "silver",
+                        "remote_color": "green"
+                      }
+                    }
+                  }
+                },
+                "150.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "silver",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "150.0.8.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "28.0.0.28",
+                        "local_color": "silver",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "150.0.10.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "30.0.0.30",
+                        "local_color": "silver",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                },
+                "150.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "silver",
+                        "remote_color": "gold"
+                      }
+                    }
+                  }
+                },
+                "151.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 1,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "silver",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "151.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 6,
+                        "mean_jitter": 8,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "silver",
+                        "remote_color": "lte"
+                      }
+                    }
+                  }
+                },
+                "151.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "silver",
+                        "remote_color": "private2"
+                      }
+                    }
+                  }
+                },
+                "151.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "silver",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "151.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "silver",
+                        "remote_color": "metro-ethernet"
+                      }
+                    }
+                  }
+                },
+                "151.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "silver",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "151.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "silver",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "151.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "silver",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1": {
+            "sla_name": "aarSla",
+            "sla_loss": 3,
+            "sla_latency": 150,
+            "sla_jitter": 50,
+            "tunnels": {
+              "150.0.5.1": {
+                "150.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "public-internet",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "150.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "public-internet",
+                        "remote_color": "3g"
+                      }
+                    }
+                  }
+                },
+                "150.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "public-internet",
+                        "remote_color": "private1"
+                      }
+                    }
+                  }
+                },
+                "150.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "public-internet",
+                        "remote_color": "biz-internet"
+                      }
+                    }
+                  }
+                },
+                "150.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "public-internet",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "150.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "public-internet",
+                        "remote_color": "green"
+                      }
+                    }
+                  }
+                },
+                "150.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "public-internet",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "150.0.8.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "28.0.0.28",
+                        "local_color": "public-internet",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "150.0.10.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "30.0.0.30",
+                        "local_color": "public-internet",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                },
+                "150.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "public-internet",
+                        "remote_color": "gold"
+                      }
+                    }
+                  }
+                },
+                "151.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 1,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "public-internet",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "151.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "public-internet",
+                        "remote_color": "lte"
+                      }
+                    }
+                  }
+                },
+                "151.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "public-internet",
+                        "remote_color": "private2"
+                      }
+                    }
+                  }
+                },
+                "151.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "public-internet",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "151.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "public-internet",
+                        "remote_color": "metro-ethernet"
+                      }
+                    }
+                  }
+                },
+                "151.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "public-internet",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "151.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "public-internet",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "151.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "public-internet",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                }
+              },
+              "151.0.5.1": {
+                "150.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 1,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "silver",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "150.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 6,
+                        "mean_jitter": 8,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "silver",
+                        "remote_color": "3g"
+                      }
+                    }
+                  }
+                },
+                "150.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "silver",
+                        "remote_color": "private1"
+                      }
+                    }
+                  }
+                },
+                "150.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "silver",
+                        "remote_color": "biz-internet"
+                      }
+                    }
+                  }
+                },
+                "150.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "silver",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "150.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "silver",
+                        "remote_color": "green"
+                      }
+                    }
+                  }
+                },
+                "150.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "silver",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "150.0.8.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "28.0.0.28",
+                        "local_color": "silver",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "150.0.10.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "30.0.0.30",
+                        "local_color": "silver",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                },
+                "150.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "silver",
+                        "remote_color": "gold"
+                      }
+                    }
+                  }
+                },
+                "151.0.0.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 1,
+                        "mean_jitter": 1,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "20.0.0.20",
+                        "local_color": "silver",
+                        "remote_color": "silver"
+                      }
+                    }
+                  }
+                },
+                "151.0.1.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 6,
+                        "mean_jitter": 8,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "21.0.0.21",
+                        "local_color": "silver",
+                        "remote_color": "lte"
+                      }
+                    }
+                  }
+                },
+                "151.0.2.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "22.0.0.22",
+                        "local_color": "silver",
+                        "remote_color": "private2"
+                      }
+                    }
+                  }
+                },
+                "151.0.3.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "23.0.0.23",
+                        "local_color": "silver",
+                        "remote_color": "bronze"
+                      }
+                    }
+                  }
+                },
+                "151.0.4.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "24.0.0.24",
+                        "local_color": "silver",
+                        "remote_color": "metro-ethernet"
+                      }
+                    }
+                  }
+                },
+                "151.0.6.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "26.0.0.26",
+                        "local_color": "silver",
+                        "remote_color": "custom1"
+                      }
+                    }
+                  }
+                },
+                "151.0.7.1": {
+                  "ipsec": {
+                    "12346": {
+                      "12346": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "27.0.0.27",
+                        "local_color": "silver",
+                        "remote_color": "blue"
+                      }
+                    }
+                  }
+                },
+                "151.0.40.4": {
+                  "ipsec": {
+                    "12346": {
+                      "12366": {
+                        "mean_loss": 0.0,
+                        "mean_latency": 0,
+                        "mean_jitter": 0,
+                        "sla_class_index": [
+                          0,
+                          1
+                        ],
+                        "sla_class_name": [
+                          "__all_tunnels__",
+                          "aarSla"
+                        ],
+                        "remote_system_ip": "140.0.1.140",
+                        "local_color": "silver",
+                        "remote_color": "mpls"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "os": "cisco_nxos",
+  "command": "show lldp traffic",
+  "schema": {
+    "name": "ShowLldpTrafficResult",
+    "fields": {
+      "frames_transmitted": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "entries_aged": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "frames_received": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "frames_received_in_error": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "frames_discarded": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "unrecognized_tlvs": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "flap_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLDP send, receive, aging, and error counts.",
+      "input": "\nLLDP traffic statistics:\n\n    Total frames transmitted: 349\n    Total entries aged: 0\n    Total frames received: 209\n    Total frames received in error: 0\n    Total frames discarded: 0\n    Total unrecognized TLVs: 0\n",
+      "expected": {
+        "frames_transmitted": 349,
+        "entries_aged": 0,
+        "frames_received": 209,
+        "frames_received_in_error": 0,
+        "frames_discarded": 0,
+        "unrecognized_tlvs": 0
+      }
+    },
+    {
+      "name": "LLDP statistics with a flap counter.",
+      "input": "\nLLDP traffic statistics: \n\n    Total frames transmitted: 530516\n    Total entries aged: 0\n    Total frames received: 496131\n    Total frames received in error: 0\n    Total frames discarded: 0\n    Total unrecognized TLVs: 0\n    Total flap count: 1\n",
+      "expected": {
+        "frames_transmitted": 530516,
+        "entries_aged": 0,
+        "frames_received": 496131,
+        "frames_received_in_error": 0,
+        "frames_discarded": 0,
+        "unrecognized_tlvs": 0,
+        "flap_count": 1
+      }
+    }
+  ]
+}

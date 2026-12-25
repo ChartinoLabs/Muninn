@@ -1,0 +1,156 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp nhs",
+  "schema": {
+    "name": "ShowIpNhrpNhsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Next hop server IPv4 address.",
+            "value": {
+              "name": "Server",
+              "fields": {
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nbma_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "cluster": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "requests_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "requests_failed": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "replies_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "last_reply_ago": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "current_request_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ack": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "protection_socket_requested": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "pending_registration_requests": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Pending registration request ID.",
+          "value": {
+            "name": "Registration",
+            "fields": {
+              "ret": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nhs": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NHS flags and optional NBMA addresses across three tunnels",
+      "input": "show ip nhrp nhs\nLegend: E=Expecting replies, R=Responding, W=Waiting, D=Dynamic\nTunnel0:\n111.0.0.100   E NBMA Address: 111.1.1.1 priority = 0 cluster = 0\n\nTunnel100:\n100.0.0.100  RE  NBMA Address: 101.1.1.1 priority = 0 cluster = 0\n172.16.0.1   E  priority = 0 cluster = 0\n\nTunnel111:\n111.0.0.100   E  NBMA Address: 111.1.1.1 priority = 0 cluster = 0\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel0": {
+            "111.0.0.100": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "E",
+              "nbma_address": "111.1.1.1"
+            }
+          },
+          "Tunnel100": {
+            "100.0.0.100": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "RE",
+              "nbma_address": "101.1.1.1"
+            },
+            "172.16.0.1": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "E"
+            }
+          },
+          "Tunnel111": {
+            "111.0.0.100": {
+              "priority": 0,
+              "cluster": 0,
+              "flags": "E",
+              "nbma_address": "111.1.1.1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vdc membership status",
+  "schema": {
+    "name": "ShowVdcMembershipStatusResult",
+    "fields": {
+      "vdcs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual device context ID.",
+          "value": {
+            "name": "VdcMembership",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Port",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "breakout": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Assigned and unallocated ports with a breakout flag.",
+      "input": "\n\nFlags : b - breakout port\n---------------------------------\n\nvdc_id: 0 vdc_name: Unallocated interfaces:\nPort        Status\n----        ----------\nEth3/1      OK\nEth3/2      OK\n\nvdc_id: 1 vdc_name: PE1 interfaces:\nPort        Status\n----        ----------\nEth4/5      OK\nEth4/6      OK\n\nvdc_id: 2 vdc_name: PE2 interfaces:\nPort        Status\n----        ----------\nEth4/3      OK\nEth4/4      OK\n\nvdc_id: 3 vdc_name: CORE interfaces:\nPort        Status\n----        ----------\nEth4/1      OK\nEth4/2(b)   OK\n\n",
+      "expected": {
+        "vdcs": {
+          "0": {
+            "name": "Unallocated",
+            "interfaces": {
+              "Ethernet3/1": {
+                "status": "OK"
+              },
+              "Ethernet3/2": {
+                "status": "OK"
+              }
+            }
+          },
+          "1": {
+            "name": "PE1",
+            "interfaces": {
+              "Ethernet4/5": {
+                "status": "OK"
+              },
+              "Ethernet4/6": {
+                "status": "OK"
+              }
+            }
+          },
+          "2": {
+            "name": "PE2",
+            "interfaces": {
+              "Ethernet4/3": {
+                "status": "OK"
+              },
+              "Ethernet4/4": {
+                "status": "OK"
+              }
+            }
+          },
+          "3": {
+            "name": "CORE",
+            "interfaces": {
+              "Ethernet4/1": {
+                "status": "OK"
+              },
+              "Ethernet4/2": {
+                "status": "OK",
+                "breakout": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Adjacent breakout flags and status text with an empty unallocated table.",
+      "input": "Flags : b - breakout port\n---------------------------------\n\nvdc_id: 0 vdc_name: Unallocated interfaces:\nPort        Status\n----        ----------\n\nvdc_id: 1 vdc_name: I10-FX2-Scrimshaw-1 interfaces:\nPort        Status\n----        ----------\nEth1/1(b) OK\nEth1/2(b) OK\nEth1/3(b) OK\nEth1/4    OK\nEth1/5    OK\nEth1/6    OK\nEth1/7    OK\nEth1/8    OK\nEth1/9    OK\nEth1/10   OK\nEth1/11   OK\nEth1/12   OK\nEth1/13   OK\nEth1/14   OK\nEth1/15   OK\nEth1/16   OK\nEth1/17   OK\nEth1/18   OK\nEth1/19   OK\nEth1/20   OK\nEth1/21   OK\nEth1/22   OK\nEth1/23(b)OK\nEth1/24(b)OK\nEth1/25(b)OK\nEth1/26   OK\nEth1/27   OK\nEth1/28   OK\nEth1/29   OK\nEth1/30   OK\nEth1/31   OK\nEth1/32   OK\nEth1/33   OK\nEth1/34   OK\nEth1/35   OK\nEth1/36   OK\nEth1/1/1  OK\nEth1/1/2  OK\nEth1/1/3  OK\nEth1/1/4  OK\nEth1/2/1  OK\nEth1/2/2  OK\nEth1/2/3  OK\nEth1/2/4  OK\nEth1/3/1  OK\nEth1/3/2  OK\nEth1/3/3  OK\nEth1/3/4  OK\nEth1/23/1 OK\nEth1/23/2 OK\nEth1/23/3 OK\nEth1/23/4 OK\nEth1/24/1 OK\nEth1/24/2 OK\nEth1/24/3 OK\nEth1/24/4 OK\nEth1/25/1 OK\nEth1/25/2 OK\nEth1/25/3 OK\nEth1/25/4 OK\n\n",
+      "expected": {
+        "vdcs": {
+          "0": {
+            "name": "Unallocated",
+            "interfaces": {}
+          },
+          "1": {
+            "name": "I10-FX2-Scrimshaw-1",
+            "interfaces": {
+              "Ethernet1/1": {
+                "status": "OK",
+                "breakout": true
+              },
+              "Ethernet1/2": {
+                "status": "OK",
+                "breakout": true
+              },
+              "Ethernet1/3": {
+                "status": "OK",
+                "breakout": true
+              },
+              "Ethernet1/4": {
+                "status": "OK"
+              },
+              "Ethernet1/5": {
+                "status": "OK"
+              },
+              "Ethernet1/6": {
+                "status": "OK"
+              },
+              "Ethernet1/7": {
+                "status": "OK"
+              },
+              "Ethernet1/8": {
+                "status": "OK"
+              },
+              "Ethernet1/9": {
+                "status": "OK"
+              },
+              "Ethernet1/10": {
+                "status": "OK"
+              },
+              "Ethernet1/11": {
+                "status": "OK"
+              },
+              "Ethernet1/12": {
+                "status": "OK"
+              },
+              "Ethernet1/13": {
+                "status": "OK"
+              },
+              "Ethernet1/14": {
+                "status": "OK"
+              },
+              "Ethernet1/15": {
+                "status": "OK"
+              },
+              "Ethernet1/16": {
+                "status": "OK"
+              },
+              "Ethernet1/17": {
+                "status": "OK"
+              },
+              "Ethernet1/18": {
+                "status": "OK"
+              },
+              "Ethernet1/19": {
+                "status": "OK"
+              },
+              "Ethernet1/20": {
+                "status": "OK"
+              },
+              "Ethernet1/21": {
+                "status": "OK"
+              },
+              "Ethernet1/22": {
+                "status": "OK"
+              },
+              "Ethernet1/23": {
+                "status": "OK",
+                "breakout": true
+              },
+              "Ethernet1/24": {
+                "status": "OK",
+                "breakout": true
+              },
+              "Ethernet1/25": {
+                "status": "OK",
+                "breakout": true
+              },
+              "Ethernet1/26": {
+                "status": "OK"
+              },
+              "Ethernet1/27": {
+                "status": "OK"
+              },
+              "Ethernet1/28": {
+                "status": "OK"
+              },
+              "Ethernet1/29": {
+                "status": "OK"
+              },
+              "Ethernet1/30": {
+                "status": "OK"
+              },
+              "Ethernet1/31": {
+                "status": "OK"
+              },
+              "Ethernet1/32": {
+                "status": "OK"
+              },
+              "Ethernet1/33": {
+                "status": "OK"
+              },
+              "Ethernet1/34": {
+                "status": "OK"
+              },
+              "Ethernet1/35": {
+                "status": "OK"
+              },
+              "Ethernet1/36": {
+                "status": "OK"
+              },
+              "Ethernet1/1/1": {
+                "status": "OK"
+              },
+              "Ethernet1/1/2": {
+                "status": "OK"
+              },
+              "Ethernet1/1/3": {
+                "status": "OK"
+              },
+              "Ethernet1/1/4": {
+                "status": "OK"
+              },
+              "Ethernet1/2/1": {
+                "status": "OK"
+              },
+              "Ethernet1/2/2": {
+                "status": "OK"
+              },
+              "Ethernet1/2/3": {
+                "status": "OK"
+              },
+              "Ethernet1/2/4": {
+                "status": "OK"
+              },
+              "Ethernet1/3/1": {
+                "status": "OK"
+              },
+              "Ethernet1/3/2": {
+                "status": "OK"
+              },
+              "Ethernet1/3/3": {
+                "status": "OK"
+              },
+              "Ethernet1/3/4": {
+                "status": "OK"
+              },
+              "Ethernet1/23/1": {
+                "status": "OK"
+              },
+              "Ethernet1/23/2": {
+                "status": "OK"
+              },
+              "Ethernet1/23/3": {
+                "status": "OK"
+              },
+              "Ethernet1/23/4": {
+                "status": "OK"
+              },
+              "Ethernet1/24/1": {
+                "status": "OK"
+              },
+              "Ethernet1/24/2": {
+                "status": "OK"
+              },
+              "Ethernet1/24/3": {
+                "status": "OK"
+              },
+              "Ethernet1/24/4": {
+                "status": "OK"
+              },
+              "Ethernet1/25/1": {
+                "status": "OK"
+              },
+              "Ethernet1/25/2": {
+                "status": "OK"
+              },
+              "Ethernet1/25/3": {
+                "status": "OK"
+              },
+              "Ethernet1/25/4": {
+                "status": "OK"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

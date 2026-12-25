@@ -1,0 +1,252 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ptp platform servo",
+  "schema": {
+    "name": "ShowPtpPlatformServoResult",
+    "fields": {
+      "servo_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "servo_stat_index": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "device_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "servo_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "servo_log_level": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "phase_alignment_accuracy_ns": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sync_timestamp_updated": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sync_timestamp_discarded": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "delay_timestamp_updated": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "delay_timestamp_discarded": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "previous_received_timestamp": {
+        "type": {
+          "name": "Timestamps",
+          "fields": {
+            "t1": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "t2": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "t3": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "t4": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "last_received_timestamp": {
+        "type": {
+          "type": "ref",
+          "name": "Timestamps"
+        },
+        "required": false,
+        "description": null
+      },
+      "offset_from_master": {
+        "type": {
+          "name": "Interval",
+          "fields": {
+            "seconds": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "nanoseconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "mean_path_delay": {
+        "type": {
+          "type": "ref",
+          "name": "Interval"
+        },
+        "required": false,
+        "description": null
+      },
+      "set_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "step_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "adjust_freq": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "adjust_freq_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_set_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_set_time_flag": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_step_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_adjust_freq": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Phase locked servo with adjustment counts",
+      "input": "show ptp platform servo\nMon Jan 23 17:14:57.692 UTC\nServo status: Running\nServo stat_index: 2\nDevice status: PHASE_LOCKED\nServo Mode: Hybrid\nServo log level: 0\nPhase Alignment Accuracy: 15 ns\nSync timestamp updated: 7234957\nSync timestamp discarded: 0\nDelay timestamp updated: 7234986\nDelay timestamp discarded: 0\nPrevious Received Timestamp T1: 1674494194.372882824  T2: 1674494194.372885045  T3: 1674494194.393917627  T4: 1674494194.393919880  \nLast Received Timestamp T1: 1674494194.434948634  T2: 1674494194.434950855  T3: 1674494194.455931312  T4: 1674494194.455933565  \nOffset from master: -0 secs, 16 nsecs\nMean path delay   :  0 secs, 2237 nsecs\nsetTime():17  stepTime():1497  adjustFreq():4891 adjustFreqTime():2627841 \nLast setTime: 1.000000000 flag:1  Last stepTime:59056684, Last adjustFreq:6984 ",
+      "expected": {
+        "servo_status": "Running",
+        "servo_stat_index": 2,
+        "device_status": "PHASE_LOCKED",
+        "servo_mode": "Hybrid",
+        "servo_log_level": 0,
+        "phase_alignment_accuracy_ns": 15,
+        "sync_timestamp_updated": 7234957,
+        "sync_timestamp_discarded": 0,
+        "delay_timestamp_updated": 7234986,
+        "delay_timestamp_discarded": 0,
+        "previous_received_timestamp": {
+          "t1": "1674494194.372882824",
+          "t2": "1674494194.372885045",
+          "t3": "1674494194.393917627",
+          "t4": "1674494194.393919880"
+        },
+        "last_received_timestamp": {
+          "t1": "1674494194.434948634",
+          "t2": "1674494194.434950855",
+          "t3": "1674494194.455931312",
+          "t4": "1674494194.455933565"
+        },
+        "offset_from_master": {
+          "seconds": "-0",
+          "nanoseconds": 16
+        },
+        "mean_path_delay": {
+          "seconds": "0",
+          "nanoseconds": 2237
+        },
+        "set_time": 17,
+        "step_time": 1497,
+        "adjust_freq": 4891,
+        "adjust_freq_time": 2627841,
+        "last_set_time": "1.000000000",
+        "last_set_time_flag": 1,
+        "last_step_time": 59056684,
+        "last_adjust_freq": 6984
+      }
+    },
+    {
+      "name": "Free running servo with zero timestamps",
+      "input": "show ptp platform servo\nThu Jan 18 14:32:24.828 UTC\nServo status: Running\nServo stat_index: 6\nDevice status: FREERUN\nServo Mode: Hybrid\nServo log level: 0\nPhase Alignment Accuracy: 0 ns\nSync timestamp updated: 0\nSync timestamp discarded: 0\nDelay timestamp updated: 0\nDelay timestamp discarded: 0\nPrevious Received Timestamp T1: 0.000000000  T2: 0.000000000  T3: 0.000000000  T4: 0.000000000  \nLast Received Timestamp T1: 0.000000000  T2: 0.000000000  T3: 0.000000000  T4: 0.000000000  \nOffset from master:  0 secs, 0 nsecs\nMean path delay   :  0 secs, 0 nsecs\nsetTime():0  stepTime():0 adjustFreq():0 \nLast setTime: 0.000000000 flag:0  Last stepTime:0 Last adjustFreq:0 \nRP/0/RP0/CPU0:PE1B#\n",
+      "expected": {
+        "servo_status": "Running",
+        "servo_stat_index": 6,
+        "device_status": "FREERUN",
+        "servo_mode": "Hybrid",
+        "servo_log_level": 0,
+        "phase_alignment_accuracy_ns": 0,
+        "sync_timestamp_updated": 0,
+        "sync_timestamp_discarded": 0,
+        "delay_timestamp_updated": 0,
+        "delay_timestamp_discarded": 0,
+        "previous_received_timestamp": {
+          "t1": "0.000000000",
+          "t2": "0.000000000",
+          "t3": "0.000000000",
+          "t4": "0.000000000"
+        },
+        "last_received_timestamp": {
+          "t1": "0.000000000",
+          "t2": "0.000000000",
+          "t3": "0.000000000",
+          "t4": "0.000000000"
+        },
+        "offset_from_master": {
+          "seconds": "0",
+          "nanoseconds": 0
+        },
+        "mean_path_delay": {
+          "seconds": "0",
+          "nanoseconds": 0
+        },
+        "set_time": 0,
+        "step_time": 0,
+        "adjust_freq": 0,
+        "last_set_time": "0.000000000",
+        "last_set_time_flag": 0,
+        "last_step_time": 0,
+        "last_adjust_freq": 0
+      }
+    }
+  ]
+}
