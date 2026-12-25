@@ -76,6 +76,11 @@ def _summary(lines: list[str]) -> Summary:
     return cast(Summary, fields)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip mfib vrf (?P<vrf>[^\s|]+) summary",
+    doc_template="show ip mfib vrf <vrf> summary",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 mfib summary")
 @register(OS.CISCO_IOSXE, "show ip mfib summary")
 class ShowIpMfibSummaryParser(

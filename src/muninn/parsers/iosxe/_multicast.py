@@ -105,3 +105,45 @@ def read_fields(
             fields[key] = int(value)
         else:
             fields[key] = value
+
+
+def table_rows(lines: list[str], heading: str, *, wrap_column: str = "") -> list[str]:
+    """Require a multicast table heading and at least one data row."""
+    if not lines or " ".join(lines[0].split()) != heading:
+        raise ValueError(f"Expected {heading}, got {lines[:1]}")
+    if len(lines) == 1:
+        raise ValueError(f"No rows under {heading}")
+    if not wrap_column:
+        return lines[1:]
+    offset = lines[0].index(wrap_column)
+    rows: list[str] = []
+    for raw in lines[1:]:
+        line = raw.lstrip()
+        if rows and len(raw) - len(line) >= offset:
+            rows[-1] += " " + line
+        else:
+            rows.append(line)
+    return rows
+
+
+# Keep a multiword placeholder in one cell of a whitespace-separated row.
+CELL = r"(?:(?i:not set)|\S+)"
+
+
+def counter(value: str, line: str) -> int | None:
+    """Read an optional decimal counter and identify malformed rows."""
+    if unset(value):
+        return None
+    if not value.isdecimal():
+        raise ValueError(f"Invalid multicast counter: {line}")
+    return int(value)
+
+
+def counter_pair(value: str, line: str) -> tuple[int | None, int | None]:
+    """Split two slash-separated counters or a placeholder for the pair."""
+    if unset(value):
+        return None, None
+    match = re.fullmatch(r"((?i:n/a)|[^/]+)/((?i:n/a)|[^/]+)", value)
+    if not match:
+        raise ValueError(f"Invalid multicast counters: {line}")
+    return counter(match[1], line), counter(match[2], line)
