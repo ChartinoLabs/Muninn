@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show group-policy traffic-steering counters",
+  "schema": {
+    "name": "ShowGroupPolicyTrafficSteeringCountersResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source security group tag.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination security group tag.",
+            "value": {
+              "name": "Counters",
+              "fields": {
+                "hw_redirect": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hardware redirects for two SGT pairs",
+      "input": "Group Policy traffic-steering counters\nSource SGT      Destination SGT      HW-redirect     \n------------------------------------------------\n    2057            3003                 0            \n    3053            4003                 0            \n\n",
+      "expected": {
+        "groups": {
+          "2057": {
+            "3003": {
+              "hw_redirect": 0
+            }
+          },
+          "3053": {
+            "4003": {
+              "hw_redirect": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

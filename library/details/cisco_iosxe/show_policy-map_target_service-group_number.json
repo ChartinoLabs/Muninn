@@ -1,0 +1,235 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map target service-group <number>",
+  "schema": {
+    "name": "ShowPolicyMapTargetServiceGroupResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service group number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Service policy direction.",
+              "value": {
+                "name": "Policy",
+                "fields": {
+                  "name": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "counters_last_updated_ago": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "classes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Class map name.",
+                      "value": {
+                        "name": "ClassMap",
+                        "fields": {
+                          "match_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "packets": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "interval_minutes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "offered_rate_bps": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "drop_rate_bps": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "match": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "police": {
+                            "type": {
+                              "name": "Police",
+                              "fields": {
+                                "cir_bps": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bc_bytes": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "conformed": {
+                                  "type": {
+                                    "name": "PoliceCounters",
+                                    "fields": {
+                                      "packets": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "bytes": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "action": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "bps": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "exceeded": {
+                                  "type": {
+                                    "type": "ref",
+                                    "name": "PoliceCounters"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "queueing": {
+                            "type": {
+                              "name": "Queueing",
+                              "fields": {
+                                "queue_limit_packets": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "queue_depth": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "total_drops": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "no_buffer_drops": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "pkts_output": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bytes_output": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bandwidth_remaining_ratio": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,334 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-firewall config zone-pair <zone-pair>",
+  "schema": {
+    "name": "ShowPolicyFirewallConfigResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePairEntry",
+            "fields": {
+              "source_zone": {
+                "type": {
+                  "name": "Zone",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "member_interfaces": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "destination_zone": {
+                "type": {
+                  "type": "ref",
+                  "name": "Zone"
+                },
+                "required": true,
+                "description": null
+              },
+              "service_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassEntry",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "parameter_map": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "parameter_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Parameter map name.",
+          "value": {
+            "name": "ParameterMapEntry",
+            "fields": {
+              "alert_messages": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "all_application_inspection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "audit_trailing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "logging_dropped_packets": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "logging_flow": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "utd_context_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "icmp_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "icmp_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dns_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_half_open": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_half_close": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_idle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_fin_wait_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_fin_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_syn_wait_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_syn_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_loose_window_scaling_enforcement": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_max_half_open_connections_per_host": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "tcp_block_time_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_half_open_idle_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_half_open_ageout_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "connections_per_minute_threshold_low": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "connections_per_minute_threshold_high": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "connection_rate_threshold_low": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "connection_rate_threshold_high": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "max_incomplete_threshold_low": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "max_incomplete_threshold_high": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "maximum_inspect_sessions": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "total_packets_per_flow": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "zone_mismatch_drop": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

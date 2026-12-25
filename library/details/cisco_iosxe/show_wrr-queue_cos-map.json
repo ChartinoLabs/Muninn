@@ -1,0 +1,43 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wrr-queue cos-map",
+  "schema": {
+    "name": "ShowWrrQueueCosMapResult",
+    "fields": {
+      "platform": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "priority_queues": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Class of service value.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Class of service assignments to priority queues",
+      "input": "\nwrr-queue cos map for Etherswitch NGWIC is\nCoS Value      :  0  1  2  3  4  5  6  7\nPriority Queue :  1  5  3  4  5  6  7  8\n",
+      "expected": {
+        "platform": "Etherswitch NGWIC",
+        "priority_queues": {
+          "0": 1,
+          "1": 5,
+          "2": 3,
+          "3": 4,
+          "4": 5,
+          "5": 6,
+          "6": 7,
+          "7": 8
+        }
+      }
+    }
+  ]
+}

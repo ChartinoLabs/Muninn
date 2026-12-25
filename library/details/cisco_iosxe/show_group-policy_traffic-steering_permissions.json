@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show group-policy traffic-steering permissions",
+  "schema": {
+    "name": "ShowGroupPolicyTrafficSteeringPermissionsResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source security group tag.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination security group tag.",
+            "value": {
+              "name": "Permission",
+              "fields": {
+                "steering_policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Steering policies for two SGT pairs",
+      "input": "Group Policy traffic-steering permissions\n\nSource SGT      Destination SGT      Steering Policy \n-----------------------------------------------------\n    2057              3003            Contract1-01 \n    3053              4003            Contract2-01 \n\n",
+      "expected": {
+        "groups": {
+          "2057": {
+            "3003": {
+              "steering_policy": "Contract1-01"
+            }
+          },
+          "3053": {
+            "4003": {
+              "steering_policy": "Contract2-01"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

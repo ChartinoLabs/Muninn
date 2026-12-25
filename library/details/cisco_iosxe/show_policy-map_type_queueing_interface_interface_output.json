@@ -1,0 +1,187 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map type queueing interface <interface> output",
+  "schema": {
+    "name": "ShowPolicyMapTypeQueueingInterfaceOutputResult",
+    "fields": {
+      "interface": {
+        "type": "str",
+        "required": false,
+        "description": "Interface name."
+      },
+      "service_policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service policy name.",
+          "value": {
+            "name": "ServicePolicy",
+            "fields": {
+              "direction": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "priority_queues": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Queue priority level.",
+                  "value": {
+                    "name": "Queueing",
+                    "fields": {
+                      "queue_limit_bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "total_drops": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes_output": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassMap",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "match": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "queueing": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Queueing"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "shape": {
+                        "type": {
+                          "name": "Shape",
+                          "fields": {
+                            "type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "cir": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bc": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "be": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "target_rate": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": {
+                          "name": "Priority",
+                          "fields": {
+                            "type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "level": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "child_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "child_classes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Class map name.",
+                          "value": {
+                            "type": "ref",
+                            "name": "ClassMap"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "child_priority_queues": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Queue priority level.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Queueing"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

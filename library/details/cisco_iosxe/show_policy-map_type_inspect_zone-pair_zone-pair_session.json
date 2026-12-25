@@ -1,0 +1,312 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map type inspect zone-pair <zone-pair> session",
+  "schema": {
+    "name": "ShowPolicyMapTypeInspectZonePairResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePairEntry",
+            "fields": {
+              "service_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassMapEntry",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "match": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "match_counters": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Match criterion with packet counters.",
+                          "value": {
+                            "name": "Traffic",
+                            "fields": {
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "default_action": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packet_inspection": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Protocol name.",
+                          "value": {
+                            "name": "PacketStats",
+                            "fields": {
+                              "process_switch": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "fast_switch": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "session_creations": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_session_counts": {
+                        "type": {
+                          "name": "SessionCounts",
+                          "fields": {
+                            "established": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "half_open": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "terminating": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "maxever_session_counts": {
+                        "type": {
+                          "type": "ref",
+                          "name": "SessionCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "last_session_created": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_statistic_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_session_creation_rate": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_half_open_session_total": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sessions": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Session group, such as Half-open.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Session ID as printed, including leading zeros.",
+                            "value": {
+                              "name": "Session",
+                              "fields": {
+                                "initiator_address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "initiator_port": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "responder_address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "responder_port": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "protocol": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "created": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "last_heard": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "initiator_bytes_sent": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "responder_bytes_sent": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "child_protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "child_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "child_classes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Class map name.",
+                          "value": {
+                            "name": "ChildClass",
+                            "fields": {
+                              "match_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "interval_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "offered_rate_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "drop_rate_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "match": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,186 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show object-group name <group-name>",
+  "schema": {
+    "name": "ShowObjectGroupResult",
+    "fields": {
+      "object_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Object group name.",
+          "value": {
+            "name": "ObjectGroup",
+            "fields": {
+              "group_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "any": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "hosts": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ranges": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "First IP address in the range.",
+                  "value": {
+                    "name": "RangeEnd",
+                    "fields": {
+                      "end": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "nested_groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipv4_networks": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipv6_prefixes": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol name or number.",
+                  "value": {
+                    "name": "ProtocolMatches",
+                    "fields": {
+                      "all": {
+                        "type": {
+                          "name": "Match",
+                          "fields": {}
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "eq": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "lt": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "gt": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "range": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Port name or number.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              {
+                                "type": "ref",
+                                "name": "RangeEnd"
+                              },
+                              {
+                                "type": "ref",
+                                "name": "Match"
+                              }
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "types": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "ICMP type name or number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Match"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

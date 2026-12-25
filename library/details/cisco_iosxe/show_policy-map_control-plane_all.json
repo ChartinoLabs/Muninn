@@ -1,0 +1,149 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map control-plane all",
+  "schema": {
+    "name": "ShowPolicyMapControlPlaneAllResult",
+    "fields": {
+      "policy_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service policy name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service policy direction.",
+            "value": {
+              "name": "PolicyMap",
+              "fields": {
+                "classes": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Class map name.",
+                    "value": {
+                      "name": "ClassMap",
+                      "fields": {
+                        "match_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "packets": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "interval_minutes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "offered_rate_bps": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "drop_rate_bps": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "match": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "qos_set": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "QoS field to set.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Value assigned to the QoS field.",
+                              "value": {
+                                "name": "Marker",
+                                "fields": {
+                                  "marker_statistics": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Control plane output policy with DSCP marker statistics",
+      "input": "show policy-map control-plane all\n Control Plane\n\n  Service-policy output: copp\n\n    Class-map: copp (match-all)\n      44266 packets, 3452858 bytes\n      5 minute offered rate 91000 bps, drop rate 0000 bps\n      Match: access-group name copp\n      QoS Set\n        ip dscp default\n          Marker statistics: Disabled\n\n    Class-map: class-default (match-any)\n      176 packets, 13800 bytes\n      5 minute offered rate 1000 bps, drop rate 0000 bps\n      Match: any",
+      "expected": {
+        "policy_maps": {
+          "copp": {
+            "output": {
+              "classes": {
+                "copp": {
+                  "match_type": "match-all",
+                  "packets": 44266,
+                  "bytes": 3452858,
+                  "interval_minutes": 5,
+                  "offered_rate_bps": 91000,
+                  "drop_rate_bps": 0,
+                  "match": [
+                    "access-group name copp"
+                  ],
+                  "qos_set": {
+                    "ip dscp": {
+                      "default": {
+                        "marker_statistics": "Disabled"
+                      }
+                    }
+                  }
+                },
+                "class-default": {
+                  "match_type": "match-any",
+                  "packets": 176,
+                  "bytes": 13800,
+                  "interval_minutes": 5,
+                  "offered_rate_bps": 1000,
+                  "drop_rate_bps": 0,
+                  "match": [
+                    "any"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
