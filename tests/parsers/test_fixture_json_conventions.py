@@ -80,6 +80,30 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # Several paths share a next hop and interface across levels and sources.
+        "iosxe/show_isis_rib/001_local_lfa/expected.json",
+        "iosxe/show_isis_rib/002_explicit_path/expected.json",
+        "iosxe/show_isis_rib/003_alternates/expected.json",
+        "iosxe/show_isis_rib/004_srapp/expected.json",
+        "iosxe/show_isis_rib/005_invalid_sid/expected.json",
+        "iosxe/show_isis_rib_15.0.0.15/001_policy/expected.json",
+        "iosxe/show_isis_rib_3.3.3.3_255.255.255.0/001_multipath/expected.json",
+        "iosxe/show_isis_rib_flex-algo/001_processes/expected.json",
+        "iosxe/show_isis_rib_flex-algo_128_6.6.6.6_255.255.255.255/001_interarea/expected.json",
+        # Parallel links and split prefix advertisements have no unique ID.
+        "iosxe/show_isis_database_verbose/001_narrow/expected.json",
+        "iosxe/show_isis_database_verbose/002_fragments/expected.json",
+        "iosxe/show_isis_database_verbose/003_applications/expected.json",
+        "iosxe/show_isis_database_verbose/004_loss/expected.json",
+        "iosxe/show_isis_database_verbose/005_srv6/expected.json",
+        # Log events can repeat and their order matters.
+        "iosxe/show_isis_lsp-log/001_tagged/expected.json",
+        "iosxe/show_isis_lsp-log/002_untagged/expected.json",
+        # IPv6 paths can repeat a next hop or only report a forwarding ID.
+        "iosxe/show_isis_ipv6_rib/001_unmarked/expected.json",
+        "iosxe/show_isis_ipv6_rib/002_multipath/expected.json",
+        "iosxe/show_isis_ipv6_rib/003_behaviors/expected.json",
+        "iosxe/show_isis_ipv6_rib_flex-algo_132_FCCC-F132-C1--_48/001_flex/expected.json",
         # The installed server list repeats an identical address, port, and A-ID.
         "iosxe/show_cts_environment-data/001_installed_list/expected.json",
         # --- Arista EOS ---
