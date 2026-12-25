@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show service-template",
+  "schema": {
+    "name": "ShowServiceTemplateResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service template policy name.",
+          "value": {
+            "name": "Policy",
+            "fields": {
+              "policy_name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service template policies without descriptions",
+      "input": "#show service-template\nPolicy Name                                      Description              \n=============================================================\nDEFAULT_LINKSEC_POLICY_MUST_SECURE               NONE                     \nDEFAULT_LINKSEC_POLICY_SHOULD_SECURE             NONE                     \nDEFAULT_CRITICAL_VOICE_TEMPLATE                  NONE                     \nDEFAULT_CRITICAL_DATA_TEMPLATE                   NONE                     \nwebauth-global-inactive                          NONE    \n",
+      "expected": {
+        "policies": {
+          "DEFAULT_LINKSEC_POLICY_MUST_SECURE": {
+            "policy_name": "DEFAULT_LINKSEC_POLICY_MUST_SECURE"
+          },
+          "DEFAULT_LINKSEC_POLICY_SHOULD_SECURE": {
+            "policy_name": "DEFAULT_LINKSEC_POLICY_SHOULD_SECURE"
+          },
+          "DEFAULT_CRITICAL_VOICE_TEMPLATE": {
+            "policy_name": "DEFAULT_CRITICAL_VOICE_TEMPLATE"
+          },
+          "DEFAULT_CRITICAL_DATA_TEMPLATE": {
+            "policy_name": "DEFAULT_CRITICAL_DATA_TEMPLATE"
+          },
+          "webauth-global-inactive": {
+            "policy_name": "webauth-global-inactive"
+          }
+        }
+      }
+    }
+  ]
+}

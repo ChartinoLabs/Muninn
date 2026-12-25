@@ -1,0 +1,1139 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show controllers",
+  "schema": {
+    "name": "ShowControllersResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Controller",
+            "fields": {
+              "configuration": {
+                "type": {
+                  "name": "DriverConfiguration",
+                  "fields": {
+                    "admin_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "mtu": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "speed_mbps": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "speed": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "duplex": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "autoneg": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "stats_interval": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cumulative_statistics": {
+                "type": {
+                  "name": "Statistics",
+                  "fields": {
+                    "input_packet_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "input_bytes_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "input_mcast_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "input_bcast_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "input_crc_errors": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "input_overruns": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "runt_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "giant_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "input_pause_frames": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "output_packet_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "output_bytes_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "output_mcast_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "output_bcast_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "output_underruns": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "output_pause_frames": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "driver": {
+                "type": {
+                  "name": "Driver",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "firmware": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "bus": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "register_banks": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Register bank name, including the controller or PHY type.",
+                  "value": {
+                    "name": "RegisterBank",
+                    "fields": {
+                      "lane": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "registers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Register name or address as printed.",
+                          "value": "str"
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Gigabit Ethernet counters and Intel and Broadcom register banks",
+      "input": "Driver Configuration Block:\nAdmin State Up MTU 1976 Speed 1000mbps Duplex full Autoneg On Stats Interval 5\n\n\n\n\nGigabitEthernet 0/0/0 Cumulative Statistics:\n\nInput packet count             7628882\nInput bytes count              1370799013\nInput mcast packets            7193\nInput bcast packets            1\nInput CRC errors               0\nInput overruns                 3\nRunt packets                   0\nGiant packets                  0\nInput pause frames             0\nOutput packet count            4546146635\nOutput bytes count             2537511523512\nOutput mcast packets           7189\nOutput bcast packets           112\nOutput underruns               0\nOutput pause frames            0\n\n\n\n\nDriver igb ; Ver 5.3.5.20 ; FW 1.63, 0x800009fb ; bus 0000:0b:00.0\n\n\nE1000 General Register.\n    CTRL:00000000   STATUS:00000000 CTRL_EXT:00000000     MDIC:00000000\n    SCTL:00000000   CONNSW:00000000      VET:00000000   LEDCTL:00000000\n     PBA:00000000      PBS:00000000    FRTMR:00000000   TCPTMR:00000000\n\n\nE1000 interrupt Register.\n   EICS1:00000000    EICS2:00000000     EIMS:00000000     EIMC:00000000\n    EIAC:00000000     EIAM:00000000     ICS1:00000000     ICS2:00000000\n     IMS:00000000      IMC:00000000      IAC:00000000      IAM:00000000\n  IMIRVP:00000000\n\n\nE1000 flow control Register.\n    FCAL:00000000     FCAH:00000000    FCTTV:00000000    FCRTL:00000000\n   FCRTH:00000000    FCRTV:00000000\n\n\nE1000 receive Register.\n    RCTL:00000000   RXCSUM:00000000    RLPML:00000000    RFCTL:00000000\n    MRQC:00000000   VT_CTL:00000000\n\n\nE1000 transmit Register.\n    TCTL:00000000 TCTL_EXT:00000000     TIPG:00000000   DTXCTL:00000000\n\n\nE1000 MAC Register.\n PCSCFG0:00000000  PCSLCTL:00000000 PCSLSTAT:000007e1 PCSANADV:00000000\n PCSLPAB:c26c8a40  PCSNPTX:00007fc4 PCSLPABN:c26c8a40\n\n\nE1000 RAL Register.\n   RAL00:55555555    RAL01:55555555    RAL02:55555555    RAL03:55555555\n   RAL04:55555555    RAL05:55555555    RAL06:55555555    RAL07:55555555\n   RAL08:55555555    RAL09:55555555    RAL10:55555555    RAL11:55555555\n   RAL12:55555555    RAL13:55555555    RAL14:55555555    RAL15:55555555\n\n\nE1000 RAH Register.\n   RAH00:55555555    RAH01:55555555    RAH02:55555555    RAH03:55555555\n   RAH04:55555555    RAH05:55555555    RAH06:55555555    RAH07:55555555\n   RAH08:55555555    RAH09:55555555    RAH10:55555555    RAH11:55555555\n   RAH12:55555555    RAH13:55555555    RAH14:55555555    RAH15:55555555\n\n\nInternal PHY Register.\n       0:00001140        1:0000796d        2:00000154        3:000003b1\n       4:000005e1        5:0000c1e1        6:0000000f        7:00002001\n       8:00006801        9:00000600       10:00007800       11:00000000\n      12:00000000       13:00000000       14:00000000       15:00003000\n      16:00000000       17:0000000a       18:0000840a       19:00001041\n      20:00000000       21:0000000c       22:0000ff08       23:00003048\n      24:00000000       25:00000000       26:00001ac4       27:00000003\n      28:0000210a       29:00001f55       30:00000000       31:00004000\n\n\nDriver Configuration Block:\nAdmin State Up MTU 1500 Speed 1000mbps Duplex full Autoneg On Stats Interval 5\n\n\n\n\nGigabitEthernet 0/0/1 Cumulative Statistics:\n\nInput packet count             379165\nInput bytes count              26344769\nInput mcast packets            224771\nInput bcast packets            116067\nInput CRC errors               0\nInput overruns                 2\nRunt packets                   0\nGiant packets                  0\nInput pause frames             0\nOutput packet count            45531\nOutput bytes count             5813688\nOutput mcast packets           7201\nOutput bcast packets           3\nOutput underruns               0\nOutput pause frames            0\n\n\n\n\nDriver igb ; Ver 5.3.5.20 ; FW 1.63, 0x800009fb ; bus 0000:0b:00.1\n\n\nE1000 General Register.\n    CTRL:00000000   STATUS:00000000 CTRL_EXT:00000000     MDIC:00000000\n    SCTL:00000000   CONNSW:00000000      VET:00000000   LEDCTL:00000000\n     PBA:00000000      PBS:00000000    FRTMR:00000000   TCPTMR:00000000\n\n\nE1000 interrupt Register.\n   EICS1:00000000    EICS2:00000000     EIMS:00000000     EIMC:00000000\n    EIAC:00000000     EIAM:00000000     ICS1:00000000     ICS2:00000000\n     IMS:00000000      IMC:00000000      IAC:00000000      IAM:00000000\n  IMIRVP:00000000\n\n\nE1000 flow control Register.\n    FCAL:00000000     FCAH:00000000    FCTTV:00000000    FCRTL:00000000\n   FCRTH:00000000    FCRTV:00000000\n\n\nE1000 receive Register.\n    RCTL:00000000   RXCSUM:00000000    RLPML:00000000    RFCTL:00000000\n    MRQC:00000000   VT_CTL:00000000\n\n\nE1000 transmit Register.\n    TCTL:00000000 TCTL_EXT:00000000     TIPG:00000000   DTXCTL:00000000\n\n\nE1000 MAC Register.\n PCSCFG0:00000000  PCSLCTL:00000000 PCSLSTAT:000001d1 PCSANADV:00000000\n PCSLPAB:c26c8a40  PCSNPTX:00007fc4 PCSLPABN:c26c8a40\n\n\nE1000 RAL Register.\n   RAL00:ffffffff    RAL01:ffffffff    RAL02:01d101d1    RAL03:00010000\n   RAL04:00000002    RAL05:b19cbc50    RAL06:d101bea5    RAL07:00000000\n   RAL08:c9010009    RAL09:89038903    RAL10:c1010011    RAL11:02010000\n   RAL12:01000000    RAL13:49ff0303    RAL14:0b080100    RAL15:b1010405\n\n\nE1000 RAH Register.\n   RAH00:01000200    RAH01:010a0000    RAH02:000400a8    RAH03:30a10102\n   RAH04:20203130    RAH05:20202020    RAH06:3a392020    RAH07:30303030\n   RAH08:30303630    RAH09:20202020    RAH10:31202020    RAH11:30303a30\n   RAH12:38333030    RAH13:20203030    RAH14:20202020    RAH15:3a313120\n\n\nInternal PHY Register.\n       0:00001140        1:0000796d        2:00000154        3:000003b1\n       4:000005e1        5:0000c1e1        6:0000000f        7:00002001\n       8:00006801        9:00000600       10:00003800       11:00000000\n      12:00000000       13:00000000       14:00000000       15:00003000\n      16:00000000       17:0000000a       18:0000840a       19:00001041\n      20:00000000       21:0000000c       22:0000ff08       23:00003048\n      24:00000000       25:00000000       26:00001ac4       27:00000003\n      28:0000210a       29:00001f55       30:00000000       31:00004000\n\n\nDriver Configuration Block:\nAdmin State Up MTU 1976 Speed 1000mbps Duplex full Autoneg On Stats Interval 5\n\n\n\n\nGigabitEthernet 0/0/2 Cumulative Statistics:\n\nInput packet count             5147936508\nInput bytes count              2489067402678\nInput mcast packets            214220\nInput bcast packets            15\nInput CRC errors               0\nInput overruns                 2749987\nRunt packets                   0\nGiant packets                  0\nInput pause frames             0\nOutput packet count            7225\nOutput bytes count             3514632\nOutput mcast packets           7199\nOutput bcast packets           1\nOutput underruns               0\nOutput pause frames            0\n\n\n\n\nDriver igb ; Ver 5.3.5.20 ; FW 1.63, 0x800009fb ; bus 0000:0b:00.2\n\n\nE1000 General Register.\n    CTRL:00000000   STATUS:00000000 CTRL_EXT:00000000     MDIC:00000000\n    SCTL:00000000   CONNSW:00000000      VET:00000000   LEDCTL:00000000\n     PBA:00000000      PBS:00000000    FRTMR:00000000   TCPTMR:00000000\n\n\nE1000 interrupt Register.\n   EICS1:00000000    EICS2:00000000     EIMS:00000000     EIMC:00000000\n    EIAC:00000000     EIAM:00000000     ICS1:00000000     ICS2:00000000\n     IMS:00000000      IMC:00000000      IAC:00000000      IAM:00000000\n  IMIRVP:00000000\n\n\nE1000 flow control Register.\n    FCAL:00000000     FCAH:00000000    FCTTV:00000000    FCRTL:00000000\n   FCRTH:00000000    FCRTV:00000000\n\n\nE1000 receive Register.\n    RCTL:00000000   RXCSUM:00000000    RLPML:00000000    RFCTL:00000000\n    MRQC:00000000   VT_CTL:00000000\n\n\nE1000 transmit Register.\n    TCTL:00000000 TCTL_EXT:00000000     TIPG:00000000   DTXCTL:00000000\n\n\nE1000 MAC Register.\n PCSCFG0:00000000  PCSLCTL:00000000 PCSLSTAT:000000c1 PCSANADV:00000000\n PCSLPAB:c26c8a40  PCSNPTX:00007fc4 PCSLPABN:c26c8a40\n\n\nE1000 RAL Register.\n   RAL00:30303030    RAL01:35373031    RAL02:2020200a    RAL03:32202020\n   RAL04:30303a30    RAL05:30303030    RAL06:20203030    RAL07:20202020\n   RAL08:3a313220    RAL09:30303030    RAL10:63303030    RAL11:20202020\n   RAL12:32202020    RAL13:30303a32    RAL14:66663030    RAL15:20203830\n\n\nE1000 RAH Register.\n   RAH00:20202020    RAH01:3a333220    RAH02:30303030    RAH03:38343033\n   RAH04:2020200a    RAH05:32202020    RAH06:30303a34    RAH07:30303030\n   RAH08:20203030    RAH09:20202020    RAH10:3a353220    RAH11:30303030\n   RAH12:63343130    RAH13:20202020    RAH14:32202020    RAH15:30303a36\n\n\nInternal PHY Register.\n       0:00001140        1:0000796d        2:00000154        3:000003b1\n       4:000005e1        5:0000c1e1        6:0000000f        7:00002001\n       8:00006801        9:00000600       10:00003800       11:00000000\n      12:00000000       13:00000000       14:00000000       15:00003000\n      16:00000000       17:0000000a       18:0000840a       19:00001041\n      20:00000000       21:0000000c       22:0000ff08       23:00003048\n      24:00000000       25:00000000       26:000012c4       27:00000003\n      28:0000210a       29:00001f55       30:00000000       31:00000000\n\n\nDriver Configuration Block:\nAdmin State Up MTU 1500 Speed 1000mbps Duplex full Autoneg On Stats Interval 5\n\n\n\n\nGigabitEthernet 0/0/3 Cumulative Statistics:\n\nInput packet count             218609\nInput bytes count              16063633\nInput mcast packets            218448\nInput bcast packets            163\nInput CRC errors               0\nInput overruns                 6\nRunt packets                   0\nGiant packets                  0\nInput pause frames             0\nOutput packet count            7207\nOutput bytes count             3517536\nOutput mcast packets           7208\nOutput bcast packets           0\nOutput underruns               0\nOutput pause frames            0\n\n\n\n\nDriver igb ; Ver 5.3.5.20 ; FW 1.63, 0x800009fb ; bus 0000:0b:00.3\n\n\nE1000 General Register.\n    CTRL:00000000   STATUS:00000000 CTRL_EXT:00000000     MDIC:00000000\n    SCTL:00000000   CONNSW:00000000      VET:00000000   LEDCTL:00000000\n     PBA:00000000      PBS:00000000    FRTMR:00000000   TCPTMR:00000000\n\n\nE1000 interrupt Register.\n   EICS1:00000000    EICS2:00000000     EIMS:00000000     EIMC:00000000\n    EIAC:00000000     EIAM:00000000     ICS1:00000000     ICS2:00000000\n     IMS:00000000      IMC:00000000      IAC:00000000      IAM:00000000\n  IMIRVP:00000000\n\n\nE1000 flow control Register.\n    FCAL:00000000     FCAH:00000000    FCTTV:00000000    FCRTL:00000000\n   FCRTH:00000000    FCRTV:00000000\n\n\nE1000 receive Register.\n    RCTL:00000000   RXCSUM:00000000    RLPML:00000000    RFCTL:00000000\n    MRQC:00000000   VT_CTL:00000000\n\n\nE1000 transmit Register.\n    TCTL:00000000 TCTL_EXT:00000000     TIPG:00000000   DTXCTL:00000000\n\n\nE1000 MAC Register.\n PCSCFG0:00000000  PCSLCTL:00000000 PCSLSTAT:00000021 PCSANADV:00000000\n PCSLPAB:c26c8a40  PCSNPTX:00007fc4 PCSLPABN:c26c8a40\n\n\nE1000 RAL Register.\n   RAL00:30303a38    RAL01:31323030    RAL02:20206130    RAL03:20202020\n   RAL04:3a393220    RAL05:30303030    RAL06:35356631    RAL07:20202020\n   RAL08:33202020    RAL09:30303a30    RAL10:30303030    RAL11:20203030\n   RAL12:20202020    RAL13:3a313320    RAL14:30303030    RAL15:30303034\n\n\nE1000 RAH Register.\n   RAH00:00000000    RAH01:00000000    RAH02:0000c001    RAH03:00000000\n   RAH04:12fffd60    RAH05:00005631    RAH06:1307e020    RAH07:00005631\n   RAH08:bcc54010    RAH09:00007fc4    RAH10:00000000    RAH11:00000000\n   RAH12:000008b0    RAH13:00000001    RAH14:00000000    RAH15:00000000\n\n\nInternal PHY Register.\n       0:00001140        1:0000796d        2:00000154        3:000003b1\n       4:000005e1        5:0000cde1        6:0000000f        7:00002001\n       8:00006001        9:00000600       10:00003800       11:00000000\n      12:00000000       13:00000000       14:00000000       15:00003000\n      16:00000000       17:0000000a       18:0000840a       19:00001041\n      20:00000000       21:0000000c       22:0000ff08       23:00003048\n      24:00000000       25:00000000       26:00001ac7       27:00000003\n      28:0000210a       29:00001f55       30:00000000       31:00004000\n\n\nDriver Configuration Block:\nAdmin State Up MTU 1500 Speed 1000mbps Duplex full Autoneg On Stats Interval 5\n\n\n\n\nGigabitEthernet 0/0/4 Cumulative Statistics:\n\nInput packet count             0\nInput bytes count              0\nInput mcast packets            0\nInput bcast packets            0\nInput CRC errors               0\nInput overruns                 0\nRunt packets                   0\nGiant packets                  0\nInput pause frames             0\nOutput packet count            0\nOutput bytes count             0\nOutput mcast packets           0\nOutput bcast packets           0\nOutput underruns               0\nOutput pause frames            0\n\n\n\n\nDriver bnxt_en ; Ver 1.10.1-216.1.245.1 ; FW 216.1.245.5/pkg 216.1.245.6 ; bus 0000:01:00.0\nBROADCOM PHY 82752 Registers, Lane 0\n   0:2040       1:0082       2:ae02       3:5250       4:0011       5:008a       6:0000       7:0007\n   8:b7e1       9:0000       a:0000       b:0452       e:0000       f:0000    ffff:0000    ffd0:0000\nffd1:0000    cd04:6608    cd09:0100    cd0a:0000    cd0c:0000    cd0d:0000    cd0f:0000    cd10:0000\ncd11:0000    cd18:0000    cd61:0808    cd62:0000    cd63:0000    cd64:0000    cd65:0000    d0d3:0000\nc161:522a    ffe0:1140    ffe1:0109    ffe4:00e0    ffe5:0000    ffe6:0000    ffe7:0000    ffe8:0000    ffef:c000\n8309:0010    830a:0820    830c:3808    830d:0000    830e:0000    d0a0:0000    d0a1:0000    d0a5:0000\nd110:0000    d111:0000    d0d1:0000    d0b4:0000    d0b5:0000\n\n\n\nDriver Configuration Block:\nAdmin State Up MTU 1500 Speed 1000mbps Duplex full Autoneg On Stats Interval 5\n\n\n\n\nGigabitEthernet 0/0/5 Cumulative Statistics:\n\nInput packet count             0\nInput bytes count              0\nInput mcast packets            0\nInput bcast packets            0\nInput CRC errors               0\nInput overruns                 0\nRunt packets                   0\nGiant packets                  0\nInput pause frames             0\nOutput packet count            0\nOutput bytes count             0\nOutput mcast packets           0\nOutput bcast packets           0\nOutput underruns               0\nOutput pause frames            0\n\n\n\n\nDriver bnxt_en ; Ver 1.10.1-216.1.245.1 ; FW 216.1.245.5/pkg 216.1.245.6 ; bus 0000:01:00.1\nBROADCOM PHY 82752 Registers, Lane 1\n   0:2040       1:0082       2:ae02       3:5250       4:0011       5:008a       6:0000       7:0007\n   8:b7e1       9:0000       a:0000       b:0452       e:0000       f:0000    ffff:0000    ffd0:0000\nffd1:0000    cd04:6608    cd09:0100    cd0a:0000    cd0c:0000    cd0d:0000    cd0f:0000    cd10:0000\ncd11:0000    cd18:0000    cd61:0808    cd62:0000    cd63:0000    cd64:0000    cd65:0000    d0d3:0001\nc161:522a    ffe0:1140    ffe1:0109    ffe4:00e0    ffe5:0000    ffe6:0000    ffe7:0000    ffe8:0000    ffef:c000\n8309:0010    830a:0820    830c:3808    830d:0000    830e:0000    d0a0:0000    d0a1:0000    d0a5:0000\nd110:0000    d111:0000    d0d1:0000    d0b4:0000    d0b5:0000\n\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0": {
+            "configuration": {
+              "admin_state": "Up",
+              "mtu": 1976,
+              "speed_mbps": 1000,
+              "duplex": "full",
+              "autoneg": "On",
+              "stats_interval": 5
+            },
+            "cumulative_statistics": {
+              "input_packet_count": 7628882,
+              "input_bytes_count": 1370799013,
+              "input_mcast_packets": 7193,
+              "input_bcast_packets": 1,
+              "input_crc_errors": 0,
+              "input_overruns": 3,
+              "runt_packets": 0,
+              "giant_packets": 0,
+              "input_pause_frames": 0,
+              "output_packet_count": 4546146635,
+              "output_bytes_count": 2537511523512,
+              "output_mcast_packets": 7189,
+              "output_bcast_packets": 112,
+              "output_underruns": 0,
+              "output_pause_frames": 0
+            },
+            "driver": {
+              "name": "igb",
+              "version": "5.3.5.20",
+              "firmware": "1.63, 0x800009fb",
+              "bus": "0000:0b:00.0"
+            },
+            "register_banks": {
+              "E1000 General": {
+                "registers": {
+                  "CTRL": "00000000",
+                  "STATUS": "00000000",
+                  "CTRL_EXT": "00000000",
+                  "MDIC": "00000000",
+                  "SCTL": "00000000",
+                  "CONNSW": "00000000",
+                  "VET": "00000000",
+                  "LEDCTL": "00000000",
+                  "PBA": "00000000",
+                  "PBS": "00000000",
+                  "FRTMR": "00000000",
+                  "TCPTMR": "00000000"
+                }
+              },
+              "E1000 interrupt": {
+                "registers": {
+                  "EICS1": "00000000",
+                  "EICS2": "00000000",
+                  "EIMS": "00000000",
+                  "EIMC": "00000000",
+                  "EIAC": "00000000",
+                  "EIAM": "00000000",
+                  "ICS1": "00000000",
+                  "ICS2": "00000000",
+                  "IMS": "00000000",
+                  "IMC": "00000000",
+                  "IAC": "00000000",
+                  "IAM": "00000000",
+                  "IMIRVP": "00000000"
+                }
+              },
+              "E1000 flow control": {
+                "registers": {
+                  "FCAL": "00000000",
+                  "FCAH": "00000000",
+                  "FCTTV": "00000000",
+                  "FCRTL": "00000000",
+                  "FCRTH": "00000000",
+                  "FCRTV": "00000000"
+                }
+              },
+              "E1000 receive": {
+                "registers": {
+                  "RCTL": "00000000",
+                  "RXCSUM": "00000000",
+                  "RLPML": "00000000",
+                  "RFCTL": "00000000",
+                  "MRQC": "00000000",
+                  "VT_CTL": "00000000"
+                }
+              },
+              "E1000 transmit": {
+                "registers": {
+                  "TCTL": "00000000",
+                  "TCTL_EXT": "00000000",
+                  "TIPG": "00000000",
+                  "DTXCTL": "00000000"
+                }
+              },
+              "E1000 MAC": {
+                "registers": {
+                  "PCSCFG0": "00000000",
+                  "PCSLCTL": "00000000",
+                  "PCSLSTAT": "000007e1",
+                  "PCSANADV": "00000000",
+                  "PCSLPAB": "c26c8a40",
+                  "PCSNPTX": "00007fc4",
+                  "PCSLPABN": "c26c8a40"
+                }
+              },
+              "E1000 RAL": {
+                "registers": {
+                  "RAL00": "55555555",
+                  "RAL01": "55555555",
+                  "RAL02": "55555555",
+                  "RAL03": "55555555",
+                  "RAL04": "55555555",
+                  "RAL05": "55555555",
+                  "RAL06": "55555555",
+                  "RAL07": "55555555",
+                  "RAL08": "55555555",
+                  "RAL09": "55555555",
+                  "RAL10": "55555555",
+                  "RAL11": "55555555",
+                  "RAL12": "55555555",
+                  "RAL13": "55555555",
+                  "RAL14": "55555555",
+                  "RAL15": "55555555"
+                }
+              },
+              "E1000 RAH": {
+                "registers": {
+                  "RAH00": "55555555",
+                  "RAH01": "55555555",
+                  "RAH02": "55555555",
+                  "RAH03": "55555555",
+                  "RAH04": "55555555",
+                  "RAH05": "55555555",
+                  "RAH06": "55555555",
+                  "RAH07": "55555555",
+                  "RAH08": "55555555",
+                  "RAH09": "55555555",
+                  "RAH10": "55555555",
+                  "RAH11": "55555555",
+                  "RAH12": "55555555",
+                  "RAH13": "55555555",
+                  "RAH14": "55555555",
+                  "RAH15": "55555555"
+                }
+              },
+              "Internal PHY": {
+                "registers": {
+                  "0": "00001140",
+                  "1": "0000796d",
+                  "2": "00000154",
+                  "3": "000003b1",
+                  "4": "000005e1",
+                  "5": "0000c1e1",
+                  "6": "0000000f",
+                  "7": "00002001",
+                  "8": "00006801",
+                  "9": "00000600",
+                  "10": "00007800",
+                  "11": "00000000",
+                  "12": "00000000",
+                  "13": "00000000",
+                  "14": "00000000",
+                  "15": "00003000",
+                  "16": "00000000",
+                  "17": "0000000a",
+                  "18": "0000840a",
+                  "19": "00001041",
+                  "20": "00000000",
+                  "21": "0000000c",
+                  "22": "0000ff08",
+                  "23": "00003048",
+                  "24": "00000000",
+                  "25": "00000000",
+                  "26": "00001ac4",
+                  "27": "00000003",
+                  "28": "0000210a",
+                  "29": "00001f55",
+                  "30": "00000000",
+                  "31": "00004000"
+                }
+              }
+            }
+          },
+          "GigabitEthernet0/0/1": {
+            "configuration": {
+              "admin_state": "Up",
+              "mtu": 1500,
+              "speed_mbps": 1000,
+              "duplex": "full",
+              "autoneg": "On",
+              "stats_interval": 5
+            },
+            "cumulative_statistics": {
+              "input_packet_count": 379165,
+              "input_bytes_count": 26344769,
+              "input_mcast_packets": 224771,
+              "input_bcast_packets": 116067,
+              "input_crc_errors": 0,
+              "input_overruns": 2,
+              "runt_packets": 0,
+              "giant_packets": 0,
+              "input_pause_frames": 0,
+              "output_packet_count": 45531,
+              "output_bytes_count": 5813688,
+              "output_mcast_packets": 7201,
+              "output_bcast_packets": 3,
+              "output_underruns": 0,
+              "output_pause_frames": 0
+            },
+            "driver": {
+              "name": "igb",
+              "version": "5.3.5.20",
+              "firmware": "1.63, 0x800009fb",
+              "bus": "0000:0b:00.1"
+            },
+            "register_banks": {
+              "E1000 General": {
+                "registers": {
+                  "CTRL": "00000000",
+                  "STATUS": "00000000",
+                  "CTRL_EXT": "00000000",
+                  "MDIC": "00000000",
+                  "SCTL": "00000000",
+                  "CONNSW": "00000000",
+                  "VET": "00000000",
+                  "LEDCTL": "00000000",
+                  "PBA": "00000000",
+                  "PBS": "00000000",
+                  "FRTMR": "00000000",
+                  "TCPTMR": "00000000"
+                }
+              },
+              "E1000 interrupt": {
+                "registers": {
+                  "EICS1": "00000000",
+                  "EICS2": "00000000",
+                  "EIMS": "00000000",
+                  "EIMC": "00000000",
+                  "EIAC": "00000000",
+                  "EIAM": "00000000",
+                  "ICS1": "00000000",
+                  "ICS2": "00000000",
+                  "IMS": "00000000",
+                  "IMC": "00000000",
+                  "IAC": "00000000",
+                  "IAM": "00000000",
+                  "IMIRVP": "00000000"
+                }
+              },
+              "E1000 flow control": {
+                "registers": {
+                  "FCAL": "00000000",
+                  "FCAH": "00000000",
+                  "FCTTV": "00000000",
+                  "FCRTL": "00000000",
+                  "FCRTH": "00000000",
+                  "FCRTV": "00000000"
+                }
+              },
+              "E1000 receive": {
+                "registers": {
+                  "RCTL": "00000000",
+                  "RXCSUM": "00000000",
+                  "RLPML": "00000000",
+                  "RFCTL": "00000000",
+                  "MRQC": "00000000",
+                  "VT_CTL": "00000000"
+                }
+              },
+              "E1000 transmit": {
+                "registers": {
+                  "TCTL": "00000000",
+                  "TCTL_EXT": "00000000",
+                  "TIPG": "00000000",
+                  "DTXCTL": "00000000"
+                }
+              },
+              "E1000 MAC": {
+                "registers": {
+                  "PCSCFG0": "00000000",
+                  "PCSLCTL": "00000000",
+                  "PCSLSTAT": "000001d1",
+                  "PCSANADV": "00000000",
+                  "PCSLPAB": "c26c8a40",
+                  "PCSNPTX": "00007fc4",
+                  "PCSLPABN": "c26c8a40"
+                }
+              },
+              "E1000 RAL": {
+                "registers": {
+                  "RAL00": "ffffffff",
+                  "RAL01": "ffffffff",
+                  "RAL02": "01d101d1",
+                  "RAL03": "00010000",
+                  "RAL04": "00000002",
+                  "RAL05": "b19cbc50",
+                  "RAL06": "d101bea5",
+                  "RAL07": "00000000",
+                  "RAL08": "c9010009",
+                  "RAL09": "89038903",
+                  "RAL10": "c1010011",
+                  "RAL11": "02010000",
+                  "RAL12": "01000000",
+                  "RAL13": "49ff0303",
+                  "RAL14": "0b080100",
+                  "RAL15": "b1010405"
+                }
+              },
+              "E1000 RAH": {
+                "registers": {
+                  "RAH00": "01000200",
+                  "RAH01": "010a0000",
+                  "RAH02": "000400a8",
+                  "RAH03": "30a10102",
+                  "RAH04": "20203130",
+                  "RAH05": "20202020",
+                  "RAH06": "3a392020",
+                  "RAH07": "30303030",
+                  "RAH08": "30303630",
+                  "RAH09": "20202020",
+                  "RAH10": "31202020",
+                  "RAH11": "30303a30",
+                  "RAH12": "38333030",
+                  "RAH13": "20203030",
+                  "RAH14": "20202020",
+                  "RAH15": "3a313120"
+                }
+              },
+              "Internal PHY": {
+                "registers": {
+                  "0": "00001140",
+                  "1": "0000796d",
+                  "2": "00000154",
+                  "3": "000003b1",
+                  "4": "000005e1",
+                  "5": "0000c1e1",
+                  "6": "0000000f",
+                  "7": "00002001",
+                  "8": "00006801",
+                  "9": "00000600",
+                  "10": "00003800",
+                  "11": "00000000",
+                  "12": "00000000",
+                  "13": "00000000",
+                  "14": "00000000",
+                  "15": "00003000",
+                  "16": "00000000",
+                  "17": "0000000a",
+                  "18": "0000840a",
+                  "19": "00001041",
+                  "20": "00000000",
+                  "21": "0000000c",
+                  "22": "0000ff08",
+                  "23": "00003048",
+                  "24": "00000000",
+                  "25": "00000000",
+                  "26": "00001ac4",
+                  "27": "00000003",
+                  "28": "0000210a",
+                  "29": "00001f55",
+                  "30": "00000000",
+                  "31": "00004000"
+                }
+              }
+            }
+          },
+          "GigabitEthernet0/0/2": {
+            "configuration": {
+              "admin_state": "Up",
+              "mtu": 1976,
+              "speed_mbps": 1000,
+              "duplex": "full",
+              "autoneg": "On",
+              "stats_interval": 5
+            },
+            "cumulative_statistics": {
+              "input_packet_count": 5147936508,
+              "input_bytes_count": 2489067402678,
+              "input_mcast_packets": 214220,
+              "input_bcast_packets": 15,
+              "input_crc_errors": 0,
+              "input_overruns": 2749987,
+              "runt_packets": 0,
+              "giant_packets": 0,
+              "input_pause_frames": 0,
+              "output_packet_count": 7225,
+              "output_bytes_count": 3514632,
+              "output_mcast_packets": 7199,
+              "output_bcast_packets": 1,
+              "output_underruns": 0,
+              "output_pause_frames": 0
+            },
+            "driver": {
+              "name": "igb",
+              "version": "5.3.5.20",
+              "firmware": "1.63, 0x800009fb",
+              "bus": "0000:0b:00.2"
+            },
+            "register_banks": {
+              "E1000 General": {
+                "registers": {
+                  "CTRL": "00000000",
+                  "STATUS": "00000000",
+                  "CTRL_EXT": "00000000",
+                  "MDIC": "00000000",
+                  "SCTL": "00000000",
+                  "CONNSW": "00000000",
+                  "VET": "00000000",
+                  "LEDCTL": "00000000",
+                  "PBA": "00000000",
+                  "PBS": "00000000",
+                  "FRTMR": "00000000",
+                  "TCPTMR": "00000000"
+                }
+              },
+              "E1000 interrupt": {
+                "registers": {
+                  "EICS1": "00000000",
+                  "EICS2": "00000000",
+                  "EIMS": "00000000",
+                  "EIMC": "00000000",
+                  "EIAC": "00000000",
+                  "EIAM": "00000000",
+                  "ICS1": "00000000",
+                  "ICS2": "00000000",
+                  "IMS": "00000000",
+                  "IMC": "00000000",
+                  "IAC": "00000000",
+                  "IAM": "00000000",
+                  "IMIRVP": "00000000"
+                }
+              },
+              "E1000 flow control": {
+                "registers": {
+                  "FCAL": "00000000",
+                  "FCAH": "00000000",
+                  "FCTTV": "00000000",
+                  "FCRTL": "00000000",
+                  "FCRTH": "00000000",
+                  "FCRTV": "00000000"
+                }
+              },
+              "E1000 receive": {
+                "registers": {
+                  "RCTL": "00000000",
+                  "RXCSUM": "00000000",
+                  "RLPML": "00000000",
+                  "RFCTL": "00000000",
+                  "MRQC": "00000000",
+                  "VT_CTL": "00000000"
+                }
+              },
+              "E1000 transmit": {
+                "registers": {
+                  "TCTL": "00000000",
+                  "TCTL_EXT": "00000000",
+                  "TIPG": "00000000",
+                  "DTXCTL": "00000000"
+                }
+              },
+              "E1000 MAC": {
+                "registers": {
+                  "PCSCFG0": "00000000",
+                  "PCSLCTL": "00000000",
+                  "PCSLSTAT": "000000c1",
+                  "PCSANADV": "00000000",
+                  "PCSLPAB": "c26c8a40",
+                  "PCSNPTX": "00007fc4",
+                  "PCSLPABN": "c26c8a40"
+                }
+              },
+              "E1000 RAL": {
+                "registers": {
+                  "RAL00": "30303030",
+                  "RAL01": "35373031",
+                  "RAL02": "2020200a",
+                  "RAL03": "32202020",
+                  "RAL04": "30303a30",
+                  "RAL05": "30303030",
+                  "RAL06": "20203030",
+                  "RAL07": "20202020",
+                  "RAL08": "3a313220",
+                  "RAL09": "30303030",
+                  "RAL10": "63303030",
+                  "RAL11": "20202020",
+                  "RAL12": "32202020",
+                  "RAL13": "30303a32",
+                  "RAL14": "66663030",
+                  "RAL15": "20203830"
+                }
+              },
+              "E1000 RAH": {
+                "registers": {
+                  "RAH00": "20202020",
+                  "RAH01": "3a333220",
+                  "RAH02": "30303030",
+                  "RAH03": "38343033",
+                  "RAH04": "2020200a",
+                  "RAH05": "32202020",
+                  "RAH06": "30303a34",
+                  "RAH07": "30303030",
+                  "RAH08": "20203030",
+                  "RAH09": "20202020",
+                  "RAH10": "3a353220",
+                  "RAH11": "30303030",
+                  "RAH12": "63343130",
+                  "RAH13": "20202020",
+                  "RAH14": "32202020",
+                  "RAH15": "30303a36"
+                }
+              },
+              "Internal PHY": {
+                "registers": {
+                  "0": "00001140",
+                  "1": "0000796d",
+                  "2": "00000154",
+                  "3": "000003b1",
+                  "4": "000005e1",
+                  "5": "0000c1e1",
+                  "6": "0000000f",
+                  "7": "00002001",
+                  "8": "00006801",
+                  "9": "00000600",
+                  "10": "00003800",
+                  "11": "00000000",
+                  "12": "00000000",
+                  "13": "00000000",
+                  "14": "00000000",
+                  "15": "00003000",
+                  "16": "00000000",
+                  "17": "0000000a",
+                  "18": "0000840a",
+                  "19": "00001041",
+                  "20": "00000000",
+                  "21": "0000000c",
+                  "22": "0000ff08",
+                  "23": "00003048",
+                  "24": "00000000",
+                  "25": "00000000",
+                  "26": "000012c4",
+                  "27": "00000003",
+                  "28": "0000210a",
+                  "29": "00001f55",
+                  "30": "00000000",
+                  "31": "00000000"
+                }
+              }
+            }
+          },
+          "GigabitEthernet0/0/3": {
+            "configuration": {
+              "admin_state": "Up",
+              "mtu": 1500,
+              "speed_mbps": 1000,
+              "duplex": "full",
+              "autoneg": "On",
+              "stats_interval": 5
+            },
+            "cumulative_statistics": {
+              "input_packet_count": 218609,
+              "input_bytes_count": 16063633,
+              "input_mcast_packets": 218448,
+              "input_bcast_packets": 163,
+              "input_crc_errors": 0,
+              "input_overruns": 6,
+              "runt_packets": 0,
+              "giant_packets": 0,
+              "input_pause_frames": 0,
+              "output_packet_count": 7207,
+              "output_bytes_count": 3517536,
+              "output_mcast_packets": 7208,
+              "output_bcast_packets": 0,
+              "output_underruns": 0,
+              "output_pause_frames": 0
+            },
+            "driver": {
+              "name": "igb",
+              "version": "5.3.5.20",
+              "firmware": "1.63, 0x800009fb",
+              "bus": "0000:0b:00.3"
+            },
+            "register_banks": {
+              "E1000 General": {
+                "registers": {
+                  "CTRL": "00000000",
+                  "STATUS": "00000000",
+                  "CTRL_EXT": "00000000",
+                  "MDIC": "00000000",
+                  "SCTL": "00000000",
+                  "CONNSW": "00000000",
+                  "VET": "00000000",
+                  "LEDCTL": "00000000",
+                  "PBA": "00000000",
+                  "PBS": "00000000",
+                  "FRTMR": "00000000",
+                  "TCPTMR": "00000000"
+                }
+              },
+              "E1000 interrupt": {
+                "registers": {
+                  "EICS1": "00000000",
+                  "EICS2": "00000000",
+                  "EIMS": "00000000",
+                  "EIMC": "00000000",
+                  "EIAC": "00000000",
+                  "EIAM": "00000000",
+                  "ICS1": "00000000",
+                  "ICS2": "00000000",
+                  "IMS": "00000000",
+                  "IMC": "00000000",
+                  "IAC": "00000000",
+                  "IAM": "00000000",
+                  "IMIRVP": "00000000"
+                }
+              },
+              "E1000 flow control": {
+                "registers": {
+                  "FCAL": "00000000",
+                  "FCAH": "00000000",
+                  "FCTTV": "00000000",
+                  "FCRTL": "00000000",
+                  "FCRTH": "00000000",
+                  "FCRTV": "00000000"
+                }
+              },
+              "E1000 receive": {
+                "registers": {
+                  "RCTL": "00000000",
+                  "RXCSUM": "00000000",
+                  "RLPML": "00000000",
+                  "RFCTL": "00000000",
+                  "MRQC": "00000000",
+                  "VT_CTL": "00000000"
+                }
+              },
+              "E1000 transmit": {
+                "registers": {
+                  "TCTL": "00000000",
+                  "TCTL_EXT": "00000000",
+                  "TIPG": "00000000",
+                  "DTXCTL": "00000000"
+                }
+              },
+              "E1000 MAC": {
+                "registers": {
+                  "PCSCFG0": "00000000",
+                  "PCSLCTL": "00000000",
+                  "PCSLSTAT": "00000021",
+                  "PCSANADV": "00000000",
+                  "PCSLPAB": "c26c8a40",
+                  "PCSNPTX": "00007fc4",
+                  "PCSLPABN": "c26c8a40"
+                }
+              },
+              "E1000 RAL": {
+                "registers": {
+                  "RAL00": "30303a38",
+                  "RAL01": "31323030",
+                  "RAL02": "20206130",
+                  "RAL03": "20202020",
+                  "RAL04": "3a393220",
+                  "RAL05": "30303030",
+                  "RAL06": "35356631",
+                  "RAL07": "20202020",
+                  "RAL08": "33202020",
+                  "RAL09": "30303a30",
+                  "RAL10": "30303030",
+                  "RAL11": "20203030",
+                  "RAL12": "20202020",
+                  "RAL13": "3a313320",
+                  "RAL14": "30303030",
+                  "RAL15": "30303034"
+                }
+              },
+              "E1000 RAH": {
+                "registers": {
+                  "RAH00": "00000000",
+                  "RAH01": "00000000",
+                  "RAH02": "0000c001",
+                  "RAH03": "00000000",
+                  "RAH04": "12fffd60",
+                  "RAH05": "00005631",
+                  "RAH06": "1307e020",
+                  "RAH07": "00005631",
+                  "RAH08": "bcc54010",
+                  "RAH09": "00007fc4",
+                  "RAH10": "00000000",
+                  "RAH11": "00000000",
+                  "RAH12": "000008b0",
+                  "RAH13": "00000001",
+                  "RAH14": "00000000",
+                  "RAH15": "00000000"
+                }
+              },
+              "Internal PHY": {
+                "registers": {
+                  "0": "00001140",
+                  "1": "0000796d",
+                  "2": "00000154",
+                  "3": "000003b1",
+                  "4": "000005e1",
+                  "5": "0000cde1",
+                  "6": "0000000f",
+                  "7": "00002001",
+                  "8": "00006001",
+                  "9": "00000600",
+                  "10": "00003800",
+                  "11": "00000000",
+                  "12": "00000000",
+                  "13": "00000000",
+                  "14": "00000000",
+                  "15": "00003000",
+                  "16": "00000000",
+                  "17": "0000000a",
+                  "18": "0000840a",
+                  "19": "00001041",
+                  "20": "00000000",
+                  "21": "0000000c",
+                  "22": "0000ff08",
+                  "23": "00003048",
+                  "24": "00000000",
+                  "25": "00000000",
+                  "26": "00001ac7",
+                  "27": "00000003",
+                  "28": "0000210a",
+                  "29": "00001f55",
+                  "30": "00000000",
+                  "31": "00004000"
+                }
+              }
+            }
+          },
+          "GigabitEthernet0/0/4": {
+            "configuration": {
+              "admin_state": "Up",
+              "mtu": 1500,
+              "speed_mbps": 1000,
+              "duplex": "full",
+              "autoneg": "On",
+              "stats_interval": 5
+            },
+            "cumulative_statistics": {
+              "input_packet_count": 0,
+              "input_bytes_count": 0,
+              "input_mcast_packets": 0,
+              "input_bcast_packets": 0,
+              "input_crc_errors": 0,
+              "input_overruns": 0,
+              "runt_packets": 0,
+              "giant_packets": 0,
+              "input_pause_frames": 0,
+              "output_packet_count": 0,
+              "output_bytes_count": 0,
+              "output_mcast_packets": 0,
+              "output_bcast_packets": 0,
+              "output_underruns": 0,
+              "output_pause_frames": 0
+            },
+            "driver": {
+              "name": "bnxt_en",
+              "version": "1.10.1-216.1.245.1",
+              "firmware": "216.1.245.5/pkg 216.1.245.6",
+              "bus": "0000:01:00.0"
+            },
+            "register_banks": {
+              "BROADCOM PHY 82752": {
+                "registers": {
+                  "0": "2040",
+                  "1": "0082",
+                  "2": "ae02",
+                  "3": "5250",
+                  "4": "0011",
+                  "5": "008a",
+                  "6": "0000",
+                  "7": "0007",
+                  "8": "b7e1",
+                  "9": "0000",
+                  "a": "0000",
+                  "b": "0452",
+                  "e": "0000",
+                  "f": "0000",
+                  "ffff": "0000",
+                  "ffd0": "0000",
+                  "ffd1": "0000",
+                  "cd04": "6608",
+                  "cd09": "0100",
+                  "cd0a": "0000",
+                  "cd0c": "0000",
+                  "cd0d": "0000",
+                  "cd0f": "0000",
+                  "cd10": "0000",
+                  "cd11": "0000",
+                  "cd18": "0000",
+                  "cd61": "0808",
+                  "cd62": "0000",
+                  "cd63": "0000",
+                  "cd64": "0000",
+                  "cd65": "0000",
+                  "d0d3": "0000",
+                  "c161": "522a",
+                  "ffe0": "1140",
+                  "ffe1": "0109",
+                  "ffe4": "00e0",
+                  "ffe5": "0000",
+                  "ffe6": "0000",
+                  "ffe7": "0000",
+                  "ffe8": "0000",
+                  "ffef": "c000",
+                  "8309": "0010",
+                  "830a": "0820",
+                  "830c": "3808",
+                  "830d": "0000",
+                  "830e": "0000",
+                  "d0a0": "0000",
+                  "d0a1": "0000",
+                  "d0a5": "0000",
+                  "d110": "0000",
+                  "d111": "0000",
+                  "d0d1": "0000",
+                  "d0b4": "0000",
+                  "d0b5": "0000"
+                },
+                "lane": "0"
+              }
+            }
+          },
+          "GigabitEthernet0/0/5": {
+            "configuration": {
+              "admin_state": "Up",
+              "mtu": 1500,
+              "speed_mbps": 1000,
+              "duplex": "full",
+              "autoneg": "On",
+              "stats_interval": 5
+            },
+            "cumulative_statistics": {
+              "input_packet_count": 0,
+              "input_bytes_count": 0,
+              "input_mcast_packets": 0,
+              "input_bcast_packets": 0,
+              "input_crc_errors": 0,
+              "input_overruns": 0,
+              "runt_packets": 0,
+              "giant_packets": 0,
+              "input_pause_frames": 0,
+              "output_packet_count": 0,
+              "output_bytes_count": 0,
+              "output_mcast_packets": 0,
+              "output_bcast_packets": 0,
+              "output_underruns": 0,
+              "output_pause_frames": 0
+            },
+            "driver": {
+              "name": "bnxt_en",
+              "version": "1.10.1-216.1.245.1",
+              "firmware": "216.1.245.5/pkg 216.1.245.6",
+              "bus": "0000:01:00.1"
+            },
+            "register_banks": {
+              "BROADCOM PHY 82752": {
+                "registers": {
+                  "0": "2040",
+                  "1": "0082",
+                  "2": "ae02",
+                  "3": "5250",
+                  "4": "0011",
+                  "5": "008a",
+                  "6": "0000",
+                  "7": "0007",
+                  "8": "b7e1",
+                  "9": "0000",
+                  "a": "0000",
+                  "b": "0452",
+                  "e": "0000",
+                  "f": "0000",
+                  "ffff": "0000",
+                  "ffd0": "0000",
+                  "ffd1": "0000",
+                  "cd04": "6608",
+                  "cd09": "0100",
+                  "cd0a": "0000",
+                  "cd0c": "0000",
+                  "cd0d": "0000",
+                  "cd0f": "0000",
+                  "cd10": "0000",
+                  "cd11": "0000",
+                  "cd18": "0000",
+                  "cd61": "0808",
+                  "cd62": "0000",
+                  "cd63": "0000",
+                  "cd64": "0000",
+                  "cd65": "0000",
+                  "d0d3": "0001",
+                  "c161": "522a",
+                  "ffe0": "1140",
+                  "ffe1": "0109",
+                  "ffe4": "00e0",
+                  "ffe5": "0000",
+                  "ffe6": "0000",
+                  "ffe7": "0000",
+                  "ffe8": "0000",
+                  "ffef": "c000",
+                  "8309": "0010",
+                  "830a": "0820",
+                  "830c": "3808",
+                  "830d": "0000",
+                  "830e": "0000",
+                  "d0a0": "0000",
+                  "d0a1": "0000",
+                  "d0a5": "0000",
+                  "d110": "0000",
+                  "d111": "0000",
+                  "d0d1": "0000",
+                  "d0b4": "0000",
+                  "d0b5": "0000"
+                },
+                "lane": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

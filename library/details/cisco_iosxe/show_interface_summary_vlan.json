@@ -1,0 +1,41 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interface summary vlan",
+  "schema": {
+    "name": "ShowInterfacesSummaryVlanResult",
+    "fields": {
+      "total": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "configured_vlans": {
+        "type": {
+          "type": "list",
+          "items": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured VLANs printed as a comma-separated range list",
+      "input": "mac_gen1#show int summary vlan\n\nTotal number of Vlan interfaces: 8\n\nVlan interfaces configured:\n1,23-24,26-28,50,75\n",
+      "expected": {
+        "total": 8,
+        "configured_vlans": [
+          1,
+          23,
+          24,
+          26,
+          27,
+          28,
+          50,
+          75
+        ]
+      }
+    }
+  ]
+}

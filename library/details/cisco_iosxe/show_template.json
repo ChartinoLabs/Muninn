@@ -1,0 +1,174 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show template",
+  "schema": {
+    "name": "ShowTemplateResult",
+    "fields": {
+      "templates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Template name.",
+          "value": {
+            "name": "Template",
+            "fields": {
+              "template_class": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bound_interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "nested_templates": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Built-in interface templates",
+      "input": "Template                                         Class      Type\n--------                                         -----      ----\nAP_INTERFACE_TEMPLATE                            owner      Built-in        \nDMP_INTERFACE_TEMPLATE                           owner      Built-in        \nIP_CAMERA_INTERFACE_TEMPLATE                     owner      Built-in        \nIP_PHONE_INTERFACE_TEMPLATE                      owner      Built-in        \nLAP_INTERFACE_TEMPLATE                           owner      Built-in        \nMSP_CAMERA_INTERFACE_TEMPLATE                    owner      Built-in        \nMSP_VC_INTERFACE_TEMPLATE                        owner      Built-in        \nPRINTER_INTERFACE_TEMPLATE                       owner      Built-in        \nROUTER_INTERFACE_TEMPLATE                        owner      Built-in        \nSWITCH_INTERFACE_TEMPLATE                        owner      Built-in        \nTP_INTERFACE_TEMPLATE                            owner      Built-in\n",
+      "expected": {
+        "templates": {
+          "AP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "DMP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "IP_CAMERA_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "IP_PHONE_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "LAP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "MSP_CAMERA_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "MSP_VC_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "PRINTER_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "ROUTER_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "SWITCH_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "TP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          }
+        }
+      }
+    },
+    {
+      "name": "Nested user templates and bound interfaces",
+      "input": "Template                                         Class      Type\n--------                                         -----      ----\nAP_INTERFACE_TEMPLATE                            owner      Built-in\nChild                                            owner      User\n BOUND: Twe1/0/1               Twe1/0/2               Twe1/0/3\nDMP_INTERFACE_TEMPLATE                           owner      Built-in\nIP_CAMERA_INTERFACE_TEMPLATE                     owner      Built-in\nIP_PHONE_INTERFACE_TEMPLATE                      owner      Built-in\nLAP_INTERFACE_TEMPLATE                           owner      Built-in\nMSP_CAMERA_INTERFACE_TEMPLATE                    owner      Built-in\nMSP_VC_INTERFACE_TEMPLATE                        owner      Built-in\nPRINTER_INTERFACE_TEMPLATE                       owner      Built-in\nParent                                           owner      User\n BOUND: Gi1/0/2\n NESTED TEMPLATE:  Child\nROUTER_INTERFACE_TEMPLATE                        owner      Built-in\nSWITCH_INTERFACE_TEMPLATE                        owner      Built-in\nTP_INTERFACE_TEMPLATE                            owner      Built-in",
+      "expected": {
+        "templates": {
+          "AP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "Child": {
+            "template_class": "owner",
+            "type": "User",
+            "bound_interfaces": [
+              "TwentyFiveGigE1/0/1",
+              "TwentyFiveGigE1/0/2",
+              "TwentyFiveGigE1/0/3"
+            ]
+          },
+          "DMP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "IP_CAMERA_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "IP_PHONE_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "LAP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "MSP_CAMERA_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "MSP_VC_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "PRINTER_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "Parent": {
+            "template_class": "owner",
+            "type": "User",
+            "bound_interfaces": [
+              "GigabitEthernet1/0/2"
+            ],
+            "nested_templates": [
+              "Child"
+            ]
+          },
+          "ROUTER_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "SWITCH_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          },
+          "TP_INTERFACE_TEMPLATE": {
+            "template_class": "owner",
+            "type": "Built-in"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces transceiver supported-list",
+  "schema": {
+    "name": "ShowInterfacesTransceiverSupportedListResult",
+    "fields": {
+      "transceivers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Transceiver type or part family.",
+          "value": {
+            "name": "Support",
+            "fields": {
+              "minimum_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "management_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Transceiver type or part family.",
+            "value": {
+              "type": "ref",
+              "name": "Support"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DOM version requirements and separate management interface support",
+      "input": "Transceiver Type           Cisco p/n min version  \n                               supporting DOM     \n------------------       -------------------------\n\n   GLC-T                    NONE                     \n   GLC-TE                   NONE                     \n   GLC-SX-MM                NONE                     \n   GLC-LH-SM                NONE                     \n   GLC-ZX-SM                NONE                     \n   GLC-SX-MM-RGD            CPN 2274-02              \n   GLC-LX-SM-RGD            CPN 10-2293-02           \n   GLC-ZX-SM-RGD            CPN 10-2366-02           \n   GLC-SX-MMD               ALL                      \n   GLC-LH-SMD               ALL                      \n   GLC-EX-SMD               ALL                      \n   GLC-ZX-SMD               ALL                      \n   CWDM-SFP-xxxx            ALL                      \n   DWDM-SFP-xxxx            ALL                      \n   GLC-BX-U                 ALL                      \n   GLC-BX-D                 ALL                      \n   GLC-BX40-DA-I            ALL                      \n   GLC-BX40-U-I             ALL                      \n   GLC-BX80-D-I             ALL                      \n   GLC-BX80-U-I             ALL                      \n   SFP-10G-T-X              NONE                     \n   SFP-10G-ER               ALL                      \n   SFP-10G-ER-S             ALL                      \n   SFP-10G-LR               ALL                      \n   SFP-10G-LR-S             ALL                      \n   SFP-10G-SR               ALL                      \n   SFP-10G-SR-S             ALL                      \n   SFP-10G-ZR               ALL                      \n   SFP-10G-ZR-S             ALL                      \n   SFP-10G-SR-X             ALL                      \n   SFP-10G-LR-X             ALL                      \n   SFP-10G-LRM              ALL                      \n   SFP-10G-BXD-I            ALL                      \n   SFP-10G-BXU-I            ALL                      \n   SFP-10G-BX40D-I          ALL                      \n   SFP-10G-BX40U-I          ALL                      \n   DWDM-SFP10G-xxxx         ALL                      \n   CWDM-SFP10G-xxxx         ALL \n   SFP-H10GB-CU1M           NONE                     \n   SFP-H10GB-CU1-5M         NONE                     \n   SFP-H10GB-CU2M           NONE                     \n   SFP-H10GB-CU2-5M         NONE                     \n   SFP-H10GB-CU3M           NONE                     \n   SFP-H10GB-CU4M           NONE                     \n   SFP-H10GB-CU5M           NONE                     \n   SFP-H10GB-ACU7M          NONE                     \n   SFP-H10GB-ACU10M         NONE                     \n   SFP-10G-AOC1M            NONE                     \n   SFP-10G-AOC2M            NONE                     \n   SFP-10G-AOC3M            NONE                     \n   SFP-10G-AOC5M            NONE                     \n   SFP-10G-AOC7M            NONE                     \n   SFP-10G-AOC10M           NONE                     \n   SFP-25G-SR-S             ALL                      \n   SFP-10/25G-CSR-S         ALL                      \n   SFP-10/25G-LR-S          ALL                      \n   SFP-10/25G-BXU-I         ALL                      \n   SFP-10/25G-BXD-I         ALL                      \n   SFP-H25G-CU1M            NONE                     \n   SFP-H25G-CU1.5M          NONE                     \n   SFP-H25G-CU2M            NONE                     \n   SFP-H25G-CU2.5M          NONE                     \n   SFP-H25G-CU3M            NONE                     \n   SFP-H25G-CU4M            NONE                     \n   SFP-H25G-CU5M            NONE                     \n   SFP-25G-AOC1M            NONE                     \n   SFP-25G-AOC2M            NONE                     \n   SFP-25G-AOC3M            NONE                     \n   SFP-25G-AOC4M            NONE                     \n   SFP-25G-AOC5M            NONE                     \n   SFP-25G-AOC7M            NONE                     \n   SFP-25G-AOC10M           NONE                     \n   SFP-50G-LR-S             ALL                      \n   SFP-50G-CU1M             NONE                     \n   SFP-50G-CU1.5M           NONE                     \n   SFP-50G-CU2M             NONE                     \n   SFP-50G-CU2.5M           NONE                     \n   SFP-50G-CU3M             NONE                     \n   SFP-50G-CU4M             NONE                     \n   SFP-50G-CU5M             NONE                     \n   QSFP-40G-SR4-S           V02                      \n   QSFP-40G-LR4-S           ALL                      \n   QSFP-40G-SR-BD           NONE                     \n   QSFP-40G-SR4             V03                      \n   QSFP-40G-CSR4            V02                      \n   QSFP-40G-CSR-S           ALL                      \n   WSP-Q40GLR4L             ALL                      \n   QSFP-40G-LR4             ALL                      \n   QSFP-40G-ER4             ALL                      \n   QSFP-H40G-CU0-5M         NONE                     \n   QSFP-H40G-CU1M           NONE                     \n   QSFP-H40G-CU2M           NONE                     \n   QSFP-H40G-CU3M           NONE                     \n   QSFP-H40G-CU4M           NONE                     \n   QSFP-H40G-CU5M           NONE                     \n   QSFP-H40G-ACU7M          NONE                     \n   QSFP-H40G-ACU10M         NONE                     \n   QSFP-H40G-AOC1M          NONE                     \n   QSFP-H40G-AOC2M          NONE                     \n   QSFP-H40G-AOC3M          NONE                     \n   QSFP-H40G-AOC5M          NONE                     \n   QSFP-H40G-AOC7M          NONE                     \n   QSFP-H40G-AOC10M         NONE                     \n   QSFP-H40G-AOC15M         NONE                     \n   QSFP-H40G-AOC20M         NONE                     \n   QSFP-H40G-AOC25M         NONE                     \n   QSFP-H40G-AOC30M         NONE                     \n   QSFP-40/100-SRBD         ALL                      \n   QSFP-4X10G-LR-S          ALL                      \n   QSFP-100G-SR4-S          ALL                      \n   QSFP-100G-LR4-S          ALL                      \n   QSFP-100G-CWDM4-S        ALL                      \n   QSFP-100G-PSM4-S         ALL                      \n   QSFP-100G-SM-SR          ALL                      \n   QSFP-100G-ER4L-S         ALL                      \n   QSFP-100G-FR-S           ALL                      \n   QSFP-100G-LR-S           ALL                      \n   QSFP-100G-CU1M           NONE                     \n   QSFP-100G-CU2M           NONE                     \n   QSFP-100G-CU3M           NONE                     \n   QSFP-100G-CU5M           NONE                     \n   QSFP-100G-AOC1M          ALL                      \n   QSFP-100G-AOC2M          ALL                      \n   QSFP-100G-AOC3M          ALL                      \n   QSFP-100G-AOC5M          ALL                      \n   QSFP-100G-AOC7M          ALL                      \n   QSFP-100G-AOC10M         ALL                      \n   QSFP-100G-AOC15M         ALL                      \n   QSFP-100G-AOC20M         ALL                      \n   QSFP-100G-AOC25M         ALL                      \n   QSFP-100G-AOC30M         ALL                      \n   QSFP-100G-ZR4-S          ALL                      \n   QSFP-100G-SR1.2          ALL                      \n   QSFP-100G-DR-S           ALL                      \n   QDD-400G-FR4-S           ALL                      \n   QDD-400G-DR4-S           ALL                      \n   QDD-400G-LR8-S           ALL                      \n   QDD-400G-CU1M            NONE                     \n   QDD-400G-CU2M            NONE                     \n   QDD-400G-CU2.5M          NONE                     \n   QDD-400G-CU3M            NONE                     \n   QDD-400G-LR4-S           ALL                      \n   CVR-QSFP-SFP10G          Not Applicable           \n\nTransceivers supported on management interface TenGigabitEthernet 0/1:\n   SFP-10G-LR               ALL                      \n   SFP-10G-LR-S             ALL                      \n   SFP-10G-SR               ALL                      \n   SFP-10G-SR-S             ALL                      \n   SFP-H10GB-CU1M           NONE                     \n   SFP-H10GB-CU3M           NONE                     \n   SFP-H10GB-CU5M           NONE ",
+      "expected": {
+        "transceivers": {
+          "GLC-T": {
+            "minimum_version": "NONE"
+          },
+          "GLC-TE": {
+            "minimum_version": "NONE"
+          },
+          "GLC-SX-MM": {
+            "minimum_version": "NONE"
+          },
+          "GLC-LH-SM": {
+            "minimum_version": "NONE"
+          },
+          "GLC-ZX-SM": {
+            "minimum_version": "NONE"
+          },
+          "GLC-SX-MM-RGD": {
+            "minimum_version": "CPN 2274-02"
+          },
+          "GLC-LX-SM-RGD": {
+            "minimum_version": "CPN 10-2293-02"
+          },
+          "GLC-ZX-SM-RGD": {
+            "minimum_version": "CPN 10-2366-02"
+          },
+          "GLC-SX-MMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-LH-SMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-EX-SMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-ZX-SMD": {
+            "minimum_version": "ALL"
+          },
+          "CWDM-SFP-xxxx": {
+            "minimum_version": "ALL"
+          },
+          "DWDM-SFP-xxxx": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX-U": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX-D": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX40-DA-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX40-U-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX80-D-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX80-U-I": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-T-X": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-ER": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-ER-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-LR": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-LR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-SR": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-SR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-ZR": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-ZR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-SR-X": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-LR-X": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-LRM": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-BXD-I": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-BXU-I": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-BX40D-I": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10G-BX40U-I": {
+            "minimum_version": "ALL"
+          },
+          "DWDM-SFP10G-xxxx": {
+            "minimum_version": "ALL"
+          },
+          "CWDM-SFP10G-xxxx": {
+            "minimum_version": "ALL"
+          },
+          "SFP-H10GB-CU1M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-CU1-5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-CU2M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-CU2-5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-CU3M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-CU4M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-CU5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-ACU7M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H10GB-ACU10M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-AOC1M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-AOC2M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-AOC3M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-AOC5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-AOC7M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-10G-AOC10M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-SR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10/25G-CSR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10/25G-LR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10/25G-BXU-I": {
+            "minimum_version": "ALL"
+          },
+          "SFP-10/25G-BXD-I": {
+            "minimum_version": "ALL"
+          },
+          "SFP-H25G-CU1M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H25G-CU1.5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H25G-CU2M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H25G-CU2.5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H25G-CU3M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H25G-CU4M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-H25G-CU5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC1M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC2M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC3M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC4M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC7M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-25G-AOC10M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-LR-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-50G-CU1M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-CU1.5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-CU2M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-CU2.5M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-CU3M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-CU4M": {
+            "minimum_version": "NONE"
+          },
+          "SFP-50G-CU5M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-40G-SR4-S": {
+            "minimum_version": "V02"
+          },
+          "QSFP-40G-LR4-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-40G-SR-BD": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-40G-SR4": {
+            "minimum_version": "V03"
+          },
+          "QSFP-40G-CSR4": {
+            "minimum_version": "V02"
+          },
+          "QSFP-40G-CSR-S": {
+            "minimum_version": "ALL"
+          },
+          "WSP-Q40GLR4L": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-40G-LR4": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-40G-ER4": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-H40G-CU0-5M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-CU1M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-CU2M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-CU3M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-CU4M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-CU5M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-ACU7M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-ACU10M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC1M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC2M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC3M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC5M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC7M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC10M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC15M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC20M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC25M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-H40G-AOC30M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-40/100-SRBD": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-4X10G-LR-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-SR4-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-LR4-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-CWDM4-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-PSM4-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-SM-SR": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-ER4L-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-FR-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-LR-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-CU1M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-100G-CU2M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-100G-CU3M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-100G-CU5M": {
+            "minimum_version": "NONE"
+          },
+          "QSFP-100G-AOC1M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC2M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC3M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC5M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC7M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC10M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC15M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC20M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC25M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-AOC30M": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-ZR4-S": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-SR1.2": {
+            "minimum_version": "ALL"
+          },
+          "QSFP-100G-DR-S": {
+            "minimum_version": "ALL"
+          },
+          "QDD-400G-FR4-S": {
+            "minimum_version": "ALL"
+          },
+          "QDD-400G-DR4-S": {
+            "minimum_version": "ALL"
+          },
+          "QDD-400G-LR8-S": {
+            "minimum_version": "ALL"
+          },
+          "QDD-400G-CU1M": {
+            "minimum_version": "NONE"
+          },
+          "QDD-400G-CU2M": {
+            "minimum_version": "NONE"
+          },
+          "QDD-400G-CU2.5M": {
+            "minimum_version": "NONE"
+          },
+          "QDD-400G-CU3M": {
+            "minimum_version": "NONE"
+          },
+          "QDD-400G-LR4-S": {
+            "minimum_version": "ALL"
+          },
+          "CVR-QSFP-SFP10G": {
+            "minimum_version": "Not Applicable"
+          }
+        },
+        "management_interfaces": {
+          "TenGigabitEthernet0/1": {
+            "SFP-10G-LR": {
+              "minimum_version": "ALL"
+            },
+            "SFP-10G-LR-S": {
+              "minimum_version": "ALL"
+            },
+            "SFP-10G-SR": {
+              "minimum_version": "ALL"
+            },
+            "SFP-10G-SR-S": {
+              "minimum_version": "ALL"
+            },
+            "SFP-H10GB-CU1M": {
+              "minimum_version": "NONE"
+            },
+            "SFP-H10GB-CU3M": {
+              "minimum_version": "NONE"
+            },
+            "SFP-H10GB-CU5M": {
+              "minimum_version": "NONE"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Transceiver list with no management section",
+      "input": "Transceiver Type           Cisco p/n min version\n                               supporting DOM\n------------------       -------------------------\n\n   GLC-FE-100FX-RGD         ALL\n   GLC-FE-100LX-RGD         ALL\n   GLC-FE-100FX             ALL\n   GLC-FE-100LX             ALL\n   GLC-FE-100EX             ALL\n   GLC-FE-100ZX             ALL\n   GLC-FE-100BX-U           ALL\n   GLC-FE-100BX-D           ALL\n   GLC-SX-MM-RGD            ALL\n   GLC-LX-SM-RGD            ALL\n   GLC-ZX-SM-RGD            ALL\n   SFP-GE-S                 ALL\n   SFP-GE-L                 ALL\n   SFP-GE-Z                 ALL\n   GLC-BX-U                 ALL\n   GLC-BX-D                 ALL\n   GLC-SX-MM                NONE\n   GLC-LH-SM                NONE\n   GLC-ZX-SM                NONE\n   GLC-EX-SMD               ALL\n   GLC-TE                   NONE\n   GLC-BX40-U-I             ALL\n   GLC-BX40-D-I             ALL\n   GLC-BX40-DA-I            ALL\n   GLC-BX80-U-I             ALL\n   GLC-BX80-D-I             ALL\n   GLC-SX-MMD               ALL\n   GLC-LH-SMD               ALL\n   GLC-ZX-SMD               ALL\n   GLC-T-RGD                NONE\n   SFP-CWDM-1470            ALL\n   SFP-CWDM-1490            ALL\n   SFP-CWDM-1530            ALL\n   SFP-CWDM-1610            ALL\n   SFP-DWDM-3033            ALL\n   SFP-DWDM-3112            ALL\n",
+      "expected": {
+        "transceivers": {
+          "GLC-FE-100FX-RGD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100LX-RGD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100FX": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100LX": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100EX": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100ZX": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100BX-U": {
+            "minimum_version": "ALL"
+          },
+          "GLC-FE-100BX-D": {
+            "minimum_version": "ALL"
+          },
+          "GLC-SX-MM-RGD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-LX-SM-RGD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-ZX-SM-RGD": {
+            "minimum_version": "ALL"
+          },
+          "SFP-GE-S": {
+            "minimum_version": "ALL"
+          },
+          "SFP-GE-L": {
+            "minimum_version": "ALL"
+          },
+          "SFP-GE-Z": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX-U": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX-D": {
+            "minimum_version": "ALL"
+          },
+          "GLC-SX-MM": {
+            "minimum_version": "NONE"
+          },
+          "GLC-LH-SM": {
+            "minimum_version": "NONE"
+          },
+          "GLC-ZX-SM": {
+            "minimum_version": "NONE"
+          },
+          "GLC-EX-SMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-TE": {
+            "minimum_version": "NONE"
+          },
+          "GLC-BX40-U-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX40-D-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX40-DA-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX80-U-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-BX80-D-I": {
+            "minimum_version": "ALL"
+          },
+          "GLC-SX-MMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-LH-SMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-ZX-SMD": {
+            "minimum_version": "ALL"
+          },
+          "GLC-T-RGD": {
+            "minimum_version": "NONE"
+          },
+          "SFP-CWDM-1470": {
+            "minimum_version": "ALL"
+          },
+          "SFP-CWDM-1490": {
+            "minimum_version": "ALL"
+          },
+          "SFP-CWDM-1530": {
+            "minimum_version": "ALL"
+          },
+          "SFP-CWDM-1610": {
+            "minimum_version": "ALL"
+          },
+          "SFP-DWDM-3033": {
+            "minimum_version": "ALL"
+          },
+          "SFP-DWDM-3112": {
+            "minimum_version": "ALL"
+          }
+        }
+      }
+    }
+  ]
+}

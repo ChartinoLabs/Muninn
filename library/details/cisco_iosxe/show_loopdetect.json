@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show loopdetect",
+  "schema": {
+    "name": "ShowLoopdetectResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "LoopPort",
+            "fields": {
+              "interval": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "elapsed_time": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "port_to_errdisable": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "action": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-interface loop detection intervals and actions",
+      "input": "Loopdetect is enabled\n\nInterface      Interval Elapsed-Time Port-to-Errdisbale     ACTION\n-------------- -------- ------------ ---------------------  ---------\nGi1/1           5        3            errdisable Dest Port   ERRDISABLE\nGi1/2           5        1            errdisable Dest Port   ERRDISABLE",
+      "expected": {
+        "status": "enabled",
+        "interfaces": {
+          "GigabitEthernet1/1": {
+            "interval": 5,
+            "elapsed_time": 3,
+            "port_to_errdisable": "errdisable Dest Port",
+            "action": "ERRDISABLE"
+          },
+          "GigabitEthernet1/2": {
+            "interval": 5,
+            "elapsed_time": 1,
+            "port_to_errdisable": "errdisable Dest Port",
+            "action": "ERRDISABLE"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cisp registrations",
+  "schema": {
+    "name": "ShowCispRegistrationsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "CISP registered user name.",
+            "value": {
+              "name": "Registration",
+              "fields": {
+                "role": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Authenticator and supplicant users on separate ports",
+      "input": "Interface(s) with CISP registered user(s):\n------------------------------------------\n   Gi1/0/11\n    Auth Mgr (Authenticator)\n   Gi1/0/12\n    Auth Mgr (Authenticator)\n   Gi1/0/35\n    802.1x Sup (Supplicant)",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/11": {
+            "Auth Mgr": {
+              "role": "Authenticator"
+            }
+          },
+          "GigabitEthernet1/0/12": {
+            "Auth Mgr": {
+              "role": "Authenticator"
+            }
+          },
+          "GigabitEthernet1/0/35": {
+            "802.1x Sup": {
+              "role": "Supplicant"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

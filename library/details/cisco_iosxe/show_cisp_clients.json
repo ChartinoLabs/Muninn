@@ -1,0 +1,101 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cisp clients",
+  "schema": {
+    "name": "ShowCispClientsResult",
+    "fields": {
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CISP role in the client table heading.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Client MAC address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "VLAN ID.",
+              "value": {
+                "name": "CispClient",
+                "fields": {
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Empty authenticator table and ten supplicant clients",
+      "input": "Authenticator Client Table is Empty\n\nSupplicant Client Table:\n------------------------\n   MAC Address     VLAN    Interface\n   ---------------------------------\n   0c75.bdc7.e8c3   20          Gi1/6\n   5254.dd36.03e9   1           Gi1/10\n   5254.dd72.137e   1           Gi1/10\n   6c03.099f.ff11   1           Gi1/10\n   6c50.4d03.e294   1           Gi1/10\n   6c50.4d03.e2c1   1           Gi1/10\n   f8b7.e2e4.0aa2   40          Gi1/2\n   f8b7.e2e4.0aa8   1           Gi1/8\n   f8b7.e2e5.12eb   1           Gi1/10\n   f8b7.e2e5.3f2b   1           Vl1\n",
+      "expected": {
+        "clients": {
+          "Authenticator": {},
+          "Supplicant": {
+            "0c75.bdc7.e8c3": {
+              "20": {
+                "interface": "GigabitEthernet1/6"
+              }
+            },
+            "5254.dd36.03e9": {
+              "1": {
+                "interface": "GigabitEthernet1/10"
+              }
+            },
+            "5254.dd72.137e": {
+              "1": {
+                "interface": "GigabitEthernet1/10"
+              }
+            },
+            "6c03.099f.ff11": {
+              "1": {
+                "interface": "GigabitEthernet1/10"
+              }
+            },
+            "6c50.4d03.e294": {
+              "1": {
+                "interface": "GigabitEthernet1/10"
+              }
+            },
+            "6c50.4d03.e2c1": {
+              "1": {
+                "interface": "GigabitEthernet1/10"
+              }
+            },
+            "f8b7.e2e4.0aa2": {
+              "40": {
+                "interface": "GigabitEthernet1/2"
+              }
+            },
+            "f8b7.e2e4.0aa8": {
+              "1": {
+                "interface": "GigabitEthernet1/8"
+              }
+            },
+            "f8b7.e2e5.12eb": {
+              "1": {
+                "interface": "GigabitEthernet1/10"
+              }
+            },
+            "f8b7.e2e5.3f2b": {
+              "1": {
+                "interface": "VLAN1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
