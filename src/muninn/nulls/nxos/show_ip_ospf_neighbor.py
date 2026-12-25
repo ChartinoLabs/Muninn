@@ -21,6 +21,7 @@ class OspfNeighborEntryWithNulls(TypedDict):
 class OspfProcessEntryWithNulls(TypedDict):
     """Schema for an OSPF process within a VRF."""
 
+    total_neighbors: int | None
     neighbors: (
         dict[
             Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
