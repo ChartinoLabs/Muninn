@@ -10,6 +10,9 @@ from muninn.registry import register
 from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
 
+from ._fields import add, cli_lines
+from ._sdwan_tables import cells
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_omp_routes import (
         ShowSdwanOmpRoutesResultWithNulls,
@@ -58,6 +61,19 @@ _ROW_RE = re.compile(
 )
 
 
+def _route_row(line: str, heading: str) -> re.Match[str] | None:
+    match = _ROW_RE.match(line.strip())
+    if match or "REGION PATH" not in heading:
+        return match
+    # A blank optional column must not shift a later region into affinity.
+    values = cells(line, heading)
+    if len(values) != 15:
+        return None
+    identifiers = " ".join(values[:11]).strip()
+    attributes = " ".join(value or "-" for value in values[11:])
+    return _ROW_RE.match(f"{identifiers} {attributes}")
+
+
 def _path(match: re.Match[str], tenant: str | None) -> OmpRoutePath:
     path = OmpRoutePath(
         label=int(match["label"]),
@@ -80,6 +96,11 @@ def _path(match: re.Match[str], tenant: str | None) -> OmpRoutePath:
     return path
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show sdwan tenant (?P<tenant>[^\s|]+) omp routes",
+    doc_template="show sdwan tenant <tenant> omp routes",
+)
 @register(OS.CISCO_IOSXE, r"show sdwan omp routes vpn (?P<vpn>\d+)")
 @register(OS.CISCO_IOSXE, r"show sdwan omp routes (?P<prefix>\d[\d./]+)")
 @register(OS.CISCO_IOSXE, "show sdwan omp routes")
@@ -103,12 +124,12 @@ class ShowSdwanOmpRoutesParser(
         vpns: dict[str, dict[str, dict[str, dict[str, OmpRoutePath]]]] = {}
         peers: dict[str, dict[str, OmpRoutePath]] | None = None
         tenant: str | None = None
-        _, _, table = output.partition("-----")
-        for line in table.splitlines()[1:]:
-            row = line.strip()
-            if not row or row.endswith("#"):
+        before, _, table = output.partition("-----")
+        heading = before.rstrip().splitlines()[-1] if before.strip() else ""
+        for row in cli_lines("\n".join(table.splitlines()[1:]), aligned=True):
+            if row.endswith("#"):
                 continue
-            match = _ROW_RE.match(row)
+            match = _route_row(row, heading)
             if match and match["vpn"]:
                 tenant = match["tenant"]
                 peers = vpns.setdefault(match["vpn"], {}).setdefault(
@@ -117,7 +138,12 @@ class ShowSdwanOmpRoutesParser(
             if not match or peers is None:
                 msg = f"Invalid OMP route row: {row}"
                 raise ValueError(msg)
-            peers.setdefault(match["peer"], {})[match["path_id"]] = _path(match, tenant)
+            add(
+                peers.setdefault(match["peer"], {}),
+                match["path_id"],
+                _path(match, tenant),
+                row,
+            )
         if not vpns:
             msg = "No OMP routes parsed"
             raise ValueError(msg)

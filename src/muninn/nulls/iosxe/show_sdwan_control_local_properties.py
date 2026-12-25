@@ -12,7 +12,7 @@ class VbondPeerWithNulls(TypedDict):
     """Schema for one configured vBond (Validator) address."""
 
     ip: str
-    port: int
+    port: int | None
 
 
 class WanInterfaceWithNulls(TypedDict):

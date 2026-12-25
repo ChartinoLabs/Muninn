@@ -155,6 +155,13 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_l2vpn_evpn_vpws_vc_id_100_detail/001_history/expected.json",
         # Inspection events have no sequence number and can share a timestamp.
         "iosxe/show_ip_arp_inspection_log/001_events/expected.json",
+        # Service path next hops are ordered, can share a remote system, and
+        # have no common identifier across remote, IPsec, and blackhole paths.
+        "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6/001_ipsec/expected.json",
+        "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6_all/001_mixed_addresses/expected.json",
+        "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6/002_remote/expected.json",
+        "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6_all/002_interfaces/expected.json",
+        "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6/003_blackhole/expected.json",
         # Forwarding paths can share an interface and lack a next hop.
         "iosxe/show_mpls_forwarding-table_detail/001_repeated_header/expected.json",
         "iosxe/show_mpls_forwarding-table_labels_40_detail/001_tunnel/expected.json",
