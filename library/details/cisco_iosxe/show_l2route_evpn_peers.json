@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn peers",
+  "schema": {
+    "name": "ShowL2routeEvpnPeersResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Topology name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Neighbor's IP address.",
+                "value": {
+                  "name": "Peer",
+                  "fields": {
+                    "encapsulation": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "num_routes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "uptime": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MPLS and VXLAN peers across named and global topologies",
+      "input": "Topo Name   EVI       ETAG         Peer-IP Encap Num Routes    Up Time\n--------- ----- ---------- --------------- ----- ---------- ----------\n    BD-12     2          0         2.2.2.1  MPLS          7      2d22h\n    BD-12     2          0         3.3.3.1  MPLS          4      2d22h\n    BD-20     2          1 AABB:BBCC:AABB:BBCC:AABB:BBCC:AABB:BBCC   MPLS         24      2d22h\n   GLOBAL     0          0         3.3.3.1  MPLS          2      2d22h\n    BD-101     2          0         2.2.2.3 VxLAN          1   00:02:07",
+      "expected": {
+        "evis": {
+          "2": {
+            "0": {
+              "BD-12": {
+                "2.2.2.1": {
+                  "encapsulation": "MPLS",
+                  "num_routes": 7,
+                  "uptime": "2d22h"
+                },
+                "3.3.3.1": {
+                  "encapsulation": "MPLS",
+                  "num_routes": 4,
+                  "uptime": "2d22h"
+                }
+              },
+              "BD-101": {
+                "2.2.2.3": {
+                  "encapsulation": "VxLAN",
+                  "num_routes": 1,
+                  "uptime": "00:02:07"
+                }
+              }
+            },
+            "1": {
+              "BD-20": {
+                "AABB:BBCC:AABB:BBCC:AABB:BBCC:AABB:BBCC": {
+                  "encapsulation": "MPLS",
+                  "num_routes": 24,
+                  "uptime": "2d22h"
+                }
+              }
+            }
+          },
+          "0": {
+            "0": {
+              "GLOBAL": {
+                "3.3.3.1": {
+                  "encapsulation": "MPLS",
+                  "num_routes": 2,
+                  "uptime": "2d22h"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

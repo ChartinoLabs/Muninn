@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn imet",
+  "schema": {
+    "name": "ShowL2routeEvpnImetResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Originating router IP address.",
+                "value": {
+                  "name": "ImetRoute",
+                  "fields": {
+                    "type": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "str",
+                          "int"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "label": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tunnel_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "multicast_proxy": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote inclusive multicast routes with IGMP proxy",
+      "input": "\n  EVI       ETAG   Prod  Router IP Addr  Type    Label       Tunnel ID Multicast Proxy\n----- ---------- ------ --------------- ----- -------- --------------- ---------------\n    2          0    BGP         2.2.2.2     6    20012         2.2.2.2            IGMP\n    2          0    BGP         3.3.3.2     6    20012         3.3.3.2            IGMP\n    2          0  L2VPN         1.1.1.2     6    20012         1.1.1.2            IGMP\n",
+      "expected": {
+        "evis": {
+          "2": {
+            "0": {
+              "BGP": {
+                "2.2.2.2": {
+                  "type": 6,
+                  "label": 20012,
+                  "tunnel_id": "2.2.2.2",
+                  "multicast_proxy": "IGMP"
+                },
+                "3.3.3.2": {
+                  "type": 6,
+                  "label": 20012,
+                  "tunnel_id": "3.3.3.2",
+                  "multicast_proxy": "IGMP"
+                }
+              },
+              "L2VPN": {
+                "1.1.1.2": {
+                  "type": 6,
+                  "label": 20012,
+                  "tunnel_id": "1.1.1.2",
+                  "multicast_proxy": "IGMP"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

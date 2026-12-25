@@ -1,0 +1,110 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn es",
+  "schema": {
+    "name": "ShowL2routeEvpnEsResult",
+    "fields": {
+      "ethernet_segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Ethernet segment identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Originating router IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "name": "SegmentRoute",
+                "fields": {
+                  "next_hops": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "nfn_bitmap": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet segments with local port channels and remote next hops",
+      "input": "                     ESI                          Orig Router IP  Prod                                      Next Hop(s) NFN Bitmap\n------------------------ --------------------------------------- ----- ------------------------------------------------ ----------\n0010.1010.1010.1010.1010                               10.0.0.12   BGP                                    V:0 10.0.0.12          0\n0100.451D.E5B3.8000.0100                               10.0.0.12   BGP                                    V:0 10.0.0.12          0\n012C.4F52.057D.C000.0300                               10.0.0.12   BGP                                    V:0 10.0.0.12          0\n0010.1010.1010.1010.1010                               10.0.0.11 L2VPN                                              Po2          0\n0100.451D.E5B3.8000.0100                               10.0.0.11 L2VPN                                              Po1          0\n012C.4F52.057D.C000.0300                               10.0.0.11 L2VPN                                              Po3          0\n",
+      "expected": {
+        "ethernet_segments": {
+          "0010.1010.1010.1010.1010": {
+            "10.0.0.12": {
+              "BGP": {
+                "next_hops": [
+                  "V:0 10.0.0.12"
+                ],
+                "nfn_bitmap": 0
+              }
+            },
+            "10.0.0.11": {
+              "L2VPN": {
+                "next_hops": [
+                  "Port-channel2"
+                ],
+                "nfn_bitmap": 0
+              }
+            }
+          },
+          "0100.451D.E5B3.8000.0100": {
+            "10.0.0.12": {
+              "BGP": {
+                "next_hops": [
+                  "V:0 10.0.0.12"
+                ],
+                "nfn_bitmap": 0
+              }
+            },
+            "10.0.0.11": {
+              "L2VPN": {
+                "next_hops": [
+                  "Port-channel1"
+                ],
+                "nfn_bitmap": 0
+              }
+            }
+          },
+          "012C.4F52.057D.C000.0300": {
+            "10.0.0.12": {
+              "BGP": {
+                "next_hops": [
+                  "V:0 10.0.0.12"
+                ],
+                "nfn_bitmap": 0
+              }
+            },
+            "10.0.0.11": {
+              "L2VPN": {
+                "next_hops": [
+                  "Port-channel3"
+                ],
+                "nfn_bitmap": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

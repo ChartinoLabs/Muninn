@@ -1,0 +1,52 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn mac ip topology <topology> [producer <producer> [next-hop <next-hop> [mac-address <mac-address> [esi <esi>]]]]",
+  "schema": {
+    "name": "ShowL2routeEvpnMacIpResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Advertised MAC address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Host IP address bound to the MAC address.",
+                  "value": {
+                    "name": "MacIpRoute",
+                    "fields": {
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

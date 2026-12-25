@@ -1,0 +1,148 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn mac detail",
+  "schema": {
+    "name": "ShowL2routeEvpnMacDetailResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Advertised MAC address.",
+                "value": {
+                  "name": "MacRouteDetail",
+                  "fields": {
+                    "sequence_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "esi": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_hops": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "mac_ip_routes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "default_gateways": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC routes with optional gateway counts and multiple next hops",
+      "input": "EVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              0012.0012.0012\nNum of MAC IP Route(s):   2\nSequence Number:          0\nESI:                      0000.0000.0000.0000.0000\nFlags:                    BInt(Brm)\nNum of Default Gateways:  2\nNext Hop(s):              L:16 2.2.2.1, L:17 5.5.5.1\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nMAC Address:              0012.0012.0012\nNum of MAC IP Route(s):   2\nSequence Number:          0\nESI:                      0000.0000.0000.0000.0000\nFlags:                    Int(Brm)\nNum of Default Gateways:  2\nNext Hop(s):              BD12:0, L:16 2.2.2.1, Et1/0:12\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              aabb.0012.0002\nNum of MAC IP Route(s):   1\nSequence Number:          0\nESI:                      0000.0000.0000.0000.0000\nFlags:                    B()\nNext Hop(s):              L:16 2.2.2.1\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nMAC Address:              aabb.cc02.2800\nNum of MAC IP Route(s):   0\nSequence Number:          0\nESI:                      03AA.BB00.0000.0200.0001\nFlags:                    B()\nNext Hop(s):              Et1/0:12\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nMAC Address:              aabb.cc82.2800\nNum of MAC IP Route(s):   2\nSequence Number:          0\nESI:                      03AA.BB00.0000.0200.0001\nFlags:                    B()\nNext Hop(s):              Et1/0:12\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              aabb.cc82.2800\nNum of MAC IP Route(s):   2\nSequence Number:          0\nESI:                      03AA.BB00.0000.0200.0001\nFlags:                    Int()\nNext Hop(s):              L:17 5.5.5.1",
+      "expected": {
+        "evis": {
+          "2": {
+            "0": {
+              "BGP": {
+                "0012.0012.0012": {
+                  "mac_ip_routes": 2,
+                  "sequence_number": 0,
+                  "esi": "0000.0000.0000.0000.0000",
+                  "flags": "BInt(Brm)",
+                  "default_gateways": 2,
+                  "next_hops": [
+                    "L:16 2.2.2.1",
+                    "L:17 5.5.5.1"
+                  ]
+                },
+                "aabb.0012.0002": {
+                  "mac_ip_routes": 1,
+                  "sequence_number": 0,
+                  "esi": "0000.0000.0000.0000.0000",
+                  "flags": "B()",
+                  "next_hops": [
+                    "L:16 2.2.2.1"
+                  ]
+                },
+                "aabb.cc82.2800": {
+                  "mac_ip_routes": 2,
+                  "sequence_number": 0,
+                  "esi": "03AA.BB00.0000.0200.0001",
+                  "flags": "Int()",
+                  "next_hops": [
+                    "L:17 5.5.5.1"
+                  ]
+                }
+              },
+              "L2VPN": {
+                "0012.0012.0012": {
+                  "mac_ip_routes": 2,
+                  "sequence_number": 0,
+                  "esi": "0000.0000.0000.0000.0000",
+                  "flags": "Int(Brm)",
+                  "default_gateways": 2,
+                  "next_hops": [
+                    "BD12:0",
+                    "L:16 2.2.2.1",
+                    "Ethernet1/0:12"
+                  ]
+                },
+                "aabb.cc02.2800": {
+                  "mac_ip_routes": 0,
+                  "sequence_number": 0,
+                  "esi": "03AA.BB00.0000.0200.0001",
+                  "flags": "B()",
+                  "next_hops": [
+                    "Ethernet1/0:12"
+                  ]
+                },
+                "aabb.cc82.2800": {
+                  "mac_ip_routes": 2,
+                  "sequence_number": 0,
+                  "esi": "03AA.BB00.0000.0200.0001",
+                  "flags": "B()",
+                  "next_hops": [
+                    "Ethernet1/0:12"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

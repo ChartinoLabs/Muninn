@@ -1,0 +1,198 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn imet detail",
+  "schema": {
+    "name": "ShowL2routeEvpnImetDetailResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Originating router IP address.",
+                "value": {
+                  "name": "ImetRouteDetail",
+                  "fields": {
+                    "route_ethernet_tag": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tunnel_flags": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tunnel_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "tunnel_labels": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tunnel_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "multicast_proxy": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_hops": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two EVPN instances with multicast proxies and local routes",
+      "input": "EVPN Instance:            1\nEthernet Tag:             0\nProducer Name:            BGP\nRouter IP Addr:           2.2.2.2\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            20011\nTunnel ID:                2.2.2.2\nMulticast Proxy:          IGMP, MLD\nNext Hop(s):              V:20011 2.2.2.2\n\nEVPN Instance:            1\nEthernet Tag:             0\nProducer Name:            BGP\nRouter IP Addr:           3.3.3.2\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            20011\nTunnel ID:                3.3.3.2\nMulticast Proxy:          IGMP\nNext Hop(s):              V:20011 3.3.3.2\n\nEVPN Instance:            1\nEthernet Tag:             0\nProducer Name:            L2VPN\nRouter IP Addr:           1.1.1.2\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            20011\nTunnel ID:                1.1.1.2\nMulticast Proxy:          IGMP\nNext Hop(s):              N/A\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nRouter IP Addr:           2.2.2.2\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            20012\nTunnel ID:                2.2.2.2\nMulticast Proxy:          IGMP\nNext Hop(s):              V:20012 2.2.2.2\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nRouter IP Addr:           3.3.3.2\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            20012\nTunnel ID:                3.3.3.2\nMulticast Proxy:          IGMP\nNext Hop(s):              V:20012 3.3.3.2\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nRouter IP Addr:           1.1.1.2\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            20012\nTunnel ID:                1.1.1.2\nMulticast Proxy:          IGMP\nNext Hop(s):              N/A\n",
+      "expected": {
+        "evis": {
+          "1": {
+            "0": {
+              "BGP": {
+                "2.2.2.2": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 20011,
+                  "tunnel_id": "2.2.2.2",
+                  "multicast_proxy": "IGMP, MLD",
+                  "next_hops": [
+                    "V:20011 2.2.2.2"
+                  ]
+                },
+                "3.3.3.2": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 20011,
+                  "tunnel_id": "3.3.3.2",
+                  "multicast_proxy": "IGMP",
+                  "next_hops": [
+                    "V:20011 3.3.3.2"
+                  ]
+                }
+              },
+              "L2VPN": {
+                "1.1.1.2": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 20011,
+                  "tunnel_id": "1.1.1.2",
+                  "multicast_proxy": "IGMP"
+                }
+              }
+            }
+          },
+          "2": {
+            "0": {
+              "BGP": {
+                "2.2.2.2": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 20012,
+                  "tunnel_id": "2.2.2.2",
+                  "multicast_proxy": "IGMP",
+                  "next_hops": [
+                    "V:20012 2.2.2.2"
+                  ]
+                },
+                "3.3.3.2": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 20012,
+                  "tunnel_id": "3.3.3.2",
+                  "multicast_proxy": "IGMP",
+                  "next_hops": [
+                    "V:20012 3.3.3.2"
+                  ]
+                }
+              },
+              "L2VPN": {
+                "1.1.1.2": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 20012,
+                  "tunnel_id": "1.1.1.2",
+                  "multicast_proxy": "IGMP"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Labeled next hops without multicast proxy",
+      "input": "EVPN Instance:            1\nEthernet Tag:             0\nProducer Name:            BGP\nRouter IP Addr:           1.1.1.3\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            17\nTunnel ID:                1.1.1.1\nMulticast Proxy:          No\nNext Hop(s):              L:0 1.1.1.1\n\nEVPN Instance:            1\nEthernet Tag:             0\nProducer Name:            BGP\nRouter IP Addr:           2.2.2.3\nRoute Ethernet Tag:       0\nTunnel Flags:             0\nTunnel Type:              Ingress Replication\nTunnel Labels:            18\nTunnel ID:                2.2.2.1\nMulticast Proxy:          No\nNext Hop(s):              L:0 2.2.2.1",
+      "expected": {
+        "evis": {
+          "1": {
+            "0": {
+              "BGP": {
+                "1.1.1.3": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 17,
+                  "tunnel_id": "1.1.1.1",
+                  "multicast_proxy": "No",
+                  "next_hops": [
+                    "L:0 1.1.1.1"
+                  ]
+                },
+                "2.2.2.3": {
+                  "route_ethernet_tag": 0,
+                  "tunnel_flags": 0,
+                  "tunnel_type": "Ingress Replication",
+                  "tunnel_labels": 18,
+                  "tunnel_id": "2.2.2.1",
+                  "multicast_proxy": "No",
+                  "next_hops": [
+                    "L:0 2.2.2.1"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

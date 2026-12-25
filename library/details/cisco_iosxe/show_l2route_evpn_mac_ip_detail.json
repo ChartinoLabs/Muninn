@@ -1,0 +1,165 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn mac ip detail",
+  "schema": {
+    "name": "ShowL2routeEvpnMacIpDetailResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Advertised MAC address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Host IP address bound to the MAC address.",
+                  "value": {
+                    "name": "MacIpRouteDetail",
+                    "fields": {
+                      "sequence_number": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "esi": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "label2": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_route_flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC and IP route flags with local, remote, and proxy next hops",
+      "input": "EVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              0012.0012.0012\nHost IP:                  192.168.12.254\nSequence Number:          0\nLabel 2:                  0\nESI:                      0000.0000.0000.0000.0000\nMAC Route Flags:          BInt(Brm)Dgr\nNext Hop(s):              L:16 2.2.2.1\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              0012.0012.0012\nHost IP:                  2001:12::254\nSequence Number:          0\nLabel 2:                  0\nESI:                      0000.0000.0000.0000.0000\nMAC Route Flags:          BInt(Brm)Dgr\nNext Hop(s):              L:17 4.4.4.1, L:18 3.3.3.1, L:19 2.2.2.1\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nMAC Address:              0012.0012.0012\nHost IP:                  192.168.12.254\nSequence Number:          0\nLabel 2:                  0\nESI:                      0000.0000.0000.0000.0000\nMAC Route Flags:          Int(Brm)Dgl\nNext Hop(s):              BD12:0, L:17 4.4.4.1\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nMAC Address:              0012.0012.0012\nHost IP:                  2001:12::254\nSequence Number:          0\nLabel 2:                  0\nESI:                      0000.0000.0000.0000.0000\nMAC Route Flags:          Int(Brm)Dgl\nNext Hop(s):              BD12:0\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              aabb.0012.0002\nHost IP:                  FE80::A8BB:FF:FE12:2\nSequence Number:          0\nLabel 2:                  0\nESI:                      0000.0000.0000.0000.0000\nMAC Route Flags:          B()\nNext Hop(s):              L:16 2.2.2.1\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            L2VPN\nMAC Address:              aabb.cc82.2800\nHost IP:                  FE80::A8BB:CCFF:FE82:2800\nSequence Number:          0\nLabel 2:                  0\nESI:                      03AA.BB00.0000.0200.0001\nMAC Route Flags:          B(Brm)\nNext Hop(s):              Et1/0:12\n\nEVPN Instance:            2\nEthernet Tag:             0\nProducer Name:            BGP\nMAC Address:              aabb.cc82.2800\nHost IP:                  FE80::A8BB:CCFF:FE82:2800\nSequence Number:          0\nLabel 2:                  0\nESI:                      03AA.BB00.0000.0200.0001\nMAC Route Flags:          Int(Brm)\nNext Hop(s):              L:17 4.4.4.1(proxy)\n",
+      "expected": {
+        "evis": {
+          "2": {
+            "0": {
+              "BGP": {
+                "0012.0012.0012": {
+                  "192.168.12.254": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "0000.0000.0000.0000.0000",
+                    "mac_route_flags": "BInt(Brm)Dgr",
+                    "next_hops": [
+                      "L:16 2.2.2.1"
+                    ]
+                  },
+                  "2001:12::254": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "0000.0000.0000.0000.0000",
+                    "mac_route_flags": "BInt(Brm)Dgr",
+                    "next_hops": [
+                      "L:17 4.4.4.1",
+                      "L:18 3.3.3.1",
+                      "L:19 2.2.2.1"
+                    ]
+                  }
+                },
+                "aabb.0012.0002": {
+                  "FE80::A8BB:FF:FE12:2": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "0000.0000.0000.0000.0000",
+                    "mac_route_flags": "B()",
+                    "next_hops": [
+                      "L:16 2.2.2.1"
+                    ]
+                  }
+                },
+                "aabb.cc82.2800": {
+                  "FE80::A8BB:CCFF:FE82:2800": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "03AA.BB00.0000.0200.0001",
+                    "mac_route_flags": "Int(Brm)",
+                    "next_hops": [
+                      "L:17 4.4.4.1(proxy)"
+                    ]
+                  }
+                }
+              },
+              "L2VPN": {
+                "0012.0012.0012": {
+                  "192.168.12.254": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "0000.0000.0000.0000.0000",
+                    "mac_route_flags": "Int(Brm)Dgl",
+                    "next_hops": [
+                      "BD12:0",
+                      "L:17 4.4.4.1"
+                    ]
+                  },
+                  "2001:12::254": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "0000.0000.0000.0000.0000",
+                    "mac_route_flags": "Int(Brm)Dgl",
+                    "next_hops": [
+                      "BD12:0"
+                    ]
+                  }
+                },
+                "aabb.cc82.2800": {
+                  "FE80::A8BB:CCFF:FE82:2800": {
+                    "sequence_number": 0,
+                    "label2": 0,
+                    "esi": "03AA.BB00.0000.0200.0001",
+                    "mac_route_flags": "B(Brm)",
+                    "next_hops": [
+                      "Ethernet1/0:12"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

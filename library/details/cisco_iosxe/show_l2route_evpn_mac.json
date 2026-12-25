@@ -1,0 +1,153 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn mac",
+  "schema": {
+    "name": "ShowL2routeEvpnMacResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route producer name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Advertised MAC address.",
+                "value": {
+                  "name": "MacRoute",
+                  "fields": {
+                    "sequence_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_hops": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC routes with local interfaces and multiple next hops",
+      "input": "  EVI       ETag  Prod    Mac Address                  Next Hop(s) Seq Number\n----- ---------- ----- -------------- ---------------------------- ----------\n    1          0 L2VPN 0011.0011.0011                       BD11:0          0\n    1          0 L2VPN aabb.0012.0002                       Gi4:11          0\n                                                                 L:101 IP:1.1.1.1\n                                                                 BD11:0\n   10          0 L2VPN 000A.000A.000A                  Et0/0 EFP:1          0\n   10          0   BGP 000B.000B.000B             L:101 IP:1.1.1.1          0\n   10          0   BGP 000C.000C.000C            V:2002 IP:2.2.2.2          0",
+      "expected": {
+        "evis": {
+          "1": {
+            "0": {
+              "L2VPN": {
+                "0011.0011.0011": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "BD11:0"
+                  ]
+                },
+                "aabb.0012.0002": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "GigabitEthernet4:11",
+                    "L:101 IP:1.1.1.1",
+                    "BD11:0"
+                  ]
+                }
+              }
+            }
+          },
+          "10": {
+            "0": {
+              "L2VPN": {
+                "000A.000A.000A": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "Ethernet0/0 EFP:1"
+                  ]
+                }
+              },
+              "BGP": {
+                "000B.000B.000B": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "L:101 IP:1.1.1.1"
+                  ]
+                },
+                "000C.000C.000C": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "V:2002 IP:2.2.2.2"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "BGP and L2VPN routes for the same MAC address",
+      "input": "  EVI       ETag  Prod    Mac Address                  Next Hop(s) Seq Number\n----- ---------- ----- -------------- ---------------------------- ----------\n    1          0   BGP 0011.0011.0011                 L:17 2.2.2.1          0\n    1          0 L2VPN 0011.0011.0011                       BD11:0          0\n    1          0   BGP aabb.0000.0002                 L:17 2.2.2.1          0\n    1          0   BGP aabb.0000.0005              L:16 99.99.99.1          0\n    1          0   BGP aabb.0000.0006              L:16 98.98.98.1          0",
+      "expected": {
+        "evis": {
+          "1": {
+            "0": {
+              "BGP": {
+                "0011.0011.0011": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "L:17 2.2.2.1"
+                  ]
+                },
+                "aabb.0000.0002": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "L:17 2.2.2.1"
+                  ]
+                },
+                "aabb.0000.0005": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "L:16 99.99.99.1"
+                  ]
+                },
+                "aabb.0000.0006": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "L:16 98.98.98.1"
+                  ]
+                }
+              },
+              "L2VPN": {
+                "0011.0011.0011": {
+                  "sequence_number": 0,
+                  "next_hops": [
+                    "BD11:0"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
