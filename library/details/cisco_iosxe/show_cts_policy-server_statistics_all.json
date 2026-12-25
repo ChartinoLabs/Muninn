@@ -1,0 +1,202 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts policy-server statistics all",
+  "schema": {
+    "name": "ShowCtsPolicyServerStatisticsResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS server name.",
+          "value": {
+            "name": "Server",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "requests_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "requests_sent_fail": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "responses_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "responses_recv_fail": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "http_responses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "HTTP response code.",
+                  "value": {
+                    "name": "Response",
+                    "fields": {
+                      "reason": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tcp_or_tls_handshake_error": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "http_other_error": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Alive and dead policy servers with HTTP response counters",
+      "input": "\nserver name  : dt-ise\nserver state : alive\n  number of request sent        : 0\n  number of request sent fail   : 0\n  number of response received   : 1\n  number of response recv fail  : 0\n    http 200 ok                 : 1\n    http 400 badreq             : 0\n    http 401 unauthorized req   : 0\n    http 403 req forbidden      : 0\n    http 404 notfound           : 0\n    http 408 reqtimeout         : 0\n    http 415 unsupported media  : 0\n    http 500 servererr          : 0\n    http 501 req nosupport      : 0\n    http 503 service unavailable: 0\n    http 429 too many requests  : 0\n    tcp or tls handshake error  : 0\n    http other error            : 0\n\nserver name  : cts-auto-cls1-ise1.cisco.com\nserver state : dead\n  number of request sent        : 8\n  number of request sent fail   : 1\n  number of response received   : 5\n  number of response recv fail  : 3\n    http 200 ok                 : 5\n    http 400 badreq             : 0\n    http 401 unauthorized req   : 1\n    http 403 req forbidden      : 0\n    http 404 notfound           : 0\n    http 408 reqtimeout         : 0\n    http 415 unsupported media  : 0\n    http 500 servererr          : 0\n    http 501 req nosupport      : 0\n    http 503 service unavailable: 0\n    http 429 too many requests  : 0\n    tcp or tls handshake error  : 2\n    http other error            : 0\n    ",
+      "expected": {
+        "servers": {
+          "dt-ise": {
+            "state": "alive",
+            "requests_sent": 0,
+            "requests_sent_fail": 0,
+            "responses_received": 1,
+            "responses_recv_fail": 0,
+            "http_responses": {
+              "200": {
+                "reason": "ok",
+                "count": 1
+              },
+              "400": {
+                "reason": "badreq",
+                "count": 0
+              },
+              "401": {
+                "reason": "unauthorized req",
+                "count": 0
+              },
+              "403": {
+                "reason": "req forbidden",
+                "count": 0
+              },
+              "404": {
+                "reason": "notfound",
+                "count": 0
+              },
+              "408": {
+                "reason": "reqtimeout",
+                "count": 0
+              },
+              "415": {
+                "reason": "unsupported media",
+                "count": 0
+              },
+              "500": {
+                "reason": "servererr",
+                "count": 0
+              },
+              "501": {
+                "reason": "req nosupport",
+                "count": 0
+              },
+              "503": {
+                "reason": "service unavailable",
+                "count": 0
+              },
+              "429": {
+                "reason": "too many requests",
+                "count": 0
+              }
+            },
+            "tcp_or_tls_handshake_error": 0,
+            "http_other_error": 0
+          },
+          "cts-auto-cls1-ise1.cisco.com": {
+            "state": "dead",
+            "requests_sent": 8,
+            "requests_sent_fail": 1,
+            "responses_received": 5,
+            "responses_recv_fail": 3,
+            "http_responses": {
+              "200": {
+                "reason": "ok",
+                "count": 5
+              },
+              "400": {
+                "reason": "badreq",
+                "count": 0
+              },
+              "401": {
+                "reason": "unauthorized req",
+                "count": 1
+              },
+              "403": {
+                "reason": "req forbidden",
+                "count": 0
+              },
+              "404": {
+                "reason": "notfound",
+                "count": 0
+              },
+              "408": {
+                "reason": "reqtimeout",
+                "count": 0
+              },
+              "415": {
+                "reason": "unsupported media",
+                "count": 0
+              },
+              "500": {
+                "reason": "servererr",
+                "count": 0
+              },
+              "501": {
+                "reason": "req nosupport",
+                "count": 0
+              },
+              "503": {
+                "reason": "service unavailable",
+                "count": 0
+              },
+              "429": {
+                "reason": "too many requests",
+                "count": 0
+              }
+            },
+            "tcp_or_tls_handshake_error": 2,
+            "http_other_error": 0
+          }
+        }
+      }
+    }
+  ]
+}

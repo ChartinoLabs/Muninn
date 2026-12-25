@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts interface summary",
+  "schema": {
+    "name": "ShowCtsInterfaceSummaryResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifc_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dot1x_role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifc_cache": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "critical_authentication": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Initializing interfaces with unknown role and peer",
+      "input": "CTS Interfaces\n---------------------\nInterface                      Mode    IFC-state dot1x-role peer-id    IFC-cache    Critical-Authentication\n-----------------------------------------------------------------------------\nTwe1/0/12                      MANUAL  INIT      unknown    unknown    invalid  Invalid \nTwe1/0/19                      MANUAL  INIT      unknown    unknown    invalid  Invalid ",
+      "expected": {
+        "interfaces": {
+          "TwentyFiveGigE1/0/12": {
+            "mode": "MANUAL",
+            "ifc_state": "INIT",
+            "ifc_cache": "invalid",
+            "critical_authentication": "Invalid"
+          },
+          "TwentyFiveGigE1/0/19": {
+            "mode": "MANUAL",
+            "ifc_state": "INIT",
+            "ifc_cache": "invalid",
+            "critical_authentication": "Invalid"
+          }
+        }
+      }
+    }
+  ]
+}

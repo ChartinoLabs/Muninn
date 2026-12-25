@@ -1,0 +1,120 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts policy-server details active",
+  "schema": {
+    "name": "ShowCtsPolicyServerDetailsResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS server name.",
+          "value": {
+            "name": "Server",
+            "fields": {
+              "families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Server IP address.",
+                    "value": {
+                      "name": "Address",
+                      "fields": {
+                        "reachability": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "domain_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_reachability": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "trustpoint_chain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "retransmit_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "app_content_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active policy server without command echo",
+      "input": "server name   : cts-auto-cls1-ise2.cisco.com\nserver status : active\n  ipv4 address     : 10.76.119.179 (reachable)\n  domain-name      : cts-auto-cls1-ise2.cisco.com (reachable)\n  trustpoint       : cts_tp_cts-auto-cls1-ise2.cisco.com_1\n  port-num         : 9063\n  retransmit count : 3\n  timeout          : 15\n  app content type : json\n  trustpoint chain : not configured",
+      "expected": {
+        "servers": {
+          "cts-auto-cls1-ise2.cisco.com": {
+            "status": "active",
+            "families": {
+              "ipv4": {
+                "10.76.119.179": {
+                  "reachability": "reachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise2.cisco.com",
+            "domain_reachability": "reachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise2.cisco.com_1",
+            "port": 9063,
+            "retransmit_count": 3,
+            "timeout": 15,
+            "app_content_type": "json",
+            "trustpoint_chain": "not configured"
+          }
+        }
+      }
+    }
+  ]
+}

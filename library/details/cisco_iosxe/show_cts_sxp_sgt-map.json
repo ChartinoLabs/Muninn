@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts sxp sgt-map",
+  "schema": {
+    "name": "ShowCtsSxpSgtMapResult",
+    "fields": {
+      "node_id_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "node_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "node_ip": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "ipv6_node_id_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ipv6_node_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mappings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP address mapped to a security group.",
+            "value": {
+              "name": "Mapping",
+              "fields": {
+                "sgt": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "sgt_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "SXP instance number, or the peer IP if no number is reported.",
+                    "value": {
+                      "name": "Instance",
+                      "fields": {
+                        "source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_ip": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "sequence_number": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_sequence": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_mappings": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dual-stack SXP mappings with an IPv4 peer",
+      "input": "show cts sxp sgt-map\nSXP Node ID(generated):0xAC171BCE(172.23.27.206)\nSXP IPv6 Node ID(generated):2200:1:1::1\nIP-SGT Mappings as follows:\nIPv4,SGT: <14.1.1.2 , 4>\nsource  : SXP;\nPeer IP : 33.1.1.1;\nIns Num : 1;\nStatus  : Active;\nSeq Num : 1\nPeer Seq: 21010101\nIPv6,SGT: <1144:1:1::2 , 4>\nsource  : SXP;\nPeer IP : 33.1.1.1;\nIns Num : 1;\nStatus  : Active;\nSeq Num : 3\nPeer Seq: 21010101\nTotal number of IP-SGT Mappings: 2\n",
+      "expected": {
+        "node_id_type": "generated",
+        "node_id": "0xAC171BCE",
+        "node_ip": "172.23.27.206",
+        "mappings": {
+          "IPv4": {
+            "14.1.1.2": {
+              "sgt": 4,
+              "instances": {
+                "1": {
+                  "source": "SXP",
+                  "peer_ip": "33.1.1.1",
+                  "status": "Active",
+                  "sequence_number": 1,
+                  "peer_sequence": "21010101"
+                }
+              }
+            }
+          },
+          "IPv6": {
+            "1144:1:1::2": {
+              "sgt": 4,
+              "instances": {
+                "1": {
+                  "source": "SXP",
+                  "peer_ip": "33.1.1.1",
+                  "status": "Active",
+                  "sequence_number": 3,
+                  "peer_sequence": "21010101"
+                }
+              }
+            }
+          }
+        },
+        "ipv6_node_id_type": "generated",
+        "ipv6_node_id": "2200:1:1::1",
+        "total_mappings": 2
+      }
+    },
+    {
+      "name": "No mappings and a blank IPv6 node ID",
+      "input": "3M9350LUX#show cts sxp sgt-map\nSXP Node ID(generated):0xAC1B001F(172.27.0.31)\nSXP IPv6 Node ID(generated):\nThere are no IP-SGT Mappings",
+      "expected": {
+        "node_id_type": "generated",
+        "node_id": "0xAC1B001F",
+        "node_ip": "172.27.0.31",
+        "mappings": {},
+        "ipv6_node_id_type": "generated"
+      }
+    }
+  ]
+}

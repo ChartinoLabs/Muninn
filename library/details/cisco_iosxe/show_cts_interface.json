@@ -1,0 +1,331 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts interface",
+  "schema": {
+    "name": "ShowCtsInterfaceResult",
+    "fields": {
+      "global_dot1x": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "cts": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifc_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_for": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "authentication_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_identity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_advertised_capabilities": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "authorization_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_sgt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peer_sgt_assignment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sap_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "propagate_sgt": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cache_expiration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cache_applied_to_link": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "statistics": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CTS interface statistic, such as authc success.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "l3_ipm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "security_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sgt_caching_ingress": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sgt_caching_egress": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan_sgt_map": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "name": "VlanMapping",
+                    "fields": {
+                      "index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sgt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Subinterface and tunnel states with SGT caching",
+      "input": "Global Dot1x feature is Disabled\nInterface TenGigabitEthernet0/1/3.30:\n    CTS is enabled, mode:    MANUAL\n    IFC state:               OPEN\n    Interface Active for      2d14h\n    Authentication Status:   NOT APPLICABLE\n        Peer identity:       \"unknown\"\n        Peer's advertised capabilities: \"\"\n    Authorization Status:    SUCCEEDED\n        Peer SGT:            60\n        Peer SGT assignment: Untrusted\n    SAP Status:              NOT APPLICABLE\n    Propagate SGT:           Enabled\n    Cache Info:\n        Expiration            : N/A\n        Cache applied to link : NONE\n\n    Statistics:\n        authc success:              0\n        authc reject:               0\n        authc failure:              0\n        authc no response:          0\n        authc logoff:               0\n        sap success:                0\n        sap fail:                   0\n        authz success:              0\n        authz fail:                 0\n        port auth fail:             0\n\n    L3 IPM:   active. Security Group = 60,                         Name is unavailable. \n\n    CTS sgt-caching Ingress : Disabled\n\n    CTS sgt-caching Egress  : Disabled\n\n\nInterface Tunnel10000010:\n    CTS is enabled, mode:    MANUAL\n    IFC state:               OPEN\n    Interface Active for      2d13h\n    Authentication Status:   NOT APPLICABLE\n        Peer identity:       \"unknown\"\n        Peer's advertised capabilities: \"\"\n    Authorization Status:    NOT APPLICABLE\n    SAP Status:              NOT APPLICABLE\n    Propagate SGT:           Enabled\n    Cache Info:\n        Expiration            : N/A\n        Cache applied to link : NONE\n\n    Statistics:\n        authc success:              0\n        authc reject:               0\n        authc failure:              0\n        authc no response:          0\n        authc logoff:               0\n        sap success:                0\n        sap fail:                   0\n        authz success:              0\n        authz fail:                 0\n        port auth fail:             0\n\n    L3 IPM:   disabled.\n\n    CTS sgt-caching Ingress : Disabled\n\n    CTS sgt-caching Egress  : Disabled\n\n\nInterface Tunnel10000011:\n    CTS is enabled, mode:    MANUAL\n    IFC state:               OPEN\n    Interface Active for      2d13h\n    Authentication Status:   NOT APPLICABLE\n        Peer identity:       \"unknown\"\n        Peer's advertised capabilities: \"\"\n    Authorization Status:    NOT APPLICABLE\n    SAP Status:              NOT APPLICABLE\n    Propagate SGT:           Enabled\n    Cache Info:\n        Expiration            : N/A\n        Cache applied to link : NONE\n\n    Statistics:\n        authc success:              0\n        authc reject:               0\n        authc failure:              0\n        authc no response:          0\n        authc logoff:               0\n        sap success:                0\n        sap fail:                   0\n        authz success:              0\n        authz fail:                 0\n        port auth fail:             0\n\n    L3 IPM:   disabled.\n\n    CTS sgt-caching Ingress : Disabled\n\n    CTS sgt-caching Egress  : Disabled\n\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet0/1/3.30": {
+            "cts": "enabled",
+            "mode": "MANUAL",
+            "ifc_state": "OPEN",
+            "active_for": "2d14h",
+            "authorization_status": "SUCCEEDED",
+            "peer_sgt": 60,
+            "peer_sgt_assignment": "Untrusted",
+            "propagate_sgt": "Enabled",
+            "statistics": {
+              "authc success": 0,
+              "authc reject": 0,
+              "authc failure": 0,
+              "authc no response": 0,
+              "authc logoff": 0,
+              "sap success": 0,
+              "sap fail": 0,
+              "authz success": 0,
+              "authz fail": 0,
+              "port auth fail": 0
+            },
+            "l3_ipm": "active",
+            "security_group": 60,
+            "sgt_caching_ingress": "Disabled",
+            "sgt_caching_egress": "Disabled"
+          },
+          "Tunnel10000010": {
+            "cts": "enabled",
+            "mode": "MANUAL",
+            "ifc_state": "OPEN",
+            "active_for": "2d13h",
+            "propagate_sgt": "Enabled",
+            "statistics": {
+              "authc success": 0,
+              "authc reject": 0,
+              "authc failure": 0,
+              "authc no response": 0,
+              "authc logoff": 0,
+              "sap success": 0,
+              "sap fail": 0,
+              "authz success": 0,
+              "authz fail": 0,
+              "port auth fail": 0
+            },
+            "l3_ipm": "disabled",
+            "sgt_caching_ingress": "Disabled",
+            "sgt_caching_egress": "Disabled"
+          },
+          "Tunnel10000011": {
+            "cts": "enabled",
+            "mode": "MANUAL",
+            "ifc_state": "OPEN",
+            "active_for": "2d13h",
+            "propagate_sgt": "Enabled",
+            "statistics": {
+              "authc success": 0,
+              "authc reject": 0,
+              "authc failure": 0,
+              "authc no response": 0,
+              "authc logoff": 0,
+              "sap success": 0,
+              "sap fail": 0,
+              "authz success": 0,
+              "authz fail": 0,
+              "port auth fail": 0
+            },
+            "l3_ipm": "disabled",
+            "sgt_caching_ingress": "Disabled",
+            "sgt_caching_egress": "Disabled"
+          }
+        },
+        "global_dot1x": "Disabled"
+      }
+    },
+    {
+      "name": "Open and initializing interfaces with disabled port channels",
+      "input": "Global Dot1x feature is Disabled\nInterface TenGigabitEthernet1/0/6:\n    CTS is enabled, mode:    MANUAL\n    IFC state:               OPEN\n    Interface Active for       1w5d\n    Authentication Status:   NOT APPLICABLE\n        Peer identity:       \"unknown\"\n        Peer's advertised capabilities: \"\"\n    Authorization Status:    SUCCEEDED\n        Peer SGT:            2000\n        Peer SGT assignment: Trusted\n    SAP Status:              NOT APPLICABLE\n    Propagate SGT:           Enabled\n    Cache Info:\n        Expiration            : N/A\n        Cache applied to link : NONE\n\n    Statistics:\n        authc success:              0\n        authc reject:               0\n        authc failure:              0\n        authc no response:          0\n        authc logoff:               0\n        sap success:                0\n        sap fail:                   0\n        authz success:              0\n        authz fail:                 0\n        port auth fail:             0\n\n    L3 IPM:   disabled.\n\n\nInterface TenGigabitEthernet1/0/7:\n    CTS is enabled, mode:    MANUAL\n    IFC state:               INIT\n    Authentication Status:   NOT APPLICABLE\n        Peer identity:       \"unknown\"\n        Peer's advertised capabilities: \"\"\n    Authorization Status:    NOT APPLICABLE\n    SAP Status:              NOT APPLICABLE\n    Propagate SGT:           Enabled\n    Cache Info:\n        Expiration            : N/A\n        Cache applied to link : NONE\n\n    Statistics:\n        authc success:              0\n        authc reject:               0\n        authc failure:              0\n        authc no response:          0\n        authc logoff:               0\n        sap success:                0\n        sap fail:                   0\n        authz success:              0\n        authz fail:                 0\n        port auth fail:             0\n\n    L3 IPM:   disabled.\n\n\nInterface TenGigabitEthernet2/0/13:\n    CTS is enabled, mode:    MANUAL\n    IFC state:               OPEN\n    Interface Active for       1w5d\n    Authentication Status:   NOT APPLICABLE\n        Peer identity:       \"unknown\"\n        Peer's advertised capabilities: \"\"\n    Authorization Status:    SUCCEEDED\n        Peer SGT:            2000\n        Peer SGT assignment: Trusted\n    SAP Status:              NOT APPLICABLE\n    Propagate SGT:           Enabled\n    Cache Info:\n        Expiration            : N/A\n        Cache applied to link : NONE\n\n    Statistics:\n        authc success:              0\n        authc reject:               0\n        authc failure:              0\n        authc no response:          0\n        authc logoff:               0\n        sap success:                0\n        sap fail:                   0\n        authz success:              0\n        authz fail:                 0\n        port auth fail:             0\n\n    L3 IPM:   disabled.\n\n\nInterface Port-channel2:\n    CTS is disabled.\n\n    L3 IPM:   disabled.\n\n\nInterface Port-channel20:\n    CTS is disabled.\n\n    L3 IPM:   disabled.\n\n\nInterface Port-channel22:\n    CTS is disabled.\n\n    L3 IPM:   disabled.\n\n\nInterface Port-channel47:\n    CTS is disabled.\n\n    L3 IPM:   disabled.\n\n\nInterface Port-channel58:\n    CTS is disabled.\n\n    L3 IPM:   disabled.\n\n\nInterface Port-channel69:\n    CTS is disabled.\n\n    L3 IPM:   disabled.\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet1/0/6": {
+            "cts": "enabled",
+            "mode": "MANUAL",
+            "ifc_state": "OPEN",
+            "active_for": "1w5d",
+            "authorization_status": "SUCCEEDED",
+            "peer_sgt": 2000,
+            "peer_sgt_assignment": "Trusted",
+            "propagate_sgt": "Enabled",
+            "statistics": {
+              "authc success": 0,
+              "authc reject": 0,
+              "authc failure": 0,
+              "authc no response": 0,
+              "authc logoff": 0,
+              "sap success": 0,
+              "sap fail": 0,
+              "authz success": 0,
+              "authz fail": 0,
+              "port auth fail": 0
+            },
+            "l3_ipm": "disabled"
+          },
+          "TenGigabitEthernet1/0/7": {
+            "cts": "enabled",
+            "mode": "MANUAL",
+            "ifc_state": "INIT",
+            "propagate_sgt": "Enabled",
+            "statistics": {
+              "authc success": 0,
+              "authc reject": 0,
+              "authc failure": 0,
+              "authc no response": 0,
+              "authc logoff": 0,
+              "sap success": 0,
+              "sap fail": 0,
+              "authz success": 0,
+              "authz fail": 0,
+              "port auth fail": 0
+            },
+            "l3_ipm": "disabled"
+          },
+          "TenGigabitEthernet2/0/13": {
+            "cts": "enabled",
+            "mode": "MANUAL",
+            "ifc_state": "OPEN",
+            "active_for": "1w5d",
+            "authorization_status": "SUCCEEDED",
+            "peer_sgt": 2000,
+            "peer_sgt_assignment": "Trusted",
+            "propagate_sgt": "Enabled",
+            "statistics": {
+              "authc success": 0,
+              "authc reject": 0,
+              "authc failure": 0,
+              "authc no response": 0,
+              "authc logoff": 0,
+              "sap success": 0,
+              "sap fail": 0,
+              "authz success": 0,
+              "authz fail": 0,
+              "port auth fail": 0
+            },
+            "l3_ipm": "disabled"
+          },
+          "Port-channel2": {
+            "cts": "disabled",
+            "l3_ipm": "disabled"
+          },
+          "Port-channel20": {
+            "cts": "disabled",
+            "l3_ipm": "disabled"
+          },
+          "Port-channel22": {
+            "cts": "disabled",
+            "l3_ipm": "disabled"
+          },
+          "Port-channel47": {
+            "cts": "disabled",
+            "l3_ipm": "disabled"
+          },
+          "Port-channel58": {
+            "cts": "disabled",
+            "l3_ipm": "disabled"
+          },
+          "Port-channel69": {
+            "cts": "disabled",
+            "l3_ipm": "disabled"
+          }
+        },
+        "global_dot1x": "Disabled"
+      }
+    }
+  ]
+}

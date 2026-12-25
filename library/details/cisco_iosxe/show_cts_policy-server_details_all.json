@@ -1,0 +1,184 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts policy-server details all",
+  "schema": {
+    "name": "ShowCtsPolicyServerDetailsResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS server name.",
+          "value": {
+            "name": "Server",
+            "fields": {
+              "families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Server IP address.",
+                    "value": {
+                      "name": "Address",
+                      "fields": {
+                        "reachability": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "domain_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_reachability": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "trustpoint_chain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "retransmit_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "app_content_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple servers with an address lacking reachability status",
+      "input": "show cts policy-server details all\nserver name   : dt-ise\nserver status : inactive\n  ipv4 address     : 10.76.119.180 (reachable)\n  trustpoint       : tp246\n  port-num         : 9063\n  retransmit count : 3\n  timeout          : 15\n  app content type : json\n  trustpoint chain : not configured\n\nserver name   : cts-auto-cls1-ise1.cisco.com\nserver status : inactive\n  ipv4 address     : 10.76.119.180 (unreachable)\n  ipv4 address     : 10.10.10.3\n  ipv4 address     : 10.10.10.2 (unreachable)\n  ipv6 address     : 2000::20 (reachable)\n  ipv6 address     : 2000::21 (unreachable)\n  domain-name      : cts-auto-cls1-ise1.cisco.com (unreachable)\n  trustpoint       : cts_tp_cts-auto-cls1-ise1.cisco.com_0\n  port-num         : 9063\n  retransmit count : 3\n  timeout          : 15\n  app content type : json\n  trustpoint chain : not configured\n\nserver name   : cts-auto-cls1-ise2.cisco.com\nserver status : active\n  ipv4 address     : 10.76.119.179 (reachable)\n  domain-name      : cts-auto-cls1-ise2.cisco.com (reachable)\n  trustpoint       : cts_tp_cts-auto-cls1-ise2.cisco.com_1\n  port-num         : 9063\n  retransmit count : 3\n  timeout          : 15\n  app content type : json\n  trustpoint chain : not configured\n\nserver name   : cts-auto-cls1-ise3.cisco.com\nserver status : inactive\n  ipv4 address     : 10.76.119.181 (reachable)\n  domain-name      : cts-auto-cls1-ise3.cisco.com (reachable)\n  trustpoint       : cts_tp_cts-auto-cls1-ise3.cisco.com_2\n  port-num         : 9063\n  retransmit count : 3\n  timeout          : 15\n  app content type : json\n  trustpoint chain : not configured",
+      "expected": {
+        "servers": {
+          "dt-ise": {
+            "status": "inactive",
+            "families": {
+              "ipv4": {
+                "10.76.119.180": {
+                  "reachability": "reachable"
+                }
+              }
+            },
+            "trustpoint": "tp246",
+            "port": 9063,
+            "retransmit_count": 3,
+            "timeout": 15,
+            "app_content_type": "json",
+            "trustpoint_chain": "not configured"
+          },
+          "cts-auto-cls1-ise1.cisco.com": {
+            "status": "inactive",
+            "families": {
+              "ipv4": {
+                "10.76.119.180": {
+                  "reachability": "unreachable"
+                },
+                "10.10.10.3": {},
+                "10.10.10.2": {
+                  "reachability": "unreachable"
+                }
+              },
+              "ipv6": {
+                "2000::20": {
+                  "reachability": "reachable"
+                },
+                "2000::21": {
+                  "reachability": "unreachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise1.cisco.com",
+            "domain_reachability": "unreachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise1.cisco.com_0",
+            "port": 9063,
+            "retransmit_count": 3,
+            "timeout": 15,
+            "app_content_type": "json",
+            "trustpoint_chain": "not configured"
+          },
+          "cts-auto-cls1-ise2.cisco.com": {
+            "status": "active",
+            "families": {
+              "ipv4": {
+                "10.76.119.179": {
+                  "reachability": "reachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise2.cisco.com",
+            "domain_reachability": "reachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise2.cisco.com_1",
+            "port": 9063,
+            "retransmit_count": 3,
+            "timeout": 15,
+            "app_content_type": "json",
+            "trustpoint_chain": "not configured"
+          },
+          "cts-auto-cls1-ise3.cisco.com": {
+            "status": "inactive",
+            "families": {
+              "ipv4": {
+                "10.76.119.181": {
+                  "reachability": "reachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise3.cisco.com",
+            "domain_reachability": "reachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise3.cisco.com_2",
+            "port": 9063,
+            "retransmit_count": 3,
+            "timeout": 15,
+            "app_content_type": "json",
+            "trustpoint_chain": "not configured"
+          }
+        }
+      }
+    }
+  ]
+}

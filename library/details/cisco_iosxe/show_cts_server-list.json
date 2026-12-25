@@ -1,0 +1,436 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts server-list",
+  "schema": {
+    "name": "ShowCtsServerListResult",
+    "fields": {
+      "http_servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS server name.",
+          "value": {
+            "name": "HttpServer",
+            "fields": {
+              "families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Server IP address.",
+                    "value": {
+                      "name": "Address",
+                      "fields": {
+                        "reachability": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "domain_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_reachability": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "trustpoint_chain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "radius_load_balance": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "batch_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "ignore_preferred_server": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "server_group_deadtime_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "server_group_deadtime_default": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "automated_test_deadtime_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "automated_test_idle_time_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "automated_test": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "automated_test_default": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "preferred_list": {
+        "type": {
+          "name": "ServerList",
+          "fields": {
+            "server_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "servers": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Server IP address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "RADIUS server port.",
+                  "value": {
+                    "name": "RadiusServer",
+                    "fields": {
+                      "a_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "marked": {
+                        "type": "bool",
+                        "required": false,
+                        "description": "An asterisk precedes Server."
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auto_test": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "keywrap_enable": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "idle_time_minutes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "deadtime_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "installed_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Installed CTS server list name.",
+          "value": {
+            "type": "ref",
+            "name": "ServerList"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HTTP servers with multiple addresses and domain reachability",
+      "input": "HTTP Server-list:\n  Server Name  : cts-auto-cls1-ise1.cisco.com\n  Server State : ALIVE\n  IPv4 Address     : 10.76.119.180 (Unreachable)\n  IPv4 Address     : 100.100.100.101 (Reachable)\n  IPv4 Address     : 100.100.110.101 (Reachable)\n  IPv4 Address     : 100.100.120.101 (Reachable)\n  IPv4 Address     : 100.100.130.101 (Reachable)\n  IPv4 Address     : 100.100.140.101 (Reachable)\n  IPv6 Address     : 1000::101 (Reachable)\n  IPv6 Address     : 1100::101 (Reachable)\n  IPv6 Address     : 1200::101 (Reachable)\n  IPv6 Address     : 1300::101 (Reachable)\n  IPv6 Address     : 1400::101 (Reachable)\n  Domain-name      : cts-auto-cls1-ise1.cisco.com (Reachable)\n  Trustpoint       : cts_tp_cts-auto-cls1-ise1.cisco.com_0\n  Port-num         : 9063\n  Trustpoint chain : NOT CONFIGURED\n\n  Server Name  : cts-auto-cls1-ise2.cisco.com\n  Server State : ALIVE\n  IPv4 Address     : 10.76.119.179 (Reachable)\n  IPv4 Address     : 100.100.100.102 (Reachable)\n  IPv4 Address     : 100.100.110.102 (Reachable)\n  IPv4 Address     : 100.100.120.102 (Reachable)\n  IPv4 Address     : 100.100.130.102 (Reachable)\n  IPv4 Address     : 100.100.140.102 (Reachable)\n  IPv6 Address     : 1000::102 (Reachable)\n  IPv6 Address     : 1100::102 (Reachable)\n  IPv6 Address     : 1200::102 (Reachable)\n  IPv6 Address     : 1300::102 (Reachable)\n  IPv6 Address     : 1400::102 (Reachable)\n  Domain-name      : cts-auto-cls1-ise2.cisco.com (Reachable)\n  Trustpoint       : cts_tp_cts-auto-cls1-ise2.cisco.com_1\n  Port-num         : 9063\n  Trustpoint chain : NOT CONFIGURED\n\n  Server Name  : cts-auto-cls1-ise3.cisco.com\n  Server State : ALIVE\n  IPv4 Address     : 10.76.119.181 (Reachable)\n  IPv4 Address     : 100.100.100.103 (Reachable)\n  IPv4 Address     : 100.100.110.103 (Reachable)\n  IPv4 Address     : 100.100.120.103 (Reachable)\n  IPv4 Address     : 100.100.130.103 (Reachable)\n  IPv4 Address     : 100.100.140.103 (Reachable)\n  IPv6 Address     : 1000::103 (Reachable)\n  IPv6 Address     : 1100::103 (Reachable)\n  IPv6 Address     : 1200::103 (Reachable)\n  IPv6 Address     : 1300::103 (Reachable)\n  IPv6 Address     : 1400::103 (Reachable)\n  Domain-name      : cts-auto-cls1-ise3.cisco.com (Reachable)\n  Trustpoint       : cts_tp_cts-auto-cls1-ise3.cisco.com_2\n  Port-num         : 9063\n  Trustpoint chain : NOT CONFIGURED",
+      "expected": {
+        "http_servers": {
+          "cts-auto-cls1-ise1.cisco.com": {
+            "state": "ALIVE",
+            "families": {
+              "IPv4": {
+                "10.76.119.180": {
+                  "reachability": "Unreachable"
+                },
+                "100.100.100.101": {
+                  "reachability": "Reachable"
+                },
+                "100.100.110.101": {
+                  "reachability": "Reachable"
+                },
+                "100.100.120.101": {
+                  "reachability": "Reachable"
+                },
+                "100.100.130.101": {
+                  "reachability": "Reachable"
+                },
+                "100.100.140.101": {
+                  "reachability": "Reachable"
+                }
+              },
+              "IPv6": {
+                "1000::101": {
+                  "reachability": "Reachable"
+                },
+                "1100::101": {
+                  "reachability": "Reachable"
+                },
+                "1200::101": {
+                  "reachability": "Reachable"
+                },
+                "1300::101": {
+                  "reachability": "Reachable"
+                },
+                "1400::101": {
+                  "reachability": "Reachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise1.cisco.com",
+            "domain_reachability": "Reachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise1.cisco.com_0",
+            "port": 9063,
+            "trustpoint_chain": "NOT CONFIGURED"
+          },
+          "cts-auto-cls1-ise2.cisco.com": {
+            "state": "ALIVE",
+            "families": {
+              "IPv4": {
+                "10.76.119.179": {
+                  "reachability": "Reachable"
+                },
+                "100.100.100.102": {
+                  "reachability": "Reachable"
+                },
+                "100.100.110.102": {
+                  "reachability": "Reachable"
+                },
+                "100.100.120.102": {
+                  "reachability": "Reachable"
+                },
+                "100.100.130.102": {
+                  "reachability": "Reachable"
+                },
+                "100.100.140.102": {
+                  "reachability": "Reachable"
+                }
+              },
+              "IPv6": {
+                "1000::102": {
+                  "reachability": "Reachable"
+                },
+                "1100::102": {
+                  "reachability": "Reachable"
+                },
+                "1200::102": {
+                  "reachability": "Reachable"
+                },
+                "1300::102": {
+                  "reachability": "Reachable"
+                },
+                "1400::102": {
+                  "reachability": "Reachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise2.cisco.com",
+            "domain_reachability": "Reachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise2.cisco.com_1",
+            "port": 9063,
+            "trustpoint_chain": "NOT CONFIGURED"
+          },
+          "cts-auto-cls1-ise3.cisco.com": {
+            "state": "ALIVE",
+            "families": {
+              "IPv4": {
+                "10.76.119.181": {
+                  "reachability": "Reachable"
+                },
+                "100.100.100.103": {
+                  "reachability": "Reachable"
+                },
+                "100.100.110.103": {
+                  "reachability": "Reachable"
+                },
+                "100.100.120.103": {
+                  "reachability": "Reachable"
+                },
+                "100.100.130.103": {
+                  "reachability": "Reachable"
+                },
+                "100.100.140.103": {
+                  "reachability": "Reachable"
+                }
+              },
+              "IPv6": {
+                "1000::103": {
+                  "reachability": "Reachable"
+                },
+                "1100::103": {
+                  "reachability": "Reachable"
+                },
+                "1200::103": {
+                  "reachability": "Reachable"
+                },
+                "1300::103": {
+                  "reachability": "Reachable"
+                },
+                "1400::103": {
+                  "reachability": "Reachable"
+                }
+              }
+            },
+            "domain_name": "cts-auto-cls1-ise3.cisco.com",
+            "domain_reachability": "Reachable",
+            "trustpoint": "cts_tp_cts-auto-cls1-ise3.cisco.com_2",
+            "port": 9063,
+            "trustpoint_chain": "NOT CONFIGURED"
+          }
+        }
+      }
+    },
+    {
+      "name": "RADIUS load balancing without server lists",
+      "input": "CTS Server Radius Load Balance = ENABLED\nMethod = least-outstanding\nBatch size = 50\nIgnore preferred server\nServer Group Deadtime = 20 secs (default)\nGlobal Server Liveness Automated Test Deadtime = 20 secs\nGlobal Server Liveness Automated Test Idle Time = 60 mins\nGlobal Server Liveness Automated Test = ENABLED (default)",
+      "expected": {
+        "radius_load_balance": "ENABLED",
+        "method": "least-outstanding",
+        "batch_size": 50,
+        "ignore_preferred_server": true,
+        "server_group_deadtime_seconds": 20,
+        "server_group_deadtime_default": true,
+        "automated_test_deadtime_seconds": 20,
+        "automated_test_idle_time_minutes": 60,
+        "automated_test": "ENABLED",
+        "automated_test_default": true
+      }
+    },
+    {
+      "name": "Dead RADIUS server with automated testing and keywrap settings",
+      "input": "CTS Server Radius Load Balance = DISABLED\nServer Group Deadtime = 20 secs (default)\nGlobal Server Liveness Automated Test Deadtime = 20 secs\nGlobal Server Liveness Automated Test Idle Time = 60 mins\nGlobal Server Liveness Automated Test = ENABLED (default)\n\nInstalled list: CTSServerList1-0001, 1 server(s):\n *Server: 10.104.187.183, port 1812, A-ID 3CB545021D06087F9580164F589F76DB\n          Status = DEAD\n          auto-test = TRUE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n",
+      "expected": {
+        "radius_load_balance": "DISABLED",
+        "server_group_deadtime_seconds": 20,
+        "server_group_deadtime_default": true,
+        "automated_test_deadtime_seconds": 20,
+        "automated_test_idle_time_minutes": 60,
+        "automated_test": "ENABLED",
+        "automated_test_default": true,
+        "installed_lists": {
+          "CTSServerList1-0001": {
+            "server_count": 1,
+            "servers": {
+              "10.104.187.183": {
+                "1812": {
+                  "a_id": "3CB545021D06087F9580164F589F76DB",
+                  "marked": true,
+                  "status": "DEAD",
+                  "auto_test": "TRUE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Unmarked RADIUS server and command echo",
+      "input": "show cts server-list\nCTS Server Radius Load Balance = DISABLED\nServer Group Deadtime = 20 secs (default)\nGlobal Server Liveness Automated Test Deadtime = 20 secs\nGlobal Server Liveness Automated Test Idle Time = 60 mins\nGlobal Server Liveness Automated Test = ENABLED (default)\n\nInstalled list: CTSServerList1-0006, 1 server(s):\n Server: 172.23.27.221, port 1812, A-ID 361CB222CFE7E875B7293A50834CC2A4\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs",
+      "expected": {
+        "radius_load_balance": "DISABLED",
+        "server_group_deadtime_seconds": 20,
+        "server_group_deadtime_default": true,
+        "automated_test_deadtime_seconds": 20,
+        "automated_test_idle_time_minutes": 60,
+        "automated_test": "ENABLED",
+        "automated_test_default": true,
+        "installed_lists": {
+          "CTSServerList1-0006": {
+            "server_count": 1,
+            "servers": {
+              "172.23.27.221": {
+                "1812": {
+                  "a_id": "361CB222CFE7E875B7293A50834CC2A4",
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

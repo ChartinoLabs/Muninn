@@ -1,0 +1,647 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts",
+  "schema": {
+    "name": "ShowCtsResult",
+    "fields": {
+      "device_identity": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_sgt_caching": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ingress_sgt_caching": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sg_epg_translation_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces_by_mode": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS interface mode.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces_by_ifc_state": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS interface state.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CTS event, such as authentication success.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "installed_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Installed CTS server list name.",
+          "value": {
+            "name": "ServerList",
+            "fields": {
+              "server_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Server IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "RADIUS server port.",
+                    "value": {
+                      "name": "RadiusServer",
+                      "fields": {
+                        "a_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "marked": {
+                          "type": "bool",
+                          "required": false,
+                          "description": "An asterisk precedes Server."
+                        },
+                        "status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "auto_test": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "keywrap_enable": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "idle_time_minutes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "deadtime_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "pac_valid_until": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "environment_data_last_received": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "environment_data_valid_until": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sxp_connections": {
+        "type": {
+          "name": "ShowCtsSxpConnectionsResult",
+          "fields": {
+            "sxp": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "default_key_chain": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "default_key_chain_name": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "peer_sequence_traverse_limit_import": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "highest_version_supported": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "default_password": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "default_source_ip": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "default_source_ipv6": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "connection_retry_open_period_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "reconcile_period_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "retry_open_timer": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "peer_sequence_traverse_limit_export": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "connections": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Neighbor's IP address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "name": "Connection",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "duration": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "roles": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Role printed beside the SXP connection status.",
+                          "value": {
+                            "name": "Role",
+                            "fields": {
+                              "status": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "duration": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "hold_time_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "tcp_conn_fd": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "capability": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "hold_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_mode": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "instance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp_conn_fd": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp_conn_password": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "timers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Timer name, such as `Keepalive` or `Hold`.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "total_connections": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "families": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Address family, such as `IPv4 Unicast`.",
+                "value": {
+                  "name": "Family",
+                  "fields": {
+                    "connections": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Neighbor's IP address.",
+                        "value": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Source IP address.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Connection"
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "total_connections": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "active_bindings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Binding source or 'active' for the family total.",
+            "value": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "role_based_enforcement": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "role_based_vlan_enforcement": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "trusted_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "untrusted_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "TrustSec settings, events, installed servers, SXP connections, and binding totals",
+      "input": "CTS device identity: \"SJC-ab-gw1\"\nCTS global sgt-caching: Disabled\nCTS Ingress sgt-caching: Disabled\nCTS sg-epg translation status: Disabled\n\nNumber of CTS interfaces in MANUAL mode: 0\n\nNumber of CTS interfaces in corresponding IFC state\n  INIT            state:  0\n  AUTHENTICATING  state:  0\n  AUTHORIZING     state:  0\n  SAP_NEGOTIATING state:  0\n  OPEN            state:  0\n  HELD            state:  0\n  DISCONNECTING   state:  0\n  INVALID         state:  0\n\nCTS events statistics:\n  authentication success: 0\n  authentication reject : 0\n  authentication failure: 0\n  authentication logoff : 0\n  authentication no resp: 0\n  authorization success : 0\n  authorization failure : 0\n  sap success           : 0\n  sap failure           : 0\n  port auth failure     : 0\n\nInstalled list: CTSServerList1-0089, 7 server(s):\n *Server: 10.100.123.1, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.100.123.2, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.100.123.3, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.100.123.4, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.100.123.5, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.100.123.6, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n *Server: 10.100.123.7, port 1812, A-ID A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A\n          Status = ALIVE\n          auto-test = FALSE, keywrap-enable = FALSE, idle-time = 60 mins, deadtime = 20 secs\n===================\nCTS PAC Summary\n=====================\n  PAC-Info:\n    PAC Valid Until: 19:56:32 PDT Sep 6 2020\n\n\n============================\nCTS Environment-Data Summary\n============================\n\nEnvironment Data Last Received: 20:04:41 PDT Mon Jul 13 2020\n\nEnvironment Data Valid Until: 0:09:35:43 (dd:hr:mm:sec)\n\n===================================\nSXP Connections Summary\n===================================\n SXP              : Enabled\n Highest Version Supported: 4\n Default Password : Set\n Default Key-Chain: Not Set\n Default Key-Chain Name: Not Applicable\n Default Source IP: 192.168.2.24\nConnection retry open period: 120 secs\nReconcile period: 120 secs\nRetry open timer is not running\nPeer-Sequence traverse limit for export: Not Set\nPeer-Sequence traverse limit for import: Not Set\n\n----------------------------------------------------------------------------------------------------------------------------------\nPeer_IP          Source_IP        Conn Status                                          Duration\n----------------------------------------------------------------------------------------------------------------------------------\n10.100.123.1     192.168.2.24   On                                                   44:19:54:57 (dd:hr:mm:sec)\n10.100.123.2     192.168.2.24   On                                                   44:19:54:57 (dd:hr:mm:sec)\n10.100.123.3     192.168.2.24   On                                                   44:19:54:57 (dd:hr:mm:sec)\n10.100.123.4     192.168.2.24   On                                                   44:19:54:57 (dd:hr:mm:sec)\n10.100.123.5     192.168.2.24   On                                                   44:18:58:51 (dd:hr:mm:sec)\n10.100.123.6     192.168.2.24   On                                                   20:12:53:44 (dd:hr:mm:sec)\n10.100.123.7     192.168.2.24   On                                                   44:18:58:51 (dd:hr:mm:sec)\n10.100.123.8     192.168.2.24   On                                                   20:12:40:45 (dd:hr:mm:sec)\n10.100.123.9     192.168.2.24   On                                                   44:18:58:51 (dd:hr:mm:sec)\n10.100.123.10    192.168.2.24   On                                                   44:18:58:51 (dd:hr:mm:sec)\n10.100.123.11    192.168.2.24   On                                                   44:22:21:14 (dd:hr:mm:sec)\n10.100.123.12    192.168.2.24   On                                                   44:18:58:51 (dd:hr:mm:sec)\n10.100.123.13    192.168.2.24   On                                                   45:08:24:42 (dd:hr:mm:sec)\n10.100.123.14    192.168.2.24   On                                                   45:08:24:42 (dd:hr:mm:sec)\n10.100.123.15    192.168.2.24   On                                                   36:11:31:13 (dd:hr:mm:sec)\n10.100.123.16    192.168.2.24   On                                                   36:12:13:54 (dd:hr:mm:sec)\n\nTotal num of SXP Connections = 16\n===================\n\n======================================\nSummary of IPv4 & IPv6 IP-SGT bindings\n======================================\n\n\n            -IPv4-\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of SXP      bindings = 3284\nTotal number of active   bindings = 3284\n\n\n            -IPv6-\n\nIP-SGT Active Bindings Summary\n============================================\nTotal number of SXP      bindings = 111\nTotal number of active   bindings = 111\n\n\nCTS Role Based Enforcement: Enabled\nCTS Role Based VLAN Enforcement:Enabled\n\n\n=================================\nTrusted/Un-Trusted Links\n==================================\nNumber of Trusted interfaces = 0\nNumber of Un-Trusted interfaces = 0",
+      "expected": {
+        "device_identity": "SJC-ab-gw1",
+        "global_sgt_caching": "Disabled",
+        "ingress_sgt_caching": "Disabled",
+        "sg_epg_translation_status": "Disabled",
+        "interfaces_by_mode": {
+          "MANUAL": 0
+        },
+        "interfaces_by_ifc_state": {
+          "INIT": 0,
+          "AUTHENTICATING": 0,
+          "AUTHORIZING": 0,
+          "SAP_NEGOTIATING": 0,
+          "OPEN": 0,
+          "HELD": 0,
+          "DISCONNECTING": 0,
+          "INVALID": 0
+        },
+        "events": {
+          "authentication success": 0,
+          "authentication reject": 0,
+          "authentication failure": 0,
+          "authentication logoff": 0,
+          "authentication no resp": 0,
+          "authorization success": 0,
+          "authorization failure": 0,
+          "sap success": 0,
+          "sap failure": 0,
+          "port auth failure": 0
+        },
+        "installed_lists": {
+          "CTSServerList1-0089": {
+            "server_count": 7,
+            "servers": {
+              "10.100.123.1": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              },
+              "10.100.123.2": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              },
+              "10.100.123.3": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              },
+              "10.100.123.4": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              },
+              "10.100.123.5": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              },
+              "10.100.123.6": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              },
+              "10.100.123.7": {
+                "1812": {
+                  "a_id": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A",
+                  "marked": true,
+                  "status": "ALIVE",
+                  "auto_test": "FALSE",
+                  "keywrap_enable": "FALSE",
+                  "idle_time_minutes": 60,
+                  "deadtime_seconds": 20
+                }
+              }
+            }
+          }
+        },
+        "pac_valid_until": "19:56:32 PDT Sep 6 2020",
+        "environment_data_last_received": "20:04:41 PDT Mon Jul 13 2020",
+        "environment_data_valid_until": "0:09:35:43",
+        "sxp_connections": {
+          "sxp": "Enabled",
+          "highest_version_supported": 4,
+          "default_password": "Set",
+          "default_source_ip": "192.168.2.24",
+          "connection_retry_open_period_seconds": 120,
+          "reconcile_period_seconds": 120,
+          "retry_open_timer": "not running",
+          "connections": {
+            "10.100.123.1": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:19:54:57"
+              }
+            },
+            "10.100.123.2": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:19:54:57"
+              }
+            },
+            "10.100.123.3": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:19:54:57"
+              }
+            },
+            "10.100.123.4": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:19:54:57"
+              }
+            },
+            "10.100.123.5": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:18:58:51"
+              }
+            },
+            "10.100.123.6": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "20:12:53:44"
+              }
+            },
+            "10.100.123.7": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:18:58:51"
+              }
+            },
+            "10.100.123.8": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "20:12:40:45"
+              }
+            },
+            "10.100.123.9": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:18:58:51"
+              }
+            },
+            "10.100.123.10": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:18:58:51"
+              }
+            },
+            "10.100.123.11": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:22:21:14"
+              }
+            },
+            "10.100.123.12": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "44:18:58:51"
+              }
+            },
+            "10.100.123.13": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "45:08:24:42"
+              }
+            },
+            "10.100.123.14": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "45:08:24:42"
+              }
+            },
+            "10.100.123.15": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "36:11:31:13"
+              }
+            },
+            "10.100.123.16": {
+              "192.168.2.24": {
+                "status": "On",
+                "duration": "36:12:13:54"
+              }
+            }
+          },
+          "total_connections": 16
+        },
+        "active_bindings": {
+          "IPv4": {
+            "SXP": 3284,
+            "active": 3284
+          },
+          "IPv6": {
+            "SXP": 111,
+            "active": 111
+          }
+        },
+        "role_based_enforcement": "Enabled",
+        "role_based_vlan_enforcement": "Enabled",
+        "trusted_interfaces": 0,
+        "untrusted_interfaces": 0
+      }
+    }
+  ]
+}
