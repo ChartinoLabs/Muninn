@@ -1,0 +1,739 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip cef <prefix> detail",
+  "schema": {
+    "name": "ShowIpCefDetailResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "DetailTable",
+            "fields": {
+              "summary": {
+                "type": {
+                  "name": "CefTable",
+                  "fields": {
+                    "prefixes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "non_forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "table_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "epoch": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "epoch_entries": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "default_network": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "non_stop_forwarding": {
+                "type": {
+                  "name": "NonStopForwarding",
+                  "fields": {
+                    "routes_at_switchover": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "switchover": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "routes_after_convergence_and_purge": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "purged": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "CefDetail",
+                    "fields": {
+                      "epoch": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "sharing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cached_adjacency": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flow_as": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "flow_mask": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "paths": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "LegacyPath",
+                            "fields": {
+                              "via": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "dependencies": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "recursive": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_via": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "adjacency": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "netflow": {
+                        "type": {
+                          "name": "NetFlow",
+                          "fields": {
+                            "origin_as": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "peer_as": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "mask_bits": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "local_labels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "CEF local label type, such as dflt or sr.",
+                          "value": {
+                            "name": "LocalLabel",
+                            "fields": {
+                              "scope": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "label": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "lisp_remote_eid": {
+                        "type": {
+                          "name": "LispSource",
+                          "fields": {
+                            "sc": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "locator_status_bits": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "locator_encap_iid": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "packets": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "bytes": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "forwarding_action": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "encap_iid": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "configured_as": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "source_paths": {
+                              "type": {
+                                "type": "list",
+                                "items": {
+                                  "name": "NextHop",
+                                  "fields": {
+                                    "next_hop": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "interface": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "label": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "repair_path": {
+                                      "type": {
+                                        "name": "RepairPath",
+                                        "fields": {
+                                          "type": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "next_hop": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "interface": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "path_id": {
+                                            "type": "str",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "interest_list": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "special_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "defnet_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_source": {
+                        "type": {
+                          "name": "InterfaceSource",
+                          "fields": {
+                            "interface": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "flags3": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_tracking": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "adjacency_source": {
+                        "type": {
+                          "name": "Adjacency",
+                          "fields": {
+                            "protocol": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "address": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "pointer": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "covered_dependent_prefixes": {
+                        "type": {
+                          "name": "Dependents",
+                          "fields": {
+                            "count": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "need_deagg": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "notify_cover_updated": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "notify_cover_spupdated": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "ipl_sources": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipl_flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "dependent_covered_prefix_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cover": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "recursive_via": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "type": "ref",
+                            "name": "NextHop"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switching": {
+        "type": {
+          "name": "Switching",
+          "fields": {
+            "table_version": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "flags": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "routes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "reresolve": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "unresolved": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "old": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "new": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "peak": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "instant_recursive_resolutions": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "used_background_process": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "leaves": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "nodes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "bytes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "inserts": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "invalidations": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_elements": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_bytes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_references": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_algorithm": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_id": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "cef_resets": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "cef_resets_parenthetical": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "revisions_of_existing_leaves": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "resolution_timer": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "current_seconds": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "peak_seconds": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "in_place_modifications": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "aborted_modifications": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "leaf_refcount": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "node_refcount": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "epoch": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "epoch_entries": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "adjacencies": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "ref",
+            "name": "CefDetail"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

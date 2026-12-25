@@ -1,0 +1,63 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip rsvp neighbor",
+  "schema": {
+    "name": "ShowIpRsvpNeighborResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "RsvpNeighbor",
+            "fields": {
+              "encapsulation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_since_message_received": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_since_message_sent": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RSVP neighbors using raw IP encapsulation",
+      "input": "Neighbor        Encapsulation  Time since msg rcvd/sent\n192.1.1.2       Raw IP         00:03:45   00:03:24  \n193.1.1.2       Raw IP         00:03:24   00:03:21  \n194.1.1.2       Raw IP         00:03:21   00:03:18  \n\n* Neighbors inactive for more than one hour are not shown.\n  Use the \"inactive\" keyword to display them.\n",
+      "expected": {
+        "neighbors": {
+          "192.1.1.2": {
+            "encapsulation": "Raw IP",
+            "time_since_message_received": "00:03:45",
+            "time_since_message_sent": "00:03:24"
+          },
+          "193.1.1.2": {
+            "encapsulation": "Raw IP",
+            "time_since_message_received": "00:03:24",
+            "time_since_message_sent": "00:03:21"
+          },
+          "194.1.1.2": {
+            "encapsulation": "Raw IP",
+            "time_since_message_received": "00:03:21",
+            "time_since_message_sent": "00:03:18"
+          }
+        }
+      }
+    }
+  ]
+}

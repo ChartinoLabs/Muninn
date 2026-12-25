@@ -1,0 +1,130 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 route vrf <vrf> summary internal",
+  "schema": {
+    "name": "RouteSummary",
+    "fields": {
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv6 routing table name.",
+          "value": {
+            "name": "RouteTable",
+            "fields": {
+              "table_id": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": true,
+                "description": null
+              },
+              "scope": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entries": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "maximum_paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "default_maximum_paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sources": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Route source, such as `connected` or `ND`.",
+                  "value": {
+                    "name": "RouteCounts",
+                    "fields": {
+                      "networks": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "overhead": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "memory_bytes": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "breakdown": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Route type in lowercase with words separated by underscores.",
+                          "value": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "processes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Routing protocol name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Routing process ID or autonomous system number.",
+                    "value": {
+                      "type": "ref",
+                      "name": "RouteCounts"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "total": {
+                "type": {
+                  "type": "ref",
+                  "name": "RouteCounts"
+                },
+                "required": false,
+                "description": null
+              },
+              "prefix_lengths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Prefix length including the leading slash.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

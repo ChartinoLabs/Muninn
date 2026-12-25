@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show adjacency summary",
+  "schema": {
+    "name": "ShowAdjacencySummaryResult",
+    "fields": {
+      "adjacencies": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "adjacency_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "platform_extension_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "complete": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "incomplete": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "database_epoch": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rp_adjacency_component": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "summary_events": {
+        "type": {
+          "name": "SummaryEvents",
+          "fields": {
+            "epoch": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "queue_events": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "high_water_mark": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Zero adjacencies and event queue high water mark",
+      "input": "show adjacency summary\nAdjacency table has 0 adjacencies:\n  each adjacency consumes 548 bytes (72 bytes platform extension)\n  0 complete adjacencies\n  0 incomplete adjacencies\n\nAdjacency database high availability:\n  Database epoch:        2\n\nRP adjacency component enabled\nAdjacency manager summary event processing:\n Summary events epoch is 774\n Summary events queue contains 0 events (high water mark 257 events)\n",
+      "expected": {
+        "adjacencies": 0,
+        "adjacency_bytes": 548,
+        "platform_extension_bytes": 72,
+        "complete": 0,
+        "incomplete": 0,
+        "database_epoch": 2,
+        "rp_adjacency_component": "enabled",
+        "summary_events": {
+          "epoch": 774,
+          "queue_events": 0,
+          "high_water_mark": 257
+        }
+      }
+    }
+  ]
+}

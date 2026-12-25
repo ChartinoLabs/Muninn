@@ -1,0 +1,1410 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip cef detail",
+  "schema": {
+    "name": "ShowIpCefDetailResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "DetailTable",
+            "fields": {
+              "summary": {
+                "type": {
+                  "name": "CefTable",
+                  "fields": {
+                    "prefixes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "non_forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "table_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "epoch": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "epoch_entries": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "default_network": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "non_stop_forwarding": {
+                "type": {
+                  "name": "NonStopForwarding",
+                  "fields": {
+                    "routes_at_switchover": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "switchover": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "routes_after_convergence_and_purge": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "purged": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "CefDetail",
+                    "fields": {
+                      "epoch": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "sharing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cached_adjacency": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flow_as": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "flow_mask": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "paths": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "LegacyPath",
+                            "fields": {
+                              "via": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "dependencies": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "recursive": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_via": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "adjacency": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "netflow": {
+                        "type": {
+                          "name": "NetFlow",
+                          "fields": {
+                            "origin_as": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "peer_as": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "mask_bits": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "local_labels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "CEF local label type, such as dflt or sr.",
+                          "value": {
+                            "name": "LocalLabel",
+                            "fields": {
+                              "scope": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "label": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "lisp_remote_eid": {
+                        "type": {
+                          "name": "LispSource",
+                          "fields": {
+                            "sc": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "locator_status_bits": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "locator_encap_iid": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "packets": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "bytes": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "forwarding_action": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "encap_iid": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "configured_as": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "source_paths": {
+                              "type": {
+                                "type": "list",
+                                "items": {
+                                  "name": "NextHop",
+                                  "fields": {
+                                    "next_hop": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "interface": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "label": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "repair_path": {
+                                      "type": {
+                                        "name": "RepairPath",
+                                        "fields": {
+                                          "type": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "next_hop": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "interface": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "path_id": {
+                                            "type": "str",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "interest_list": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "special_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "defnet_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_source": {
+                        "type": {
+                          "name": "InterfaceSource",
+                          "fields": {
+                            "interface": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "flags3": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_tracking": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "adjacency_source": {
+                        "type": {
+                          "name": "Adjacency",
+                          "fields": {
+                            "protocol": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "address": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "pointer": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "covered_dependent_prefixes": {
+                        "type": {
+                          "name": "Dependents",
+                          "fields": {
+                            "count": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "need_deagg": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "notify_cover_updated": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "notify_cover_spupdated": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "ipl_sources": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipl_flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "dependent_covered_prefix_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cover": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "recursive_via": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "type": "ref",
+                            "name": "NextHop"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switching": {
+        "type": {
+          "name": "Switching",
+          "fields": {
+            "table_version": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "flags": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "routes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "reresolve": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "unresolved": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "old": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "new": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "peak": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "instant_recursive_resolutions": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "used_background_process": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "leaves": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "nodes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "bytes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "inserts": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "invalidations": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_elements": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_bytes": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_references": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_algorithm": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "load_sharing_id": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "cef_resets": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "cef_resets_parenthetical": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "revisions_of_existing_leaves": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "resolution_timer": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "current_seconds": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "peak_seconds": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "in_place_modifications": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "aborted_modifications": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "leaf_refcount": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "node_refcount": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "epoch": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "epoch_entries": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "adjacencies": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "ref",
+            "name": "CefDetail"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Classic switching statistics and cached adjacencies",
+      "input": "IP CEF with switching (Table Version 49101), flags=0x0\n  699 routes, 0 reresolve, 0 unresolved (0 old, 0 new), peak 694\n  48837 instant recursive resolutions, 0 used background process\n  699 leaves, 303 nodes, 421368 bytes, 49035 inserts, 48336 invalidations\n  0 load sharing elements, 0 bytes, 0 references\n  universal per-destination load sharing algorithm, id FCE725EE\n  3(0) CEF resets, 38 revisions of existing leaves\n  Resolution Timer: Exponential (currently 1s, peak 1s)\n  75 in-place/0 aborted modifications\n  refcounts:  80269 leaf, 77824 node\n\n  Table epoch: 0 (699 entries at this epoch)\n\nAdjacency Table has 3 adjacencies\n0.0.0.0/0, version 46142, epoch 0, cached adjacency 199.220.235.181\n0 packets, 0 bytes\n  Flow: AS 0, mask 0\n  via 199.220.235.181, 0 dependencies, recursive\n    next hop 199.220.235.181, GigabitEthernet0/1 via 199.220.235.181/32\n    valid cached adjacency\n0.0.0.0/8, version 7, epoch 0\n0 packets, 0 bytes\n  Flow: AS 0, mask 0\n  via 0.0.0.0, 0 dependencies\n    next hop 0.0.0.0\n    valid drop adjacency\n0.0.0.0/32, version 1, epoch 0, receive\n  Flow: AS 0, mask 32\n10.158.0.0/19, version 9608, epoch 0\n0 packets, 0 bytes\n  Flow: AS 0, mask 19\n  via 0.0.0.0, Null0, 0 dependencies\n    next hop 0.0.0.0, Null0\n    valid null adjacency\n10.158.0.192/29, version 10598, epoch 0, cached adjacency 10.158.0.209\n0 packets, 0 bytes\n  Flow: AS 0, mask 29\n  via 10.158.0.209, GigabitEthernet0/0.1821, 0 dependencies\n    next hop 10.158.0.209, GigabitEthernet0/0.1821\n    valid cached adjacency\n10.158.0.208/32, version 10, epoch 0, receive\n  Flow: AS 0, mask 29\n10.180.30.1/32, version 4, epoch 0, connected, receive\n  Flow: AS 0, mask 32\n199.220.235.180/30, version 2163, epoch 0, attached, connected\n0 packets, 0 bytes\n  Flow: AS 0, mask 30\n  via GigabitEthernet0/1, 0 dependencies\n    valid glean adjacency\n199.220.235.180/32, version 2161, epoch 0, receive\n  Flow: AS 0, mask 30\n199.220.235.181/32, version 2164, epoch 0, connected, cached adjacency 199.220.235.181\n0 packets, 0 bytes\n  Flow: AS 0, mask 30\n  via 199.220.235.181, GigabitEthernet0/1, 661 dependencies\n    next hop 199.220.235.181, GigabitEthernet0/1\n    valid cached adjacency\n224.0.0.0/24, version 3, epoch 0, receive\n  Flow: AS 0, mask 24\n240.0.0.0/4, version 6, epoch 0\n0 packets, 0 bytes\n  Flow: AS 0, mask 0\n  via 0.0.0.0, 0 dependencies\n    next hop 0.0.0.0\n    valid drop adjacency\n255.255.255.255/32, version 2, epoch 0, receive\n  Flow: AS 0, mask 32\n",
+      "expected": {
+        "switching": {
+          "table_version": 49101,
+          "flags": "0x0",
+          "routes": 699,
+          "reresolve": 0,
+          "unresolved": 0,
+          "old": 0,
+          "new": 0,
+          "peak": 694,
+          "instant_recursive_resolutions": 48837,
+          "used_background_process": 0,
+          "leaves": 699,
+          "nodes": 303,
+          "bytes": 421368,
+          "inserts": 49035,
+          "invalidations": 48336,
+          "load_sharing_elements": 0,
+          "load_sharing_bytes": 0,
+          "load_sharing_references": 0,
+          "load_sharing_algorithm": "universal per-destination",
+          "load_sharing_id": "FCE725EE",
+          "cef_resets": 3,
+          "cef_resets_parenthetical": 0,
+          "revisions_of_existing_leaves": 38,
+          "resolution_timer": "Exponential",
+          "current_seconds": 1,
+          "peak_seconds": 1,
+          "in_place_modifications": 75,
+          "aborted_modifications": 0,
+          "leaf_refcount": 80269,
+          "node_refcount": 77824,
+          "epoch": 0,
+          "epoch_entries": 699,
+          "adjacencies": 3
+        },
+        "prefixes": {
+          "0.0.0.0/0": {
+            "epoch": 0,
+            "version": 46142,
+            "cached_adjacency": "199.220.235.181",
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 0,
+            "paths": [
+              {
+                "via": "199.220.235.181",
+                "dependencies": 0,
+                "recursive": true,
+                "next_hop": "199.220.235.181",
+                "next_interface": "GigabitEthernet0/1",
+                "next_via": "199.220.235.181/32",
+                "adjacency": "valid cached"
+              }
+            ]
+          },
+          "0.0.0.0/8": {
+            "epoch": 0,
+            "version": 7,
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 0,
+            "paths": [
+              {
+                "via": "0.0.0.0",
+                "dependencies": 0,
+                "next_hop": "0.0.0.0",
+                "adjacency": "valid drop"
+              }
+            ]
+          },
+          "0.0.0.0/32": {
+            "epoch": 0,
+            "version": 1,
+            "flags": [
+              "receive"
+            ],
+            "flow_as": "0",
+            "flow_mask": 32
+          },
+          "10.158.0.0/19": {
+            "epoch": 0,
+            "version": 9608,
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 19,
+            "paths": [
+              {
+                "via": "0.0.0.0",
+                "dependencies": 0,
+                "interface": "Null0",
+                "next_hop": "0.0.0.0",
+                "next_interface": "Null0",
+                "adjacency": "valid null"
+              }
+            ]
+          },
+          "10.158.0.192/29": {
+            "epoch": 0,
+            "version": 10598,
+            "cached_adjacency": "10.158.0.209",
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 29,
+            "paths": [
+              {
+                "via": "10.158.0.209",
+                "dependencies": 0,
+                "interface": "GigabitEthernet0/0.1821",
+                "next_hop": "10.158.0.209",
+                "next_interface": "GigabitEthernet0/0.1821",
+                "adjacency": "valid cached"
+              }
+            ]
+          },
+          "10.158.0.208/32": {
+            "epoch": 0,
+            "version": 10,
+            "flags": [
+              "receive"
+            ],
+            "flow_as": "0",
+            "flow_mask": 29
+          },
+          "10.180.30.1/32": {
+            "epoch": 0,
+            "version": 4,
+            "flags": [
+              "connected",
+              "receive"
+            ],
+            "flow_as": "0",
+            "flow_mask": 32
+          },
+          "199.220.235.180/30": {
+            "epoch": 0,
+            "version": 2163,
+            "flags": [
+              "attached",
+              "connected"
+            ],
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 30,
+            "paths": [
+              {
+                "via": "GigabitEthernet0/1",
+                "dependencies": 0,
+                "adjacency": "valid glean"
+              }
+            ]
+          },
+          "199.220.235.180/32": {
+            "epoch": 0,
+            "version": 2161,
+            "flags": [
+              "receive"
+            ],
+            "flow_as": "0",
+            "flow_mask": 30
+          },
+          "199.220.235.181/32": {
+            "epoch": 0,
+            "version": 2164,
+            "flags": [
+              "connected"
+            ],
+            "cached_adjacency": "199.220.235.181",
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 30,
+            "paths": [
+              {
+                "via": "199.220.235.181",
+                "dependencies": 661,
+                "interface": "GigabitEthernet0/1",
+                "next_hop": "199.220.235.181",
+                "next_interface": "GigabitEthernet0/1",
+                "adjacency": "valid cached"
+              }
+            ]
+          },
+          "224.0.0.0/24": {
+            "epoch": 0,
+            "version": 3,
+            "flags": [
+              "receive"
+            ],
+            "flow_as": "0",
+            "flow_mask": 24
+          },
+          "240.0.0.0/4": {
+            "epoch": 0,
+            "version": 6,
+            "packets": 0,
+            "bytes": 0,
+            "flow_as": "0",
+            "flow_mask": 0,
+            "paths": [
+              {
+                "via": "0.0.0.0",
+                "dependencies": 0,
+                "next_hop": "0.0.0.0",
+                "adjacency": "valid drop"
+              }
+            ]
+          },
+          "255.255.255.255/32": {
+            "epoch": 0,
+            "version": 2,
+            "flags": [
+              "receive"
+            ],
+            "flow_as": "0",
+            "flow_mask": 32
+          }
+        }
+      }
+    },
+    {
+      "name": "NetFlow, BFD tracking, and recursive resolution",
+      "input": "IPv4 CEF is enabled and running\nVRF Default\n 823 prefixes (823/0 fwd/non-fwd)\n Table id 0x0\n Database epoch:        0 (823 entries at this epoch)\n\n0.0.0.0/0, epoch 0, flags rib only nolabel, rib defined all labels, default route\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  recursive via 10.181.150.18\n    attached to GigabitEthernet0/2\n0.0.0.0/8, epoch 0\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  Special source: drop\n  drop\n0.0.0.0/32, epoch 0, flags receive\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  Special source: receive\n  receive\n10.0.0.0/16, epoch 0\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 16\n  nexthop 10.180.150.33 Port-channel1.1822\n10.0.120.0/24, epoch 0, flags rib only nolabel, rib defined all labels\n  NetFlow: Origin AS 65005, Peer AS 0, Mask Bits 24\n  recursive via 10.181.150.18\n    attached to GigabitEthernet0/2\n10.180.140.153/32, epoch 0, flags [attached]\n  Interest List:\n     - fib bfd tracking\n  BFD state up, tracking attached BFD session on GigabitEthernet0/1\n  Adj source: IP adj out of GigabitEthernet0/1, addr 10.180.140.153 3ED40F00\n    Dependent covered prefix type adjfib, cover 10.180.140.152/29\n  1 IPL source [no flags]\n  attached to GigabitEthernet0/1\n10.180.150.0/26, epoch 0, flags rib only nolabel, rib defined all labels\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 26\n  attached to Null0\n10.180.150.5/32, epoch 0, flags attached, connected, receive, local, source eligible\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 32\n  Interface source: Loopback180 flags: local, source eligible\n  receive for Loopback180\n10.180.150.32/29, epoch 0, flags attached, connected, cover dependents, need deagg\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 29\n  Covered dependent prefixes: 3\n    need deagg: 2\n    notify cover updated: 1\n  attached to Port-channel1.1822\n10.180.150.32/32, epoch 0, flags receive\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 29\n  Interface source: Port-channel1.1822 flags: none\n  Dependent covered prefix type cover need deagg, cover 10.180.150.32/29\n  receive for Port-channel1.1822\n10.180.150.33/32, epoch 0, flags attached\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 29\n  Adj source: IP adj out of Port-channel1.1822, addr 10.180.150.33 01F3E080\n   Dependent covered prefix type adjfib, cover 10.180.150.32/29\n  attached to Port-channel1.1822\n10.180.150.38/32, epoch 0, flags receive, local, source eligible\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 29\n  Interface source: Port-channel1.1822 flags: local, source eligible\n  receive for Port-channel1.1822\n10.180.150.192/26, epoch 0, flags rib only nolabel, rib defined all labels\n  NetFlow: Origin AS 65150, Peer AS 0, Mask Bits 26\n  recursive via 10.181.150.18\n    attached to GigabitEthernet0/2\n10.181.150.0/26, epoch 0, flags rib only nolabel, rib defined all labels\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 26\n  attached to Null0\n224.0.0.0/4, epoch 0\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  Special source: multicast\n  multicast\n224.0.0.0/24, epoch 0, flags receive\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  Special source: receive\n  receive\n240.0.0.0/4, epoch 0\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  Special source: drop\n  drop\n255.255.255.255/32, epoch 0, flags receive\n  NetFlow: Origin AS 0, Peer AS 0, Mask Bits 0\n  Special source: receive\n  receive\n",
+      "expected": {
+        "status": "enabled and running",
+        "vrfs": {
+          "Default": {
+            "summary": {
+              "prefixes": 823,
+              "forwarding": 823,
+              "non_forwarding": 0,
+              "table_id": "0x0",
+              "epoch": 0,
+              "epoch_entries": 823
+            },
+            "prefixes": {
+              "0.0.0.0/0": {
+                "epoch": 0,
+                "flags": [
+                  "rib only nolabel",
+                  "rib defined all labels",
+                  "default route"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "recursive_via": "10.181.150.18",
+                "action": "attached",
+                "interface": "GigabitEthernet0/2"
+              },
+              "0.0.0.0/8": {
+                "epoch": 0,
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "special_source": "drop",
+                "action": "drop"
+              },
+              "0.0.0.0/32": {
+                "epoch": 0,
+                "flags": [
+                  "receive"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "special_source": "receive",
+                "action": "receive"
+              },
+              "10.0.0.0/16": {
+                "epoch": 0,
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 16
+                },
+                "next_hops": [
+                  {
+                    "next_hop": "10.180.150.33",
+                    "interface": "Port-channel1.1822"
+                  }
+                ]
+              },
+              "10.0.120.0/24": {
+                "epoch": 0,
+                "flags": [
+                  "rib only nolabel",
+                  "rib defined all labels"
+                ],
+                "netflow": {
+                  "origin_as": "65005",
+                  "peer_as": "0",
+                  "mask_bits": 24
+                },
+                "recursive_via": "10.181.150.18",
+                "action": "attached",
+                "interface": "GigabitEthernet0/2"
+              },
+              "10.180.140.153/32": {
+                "epoch": 0,
+                "flags": [
+                  "attached"
+                ],
+                "interest_list": [
+                  "fib bfd tracking"
+                ],
+                "bfd_state": "up",
+                "bfd_tracking": "attached",
+                "bfd_interface": "GigabitEthernet0/1",
+                "adjacency_source": {
+                  "protocol": "IP",
+                  "type": "adj",
+                  "interface": "GigabitEthernet0/1",
+                  "address": "10.180.140.153",
+                  "pointer": "3ED40F00"
+                },
+                "dependent_covered_prefix_type": "adjfib",
+                "cover": "10.180.140.152/29",
+                "ipl_sources": 1,
+                "ipl_flags": [],
+                "action": "attached",
+                "interface": "GigabitEthernet0/1"
+              },
+              "10.180.150.0/26": {
+                "epoch": 0,
+                "flags": [
+                  "rib only nolabel",
+                  "rib defined all labels"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 26
+                },
+                "action": "attached",
+                "interface": "Null0"
+              },
+              "10.180.150.5/32": {
+                "epoch": 0,
+                "flags": [
+                  "attached",
+                  "connected",
+                  "receive",
+                  "local",
+                  "source eligible"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 32
+                },
+                "interface_source": {
+                  "interface": "Loopback180",
+                  "flags": [
+                    "local",
+                    "source eligible"
+                  ]
+                },
+                "action": "receive",
+                "interface": "Loopback180"
+              },
+              "10.180.150.32/29": {
+                "epoch": 0,
+                "flags": [
+                  "attached",
+                  "connected",
+                  "cover dependents",
+                  "need deagg"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 29
+                },
+                "covered_dependent_prefixes": {
+                  "count": 3,
+                  "need_deagg": 2,
+                  "notify_cover_updated": 1
+                },
+                "action": "attached",
+                "interface": "Port-channel1.1822"
+              },
+              "10.180.150.32/32": {
+                "epoch": 0,
+                "flags": [
+                  "receive"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 29
+                },
+                "interface_source": {
+                  "interface": "Port-channel1.1822"
+                },
+                "dependent_covered_prefix_type": "cover need deagg",
+                "cover": "10.180.150.32/29",
+                "action": "receive",
+                "interface": "Port-channel1.1822"
+              },
+              "10.180.150.33/32": {
+                "epoch": 0,
+                "flags": [
+                  "attached"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 29
+                },
+                "adjacency_source": {
+                  "protocol": "IP",
+                  "type": "adj",
+                  "interface": "Port-channel1.1822",
+                  "address": "10.180.150.33",
+                  "pointer": "01F3E080"
+                },
+                "dependent_covered_prefix_type": "adjfib",
+                "cover": "10.180.150.32/29",
+                "action": "attached",
+                "interface": "Port-channel1.1822"
+              },
+              "10.180.150.38/32": {
+                "epoch": 0,
+                "flags": [
+                  "receive",
+                  "local",
+                  "source eligible"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 29
+                },
+                "interface_source": {
+                  "interface": "Port-channel1.1822",
+                  "flags": [
+                    "local",
+                    "source eligible"
+                  ]
+                },
+                "action": "receive",
+                "interface": "Port-channel1.1822"
+              },
+              "10.180.150.192/26": {
+                "epoch": 0,
+                "flags": [
+                  "rib only nolabel",
+                  "rib defined all labels"
+                ],
+                "netflow": {
+                  "origin_as": "65150",
+                  "peer_as": "0",
+                  "mask_bits": 26
+                },
+                "recursive_via": "10.181.150.18",
+                "action": "attached",
+                "interface": "GigabitEthernet0/2"
+              },
+              "10.181.150.0/26": {
+                "epoch": 0,
+                "flags": [
+                  "rib only nolabel",
+                  "rib defined all labels"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 26
+                },
+                "action": "attached",
+                "interface": "Null0"
+              },
+              "224.0.0.0/4": {
+                "epoch": 0,
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "special_source": "multicast",
+                "action": "multicast"
+              },
+              "224.0.0.0/24": {
+                "epoch": 0,
+                "flags": [
+                  "receive"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "special_source": "receive",
+                "action": "receive"
+              },
+              "240.0.0.0/4": {
+                "epoch": 0,
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "special_source": "drop",
+                "action": "drop"
+              },
+              "255.255.255.255/32": {
+                "epoch": 0,
+                "flags": [
+                  "receive"
+                ],
+                "netflow": {
+                  "origin_as": "0",
+                  "peer_as": "0",
+                  "mask_bits": 0
+                },
+                "special_source": "receive",
+                "action": "receive"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Distributed forwarding switchover counters",
+      "input": "IPv4 CEF is enabled for distributed and running\nVRF Default:\n 1079 prefixes (1079/0 fwd/non-fwd)\n Default network 0.0.0.0/0\n Table id 0\n Database epoch:        11 (1079 entries at this epoch)\n Non-stop forwarding:\n  79 routes at switchover\n  Switchover in progress (protocols reconverging)\n  43 routes available after convergence and purge (20 purged)\n\n0.0.0.0/0, epoch 11\n  DefNet source: 0.0.0.0/0\n  nexthop 10.158.0.198 Vlan1801\n0.0.0.0/8, epoch 11\n  Special source: drop\n  drop\n0.0.0.0/32, epoch 11, flags receive\n  Special source: receive\n  receive\n10.0.0.0/16, epoch 11\n  nexthop 10.158.0.198 Vlan1801\n10.158.0.192/29, epoch 11, flags attached, connected, cover dependents, need deagg\n  Covered dependent prefixes: 5\n    need deagg: 3\n    notify cover updated: 2\n  attached to Vlan1801\n10.158.0.192/32, epoch 11, flags receive\n  Dependent covered prefix type cover need deagg cover 10.158.0.192/29\n  Interface source: Vlan1801\n  receive for Vlan1801\n10.158.0.195/32, epoch 11, flags attached\n  Adj source: IP adj out of Vlan1801, addr 10.158.0.195 0637CEA0\n   Dependent covered prefix type adjfib cover 10.158.0.192/29\n  attached to Vlan1801\n224.0.0.0/4, epoch 11\n  Special source: drop\n  drop\n224.0.0.0/24, epoch 11, flags receive\n  Special source: receive\n  receive\n240.0.0.0/4, epoch 11\n  Special source: drop\n  drop\n255.255.255.255/32, epoch 11, flags receive\n  Special source: receive\n  receive\n",
+      "expected": {
+        "status": "enabled for distributed and running",
+        "vrfs": {
+          "Default": {
+            "summary": {
+              "prefixes": 1079,
+              "forwarding": 1079,
+              "non_forwarding": 0,
+              "table_id": "0",
+              "epoch": 11,
+              "epoch_entries": 1079
+            },
+            "prefixes": {
+              "0.0.0.0/0": {
+                "epoch": 11,
+                "defnet_source": "0.0.0.0/0",
+                "next_hops": [
+                  {
+                    "next_hop": "10.158.0.198",
+                    "interface": "Vlan1801"
+                  }
+                ]
+              },
+              "0.0.0.0/8": {
+                "epoch": 11,
+                "special_source": "drop",
+                "action": "drop"
+              },
+              "0.0.0.0/32": {
+                "epoch": 11,
+                "flags": [
+                  "receive"
+                ],
+                "special_source": "receive",
+                "action": "receive"
+              },
+              "10.0.0.0/16": {
+                "epoch": 11,
+                "next_hops": [
+                  {
+                    "next_hop": "10.158.0.198",
+                    "interface": "Vlan1801"
+                  }
+                ]
+              },
+              "10.158.0.192/29": {
+                "epoch": 11,
+                "flags": [
+                  "attached",
+                  "connected",
+                  "cover dependents",
+                  "need deagg"
+                ],
+                "covered_dependent_prefixes": {
+                  "count": 5,
+                  "need_deagg": 3,
+                  "notify_cover_updated": 2
+                },
+                "action": "attached",
+                "interface": "Vlan1801"
+              },
+              "10.158.0.192/32": {
+                "epoch": 11,
+                "flags": [
+                  "receive"
+                ],
+                "dependent_covered_prefix_type": "cover need deagg",
+                "cover": "10.158.0.192/29",
+                "interface_source": {
+                  "interface": "Vlan1801"
+                },
+                "action": "receive",
+                "interface": "Vlan1801"
+              },
+              "10.158.0.195/32": {
+                "epoch": 11,
+                "flags": [
+                  "attached"
+                ],
+                "adjacency_source": {
+                  "protocol": "IP",
+                  "type": "adj",
+                  "interface": "Vlan1801",
+                  "address": "10.158.0.195",
+                  "pointer": "0637CEA0"
+                },
+                "dependent_covered_prefix_type": "adjfib",
+                "cover": "10.158.0.192/29",
+                "action": "attached",
+                "interface": "Vlan1801"
+              },
+              "224.0.0.0/4": {
+                "epoch": 11,
+                "special_source": "drop",
+                "action": "drop"
+              },
+              "224.0.0.0/24": {
+                "epoch": 11,
+                "flags": [
+                  "receive"
+                ],
+                "special_source": "receive",
+                "action": "receive"
+              },
+              "240.0.0.0/4": {
+                "epoch": 11,
+                "special_source": "drop",
+                "action": "drop"
+              },
+              "255.255.255.255/32": {
+                "epoch": 11,
+                "flags": [
+                  "receive"
+                ],
+                "special_source": "receive",
+                "action": "receive"
+              }
+            },
+            "default_network": "0.0.0.0/0",
+            "non_stop_forwarding": {
+              "routes_at_switchover": 79,
+              "switchover": "in progress (protocols reconverging)",
+              "routes_after_convergence_and_purge": 43,
+              "purged": 20
+            }
+          }
+        }
+      }
+    }
+  ]
+}

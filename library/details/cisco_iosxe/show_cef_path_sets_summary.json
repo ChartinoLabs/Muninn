@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cef path sets summary",
+  "schema": {
+    "name": "ShowCefPathSetsSummaryResult",
+    "fields": {
+      "path_sets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hexadecimal CEF path set ID.",
+          "value": {
+            "name": "PathSet",
+            "fields": {
+              "num_paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three path sets with one path each",
+      "input": "show cef path sets summary\n Path Set Id 0x00000004   Num Paths 1\n Path Set Id 0x00000006   Num Paths 1\n Path Set Id 0x0000000C   Num Paths 1\n",
+      "expected": {
+        "path_sets": {
+          "0x00000004": {
+            "num_paths": 1
+          },
+          "0x00000006": {
+            "num_paths": 1
+          },
+          "0x0000000C": {
+            "num_paths": 1
+          }
+        }
+      }
+    }
+  ]
+}

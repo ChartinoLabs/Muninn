@@ -1,0 +1,158 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cef state capabilities",
+  "schema": {
+    "name": "ShowCefStateCapabilitiesResult",
+    "fields": {
+      "supported_address_families": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "active_address_families": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "capabilities": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Capability label as printed by CEF.",
+          "value": {
+            "type": "union",
+            "options": [
+              "bool",
+              "str"
+            ]
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "label_fib": {
+        "type": {
+          "name": "LabelFib",
+          "fields": {
+            "load_sharing_algorithm": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "id": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Capability label as printed by CEF.",
+            "value": {
+              "type": "union",
+              "options": [
+                "bool",
+                "str"
+              ]
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "issu_status": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CEF ISSU broker or component name.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Distributed CEF capabilities and ISSU status",
+      "input": "CEF Capabilities:\n  Supported address families:         IPv4 IPv6 Binding-Label\n  Active address families:            IPv4 IPv6 Binding-Label\n  Distributed Platform:               yes\n  Warm or Hot Standby supported:      yes\n  CEF NSF capable:                    yes\n  Hardware forwarding:                no\n  Checker auto-repair supported:      yes\n  Crashdump on memory failure:        no\n  Blocking STANDBY_HOT until synced:  yes\nLabel-FIB CEF Status:\n universal per-destination load sharing algorithm, id 5808CE4A\nIPv4 CEF Capabilities:\n  Default CEF switching:              yes\n  Always FIB switching:               yes\n  Default dCEF switching:             yes\n  Always dCEF switching:              yes\n  Drop multicast packets:             no\n  OK to punt packets:                 yes\n  NVGEN CEF state:                    no\n  fastsend() used:                    yes\n  Support per packet load sharing:    no\n  Multicast (*,G) groups in CEF:      no\n  Install local entries from RIB:     no\nIPv6 CEF Capabilities:\n  Default CEF switching:              yes\n  Always FIB switching:               yes\n  Default dCEF switching:             yes\n  Always dFIB switching:              yes\n  Drop multicast packets:             no\n  OK to punt packets:                 yes\n  NVGEN CEF state:                    no\n  fastsend() used:                    yes\n\nCEF ISSU Status:\n  FIBHWIDB broker\n    No slots are ISSU capable.\n  FIBIDB broker\n    No slots are ISSU capable.\n  FIBHWIDB Subblock broker\n    No slots are ISSU capable.\n  FIBIDB Subblock broker\n    No slots are ISSU capable.\n  Adjacency update\n    No slots are ISSU capable.\n  IPv4 table broker\n    No slots are ISSU capable.\n  IPv6 table broker\n    No slots are ISSU capable.\n  CEF push\n    No slots are ISSU capable.\n  Label FIB table broker\n    No slots are ISSU capable.\n",
+      "expected": {
+        "supported_address_families": [
+          "IPv4",
+          "IPv6",
+          "Binding-Label"
+        ],
+        "active_address_families": [
+          "IPv4",
+          "IPv6",
+          "Binding-Label"
+        ],
+        "capabilities": {
+          "Distributed Platform": true,
+          "Warm or Hot Standby supported": true,
+          "CEF NSF capable": true,
+          "Hardware forwarding": false,
+          "Checker auto-repair supported": true,
+          "Crashdump on memory failure": false,
+          "Blocking STANDBY_HOT until synced": true
+        },
+        "label_fib": {
+          "load_sharing_algorithm": "universal per-destination",
+          "id": "5808CE4A"
+        },
+        "address_families": {
+          "IPv4": {
+            "Default CEF switching": true,
+            "Always FIB switching": true,
+            "Default dCEF switching": true,
+            "Always dCEF switching": true,
+            "Drop multicast packets": false,
+            "OK to punt packets": true,
+            "NVGEN CEF state": false,
+            "fastsend() used": true,
+            "Support per packet load sharing": false,
+            "Multicast (*,G) groups in CEF": false,
+            "Install local entries from RIB": false
+          },
+          "IPv6": {
+            "Default CEF switching": true,
+            "Always FIB switching": true,
+            "Default dCEF switching": true,
+            "Always dFIB switching": true,
+            "Drop multicast packets": false,
+            "OK to punt packets": true,
+            "NVGEN CEF state": false,
+            "fastsend() used": true
+          }
+        },
+        "issu_status": {
+          "FIBHWIDB broker": "No slots are ISSU capable.",
+          "FIBIDB broker": "No slots are ISSU capable.",
+          "FIBHWIDB Subblock broker": "No slots are ISSU capable.",
+          "FIBIDB Subblock broker": "No slots are ISSU capable.",
+          "Adjacency update": "No slots are ISSU capable.",
+          "IPv4 table broker": "No slots are ISSU capable.",
+          "IPv6 table broker": "No slots are ISSU capable.",
+          "CEF push": "No slots are ISSU capable.",
+          "Label FIB table broker": "No slots are ISSU capable."
+        }
+      }
+    }
+  ]
+}

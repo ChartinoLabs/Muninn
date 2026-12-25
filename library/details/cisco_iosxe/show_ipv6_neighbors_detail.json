@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 neighbors detail",
+  "schema": {
+    "name": "ShowIpv6NeighborsDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "NeighborDetail",
+              "fields": {
+                "trlv": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "age": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "link_layer_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated link-local addresses on subinterfaces",
+      "input": "\nshow ipv6 neighbors detail\nIPv6 Address                              TRLV Age Link-layer Addr State Interface\nFE80::F816:3EFF:FEFF:F3DC                   0    0 fa16.3eff.f3dc  REACH Gi2.90\nFE80::F816:3EFF:FEFF:F3DC                   0    0 fa16.3eff.f3dc  REACH Gi2.110\nFE80::F816:3EFF:FEFF:F3DC                   0    2 fa16.3eff.f3dc  STALE Gi2.115\nFE80::5C00:C0FF:FEFF:209                      0    0 5e00.c0ff.0209  STALE Gi3.90\nFE80::5C00:C0FF:FEFF:209                      0    4 5e00.c0ff.0209  STALE Gi3.110\nFE80::5C00:C0FF:FEFF:209                      0   20 5e00.c0ff.0209  STALE Gi3.115\nFE80::5C00:C0FF:FEFF:209                      0    5 5e00.c0ff.0209  STALE Gi3.120\n",
+      "expected": {
+        "neighbors": {
+          "FE80::F816:3EFF:FEFF:F3DC": {
+            "GigabitEthernet2.90": {
+              "trlv": 0,
+              "age": 0,
+              "link_layer_address": "fa16.3eff.f3dc",
+              "state": "REACH"
+            },
+            "GigabitEthernet2.110": {
+              "trlv": 0,
+              "age": 0,
+              "link_layer_address": "fa16.3eff.f3dc",
+              "state": "REACH"
+            },
+            "GigabitEthernet2.115": {
+              "trlv": 0,
+              "age": 2,
+              "link_layer_address": "fa16.3eff.f3dc",
+              "state": "STALE"
+            }
+          },
+          "FE80::5C00:C0FF:FEFF:209": {
+            "GigabitEthernet3.90": {
+              "trlv": 0,
+              "age": 0,
+              "link_layer_address": "5e00.c0ff.0209",
+              "state": "STALE"
+            },
+            "GigabitEthernet3.110": {
+              "trlv": 0,
+              "age": 4,
+              "link_layer_address": "5e00.c0ff.0209",
+              "state": "STALE"
+            },
+            "GigabitEthernet3.115": {
+              "trlv": 0,
+              "age": 20,
+              "link_layer_address": "5e00.c0ff.0209",
+              "state": "STALE"
+            },
+            "GigabitEthernet3.120": {
+              "trlv": 0,
+              "age": 5,
+              "link_layer_address": "5e00.c0ff.0209",
+              "state": "STALE"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip rsvp fast-reroute",
+  "schema": {
+    "name": "ShowIpRsvpFastRerouteResult",
+    "fields": {
+      "p2p": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protected LSP or printed sub-LSP identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Protection",
+              "fields": {
+                "bandwidth_bps": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bandwidth_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "backup_tunnel": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "backup_label": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "level": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "p2mp": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protected LSP or printed sub-LSP identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "ref",
+              "name": "Protection"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Point-to-point protection only",
+      "input": "P2P                       Protect  BW         Backup\nProtected LSP             I/F      BPS:Type   Tunnel:Label  State  Level   Type  \n-------------             -------- --------   ------------- ------ -----   ------\nBender_08_t13             Te0/0/8  250M:G     Tu232:3       Ready  any-unl Nhop  \nBender_08_t14             Gi0/0/5  25K:G      Tu23:23       Ready  any-unl Nhop  \nBender_08_t141            Twe0/0/1 250M:G     Tu231:22      Ready  any-unl Nhop  \n\nP2MP                                    \n*Protected Sub-LSP                       Protect BW         Backup       \nsrc_lspid[subid]->dst_tunid              I/F     BPS:Type   Tunnel:Label  State \n---------------------------              ------- --------   ------------- ------\n\n* Sub-LSP identifier format: <TunSrc>_<LSP_ID>[SubgroupID]-><TunDst>_<Tun_ID>\n  Note: Sub-LSP identifier may be truncated.\n  Use 'detail' display for the complete key.",
+      "expected": {
+        "p2p": {
+          "Bender_08_t13": {
+            "TenGigabitEthernet0/0/8": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel232",
+              "backup_label": "3",
+              "state": "Ready",
+              "level": "any-unl",
+              "type": "Nhop"
+            }
+          },
+          "Bender_08_t14": {
+            "GigabitEthernet0/0/5": {
+              "bandwidth_bps": "25K",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel23",
+              "backup_label": "23",
+              "state": "Ready",
+              "level": "any-unl",
+              "type": "Nhop"
+            }
+          },
+          "Bender_08_t141": {
+            "TwentyFiveGigE0/0/1": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel231",
+              "backup_label": "22",
+              "state": "Ready",
+              "level": "any-unl",
+              "type": "Nhop"
+            }
+          }
+        },
+        "p2mp": {}
+      }
+    },
+    {
+      "name": "Protected LSPs and sub-LSPs",
+      "input": "P2P                       Protect  BW         Backup\nProtected LSP             I/F      BPS:Type   Tunnel:Label  State  Level   Type  \n-------------             -------- --------   ------------- ------ -----   ------\nBender_08_t13             Te0/0/8  250M:G     Tu232:3       Ready  any-unl Nhop  \nBender_08_t14             Gi0/0/5  25K:G      Tu23:23       Ready  any-unl Nhop  \nBender_08_t141            Twe0/0/1 250M:G     Tu231:22      Ready  any-unl Nhop  \n\nP2MP                                    \n*Protected Sub-LSP                       Protect  BW         Backup\nsrc_lspid[subid]->dst_tunid              I/F      BPS:Type   Tunnel:Label  State\n---------------------------              -------- --------   ------------- ------\ntu17->tu18                               Te0/0/8  250M:G     Tu232:3       Ready\ntu19[7]->tu18                            Gi0/0/8  250M:G     Tu23:3        Ready\ntu26->tu7                                Twe0/0/8 250M:G     Tu22:3        Ready\n\n* Sub-LSP identifier format: <TunSrc>_<LSP_ID>[SubgroupID]-><TunDst>_<Tun_ID>\n  Note: Sub-LSP identifier may be truncated.\n  Use 'detail' display for the complete key.\n",
+      "expected": {
+        "p2p": {
+          "Bender_08_t13": {
+            "TenGigabitEthernet0/0/8": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel232",
+              "backup_label": "3",
+              "state": "Ready",
+              "level": "any-unl",
+              "type": "Nhop"
+            }
+          },
+          "Bender_08_t14": {
+            "GigabitEthernet0/0/5": {
+              "bandwidth_bps": "25K",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel23",
+              "backup_label": "23",
+              "state": "Ready",
+              "level": "any-unl",
+              "type": "Nhop"
+            }
+          },
+          "Bender_08_t141": {
+            "TwentyFiveGigE0/0/1": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel231",
+              "backup_label": "22",
+              "state": "Ready",
+              "level": "any-unl",
+              "type": "Nhop"
+            }
+          }
+        },
+        "p2mp": {
+          "tu17->tu18": {
+            "TenGigabitEthernet0/0/8": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel232",
+              "backup_label": "3",
+              "state": "Ready"
+            }
+          },
+          "tu19[7]->tu18": {
+            "GigabitEthernet0/0/8": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel23",
+              "backup_label": "3",
+              "state": "Ready"
+            }
+          },
+          "tu26->tu7": {
+            "TwentyFiveGigE0/0/8": {
+              "bandwidth_bps": "250M",
+              "bandwidth_type": "G",
+              "backup_tunnel": "Tunnel22",
+              "backup_label": "3",
+              "state": "Ready"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 cef",
+  "schema": {
+    "name": "ShowIpv6CefResult",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "CefPath",
+              "fields": {
+                "action": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "next_hop": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "labels": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 CEF actions and labeled IPv4 next hop",
+      "input": "\nR2#show ipv6 cef\n::/0\n  no route\n::/127\n  discard\n2001:DB8:1:2::/64\n  attached to GigabitEthernet2.100\n2001:DB8:1:2::1/128\n  nexthop 2001:DB8:1:2::1 GigabitEthernet2.100\n2001:DB8:1:2::2/128\n  receive for GigabitEthernet2.100\n2001:DB8:1:3::/64\n  nexthop FE80::F816:3EFF:FE86:1D6D GigabitEthernet2.100\n  nexthop FE80::F816:3EFF:FEF3:7B32 GigabitEthernet3.100\n2001:DB8:2:3::/64\n  attached to GigabitEthernet3.100\n2001:DB8:64::4:5:0/112\n  nexthop 10.2.3.3 FastEthernet1/0/0 label 17 21\n    ",
+      "expected": {
+        "prefixes": {
+          "::/0": [
+            {
+              "action": "no route"
+            }
+          ],
+          "::/127": [
+            {
+              "action": "discard"
+            }
+          ],
+          "2001:DB8:1:2::/64": [
+            {
+              "action": "attached",
+              "interface": "GigabitEthernet2.100"
+            }
+          ],
+          "2001:DB8:1:2::1/128": [
+            {
+              "action": "nexthop",
+              "next_hop": "2001:DB8:1:2::1",
+              "interface": "GigabitEthernet2.100"
+            }
+          ],
+          "2001:DB8:1:2::2/128": [
+            {
+              "action": "receive",
+              "interface": "GigabitEthernet2.100"
+            }
+          ],
+          "2001:DB8:1:3::/64": [
+            {
+              "action": "nexthop",
+              "next_hop": "FE80::F816:3EFF:FE86:1D6D",
+              "interface": "GigabitEthernet2.100"
+            },
+            {
+              "action": "nexthop",
+              "next_hop": "FE80::F816:3EFF:FEF3:7B32",
+              "interface": "GigabitEthernet3.100"
+            }
+          ],
+          "2001:DB8:2:3::/64": [
+            {
+              "action": "attached",
+              "interface": "GigabitEthernet3.100"
+            }
+          ],
+          "2001:DB8:64::4:5:0/112": [
+            {
+              "action": "nexthop",
+              "next_hop": "10.2.3.3",
+              "interface": "FastEthernet1/0/0",
+              "labels": [
+                "17",
+                "21"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 cef summary",
+  "schema": {
+    "name": "CefSummary",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "CefTable",
+            "fields": {
+              "prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "forwarding": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "non_forwarding": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "table_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "epoch": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "epoch_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Central IPv6 forwarding summary",
+      "input": "IPv6 CEF is enabled and running centrally.\nVRF Default\n 19 prefixes (19/0 fwd/non-fwd)\n Table id 0x1E000000\n Database epoch:        0 (19 entries at this epoch)\n",
+      "expected": {
+        "status": "enabled and running centrally",
+        "vrfs": {
+          "Default": {
+            "prefixes": 19,
+            "forwarding": 19,
+            "non_forwarding": 0,
+            "table_id": "0x1E000000",
+            "epoch": 0,
+            "epoch_entries": 19
+          }
+        }
+      }
+    }
+  ]
+}
