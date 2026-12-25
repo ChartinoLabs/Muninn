@@ -1,4 +1,4 @@
-"""Parser for 'show aaa method-lists authentication' command on IOS."""
+"""Parser for 'show aaa method-lists authentication' command on IOS and IOS-XE."""
 
 import re
 from dataclasses import dataclass, field
@@ -142,6 +142,7 @@ def _try_continuation(stripped: str, state: _ParseState) -> None:
     state.last_entry = None
 
 
+@register(OS.CISCO_IOSXE, "show aaa method-lists authentication")
 @register(OS.CISCO_IOS, "show aaa method-lists authentication")
 class ShowAaaMethodListsAuthenticationParser(
     BaseParser[
@@ -149,7 +150,7 @@ class ShowAaaMethodListsAuthenticationParser(
         "ShowAaaMethodListsAuthenticationResultWithNulls",
     ]
 ):
-    """Parser for 'show aaa method-lists authentication' on IOS.
+    """Parser for 'show aaa method-lists authentication' on IOS and IOS-XE.
 
     The command emits a section per authentication queue
     (``authen queue=AAA_ML_AUTHEN_<TYPE>``) followed by any configured

@@ -2,8 +2,62 @@
 
 import re
 from collections import deque
+from typing import Annotated, TypeVar
 
-from muninn.patterns import IPV4_ADDRESS
+from muninn.os import OS
+from muninn.patterns import INTERFACE_NAME_RE, IPV4_ADDRESS
+from muninn.schema import SchemaDoc
+from muninn.utils import canonical_interface_name
+
+ClientMac = Annotated[str, SchemaDoc("Client MAC address.")]
+_Entry = TypeVar("_Entry")
+
+
+def is_reported(value: str) -> bool:
+    """Exclude empty security report fields."""
+    return value.casefold() not in {
+        "",
+        "-",
+        "--",
+        "none",
+        "not set",
+        "not applicable",
+        "n/a",
+        "unknown",
+    }
+
+
+def seconds(value: str) -> int | str:
+    """Read a duration with an s suffix, preserving text such as never."""
+    match = re.fullmatch(r"(\d+)s", value)
+    return int(match[1]) if match else value
+
+
+def add_client(
+    sessions: dict[str, dict[str, _Entry]],
+    row: re.Match[str],
+    entry: _Entry,
+) -> None:
+    """Index a session row by its first two columns, interface and MAC."""
+    interface = canonical_interface_name(row[1], os=OS.CISCO_IOSXE)
+    clients = sessions.setdefault(interface, {})
+    if row[2] in clients:
+        raise ValueError(f"Duplicate client: {row[0]}")
+    clients[row[2]] = entry
+
+
+def report_rows(output: str, command: str) -> deque[str]:
+    """Keep column spacing and remove only the command echo and closing prompt."""
+    rows = deque(line for line in output.splitlines() if line.strip())
+    prompt = r"[\w.-]+[#>]"
+    if rows and re.fullmatch(rf"(?:{prompt}\s*)?{command}", rows[0].strip(), re.I):
+        rows.popleft()
+    if rows and re.fullmatch(prompt, rows[-1].strip()):
+        rows.pop()
+    if not rows:
+        raise ValueError("Missing report after command echo")
+    return rows
+
 
 IP_ADDRESS = rf"(?:{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:]+)"
 
@@ -34,8 +88,19 @@ def table_fields(row: str, header: str) -> list[str]:
 class Lines:
     """Consume nonblank lines, reporting the first unexpected row."""
 
-    def __init__(self, output: str) -> None:
-        self.rows = deque(line.strip() for line in output.splitlines() if line.strip())
+    def __init__(self, output: str, command: str | None = None) -> None:
+        rows = report_rows(output, command) if command else output.splitlines()
+        self.rows = deque(line.strip() for line in rows if line.strip())
+
+    def client(self, pattern: str) -> re.Match[str] | None:
+        """A long interface can occupy its own line before the remaining columns."""
+        if len(self.rows) > 1 and INTERFACE_NAME_RE.fullmatch(self.next_line):
+            match = re.fullmatch(pattern, f"{self.next_line} {self.rows[1]}")
+            if match:
+                self.rows.popleft()
+                self.rows.popleft()
+                return match
+        return self.take(pattern)
 
     @classmethod
     def cts(cls, output: str, command: str) -> "Lines":

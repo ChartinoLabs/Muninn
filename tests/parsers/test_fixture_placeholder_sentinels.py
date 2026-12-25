@@ -62,6 +62,8 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         # not a missing-value placeholder. It appears in the platform's permanent
         # lists alongside ``ENABLE``, ``LOCAL``, ``RCMD``.
         "ios/show_aaa_method-lists_authentication/001_basic/expected.json",
+        "iosxe/show_aaa_method-lists_all/001_queues/expected.json",
+        "iosxe/show_aaa_method-lists_authentication/001_queues/expected.json",
         "arista_eos/show_version/005_ceos_clab/expected.json",
         "ios/show_crypto_session_detail/001_basic/expected.json",
         "ios/show_snmp_user/001_basic/expected.json",
