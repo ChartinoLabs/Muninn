@@ -168,6 +168,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6/002_remote/expected.json",
         "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6_all/002_interfaces/expected.json",
         "iosxe/show_sdwan_policy_service-path_vpn_1_interface_GigabitEthernet1_0_1_source-ip_10.0.0.1_dest-ip_10.0.0.2_protocol_6/003_blackhole/expected.json",
+        # Two VRF blocks have only "???" in place of their names.
+        "iosxe/show_crypto_mib_ipsec_flowmib_global/001_unnamed_vrfs/expected.json",
+        # Packet and service statistics repeat "NO NAME" without identifiers.
+        "iosxe/show_crypto_ikev2_performance/001_queue/expected.json",
+        "iosxe/show_crypto_isakmp_performance/001_queue/expected.json",
         # Forwarding paths can share an interface and lack a next hop.
         "iosxe/show_mpls_forwarding-table_detail/001_repeated_header/expected.json",
         "iosxe/show_mpls_forwarding-table_labels_40_detail/001_tunnel/expected.json",

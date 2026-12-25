@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._command_output import command_body
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -18,7 +19,7 @@ PolicyPriority = Annotated[str, SchemaDoc("ISAKMP policy priority.")]
 
 _DEFAULT_HEADER_RE = re.compile(r"^\s*Default\s+IKE\s+policy\s*$", re.I)
 _PRIORITY_RE = re.compile(
-    r"^\s*Protection\s+suite\s+of\s+priority\s+(?P<priority>\d+)\s*$",
+    r"^\s*(?P<default>Default\s+)?Protection\s+suite\s+of\s+priority\s+(?P<priority>\d+)\s*$",
     re.I,
 )
 _FIELD_RE = re.compile(r"^\s+(?P<key>[A-Za-z][A-Za-z\- ]+?):\s+(?P<value>.+?)\s*$")
@@ -112,6 +113,23 @@ def _validate_policy(priority: str, policy: dict[str, object]) -> None:
             raise ValueError(msg)
 
 
+def _default_suite_lines(output: str) -> list[str]:
+    """Rejoin wrapped descriptions with an open parenthesis."""
+    coalesced: list[str] = []
+    for line in output.splitlines():
+        if (
+            coalesced
+            and _FIELD_RE.match(coalesced[-1])
+            and re.search(r"\([^)]*$", coalesced[-1])
+            and ")" in line
+            and ":" not in line
+        ):
+            coalesced[-1] = coalesced[-1].rstrip() + " " + line.strip()
+        else:
+            coalesced.append(line)
+    return coalesced
+
+
 def _coalesce_wrapped_lines(output: str) -> list[str]:
     r"""Join continuation lines back onto the preceding field line.
 
@@ -137,7 +155,8 @@ def _coalesce_wrapped_lines(output: str) -> list[str]:
 
 
 class _ParseState:
-    def __init__(self) -> None:
+    def __init__(self, *, default_suites: bool) -> None:
+        self.default_suites = default_suites
         self.policies: dict[str, dict[str, object]] = {}
         self.current_priority: str | None = None
         self.default_ike_policy: bool = False
@@ -151,6 +170,10 @@ class _ParseState:
 
 def _handle_priority(state: _ParseState, match: re.Match[str]) -> None:
     priority = match.group("priority")
+    if state.default_suites and priority in state.policies:
+        raise ValueError(f"Duplicate ISAKMP policy: {match[0]}")
+    if match["default"]:
+        state.default_ike_policy = True
     state.current_priority = priority
     state.policies[priority] = {"priority": int(priority)}
 
@@ -158,10 +181,16 @@ def _handle_priority(state: _ParseState, match: re.Match[str]) -> None:
 def _handle_field(state: _ParseState, match: re.Match[str]) -> None:
     field = _normalize_field_name(match.group("key"))
     if field is None or state.current is None:
+        if state.default_suites:
+            raise ValueError(f"Unrecognized policy field: {match[0]}")
         return
+    key = "lifetime_seconds" if field == "lifetime" else field
+    if state.default_suites and key in state.current:
+        raise ValueError(f"Duplicate policy field: {match[0]}")
     _set_field(state.current, field, match.group("value"))
 
 
+@register(OS.CISCO_IOSXE, "show crypto isakmp default policy")
 @register(OS.CISCO_IOSXE, "show crypto isakmp policy")
 class ShowCryptoIsakmpPolicyParser(
     BaseParser[ShowCryptoIsakmpPolicyResult, "ShowCryptoIsakmpPolicyResultWithNulls"]
@@ -175,8 +204,19 @@ class ShowCryptoIsakmpPolicyParser(
     @classmethod
     def parse(cls, output: str) -> ShowCryptoIsakmpPolicyResult:
         """Parse 'show crypto isakmp policy' output."""
-        state = _ParseState()
-        for line in _coalesce_wrapped_lines(output):
+        body = command_body(output, "show crypto isakmp default policy")
+        # Only the new default-suite layout rejects unrecognized rows.
+        first = next(
+            (m for line in body.splitlines() if (m := _PRIORITY_RE.match(line))),
+            None,
+        )
+        state = _ParseState(default_suites=bool(first and first["default"]))
+        rows = (
+            _default_suite_lines(body)
+            if state.default_suites
+            else _coalesce_wrapped_lines(output)
+        )
+        for line in rows:
             if not line.strip():
                 continue
             if _DEFAULT_HEADER_RE.match(line):
@@ -189,6 +229,8 @@ class ShowCryptoIsakmpPolicyParser(
             field_match = _FIELD_RE.match(line)
             if field_match:
                 _handle_field(state, field_match)
+            elif state.default_suites:
+                raise ValueError(f"Unrecognized policy row: {line}")
 
         if not state.policies:
             msg = "No ISAKMP policies parsed from output"

@@ -664,6 +664,21 @@ def _parse_session_block(
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show crypto session local (?P<local>{IPV4_ADDRESS}) detail",
+    doc_template="show crypto session local <local> detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show crypto session local (?P<local>{IPV4_ADDRESS})",
+    doc_template="show crypto session local <local>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show crypto session remote (?P<remote>{IPV4_ADDRESS})",
+    doc_template="show crypto session remote <remote>",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"show crypto session interface (?P<interface>{INTERFACE_ARGUMENT}) detail",
 )
 @register(
