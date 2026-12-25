@@ -214,6 +214,25 @@ def _apply_path_source(line: str, path: PathEntry) -> None:
             path["imported_from_scope"] = imported[3]
 
 
+def _path_from_hop(nh_match: re.Match[str], source: str) -> PathEntry:
+    """Read the AS path, source, and next-hop attributes."""
+    path: PathEntry = {
+        "next_hop": nh_match.group("nexthop"),
+        "from_peer": nh_match.group("from"),
+        "router_id": nh_match.group("rid"),
+    }
+    _apply_path_source(source, path)
+    if nh_match["inaccessible"]:
+        path["inaccessible"] = True
+    nh_metric = nh_match.group("nh_metric")
+    if nh_metric:
+        path["next_hop_metric"] = int(nh_metric)
+    via = nh_match.group("via")
+    if via:
+        path["via"] = via
+    return path
+
+
 def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None, int]:
     """Parse a single BGP path starting from the AS path / source line.
 
@@ -230,20 +249,7 @@ def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None
     if not nh_match:
         return None, idx
 
-    path: PathEntry = {
-        "next_hop": nh_match.group("nexthop"),
-        "from_peer": nh_match.group("from"),
-        "router_id": nh_match.group("rid"),
-    }
-    _apply_path_source(source, path)
-    if nh_match["inaccessible"]:
-        path["inaccessible"] = True
-    nh_metric = nh_match.group("nh_metric")
-    if nh_metric:
-        path["next_hop_metric"] = int(nh_metric)
-    via = nh_match.group("via")
-    if via:
-        path["via"] = via
+    path = _path_from_hop(nh_match, source)
     idx += 1
 
     # Parse attribute lines until a boundary
@@ -254,7 +260,8 @@ def _parse_path_attributes(lines: list[str], idx: int) -> tuple[PathEntry | None
             continue
         if _is_path_boundary(stripped):
             break
-        idx = _parse_single_attribute(stripped, path, idx)
+        _parse_single_attribute(stripped, path)
+        idx += 1
 
     return path, idx
 
@@ -318,56 +325,52 @@ def _apply_evpn_match(m: re.Match[str], path: PathEntry) -> None:
     path["evpn_label"] = int(m.group(4))
 
 
-def _parse_single_attribute(stripped: str, path: PathEntry, idx: int) -> int:
-    """Parse one attribute line and update the path entry.
-
-    Returns next index.
-    """
+def _parse_single_attribute(stripped: str, path: PathEntry) -> bool:
+    """Apply a common path attribute and indicate whether it matched."""
     m = _ORIGIN_LINE_RE.match(stripped)
     if m:
         _apply_origin_match(m, path)
-        return idx + 1
+        return True
 
     m = _RX_TX_RE.match(stripped)
     if m:
         path["rx_pathid"] = m.group(1)
         path["tx_pathid"] = m.group(2)
-        return idx + 1
+        return True
 
     m = _COMMUNITY_RE.match(stripped)
     if m:
         path["community"] = m.group(1)
-        return idx + 1
+        return True
 
     m = _EXT_COMMUNITY_RE.match(stripped)
     if m:
         path["extended_community"] = m.group(1)
-        return idx + 1
+        return True
 
     m = _ORIGINATOR_RE.match(stripped)
     if m:
         path["originator"] = m.group(1)
         path["cluster_list"] = m.group(2)
-        return idx + 1
+        return True
 
     m = _MPLS_RE.match(stripped)
     if m:
         path["mpls_labels_in"] = m.group(1)
         path["mpls_labels_out"] = m.group(2)
-        return idx + 1
+        return True
 
     m = _EVPN_ESI_RE.match(stripped)
     if m:
         _apply_evpn_match(m, path)
-        return idx + 1
+        return True
 
     m = _UPDATED_RE.match(stripped)
     if m:
         path["updated"] = m.group(1)
-        return idx + 1
+        return True
 
-    # Skip unrecognized lines (vxlan vtep info, binding SID, etc.)
-    return idx + 1
+    return False
 
 
 def _parse_route_header(
