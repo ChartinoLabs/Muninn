@@ -1,0 +1,85 @@
+{
+  "os": "nokia_sros",
+  "command": "show service service-name-using",
+  "schema": {
+    "name": "ShowServiceServiceNameUsingResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service ID.",
+          "value": {
+            "name": "NamedService",
+            "fields": {
+              "service_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "matching_services": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service names with spaces and a truncated service type",
+      "input": "===============================================================================\nServices By Name\n===============================================================================\nService Name                                                 Type   Service Id\n-------------------------------------------------------------------------------\nROYAL_CUSTOMER:3581                                           Vprn         1200\nLLC:3293                                                      Vprn         1246\nOLD_UNIVERSE AC                                               Ies          1042\nOLD_M PUB UNION                                               Ies          1041\nTLS_TCE-AC                                                    Ies          1170\nABC_MPLS:6666                                                 Vprn         1171\n_tmnx_InternalVplsService                                     intV*  2147487649\n_tmnx_InternalSatVpls                                         Vpls   2148667979\n_tmnx_InternalSatVprn                                         Vprn   2141237980\n-------------------------------------------------------------------------------\nMatching Services : 9\n===============================================================================\n",
+      "expected": {
+        "services": {
+          "1200": {
+            "type": "Vprn",
+            "service_name": "ROYAL_CUSTOMER:3581"
+          },
+          "1246": {
+            "type": "Vprn",
+            "service_name": "LLC:3293"
+          },
+          "1042": {
+            "type": "Ies",
+            "service_name": "OLD_UNIVERSE AC"
+          },
+          "1041": {
+            "type": "Ies",
+            "service_name": "OLD_M PUB UNION"
+          },
+          "1170": {
+            "type": "Ies",
+            "service_name": "TLS_TCE-AC"
+          },
+          "1171": {
+            "type": "Vprn",
+            "service_name": "ABC_MPLS:6666"
+          },
+          "2147487649": {
+            "type": "intV*",
+            "service_name": "_tmnx_InternalVplsService"
+          },
+          "2148667979": {
+            "type": "Vpls",
+            "service_name": "_tmnx_InternalSatVpls"
+          },
+          "2141237980": {
+            "type": "Vprn",
+            "service_name": "_tmnx_InternalSatVprn"
+          }
+        },
+        "matching_services": 9
+      }
+    }
+  ]
+}

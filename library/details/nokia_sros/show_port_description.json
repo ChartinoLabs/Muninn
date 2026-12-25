@@ -1,0 +1,180 @@
+{
+  "os": "nokia_sros",
+  "command": "show port description",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Interface name.",
+    "value": {
+      "name": "PortDescription",
+      "fields": {
+        "slot": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "satellite": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "port_cross_connect": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "description": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Descriptions on numbered and lettered slots and a satellite",
+      "input": "===============================================================================\nPort Descriptions on Slot 1\n===============================================================================\nPort Id        Description\n-------------------------------------------------------------------------------\n1/1/1          some_gig1_test\n1/1/2          some2_gig1_test\n1/1/3          some3_gig1_test\n1/1/4          some4_gig1_test\n1/1/5          some5_gig1_test\n1/1/6          10/100/Gig Ethernet SFP\n1/1/7          10/100/Gig Ethernet SFP\n1/1/8          10/100/Gig Ethernet SFP\n1/1/9          10/100/Gig Ethernet SFP\n1/1/10         10/100/Gig Ethernet SFP\n1/1/11         10/100/Gig Ethernet SFP\n1/1/12         TEST_AGG_TOGGLE\n1/1/13         TNET_RAN_TEST1\n1/1/14         TNET_RAN_TEST2\n1/1/15         test 1\n1/1/16         test 2\n1/1/17         TEST_3\n1/1/18         TNET_RAN_TEST3\n1/1/19         TNET_RAN_TEST4\n1/1/20         TNET_RAN_TEST5\n1/5/1          10-Gig Ethernet\n1/5/2          10-Gig Ethernet\n\n===============================================================================\nPort Descriptions on Slot A\n===============================================================================\nPort Id        Description\n-------------------------------------------------------------------------------\nA/1            10/100 Ethernet TX\n===============================================================================\n\n===============================================================================\nPort Descriptions on Satellite esat-3\n===============================================================================\nPort Id        Description\n-------------------------------------------------------------------------------\nesat-3/1/21    TNET_RAN_TEST9999\n===============================================================================\n\n",
+      "expected": {
+        "1/1/1": {
+          "slot": "1",
+          "description": "some_gig1_test"
+        },
+        "1/1/2": {
+          "slot": "1",
+          "description": "some2_gig1_test"
+        },
+        "1/1/3": {
+          "slot": "1",
+          "description": "some3_gig1_test"
+        },
+        "1/1/4": {
+          "slot": "1",
+          "description": "some4_gig1_test"
+        },
+        "1/1/5": {
+          "slot": "1",
+          "description": "some5_gig1_test"
+        },
+        "1/1/6": {
+          "slot": "1",
+          "description": "10/100/Gig Ethernet SFP"
+        },
+        "1/1/7": {
+          "slot": "1",
+          "description": "10/100/Gig Ethernet SFP"
+        },
+        "1/1/8": {
+          "slot": "1",
+          "description": "10/100/Gig Ethernet SFP"
+        },
+        "1/1/9": {
+          "slot": "1",
+          "description": "10/100/Gig Ethernet SFP"
+        },
+        "1/1/10": {
+          "slot": "1",
+          "description": "10/100/Gig Ethernet SFP"
+        },
+        "1/1/11": {
+          "slot": "1",
+          "description": "10/100/Gig Ethernet SFP"
+        },
+        "1/1/12": {
+          "slot": "1",
+          "description": "TEST_AGG_TOGGLE"
+        },
+        "1/1/13": {
+          "slot": "1",
+          "description": "TNET_RAN_TEST1"
+        },
+        "1/1/14": {
+          "slot": "1",
+          "description": "TNET_RAN_TEST2"
+        },
+        "1/1/15": {
+          "slot": "1",
+          "description": "test 1"
+        },
+        "1/1/16": {
+          "slot": "1",
+          "description": "test 2"
+        },
+        "1/1/17": {
+          "slot": "1",
+          "description": "TEST_3"
+        },
+        "1/1/18": {
+          "slot": "1",
+          "description": "TNET_RAN_TEST3"
+        },
+        "1/1/19": {
+          "slot": "1",
+          "description": "TNET_RAN_TEST4"
+        },
+        "1/1/20": {
+          "slot": "1",
+          "description": "TNET_RAN_TEST5"
+        },
+        "1/5/1": {
+          "slot": "1",
+          "description": "10-Gig Ethernet"
+        },
+        "1/5/2": {
+          "slot": "1",
+          "description": "10-Gig Ethernet"
+        },
+        "A/1": {
+          "slot": "A",
+          "description": "10/100 Ethernet TX"
+        },
+        "esat-3/1/21": {
+          "satellite": "esat-3",
+          "description": "TNET_RAN_TEST9999"
+        }
+      }
+    },
+    {
+      "name": "Wrapped satellite port descriptions and a port cross-connect",
+      "input": "\n===============================================================================\nPort Descriptions on Satellite esat-11\n===============================================================================\nPort Id        Description\n-------------------------------------------------------------------------------\nesat-11/1/1    OC_YOOI_yQRJZCQUYJ-RY-65-OFL5\nesat-11/1/4    YOOI-SL0566-65-lep0\nesat-11/1/14   1-Gig/10-Gig Ethernet  \nesat-11/1/64   1-Gig/10-Gig Ethernet\nesat-11/1/c65  QSFP28 Connector\nesat-11/1/c65/u1\n               100-Gig Ethernet\nesat-11/1/c66  QSFP28 Connector\nesat-11/1/c66/u1\n               100-Gig Ethernet\n===============================================================================\n\n===============================================================================\nPort Descriptions on Port Cross Connect 1\n===============================================================================\nPort Id        Description\n-------------------------------------------------------------------------------\npxc-1.a        Port cross-connect\n===============================================================================",
+      "expected": {
+        "esat-11/1/1": {
+          "satellite": "esat-11",
+          "description": "OC_YOOI_yQRJZCQUYJ-RY-65-OFL5"
+        },
+        "esat-11/1/4": {
+          "satellite": "esat-11",
+          "description": "YOOI-SL0566-65-lep0"
+        },
+        "esat-11/1/14": {
+          "satellite": "esat-11",
+          "description": "1-Gig/10-Gig Ethernet"
+        },
+        "esat-11/1/64": {
+          "satellite": "esat-11",
+          "description": "1-Gig/10-Gig Ethernet"
+        },
+        "esat-11/1/c65": {
+          "satellite": "esat-11",
+          "description": "QSFP28 Connector"
+        },
+        "esat-11/1/c65/u1": {
+          "satellite": "esat-11",
+          "description": "100-Gig Ethernet"
+        },
+        "esat-11/1/c66": {
+          "satellite": "esat-11",
+          "description": "QSFP28 Connector"
+        },
+        "esat-11/1/c66/u1": {
+          "satellite": "esat-11",
+          "description": "100-Gig Ethernet"
+        },
+        "pxc-1.a": {
+          "port_cross_connect": "1",
+          "description": "Port cross-connect"
+        }
+      }
+    }
+  ]
+}

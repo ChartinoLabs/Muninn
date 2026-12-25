@@ -1,0 +1,361 @@
+{
+  "os": "nokia_sros",
+  "command": "show system cpu",
+  "schema": {
+    "name": "ShowSystemCpuResult",
+    "fields": {
+      "sample_period_seconds": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "tasks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CPU task name.",
+          "value": {
+            "name": "CpuUsage",
+            "fields": {
+              "cpu_time_usec": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_usage_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "cpu_usage_approximate": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "capacity_usage_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "capacity_usage_approximate": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "type": "ref",
+          "name": "CpuUsage"
+        },
+        "required": true,
+        "description": null
+      },
+      "idle": {
+        "type": {
+          "type": "ref",
+          "name": "CpuUsage"
+        },
+        "required": true,
+        "description": null
+      },
+      "usage": {
+        "type": {
+          "type": "ref",
+          "name": "CpuUsage"
+        },
+        "required": true,
+        "description": null
+      },
+      "busiest_core_utilization": {
+        "type": {
+          "type": "ref",
+          "name": "CpuUsage"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-task CPU utilization with approximate percentages and summary rows",
+      "input": "===============================================================================\nCPU Utilization (Sample period: 1 second)\n===============================================================================\nName                                   CPU Time       CPU Usage        Capacity\n                                         (uSec)                           Usage\n-------------------------------------------------------------------------------\nBFD                                         189           0.01%           0.01%\nBGP                                          20          ~0.00%          ~0.00%\nBGP PE-CE                                     0           0.00%           0.00%\nBIER                                          0           0.00%           0.00%\nCFLOWD                                       48          ~0.00%          ~0.00%\nCards & Ports                             2,311           0.23%           0.10%\nDHCP Server                                  11          ~0.00%          ~0.00%\nETH-CFM                                     244           0.02%           0.02%\nHQoS Algorithm                              102           0.01%           0.01%\nHQoS Statistics                             653           0.06%           0.06%\nICC                                         524           0.05%           0.03%\nIGMP/MLD                                     78          ~0.00%          ~0.00%\nIMSI Db Appl                                128           0.01%           0.01%\nIOM                                      37,866           3.78%           2.15%\nIP Stack                                  3,554           0.35%           0.22%\nIS-IS                                       298           0.02%           0.01%\nISA                                       1,093           0.10%           0.03%\nLDP                                         433           0.04%           0.02%\nLogging                                      15          ~0.00%          ~0.00%\nMBUF                                          0           0.00%           0.00%\nMCS                                          83          ~0.00%          ~0.00%\nMPLS/RSVP                                 1,230           0.12%           0.05%\nMSCP                                          0           0.00%           0.00%\nMSDP                                          0           0.00%           0.00%\nManagement                               25,404           2.53%           1.84%\nOAM                                       1,759           0.17%           0.05%\nOSPF                                        815           0.08%           0.02%\nOpenFlow                                     30          ~0.00%          ~0.00%\nPIM/L2Mcast                                   0           0.00%           0.00%\nPKI                                          24          ~0.00%          ~0.00%\nPTP                                           8          ~0.00%          ~0.00%\nRIP                                           0           0.00%           0.00%\nRTM/Policies                                  0           0.00%           0.00%\nRedundancy                                    0           0.00%           0.00%\nSIM                                       4,086           0.40%           0.39%\nSNMP Daemon                                   0           0.00%           0.00%\nSecurity                                      0           0.00%           0.00%\nServices                                  1,246           0.12%           0.04%\nStats                                         0           0.00%           0.00%\nStats-Extended                                0           0.00%           0.00%\nSubscriber Mgmt                             834           0.08%           0.01%\nSystem                                   52,774           5.27%           2.63%\nTraffic Eng                                   0           0.00%           0.00%\nTree Sid                                      0           0.00%           0.00%\nVRRP                                        227           0.02%           0.01%\nWEB Redirect                                107           0.01%          ~0.00%\n-------------------------------------------------------------------------------\nTotal                                 1,001,337         100.00%                \n   Idle                                 865,143          86.39%                \n   Usage                                136,194          13.60%                \nBusiest Core Utilization                136,194          13.60%                \n===============================================================================\n",
+      "expected": {
+        "sample_period_seconds": 1,
+        "tasks": {
+          "BFD": {
+            "cpu_time_usec": 189,
+            "cpu_usage_percent": 0.01,
+            "capacity_usage_percent": 0.01
+          },
+          "BGP": {
+            "cpu_time_usec": 20,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "BGP PE-CE": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "BIER": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "CFLOWD": {
+            "cpu_time_usec": 48,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "Cards & Ports": {
+            "cpu_time_usec": 2311,
+            "cpu_usage_percent": 0.23,
+            "capacity_usage_percent": 0.1
+          },
+          "DHCP Server": {
+            "cpu_time_usec": 11,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "ETH-CFM": {
+            "cpu_time_usec": 244,
+            "cpu_usage_percent": 0.02,
+            "capacity_usage_percent": 0.02
+          },
+          "HQoS Algorithm": {
+            "cpu_time_usec": 102,
+            "cpu_usage_percent": 0.01,
+            "capacity_usage_percent": 0.01
+          },
+          "HQoS Statistics": {
+            "cpu_time_usec": 653,
+            "cpu_usage_percent": 0.06,
+            "capacity_usage_percent": 0.06
+          },
+          "ICC": {
+            "cpu_time_usec": 524,
+            "cpu_usage_percent": 0.05,
+            "capacity_usage_percent": 0.03
+          },
+          "IGMP/MLD": {
+            "cpu_time_usec": 78,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "IMSI Db Appl": {
+            "cpu_time_usec": 128,
+            "cpu_usage_percent": 0.01,
+            "capacity_usage_percent": 0.01
+          },
+          "IOM": {
+            "cpu_time_usec": 37866,
+            "cpu_usage_percent": 3.78,
+            "capacity_usage_percent": 2.15
+          },
+          "IP Stack": {
+            "cpu_time_usec": 3554,
+            "cpu_usage_percent": 0.35,
+            "capacity_usage_percent": 0.22
+          },
+          "IS-IS": {
+            "cpu_time_usec": 298,
+            "cpu_usage_percent": 0.02,
+            "capacity_usage_percent": 0.01
+          },
+          "ISA": {
+            "cpu_time_usec": 1093,
+            "cpu_usage_percent": 0.1,
+            "capacity_usage_percent": 0.03
+          },
+          "LDP": {
+            "cpu_time_usec": 433,
+            "cpu_usage_percent": 0.04,
+            "capacity_usage_percent": 0.02
+          },
+          "Logging": {
+            "cpu_time_usec": 15,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "MBUF": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "MCS": {
+            "cpu_time_usec": 83,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "MPLS/RSVP": {
+            "cpu_time_usec": 1230,
+            "cpu_usage_percent": 0.12,
+            "capacity_usage_percent": 0.05
+          },
+          "MSCP": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "MSDP": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Management": {
+            "cpu_time_usec": 25404,
+            "cpu_usage_percent": 2.53,
+            "capacity_usage_percent": 1.84
+          },
+          "OAM": {
+            "cpu_time_usec": 1759,
+            "cpu_usage_percent": 0.17,
+            "capacity_usage_percent": 0.05
+          },
+          "OSPF": {
+            "cpu_time_usec": 815,
+            "cpu_usage_percent": 0.08,
+            "capacity_usage_percent": 0.02
+          },
+          "OpenFlow": {
+            "cpu_time_usec": 30,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "PIM/L2Mcast": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "PKI": {
+            "cpu_time_usec": 24,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "PTP": {
+            "cpu_time_usec": 8,
+            "cpu_usage_percent": 0.0,
+            "cpu_usage_approximate": true,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          },
+          "RIP": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "RTM/Policies": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Redundancy": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "SIM": {
+            "cpu_time_usec": 4086,
+            "cpu_usage_percent": 0.4,
+            "capacity_usage_percent": 0.39
+          },
+          "SNMP Daemon": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Security": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Services": {
+            "cpu_time_usec": 1246,
+            "cpu_usage_percent": 0.12,
+            "capacity_usage_percent": 0.04
+          },
+          "Stats": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Stats-Extended": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Subscriber Mgmt": {
+            "cpu_time_usec": 834,
+            "cpu_usage_percent": 0.08,
+            "capacity_usage_percent": 0.01
+          },
+          "System": {
+            "cpu_time_usec": 52774,
+            "cpu_usage_percent": 5.27,
+            "capacity_usage_percent": 2.63
+          },
+          "Traffic Eng": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "Tree Sid": {
+            "cpu_time_usec": 0,
+            "cpu_usage_percent": 0.0,
+            "capacity_usage_percent": 0.0
+          },
+          "VRRP": {
+            "cpu_time_usec": 227,
+            "cpu_usage_percent": 0.02,
+            "capacity_usage_percent": 0.01
+          },
+          "WEB Redirect": {
+            "cpu_time_usec": 107,
+            "cpu_usage_percent": 0.01,
+            "capacity_usage_percent": 0.0,
+            "capacity_usage_approximate": true
+          }
+        },
+        "total": {
+          "cpu_time_usec": 1001337,
+          "cpu_usage_percent": 100.0
+        },
+        "idle": {
+          "cpu_time_usec": 865143,
+          "cpu_usage_percent": 86.39
+        },
+        "usage": {
+          "cpu_time_usec": 136194,
+          "cpu_usage_percent": 13.6
+        },
+        "busiest_core_utilization": {
+          "cpu_time_usec": 136194,
+          "cpu_usage_percent": 13.6
+        }
+      }
+    }
+  ]
+}

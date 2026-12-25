@@ -1,0 +1,1074 @@
+{
+  "os": "nokia_sros",
+  "command": "show lag port",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Link aggregation group ID.",
+    "value": {
+      "name": "LagEntry",
+      "fields": {
+        "name": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "lacp_status": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "ports": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "LagPortEntry",
+              "fields": {
+                "admin_state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "act_stdby": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "oper_state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "primary": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "sub_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "forced": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LAGs with active and standby members",
+      "input": "\n===============================================================================\nLag Port States\nLACP Status: e - Enabled, d - Disabled\n===============================================================================\nLag-id Port-id        Adm   Act/     Opr   Primary Sub-group      Forced Prio\n                            Stdby\n-------------------------------------------------------------------------------\n5(d)   1/1/15         up    active   down  yes     1              -      32768\n       1/1/16         up    active   down          2              -      32768\n10(e)  1/1/1          down  active   down  yes     1              -      32768\n11(d)  1/1/2          up    active   down  yes     1              -      32768\n12(d)  1/1/3          up    active   down  yes     1              -      32768\n13(d)  1/1/4          up    active   down  yes     1              -      32768\n14(d)  1/1/5          up    active   down  yes     1              -      32768\n15(d)  1/1/6          up    active   down  yes     1              -      32768\n16(d)  1/1/7          up    active   down  yes     1              -      32768\n17(d)  1/1/8          up    active   down  yes     1              -      32768\n18(d)  1/1/9          up    active   down  yes     1              -      32768\n19(e)  1/1/10         up    active   down  yes     1              -      32768\n20(d)  1/1/12         up    active   down  yes     1              -      32768\n51(d)  1/1/13         up    active   down  yes     1              -      32768\n       1/1/14         up    active   down          1              -      32768\n52(d)  1/1/18         up    active   down  yes     1              -      32768\n53(d)  1/1/19         up    active   down  yes     1              -      32768\n54(d)  1/1/20         down  active   down  yes     1              -      32768\n115(e) 3/2/2          up    active   up    yes     2              -      32768\n       7/2/3          up    standby  down          1              -      32768\n116(e) esat-1/1/6     up    active   up    yes     1              -      32768\n       esat-2/1/6     up    standby  down          2              -      32768\n120(e) 2/1/13         up    active   up    yes     1              -      32768\n       3/1/4          up    standby  down          2              -      32768\n121(e) 3/2/6          up    standby  down  yes     1              -      32768\n       8/1/5          up    active   up            2              -      32768\n122(e) A/6            up    standby  down  yes     1              -      32768\n       B/5            up    active   up            2              -      32768\n===============================================================================\n",
+      "expected": {
+        "5": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/15": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "1/1/16": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "sub_group": "2",
+              "priority": 32768
+            }
+          }
+        },
+        "10": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/1": {
+              "admin_state": "down",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "11": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/2": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "12": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/3": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "13": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/4": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "14": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/5": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "15": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/6": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "16": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/7": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "17": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/8": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "18": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/9": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "19": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/10": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "20": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/12": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "51": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/13": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "1/1/14": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "52": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/18": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "53": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/19": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "54": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/20": {
+              "admin_state": "down",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "115": {
+          "lacp_status": "e",
+          "ports": {
+            "3/2/2": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "2",
+              "priority": 32768
+            },
+            "7/2/3": {
+              "admin_state": "up",
+              "act_stdby": "standby",
+              "oper_state": "down",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          }
+        },
+        "116": {
+          "lacp_status": "e",
+          "ports": {
+            "esat-1/1/6": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "esat-2/1/6": {
+              "admin_state": "up",
+              "act_stdby": "standby",
+              "oper_state": "down",
+              "sub_group": "2",
+              "priority": 32768
+            }
+          }
+        },
+        "120": {
+          "lacp_status": "e",
+          "ports": {
+            "2/1/13": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "3/1/4": {
+              "admin_state": "up",
+              "act_stdby": "standby",
+              "oper_state": "down",
+              "sub_group": "2",
+              "priority": 32768
+            }
+          }
+        },
+        "121": {
+          "lacp_status": "e",
+          "ports": {
+            "3/2/6": {
+              "admin_state": "up",
+              "act_stdby": "standby",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "8/1/5": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "sub_group": "2",
+              "priority": 32768
+            }
+          }
+        },
+        "122": {
+          "lacp_status": "e",
+          "ports": {
+            "A/6": {
+              "admin_state": "up",
+              "act_stdby": "standby",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "B/5": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "sub_group": "2",
+              "priority": 32768
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Named LAGs with connector and multiple member ports",
+      "input": "\n===============================================================================\nLag Port States\nLACP Status: e - Enabled, d - Disabled\n===============================================================================\nName\nId     Port-id         Adm   Act/     Opr   Primary Sub-group     Forced Prio\n                             Stdby\n-------------------------------------------------------------------------------\nlag-1\n1(e)   1/1/1           down  active   down  yes     1             -      32768\nlag-2\n2(e)   1/1/2           up    active   up    yes     1             -      32768\nlag-3\n3(d)   1/1/3           up    active   up    yes     1             -      32768\nlag-4\n4(d)   1/1/4           up    active   up    yes     1             -      32768\nlag-5\n5(d)   1/1/5           up    active   up    yes     1             -      32768\nlag-6\n6(d)   1/1/6           up    active   up    yes     1             -      32768\nlag-7\n7(d)   1/1/7           up    active   up    yes     1             -      32768\nlag-8\n8(d)   1/1/8           up    active   up    yes     1             -      32768\nlag-9\n9(d)   1/1/9           up    active   up    yes     1             -      32768\nlag-10\n10(d)  1/1/10          up    active   up    yes     1             -      32768\nlag-11\n11(e)  1/1/11          up    active   up    yes     1             -      32768\nlag-12\n12(d)  1/1/12          up    active   up    yes     1             -      32768\nlag-13\n13(d)  1/1/13          up    active   up    yes     1             -      32768\nlag-14\n14(d)  1/1/14          up    active   up    yes     1             -      32768\nlag-15\n15(e)  1/1/15          up    active   up    yes     1             -      32768\nlag-16\n16(e)  1/1/16          up    active   up    yes     1             -      32768\nlag-17\n17(d)  1/1/17          up    active   up    yes     1             -      32768\nlag-18\n18(d)  1/1/18          up    active   up    yes     1             -      32768\nlag-19\n19(d)  1/1/19          up    active   up    yes     1             -      32768\nlag-20\n20(e)  1/1/20          up    active   up    yes     1             -      32768\nlag-21\n21(e)  1/1/21          up    active   up    yes     1             -      32768\nlag-22\n22(d)  1/1/22          up    active   up    yes     1             -      32768\nlag-23\n23(d)  1/1/23          up    active   up    yes     1             -      32768\nlag-24\n24(e)  1/1/24          up    active   up    yes     1             -      32768\nlag-25\n25(d)  1/1/25          up    active   up    yes     1             -      32768\nlag-26\n26(d)  1/1/26          up    active   up    yes     1             -      32768\nlag-27\n27(e)  1/1/27          up    active   up    yes     1             -      32768\nlag-28\n28(d)  1/1/28          up    active   up    yes     1             -      32768\nlag-29\n29(d)  1/1/29          up    active   up    yes     1             -      32768\nlag-30\n30(d)  1/1/30          up    active   up    yes     1             -      32768\nlag-31\n31(e)  1/1/31          up    active   up    yes     1             -      32768\nlag-32\n32(d)  1/1/32          up    active   up    yes     1             -      32768\nlag-33\n33(e)  1/1/33          up    active   up    yes     1             -      32768\nlag-34\n34(d)  1/1/34          up    active   up    yes     1             -      32768\nlag-35\n35(d)  1/1/35          up    active   up    yes     1             -      32768\nlag-36\n36(d)  1/1/36          up    active   up    yes     1             -      32768\nlag-37\n37(d)  1/1/37          up    active   up    yes     1             -      32768\nlag-38\n38(d)  1/1/38          up    active   up    yes     1             -      32768\nlag-39\n39(d)  1/1/39          up    active   up    yes     1             -      32768\nlag-40\n40(d)  1/1/40          up    active   up    yes     1             -      32768\nlag-41\n41(d)  1/1/41          up    active   up    yes     1             -      32768\nlag-42\n42(d)  1/1/42          up    active   up    yes     1             -      32768\nlag-49\n49(e)  1/1/c49/1       up    active   up    yes     1             -      32768\nlag-51\n51(e)  1/1/c51/1       up    active   up    yes     1             -      32768\nlag-52\n52(e)  1/1/c52/1       up    active   up    yes     1             -      32768\nlag-64\n64(e)  1/1/45          up    active   up    yes     1             -      32768\n       1/1/46          up    active   up            1             -      32768\n       1/1/47          up    active   up            1             -      32768\n       1/1/48          up    active   up            1             -      32768\n===============================================================================\n",
+      "expected": {
+        "1": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/1": {
+              "admin_state": "down",
+              "act_stdby": "active",
+              "oper_state": "down",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-1"
+        },
+        "2": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/2": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-2"
+        },
+        "3": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/3": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-3"
+        },
+        "4": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/4": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-4"
+        },
+        "5": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/5": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-5"
+        },
+        "6": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/6": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-6"
+        },
+        "7": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/7": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-7"
+        },
+        "8": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/8": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-8"
+        },
+        "9": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/9": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-9"
+        },
+        "10": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/10": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-10"
+        },
+        "11": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/11": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-11"
+        },
+        "12": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/12": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-12"
+        },
+        "13": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/13": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-13"
+        },
+        "14": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/14": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-14"
+        },
+        "15": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/15": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-15"
+        },
+        "16": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/16": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-16"
+        },
+        "17": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/17": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-17"
+        },
+        "18": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/18": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-18"
+        },
+        "19": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/19": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-19"
+        },
+        "20": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/20": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-20"
+        },
+        "21": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/21": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-21"
+        },
+        "22": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/22": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-22"
+        },
+        "23": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/23": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-23"
+        },
+        "24": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/24": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-24"
+        },
+        "25": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/25": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-25"
+        },
+        "26": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/26": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-26"
+        },
+        "27": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/27": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-27"
+        },
+        "28": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/28": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-28"
+        },
+        "29": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/29": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-29"
+        },
+        "30": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/30": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-30"
+        },
+        "31": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/31": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-31"
+        },
+        "32": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/32": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-32"
+        },
+        "33": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/33": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-33"
+        },
+        "34": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/34": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-34"
+        },
+        "35": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/35": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-35"
+        },
+        "36": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/36": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-36"
+        },
+        "37": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/37": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-37"
+        },
+        "38": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/38": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-38"
+        },
+        "39": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/39": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-39"
+        },
+        "40": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/40": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-40"
+        },
+        "41": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/41": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-41"
+        },
+        "42": {
+          "lacp_status": "d",
+          "ports": {
+            "1/1/42": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-42"
+        },
+        "49": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/c49/1": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-49"
+        },
+        "51": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/c51/1": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-51"
+        },
+        "52": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/c52/1": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-52"
+        },
+        "64": {
+          "lacp_status": "e",
+          "ports": {
+            "1/1/45": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "primary": "yes",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "1/1/46": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "1/1/47": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "sub_group": "1",
+              "priority": 32768
+            },
+            "1/1/48": {
+              "admin_state": "up",
+              "act_stdby": "active",
+              "oper_state": "up",
+              "sub_group": "1",
+              "priority": 32768
+            }
+          },
+          "name": "lag-64"
+        }
+      }
+    }
+  ]
+}
