@@ -15,6 +15,10 @@ class CdpNeighborDetailEntryModel(MuninnModel):
 
     device_id: str
     entry_addresses: list[str] | None = None
+    entry_address_scopes: (
+        dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], str] | None
+    ) = None
+    peer_source_mac: str | None = None
     platform: str | None = None
     capabilities: str | None = None
     port_id: str

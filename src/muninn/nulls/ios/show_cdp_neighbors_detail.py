@@ -13,6 +13,10 @@ class CdpNeighborDetailEntryWithNulls(TypedDict):
 
     device_id: str
     entry_addresses: list[str] | None
+    entry_address_scopes: (
+        dict[Annotated[str, SchemaDoc(text="Neighbor's IP address.")], str] | None
+    )
+    peer_source_mac: str | None
     platform: str | None
     capabilities: str | None
     port_id: str

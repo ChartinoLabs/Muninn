@@ -65,7 +65,7 @@ class LldpMedInfoWithNulls(TypedDict):
 class LldpNeighborDetailEntryWithNulls(TypedDict):
     """Schema for a single LLDP neighbor detail entry."""
 
-    chassis_id: str
+    chassis_id: str | None
     port_id: str
     port_description: str | None
     system_name: str | None
@@ -111,7 +111,12 @@ class ShowLldpNeighborsDetailResultWithNulls(TypedDict):
             ),
         ],
         dict[
-            Annotated[str, SchemaDoc(text="Neighbor's chassis ID.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Neighbor chassis ID or peer source MAC when the ID is absent."
+                ),
+            ],
             dict[
                 Annotated[str, SchemaDoc(text="Neighbor's port the link connects to.")],
                 LldpNeighborDetailEntryWithNulls,
