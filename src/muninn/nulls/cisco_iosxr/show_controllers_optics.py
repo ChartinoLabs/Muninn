@@ -26,13 +26,15 @@ class LaneWithNulls(TypedDict):
     output_frequency: str | None
 
 
-class ShowControllersOpticsResultWithNulls(TypedDict):
+class DiagnosticsWithNulls(TypedDict):
     """Single-port optical diagnostics."""
 
-    port: str | None
+    optics_present: bool | None
     controller_state: str | None
     transport_admin_state: str | None
     laser_state: str | None
+    loopback_host: str | None
+    loopback_media: str | None
     host_squelch_status: str | None
     media_linkdown_prefec_degrade: str | None
     led_state: str | None
@@ -66,3 +68,52 @@ class ShowControllersOpticsResultWithNulls(TypedDict):
     )
     band: str | None
     msa_itu_channel: int | None
+
+
+class ShowControllersOpticsResultWithNulls(TypedDict):
+    """Optical diagnostics for a single port or by port in wildcard output."""
+
+    optics_present: bool | None
+    controller_state: str | None
+    transport_admin_state: str | None
+    laser_state: str | None
+    loopback_host: str | None
+    loopback_media: str | None
+    host_squelch_status: str | None
+    media_linkdown_prefec_degrade: str | None
+    led_state: str | None
+    fec_state: str | None
+    power_mode: str | None
+    dom_data_status: str | None
+    last_link_flapped: str | None
+    optics_type: str | None
+    performance_monitoring: str | None
+    detected_alarms: list[str] | None
+    detected_los_lol_fault: str | None
+    alarm_statistics: dict[Annotated[str, SchemaDoc(text="Alarm name.")], int] | None
+    polarization_supported: bool | None
+    thresholds: (
+        dict[
+            Annotated[str, SchemaDoc(text="Threshold parameter and unit.")],
+            LimitsWithNulls,
+        ]
+        | None
+    )
+    measurements: (
+        dict[Annotated[str, SchemaDoc(text="Measurement name and unit.")], float] | None
+    )
+    lanes: (
+        dict[Annotated[str, SchemaDoc(text="Optical lane number.")], LaneWithNulls]
+        | None
+    )
+    vendor: (
+        dict[Annotated[str, SchemaDoc(text="Vendor information field name.")], str]
+        | None
+    )
+    band: str | None
+    msa_itu_channel: int | None
+    port: str | None
+    ports: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], DiagnosticsWithNulls]
+        | None
+    )
