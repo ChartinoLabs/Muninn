@@ -1,0 +1,95 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip igmp groups [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpIgmpGroupsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "MembershipVrf",
+            "fields": {
+              "total_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast group address.",
+                  "value": {
+                    "name": "Group",
+                    "fields": {
+                      "interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "name": "Membership",
+                            "fields": {
+                              "type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "uptime": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "expires": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_reporter": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "sources": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Source IP address.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Interface name.",
+                            "value": {
+                              "type": "ref",
+                              "name": "Membership"
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

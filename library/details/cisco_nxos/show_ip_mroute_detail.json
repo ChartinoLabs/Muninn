@@ -1,0 +1,230 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip mroute detail",
+  "schema": {
+    "name": "ShowIpMrouteDetailResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "DetailVrf",
+            "fields": {
+              "total_routes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "routes_by_type": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Route type, such as (*,G) or (S,G).",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source prefix or * for all sources.",
+                    "value": {
+                      "name": "RouteDetail",
+                      "fields": {
+                        "uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "incoming_interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "incoming_interface_flags": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interfaces": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Interface name.",
+                            "value": {
+                              "name": "OutgoingInterface",
+                              "fields": {
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "protocols": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "flag": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface_flag": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mode": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "protocols": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Multicast routing protocol name.",
+                            "value": "int"
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "data_created": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "packets": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "bit_rate_bps": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "flow_status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "incoming_interface_uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active flow with protocol counts and outgoing interfaces",
+      "input": "IP Multicast Routing Table for VRF \"default\"\n\nTotal number of routes: 701\nTotal number of (*,G) routes: 0\nTotal number of (S,G) routes: 700\nTotal number of (*,G-prefix) routes: 1\n\n(192.205.38.2/32, 224.1.24.0/32), uptime: 13:03:24, nbm(5) pim(0) ip(0)\n  Data Created: No\n  Stats: 3122/159222 [Packets/Bytes], 27.200  bps\n  Stats: Active Flow\n  Incoming interface: Ethernet1/51, uptime: 13:03:24, internal\n  Outgoing interface list: (count: 5)\n    Ethernet1/39, uptime: 13:03:24, nbm\n    Ethernet1/40, uptime: 13:03:24, nbm\n    Ethernet1/38, uptime: 13:03:24, nbm\n    Ethernet1/37, uptime: 13:03:24, nbm\n    Ethernet1/36, uptime: 13:03:24, nbm\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "total_routes": 701,
+            "routes_by_type": {
+              "(*,G)": 0,
+              "(S,G)": 700,
+              "(*,G-prefix)": 1
+            },
+            "routes": {
+              "224.1.24.0/32": {
+                "192.205.38.2/32": {
+                  "protocols": {
+                    "nbm": 5,
+                    "pim": 0,
+                    "ip": 0
+                  },
+                  "uptime": "13:03:24",
+                  "data_created": "No",
+                  "packets": 3122,
+                  "bytes": 159222,
+                  "bit_rate_bps": 27.2,
+                  "flow_status": "Active Flow",
+                  "incoming_interface": "Ethernet1/51",
+                  "incoming_interface_uptime": "13:03:24",
+                  "incoming_interface_flags": "internal",
+                  "outgoing_interface_count": 5,
+                  "outgoing_interfaces": {
+                    "Ethernet1/39": {
+                      "protocols": [
+                        "nbm"
+                      ],
+                      "uptime": "13:03:24"
+                    },
+                    "Ethernet1/40": {
+                      "protocols": [
+                        "nbm"
+                      ],
+                      "uptime": "13:03:24"
+                    },
+                    "Ethernet1/38": {
+                      "protocols": [
+                        "nbm"
+                      ],
+                      "uptime": "13:03:24"
+                    },
+                    "Ethernet1/37": {
+                      "protocols": [
+                        "nbm"
+                      ],
+                      "uptime": "13:03:24"
+                    },
+                    "Ethernet1/36": {
+                      "protocols": [
+                        "nbm"
+                      ],
+                      "uptime": "13:03:24"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

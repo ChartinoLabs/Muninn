@@ -1,0 +1,369 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip igmp snooping",
+  "schema": {
+    "name": "ShowIpIgmpSnoopingResult",
+    "fields": {
+      "global_settings": {
+        "type": {
+          "name": "GlobalSettings",
+          "fields": {
+            "igmp_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "optimised_multicast_flood": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "igmpv1_v2_report_suppression": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "igmpv3_report_suppression": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "link_local_groups_suppression": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "vpc_multicast_optimization": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanSettings",
+            "fields": {
+              "igmp_snooping": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "optimised_multicast_flood": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "igmpv1_v2_report_suppression": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "igmpv3_report_suppression": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_local_groups_suppression": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lookup_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "querier": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "querier_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "querier_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "querier_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "querier_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "querier_last_member_query_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "querier_robustness": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "switch_querier": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "switch_querier_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "switch_querier_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "igmp_explicit_tracking": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "igmpv3_explicit_tracking": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "igmpv2_fast_leave": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "router_port_detection": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "router_port_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "group_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vpc_function": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_ports": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "report_flooding": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "report_flooding_interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "use_group_address_for_proxy_leaves": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global snooping settings and a VLAN querier",
+      "input": "\nN95_1# show ip igmp snooping\nGlobal IGMP Snooping Information:\n  IGMP Snooping enabled\n  IGMPv1/v2 Report Suppression enabled\n  IGMPv3 Report Suppression disabled\n  Link Local Groups Suppression enabled\n  VPC Multicast optimization disabled\n\nIGMP Snooping information for vlan 1\n  IGMP snooping enabled\n  Lookup mode: IP\n  IGMP querier none\n  Switch-querier disabled\n  IGMP Explicit tracking enabled\n  IGMPv2 Fast leave disabled\n  IGMPv1/v2 Report suppression enabled\n  IGMPv3 Report suppression disabled\n  Link Local Groups suppression enabled\n  Router port detection using PIM Hellos, IGMP Queries\n  Number of router-ports: 1\n  Number of groups: 0\n  VLAN vPC function enabled\n  Active ports:\n    Po20        Po30\n  Report Flooding: Disabled\n  Interfaces for Report Flooding: n/a\n  Use Group Address for Proxy Leaves: no\n\nIGMP Snooping information for vlan 100\n  IGMP snooping enabled\n  Lookup mode: IP\n  IGMP querier present, address: 10.51.1.1, version: 2, i/f Vlan100\n  Querier interval: 125 secs\n  Querier last member query interval: 1 secs\n  Querier robustness: 2\n  Switch-querier disabled\n  IGMP Explicit tracking enabled\n  IGMPv2 Fast leave disabled\n  IGMPv1/v2 Report suppression enabled\n  IGMPv3 Report suppression disabled\n  Link Local Groups suppression enabled\n  Router port detection using PIM Hellos, IGMP Queries\n  Number of router-ports: 2\n  Number of groups: 0\n  VLAN vPC function enabled\n  Active ports:\n    Po20        Po30\n  Report Flooding: Disabled\n  Interfaces for Report Flooding: n/a\n  Use Group Address for Proxy Leaves: no\n\nIGMP Snooping information for vlan 101\n  IGMP snooping enabled\n  Lookup mode: IP\n  IGMP querier none\n  Switch-querier disabled\n  IGMP Explicit tracking enabled\n  IGMPv2 Fast leave disabled\n  IGMPv1/v2 Report suppression enabled\n  IGMPv3 Report suppression disabled\n  Link Local Groups suppression enabled\n  Router port detection using PIM Hellos, IGMP Queries\n  Number of router-ports: 1\n  Number of groups: 0\n  VLAN vPC function enabled\n  Active ports:\n    Po20        Po30\n  Report Flooding: Disabled\n  Interfaces for Report Flooding: n/a\n  Use Group Address for Proxy Leaves: no\n\n\n",
+      "expected": {
+        "global_settings": {
+          "igmp_snooping": "enabled",
+          "igmpv1_v2_report_suppression": "enabled",
+          "igmpv3_report_suppression": "disabled",
+          "link_local_groups_suppression": "enabled",
+          "vpc_multicast_optimization": "disabled"
+        },
+        "vlans": {
+          "1": {
+            "igmp_snooping": "enabled",
+            "lookup_mode": "IP",
+            "switch_querier": "disabled",
+            "igmp_explicit_tracking": "enabled",
+            "igmpv2_fast_leave": "disabled",
+            "igmpv1_v2_report_suppression": "enabled",
+            "igmpv3_report_suppression": "disabled",
+            "link_local_groups_suppression": "enabled",
+            "router_port_detection": [
+              "PIM Hellos",
+              "IGMP Queries"
+            ],
+            "router_port_count": 1,
+            "group_count": 0,
+            "vpc_function": "enabled",
+            "active_ports": [
+              "Port-channel20",
+              "Port-channel30"
+            ],
+            "report_flooding": "Disabled",
+            "use_group_address_for_proxy_leaves": "no"
+          },
+          "100": {
+            "igmp_snooping": "enabled",
+            "lookup_mode": "IP",
+            "querier": "present",
+            "querier_address": "10.51.1.1",
+            "querier_version": 2,
+            "querier_interface": "Vlan100",
+            "querier_interval_seconds": 125,
+            "querier_last_member_query_interval_seconds": 1,
+            "querier_robustness": 2,
+            "switch_querier": "disabled",
+            "igmp_explicit_tracking": "enabled",
+            "igmpv2_fast_leave": "disabled",
+            "igmpv1_v2_report_suppression": "enabled",
+            "igmpv3_report_suppression": "disabled",
+            "link_local_groups_suppression": "enabled",
+            "router_port_detection": [
+              "PIM Hellos",
+              "IGMP Queries"
+            ],
+            "router_port_count": 2,
+            "group_count": 0,
+            "vpc_function": "enabled",
+            "active_ports": [
+              "Port-channel20",
+              "Port-channel30"
+            ],
+            "report_flooding": "Disabled",
+            "use_group_address_for_proxy_leaves": "no"
+          },
+          "101": {
+            "igmp_snooping": "enabled",
+            "lookup_mode": "IP",
+            "switch_querier": "disabled",
+            "igmp_explicit_tracking": "enabled",
+            "igmpv2_fast_leave": "disabled",
+            "igmpv1_v2_report_suppression": "enabled",
+            "igmpv3_report_suppression": "disabled",
+            "link_local_groups_suppression": "enabled",
+            "router_port_detection": [
+              "PIM Hellos",
+              "IGMP Queries"
+            ],
+            "router_port_count": 1,
+            "group_count": 0,
+            "vpc_function": "enabled",
+            "active_ports": [
+              "Port-channel20",
+              "Port-channel30"
+            ],
+            "report_flooding": "Disabled",
+            "use_group_address_for_proxy_leaves": "no"
+          }
+        }
+      }
+    },
+    {
+      "name": "Optimised multicast flooding and a running switch querier with masked addresses",
+      "input": "# show ip igmp snooping\n\nGlobal IGMP Snooping Information:\n  IGMP Snooping enabled\n  Optimised Multicast Flood (OMF) enabled\n  IGMPv1/v2 Report Suppression enabled\n  IGMPv3 Report Suppression disabled\n  Link Local Groups Suppression enabled\n\nIGMP Snooping information for vlan 1\n  IGMP snooping enabled\n  Lookup mode: IP\n  Optimised Multicast Flood (OMF) enabled\n  IGMP querier none\n  Switch-querier disabled\n  IGMPv3 Explicit tracking enabled\n  IGMPv2 Fast leave disabled\n  IGMPv1/v2 Report suppression enabled\n  IGMPv3 Report suppression disabled\n  Link Local Groups suppression enabled\n  Router port detection using PIM Hellos, IGMP Queries\n  Number of router-ports: 1\n  Number of groups: 0\n  VLAN vPC function enabled\n  Active ports:\n    Po700       Po858   \n  Report Flooding: Disabled\n  Interfaces for Report Flooding: n/a \n  Use Group Address for Proxy Leaves: no\n\nIGMP Snooping information for vlan 2141\n  IGMP snooping enabled\n  Lookup mode: IP\n  Optimised Multicast Flood (OMF) enabled\n  IGMP querier present, address: XXX.XXX.XXX.XXX, version: 3\n  Querier interval: 125 secs\n  Querier last member query interval: 1 secs\n  Querier robustness: 2\n  Switch-querier enabled, address XXX.XXX.XXX.XXX, currently running\n  IGMPv3 Explicit tracking enabled\n  IGMPv2 Fast leave disabled\n  IGMPv1/v2 Report suppression enabled\n  IGMPv3 Report suppression disabled\n  Link Local Groups suppression enabled\n  Router port detection using PIM Hellos, IGMP Queries\n  Number of router-ports: 1\n  Number of groups: 0\n  VLAN vPC function enabled\n  Active ports:\n    Po700       Po702   Po858   \n  Report Flooding: Disabled\n  Interfaces for Report Flooding: n/a \n  Use Group Address for Proxy Leaves: no",
+      "expected": {
+        "global_settings": {
+          "igmp_snooping": "enabled",
+          "optimised_multicast_flood": "enabled",
+          "igmpv1_v2_report_suppression": "enabled",
+          "igmpv3_report_suppression": "disabled",
+          "link_local_groups_suppression": "enabled"
+        },
+        "vlans": {
+          "1": {
+            "igmp_snooping": "enabled",
+            "lookup_mode": "IP",
+            "optimised_multicast_flood": "enabled",
+            "switch_querier": "disabled",
+            "igmpv3_explicit_tracking": "enabled",
+            "igmpv2_fast_leave": "disabled",
+            "igmpv1_v2_report_suppression": "enabled",
+            "igmpv3_report_suppression": "disabled",
+            "link_local_groups_suppression": "enabled",
+            "router_port_detection": [
+              "PIM Hellos",
+              "IGMP Queries"
+            ],
+            "router_port_count": 1,
+            "group_count": 0,
+            "vpc_function": "enabled",
+            "active_ports": [
+              "Port-channel700",
+              "Port-channel858"
+            ],
+            "report_flooding": "Disabled",
+            "use_group_address_for_proxy_leaves": "no"
+          },
+          "2141": {
+            "igmp_snooping": "enabled",
+            "lookup_mode": "IP",
+            "optimised_multicast_flood": "enabled",
+            "querier": "present",
+            "querier_version": 3,
+            "querier_interval_seconds": 125,
+            "querier_last_member_query_interval_seconds": 1,
+            "querier_robustness": 2,
+            "switch_querier": "enabled",
+            "switch_querier_status": "running",
+            "igmpv3_explicit_tracking": "enabled",
+            "igmpv2_fast_leave": "disabled",
+            "igmpv1_v2_report_suppression": "enabled",
+            "igmpv3_report_suppression": "disabled",
+            "link_local_groups_suppression": "enabled",
+            "router_port_detection": [
+              "PIM Hellos",
+              "IGMP Queries"
+            ],
+            "router_port_count": 1,
+            "group_count": 0,
+            "vpc_function": "enabled",
+            "active_ports": [
+              "Port-channel700",
+              "Port-channel702",
+              "Port-channel858"
+            ],
+            "report_flooding": "Disabled",
+            "use_group_address_for_proxy_leaves": "no"
+          }
+        }
+      }
+    }
+  ]
+}

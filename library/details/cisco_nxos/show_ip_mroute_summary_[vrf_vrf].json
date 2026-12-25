@@ -1,0 +1,137 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip mroute summary [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpMrouteSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Summary",
+            "fields": {
+              "total_routes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "routes_by_type": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Route type, such as (*,G) or (S,G).",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "route_statistics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rough_average_sources_per_group": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "GroupStats",
+                    "fields": {
+                      "source_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sources": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Source address or (*,G) for the shared tree.",
+                          "value": {
+                            "name": "SourceStats",
+                            "fields": {
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "aps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bit_rate_bps": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "bit_rate_kbps": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "bit_rate_mbps": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "bit_rate_gbps": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "bit_rate_tbps": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              },
+                              "oifs": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

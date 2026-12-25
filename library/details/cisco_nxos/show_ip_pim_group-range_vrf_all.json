@@ -1,0 +1,90 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip pim group-range vrf all",
+  "schema": {
+    "name": "ShowIpPimGroupRangeVrfAllResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "PimVrf",
+            "fields": {
+              "ranges": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "Range",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mode": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rp_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "shared_tree_range": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "origin": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Source-specific group ranges in multiple VRFs",
+      "input": "PIM Group-Range Configuration for VRF \"default\"\nGroup-range        Action Mode  RP-address      Shrd-tree-range   Origin\n224.0.0.0/8        Accept SSM   -               -                 Local\n\nPIM Group-Range Configuration for VRF \"red\"\nGroup-range        Action Mode  RP-address      Shrd-tree-range   Origin\n224.0.0.0/8        Accept SSM   -               -                 Local\n\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "ranges": {
+              "224.0.0.0/8": {
+                "action": "Accept",
+                "mode": "SSM",
+                "origin": "Local"
+              }
+            }
+          },
+          "red": {
+            "ranges": {
+              "224.0.0.0/8": {
+                "action": "Accept",
+                "mode": "SSM",
+                "origin": "Local"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip pim rp",
+  "schema": {
+    "name": "ShowIpPimRpResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "PimVrf",
+            "fields": {
+              "bsr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auto_rp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bsr_rp_candidate_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bsr_rp_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auto_rp_announce_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auto_rp_discovery_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rps": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Rendezvous point address.",
+                  "value": {
+                    "name": "RendezvousPoint",
+                    "fields": {
+                      "rp_value": {
+                        "type": "int",
+                        "required": false,
+                        "description": "Unlabeled number in parentheses after the RP address."
+                      },
+                      "uptime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rp_source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "null_register_packing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "group_ranges": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local PIM rendezvous point and group range",
+      "input": "PIM RP Status Information for VRF \"default\"\nBSR disabled\nAuto-RP disabled\nBSR RP Candidate policy: None\nBSR RP policy: None\nAuto-RP Announce policy: None\nAuto-RP Discovery policy: None\n\nRP: 22.22.22.22, (0),\nuptime: 00:29:22 priority: 255,\nRP-source: (local), Null-Register Packing disabled\n\ngroup ranges:\n225.0.0.0/8",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "bsr": "disabled",
+            "auto_rp": "disabled",
+            "rps": {
+              "22.22.22.22": {
+                "rp_value": 0,
+                "uptime": "00:29:22",
+                "priority": 255,
+                "rp_source": "(local)",
+                "null_register_packing": "disabled",
+                "group_ranges": [
+                  "225.0.0.0/8"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

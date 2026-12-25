@@ -1,0 +1,189 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip mroutes vrf all",
+  "schema": {
+    "name": "ShowIpMrouteVrfAllResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "RouteTable",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source prefix or * for all sources.",
+                    "value": {
+                      "name": "Route",
+                      "fields": {
+                        "uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "incoming_interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "incoming_interface_flags": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interfaces": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Interface name.",
+                            "value": {
+                              "name": "OutgoingInterface",
+                              "fields": {
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "protocols": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "flag": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface_flag": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mode": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "protocols": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "rpf_neighbor": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "router_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Shared and source trees for the same multicast prefix",
+      "input": "IP Multicast Routing Table for VRF \"default\"\n\n(*, 225.1.0.1/32), uptime: 2w3d, igmp ip pim\n  Incoming interface: Ethernet1/1, RPF nbr: 10.1.1.1\n  Outgoing interface list: (count: 1)\n    Ethernet1/3, uptime: 2w3d, igmp\n\n\n(10.1.13.10/32, 225.1.0.1/32), uptime: 06:33:34, ip mrib pim\n  Incoming interface: Ethernet1/1, RPF nbr: 10.1.1.1\n  Outgoing interface list: (count: 1)\n    Ethernet1/3, uptime: 06:33:34, mrib\n\n\n(*, 232.0.0.0/8), uptime: 2w3d, pim ip\n  Incoming interface: Null, RPF nbr: 0.0.0.0\n  Outgoing interface list: (count: 0)\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "routes": {
+              "225.1.0.1/32": {
+                "*": {
+                  "protocols": [
+                    "igmp",
+                    "ip",
+                    "pim"
+                  ],
+                  "uptime": "2w3d",
+                  "incoming_interface": "Ethernet1/1",
+                  "rpf_neighbor": "10.1.1.1",
+                  "outgoing_interface_count": 1,
+                  "outgoing_interfaces": {
+                    "Ethernet1/3": {
+                      "protocols": [
+                        "igmp"
+                      ],
+                      "uptime": "2w3d"
+                    }
+                  }
+                },
+                "10.1.13.10/32": {
+                  "protocols": [
+                    "ip",
+                    "mrib",
+                    "pim"
+                  ],
+                  "uptime": "06:33:34",
+                  "incoming_interface": "Ethernet1/1",
+                  "rpf_neighbor": "10.1.1.1",
+                  "outgoing_interface_count": 1,
+                  "outgoing_interfaces": {
+                    "Ethernet1/3": {
+                      "protocols": [
+                        "mrib"
+                      ],
+                      "uptime": "06:33:34"
+                    }
+                  }
+                }
+              },
+              "232.0.0.0/8": {
+                "*": {
+                  "protocols": [
+                    "pim",
+                    "ip"
+                  ],
+                  "uptime": "2w3d",
+                  "incoming_interface": "Null",
+                  "rpf_neighbor": "0.0.0.0",
+                  "outgoing_interface_count": 0,
+                  "outgoing_interfaces": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

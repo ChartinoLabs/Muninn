@@ -1,0 +1,167 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip msdp summary vrf all",
+  "schema": {
+    "name": "ShowIpMsdpSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Summary",
+            "fields": {
+              "local_asn": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "originator_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "configured_peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "established_peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "shutdown_peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "Peer",
+                    "fields": {
+                      "peer_asn": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "connection_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "uptime_downtime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_message_received": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sg_received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Same MSDP peer address in different VRFs",
+      "input": "\nN95_2_R2# show ip msdp summary vrf all\nMSDP Peer Status Summary for VRF \"default\"\nLocal ASN: 0, originator-id: 10.16.2.2\n\nNumber of configured peers:  1\nNumber of established peers: 1\nNumber of shutdown peers:    0\n\nPeer            Peer        Connection      Uptime/   Last msg  (S,G)s\nAddress         ASN         State           Downtime  Received  Received\n10.144.6.6         0           Established     05:46:19  00:00:51  1\n\nMSDP Peer Status Summary for VRF \"VRF1\"\nLocal ASN: 0, originator-id: 10.16.2.2\n\nNumber of configured peers:  1\nNumber of established peers: 1\nNumber of shutdown peers:    0\n\nPeer            Peer        Connection      Uptime/   Last msg  (S,G)s\nAddress         ASN         State           Downtime  Received  Received\n10.144.6.6         0           Established     05:46:18  00:00:55  0\n\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "local_asn": "0",
+            "originator_id": "10.16.2.2",
+            "configured_peers": 1,
+            "established_peers": 1,
+            "shutdown_peers": 0,
+            "peers": {
+              "10.144.6.6": {
+                "peer_asn": "0",
+                "connection_state": "Established",
+                "uptime_downtime": "05:46:19",
+                "last_message_received": "00:00:51",
+                "sg_received": 1
+              }
+            }
+          },
+          "VRF1": {
+            "local_asn": "0",
+            "originator_id": "10.16.2.2",
+            "configured_peers": 1,
+            "established_peers": 1,
+            "shutdown_peers": 0,
+            "peers": {
+              "10.144.6.6": {
+                "peer_asn": "0",
+                "connection_state": "Established",
+                "uptime_downtime": "05:46:18",
+                "last_message_received": "00:00:55",
+                "sg_received": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple established MSDP peers with fractional last message times",
+      "input": "MSDP Peer Status Summary for VRF \"default\"\nLocal ASN: 64520, originator-id: 10.10.100.10\n\nNumber of configured peers:  3\nNumber of established peers: 3\nNumber of shutdown peers:    0\n\nPeer            Peer        Connection      Uptime/   Last msg  (S,G)s\nAddress         ASN         State           Downtime  Received  Received\n10.1.2.3        64513       Established     1w4d      0.487184  4195\n10.1.2.4        64513       Established     1w4d      0.485689  3763\n10.1.2.5        64517       Established     1w4d      0.487786  0\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "local_asn": "64520",
+            "originator_id": "10.10.100.10",
+            "configured_peers": 3,
+            "established_peers": 3,
+            "shutdown_peers": 0,
+            "peers": {
+              "10.1.2.3": {
+                "peer_asn": "64513",
+                "connection_state": "Established",
+                "uptime_downtime": "1w4d",
+                "last_message_received": "0.487184",
+                "sg_received": 4195
+              },
+              "10.1.2.4": {
+                "peer_asn": "64513",
+                "connection_state": "Established",
+                "uptime_downtime": "1w4d",
+                "last_message_received": "0.485689",
+                "sg_received": 3763
+              },
+              "10.1.2.5": {
+                "peer_asn": "64517",
+                "connection_state": "Established",
+                "uptime_downtime": "1w4d",
+                "last_message_received": "0.487786",
+                "sg_received": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

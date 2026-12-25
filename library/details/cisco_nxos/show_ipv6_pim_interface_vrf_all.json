@@ -1,0 +1,487 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 pim interface vrf all",
+  "schema": {
+    "name": "ShowIpv6PimInterfaceResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "PimVrf",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "PimInterface",
+                    "fields": {
+                      "protocol_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "link_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "admin_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv6_addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "dr": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dr_priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hello_interval_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "configured_hello_interval_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hello_sent_in": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_holdtime_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "configured_dr_priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "border_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "gen_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "hello_md5_ah_authentication": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "join_prune_inbound_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "join_prune_outbound_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "passive_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auto_enabled": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_enabled": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "statistics_last_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "statistics": {
+                        "type": {
+                          "name": "Statistics",
+                          "fields": {
+                            "general": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Message type as printed in the statistics section.",
+                                "value": {
+                                  "name": "Traffic",
+                                  "fields": {
+                                    "sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "received": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "errors": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Error or vPC counter name.",
+                                "value": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Protocol version or paired error category.",
+                                      "value": "int"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PIM6 interfaces with multiple addresses and configured policies",
+      "input": "\nR1#show ipv6 pim interface vrf all\nPIM6 Interface Status for VRF \"default\"\nEthernet2/1, Interface status: protocol-up/link-up/admin-up\n  IPv6 address:\n    2001:db8:1:5::1/64 [VALID]\n  PIM6 DR: fe80::5054:ff:fe89:740c, DR's priority: 1\n  PIM6 neighbor count: 0\n  PIM6 hello interval: 30 secs, next hello sent in: 00:00:13\n  PIM6 neighbor holdtime: 105 secs\n  PIM6 configured DR priority: 1\n  PIM6 border interface: no\n  PIM6 GenID sent in Hellos: 0x25f72e3c\n  PIM6 Hello MD5-AH Authentication: disabled\n  PIM6 Neighbor policy: none configured\n  PIM6 Join-Prune inbound policy: none configured\n  PIM6 Join-Prune outbound policy: none configured\n  PIM passive interface: no\n  PIM Auto Enabled: no\n  PIM6 BFD enabled: no\n  PIM6 Interface Statistics, last reset: never\n    General (sent/received):\n      Hellos: 240/0, JPs: 0/0, Asserts: 0/0\n      Grafts: 0/0, Graft-Acks: 0/0\n      DF-Offers: 0/0, DF-Winners: 0/0, DF-Backoffs: 0/0, DF-Passes: 0/0\n    Errors:\n      Checksum errors: 0, Invalid packet types/DF subtypes: 0/0\n      Authentication failed: 0\n      Packet length errors: 0, Bad version packets: 0, Packets from self: 0\n      Packets from non-neighbors: 0\n      Packets received on passiveinterface: 0\n      JPs received on RPF-interface: 0\n      (*,G) Joins received with no/wrong RP: 0/0\n      (*,G)/(S,G) JPs received for SSM/Bidir groups: 0/0\n      JPs filtered by inbound policy: 0\n      JPs filtered by outbound policy: 0\nEthernet2/5, Interface status: protocol-up/link-up/admin-up\n  IPv6 address:\n    2001:db8:1:2::1/64 [VALID]\n    2001:db8:1:2::2/64 [VALID]\n  PIM6 DR: fe80::5054:ff:fe89:740c, DR's priority: 1\n  PIM6 neighbor count: 0\n  PIM6 hello interval: 30 secs, next hello sent in: 00:00:07\n  PIM6 neighbor holdtime: 105 secs\n  PIM6 configured DR priority: 1\n  PIM6 border interface: no\n  PIM6 GenID sent in Hellos: 0x30a2ad71\n  PIM6 Hello MD5-AH Authentication: disabled\n  PIM6 Neighbor policy: none configured\n  PIM6 Join-Prune inbound policy: none configured\n  PIM6 Join-Prune outbound policy: none configured\n  PIM passive interface: no\n  PIM Auto Enabled: no\n  PIM6 BFD enabled: no\n  PIM6 Interface Statistics, last reset: never\n    General (sent/received):\n      Hellos: 489/0, JPs: 0/0, Asserts: 0/0\n      Grafts: 0/0, Graft-Acks: 0/0\n      DF-Offers: 0/0, DF-Winners: 0/0, DF-Backoffs: 0/0, DF-Passes: 0/0\n    Errors:\n      Checksum errors: 0, Invalid packet types/DF subtypes: 0/0\n      Authentication failed: 0\n      Packet length errors: 0, Bad version packets: 0, Packets from self: 0\n      Packets from non-neighbors: 0\n      Packets received on passiveinterface: 0\n      JPs received on RPF-interface: 0\n      (*,G) Joins received with no/wrong RP: 0/0\n      (*,G)/(S,G) JPs received for SSM/Bidir groups: 0/0\n      JPs filtered by inbound policy: 0\n      JPs filtered by outbound policy: 0\n\nPIM6 Interface Status for VRF \"VRF1\"\nEthernet2/2, Interface status: protocol-up/link-up/admin-up\n  IPv6 address:\n    2001:db8:11:33::11/64 [VALID]\n  PIM6 DR: fe80::5054:ff:fe89:740c, DR's priority: 166\n  PIM6 neighbor count: 1\n  PIM6 hello interval: 67 secs (configured 66666 ms), next hello sent in: 00:00:34\n  PIM6 neighbor holdtime: 236 secs\n  PIM6 configured DR priority: 166\n  PIM6 border interface: yes\n  PIM6 GenID sent in Hellos: 0x08f0f420\n  PIM6 Hello MD5-AH Authentication: disabled\n  PIM6 Neighbor policy: v6neighbor-policy\n  PIM6 Join-Prune inbound policy: v6jp-policy\n  PIM6 Join-Prune outbound policy: v6jp-policy\n  PIM passive interface: no\n  PIM Auto Enabled: no\n  PIM6 BFD enabled: no\n  PIM6 Interface Statistics, last reset: never\n    General (sent/received):\n      Hellos: 274/477, JPs: 0/0, Asserts: 0/0\n      Grafts: 0/0, Graft-Acks: 0/0\n      DF-Offers: 0/0, DF-Winners: 0/0, DF-Backoffs: 0/0, DF-Passes: 0/0\n    Errors:\n      Checksum errors: 0, Invalid packet types/DF subtypes: 0/0\n      Authentication failed: 0\n      Packet length errors: 0, Bad version packets: 0, Packets from self: 0\n      Packets from non-neighbors: 0\n      Packets received on passiveinterface: 0\n      JPs received on RPF-interface: 0\n      (*,G) Joins received with no/wrong RP: 0/0\n      (*,G)/(S,G) JPs received for SSM/Bidir groups: 0/0\n      JPs filtered by inbound policy: 0\n      JPs filtered by outbound policy: 0\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "interfaces": {
+              "Ethernet2/1": {
+                "protocol_status": "up",
+                "link_status": "up",
+                "admin_status": "up",
+                "ipv6_addresses": {
+                  "2001:db8:1:5::1/64": "VALID"
+                },
+                "dr": "fe80::5054:ff:fe89:740c",
+                "dr_priority": 1,
+                "neighbor_count": 0,
+                "hello_interval_seconds": 30,
+                "next_hello_sent_in": "00:00:13",
+                "neighbor_holdtime_seconds": 105,
+                "configured_dr_priority": 1,
+                "border_interface": "no",
+                "gen_id": "0x25f72e3c",
+                "hello_md5_ah_authentication": "disabled",
+                "passive_interface": "no",
+                "auto_enabled": "no",
+                "bfd_enabled": "no",
+                "statistics_last_reset": "never",
+                "statistics": {
+                  "general": {
+                    "Hellos": {
+                      "sent": 240,
+                      "received": 0
+                    },
+                    "JPs": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Asserts": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Grafts": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Graft-Acks": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Offers": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Winners": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Backoffs": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Passes": {
+                      "sent": 0,
+                      "received": 0
+                    }
+                  },
+                  "errors": {
+                    "Checksum errors": 0,
+                    "Invalid packet types/DF subtypes": {
+                      "Invalid packet types": 0,
+                      "DF subtypes": 0
+                    },
+                    "Authentication failed": 0,
+                    "Packet length errors": 0,
+                    "Bad version packets": 0,
+                    "Packets from self": 0,
+                    "Packets from non-neighbors": 0,
+                    "Packets received on passiveinterface": 0,
+                    "JPs received on RPF-interface": 0,
+                    "(*,G) Joins received with no/wrong RP": {
+                      "no": 0,
+                      "wrong": 0
+                    },
+                    "(*,G)/(S,G) JPs received for SSM/Bidir groups": {
+                      "(*,G)": 0,
+                      "(S,G)": 0
+                    },
+                    "JPs filtered by inbound policy": 0,
+                    "JPs filtered by outbound policy": 0
+                  }
+                }
+              },
+              "Ethernet2/5": {
+                "protocol_status": "up",
+                "link_status": "up",
+                "admin_status": "up",
+                "ipv6_addresses": {
+                  "2001:db8:1:2::1/64": "VALID",
+                  "2001:db8:1:2::2/64": "VALID"
+                },
+                "dr": "fe80::5054:ff:fe89:740c",
+                "dr_priority": 1,
+                "neighbor_count": 0,
+                "hello_interval_seconds": 30,
+                "next_hello_sent_in": "00:00:07",
+                "neighbor_holdtime_seconds": 105,
+                "configured_dr_priority": 1,
+                "border_interface": "no",
+                "gen_id": "0x30a2ad71",
+                "hello_md5_ah_authentication": "disabled",
+                "passive_interface": "no",
+                "auto_enabled": "no",
+                "bfd_enabled": "no",
+                "statistics_last_reset": "never",
+                "statistics": {
+                  "general": {
+                    "Hellos": {
+                      "sent": 489,
+                      "received": 0
+                    },
+                    "JPs": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Asserts": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Grafts": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Graft-Acks": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Offers": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Winners": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Backoffs": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Passes": {
+                      "sent": 0,
+                      "received": 0
+                    }
+                  },
+                  "errors": {
+                    "Checksum errors": 0,
+                    "Invalid packet types/DF subtypes": {
+                      "Invalid packet types": 0,
+                      "DF subtypes": 0
+                    },
+                    "Authentication failed": 0,
+                    "Packet length errors": 0,
+                    "Bad version packets": 0,
+                    "Packets from self": 0,
+                    "Packets from non-neighbors": 0,
+                    "Packets received on passiveinterface": 0,
+                    "JPs received on RPF-interface": 0,
+                    "(*,G) Joins received with no/wrong RP": {
+                      "no": 0,
+                      "wrong": 0
+                    },
+                    "(*,G)/(S,G) JPs received for SSM/Bidir groups": {
+                      "(*,G)": 0,
+                      "(S,G)": 0
+                    },
+                    "JPs filtered by inbound policy": 0,
+                    "JPs filtered by outbound policy": 0
+                  }
+                }
+              }
+            }
+          },
+          "VRF1": {
+            "interfaces": {
+              "Ethernet2/2": {
+                "protocol_status": "up",
+                "link_status": "up",
+                "admin_status": "up",
+                "ipv6_addresses": {
+                  "2001:db8:11:33::11/64": "VALID"
+                },
+                "dr": "fe80::5054:ff:fe89:740c",
+                "dr_priority": 166,
+                "neighbor_count": 1,
+                "hello_interval_seconds": 67,
+                "configured_hello_interval_ms": 66666,
+                "next_hello_sent_in": "00:00:34",
+                "neighbor_holdtime_seconds": 236,
+                "configured_dr_priority": 166,
+                "border_interface": "yes",
+                "gen_id": "0x08f0f420",
+                "hello_md5_ah_authentication": "disabled",
+                "neighbor_policy": "v6neighbor-policy",
+                "join_prune_inbound_policy": "v6jp-policy",
+                "join_prune_outbound_policy": "v6jp-policy",
+                "passive_interface": "no",
+                "auto_enabled": "no",
+                "bfd_enabled": "no",
+                "statistics_last_reset": "never",
+                "statistics": {
+                  "general": {
+                    "Hellos": {
+                      "sent": 274,
+                      "received": 477
+                    },
+                    "JPs": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Asserts": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Grafts": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "Graft-Acks": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Offers": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Winners": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Backoffs": {
+                      "sent": 0,
+                      "received": 0
+                    },
+                    "DF-Passes": {
+                      "sent": 0,
+                      "received": 0
+                    }
+                  },
+                  "errors": {
+                    "Checksum errors": 0,
+                    "Invalid packet types/DF subtypes": {
+                      "Invalid packet types": 0,
+                      "DF subtypes": 0
+                    },
+                    "Authentication failed": 0,
+                    "Packet length errors": 0,
+                    "Bad version packets": 0,
+                    "Packets from self": 0,
+                    "Packets from non-neighbors": 0,
+                    "Packets received on passiveinterface": 0,
+                    "JPs received on RPF-interface": 0,
+                    "(*,G) Joins received with no/wrong RP": {
+                      "no": 0,
+                      "wrong": 0
+                    },
+                    "(*,G)/(S,G) JPs received for SSM/Bidir groups": {
+                      "(*,G)": 0,
+                      "(S,G)": 0
+                    },
+                    "JPs filtered by inbound policy": 0,
+                    "JPs filtered by outbound policy": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

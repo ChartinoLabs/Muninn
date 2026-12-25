@@ -1,0 +1,108 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip pim neighbor vrf all",
+  "schema": {
+    "name": "ShowIpPimNeighborVrfAllResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "PimVrf",
+            "fields": {
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's IP address.",
+                    "value": {
+                      "name": "Neighbor",
+                      "fields": {
+                        "uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "expires": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "dr_priority": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "bidir_capable": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "bfd_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "ecmp_redirect_capable": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PIM neighbors with unavailable BFD state",
+      "input": "PIM Neighbor Status for VRF \"default\"\nNeighbor        Interface            Uptime    Expires   DR       Bidir-  BFD    ECMP Redirect\n                                                         Priority Capable State     Capable\n192.0.2.2       Ethernet1/1.10       1w1d      00:01:17  1        no     n/a     no\n\nPIM Neighbor Status for VRF \"red\"\nNeighbor        Interface            Uptime    Expires   DR       Bidir-  BFD    ECMP Redirect\n                                                         Priority Capable State     Capable\n192.0.2.3       Ethernet1/1.20       1w1d      00:01:33  1        no     n/a     no\n\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "neighbors": {
+              "Ethernet1/1.10": {
+                "192.0.2.2": {
+                  "bidir_capable": "no",
+                  "ecmp_redirect_capable": "no",
+                  "uptime": "1w1d",
+                  "expires": "00:01:17",
+                  "dr_priority": 1
+                }
+              }
+            }
+          },
+          "red": {
+            "neighbors": {
+              "Ethernet1/1.20": {
+                "192.0.2.3": {
+                  "bidir_capable": "no",
+                  "ecmp_redirect_capable": "no",
+                  "uptime": "1w1d",
+                  "expires": "00:01:33",
+                  "dr_priority": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
