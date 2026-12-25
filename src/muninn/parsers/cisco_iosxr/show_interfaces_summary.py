@@ -39,6 +39,7 @@ class ShowInterfacesSummaryResult(TypedDict):
     by_type: NotRequired[dict[InterfaceType, InterfaceTypeSummaryEntry]]
 
 
+@register(OS.CISCO_IOSXR, "show interface summary")
 @register(OS.CISCO_IOSXR, "show interfaces summary")
 class ShowInterfacesSummaryParser(
     BaseParser[ShowInterfacesSummaryResult, "ShowInterfacesSummaryResultWithNulls"]

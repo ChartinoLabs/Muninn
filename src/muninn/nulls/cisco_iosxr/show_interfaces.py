@@ -79,6 +79,7 @@ class InterfaceEntryWithNulls(TypedDict):
     rxload: str | None
     encapsulation: str | None
     vlan_id: int | None
+    second_vlan_id: int | None
     duplex: str | None
     speed: str | None
     link_type: str | None

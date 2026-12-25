@@ -81,6 +81,7 @@ class InterfaceEntryModel(MuninnModel):
     rxload: str | None = None
     encapsulation: str | None = None
     vlan_id: int | None = None
+    second_vlan_id: int | None = None
     duplex: str | None = None
     speed: str | None = None
     link_type: str | None = None
