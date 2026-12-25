@@ -16,9 +16,9 @@ class SapEntryModel(MuninnModel):
     """Schema for a single SAP entry."""
 
     service_id: str
-    ingress_qos: str
+    ingress_qos: str | None = None
     ingress_filter: str | None = None
-    egress_qos: str
+    egress_qos: str | None = None
     egress_filter: str | None = None
     admin_state: str
     oper_state: str

@@ -12,9 +12,9 @@ class SapEntryWithNulls(TypedDict):
     """Schema for a single SAP entry."""
 
     service_id: str
-    ingress_qos: str
+    ingress_qos: str | None
     ingress_filter: str | None
-    egress_qos: str
+    egress_qos: str | None
     egress_filter: str | None
     admin_state: str
     oper_state: str

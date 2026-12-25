@@ -1,20 +1,25 @@
 """Parser for 'show service sap-using' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nokia_sros._tables import (
+    add_entry,
+    reported,
+    table_columns,
+    table_lines,
+)
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_service_sap_using import (
         ShowServiceSapUsingResultWithNulls,
     )
-
-_NULL_VALUES = frozenset({"none"})
 
 
 SapId = Annotated[
@@ -26,9 +31,9 @@ class SapEntry(TypedDict):
     """Schema for a single SAP entry."""
 
     service_id: str
-    ingress_qos: str
+    ingress_qos: NotRequired[str]
     ingress_filter: NotRequired[str]
-    egress_qos: str
+    egress_qos: NotRequired[str]
     egress_filter: NotRequired[str]
     admin_state: str
     oper_state: str
@@ -54,54 +59,8 @@ class ShowServiceSapUsingParser(
         }
     )
 
-    # Separator lines used to delimit table sections
-    _SEPARATOR = re.compile(r"^[=\-]{10,}$")
-
-    # Header lines identifying column headers (used to skip)
-    _HEADER = re.compile(r"^\s*PortId\s+SvcId\s+Ing\.", re.I)
-    _HEADER_CONT = re.compile(r"^\s*QoS\s+Fltr\s+QoS\s+Fltr", re.I)
-
-    # Title line
-    _TITLE = re.compile(r"^\s*Service Access Points\s*$", re.I)
-
-    # Summary line like "Number of SAPs : 5"
-    _SUMMARY = re.compile(r"^\s*Number of SAPs\s*:", re.I)
-
-    # Footnote line
-    _FOOTNOTE = re.compile(r"^\s*\*\s+indicates\s+that\s+", re.I)
-
-    # SAP data row pattern
-    # PortId  SvcId  Ing.QoS  Ing.Fltr  Egr.QoS  Egr.Fltr  Adm  Opr
-    _SAP_ROW = re.compile(
-        r"^(?P<port_id>\S+)\s+"
-        r"(?P<svc_id>\S+)\s+"
-        r"(?P<ing_qos>\S+)\s+"
-        r"(?P<ing_fltr>\S+)\s+"
-        r"(?P<egr_qos>\S+)\s+"
-        r"(?P<egr_fltr>\S+)\s+"
-        r"(?P<admin>Up|Down)\s+"
-        r"(?P<oper>Up|Down)$"
-    )
-
-    @classmethod
-    def _is_skip_line(cls, line: str) -> bool:
-        """Return True for lines that are not data rows."""
-        stripped = line.strip()
-        if not stripped:
-            return True
-        if cls._SEPARATOR.match(stripped):
-            return True
-        if cls._HEADER.match(stripped):
-            return True
-        if cls._HEADER_CONT.match(stripped):
-            return True
-        if cls._TITLE.match(stripped):
-            return True
-        if cls._SUMMARY.match(stripped):
-            return True
-        if cls._FOOTNOTE.match(stripped):
-            return True
-        return False
+    _TITLE = re.compile(r"SAP\(Summary\), Service (\d+)")
+    _SUMMARY = re.compile(r"Number of SAPs\s*:\s*(\d+)")
 
     @classmethod
     def parse(cls, output: str) -> ShowServiceSapUsingResult:
@@ -116,37 +75,57 @@ class ShowServiceSapUsingParser(
         Raises:
             ValueError: If no SAP entries can be parsed.
         """
-        result: dict[str, SapEntry] = {}
+        return cls.parse_table(output)[0]
 
-        for line in output.splitlines():
-            if cls._is_skip_line(line):
+    @classmethod
+    def parse_table(
+        cls, output: str
+    ) -> tuple[ShowServiceSapUsingResult, str | None, int | None]:
+        """Read the shared SAP rows and any service-specific summary."""
+        result: ShowServiceSapUsingResult = {}
+        service_id = None
+        count = None
+        for line in table_lines(
+            output,
+            "Service Access Points",
+            "PortId SvcId Ing. Ing. Egr. Egr. Adm Opr",
+            "QoS Fltr QoS Fltr",
+        ):
+            if count is not None:
+                raise ValueError(f"Unexpected row after SAP count: {line}")
+            if title := cls._TITLE.fullmatch(line):
+                if service_id is not None or result:
+                    raise ValueError(f"Unexpected SAP title: {line}")
+                service_id = title[1]
                 continue
-
-            match = cls._SAP_ROW.match(line.strip())
-            if match is None:
+            if summary := cls._SUMMARY.fullmatch(line):
+                count = int(summary[1])
+                if len(result) != count:
+                    raise ValueError(f"Found {len(result)} SAPs for {line}")
                 continue
+            _add_sap(result, line, service_id)
 
-            port_id = match.group("port_id")
-            entry: SapEntry = {
-                "service_id": match.group("svc_id"),
-                "ingress_qos": match.group("ing_qos"),
-                "egress_qos": match.group("egr_qos"),
-                "admin_state": match.group("admin"),
-                "oper_state": match.group("oper"),
-            }
+        if not result and count is None:
+            raise ValueError("No SAP entries found in output")
+        return result, service_id, count
 
-            ing_fltr = match.group("ing_fltr")
-            if ing_fltr.lower() not in _NULL_VALUES:
-                entry["ingress_filter"] = ing_fltr
 
-            egr_fltr = match.group("egr_fltr")
-            if egr_fltr.lower() not in _NULL_VALUES:
-                entry["egress_filter"] = egr_fltr
-
-            result[port_id] = entry
-
-        if not result:
-            msg = "No SAP entries found in output"
-            raise ValueError(msg)
-
-        return cast(ShowServiceSapUsingResult, result)
+def _add_sap(
+    result: ShowServiceSapUsingResult, line: str, service_id: str | None
+) -> None:
+    port, svc, ing_qos, ing_filter, egr_qos, egr_filter, admin, oper = table_columns(
+        line, (0, 32, 43, 49, 57, 63, 70, 75)
+    )
+    if not all((port, svc, admin, oper)) or (service_id and service_id != svc):
+        raise ValueError(f"Invalid SAP row: {line}")
+    entry = SapEntry(service_id=svc, admin_state=admin, oper_state=oper)
+    if reported(ing_qos):
+        entry["ingress_qos"] = ing_qos
+    if reported(ing_filter):
+        entry["ingress_filter"] = ing_filter
+    if reported(egr_qos):
+        entry["egress_qos"] = egr_qos
+    if reported(egr_filter):
+        entry["egress_filter"] = egr_filter
+    port_id = canonical_interface_name(port, os=OS.NOKIA_SROS)
+    add_entry(result, port_id, entry, line)
