@@ -1,0 +1,70 @@
+{
+  "os": "cisco_nxos",
+  "command": "show users",
+  "schema": {
+    "name": "ShowUsersResult",
+    "fields": {
+      "lines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Terminal line name, such as pts/0.",
+          "value": {
+            "name": "UserEntry",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "idle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Console line with an active marker and no comment",
+      "input": "NAME     LINE         TIME         IDLE          PID COMMENT\nadmin    ttyS0        Sep  5 14:31   .         14473 *\n",
+      "expected": {
+        "lines": {
+          "ttyS0": {
+            "name": "admin",
+            "time": "Sep  5 14:31",
+            "idle": ".",
+            "pid": 14473,
+            "active": true
+          }
+        }
+      }
+    }
+  ]
+}

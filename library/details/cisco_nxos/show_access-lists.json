@@ -1,0 +1,381 @@
+{
+  "os": "cisco_nxos",
+  "command": "show access-lists",
+  "schema": {
+    "name": "ShowAccessListsResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Access list name or number.",
+            "value": {
+              "name": "AccessList",
+              "fields": {
+                "statistics": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Entry sequence number.",
+                    "value": {
+                      "name": "AccessListEntry",
+                      "fields": {
+                        "action": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "line": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "parsed": {
+                          "type": {
+                            "name": "MatchFields",
+                            "fields": {
+                              "protocol": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "source": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "source_wildcard": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "source_port": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "destination": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "destination_wildcard": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "destination_port": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "ether_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "vlan": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "established": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "log": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "precedence": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "ttl": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "remark": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "matches": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IP, IPv6, and MAC rules with an empty access list",
+      "input": "\n    R3_n9kv# show access-lists\n\n    IP access list acl_name\n            10 permit ip any any\n    IP access list ipv4_acl\n            10 permit tcp any any eq www\n            20 permit tcp any any eq 22\n            30 permit tcp any any eq 443\n    IP access list ipv4_ext\n    IPv6 access list ipv6_acl\n            10 permit ipv6 any any log\n            20 permit ipv6 2001::1/128 2001:1::2/128\n            30 permit tcp any eq 8443 2001:2::2/128\n    IPv6 access list ipv6_acl2\n            10 permit udp any any\n    MAC access list mac_acl\n            10 permit aaaa.bbff.8888 0000.0000.0000 bbbb.ccff.aaaa bbbb.ccff.aaaa aarp\n            20 permit 0000.0000.0000 0000.0000.0000 any\n            30 deny 0000.0000.0000 0000.0000.0000 aaaa.bbff.8888 0000.0000.0000 0x8041\n            40 deny any any vlan 10\n            50 permit aaaa.aaff.5555 ffff.ffff.0000 any aarp\n    IP access list test22\n            10 permit tcp 192.168.1.0 0.0.0.255 10.4.1.1/32 established log\n            20 permit tcp 10.16.2.2/32 eq www any precedence network ttl 255\n            30 deny ip any any\n    ",
+      "expected": {
+        "access_lists": {
+          "IP": {
+            "acl_name": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit ip any any",
+                  "parsed": {
+                    "protocol": "ip",
+                    "source": "any",
+                    "destination": "any"
+                  }
+                }
+              }
+            },
+            "ipv4_acl": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit tcp any any eq www",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "any",
+                    "destination": "any",
+                    "destination_port": "eq www"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit tcp any any eq 22",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "any",
+                    "destination": "any",
+                    "destination_port": "eq 22"
+                  }
+                },
+                "30": {
+                  "action": "permit",
+                  "line": "permit tcp any any eq 443",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "any",
+                    "destination": "any",
+                    "destination_port": "eq 443"
+                  }
+                }
+              }
+            },
+            "ipv4_ext": {
+              "entries": {}
+            },
+            "test22": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit tcp 192.168.1.0 0.0.0.255 10.4.1.1/32 established log",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "192.168.1.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "10.4.1.1/32",
+                    "established": true,
+                    "log": true
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit tcp 10.16.2.2/32 eq www any precedence network ttl 255",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "10.16.2.2/32",
+                    "source_port": "eq www",
+                    "destination": "any",
+                    "precedence": "network",
+                    "ttl": 255
+                  }
+                },
+                "30": {
+                  "action": "deny",
+                  "line": "deny ip any any",
+                  "parsed": {
+                    "protocol": "ip",
+                    "source": "any",
+                    "destination": "any"
+                  }
+                }
+              }
+            }
+          },
+          "IPv6": {
+            "ipv6_acl": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit ipv6 any any log",
+                  "parsed": {
+                    "protocol": "ipv6",
+                    "source": "any",
+                    "destination": "any",
+                    "log": true
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit ipv6 2001::1/128 2001:1::2/128",
+                  "parsed": {
+                    "protocol": "ipv6",
+                    "source": "2001::1/128",
+                    "destination": "2001:1::2/128"
+                  }
+                },
+                "30": {
+                  "action": "permit",
+                  "line": "permit tcp any eq 8443 2001:2::2/128",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "any",
+                    "source_port": "eq 8443",
+                    "destination": "2001:2::2/128"
+                  }
+                }
+              }
+            },
+            "ipv6_acl2": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit udp any any",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "any"
+                  }
+                }
+              }
+            }
+          },
+          "MAC": {
+            "mac_acl": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit aaaa.bbff.8888 0000.0000.0000 bbbb.ccff.aaaa bbbb.ccff.aaaa aarp",
+                  "parsed": {
+                    "source": "aaaa.bbff.8888",
+                    "source_wildcard": "0000.0000.0000",
+                    "destination": "bbbb.ccff.aaaa",
+                    "destination_wildcard": "bbbb.ccff.aaaa",
+                    "ether_type": "aarp"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit 0000.0000.0000 0000.0000.0000 any",
+                  "parsed": {
+                    "source": "0000.0000.0000",
+                    "source_wildcard": "0000.0000.0000",
+                    "destination": "any"
+                  }
+                },
+                "30": {
+                  "action": "deny",
+                  "line": "deny 0000.0000.0000 0000.0000.0000 aaaa.bbff.8888 0000.0000.0000 0x8041",
+                  "parsed": {
+                    "source": "0000.0000.0000",
+                    "source_wildcard": "0000.0000.0000",
+                    "destination": "aaaa.bbff.8888",
+                    "destination_wildcard": "0000.0000.0000",
+                    "ether_type": "0x8041"
+                  }
+                },
+                "40": {
+                  "action": "deny",
+                  "line": "deny any any vlan 10",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "any",
+                    "vlan": "10"
+                  }
+                },
+                "50": {
+                  "action": "permit",
+                  "line": "permit aaaa.aaff.5555 ffff.ffff.0000 any aarp",
+                  "parsed": {
+                    "source": "aaaa.aaff.5555",
+                    "source_wildcard": "ffff.ffff.0000",
+                    "destination": "any",
+                    "ether_type": "aarp"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Numbered ACL with a remark",
+      "input": "\n    IPV4 ACL 1\n    10 remark NTP Access\n    20 permit ip 10.1.1.39/32 any\n    30 permit ip 172.16.154.23/32 any\n    ",
+      "expected": {
+        "access_lists": {
+          "IPV4": {
+            "1": {
+              "entries": {
+                "10": {
+                  "action": "remark",
+                  "line": "remark NTP Access",
+                  "remark": "NTP Access"
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit ip 10.1.1.39/32 any",
+                  "parsed": {
+                    "protocol": "ip",
+                    "source": "10.1.1.39/32",
+                    "destination": "any"
+                  }
+                },
+                "30": {
+                  "action": "permit",
+                  "line": "permit ip 172.16.154.23/32 any",
+                  "parsed": {
+                    "protocol": "ip",
+                    "source": "172.16.154.23/32",
+                    "destination": "any"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

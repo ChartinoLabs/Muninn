@@ -1,0 +1,66 @@
+{
+  "os": "cisco_nxos",
+  "command": "show interface status err-disabled",
+  "schema": {
+    "name": "ShowInterfaceStatusErrDisabledResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceStatusEntry",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Full-width port names and multiword reasons",
+      "input": "--------------------------------------------------------------------------------\nPort         Name               Status             Reason\n--------------------------------------------------------------------------------\nEth1         tenGigE 0/0/2/0 as linkFlapErr        linkFlapErrDisabled\nEth2         --                 linkFlapErr        linkFlapErrDisabled\nEth3         --                 err-disabled       Error disabled\nEth4         SD 180848 OFFER EM linkFlapErr        linkFlapErrDisabled\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1": {
+            "status": "linkFlapErr",
+            "reason": "linkFlapErrDisabled",
+            "name": "tenGigE 0/0/2/0 as"
+          },
+          "Ethernet2": {
+            "status": "linkFlapErr",
+            "reason": "linkFlapErrDisabled"
+          },
+          "Ethernet3": {
+            "status": "err-disabled",
+            "reason": "Error disabled"
+          },
+          "Ethernet4": {
+            "status": "linkFlapErr",
+            "reason": "linkFlapErrDisabled",
+            "name": "SD 180848 OFFER EM"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "os": "cisco_nxos",
+  "command": "show switching-mode",
+  "schema": {
+    "name": "ShowSwitchingModeResult",
+    "fields": {
+      "configured_switching_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operational_modes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured and operational cut-through modes",
+      "input": "Configured switching mode: Cut through \n\nModule Number     Operational Mode \n     1            Cut-Through",
+      "expected": {
+        "configured_switching_mode": "Cut through",
+        "operational_modes": {
+          "1": "Cut-Through"
+        }
+      }
+    },
+    {
+      "name": "Different operational modes across modules",
+      "input": "Configured switching mode: Store and Forward\n\nModule Number     Operational Mode \n     1            Store and Forward\n     2            Cut-Through ",
+      "expected": {
+        "configured_switching_mode": "Store and Forward",
+        "operational_modes": {
+          "1": "Store and Forward",
+          "2": "Cut-Through"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "os": "cisco_nxos",
+  "command": "show lacp counters",
+  "schema": {
+    "name": "ShowLacpCountersResult",
+    "fields": {
+      "port_channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "LacpCounters",
+              "fields": {
+                "lacpdus_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lacpdus_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "markers_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "marker_responses_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lacpdu_errors": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LACP and marker counters for two port-channels",
+      "input": "\nNOTE: Clear lacp counters to get accurate statistics\n\n------------------------------------------------------------------------------\n\t\t\t     LACPDUs                      Markers/Resp LACPDUs\nPort              Sent                Recv                  Recv Sent  Pkts Err\n------------------------------------------------------------------------------\nport-channel1\nEthernet1/1        92                   85                     0      0    0\nEthernet1/2        79                   87                     0      0    0\n\nport-channel2\nEthernet1/3        136                  112                    0      0    0\nEthernet1/4        95                   90                     0      0    0\nEthernet1/5        118                  146                    0      0    0\n",
+      "expected": {
+        "port_channels": {
+          "Port-channel1": {
+            "Ethernet1/1": {
+              "lacpdus_sent": 92,
+              "lacpdus_received": 85,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "lacpdu_errors": 0
+            },
+            "Ethernet1/2": {
+              "lacpdus_sent": 79,
+              "lacpdus_received": 87,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "lacpdu_errors": 0
+            }
+          },
+          "Port-channel2": {
+            "Ethernet1/3": {
+              "lacpdus_sent": 136,
+              "lacpdus_received": 112,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "lacpdu_errors": 0
+            },
+            "Ethernet1/4": {
+              "lacpdus_sent": 95,
+              "lacpdus_received": 90,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "lacpdu_errors": 0
+            },
+            "Ethernet1/5": {
+              "lacpdus_sent": 118,
+              "lacpdus_received": 146,
+              "markers_received": 0,
+              "marker_responses_sent": 0,
+              "lacpdu_errors": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

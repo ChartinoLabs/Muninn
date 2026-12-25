@@ -1,0 +1,132 @@
+{
+  "os": "cisco_nxos",
+  "command": "show lacp neighbor",
+  "schema": {
+    "name": "ShowLacpNeighborResult",
+    "fields": {
+      "port_channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "LacpNeighbor",
+              "fields": {
+                "system_priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "system_id_mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_number": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "age": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "oper_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two port-channels with partner details on separate lines",
+      "input": "\nFlags:  S - Device is sending Slow LACPDUs F - Device is sending Fast LACPDUs\n        A - Device is in Active mode       P - Device is in Passive mode\nport-channel1 neighbors\nPartner's information\n            Partner                Partner                     Partner\nPort        System ID              Port Number     Age         Flags\nEth1/1      32768,5e-2-0-1-0-7     0x101           1140        SA\n\n            LACP Partner           Partner                     Partner\n            Port Priority          Oper Key                    Port State\n            32768                  0x8000                      0x3d\n\nPartner's information\n            Partner                Partner                     Partner\nPort        System ID              Port Number     Age         Flags\nEth1/2      32768,5e-2-0-1-0-7     0x102           1140        SA\n\n            LACP Partner           Partner                     Partner\n            Port Priority          Oper Key                    Port State\n            32768                  0x8000                      0x3d\n\n\nPo2 neighbors\nPartner's information\n            Partner                Partner                     Partner\nPort        System ID              Port Number     Age         Flags\nEth1/3      32768,5e-2-0-1-0-7     0x103           625         SA\n\n            LACP Partner           Partner                     Partner\n            Port Priority          Oper Key                    Port State\n            32768                  0x1                         0x3d\n\nPartner's information\n            Partner                Partner                     Partner\nPort        System ID              Port Number     Age         Flags\nEth1/4      32768,5e-2-0-1-0-7     0x104           638         SA\n\n            LACP Partner           Partner                     Partner\n            Port Priority          Oper Key                    Port State\n            32768                  0x1                         0x3d\n\nPartner's information\n            Partner                Partner                     Partner\nPort        System ID              Port Number     Age         Flags\nEth1/5      32768,5e-2-0-1-0-7     0x105           834         SA\n\n            LACP Partner           Partner                     Partner\n            Port Priority          Oper Key                    Port State\n            32768                  0x1                         0xd\n",
+      "expected": {
+        "port_channels": {
+          "Port-channel1": {
+            "Ethernet1/1": {
+              "system_priority": 32768,
+              "system_id_mac": "5e-2-0-1-0-7",
+              "port_number": "0x101",
+              "age": 1140,
+              "flags": "SA",
+              "port_priority": 32768,
+              "oper_key": "0x8000",
+              "port_state": "0x3d"
+            },
+            "Ethernet1/2": {
+              "system_priority": 32768,
+              "system_id_mac": "5e-2-0-1-0-7",
+              "port_number": "0x102",
+              "age": 1140,
+              "flags": "SA",
+              "port_priority": 32768,
+              "oper_key": "0x8000",
+              "port_state": "0x3d"
+            }
+          },
+          "Port-channel2": {
+            "Ethernet1/3": {
+              "system_priority": 32768,
+              "system_id_mac": "5e-2-0-1-0-7",
+              "port_number": "0x103",
+              "age": 625,
+              "flags": "SA",
+              "port_priority": 32768,
+              "oper_key": "0x1",
+              "port_state": "0x3d"
+            },
+            "Ethernet1/4": {
+              "system_priority": 32768,
+              "system_id_mac": "5e-2-0-1-0-7",
+              "port_number": "0x104",
+              "age": 638,
+              "flags": "SA",
+              "port_priority": 32768,
+              "oper_key": "0x1",
+              "port_state": "0x3d"
+            },
+            "Ethernet1/5": {
+              "system_priority": 32768,
+              "system_id_mac": "5e-2-0-1-0-7",
+              "port_number": "0x105",
+              "age": 834,
+              "flags": "SA",
+              "port_priority": 32768,
+              "oper_key": "0x1",
+              "port_state": "0xd"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

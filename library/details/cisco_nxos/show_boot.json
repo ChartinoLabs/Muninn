@@ -1,0 +1,98 @@
+{
+  "os": "cisco_nxos",
+  "command": "show boot",
+  "schema": {
+    "name": "ShowBootResult",
+    "fields": {
+      "current": {
+        "type": {
+          "name": "BootSection",
+          "fields": {
+            "supervisors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Supervisor label, such as sup-1.",
+                "value": {
+                  "name": "BootVariables",
+                  "fields": {
+                    "kickstart": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "system": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "boot_poap": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "module_boot_variable_set": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "next_reload": {
+        "type": {
+          "type": "ref",
+          "name": "BootSection"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Current and next reload images for two supervisors",
+      "input": "\nCurrent Boot Variables:\n\nsup-1\nkickstart variable = slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin\nsystem variable = slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin\nBoot POAP Disabled\nsup-2\nkickstart variable = slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin\nsystem variable = slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin\nBoot POAP Disabled\nNo module boot variable set\n\nBoot Variables on next reload:\n\nsup-1\nkickstart variable = slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin\nsystem variable = slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin\nBoot POAP Disabled\nsup-2\nkickstart variable = slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin\nsystem variable = slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin\nBoot POAP Disabled\nNo module boot variable set\n\n\n",
+      "expected": {
+        "current": {
+          "supervisors": {
+            "sup-1": {
+              "kickstart": "slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin",
+              "system": "slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin",
+              "boot_poap": "Disabled"
+            },
+            "sup-2": {
+              "kickstart": "slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin",
+              "system": "slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin",
+              "boot_poap": "Disabled"
+            }
+          },
+          "module_boot_variable_set": false
+        },
+        "next_reload": {
+          "supervisors": {
+            "sup-1": {
+              "kickstart": "slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin",
+              "system": "slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin",
+              "boot_poap": "Disabled"
+            },
+            "sup-2": {
+              "kickstart": "slot0:/n7000-s2-kickstart.8.3.0.CV.0.658.gbin",
+              "system": "slot0:/n7000-s2-dk10.34.3.0.CV.0.658.gbin",
+              "boot_poap": "Disabled"
+            }
+          },
+          "module_boot_variable_set": false
+        }
+      }
+    }
+  ]
+}

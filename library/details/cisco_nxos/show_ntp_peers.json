@@ -1,0 +1,55 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ntp peers",
+  "schema": {
+    "name": "ShowNtpPeersResult",
+    "fields": {
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NTP peer IP address.",
+          "value": {
+            "name": "NtpPeer",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured peer and servers",
+      "input": "\n--------------------------------------------------\n  Peer IP Address               Serv/Peer\n--------------------------------------------------\n  10.100.4.156                  Peer (configured)\n  10.1.0.63                     Server (configured)\n  10.1.0.65                     Server (configured)\n\n",
+      "expected": {
+        "peers": {
+          "10.100.4.156": {
+            "type": "Peer",
+            "status": "configured"
+          },
+          "10.1.0.63": {
+            "type": "Server",
+            "status": "configured"
+          },
+          "10.1.0.65": {
+            "type": "Server",
+            "status": "configured"
+          }
+        }
+      }
+    }
+  ]
+}

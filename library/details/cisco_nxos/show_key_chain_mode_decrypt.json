@@ -1,0 +1,104 @@
+{
+  "os": "cisco_nxos",
+  "command": "show key chain mode decrypt",
+  "schema": {
+    "name": "ShowKeyChainResult",
+    "fields": {
+      "key_chains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Key chain name.",
+          "value": {
+            "name": "KeyChain",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "keys": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key identifier within the chain.",
+                  "value": {
+                    "name": "Key",
+                    "fields": {
+                      "text_type": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "text": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cryptographic_algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "send_lifetime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "send_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "youngest_active_send_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Masked text for both chains",
+      "input": "show key chain mode decrypt\nKey-Chain Test-KC1 Macsec\n  Key 10000000 -- text 0 \"*****\"\n    cryptographic-algorithm AES_256_CMAC\n    send lifetime (always valid) [active]\n\nKey-Chain Test-KC2 Macsec\n  Key 10100000 -- text 0 \"*****\"\n    cryptographic-algorithm AES_256_CMAC\n    send lifetime (always valid) [active]\n",
+      "expected": {
+        "key_chains": {
+          "Test-KC1": {
+            "type": "Macsec",
+            "keys": {
+              "10000000": {
+                "text_type": 0,
+                "cryptographic_algorithm": "AES_256_CMAC",
+                "send_lifetime": "always valid",
+                "send_status": "active"
+              }
+            }
+          },
+          "Test-KC2": {
+            "type": "Macsec",
+            "keys": {
+              "10100000": {
+                "text_type": 0,
+                "cryptographic_algorithm": "AES_256_CMAC",
+                "send_lifetime": "always valid",
+                "send_status": "active"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

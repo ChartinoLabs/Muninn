@@ -1,0 +1,182 @@
+{
+  "os": "cisco_nxos",
+  "command": "show system resources",
+  "schema": {
+    "name": "ShowSystemResourcesResult",
+    "fields": {
+      "load_average": {
+        "type": {
+          "name": "LoadAverage",
+          "fields": {
+            "one_minute": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "five_minutes": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "fifteen_minutes": {
+              "type": "float",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "name": "Processes",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "running": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "cpu_states": {
+        "type": {
+          "name": "CpuStates",
+          "fields": {
+            "user_percent": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "kernel_percent": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "idle_percent": {
+              "type": "float",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "cpus": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CPU label, such as CPU0.",
+          "value": {
+            "type": "ref",
+            "name": "CpuStates"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "memory_usage": {
+        "type": {
+          "name": "Memory",
+          "fields": {
+            "total_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "kernel_vmalloc": {
+        "type": {
+          "type": "ref",
+          "name": "Memory"
+        },
+        "required": false,
+        "description": null
+      },
+      "kernel_buffers_used_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "kernel_cached_used_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_memory_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Aggregate and per-CPU states with kernel memory usage",
+      "input": "R3_nx# show system resources\nLoad average:   1 minute: 0.34   5 minutes: 0.40   15 minutes: 0.66\nProcesses   :   901 total, 2 running\nCPU states  :   2.11% user,   11.64% kernel,   86.24% idle\n        CPU0 states  :   3.33% user,   12.22% kernel,   84.44% idle\n        CPU1 states  :   1.04% user,   9.37% kernel,   89.58% idle\nMemory usage:   5873172K total,   4189652K used,   1683520K free\nKernel vmalloc:   0K total,   0K free\nKernel buffers:   144876K Used\nKernel cached :   2296916K Used\nCurrent memory status: OK",
+      "expected": {
+        "load_average": {
+          "one_minute": 0.34,
+          "five_minutes": 0.4,
+          "fifteen_minutes": 0.66
+        },
+        "processes": {
+          "total": 901,
+          "running": 2
+        },
+        "cpu_states": {
+          "user_percent": 2.11,
+          "kernel_percent": 11.64,
+          "idle_percent": 86.24
+        },
+        "memory_usage": {
+          "total_kb": 5873172,
+          "used_kb": 4189652,
+          "free_kb": 1683520
+        },
+        "kernel_vmalloc": {
+          "total_kb": 0,
+          "free_kb": 0
+        },
+        "kernel_buffers_used_kb": 144876,
+        "kernel_cached_used_kb": 2296916,
+        "current_memory_status": "OK",
+        "cpus": {
+          "CPU0": {
+            "user_percent": 3.33,
+            "kernel_percent": 12.22,
+            "idle_percent": 84.44
+          },
+          "CPU1": {
+            "user_percent": 1.04,
+            "kernel_percent": 9.37,
+            "idle_percent": 89.58
+          }
+        }
+      }
+    }
+  ]
+}

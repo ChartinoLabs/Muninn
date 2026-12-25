@@ -1,0 +1,108 @@
+{
+  "os": "cisco_nxos",
+  "command": "show key chain detail",
+  "schema": {
+    "name": "ShowKeyChainResult",
+    "fields": {
+      "key_chains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Key chain name.",
+          "value": {
+            "name": "KeyChain",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "keys": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key identifier within the chain.",
+                  "value": {
+                    "name": "Key",
+                    "fields": {
+                      "text_type": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "text": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cryptographic_algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "send_lifetime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "send_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "youngest_active_send_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Youngest active send key for each chain",
+      "input": "show key chain detail\nKey-Chain Test-KC1 Macsec\n  Key 10000000 -- text 7 \"0729701e1d5d4c53404a522d26090f010e63647040534355560e007971772a263e30080a0407070303530227257b73213556550958525a771b1650382734362e2a\"\n    cryptographic-algorithm AES_256_CMAC\n    send lifetime (always valid) [active]\n\n  youngest active send key: 10000000\n\nKey-Chain Test-KC2 Macsec\n  Key 10100000 -- text 7 \"0729701e1d5d4c53404a522d26090f010e63647040534355560e007971772a263e30080a0407070303530227257b73213556550958525a771b1650382734362e2a\"\n    cryptographic-algorithm AES_256_CMAC\n    send lifetime (always valid) [active]\n\n  youngest active send key: 10100000",
+      "expected": {
+        "key_chains": {
+          "Test-KC1": {
+            "type": "Macsec",
+            "keys": {
+              "10000000": {
+                "text_type": 7,
+                "text": "0729701e1d5d4c53404a522d26090f010e63647040534355560e007971772a263e30080a0407070303530227257b73213556550958525a771b1650382734362e2a",
+                "cryptographic_algorithm": "AES_256_CMAC",
+                "send_lifetime": "always valid",
+                "send_status": "active"
+              }
+            },
+            "youngest_active_send_key": "10000000"
+          },
+          "Test-KC2": {
+            "type": "Macsec",
+            "keys": {
+              "10100000": {
+                "text_type": 7,
+                "text": "0729701e1d5d4c53404a522d26090f010e63647040534355560e007971772a263e30080a0407070303530227257b73213556550958525a771b1650382734362e2a",
+                "cryptographic_algorithm": "AES_256_CMAC",
+                "send_lifetime": "always valid",
+                "send_status": "active"
+              }
+            },
+            "youngest_active_send_key": "10100000"
+          }
+        }
+      }
+    }
+  ]
+}

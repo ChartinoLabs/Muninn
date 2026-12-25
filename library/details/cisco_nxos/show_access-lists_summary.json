@@ -1,0 +1,433 @@
+{
+  "os": "cisco_nxos",
+  "command": "show access-lists summary",
+  "schema": {
+    "name": "ShowAccessListsSummaryResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Access list name or number.",
+            "value": {
+              "name": "AccessListSummary",
+              "fields": {
+                "statistics": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "fragments": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "total_aces_configured": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "configured_on_interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Direction of the ACL on this interface.",
+                      "value": {
+                        "name": "Attachment",
+                        "fields": {
+                          "direction": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "type": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "active_on_interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Direction of the ACL on this interface.",
+                      "value": {
+                        "type": "ref",
+                        "name": "Attachment"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured and active interfaces across ACL families",
+      "input": "\n    Device# show access-lists summary \nIPV4 ACL acl_name\n        Total ACEs Configured: 1\n        Configured on interfaces:\n        Active on interfaces:\nIPV4 ACL ipv4_acl\n        Total ACEs Configured: 3\n        Configured on interfaces:\n                Ethernet1/1 - egress (Router ACL)\n        Active on interfaces:\n                Ethernet1/1 - egress (Router ACL)\nIPV4 ACL ipv4_ext\n        Total ACEs Configured: 0\n        Configured on interfaces:\n        Active on interfaces:\nIPV6 ACL ipv6_acl\n        Total ACEs Configured: 3\n        Configured on interfaces:\n                Ethernet1/1 - ingress (Router ACL)\n        Active on interfaces:\n                Ethernet1/1 - ingress (Router ACL)\nIPV6 ACL ipv6_acl2\n        Total ACEs Configured: 1\n        Configured on interfaces:\n                Ethernet1/1 - egress (Router ACL)\n        Active on interfaces:\n                Ethernet1/1 - egress (Router ACL)\nMAC ACL mac_acl\n        Total ACEs Configured: 5\n        Configured on interfaces:\n                Ethernet1/1 - ingress (Port ACL)\n        Active on interfaces:\nIPV4 ACL sl_def_acl\n\n        Statistics enabled\n        Total ACEs Configured: 4\n        Configured on interfaces:\n        Active on interfaces:\nIPV4 ACL test22\n        Total ACEs Configured: 3\n        Configured on interfaces:\n                Ethernet1/1 - ingress (Router ACL)\n        Active on interfaces:\n                Ethernet1/1 - ingress (Router ACL)\n    ",
+      "expected": {
+        "access_lists": {
+          "IPV4": {
+            "acl_name": {
+              "total_aces_configured": 1,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            },
+            "ipv4_acl": {
+              "total_aces_configured": 3,
+              "configured_on_interfaces": {
+                "Ethernet1/1": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Ethernet1/1": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            },
+            "ipv4_ext": {
+              "total_aces_configured": 0,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            },
+            "sl_def_acl": {
+              "statistics": "enabled",
+              "total_aces_configured": 4,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            },
+            "test22": {
+              "total_aces_configured": 3,
+              "configured_on_interfaces": {
+                "Ethernet1/1": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Ethernet1/1": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            }
+          },
+          "IPV6": {
+            "ipv6_acl": {
+              "total_aces_configured": 3,
+              "configured_on_interfaces": {
+                "Ethernet1/1": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Ethernet1/1": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            },
+            "ipv6_acl2": {
+              "total_aces_configured": 1,
+              "configured_on_interfaces": {
+                "Ethernet1/1": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Ethernet1/1": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            }
+          },
+          "MAC": {
+            "mac_acl": {
+              "total_aces_configured": 5,
+              "configured_on_interfaces": {
+                "Ethernet1/1": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Port ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Ingress and egress on the same interface with fragment settings",
+      "input": "# show access-lists summary\n\nIPV4 ACL ALLOW-MGT\n        Total ACEs Configured: 14\n        Configured on interfaces:\n                VTY         - ingress\n        Active on interfaces:\n                VTY         - ingress\nIPV4 ACL CORP-CCRPRIV-INOUT\n        Total ACEs Configured: 8\n        Configured on interfaces:\n                Vlan2007 - ingress (Router ACL)\n                Vlan2007 - egress (Router ACL)\n                Vlan2102 - ingress (Router ACL)\n                Vlan2102 - egress (Router ACL)\n        Active on interfaces:\n                Vlan2007 - ingress (Router ACL)\n                Vlan2007 - egress (Router ACL)\n                Vlan2102 - ingress (Router ACL)\n                Vlan2102 - egress (Router ACL)\nIPV4 ACL L3-UPG-MEDIUM-TRUST        Statistics enabled\n        fragments permit-all\n        Total ACEs Configured: 10\n        Configured on interfaces:\n                Vlan2471 - egress (Router ACL)\n                Vlan2473 - egress (Router ACL)\n        Active on interfaces:\n                Vlan2471 - egress (Router ACL)\n                Vlan2473 - egress (Router ACL)\nIPV4 ACL L3-UPG-UPG-HIGH-TRUST        Statistics enabled\n        fragments permit-all\n        Total ACEs Configured: 10\n        Configured on interfaces:\n                Vlan2472 - egress (Router ACL)\n                Vlan2474 - egress (Router ACL)\n        Active on interfaces:\n                Vlan2472 - egress (Router ACL)\n                Vlan2474 - egress (Router ACL)",
+      "expected": {
+        "access_lists": {
+          "IPV4": {
+            "ALLOW-MGT": {
+              "total_aces_configured": 14,
+              "configured_on_interfaces": {
+                "VTY": {
+                  "ingress": {
+                    "direction": "ingress"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "VTY": {
+                  "ingress": {
+                    "direction": "ingress"
+                  }
+                }
+              }
+            },
+            "CORP-CCRPRIV-INOUT": {
+              "total_aces_configured": 8,
+              "configured_on_interfaces": {
+                "Vlan2007": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  },
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                },
+                "Vlan2102": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  },
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Vlan2007": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  },
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                },
+                "Vlan2102": {
+                  "ingress": {
+                    "direction": "ingress",
+                    "type": "Router ACL"
+                  },
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            },
+            "L3-UPG-MEDIUM-TRUST": {
+              "statistics": "enabled",
+              "fragments": "permit-all",
+              "total_aces_configured": 10,
+              "configured_on_interfaces": {
+                "Vlan2471": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                },
+                "Vlan2473": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Vlan2471": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                },
+                "Vlan2473": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            },
+            "L3-UPG-UPG-HIGH-TRUST": {
+              "statistics": "enabled",
+              "fragments": "permit-all",
+              "total_aces_configured": 10,
+              "configured_on_interfaces": {
+                "Vlan2472": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                },
+                "Vlan2474": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Vlan2472": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                },
+                "Vlan2474": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Long access list headings with a masked interface name",
+      "input": "IP access list 199\n        Total ACEs Configured: 5\n        Configured on interfaces:\n                VTY         - ingress\n        Active on interfaces:\n                VTY         - ingress\nIP access list 98\n        Total ACEs Configured: 9\n        Configured on interfaces:\n        Active on interfaces:\nIP access list 99\n        Total ACEs Configured: 2\n        Configured on interfaces:\n        Active on interfaces:\nIP access list COMMENT09\n        Total ACEs Configured: 1\n        Configured on interfaces:\n                Ethernetxx/x.xxx - egress (Router ACL)\n        Active on interfaces:\n                Ethernetxx/x.xxx - egress (Router ACL)\nIP access list COMMENT10\n        Total ACEs Configured: 1\n        Configured on interfaces:\n        Active on interfaces:\nIPv6 access list COMMENT11\n        Total ACEs Configured: 1\n        Configured on interfaces:\n        Active on interfaces:\n",
+      "expected": {
+        "access_lists": {
+          "IP": {
+            "199": {
+              "total_aces_configured": 5,
+              "configured_on_interfaces": {
+                "VTY": {
+                  "ingress": {
+                    "direction": "ingress"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "VTY": {
+                  "ingress": {
+                    "direction": "ingress"
+                  }
+                }
+              }
+            },
+            "98": {
+              "total_aces_configured": 9,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            },
+            "99": {
+              "total_aces_configured": 2,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            },
+            "COMMENT09": {
+              "total_aces_configured": 1,
+              "configured_on_interfaces": {
+                "Ethernetxx/x.xxx": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              },
+              "active_on_interfaces": {
+                "Ethernetxx/x.xxx": {
+                  "egress": {
+                    "direction": "egress",
+                    "type": "Router ACL"
+                  }
+                }
+              }
+            },
+            "COMMENT10": {
+              "total_aces_configured": 1,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            }
+          },
+          "IPv6": {
+            "COMMENT11": {
+              "total_aces_configured": 1,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Unindented summary with two empty interface tables",
+      "input": "IPV4 ACL MGMT-ACL\nTotal ACEs Configured: 4\nConfigured on interfaces:\nActive on interfaces:",
+      "expected": {
+        "access_lists": {
+          "IPV4": {
+            "MGMT-ACL": {
+              "total_aces_configured": 4,
+              "configured_on_interfaces": {},
+              "active_on_interfaces": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ntp peer-status",
+  "schema": {
+    "name": "ShowNtpPeerStatusResult",
+    "fields": {
+      "total_peers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "NtpVrf",
+            "fields": {
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Remote NTP address.",
+                  "value": {
+                    "name": "PeerStatus",
+                    "fields": {
+                      "flag": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "stratum": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "poll": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "reach": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "delay": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Remote NTP address.",
+          "value": {
+            "type": "ref",
+            "name": "PeerStatus"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Selected and polling peers across two VRFs",
+      "input": "\nTotal peers : 4\n* - selected for sync, + -  peer mode(active), \n- - peer mode(passive), = - polled in client mode \n    remote                                 local                                   st   poll   reach delay   vrf\n-----------------------------------------------------------------------------------------------------------------------\n*10.4.1.1                                  0.0.0.0                                   8   16     377   0.01311 default\n=10.64.4.4                                  0.0.0.0                                  16  256       0   0.00000 VRF1\n=10.16.2.2                                  0.0.0.0                                   9   16     377   0.01062 default\n=10.100.5.5                                  0.0.0.0                                  16   64       0   0.00000 default\n",
+      "expected": {
+        "total_peers": 4,
+        "vrfs": {
+          "default": {
+            "peers": {
+              "10.4.1.1": {
+                "flag": "*",
+                "local": "0.0.0.0",
+                "stratum": 8,
+                "poll": 16,
+                "reach": 377,
+                "delay": 0.01311
+              },
+              "10.16.2.2": {
+                "flag": "=",
+                "local": "0.0.0.0",
+                "stratum": 9,
+                "poll": 16,
+                "reach": 377,
+                "delay": 0.01062
+              },
+              "10.100.5.5": {
+                "flag": "=",
+                "local": "0.0.0.0",
+                "stratum": 16,
+                "poll": 64,
+                "reach": 0,
+                "delay": 0.0
+              }
+            }
+          },
+          "VRF1": {
+            "peers": {
+              "10.64.4.4": {
+                "flag": "=",
+                "local": "0.0.0.0",
+                "stratum": 16,
+                "poll": 256,
+                "reach": 0,
+                "delay": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local clock without a VRF and a selected server",
+      "input": "\nTotal peers : 2\n* - selected for sync, + -  peer mode(active),\n- - peer mode(passive), = - polled in client mode\n   remote               local                 st   poll   reach delay   vrf\n-------------------------------------------------------------------------------\n=127.127.1.0            10.100.100.1            8   64       0   0.00000\n*10.64.4.32               10.100.100.1            4   64     377   0.02588 default\n",
+      "expected": {
+        "total_peers": 2,
+        "peers": {
+          "127.127.1.0": {
+            "flag": "=",
+            "local": "10.100.100.1",
+            "stratum": 8,
+            "poll": 64,
+            "reach": 0,
+            "delay": 0.0
+          }
+        },
+        "vrfs": {
+          "default": {
+            "peers": {
+              "10.64.4.32": {
+                "flag": "*",
+                "local": "10.100.100.1",
+                "stratum": 4,
+                "poll": 64,
+                "reach": 377,
+                "delay": 0.02588
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wrapped headings and peer with management VRF",
+      "input": "Total peers : 1\n* - selected for sync, + -  peer mode(active), \n- - peer mode(passive), = - polled in client mode \n    remote                                 local                                \n   st   poll   reach delay   vrf\n--------------------------------------------------------------------------------\n---------------------------------------\n*1.1.1.1                           2.2.2.2                          \n  1   64     377   0.02710 management",
+      "expected": {
+        "total_peers": 1,
+        "vrfs": {
+          "management": {
+            "peers": {
+              "1.1.1.1": {
+                "flag": "*",
+                "local": "2.2.2.2",
+                "stratum": 1,
+                "poll": 64,
+                "reach": 377,
+                "delay": 0.0271
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
