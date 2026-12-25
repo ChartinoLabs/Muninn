@@ -12,6 +12,7 @@ from muninn.utils import canonical_interface_name
 
 DomainId = Annotated[str, SchemaDoc("Bridge domain ID.")]
 Esi = Annotated[str, SchemaDoc("Ethernet segment identifier.")]
+RouteType = Annotated[str, SchemaDoc("Route type in the peer's route counters.")]
 Fields = dict[str, tuple[str, Callable[[str], object]]]
 T = TypeVar("T")
 
@@ -155,3 +156,60 @@ def read_field(entry: dict[str, object], fields: Fields, line: str) -> None:
             raise ValueError(f"Invalid EVPN field: {line}") from exc
         if parsed is not None:
             add(entry, key, parsed, line)
+
+
+def wrapped_rows(
+    rows: Iterator[tuple[str, list[int]]], *columns: int
+) -> Iterator[tuple[str, list[int]]]:
+    """Join aligned continuations after a name or address fills its column."""
+    pending = ""
+    starts: list[int] = []
+    for row, starts in rows:
+        indent = len(row) - len(row.lstrip())
+        if pending and indent in starts[1:]:
+            column = starts.index(indent)
+            if (
+                column in columns
+                and len(pending) >= indent - 1
+                and len(pending.split()) == column
+            ):
+                pending += " " + row.lstrip()
+                continue
+        if pending:
+            yield pending, starts
+        pending = row
+    if pending:
+        yield pending, starts
+
+
+def peer_fields(rows: list[str], fields: Fields) -> dict[str, object]:
+    """Read peer attributes followed by optional per-type route counts."""
+    entry: dict[str, object] = {}
+    counts: dict[str, int] = {}
+    counting = False
+    for row in rows:
+        if row == "Number of routes" and not counting:
+            counting = True
+        elif not counting:
+            read_field(entry, fields, row)
+        else:
+            match = re.fullmatch(r"([^:]+?)\s*:\s*(.+)", row)
+            if (
+                not match
+                or match[1] in fields
+                or (present(match[2]) and not match[2].isdecimal())
+            ):
+                raise ValueError(f"Invalid route count: {row}")
+            if present(match[2]):
+                add(counts, match[1], int(match[2]), row)
+    if counts:
+        entry["num_routes"] = counts
+    return entry
+
+
+def identifier(entry: dict[str, object], key: str, rows: list[str]) -> str:
+    """Remove a required identifier from a labeled record for use as a key."""
+    value = entry.pop(key, None)
+    if not isinstance(value, str) or len(value.split()) != 1:
+        raise ValueError(f"Missing or invalid {key}: {rows}")
+    return value

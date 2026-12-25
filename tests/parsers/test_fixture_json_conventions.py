@@ -145,6 +145,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_processes_memory_sorted/001_basic/expected.json",
         "ios/show_processes_memory_sorted/002_single_pool/expected.json",
         # --- IOS-XE ---
+        # BGP best-path indices refer to path order and next hops can repeat.
+        "iosxe/show_bgp_l2vpn_evpn_evi_99_route-type_3/001_imported/expected.json",
+        "iosxe/show_bgp_l2vpn_evpn_evi_201_route-type_3/001_community/expected.json",
+        # VC state transitions are ordered and events can recur.
+        "iosxe/show_l2vpn_evpn_vpws_vc_id_100_detail/001_history/expected.json",
         # Forwarding paths can share an interface and lack a next hop.
         "iosxe/show_mpls_forwarding-table_detail/001_repeated_header/expected.json",
         "iosxe/show_mpls_forwarding-table_labels_40_detail/001_tunnel/expected.json",

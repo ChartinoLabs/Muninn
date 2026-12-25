@@ -136,6 +136,11 @@ def _neighbors(lines: MplsLines, vfi: Vfi, header: re.Match[str]) -> None:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show l2vpn vfi name (?P<name>[^|\s]+) detail",
+    doc_template="show l2vpn vfi name <name> detail",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show vfi name (?P<name>[^|\s]+)",
     doc_template="show vfi name <name>",
 )
@@ -149,7 +154,10 @@ class ShowL2vpnVfiParser(BaseParser[ShowL2vpnVfiResult, "ShowL2vpnVfiResultWithN
     def parse(cls, output: str) -> ShowL2vpnVfiResult:
         """Read show l2vpn vfi output."""
         lines = MplsLines(output)
-        lines.accept(r"(?i)(?:\S+[#>]\s*)?sh(?:ow)? (?:l2vpn vfi|vfi name \S+)")
+        lines.accept(
+            r"(?i)(?:\S+[#>]\s*)?sh(?:ow)? "
+            r"(?:l2vpn vfi(?: name \S+ detail)?|vfi name \S+)"
+        )
         if lines.accept(r"Load for five secs: .+"):
             lines.take(r"Time source is .+")
         lines.accept(r"Legend: RT=Route-target, S=Split-horizon, Y=Yes, N=No")
