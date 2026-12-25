@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import cli_lines, is_placeholder
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -26,6 +27,7 @@ class InventoryItem(TypedDict):
     pid: NotRequired[str]
     vid: NotRequired[str]
     serial_number: NotRequired[str]
+    oid: NotRequired[str]
 
 
 class ShowInventoryResult(TypedDict):
@@ -179,3 +181,84 @@ class ShowAciInventoryParser(
     """ACI and ISE pad location labels and descriptions inside their quotes."""
 
     _TRIM_PADDING = True
+
+
+@register(
+    OS.CISCO_IOSXE,
+    r'show inventory "(?P<name>[^"|]+)"',
+    doc_template='show inventory "<name>"',
+)
+@register(OS.CISCO_IOSXE, "show inventory OID")
+class ShowInventorySelectionParser(
+    _InventoryParser, BaseParser[ShowInventoryResult, "ShowInventoryResultWithNulls"]
+):
+    """Validate the selected NAME/PID pairs and their optional object IDs."""
+
+    @classmethod
+    def _normalize_value(cls, value: str) -> str | None:
+        value = value.strip()
+        return None if is_placeholder(value) else value
+
+    @classmethod
+    def _items(cls, output: str) -> list[InventoryItem]:
+        # Join terminal wraps inside the quoted component name or description.
+        output = re.sub(
+            r'((?:NAME|DESCR): *"[^"\r\n]*)\r?\n(?=[^"\r\n]*")', r"\1", output
+        )
+        lines = cli_lines(output)
+        if lines and re.fullmatch(
+            r"(?:[\w.-]+[#>]\s*)?sh inventory(?: .+)?", lines[0], re.I
+        ):
+            lines.pop(0)
+        items: list[InventoryItem] = []
+        rows = iter(lines)
+        line = next(rows, "")
+        while line:
+            if not (header := cls._NAME_DESCR_PATTERN.fullmatch(line)):
+                raise ValueError(f"Unexpected inventory row: {line}")
+            pid_line = next(rows, "")
+            if not (pid := cls._PID_VID_SN_PATTERN.fullmatch(pid_line)):
+                raise ValueError(f"Expected PID after {line}: {pid_line}")
+            item = cls._build_item(
+                header["name"], cls._normalize_value(header["descr"]) or "", pid
+            )
+            line = next(rows, "")
+            if line.startswith("OID:"):
+                oid = cls._normalize_value(line.removeprefix("OID:"))
+                if oid:
+                    if not re.fullmatch(r"\d+(?:\.\d+)+", oid):
+                        raise ValueError(f"Invalid inventory OID: {line}")
+                    item["oid"] = oid
+                line = next(rows, "")
+            items.append(item)
+        if not items:
+            raise ValueError("No inventory items found in output")
+        return items
+
+    @classmethod
+    def parse(cls, output: str) -> ShowInventoryResult:
+        """Key components by name and distinguish repeated names by serial."""
+        inventory: dict[str, InventoryItem] = {}
+        additional: dict[str, dict[str, InventoryItem]] = {}
+        for item in cls._items(output):
+            name = item["name"]
+            if previous := inventory.get(name):
+                # The component without a serial can only go in the main map.
+                if not previous.get("serial_number"):
+                    previous, item = item, previous
+                serial = previous.get("serial_number")
+                others = additional.setdefault(name, {})
+                if (
+                    not serial
+                    or serial in others
+                    or serial == item.get("serial_number")
+                    or item.get("serial_number") in others
+                ):
+                    raise ValueError(f"Repeated inventory location: {name}")
+                others[serial] = previous
+            inventory[name] = item
+
+        result = ShowInventoryResult(inventory=inventory)
+        if additional:
+            result["additional_inventory"] = additional
+        return result

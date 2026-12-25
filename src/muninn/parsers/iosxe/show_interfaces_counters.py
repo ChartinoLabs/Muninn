@@ -89,6 +89,11 @@ def _parse_data_row(line: str) -> tuple[str, DirectionCounters] | None:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show interface (?P<interface>{INTERFACE_ARGUMENT}) counters etherchannel",
+    doc_template="show interface <interface> counters etherchannel",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) counter etherchannel",
     doc_template="show interfaces <interface> counter etherchannel",
 )

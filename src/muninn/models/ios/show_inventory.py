@@ -9,6 +9,7 @@ from muninn.models import MuninnModel
 from muninn.parsers.ios.show_inventory import (
     ShowAciInventoryParser,
     ShowInventoryParser,
+    ShowInventorySelectionParser,
 )
 from muninn.schema import SchemaDoc
 
@@ -21,6 +22,7 @@ class InventoryItemModel(MuninnModel):
     pid: str | None = None
     vid: str | None = None
     serial_number: str | None = None
+    oid: str | None = None
 
 
 class ShowInventoryModel(MuninnModel):
@@ -77,3 +79,31 @@ class ShowAciInventoryModel(MuninnModel):
     def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowAciInventoryParser``."""
         return cls.model_validate(ShowAciInventoryParser.parse(output))
+
+
+class ShowInventorySelectionModel(MuninnModel):
+    """Schema for 'show inventory' parsed output."""
+
+    inventory: dict[
+        Annotated[str, SchemaDoc(text="Inventory component name.")], InventoryItemModel
+    ]
+    additional_inventory: (
+        dict[
+            Annotated[str, SchemaDoc(text="Inventory component name.")],
+            dict[
+                Annotated[
+                    str,
+                    SchemaDoc(
+                        text="Serial number of another component with the same name."
+                    ),
+                ],
+                InventoryItemModel,
+            ],
+        ]
+        | None
+    ) = None
+
+    @classmethod
+    def parse(cls, output: str) -> Self:
+        """Parse CLI output with ``ShowInventorySelectionParser``."""
+        return cls.model_validate(ShowInventorySelectionParser.parse(output))
