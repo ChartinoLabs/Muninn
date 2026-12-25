@@ -10,6 +10,11 @@ from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 
+from ._fhs import NUMBER
+from ._fields import add, cli_lines
+from ._sdwan import read_row
+from ._sdwan_tables import missing, table_rows
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_control_local_properties import (
         ShowSdwanControlLocalPropertiesResultWithNulls,
@@ -22,7 +27,7 @@ class VbondPeer(TypedDict):
     """Schema for one configured vBond (Validator) address."""
 
     ip: str
-    port: int
+    port: NotRequired[int]
 
 
 class WanInterface(TypedDict):
@@ -159,6 +164,42 @@ def _add_property(result: dict[str, object], match: re.Match[str]) -> None:
         result[key] = value
 
 
+def _summary(lines: list[str]) -> ShowSdwanControlLocalPropertiesResult:
+    result: dict[str, object] = {}
+    for line in lines:
+        match = _FIELD_RE.match(line)
+        if not match:
+            raise ValueError(f"Unexpected local property: {line}")
+        key = re.sub(r"[-/]", "_", match["key"])
+        if missing(match["value"]) or match["value"] in _ABSENT:
+            continue
+        if key in result:
+            raise ValueError(f"Duplicate local property: {line}")
+        _add_property(result, match)
+        if key not in result:
+            raise ValueError(f"Invalid local property: {line}")
+    if not result:
+        raise ValueError("Missing local properties")
+    return cast(ShowSdwanControlLocalPropertiesResult, result)
+
+
+def _vbond_table(output: str) -> dict[str, VbondPeer]:
+    rows = table_rows(output, "INDEX IP PORT")
+    peers: dict[str, VbondPeer] = {}
+    while rows:
+        row = read_row(
+            rows,
+            rf"(\d+)\s+({IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:]+)(?:\s+({NUMBER}))?",
+        )
+        entry = VbondPeer(ip=row[2])
+        if row[3] and row[3].isdecimal():
+            entry["port"] = int(row[3])
+        add(peers, row[1], entry, row[0])
+    return peers
+
+
+@register(OS.CISCO_IOSXE, "show sd-routing control local-properties summary")
+@register(OS.CISCO_IOSXE, "show sd-routing control local-properties vbond")
 @register(OS.CISCO_IOSXE, "show sdwan control local-properties")
 class ShowSdwanControlLocalPropertiesParser(
     BaseParser[
@@ -185,8 +226,16 @@ class ShowSdwanControlLocalPropertiesParser(
     def parse(cls, output: str) -> ShowSdwanControlLocalPropertiesResult:
         """Parse 'show sdwan control local-properties' output."""
         result: dict[str, object] = {}
-        for raw in output.splitlines():
-            line = raw.strip()
+        lines = cli_lines(output)
+        if re.search(
+            r"(?im)show sd-routing control local-properties summary\s*$", output
+        ):
+            return _summary(lines)
+        if lines and " ".join(lines[0].split()) == "INDEX IP PORT":
+            return ShowSdwanControlLocalPropertiesResult(
+                vbond_peers=_vbond_table(output)
+            )
+        for line in lines:
             if match := _VBOND_RE.match(line):
                 peers = cast(dict[str, VbondPeer], result.setdefault("vbond_peers", {}))
                 peers[match["index"]] = VbondPeer(

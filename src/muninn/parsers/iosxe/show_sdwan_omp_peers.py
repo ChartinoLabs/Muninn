@@ -10,6 +10,10 @@ from muninn.registry import register
 from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
+from ._fhs import MISSING, NUMBER, present
+from ._fields import add, cli_lines
+from ._sdwan_tables import table_rows
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_omp_peers import ShowSdwanOmpPeersResultWithNulls
 
@@ -26,12 +30,12 @@ class OmpPeerEntry(TypedDict):
     """Schema for a single OMP peer entry."""
 
     type: str
-    domain_id: int
-    overlay_id: int
-    site_id: int
+    domain_id: NotRequired[int]
+    overlay_id: NotRequired[int]
+    site_id: NotRequired[int]
     state: str
-    uptime: str
-    routes: RouteStats
+    uptime: NotRequired[str]
+    routes: NotRequired[RouteStats]
     tenant_id: NotRequired[int]
     region_id: NotRequired[str]
 
@@ -42,6 +46,11 @@ class ShowSdwanOmpPeersResult(TypedDict):
     peers: dict[NeighborAddress, OmpPeerEntry]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show sdwan tenant (?P<tenant>[^\s|]+) omp peers",
+    doc_template="show sdwan tenant <tenant> omp peers",
+)
 @register(OS.CISCO_IOSXE, "show sdwan omp peers")
 class ShowSdwanOmpPeersParser(
     BaseParser[ShowSdwanOmpPeersResult, "ShowSdwanOmpPeersResultWithNulls"]
@@ -62,12 +71,12 @@ class ShowSdwanOmpPeersParser(
     _PEER_PATTERN = re.compile(
         rf"^(?P<peer>{IPV4_ADDRESS})\s+"
         r"(?P<type>\S+)\s+"
-        r"(?P<domain_id>\d+)\s+"
-        r"(?P<overlay_id>\d+)\s+"
-        r"(?P<site_id>\d+)\s*"
-        r"(?P<state>\S+)\s+"
-        r"(?P<uptime>\d+:\d{2}:\d{2}:\d{2})\s+"
-        r"(?P<ris>\d+/\d+/\d+)$"
+        rf"(?P<domain_id>{NUMBER})\s+"
+        rf"(?P<overlay_id>{NUMBER})\s+"
+        rf"(?P<site_id>{NUMBER})(?:\s+|(?=[^\d\s]))"
+        r"(?P<state>\S+)"
+        rf"(?:\s+(?P<uptime>[^/\s]+|{MISSING}))?"
+        rf"(?:\s+(?P<ris>\d+/\d+/\d+|{MISSING}))?$"
     )
 
     # Tenant format (with tenant ID and optional region ID columns):
@@ -76,13 +85,13 @@ class ShowSdwanOmpPeersParser(
         r"^(?P<tenant_id>\d+)\s+"
         rf"(?P<peer>{IPV4_ADDRESS})\s+"
         r"(?P<type>\S+)\s+"
-        r"(?P<domain_id>\d+)\s+"
-        r"(?P<overlay_id>\d+)\s+"
-        r"(?P<site_id>\d+)\s+"
-        r"(?P<region_id>\S+)\s+"
-        r"(?P<state>\S+)\s+"
-        r"(?P<uptime>\d+:\d{2}:\d{2}:\d{2})\s+"
-        r"(?P<ris>\d+/\d+/\d+)$"
+        rf"(?P<domain_id>{NUMBER})\s+"
+        rf"(?P<overlay_id>{NUMBER})\s+"
+        rf"(?P<site_id>{NUMBER})\s+"
+        r"(?:(?P<region_id>\S+)\s+(?!\d+[:/]|--?(?:\s|$)))?"
+        r"(?P<state>\S+)"
+        rf"(?:\s+(?P<uptime>[^/\s]+|{MISSING}))?"
+        rf"(?:\s+(?P<ris>\d+/\d+/\d+|{MISSING}))?$"
     )
 
     @classmethod
@@ -100,22 +109,31 @@ class ShowSdwanOmpPeersParser(
         """
         peers: dict[str, OmpPeerEntry] = {}
 
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-
-            entry = cls._try_tenant_format(line)
+        # The released command also accepts partial tables without headings.
+        tenant_view = re.search(r"(?im)show sdwan tenant \S+ omp peers\s*$", output)
+        lines = (
+            table_rows(output, "ID PEER TYPE ID ID ID ID STATE UPTIME R/I/S")
+            if tenant_view
+            else cli_lines(output)
+        )
+        header = re.search(r"(?m)^ID +PEER +TYPE +ID +ID +ID +ID +STATE", output)
+        region = (
+            slice(header[0].rindex("ID"), header[0].index("STATE")) if header else None
+        )
+        for line in lines:
+            # Keep a blank region from consuming an idle peer's state.
+            if region and line[region].isspace():
+                line = line[: region.start] + "- " + line[region.stop :]
+            entry = cls._try_tenant_format(line) or cls._try_standard_format(line)
             if entry is None:
-                entry = cls._try_standard_format(line)
-            if entry is not None:
-                peer_ip, peer_entry = entry
-                peers[peer_ip] = peer_entry
+                if tenant_view:
+                    raise ValueError(f"Invalid OMP peer row: {line}")
+                continue
+            peer_ip, peer_entry = entry
+            add(peers, peer_ip, peer_entry, line)
 
         if not peers:
-            msg = "No OMP peers found in output"
-            raise ValueError(msg)
-
+            raise ValueError("No OMP peers found in output")
         return ShowSdwanOmpPeersResult(peers=peers)
 
     @classmethod
@@ -135,25 +153,28 @@ class ShowSdwanOmpPeersParser(
         peer_ip, entry = cls._build_entry(match)
         entry["tenant_id"] = int(match.group("tenant_id"))
         region_id = match.group("region_id")
-        if region_id != "None":
+        if present(region_id):
             entry["region_id"] = region_id
         return peer_ip, entry
 
     @classmethod
     def _build_entry(cls, match: re.Match[str]) -> tuple[str, OmpPeerEntry]:
         """Build an OmpPeerEntry from a regex match."""
-        recv, install, sent = match.group("ris").split("/")
         entry = OmpPeerEntry(
             type=match.group("type"),
-            domain_id=int(match.group("domain_id")),
-            overlay_id=int(match.group("overlay_id")),
-            site_id=int(match.group("site_id")),
             state=match.group("state"),
-            uptime=match.group("uptime"),
-            routes=RouteStats(
-                received=int(recv),
-                installed=int(install),
-                sent=int(sent),
-            ),
         )
+        if match["domain_id"].isdecimal():
+            entry["domain_id"] = int(match["domain_id"])
+        if match["overlay_id"].isdecimal():
+            entry["overlay_id"] = int(match["overlay_id"])
+        if match["site_id"].isdecimal():
+            entry["site_id"] = int(match["site_id"])
+        if present(match["uptime"]):
+            entry["uptime"] = match["uptime"]
+        if present(match["ris"]):
+            recv, install, sent = match["ris"].split("/")
+            entry["routes"] = RouteStats(
+                received=int(recv), installed=int(install), sent=int(sent)
+            )
         return match.group("peer"), entry

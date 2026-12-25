@@ -20,12 +20,12 @@ class OmpPeerEntryWithNulls(TypedDict):
     """Schema for a single OMP peer entry."""
 
     type: str
-    domain_id: int
-    overlay_id: int
-    site_id: int
+    domain_id: int | None
+    overlay_id: int | None
+    site_id: int | None
     state: str
-    uptime: str
-    routes: RouteStatsWithNulls
+    uptime: str | None
+    routes: RouteStatsWithNulls | None
     tenant_id: int | None
     region_id: str | None
 

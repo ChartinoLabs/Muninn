@@ -8,6 +8,9 @@ from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+from ._fields import cli_lines
+from ._sdwan_tables import missing
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_sdwan_omp_summary import (
         ShowSdwanOmpSummaryResultWithNulls,
@@ -59,11 +62,18 @@ class ShowSdwanOmpSummaryResult(TypedDict):
     total_packets_sent: NotRequired[int]
     total_packets_received: NotRequired[int]
     vsmart_peers: NotRequired[int]
+    vedge_peers: NotRequired[int]
+    policy_queue: NotRequired[int]
 
 
 _LINE_RE = re.compile(r"^(?P<key>[a-z][a-z0-9-]*)\s+(?P<value>\S.*?)\s*$")
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show tenant (?P<tenant>[^\s|]+) omp summary",
+    doc_template="show tenant <tenant> omp summary",
+)
 @register(OS.CISCO_IOSXE, "show sdwan omp summary")
 class ShowSdwanOmpSummaryParser(
     BaseParser[ShowSdwanOmpSummaryResult, "ShowSdwanOmpSummaryResultWithNulls"]
@@ -85,14 +95,19 @@ class ShowSdwanOmpSummaryParser(
     def parse(cls, output: str) -> ShowSdwanOmpSummaryResult:
         """Parse 'show sdwan omp summary' output."""
         result: dict[str, str | int] = {}
-        for line in output.splitlines():
-            if match := _LINE_RE.match(line.strip()):
-                key = match["key"].replace("-", "_")
-                if key not in ShowSdwanOmpSummaryResult.__annotations__:
-                    continue
-                value = match["value"]
-                if value not in {"-", "--", "N/A"}:
-                    result[key] = int(value) if value.isdigit() else value
+        tenant_view = re.search(r"(?im)show tenant \S+ omp summary\s*$", output)
+        for line in cli_lines(output):
+            match = _LINE_RE.match(line)
+            key = match["key"].replace("-", "_") if match else ""
+            if not match or key not in ShowSdwanOmpSummaryResult.__annotations__:
+                if tenant_view:
+                    raise ValueError(f"Invalid OMP summary row: {line}")
+                continue
+            value = match["value"]
+            if tenant_view and key in result:
+                raise ValueError(f"Duplicate OMP summary row: {line}")
+            if value not in {"-", "--", "N/A"} and not (tenant_view and missing(value)):
+                result[key] = int(value) if value.isdigit() else value
         if not result:
             msg = "No OMP summary fields parsed"
             raise ValueError(msg)

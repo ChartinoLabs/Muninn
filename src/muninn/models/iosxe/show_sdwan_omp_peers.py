@@ -22,12 +22,12 @@ class OmpPeerEntryModel(MuninnModel):
     """Schema for a single OMP peer entry."""
 
     type: str
-    domain_id: int
-    overlay_id: int
-    site_id: int
+    domain_id: int | None = None
+    overlay_id: int | None = None
+    site_id: int | None = None
     state: str
-    uptime: str
-    routes: RouteStatsModel
+    uptime: str | None = None
+    routes: RouteStatsModel | None = None
     tenant_id: int | None = None
     region_id: str | None = None
 

@@ -51,3 +51,5 @@ class ShowSdwanOmpSummaryResultWithNulls(TypedDict):
     total_packets_sent: int | None
     total_packets_received: int | None
     vsmart_peers: int | None
+    vedge_peers: int | None
+    policy_queue: int | None

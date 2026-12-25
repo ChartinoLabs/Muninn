@@ -16,7 +16,7 @@ class VbondPeerModel(MuninnModel):
     """Schema for one configured vBond (Validator) address."""
 
     ip: str
-    port: int
+    port: int | None = None
 
 
 class WanInterfaceModel(MuninnModel):

@@ -165,7 +165,7 @@ def _convert(kind: str, value: str) -> object:
         return value
     if kind == "ip" and IPV4_ADDRESS_RE.fullmatch(value):
         return value
-    if kind == "protocol" and value:
+    if kind in {"protocol", "number_or_text"} and value:
         return int(value) if value.isdecimal() else value
     if kind == "text" and value:
         return value

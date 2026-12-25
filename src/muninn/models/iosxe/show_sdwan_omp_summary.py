@@ -54,6 +54,8 @@ class ShowSdwanOmpSummaryModel(MuninnModel):
     total_packets_sent: int | None = None
     total_packets_received: int | None = None
     vsmart_peers: int | None = None
+    vedge_peers: int | None = None
+    policy_queue: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
