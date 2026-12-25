@@ -61,6 +61,17 @@ _FIELDS: Fields = {
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show l2route evpn default-gateway {HOST_IP}(?: {TOPOLOGY}"
+    rf"(?: {PRODUCER}(?: {NEXT_HOP}(?: {MAC_FILTER})?(?: {ESI})?)?)?)? detail",
+    doc_template=(
+        "show l2route evpn default-gateway host-ip <host-ip> [topology <topology>"
+        " [producer <producer> [next-hop <next-hop> [mac-address <mac-address>]"
+        " [esi <esi>]]]] detail"
+    ),
+)
+@register(OS.CISCO_IOSXE, "show l2route evpn default-gateway detail")
+@register(
+    OS.CISCO_IOSXE,
     rf"show l2route evpn mac ip {HOST_IP}(?: {TOPOLOGY})?"
     rf"(?: {NEXT_HOP})?(?: {MAC_FILTER})?(?: {ESI})? detail",
     doc_template=(
