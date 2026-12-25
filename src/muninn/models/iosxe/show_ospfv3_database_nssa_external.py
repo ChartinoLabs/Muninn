@@ -25,9 +25,9 @@ class ExternalLsaEntryModel(MuninnModel):
     prefix_address: str
     prefix_length: int | None = None
     options: str | None = None
-    metric_type: str | int | None = None
+    metric_type: int | str | None = None
     metric_type_description: str | None = None
-    metric: str | int | None = None
+    metric: int | str | None = None
     external_route_tag: int | None = None
     forward_address: str | None = None
 

@@ -21,9 +21,9 @@ class ExternalLsaEntryWithNulls(TypedDict):
     prefix_address: str
     prefix_length: int | None
     options: str | None
-    metric_type: str | int | None
+    metric_type: int | str | None
     metric_type_description: str | None
-    metric: str | int | None
+    metric: int | str | None
     external_route_tag: int | None
     forward_address: str | None
 
