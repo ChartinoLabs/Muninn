@@ -47,22 +47,24 @@ def test_prefix_in_two_vpns(runtime: Muninn) -> None:
 
 
 def test_released_peers(runtime: Muninn) -> None:
-    """Keep the released command tolerant of extra text and repeated rows."""
+    """Keep the released command tolerant of extra text, but not repeated peers."""
     command = "show sdwan omp peers"
     output = _capture(command)
-    repeated = output + "\nextra text\n" + output.splitlines()[-1]
-    assert runtime.parse("iosxe", command, repeated) == runtime.parse(
+    extra = output + "\nextra text\n"
+    assert runtime.parse("iosxe", command, extra) == runtime.parse(
         "iosxe", command, output
     )
+    with pytest.raises(ParseError, match="Duplicate"):
+        runtime.parse("iosxe", command, extra + output.splitlines()[-1])
 
 
-def test_released_region(runtime: Muninn) -> None:
-    """Preserve the released region column's interpretation of non-None tokens."""
+def test_placeholder_region(runtime: Muninn) -> None:
+    """Omit a region printed as a placeholder."""
     command = "show sdwan omp peers"
     directory = Path(__file__).parent / "iosxe" / "show_sdwan_omp_peers"
     output = (directory / "002_tenant_format/input.txt").read_text()
-    peer = runtime.parse("iosxe", command, output.replace("None", "--"))["peers"]
-    assert peer["10.8.1.82"]["region_id"] == "--"
+    peers = runtime.parse("iosxe", command, output.replace("None", "--"))["peers"]
+    assert "region_id" not in peers["10.8.1.82"]
 
 
 def test_sparse_peer(runtime: Muninn) -> None:
