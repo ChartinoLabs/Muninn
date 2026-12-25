@@ -218,6 +218,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # entries uses list-of-dicts; no natural unique key for redundancy history
         # events (timestamps repeat heavily).
         "iosxe/show_redundancy_history_reverse/001_basic/expected.json",
+        # SD-WAN histories have no event IDs. Timestamps can repeat and CLI
+        # ordering matters, including repeated transitions on the same peer.
+        "iosxe/show_sdwan_bfd_history/001_events/expected.json",
+        "iosxe/show_sdwan_control_connection-history/001_errors/expected.json",
+        "iosxe/show_sdwan_reboot_history/001_events/expected.json",
         # Parallel IS links can repeat a neighbor. Reachability TLVs can repeat
         # prefixes without a path ID, and locator TLVs can split one prefix
         # and algorithm across multiple advertisements. End SID sub-TLVs have
