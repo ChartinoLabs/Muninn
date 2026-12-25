@@ -54,7 +54,8 @@ _HEADINGS = {
 }
 
 
-def _table(rows: list[str]) -> IsisVrf:
+def parse_adjacencies(rows: list[str]) -> IsisVrf:
+    """Read an adjacency table shared by routed and FabricPath IS-IS."""
     vrf = IsisVrf(adjacencies={})
     # A name filling the 16-character system column may touch the SNPA.
     pattern = (
@@ -99,5 +100,5 @@ class ShowIsisAdjacencyParser(
         processes: dict[str, IsisProcess] = {}
         for process, vrf, rows in process_tables(output):
             vrfs = processes.setdefault(process, {"vrfs": {}})["vrfs"]
-            insert(vrfs, vrf, _table(rows))
+            insert(vrfs, vrf, parse_adjacencies(rows))
         return {"processes": processes}

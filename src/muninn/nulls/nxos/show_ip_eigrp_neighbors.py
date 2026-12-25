@@ -13,12 +13,12 @@ class EigrpNeighborEntryWithNulls(TypedDict):
 
     peer_handle: int
     interface: str
-    hold_time: int
-    uptime: str
-    srtt: int
-    rto: int
-    queue_count: int
-    sequence_number: int
+    hold_time: int | str | None
+    uptime: str | None
+    srtt: int | str | None
+    rto: int | str | None
+    queue_count: int | None
+    sequence_number: int | None
 
 
 class EigrpVrfEntryWithNulls(TypedDict):

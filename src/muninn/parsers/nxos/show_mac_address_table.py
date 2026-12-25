@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, Typ
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import MAC_ADDRESS
+from muninn.patterns import INTERFACE_NAME, MAC_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -27,10 +27,8 @@ _ENTRY_FLAG_MAP: dict[str, str] = {
     "*": "primary",
     "+": "vpc_peer_link",
     "G": "gateway",
+    "C": "control_plane",
 }
-
-# Age values that indicate unknown/not-applicable
-_NULL_AGE_VALUES = frozenset({"-", "NA", "~~~"})
 
 # Pattern to detect port values that are normalizable interface names.
 # Matches common NX-OS interface abbreviations like Eth, Po, Lo, Vlan, etc.
@@ -95,18 +93,26 @@ def _row_from_entry(entry: MacTableEntry) -> MacTableRow:
 
 def _nest_mac_table(
     entries: list[MacTableEntry],
+    *,
+    strict: bool,
 ) -> dict[str, dict[str, dict[str, MacTableRow]]]:
     """Build ``vlan -> mac -> port -> row``."""
     mac_table: dict[str, dict[str, dict[str, MacTableRow]]] = {}
     for entry in entries:
         vk = _vlan_segment_key(entry)
         mk = entry["mac_address"]
-        mac_table.setdefault(vk, {}).setdefault(mk, {})[entry["port"]] = (
-            _row_from_entry(entry)
-        )
+        ports = mac_table.setdefault(vk, {}).setdefault(mk, {})
+        if strict and entry["port"] in ports:
+            raise ValueError(f"Duplicate MAC table entry for {mk} on {entry['port']}")
+        ports[entry["port"]] = _row_from_entry(entry)
     return mac_table
 
 
+@register(
+    OS.CISCO_NXOS,
+    r"show mac address-table local vni (?P<vni>\d+)",
+    doc_template="show mac address-table local vni <vni>",
+)
 @register(OS.CISCO_NXOS, "show mac address-table")
 class ShowMacAddressTableParser(
     BaseParser[ShowMacAddressTableResult, "ShowMacAddressTableResultWithNulls"]
@@ -133,11 +139,11 @@ class ShowMacAddressTableParser(
     # + 100     0000.0000.1111   dynamic  NA        F      F    Po100
     #   2000     7e00.c0ff.0007   static   -         F      F    vPC Peer-Link(R)
     _ENTRY_PATTERN = re.compile(
-        r"^(?P<flag>[*+G])?\s*"
+        r"^(?P<flag>[*+GC])?\s*"
         r"(?P<vlan>\d+|-)\s+"
         rf"(?P<mac>{MAC_ADDRESS})\s+"
-        r"(?P<type>static|dynamic)\s+"
-        r"(?P<age>\d+|-|NA|~~~)\s+"
+        r"(?P<type>\S+)\s+"
+        r"(?:(?P<age>\d+|--?|(?i:n/?a|none|unknown)|~~~)\s+)?"
         r"(?P<secure>[FT])\s+"
         r"(?P<ntfy>[FT])\s+"
         r"(?P<port>\S+(?:\s+\S+)*?)\s*$"
@@ -179,7 +185,7 @@ class ShowMacAddressTableParser(
         if vlan_str != "-":
             entry["vlan"] = int(vlan_str)
 
-        if age_str not in _NULL_AGE_VALUES:
+        if age_str and age_str.isdecimal():
             entry["age"] = int(age_str)
 
         if flag_char and flag_char in _ENTRY_FLAG_MAP:
@@ -202,17 +208,32 @@ class ShowMacAddressTableParser(
         """
         entries: list[MacTableEntry] = []
 
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
+        # Only a local VNI echo distinguishes this table from the released
+        # unfiltered command, which ignores non-entry lines.
+        local = re.match(
+            r"(?:\S*[#>]\s*)?show mac address-table local vni ", output.lstrip(), re.I
+        )
+        if local:
+            output = re.sub(
+                rf"([FT] +[FT])[ \t]*\r?\n[ \t]+(?={INTERFACE_NAME})", r"\1 ", output
+            )
+        in_table = False
+        for raw in output.splitlines():
+            line = raw.strip()
+            if not line or re.fullmatch(r"[-+]+|\S*[#>]", line):
                 continue
-
-            match = cls._ENTRY_PATTERN.match(line)
-            if match:
+            if " ".join(line.split()) == "VLAN MAC Address Type age Secure NTFY Ports":
+                in_table = True
+                continue
+            if match := cls._ENTRY_PATTERN.match(line):
                 entries.append(cls._parse_entry(match))
+            elif local and in_table:
+                raise ValueError(f"Invalid MAC table row: {line}")
 
         if not entries:
             msg = "No MAC address table entries found in output"
             raise ValueError(msg)
 
-        return ShowMacAddressTableResult(mac_table=_nest_mac_table(entries))
+        return ShowMacAddressTableResult(
+            mac_table=_nest_mac_table(entries, strict=bool(local))
+        )

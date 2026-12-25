@@ -13,14 +13,15 @@ class BfdNeighborEntryWithNulls(TypedDict):
 
     our_address: str
     marker: str | None
-    local_discriminator: int
-    remote_discriminator: int
-    rh_rs: str
-    holddown: int | None
-    holddown_multiplier: int
-    state: str
-    vrf: str
-    session_type: str
+    local_discriminator: int | None
+    remote_discriminator: int | None
+    rh_rs: str | None
+    holddown: int | str | None
+    holddown_multiplier: int | None
+    state: str | None
+    vrf: str | None
+    session_type: str | None
+    bsid: str | None
 
 
 class ShowBfdNeighborsResultWithNulls(TypedDict):
