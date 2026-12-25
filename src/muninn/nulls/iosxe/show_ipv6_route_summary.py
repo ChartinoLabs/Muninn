@@ -31,10 +31,11 @@ class RouteCountsWithNulls(TypedDict):
 class RouteTableWithNulls(TypedDict):
     """IPv6 routing table summary."""
 
-    table_id: int
+    table_id: int | str
     scope: str
     entries: int
     maximum_paths: int | None
+    default_maximum_paths: int | None
     sources: (
         dict[
             Annotated[

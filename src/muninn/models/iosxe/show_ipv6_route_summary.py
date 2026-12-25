@@ -33,10 +33,11 @@ class RouteCountsModel(MuninnModel):
 class RouteTableModel(MuninnModel):
     """IPv6 routing table summary."""
 
-    table_id: int
+    table_id: int | str
     scope: str
     entries: int
     maximum_paths: int | None = None
+    default_maximum_paths: int | None = None
     sources: (
         dict[
             Annotated[

@@ -175,6 +175,24 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_segment-routing_traffic-eng_policy_name_r5-15-s_detail/001_down/expected.json",
         "iosxe/show_segment-routing_traffic-eng_policy_name_r5-15-s_detail/002_relative/expected.json",
         "iosxe/show_segment-routing_traffic-eng_policy_name_testing123456789_987654321_123456789_987654321/001_segment_lists/expected.json",
+        # Classic CEF via paths can lack an address or share a next hop.
+        "ios/show_ip_cef_detail/001_switching/expected.json",
+        "ios/show_ip_cef_detail/002_netflow/expected.json",
+        "ios/show_ip_cef_detail/003_switchover/expected.json",
+        # CEF paths can share a next hop and actions can lack an address.
+        "iosxe/show_ip_cef_10.16.2.2_detail/001_repairs/expected.json",
+        "iosxe/show_ip_cef_22.1.0.0_16_detail/001_recursive/expected.json",
+        "iosxe/show_ip_cef_detail/001_distributed/expected.json",
+        "iosxe/show_ip_cef_vrf_blue_0.0.0.0_0_detail/001_unresolved/expected.json",
+        "iosxe/show_ip_cef_vrf_red_0.0.0.0_0_detail/001_lisp/expected.json",
+        "iosxe/show_ip_cef_vrf_red_128.0.0.0_2_detail/001_encap/expected.json",
+        "iosxe/show_ipv6_cef/001_multipath/expected.json",
+        # Output chains interleave repeated labels and adjacencies in order.
+        "iosxe/show_ip_cef_10.100.5.5_internal/001_repair/expected.json",
+        "iosxe/show_ip_cef_10.19.198.239_internal/001_midchain/expected.json",
+        "iosxe/show_ip_cef_internal/001_vrf_table/expected.json",
+        "iosxe/show_ip_cef_vrf_MG501_10.55.50.1_internal/001_binding_sid/expected.json",
+        "iosxe/show_ip_cef_vrf_MG501_192.168.1.1_internal/001_label_stack/expected.json",
         # Advertised paths for a prefix can share a next hop.
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",

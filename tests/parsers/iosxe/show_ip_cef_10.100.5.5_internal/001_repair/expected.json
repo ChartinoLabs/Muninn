@@ -1,0 +1,246 @@
+{
+    "prefixes": {
+        "10.100.5.5/32": {
+            "epoch": 3,
+            "reference_count": 6,
+            "sharing": "per-destination",
+            "sources": [
+                "RIB",
+                "LTE"
+            ],
+            "rib": "I",
+            "feature_space": {
+                "iprm": "0x00028000",
+                "broker": "linked",
+                "distribution_priority": "4th",
+                "lfd_prefix": "10.100.5.5/32",
+                "local_label_count": 2,
+                "local_labels": {
+                    "dflt": {
+                        "scope": "global",
+                        "label": "25",
+                        "flags": "0x23"
+                    },
+                    "sr": {
+                        "scope": "global",
+                        "label": "17000",
+                        "flags": "0x1B"
+                    }
+                },
+                "contains_path_extension_list": true,
+                "chains": {
+                    "dflt": {
+                        "disposition": {
+                            "steps": [
+                                {
+                                    "label": "63300"
+                                }
+                            ],
+                            "frr": "Primary",
+                            "branches": {
+                                "primary": [
+                                    {
+                                        "adjacency": {
+                                            "protocol": "TAG",
+                                            "type": "adj",
+                                            "interface": "GigabitEthernet0/1/6",
+                                            "address": "10.19.198.25"
+                                        }
+                                    }
+                                ]
+                            },
+                            "pointer": "0x7F2B22651570"
+                        },
+                        "label switch": {
+                            "steps": [
+                                {
+                                    "label": "63300"
+                                }
+                            ],
+                            "frr": "Primary",
+                            "branches": {
+                                "primary": [
+                                    {
+                                        "adjacency": {
+                                            "protocol": "TAG",
+                                            "type": "adj",
+                                            "interface": "GigabitEthernet0/1/6",
+                                            "address": "10.19.198.25"
+                                        }
+                                    }
+                                ]
+                            },
+                            "pointer": "0x7F2B22651570"
+                        }
+                    },
+                    "sr": {
+                        "disposition": {
+                            "steps": [
+                                {
+                                    "label": "17000"
+                                }
+                            ],
+                            "frr": "Primary",
+                            "branches": {
+                                "primary": [
+                                    {
+                                        "adjacency": {
+                                            "protocol": "TAG",
+                                            "type": "adj",
+                                            "interface": "GigabitEthernet0/1/6",
+                                            "address": "10.19.198.25"
+                                        }
+                                    }
+                                ]
+                            },
+                            "pointer": "0x7F2B22651440"
+                        },
+                        "label switch": {
+                            "steps": [
+                                {
+                                    "label": "17000"
+                                }
+                            ],
+                            "frr": "Primary",
+                            "branches": {
+                                "primary": [
+                                    {
+                                        "adjacency": {
+                                            "protocol": "TAG",
+                                            "type": "adj",
+                                            "interface": "GigabitEthernet0/1/6",
+                                            "address": "10.19.198.25"
+                                        }
+                                    }
+                                ]
+                            },
+                            "pointer": "0x7F2B22651440"
+                        }
+                    }
+                }
+            },
+            "ifnums": {
+                "GigabitEthernet0/1/6": {
+                    "if_number": 15,
+                    "address": "10.19.198.25"
+                },
+                "GigabitEthernet0/1/7": {
+                    "if_number": 16,
+                    "address": "10.19.198.29"
+                }
+            },
+            "path_lists": {
+                "7F2B22A8B0A0": {
+                    "locks": 477,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x4D",
+                    "flags": [
+                        "shble",
+                        "hvsh",
+                        "rif",
+                        "hwcn"
+                    ],
+                    "address_families": {
+                        "IPv4": {
+                            "7F2B22A6C220": {
+                                "share": "1/1",
+                                "type": "attached nexthop",
+                                "flags": [
+                                    "has-rpr"
+                                ],
+                                "mpls_short_path_extensions": {
+                                    "moi_flags": "0x420",
+                                    "flags": [
+                                        "rib",
+                                        "prfmfi",
+                                        "lblmrg",
+                                        "srlbl"
+                                    ],
+                                    "label": "63300"
+                                },
+                                "next_hop": "10.19.198.25",
+                                "interface": "GigabitEthernet0/1/6",
+                                "label": "[63300|68544](elc)-(local:25)",
+                                "adjacency": {
+                                    "protocol": "IP",
+                                    "type": "adj",
+                                    "interface": "GigabitEthernet0/1/6",
+                                    "address": "10.19.198.25",
+                                    "pointer": "7F2B21B247D8"
+                                },
+                                "repair_path": {
+                                    "type": "attached-nexthop",
+                                    "next_hop": "10.19.198.29",
+                                    "interface": "GigabitEthernet0/1/7",
+                                    "path_id": "7F2B22A6C3C0"
+                                }
+                            },
+                            "7F2B22A6C3C0": {
+                                "share": "1/1",
+                                "type": "attached nexthop",
+                                "flags": [
+                                    "rpr",
+                                    "rpr-only"
+                                ],
+                                "mpls_short_path_extensions": {
+                                    "moi_flags": "0x1",
+                                    "flags": [
+                                        "rib",
+                                        "prfmfi",
+                                        "lblmrg",
+                                        "srlbl"
+                                    ],
+                                    "label": "17000"
+                                },
+                                "next_hop": "10.19.198.29",
+                                "interface": "GigabitEthernet0/1/7",
+                                "label": "17000-(local:17000)",
+                                "repair": true,
+                                "adjacency": {
+                                    "protocol": "IP",
+                                    "type": "adj",
+                                    "interface": "GigabitEthernet0/1/7",
+                                    "address": "10.19.198.29",
+                                    "pointer": "7F2B21B24378"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "output_chain": {
+                "steps": [
+                    {
+                        "label": "[63300|68544](elc)-(local:25)"
+                    }
+                ],
+                "frr": "Primary",
+                "frr_pointer": "0x80007F2B146ED518",
+                "branches": {
+                    "primary": [
+                        {
+                            "adjacency": {
+                                "protocol": "TAG",
+                                "type": "adj",
+                                "interface": "GigabitEthernet0/1/6",
+                                "address": "10.19.198.25",
+                                "pointer": "7F2B21B245A8"
+                            }
+                        }
+                    ],
+                    "repair": [
+                        {
+                            "adjacency": {
+                                "protocol": "TAG",
+                                "type": "adj",
+                                "interface": "GigabitEthernet0/1/7",
+                                "address": "10.19.198.29",
+                                "pointer": "7F2B21B24148"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
