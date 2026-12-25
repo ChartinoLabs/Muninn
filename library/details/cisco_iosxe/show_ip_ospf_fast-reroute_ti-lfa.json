@@ -1,0 +1,232 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf fast-reroute ti-lfa",
+  "schema": {
+    "name": "ShowIpOspfFastRerouteTiLfaResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": {
+                  "name": "ObjectState",
+                  "fields": {
+                    "ipfrr_enabled": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sr_enabled": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ti_lfa_configured": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ti_lfa_enabled": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaEntry",
+                    "fields": {
+                      "state": {
+                        "type": {
+                          "type": "ref",
+                          "name": "ObjectState"
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "ref",
+                            "name": "ObjectState"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "as_external": {
+                "type": {
+                  "type": "ref",
+                  "name": "ObjectState"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "TI-LFA disabled with a truncated interface name",
+      "input": "\nshow ip ospf fast-reroute ti-lfa\nOSPF Router with ID (10.4.1.1) (Process ID 65109)\n\nOSPF                    IPFRR    SR       TI-LFA      TI-LFA       \nObject                  enabled  enabled  configured  enabled      \n--------------------------------------------------------------------\nProcess ID (65109)       no       yes      no          no           \nArea 8                  no       yes      no          no           \nLoopback0               no       no       no          no           \nGigabitEthernet0/1/2    no       yes      no          no           \nGigabitEthernet0/1/1    no       yes      no          no           \nGigabitEthernet0/1/0    no       yes      no          no           \nTenGigabitEthernet0/0/  no       yes      no          no           \nAS external             no       yes      no          no       \n    ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.4.1.1",
+            "state": {
+              "ipfrr_enabled": "no",
+              "sr_enabled": "yes",
+              "ti_lfa_configured": "no",
+              "ti_lfa_enabled": "no"
+            },
+            "areas": {
+              "8": {
+                "state": {
+                  "ipfrr_enabled": "no",
+                  "sr_enabled": "yes",
+                  "ti_lfa_configured": "no",
+                  "ti_lfa_enabled": "no"
+                },
+                "interfaces": {
+                  "Loopback0": {
+                    "ipfrr_enabled": "no",
+                    "sr_enabled": "no",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "no"
+                  },
+                  "GigabitEthernet0/1/2": {
+                    "ipfrr_enabled": "no",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "no"
+                  },
+                  "GigabitEthernet0/1/1": {
+                    "ipfrr_enabled": "no",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "no"
+                  },
+                  "GigabitEthernet0/1/0": {
+                    "ipfrr_enabled": "no",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "no"
+                  },
+                  "TenGigabitEthernet0/0/": {
+                    "ipfrr_enabled": "no",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "no"
+                  }
+                }
+              }
+            },
+            "as_external": {
+              "ipfrr_enabled": "no",
+              "sr_enabled": "yes",
+              "ti_lfa_configured": "no",
+              "ti_lfa_enabled": "no"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "TI-LFA enabled with inactive objects",
+      "input": "\nshow ip ospf fast-reroute ti-lfa\n\nOSPF Router with ID (10.4.1.1) (Process ID 65109)\n\nOSPF                    IPFRR    SR       TI-LFA      TI-LFA\nObject                  enabled  enabled  configured  enabled\n--------------------------------------------------------------------\nProcess ID (65109)       no       yes      yes         yes (inactive)\nArea 8                  yes      yes      yes         yes\nLoopback0               yes      no       no          yes (inactive)\nGigabitEthernet5        yes      yes      no          yes\nGigabitEthernet4        yes      yes      no          yes\nGigabitEthernet3        yes      yes      no          yes\nGigabitEthernet2        yes      yes      no          yes\nAS external             no       yes      yes         yes (inactive)\n    ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.4.1.1",
+            "state": {
+              "ipfrr_enabled": "no",
+              "sr_enabled": "yes",
+              "ti_lfa_configured": "yes",
+              "ti_lfa_enabled": "yes (inactive)"
+            },
+            "areas": {
+              "8": {
+                "state": {
+                  "ipfrr_enabled": "yes",
+                  "sr_enabled": "yes",
+                  "ti_lfa_configured": "yes",
+                  "ti_lfa_enabled": "yes"
+                },
+                "interfaces": {
+                  "Loopback0": {
+                    "ipfrr_enabled": "yes",
+                    "sr_enabled": "no",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "yes (inactive)"
+                  },
+                  "GigabitEthernet5": {
+                    "ipfrr_enabled": "yes",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "yes"
+                  },
+                  "GigabitEthernet4": {
+                    "ipfrr_enabled": "yes",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "yes"
+                  },
+                  "GigabitEthernet3": {
+                    "ipfrr_enabled": "yes",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "yes"
+                  },
+                  "GigabitEthernet2": {
+                    "ipfrr_enabled": "yes",
+                    "sr_enabled": "yes",
+                    "ti_lfa_configured": "no",
+                    "ti_lfa_enabled": "yes"
+                  }
+                }
+              }
+            },
+            "as_external": {
+              "ipfrr_enabled": "no",
+              "sr_enabled": "yes",
+              "ti_lfa_configured": "yes",
+              "ti_lfa_enabled": "yes (inactive)"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

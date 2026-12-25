@@ -1,0 +1,301 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf segment-routing",
+  "schema": {
+    "name": "ShowIpOspfSegmentRoutingResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "global_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF topology name.",
+                    "value": {
+                      "name": "TopologyEntry",
+                      "fields": {
+                        "forwarding": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "strict_spf": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "as_external": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF topology name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TopologyEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "sr_attributes": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "global_block": {
+                "type": {
+                  "name": "LabelBlock",
+                  "fields": {
+                    "range_start": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "range_end": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "local_block": {
+                "type": {
+                  "type": "ref",
+                  "name": "LabelBlock"
+                },
+                "required": false,
+                "description": null
+              },
+              "sr_app_client_handle": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "notifications": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "SR algorithm number.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "SR map name, such as Connected or Active policy.",
+                    "value": {
+                      "name": "NotificationEntry",
+                      "fields": {
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "handle": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "bitmask": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "mpls_client_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_labels_platform": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_labels_available": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_labels_uloop_tunnels": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_labels_ti_lfa_tunnels": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mfi_label_reservation_ack": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bind_retry_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "adj_label_bind_retry_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "srgb_locks_requested": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "srlb_locks_requested": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "te_router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Area and AS external forwarding, label blocks, and SR registrations",
+      "input": "\nshow ip ospf segment-routing             \n    \n        OSPF Router with ID (10.16.2.2) (Process ID 65109)\n    \nGlobal segment-routing state: Enabled\n        \nSegment Routing enabled:\n        Area    Topology name    Forwarding    Strict SPF   \n            8    Base             MPLS          Capable\n    AS external    Base             MPLS          Not applicable\n        \nSR Attributes\n    Prefer non-SR (LDP) Labels\n    Do not advertise Explicit Null\n        \nGlobal Block (SRGB):\n    Range: 16000 - 23999\n    State: Created\n        \nLocal Block (SRLB):\n    Range: 15000 - 15999\n    State: Created\n        \nRegistered with SR App, client handle: 2\nSR algo 0 Connected map notifications active (handle 0x0), bitmask 0x1\nSR algo 0 Active policy map notifications active (handle 0x2), bitmask 0xC\nSR algo 1 Connected map notifications active (handle 0x1), bitmask 0x1\nSR algo 1 Active policy map notifications active (handle 0x3), bitmask 0xC\nRegistered with MPLS, client-id: 100\n        \nMax labels: platform 16, available 13\nMax labels pushed by OSPF: uloop tunnels 10, TI-LFA tunnels 10\nmfi label reservation ack not pending\n        \nBind Retry timer not running\nAdj Label Bind Retry timer not running\nsr-app locks requested: srgb 0, srlb 0\nTEAPP:\nTE Router ID 10.16.2.2\n    ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.16.2.2",
+            "global_state": "Enabled",
+            "areas": {
+              "8": {
+                "Base": {
+                  "forwarding": "MPLS",
+                  "strict_spf": "Capable"
+                }
+              }
+            },
+            "as_external": {
+              "Base": {
+                "forwarding": "MPLS",
+                "strict_spf": "Not applicable"
+              }
+            },
+            "sr_attributes": [
+              "Prefer non-SR (LDP) Labels",
+              "Do not advertise Explicit Null"
+            ],
+            "global_block": {
+              "range_start": 16000,
+              "range_end": 23999,
+              "state": "Created"
+            },
+            "local_block": {
+              "range_start": 15000,
+              "range_end": 15999,
+              "state": "Created"
+            },
+            "sr_app_client_handle": 2,
+            "notifications": {
+              "0": {
+                "Connected": {
+                  "state": "active",
+                  "handle": "0x0",
+                  "bitmask": "0x1"
+                },
+                "Active policy": {
+                  "state": "active",
+                  "handle": "0x2",
+                  "bitmask": "0xC"
+                }
+              },
+              "1": {
+                "Connected": {
+                  "state": "active",
+                  "handle": "0x1",
+                  "bitmask": "0x1"
+                },
+                "Active policy": {
+                  "state": "active",
+                  "handle": "0x3",
+                  "bitmask": "0xC"
+                }
+              }
+            },
+            "mpls_client_id": 100,
+            "max_labels_platform": 16,
+            "max_labels_available": 13,
+            "max_labels_uloop_tunnels": 10,
+            "max_labels_ti_lfa_tunnels": 10,
+            "mfi_label_reservation_ack": "not pending",
+            "bind_retry_timer": "not running",
+            "adj_label_bind_retry_timer": "not running",
+            "srgb_locks_requested": 0,
+            "srlb_locks_requested": 0,
+            "te_router_id": "10.16.2.2"
+          }
+        }
+      }
+    },
+    {
+      "name": "Global segment-routing state without configuration",
+      "input": "\nshow ip ospf segment-routing\n\n        OSPF Router with ID (10.4.1.1) (Process ID 65109)\n\nGlobal segment-routing state: Not configured\n    ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.4.1.1",
+            "global_state": "Not configured"
+          }
+        }
+      }
+    }
+  ]
+}

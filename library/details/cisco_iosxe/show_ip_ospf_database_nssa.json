@@ -1,0 +1,185 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf database nssa",
+  "schema": {
+    "name": "ShowIpOspfDatabaseNssaExternalResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaEntry",
+                    "fields": {
+                      "lsas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF link state ID.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Advertising router's OSPF router ID.",
+                            "value": {
+                              "name": "NssaExternalLsaEntry",
+                              "fields": {
+                                "ls_age": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "options": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "ls_type": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "link_state_id": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "advertising_router": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "ls_seq_number": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "checksum": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "length": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "network_mask": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "mtid": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "link_state_id_description": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "metric_type_description": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "metric_type": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "tos": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "metric": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "forward_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "external_route_tag": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Type-7 external LSA with MTID and forwarding address",
+      "input": "OSPF Router with ID (1.1.1.1) (Process ID 1)\n\n\t\tType-7 AS External Link States (Area 40)\n\n  LS age: 117\n  Options: (No TOS-capability, Type 7/5 translation, DC)\n  LS Type: AS External Link\n  Link State ID: 223.255.0.0 (External Network Number )\n  Advertising Router: 1.1.1.1\n  LS Seq Number: 80000001\n  Checksum: 0x66B7\n  Length: 36\n  Network Mask: /16\n\tMetric Type: 1 (Comparable directly to link state metric)\n\tMTID: 0\n\tMetric: 10\n\tForward Address: 10.10.10.1\n\tExternal Route Tag: 0\n\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "router_id": "1.1.1.1",
+            "areas": {
+              "40": {
+                "lsas": {
+                  "223.255.0.0": {
+                    "1.1.1.1": {
+                      "ls_age": 117,
+                      "options": "No TOS-capability, Type 7/5 translation, DC",
+                      "ls_type": "AS External Link",
+                      "link_state_id": "223.255.0.0",
+                      "link_state_id_description": "External Network Number",
+                      "advertising_router": "1.1.1.1",
+                      "ls_seq_number": "80000001",
+                      "checksum": "0x66B7",
+                      "length": 36,
+                      "network_mask": "/16",
+                      "metric_type": 1,
+                      "metric_type_description": "Comparable directly to link state metric",
+                      "mtid": 0,
+                      "metric": 10,
+                      "forward_address": "10.10.10.1",
+                      "external_route_tag": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

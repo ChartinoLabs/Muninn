@@ -1,0 +1,233 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf rib redistribution",
+  "schema": {
+    "name": "ShowIpOspfRibRedistributionResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF multi-topology ID (MTID).",
+                  "value": {
+                    "name": "TopologyEntry",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "type": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "str",
+                                    "int"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "metric": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "source": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interfaces": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Connected and static routes redistributed into two OSPF processes",
+      "input": "router6#sh ip ospf rib redistribution \n\n\n          OSPF Router with ID (192.168.3.2) (Process ID 100)\n\n\n\t\tBase Topology (MTID 0)\n\nOSPF Redistribution\n10.20.0.0/24, type 2, metric 20, tag 0, from connected\n   via GigabitEthernet0/0/1\n\n            OSPF Router with ID (2.2.2.2) (Process ID 1)\n\n\t\tBase Topology (MTID 0)\n\nOSPF Redistribution\n1.1.1.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.2.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.3.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.4.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.5.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.6.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.7.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.8.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.9.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.10.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0\n1.1.11.0/24, type 1, metric 16777214, tag 0, from static\n   via Null0 \n  \n",
+      "expected": {
+        "processes": {
+          "100": {
+            "router_id": "192.168.3.2",
+            "topologies": {
+              "0": {
+                "name": "Base",
+                "routes": {
+                  "10.20.0.0/24": {
+                    "type": 2,
+                    "metric": 20,
+                    "tag": 0,
+                    "source": "connected",
+                    "interfaces": [
+                      "GigabitEthernet0/0/1"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "1": {
+            "router_id": "2.2.2.2",
+            "topologies": {
+              "0": {
+                "name": "Base",
+                "routes": {
+                  "1.1.1.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.2.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.3.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.4.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.5.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.6.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.7.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.8.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.9.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.10.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  },
+                  "1.1.11.0/24": {
+                    "type": 1,
+                    "metric": 16777214,
+                    "tag": 0,
+                    "source": "static",
+                    "interfaces": [
+                      "Null0"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf segment-routing protected-adjacencies",
+  "schema": {
+    "name": "ShowIpOspfSegmentRoutingProtectedAdjacenciesResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaEntry",
+                    "fields": {
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Local interface the neighbor is seen on.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Neighbor's OSPF router ID.",
+                            "value": {
+                              "name": "AdjacencyEntry",
+                              "fields": {
+                                "address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "adj_sid": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "backup_nexthop": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "backup_interface": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Parallel adjacencies and backup next hops",
+      "input": "\nshow ip ospf segment-routing protected-adjacencies\n\n        OSPF Router with ID (10.4.1.1) (Process ID 65109)\n\n                    Area with ID (8)\n\nNeighbor ID     Interface          Address         Adj-Sid      Backup Nexthop  Backup Interface\n--------------- ------------------ --------------- ------------ --------------- ------------------\n10.151.22.22     Gi5                10.0.0.25       20           10.0.0.9        Gi3\n10.151.22.22     Gi4                10.0.0.13       21           10.0.0.9        Gi3\n10.229.11.11     Gi3                10.0.0.9        22           10.0.0.13       Gi4\n    ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.4.1.1",
+            "areas": {
+              "8": {
+                "neighbors": {
+                  "GigabitEthernet5": {
+                    "10.151.22.22": {
+                      "address": "10.0.0.25",
+                      "adj_sid": 20,
+                      "backup_nexthop": "10.0.0.9",
+                      "backup_interface": "GigabitEthernet3"
+                    }
+                  },
+                  "GigabitEthernet4": {
+                    "10.151.22.22": {
+                      "address": "10.0.0.13",
+                      "adj_sid": 21,
+                      "backup_nexthop": "10.0.0.9",
+                      "backup_interface": "GigabitEthernet3"
+                    }
+                  },
+                  "GigabitEthernet3": {
+                    "10.229.11.11": {
+                      "address": "10.0.0.9",
+                      "adj_sid": 22,
+                      "backup_nexthop": "10.0.0.13",
+                      "backup_interface": "GigabitEthernet4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Protected adjacency without a backup path",
+      "input": "\nshow ip ospf segment-routing protected-adjacencies\nLoad for five secs: 0%/0%; one minute: 1%; five minutes: 1%\nTime source is NTP, 15:31:18.236 EST Thu Oct 31 2019\n            OSPF Router with ID (10.16.2.2) (Process ID 65109)\n                          Area with ID (8)\nNeighbor ID     Interface          Address         Adj-Sid      Backup Nexthop  Backup Interface  \n--------------- ------------------ --------------- ------------ --------------- ------------------\n10.4.1.1         Gi0/1/6            10.16.2.2          17          \n    ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.16.2.2",
+            "areas": {
+              "8": {
+                "neighbors": {
+                  "GigabitEthernet0/1/6": {
+                    "10.4.1.1": {
+                      "address": "10.16.2.2",
+                      "adj_sid": 17
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf neighbor summary",
+  "schema": {
+    "name": "ShowIpOspfNeighborSummaryResult",
+    "fields": {
+      "states": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF neighbor state.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "total_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "undergoing_nsf": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbor counts by state and NSF count across all processes",
+      "input": "         Neighbor summary for all OSPF processes\n\nDOWN         0\nATTEMPT      5\nINIT         6\n2WAY         1\nEXSTART      1\nEXCHANGE     3\nLOADING      5\nFULL         10\nTotal count  31    (Undergoing NSF 0)",
+      "expected": {
+        "states": {
+          "DOWN": 0,
+          "ATTEMPT": 5,
+          "INIT": 6,
+          "2WAY": 1,
+          "EXSTART": 1,
+          "EXCHANGE": 3,
+          "LOADING": 5,
+          "FULL": 10
+        },
+        "total_count": 31,
+        "undergoing_nsf": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf segment-routing global-block",
+  "schema": {
+    "name": "ShowIpOspfSegmentRoutingGlobalBlockResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaEntry",
+                    "fields": {
+                      "routers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF router ID.",
+                          "value": {
+                            "name": "RouterEntry",
+                            "fields": {
+                              "local": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "sr_capable": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "sr_algorithm": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "srgb_base": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "srgb_range": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sid_label": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Routers without SR capability or global label blocks",
+      "input": "\nshow ip ospf segment-routing global-block\n\n            OSPF Router with ID (10.4.1.1) (Process ID 1)\n        \nOSPF Segment Routing Global Blocks in Area 0\n        \n  Router ID:      SR Capable: SR Algorithm: SRGB Base: SRGB Range:  SID/Label:\n        \n *10.4.1.1         No\n  10.16.2.2         No\n  10.36.3.3         No\n    ",
+      "expected": {
+        "processes": {
+          "1": {
+            "router_id": "10.4.1.1",
+            "areas": {
+              "0": {
+                "routers": {
+                  "10.4.1.1": {
+                    "local": true,
+                    "sr_capable": "No"
+                  },
+                  "10.16.2.2": {
+                    "sr_capable": "No"
+                  },
+                  "10.36.3.3": {
+                    "sr_capable": "No"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

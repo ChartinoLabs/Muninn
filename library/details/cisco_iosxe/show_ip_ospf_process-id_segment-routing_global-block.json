@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf <process-id> segment-routing global-block",
+  "schema": {
+    "name": "ShowIpOspfSegmentRoutingGlobalBlockResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaEntry",
+                    "fields": {
+                      "routers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF router ID.",
+                          "value": {
+                            "name": "RouterEntry",
+                            "fields": {
+                              "local": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "sr_capable": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "sr_algorithm": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "srgb_base": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "srgb_range": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sid_label": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

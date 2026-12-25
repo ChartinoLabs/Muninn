@@ -1,0 +1,290 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf rib <route>",
+  "schema": {
+    "name": "ShowIpOspfRibRouteResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF multi-topology ID (MTID).",
+                  "value": {
+                    "name": "TopologyEntry",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "best": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "installed_in_global_rib": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "cost": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "area": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "fwd_cost": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "spf_instance": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "age": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "contributing_lsa": {
+                                "type": {
+                                  "name": "LsaEntry",
+                                  "fields": {
+                                    "type": {
+                                      "type": {
+                                        "type": "union",
+                                        "options": [
+                                          "int",
+                                          "str"
+                                        ]
+                                      },
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "link_state_id": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "originator": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "area": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "sid": {
+                                "type": {
+                                  "name": "SidEntry",
+                                  "fields": {
+                                    "sid": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "properties": {
+                                      "type": {
+                                        "type": "list",
+                                        "items": "str"
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_sid": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "SidEntry"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "paths": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Next-hop IPv4 address.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Interface name.",
+                                    "value": {
+                                      "name": "PrimaryPath",
+                                      "fields": {
+                                        "label": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "strict_label": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "flags": {
+                                          "type": {
+                                            "type": "list",
+                                            "items": "str"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "lsa": {
+                                          "type": {
+                                            "type": "ref",
+                                            "name": "LsaEntry"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "source": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "area": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "repair_paths": {
+                                          "type": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "Next-hop IPv4 address.",
+                                            "value": {
+                                              "type": "dict",
+                                              "key": "str",
+                                              "key_description": "Interface name.",
+                                              "value": {
+                                                "name": "RepairPath",
+                                                "fields": {
+                                                  "label": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "strict_label": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "flags": {
+                                                    "type": {
+                                                      "type": "list",
+                                                      "items": "str"
+                                                    },
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "lsa": {
+                                                    "type": {
+                                                      "type": "ref",
+                                                      "name": "LsaEntry"
+                                                    },
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "cost": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "post_convergence": {
+                                                    "type": "bool",
+                                                    "required": false,
+                                                    "description": null
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
