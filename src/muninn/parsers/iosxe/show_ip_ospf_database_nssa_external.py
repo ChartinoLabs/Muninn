@@ -125,7 +125,7 @@ def _parse_lsa_block(lines: list[str]) -> NssaExternalLsaEntry:
                 if match.lastindex == 2 and reported(match[2]):
                     entry[f"{field}_description"] = match[2]
                 if not reported(value) or (
-                    field == "forward_address" and value == "0.0.0.0"
+                    field == "forward_address" and value == "0.0.0.0"  # nosec B104
                 ):
                     break
                 entry[field] = int(value) if (pattern, field) in _INT_FIELDS else value
