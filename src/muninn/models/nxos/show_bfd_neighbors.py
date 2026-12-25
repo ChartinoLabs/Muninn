@@ -15,14 +15,15 @@ class BfdNeighborEntryModel(MuninnModel):
 
     our_address: str
     marker: str | None = None
-    local_discriminator: int
-    remote_discriminator: int
-    rh_rs: str
-    holddown: int | None = None
-    holddown_multiplier: int
-    state: str
-    vrf: str
-    session_type: str
+    local_discriminator: int | None = None
+    remote_discriminator: int | None = None
+    rh_rs: str | None = None
+    holddown: int | str | None = None
+    holddown_multiplier: int | None = None
+    state: str | None = None
+    vrf: str | None = None
+    session_type: str | None = None
+    bsid: str | None = None
 
 
 class ShowBfdNeighborsModel(MuninnModel):

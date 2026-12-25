@@ -11,7 +11,7 @@ from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
-from ._tables import NUMBER, blocks, insert, lines, number_or_word, present
+from ._tables import NUMBER, blocks, insert, lines, number_or_word, present, wrapped
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_ip_eigrp_topology import (
@@ -86,6 +86,11 @@ def _route(header: re.Match[str], rows: list[str]) -> EigrpRoute:
 
 @register(
     OS.CISCO_NXOS,
+    r"show ipv6 eigrp topology(?: vrf (?P<vrf>[^\s|]+))?",
+    doc_template="show ipv6 eigrp topology [vrf <vrf>]",
+)
+@register(
+    OS.CISCO_NXOS,
     r"show ip eigrp topology(?: vrf (?P<vrf>[^\s|]+))?",
     doc_template="show ip eigrp topology [vrf <vrf>]",
 )
@@ -102,8 +107,11 @@ class ShowIpEigrpTopologyParser(
     def parse(cls, output: str) -> ShowIpEigrpTopologyResult:
         """Parse the CLI output."""
         processes: dict[str, EigrpProcess] = {}
-        heading = r"IP-EIGRP Topology Table for AS\((\S+)\)/ID\((\S+)\) VRF (\S+)"
-        prefix = rf"(\S+) ({IPV4_PREFIX}), ({NUMBER}) successors, FD is (.+)"
+        heading = (
+            r"IP(?:v6)?-EIGRP Topology Table for AS\((\S+)\)/ID\((\S+)\) VRF (\S+)"
+        )
+        network = rf"{IPV4_PREFIX}|[\da-fA-F]*:[\da-fA-F:]+/\d+"
+        prefix = rf"(\S+) ({network}), ({NUMBER}) successors, FD is (.+)"
         for header, rows in blocks(lines(output), heading):
             vrfs = processes.setdefault(header[1], {"vrfs": {}})["vrfs"]
             topology = EigrpTopology(router_id=header[2], routes={})
@@ -116,6 +124,6 @@ class ShowIpEigrpTopologyParser(
                 rows.pop(0)
                 if rows and rows[0] == "r - reply Status, s - sia Status":
                     rows.pop(0)
-            for match, paths in blocks(rows, prefix):
+            for match, paths in blocks(wrapped(rows, prefix), prefix):
                 insert(topology["routes"], match[2], _route(match, paths))
         return {"processes": processes}

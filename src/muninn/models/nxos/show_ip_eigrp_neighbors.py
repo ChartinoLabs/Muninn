@@ -15,12 +15,12 @@ class EigrpNeighborEntryModel(MuninnModel):
 
     peer_handle: int
     interface: str
-    hold_time: int
-    uptime: str
-    srtt: int
-    rto: int
-    queue_count: int
-    sequence_number: int
+    hold_time: int | str | None = None
+    uptime: str | None = None
+    srtt: int | str | None = None
+    rto: int | str | None = None
+    queue_count: int | None = None
+    sequence_number: int | None = None
 
 
 class EigrpVrfEntryModel(MuninnModel):
