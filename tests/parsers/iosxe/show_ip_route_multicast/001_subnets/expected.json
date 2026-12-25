@@ -1,0 +1,52 @@
+{
+    "vrf": "multicast",
+    "routes": {
+        "1.2.3.0/24": {
+            "network": "1.2.3.0",
+            "protocol": "connected",
+            "protocol_code": "C",
+            "next_hops": [
+                {
+                    "outgoing_interface": "Ethernet0/0"
+                }
+            ],
+            "mask": "24"
+        },
+        "1.2.3.4/32": {
+            "network": "1.2.3.4",
+            "protocol": "local",
+            "protocol_code": "L",
+            "next_hops": [
+                {
+                    "outgoing_interface": "Ethernet0/0"
+                }
+            ],
+            "mask": "32"
+        },
+        "10.1.1.0/24": {
+            "network": "10.1.1.0",
+            "protocol": "static",
+            "protocol_code": "S",
+            "next_hops": [
+                {
+                    "admin_distance": 1,
+                    "metric": 0,
+                    "next_hop": "1.2.3.5",
+                    "outgoing_interface": "Ethernet0/0"
+                }
+            ],
+            "mask": "24",
+            "replicated": true
+        }
+    },
+    "subnet_summaries": {
+        "1.0.0.0/8": {
+            "subnets": 2,
+            "variably_subnetted": true,
+            "masks": 2
+        },
+        "10.0.0.0/24": {
+            "subnets": 1
+        }
+    }
+}

@@ -123,6 +123,20 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_mpls_forwarding-table_detail/001_repeated_header/expected.json",
         "iosxe/show_mpls_forwarding-table_labels_40_detail/001_tunnel/expected.json",
         "iosxe/show_mpls_forwarding-table_vrf_L3VPN-0051_detail/001_vpn/expected.json",
+        # A RIP prefix can have identical next-hop rows.
+        "iosxe/show_ip_rip_database/001_summaries/expected.json",
+        "iosxe/show_ip_rip_database_vrf_VRF1/001_vrf/expected.json",
+        # Static paths can omit either the gateway or the interface.
+        "iosxe/show_ip_static_route/001_distances/expected.json",
+        "iosxe/show_ip_static_route_vrf_VRF1/001_alternatives/expected.json",
+        # IPv6 static paths can omit an interface or repeat a next hop.
+        "iosxe/show_ipv6_static_detail/001_resolution/expected.json",
+        "iosxe/show_ipv6_static_vrf_VRF1_detail/001_discard/expected.json",
+        # Connected paths lack gateways, and routing descriptors can share one.
+        "iosxe/show_ip_route_multicast/001_subnets/expected.json",
+        "iosxe/show_ip_route_multicast_static/001_recursive/expected.json",
+        "iosxe/show_ip_route_multicast_vrf_foo_topology_test/001_replicated/expected.json",
+        "iosxe/show_ip_route_multicast_vrf_foo_topology_test_10.0.0.0/001_lookup/expected.json",
         # Advertised paths for a prefix can share a next hop.
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",

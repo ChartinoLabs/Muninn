@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import NUMBER, add, blocks, interface, lines, present
+from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -51,6 +53,9 @@ class TrackEntry(TypedDict):
     delayed: NotRequired[DelayedInfo]
     delay_up_secs: NotRequired[int]
     delay_down_secs: NotRequired[int]
+    vrf: NotRequired[str]
+    first_hop_interface: NotRequired[str]
+    tracked_by_route_maps: NotRequired[list[str]]
     first_hop_interface_state: NotRequired[str]
     prev_first_hop_interface: NotRequired[str]
     threshold_down: NotRequired[int]
@@ -78,6 +83,10 @@ _IP_ROUTE_LINE = re.compile(
     r"^IP\s+route\s+(?P<address>[\d.]+)\s+(?P<mask>[\d.]+)\s+(?P<parameter>.+)$"
 )
 
+_IPV6_ROUTE_LINE = re.compile(
+    r"IPv6 route (?P<address>[\da-fA-F:]+/\d+) (?P<parameter>.+)"
+)
+
 _IP_SLA_LINE = re.compile(r"^IP\s+SLA\s+(?P<sla_id>\d+)\s+(?P<parameter>.+)$")
 
 _STATE_LINE = re.compile(
@@ -88,8 +97,16 @@ _STATE_LINE = re.compile(
     r"(?:\s+\((?P<connection_state>\w+)\))?)?)?"
 )
 
+_ROUTE_STATE_LINE = re.compile(
+    r"^(?P<parameter>[\w ]+?)\s+is\s+(?P<state>[^,(]+?)"
+    r"(?:\s+\((?P<state_description>[^)]+)\)"
+    r"(?:,\s*delayed\s+(?P<delayed_state>\S+)"
+    r"\s+\((?P<secs_remaining>\d+)\s+sec\s+remaining\)"
+    r"(?:\s+\((?P<connection_state>\w+)\))?)?)?"
+)
+
 _CHANGE_LINE = re.compile(
-    r"^(?P<change_count>\d+)\s+changes?,\s+last\s+change\s+(?P<last_change>\S+)$"
+    rf"^(?P<change_count>{NUMBER})\s+changes?,\s+last\s+change\s+(?P<last_change>\S+)$"
 )
 
 _DELAY_LINE = re.compile(
@@ -97,12 +114,12 @@ _DELAY_LINE = re.compile(
 )
 
 _FIRST_HOP_LINE = re.compile(
-    r"^First-hop\s+interface\s+is\s+(?P<state>\w+)"
+    r"^First-hop\s+interface\s+is\s+(?P<state>\S+)"
     r"(?:\s+\(was\s+(?P<prev_interface>\S+)\))?$"
 )
 
 _THRESHOLD_LINE = re.compile(
-    r"^Metric\s+threshold\s+down\s+(?P<down>\d+)\s+up\s+(?P<up>\d+)$"
+    rf"^Metric\s+threshold\s+down\s+(?P<down>{NUMBER})\s+up\s+(?P<up>{NUMBER})$"
 )
 
 _TRACKED_BY_ENTRY = re.compile(
@@ -146,15 +163,18 @@ def _parse_type_line(line: str, entry: TrackEntry) -> bool:
     return False
 
 
-def _parse_state_line(line: str, entry: TrackEntry) -> bool:
+def _parse_state_line(line: str, entry: TrackEntry, *, route: bool = False) -> bool:
     """Parse a state line. Returns True if the line matched."""
-    match = _STATE_LINE.match(line)
+    match = _ROUTE_STATE_LINE.fullmatch(line) if route else _STATE_LINE.match(line)
     if not match:
         return False
 
-    entry["state"] = match.group("state")
+    if present(match["state"]):
+        entry["state"] = match["state"]
 
-    if match.group("state_description"):
+    if match["state_description"] and (
+        not route or present(match["state_description"])
+    ):
         entry["state_description"] = match.group("state_description")
 
     if match.group("delayed_state"):
@@ -168,15 +188,36 @@ def _parse_state_line(line: str, entry: TrackEntry) -> bool:
     return True
 
 
-def _parse_detail_line(line: str, entry: TrackEntry) -> bool:
+def _first_hop(match: re.Match[str], entry: TrackEntry, *, route: bool) -> None:
+    if route and INTERFACE_NAME_RE.fullmatch(match["state"]):
+        entry["first_hop_interface"] = interface(match["state"])
+    elif not route or match["state"] == "unknown" or present(match["state"]):
+        # "unknown" is an explicit resolution state in show track.
+        entry["first_hop_interface_state"] = match["state"]
+    if match.group("prev_interface"):
+        entry["prev_first_hop_interface"] = canonical_interface_name(
+            match.group("prev_interface"), os=OS.CISCO_IOSXE
+        )
+
+
+def _threshold(match: re.Match[str], entry: TrackEntry) -> None:
+    if present(match["down"]):
+        entry["threshold_down"] = int(match["down"])
+    if present(match["up"]):
+        entry["threshold_up"] = int(match["up"])
+
+
+def _parse_detail_line(line: str, entry: TrackEntry, *, route: bool = False) -> bool:
     """Parse detail lines (change, delay, threshold, etc.).
 
     Returns True if the line matched a known detail pattern.
     """
     match = _CHANGE_LINE.match(line)
-    if match:
-        entry["change_count"] = int(match.group("change_count"))
-        entry["last_change"] = match.group("last_change")
+    if match and (route or match["change_count"].isdecimal()):
+        if present(match["change_count"]):
+            entry["change_count"] = int(match["change_count"])
+        if not route or present(match["last_change"]):
+            entry["last_change"] = match["last_change"]
         return True
 
     match = _DELAY_LINE.match(line)
@@ -185,19 +226,16 @@ def _parse_detail_line(line: str, entry: TrackEntry) -> bool:
         entry["delay_down_secs"] = int(match.group("delay_down"))
         return True
 
-    match = _FIRST_HOP_LINE.match(line)
-    if match:
-        entry["first_hop_interface_state"] = match.group("state")
-        if match.group("prev_interface"):
-            entry["prev_first_hop_interface"] = canonical_interface_name(
-                match.group("prev_interface"), os=OS.CISCO_IOSXE
-            )
+    if (match := _FIRST_HOP_LINE.match(line)) and (
+        route or re.fullmatch(r"\w+", match["state"])
+    ):
+        _first_hop(match, entry, route=route)
         return True
 
-    match = _THRESHOLD_LINE.match(line)
-    if match:
-        entry["threshold_down"] = int(match.group("down"))
-        entry["threshold_up"] = int(match.group("up"))
+    if (match := _THRESHOLD_LINE.match(line)) and (
+        route or (match["down"].isdecimal() and match["up"].isdecimal())
+    ):
+        _threshold(match, entry)
         return True
 
     match = _RETURN_CODE_LINE.match(line)
@@ -213,8 +251,13 @@ def _parse_detail_line(line: str, entry: TrackEntry) -> bool:
     return False
 
 
-def _parse_tracked_by_line(line: str, entry: TrackEntry) -> bool:
+def _parse_tracked_by_line(
+    line: str, entry: TrackEntry, *, route: bool = False
+) -> bool:
     """Parse a tracked-by entry line. Returns True if matched."""
+    if route and (match := re.fullmatch(r"Route Map (\S+)", line)):
+        entry.setdefault("tracked_by_route_maps", []).append(match[1])
+        return True
     match = _TRACKED_BY_ENTRY.match(line)
     if not match:
         return False
@@ -231,8 +274,66 @@ def _parse_tracked_by_line(line: str, entry: TrackEntry) -> bool:
     tracked_by = entry.setdefault("tracked_by", {})
     by_group = tracked_by.setdefault(name, {})
     by_intf = by_group.setdefault(str(group_id), {})
-    by_intf[interface] = tracked_entry
+    if route:
+        add(by_intf, interface, tracked_entry, line)
+    else:
+        by_intf[interface] = tracked_entry
     return True
+
+
+def _route_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool:
+    """Dispatch a single line to the appropriate entry-level parser.
+
+    Returns the updated ``in_tracked_by`` flag.
+    """
+    if line == "Tracked by:":
+        return True
+
+    if in_tracked_by and _parse_tracked_by_line(line, entry, route=True):
+        return True
+
+    fields = TrackEntry()
+    if match := re.fullmatch(r'VPN Routing/Forwarding table "([^"]+)"', line):
+        fields["vrf"] = match[1]
+    elif match := _IPV6_ROUTE_LINE.fullmatch(line):
+        fields["track_type"] = "IPv6 route"
+        fields["address"] = match["address"]
+        fields["parameter"] = match["parameter"]
+    elif not (
+        _parse_type_line(line, fields)
+        or _parse_detail_line(line, fields, route=True)
+        or _parse_state_line(line, fields, route=True)
+    ):
+        raise ValueError(f"Invalid track detail: {line}")
+    if fields.keys() & entry.keys():
+        raise ValueError(f"Duplicate track detail: {line}")
+    entry.update(fields)
+    return False
+
+
+@register(
+    OS.CISCO_IOSXE,
+    r"show track (?P<address_family>ip|ipv6) route",
+    doc_template="show track <address-family> route",
+)
+class ShowTrackRouteParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
+    """Validate route-only reports without tightening unfiltered show track."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowTrackResult:
+        """Use the show track fields with strict route block boundaries."""
+        tracks: dict[str, TrackEntry] = {}
+        for header, rows in blocks(lines(output), _TRACK_HEADER):
+            entry = TrackEntry()
+            tracked_by = False
+            for row in rows:
+                tracked_by = _route_entry_line(row, entry, tracked_by)
+            if entry.get("track_type") not in {"IP route", "IPv6 route"}:
+                raise ValueError(f"Missing route under {header[0]}: {rows}")
+            add(tracks, header[1], entry, header[0])
+        return {"tracks": tracks}
 
 
 def _parse_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool:

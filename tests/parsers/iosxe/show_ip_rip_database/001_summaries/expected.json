@@ -1,0 +1,73 @@
+{
+    "routes": {
+        "0.0.0.0/0": {
+            "types": [
+                "auto-summary",
+                "redistributed"
+            ],
+            "next_hops": [
+                {
+                    "metric": 3,
+                    "next_hop": "172.16.1.254",
+                    "from_address": "0.0.0.0"
+                },
+                {
+                    "metric": 3,
+                    "next_hop": "172.16.1.254",
+                    "from_address": "0.0.0.0"
+                }
+            ]
+        },
+        "10.0.0.0/8": {
+            "types": [
+                "auto-summary"
+            ]
+        },
+        "10.1.2.0/24": {
+            "types": [
+                "directly connected"
+            ],
+            "outgoing_interface": "GigabitEthernet2.100"
+        },
+        "10.1.3.0/24": {
+            "types": [
+                "directly connected"
+            ],
+            "outgoing_interface": "GigabitEthernet3.100"
+        },
+        "10.2.3.0/24": {
+            "next_hops": [
+                {
+                    "metric": 1,
+                    "next_hop": "10.1.3.3",
+                    "age": "00:00:05",
+                    "outgoing_interface": "GigabitEthernet3.100"
+                },
+                {
+                    "metric": 1,
+                    "next_hop": "10.1.2.2",
+                    "age": "00:00:21",
+                    "outgoing_interface": "GigabitEthernet2.100"
+                }
+            ]
+        },
+        "172.16.0.0/16": {
+            "types": [
+                "auto-summary"
+            ]
+        },
+        "172.16.0.0/17": {
+            "types": [
+                "int-summary"
+            ],
+            "next_hops": [
+                {
+                    "metric": 4,
+                    "next_hop": "10.1.2.2",
+                    "age": "00:00:00",
+                    "outgoing_interface": "GigabitEthernet2.100"
+                }
+            ]
+        }
+    }
+}
