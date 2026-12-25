@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hsr ring multicast-filter-drop",
+  "schema": {
+    "name": "ShowHsrRingMulticastFilterDropResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HSR ring name.",
+          "value": {
+            "name": "RingCounters",
+            "fields": {
+              "multicast_filter_drop_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multicast filter drop counters on two rings",
+      "input": "\t\tHSR-ring listing: \n\t\t--------------------\n\nHSR-ring: HS1\n---------------\nMulticast filter drop count: 0\n\nHSR-ring: HS2\n---------------\nMulticast filter drop count: 0\n",
+      "expected": {
+        "rings": {
+          "HS1": {
+            "multicast_filter_drop_count": 0
+          },
+          "HS2": {
+            "multicast_filter_drop_count": 0
+          }
+        }
+      }
+    }
+  ]
+}

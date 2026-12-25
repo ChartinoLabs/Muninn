@@ -1,0 +1,73 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hsr ring multicast-filter",
+  "schema": {
+    "name": "ShowHsrRingMulticastFilterResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HSR ring name.",
+          "value": {
+            "name": "RingFilters",
+            "fields": {
+              "filters": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast filter number.",
+                  "value": {
+                    "name": "MulticastFilter",
+                    "fields": {
+                      "address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mask": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "The same multicast filter number on two rings",
+      "input": "\t\tHSR-ring listing: \n\t\t--------------------\n\nHSR-ring: HS1\n---------------\n\nFilter No.   Address         Mask\n=============================================\n5           0100.5e00.0001 0000.0000.0000\n\nHSR-ring: HS2\n---------------\n\nFilter No.   Address         Mask\n=============================================\n5           0100.5e00.0001 0000.0000.0000\n\n",
+      "expected": {
+        "rings": {
+          "HS1": {
+            "filters": {
+              "5": {
+                "address": "0100.5e00.0001",
+                "mask": "0000.0000.0000"
+              }
+            }
+          },
+          "HS2": {
+            "filters": {
+              "5": {
+                "address": "0100.5e00.0001",
+                "mask": "0000.0000.0000"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

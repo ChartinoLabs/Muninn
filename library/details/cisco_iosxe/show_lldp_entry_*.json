@@ -1,0 +1,745 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lldp entry *",
+  "schema": {
+    "name": "ShowLldpNeighborsDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface name or, if absent, the neighbor's port ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor chassis ID or peer source MAC when the ID is absent.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "LldpNeighborDetailEntry",
+                "fields": {
+                  "chassis_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "port_description": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "system_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "system_description": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "time_remaining": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "system_capabilities": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "enabled_capabilities": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "management_addresses": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "auto_negotiation_supported": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "auto_negotiation_enabled": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "physical_media_capabilities": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "media_attachment_unit_type": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "vlan_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "peer_source_mac": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "age_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "time_since_last_update_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "management_oids": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Neighbor's IP address.",
+                      "value": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "power_via_mdi": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Power via MDI field, such as `device_type` or `requested_mw`.",
+                      "value": {
+                        "type": "union",
+                        "options": [
+                          "str",
+                          "int"
+                        ]
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "med": {
+                    "type": {
+                      "name": "LldpMedInfo",
+                      "fields": {
+                        "capabilities": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "device_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "inventory": {
+                          "type": {
+                            "name": "LldpMedInventory",
+                            "fields": {
+                              "hardware_revision": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "firmware_revision": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "software_revision": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "serial_number": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "manufacturer": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "model": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "network_policies": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "LLDP-MED application name in lowercase with underscores in place of spaces.",
+                            "value": {
+                              "name": "LldpMedNetworkPolicy",
+                              "fields": {
+                                "vlan": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "tagging": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "layer2_priority": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "dscp": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "power": {
+                          "type": {
+                            "name": "LldpMedPower",
+                            "fields": {
+                              "device_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "source": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "priority": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "wattage": {
+                                "type": "float",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbors without local interfaces and with LLDP-MED network policies",
+      "input": "\n------------------------------------------------\nChassis id: 10.10.191.112\nPort id: 7018.deff.50a4\nPort Description: IP Phone\nSystem Name - not advertised\n        \nSystem Description:\nIP Phone, Firmware:90234AP\n        \nTime remaining: 170 seconds\nSystem Capabilities: B,T\nEnabled Capabilities: B,T\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 16\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    F/W revision: 90234AP\n    Manufacturer: Phone-05\n    Model: 1220 IP Deskphone\n    Capabilities: NP, LI, PD, IN\n    Device type: Endpoint Class III\n    Network Policy(Voice): VLAN 210, tagged, Layer-2 priority: 5, DSCP: 46\n    Network Policy(Voice Signal): VLAN 210, tagged, Layer-2 priority: 0, DSCP: 0\n    PD device, Power source: Unknown, Power Priority: High, Wattage: 6.0\n    Location - not advertised\n        \n------------------------------------------------\nChassis id: 10.10.191.104\nPort id: 7018.deff.584d\nPort Description: IP Phone\nSystem Name - not advertised\n        \nSystem Description:\nIP Phone, Firmware:90234AP\n        \nTime remaining: 165 seconds\nSystem Capabilities: B,T\nEnabled Capabilities: B,T\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 16\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    F/W revision: 90234AP\n    Manufacturer: Phone-05\n    Model: 1220 IP Deskphone\n    Capabilities: NP, LI, PD, IN\n    Device type: Endpoint Class III\n    Network Policy(Voice): VLAN 210, tagged, Layer-2 priority: 5, DSCP: 46\n    Network Policy(Voice Signal): VLAN 210, tagged, Layer-2 priority: 0, DSCP: 0\n    PD device, Power source: Unknown, Power Priority: High, Wattage: 6.0\n    Location - not advertised\n        \n------------------------------------------------\nChassis id: 10.10.191.93\nPort id: fca8.41ff.f37c\nPort Description: IP Phone\nSystem Name - not advertised\n        \nSystem Description:\nIP Phone, Firmware:90234AP\n        \nTime remaining: 158 seconds\nSystem Capabilities: B,T\nEnabled Capabilities: B,T\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 16\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    F/W revision: 90234AP\n    Manufacturer: Phone-05\n    Model: 1220 IP Deskphone\n    Capabilities: NP, LI, PD, IN\n    Device type: Endpoint Class III\n    Network Policy(Voice): VLAN 210, tagged, Layer-2 priority: 5, DSCP: 46\n    Network Policy(Voice Signal): VLAN 210, tagged, Layer-2 priority: 0, DSCP: 0\n    PD device, Power source: Unknown, Power Priority: High, Wattage: 6.0\n    Location - not advertised\n        \n------------------------------------------------\nChassis id: 10.10.191.91\nPort id: 7052.c5ff.4647\nPort Description: IP Phone\nSystem Name - not advertised\n        \nSystem Description:\nIP Phone, Firmware:90234AP\n        \nTime remaining: 151 seconds\nSystem Capabilities: B,T\nEnabled Capabilities: B,T\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 16\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    F/W revision: 90234AP\n    Manufacturer: Phone-05\n    Model: 1220 IP Deskphone\n    Capabilities: NP, LI, PD, IN\n    Device type: Endpoint Class III\n    Network Policy(Voice): VLAN 210, tagged, Layer-2 priority: 5, DSCP: 46\n    Network Policy(Voice Signal): VLAN 210, tagged, Layer-2 priority: 0, DSCP: 0\n    PD device, Power source: Unknown, Power Priority: High, Wattage: 6.0\n    Location - not advertised\n        \n------------------------------------------------\nChassis id: 00ff.c8ff.3b7f\nPort id: Gi0/0/0\nPort Description: -X- router\nSystem Name: router\n        \nSystem Description:\nCisco IOS Software, ASR920 Software (PPC_LINUX_IOSD-UNIVERSALK9_NPE-M), Version 15.6(2)SP4, RELEASE SOFTWARE (fc4)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2018 by Cisco Systems, Inc.\nCompiled Mon 19-Mar-18 22:59 by mcpre\n        \nTime remaining: 90 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: R\nManagement Addresses:\n    IP: 10.10.4.30\nAuto Negotiation - not supported\nPhysical media capabilities - not advertised\nMedia Attachment Unit type - not advertised\nVlan ID: - not advertised\n        \n------------------------------------------------\nChassis id: 10.10.191.107\nPort id: 7018.deff.572d\nPort Description: IP Phone\nSystem Name - not advertised\n        \nSystem Description:\nIP Phone, Firmware:90234AP\n        \nTime remaining: 154 seconds\nSystem Capabilities: B,T\nEnabled Capabilities: B,T\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 16\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    F/W revision: 90234AP\n    Manufacturer: Phone-05\n    Model: 1220 IP Deskphone\n    Capabilities: NP, LI, PD, IN\n    Device type: Endpoint Class III\n    Network Policy(Voice): VLAN 210, tagged, Layer-2 priority: 5, DSCP: 46\n    Network Policy(Voice Signal): VLAN 210, tagged, Layer-2 priority: 0, DSCP: 0\n    PD device, Power source: Unknown, Power Priority: High, Wattage: 6.0\n    Location - not advertised\n        \n------------------------------------------------\nChassis id: d89e.f3ff.58fe\nPort id: d89e.f3ff.58fe\nPort Description - not advertised\nSystem Name - not advertised\nSystem Description - not advertised\n        \nTime remaining: 2845 seconds\nSystem Capabilities - not advertised\nEnabled Capabilities - not advertised\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    1000baseT(FD)\nMedia Attachment Unit type - not advertised\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    Inventory information - not advertised\n    Capabilities:\n    Device type: Endpoint Class I\n    Network Policies - not advertised\n    Power requirements - not advertised\n    Location - not advertised\n        \n------------------------------------------------\nChassis id: 6400.6aff.7d09\nPort id: 6400.6aff.7d09\nPort Description - not advertised\nSystem Name - not advertised\nSystem Description - not advertised\n        \nTime remaining: 3500 seconds\nSystem Capabilities - not advertised\nEnabled Capabilities - not advertised\nManagement Addresses - not advertised\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    1000baseT(FD)\nMedia Attachment Unit type - not advertised\nVlan ID: - not advertised\n        \nMED Information:\n        \n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n        \n    Inventory information - not advertised\n    Capabilities:\n    Device type: Endpoint Class I\n    Network Policies - not advertised\n    Power requirements - not advertised\n    Location - not advertised\n                \nTotal entries displayed: 8\n        ",
+      "expected": {
+        "neighbors": {
+          "7018.deff.50a4": {
+            "10.10.191.112": {
+              "7018.deff.50a4": {
+                "port_id": "7018.deff.50a4",
+                "time_remaining": 170,
+                "chassis_id": "10.10.191.112",
+                "port_description": "IP Phone",
+                "system_description": "IP Phone, Firmware:90234AP",
+                "system_capabilities": "B,T",
+                "enabled_capabilities": "B,T",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 16,
+                "med": {
+                  "capabilities": [
+                    "NP",
+                    "LI",
+                    "PD",
+                    "IN"
+                  ],
+                  "device_type": "Endpoint Class III",
+                  "inventory": {
+                    "firmware_revision": "90234AP",
+                    "manufacturer": "Phone-05",
+                    "model": "1220 IP Deskphone"
+                  },
+                  "network_policies": {
+                    "voice": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 5,
+                      "dscp": 46
+                    },
+                    "voice_signal": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 0,
+                      "dscp": 0
+                    }
+                  },
+                  "power": {
+                    "device_type": "PD",
+                    "source": "Unknown",
+                    "priority": "High",
+                    "wattage": 6.0
+                  }
+                }
+              }
+            }
+          },
+          "7018.deff.584d": {
+            "10.10.191.104": {
+              "7018.deff.584d": {
+                "port_id": "7018.deff.584d",
+                "time_remaining": 165,
+                "chassis_id": "10.10.191.104",
+                "port_description": "IP Phone",
+                "system_description": "IP Phone, Firmware:90234AP",
+                "system_capabilities": "B,T",
+                "enabled_capabilities": "B,T",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 16,
+                "med": {
+                  "capabilities": [
+                    "NP",
+                    "LI",
+                    "PD",
+                    "IN"
+                  ],
+                  "device_type": "Endpoint Class III",
+                  "inventory": {
+                    "firmware_revision": "90234AP",
+                    "manufacturer": "Phone-05",
+                    "model": "1220 IP Deskphone"
+                  },
+                  "network_policies": {
+                    "voice": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 5,
+                      "dscp": 46
+                    },
+                    "voice_signal": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 0,
+                      "dscp": 0
+                    }
+                  },
+                  "power": {
+                    "device_type": "PD",
+                    "source": "Unknown",
+                    "priority": "High",
+                    "wattage": 6.0
+                  }
+                }
+              }
+            }
+          },
+          "fca8.41ff.f37c": {
+            "10.10.191.93": {
+              "fca8.41ff.f37c": {
+                "port_id": "fca8.41ff.f37c",
+                "time_remaining": 158,
+                "chassis_id": "10.10.191.93",
+                "port_description": "IP Phone",
+                "system_description": "IP Phone, Firmware:90234AP",
+                "system_capabilities": "B,T",
+                "enabled_capabilities": "B,T",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 16,
+                "med": {
+                  "capabilities": [
+                    "NP",
+                    "LI",
+                    "PD",
+                    "IN"
+                  ],
+                  "device_type": "Endpoint Class III",
+                  "inventory": {
+                    "firmware_revision": "90234AP",
+                    "manufacturer": "Phone-05",
+                    "model": "1220 IP Deskphone"
+                  },
+                  "network_policies": {
+                    "voice": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 5,
+                      "dscp": 46
+                    },
+                    "voice_signal": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 0,
+                      "dscp": 0
+                    }
+                  },
+                  "power": {
+                    "device_type": "PD",
+                    "source": "Unknown",
+                    "priority": "High",
+                    "wattage": 6.0
+                  }
+                }
+              }
+            }
+          },
+          "7052.c5ff.4647": {
+            "10.10.191.91": {
+              "7052.c5ff.4647": {
+                "port_id": "7052.c5ff.4647",
+                "time_remaining": 151,
+                "chassis_id": "10.10.191.91",
+                "port_description": "IP Phone",
+                "system_description": "IP Phone, Firmware:90234AP",
+                "system_capabilities": "B,T",
+                "enabled_capabilities": "B,T",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 16,
+                "med": {
+                  "capabilities": [
+                    "NP",
+                    "LI",
+                    "PD",
+                    "IN"
+                  ],
+                  "device_type": "Endpoint Class III",
+                  "inventory": {
+                    "firmware_revision": "90234AP",
+                    "manufacturer": "Phone-05",
+                    "model": "1220 IP Deskphone"
+                  },
+                  "network_policies": {
+                    "voice": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 5,
+                      "dscp": 46
+                    },
+                    "voice_signal": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 0,
+                      "dscp": 0
+                    }
+                  },
+                  "power": {
+                    "device_type": "PD",
+                    "source": "Unknown",
+                    "priority": "High",
+                    "wattage": 6.0
+                  }
+                }
+              }
+            }
+          },
+          "GigabitEthernet0/0/0": {
+            "00ff.c8ff.3b7f": {
+              "GigabitEthernet0/0/0": {
+                "port_id": "GigabitEthernet0/0/0",
+                "time_remaining": 90,
+                "chassis_id": "00ff.c8ff.3b7f",
+                "port_description": "-X- router",
+                "system_name": "router",
+                "system_description": "Cisco IOS Software, ASR920 Software (PPC_LINUX_IOSD-UNIVERSALK9_NPE-M), Version 15.6(2)SP4, RELEASE SOFTWARE (fc4)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2018 by Cisco Systems, Inc.\nCompiled Mon 19-Mar-18 22:59 by mcpre",
+                "system_capabilities": "B,R",
+                "enabled_capabilities": "R",
+                "management_addresses": [
+                  "10.10.4.30"
+                ],
+                "auto_negotiation_supported": false
+              }
+            }
+          },
+          "7018.deff.572d": {
+            "10.10.191.107": {
+              "7018.deff.572d": {
+                "port_id": "7018.deff.572d",
+                "time_remaining": 154,
+                "chassis_id": "10.10.191.107",
+                "port_description": "IP Phone",
+                "system_description": "IP Phone, Firmware:90234AP",
+                "system_capabilities": "B,T",
+                "enabled_capabilities": "B,T",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 16,
+                "med": {
+                  "capabilities": [
+                    "NP",
+                    "LI",
+                    "PD",
+                    "IN"
+                  ],
+                  "device_type": "Endpoint Class III",
+                  "inventory": {
+                    "firmware_revision": "90234AP",
+                    "manufacturer": "Phone-05",
+                    "model": "1220 IP Deskphone"
+                  },
+                  "network_policies": {
+                    "voice": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 5,
+                      "dscp": 46
+                    },
+                    "voice_signal": {
+                      "vlan": 210,
+                      "tagging": "tagged",
+                      "layer2_priority": 0,
+                      "dscp": 0
+                    }
+                  },
+                  "power": {
+                    "device_type": "PD",
+                    "source": "Unknown",
+                    "priority": "High",
+                    "wattage": 6.0
+                  }
+                }
+              }
+            }
+          },
+          "d89e.f3ff.58fe": {
+            "d89e.f3ff.58fe": {
+              "d89e.f3ff.58fe": {
+                "port_id": "d89e.f3ff.58fe",
+                "time_remaining": 2845,
+                "chassis_id": "d89e.f3ff.58fe",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "1000baseT(FD)"
+                ],
+                "med": {
+                  "capabilities": [],
+                  "device_type": "Endpoint Class I"
+                }
+              }
+            }
+          },
+          "6400.6aff.7d09": {
+            "6400.6aff.7d09": {
+              "6400.6aff.7d09": {
+                "port_id": "6400.6aff.7d09",
+                "time_remaining": 3500,
+                "chassis_id": "6400.6aff.7d09",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "1000baseT(FD)"
+                ],
+                "med": {
+                  "capabilities": [],
+                  "device_type": "Endpoint Class I"
+                }
+              }
+            }
+          }
+        },
+        "total_entries": 8
+      }
+    },
+    {
+      "name": "Four local ports connected to a single chassis",
+      "input": "Capability codes:\n    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device\n    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other\n------------------------------------------------\nLocal Intf: Gi2/0/15\nChassis id: 843d.c6ff.f1b8\nPort id: Gi1/0/4\nPort Description: GigabitEthernet1/0/4\nSystem Name: R5\n\nSystem Description: \nCisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team\n\nTime remaining: 112 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses:\n    IP: 10.9.1.1\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    1000baseT(FD)\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 30\nVlan ID: 1\n\n------------------------------------------------\nLocal Intf: Gi1/0/16\nChassis id: 843d.c6ff.f1b8\nPort id: Gi1/0/2\nPort Description: GigabitEthernet1/0/2\nSystem Name: R5\n\nSystem Description: \nCisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team\n\nTime remaining: 111 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses:\n    IP: 10.9.1.1\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    1000baseT(FD)\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 30\nVlan ID: 1\n\n------------------------------------------------\nLocal Intf: Gi1/0/17\nChassis id: 843d.c6ff.f1b8\nPort id: Gi1/0/3\nPort Description: GigabitEthernet1/0/3\nSystem Name: R5\n\nSystem Description: \nCisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team\n\nTime remaining: 108 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses:\n    IP: 10.9.1.1\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    1000baseT(FD)\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 30\nVlan ID: 1\n\n------------------------------------------------\nLocal Intf: Gi1/0/15\nChassis id: 843d.c6ff.f1b8\nPort id: Gi1/0/1\nPort Description: GigabitEthernet1/0/1\nSystem Name: R5\n\nSystem Description: \nCisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team\n\nTime remaining: 108 seconds\nSystem Capabilities: B,R\nEnabled Capabilities: B,R\nManagement Addresses:\n    IP: 10.9.1.1\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    1000baseT(FD)\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 30\nVlan ID: 1\n\n\nTotal entries displayed: 4\n    ",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet2/0/15": {
+            "843d.c6ff.f1b8": {
+              "GigabitEthernet1/0/4": {
+                "port_id": "GigabitEthernet1/0/4",
+                "time_remaining": 112,
+                "chassis_id": "843d.c6ff.f1b8",
+                "port_description": "GigabitEthernet1/0/4",
+                "system_name": "R5",
+                "system_description": "Cisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team",
+                "system_capabilities": "B,R",
+                "enabled_capabilities": "B,R",
+                "management_addresses": [
+                  "10.9.1.1"
+                ],
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "1000baseT(FD)",
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 30,
+                "vlan_id": 1
+              }
+            }
+          },
+          "GigabitEthernet1/0/16": {
+            "843d.c6ff.f1b8": {
+              "GigabitEthernet1/0/2": {
+                "port_id": "GigabitEthernet1/0/2",
+                "time_remaining": 111,
+                "chassis_id": "843d.c6ff.f1b8",
+                "port_description": "GigabitEthernet1/0/2",
+                "system_name": "R5",
+                "system_description": "Cisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team",
+                "system_capabilities": "B,R",
+                "enabled_capabilities": "B,R",
+                "management_addresses": [
+                  "10.9.1.1"
+                ],
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "1000baseT(FD)",
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 30,
+                "vlan_id": 1
+              }
+            }
+          },
+          "GigabitEthernet1/0/17": {
+            "843d.c6ff.f1b8": {
+              "GigabitEthernet1/0/3": {
+                "port_id": "GigabitEthernet1/0/3",
+                "time_remaining": 108,
+                "chassis_id": "843d.c6ff.f1b8",
+                "port_description": "GigabitEthernet1/0/3",
+                "system_name": "R5",
+                "system_description": "Cisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team",
+                "system_capabilities": "B,R",
+                "enabled_capabilities": "B,R",
+                "management_addresses": [
+                  "10.9.1.1"
+                ],
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "1000baseT(FD)",
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 30,
+                "vlan_id": 1
+              }
+            }
+          },
+          "GigabitEthernet1/0/15": {
+            "843d.c6ff.f1b8": {
+              "GigabitEthernet1/0/1": {
+                "port_id": "GigabitEthernet1/0/1",
+                "time_remaining": 108,
+                "chassis_id": "843d.c6ff.f1b8",
+                "port_description": "GigabitEthernet1/0/1",
+                "system_name": "R5",
+                "system_description": "Cisco IOS Software, C3750E Software (C3750E-UNIVERSALK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2011 by Cisco Systems, Inc.\nCompiled Thu 21-Jul-11 01:23 by prod_rel_team",
+                "system_capabilities": "B,R",
+                "enabled_capabilities": "B,R",
+                "management_addresses": [
+                  "10.9.1.1"
+                ],
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "1000baseT(FD)",
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 30,
+                "vlan_id": 1
+              }
+            }
+          }
+        },
+        "total_entries": 4
+      }
+    }
+  ]
+}

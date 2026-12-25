@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hsr ring allowed-vlan",
+  "schema": {
+    "name": "ShowHsrRingAllowedVlanResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HSR ring name.",
+          "value": {
+            "name": "RingVlans",
+            "fields": {
+              "allowed_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Allowed VLAN lists on two rings",
+      "input": "\t\tHSR-ring listing: \n\t\t--------------------\n\nHSR-ring: HS1\n---------------\n\nVlan allowed list\n----------------------\n10,20\n\nHSR-ring: HS2\n---------------\n\nVlan allowed list\n----------------------\n10,20\n",
+      "expected": {
+        "rings": {
+          "HS1": {
+            "allowed_vlans": [
+              "10",
+              "20"
+            ]
+          },
+          "HS2": {
+            "allowed_vlans": [
+              "10",
+              "20"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

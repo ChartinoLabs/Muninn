@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lldp custom-information",
+  "schema": {
+    "name": "ShowLldpCustomInformationResult",
+    "fields": {
+      "management_vlan": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "custom_network_hash": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "management_ipv4": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "management_ipv6": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_names": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Management IP and IPv6 with a network hash and three switch names",
+      "input": " Management VLAN: 100\n Custom  network hash: check\n Management IP: 10.0.0.1\n Management IPv6: 10::1\n Switch-id 1 system-name: check1\n Switch-id 2 system-name: check\n Switch-id 3 system-name: check21\n",
+      "expected": {
+        "management_vlan": 100,
+        "custom_network_hash": "check",
+        "management_ipv4": "10.0.0.1",
+        "management_ipv6": "10::1",
+        "system_names": {
+          "1": "check1",
+          "2": "check",
+          "3": "check21"
+        }
+      }
+    },
+    {
+      "name": "Only switch names are present",
+      "input": " Switch-id 1 system-name: check1\n Switch-id 2 system-name: check\n Switch-id 3 system-name: check21\n",
+      "expected": {
+        "system_names": {
+          "1": "check1",
+          "2": "check",
+          "3": "check21"
+        }
+      }
+    },
+    {
+      "name": "Explicit IPv4 label with single spacing in the network hash label",
+      "input": " Management VLAN: 100\n Custom network hash: check\n Management IPv4: 10.0.0.1\n Management IPv6: 10::1\n Switch-id 1 system-name: check1\n Switch-id 2 system-name: check\n Switch-id 3 system-name: check21\n",
+      "expected": {
+        "management_vlan": 100,
+        "custom_network_hash": "check",
+        "management_ipv4": "10.0.0.1",
+        "management_ipv6": "10::1",
+        "system_names": {
+          "1": "check1",
+          "2": "check",
+          "3": "check21"
+        }
+      }
+    }
+  ]
+}

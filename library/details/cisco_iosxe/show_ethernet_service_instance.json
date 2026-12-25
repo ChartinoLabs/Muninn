@@ -1,0 +1,69 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ethernet service instance",
+  "schema": {
+    "name": "ShowEthernetServiceInstanceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet service instance ID.",
+            "value": {
+              "name": "ServiceInstance",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ce_vlans": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated service instance ID on different interfaces",
+      "input": "\n\nId    Type    Interface                     State     CE-Vlans\n501   Static  TenGigabitEthernet0/3/0       Up\n501   Static  TenGigabitEthernet0/1/0       Up \n502   Static  TenGigabitEthernet0/3/0       Up\n    ",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet0/3/0": {
+            "501": {
+              "type": "Static",
+              "state": "Up"
+            },
+            "502": {
+              "type": "Static",
+              "state": "Up"
+            }
+          },
+          "TenGigabitEthernet0/1/0": {
+            "501": {
+              "type": "Static",
+              "state": "Up"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

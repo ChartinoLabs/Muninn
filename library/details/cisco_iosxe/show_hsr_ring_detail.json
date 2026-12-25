@@ -1,0 +1,259 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hsr ring detail",
+  "schema": {
+    "name": "ShowHsrRingDetailResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HSR ring name.",
+          "value": {
+            "name": "RingDetail",
+            "fields": {
+              "layer_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operation_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "num_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "port_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redbox_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "RingPort",
+                    "fields": {
+                      "port_number": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "logical_slot_port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "parameters": {
+                "type": {
+                  "name": "RingParameters",
+                  "fields": {
+                    "redbox_mac_address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "node_forget_time_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "node_reboot_interval_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "entry_forget_time_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "proxy_node_forget_time_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "supervision_frame_cos_option": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "supervision_frame_cfi_option": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "supervision_frame_vlan_tag_option": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "supervision_frame_mac_da": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "supervision_frame_vlan_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "supervision_frame_time_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "life_check_interval_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "pause_time_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "fpga_mode_dual_uplink_enhancement": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ring parameters and member ports with links down",
+      "input": "HSR-ring listing: \n\t\t--------------------\n\nHSR-ring: HS1\n------------\n Layer type = L2 \n Operation Mode = mode-H\n Ports: 2\tMaxports = 2\n Port state = hsr-ring is In use\n Protocol = Disabled  Redbox Mode = hsr-hsr  \nPorts in the ring:\n  1) Port: Gi1/4\n   Logical slot/port = 1/4\tPort state = Not-In use (link down) \n\tProtocol = Disabled\n  2) Port: Gi1/5\n   Logical slot/port = 1/5\tPort state = Not-In use (link down) \n\tProtocol = Disabled\n\nRing Parameters: \n Redbox MacAddr: 0000.0003.0004\n Node Forget Time: 60000 ms\n Node Reboot Interval: 500 ms\n Entry Forget Time: 400 ms\n Proxy Node Forget Time: 60000 ms\n Supervision Frame COS option: 0\n Supervision Frame CFI option: 0\n Supervision Frame VLAN Tag option: Disabled\n Supervision Frame MacDa: 0x00\n Supervision Frame VLAN id: 0\n Supervision Frame Time: 3 ms\n Life Check Interval: 1600 ms\n Pause Time: 25 ms\n fpgamode-DualUplinkEnhancement: Enabled \n\nHSR-ring: HS2\n------------\n Layer type = L2 \n Operation Mode = mode-H\n Ports: 2\tMaxports = 2\n Port state = hsr-ring is In use\n Protocol = Disabled  Redbox Mode = hsr-hsr  \nPorts in the ring:\n  1) Port: Gi1/6\n   Logical slot/port = 1/6\tPort state = Not-In use (link down) \n\tProtocol = Disabled\n  2) Port: Gi1/7\n   Logical slot/port = 1/7\tPort state = Not-In use (link down) \n\tProtocol = Disabled\n\nRing Parameters: \n Redbox MacAddr: 0000.0003.0006\n Node Forget Time: 60000 ms\n Node Reboot Interval: 500 ms\n Entry Forget Time: 400 ms\n Proxy Node Forget Time: 60000 ms\n Supervision Frame COS option: 0\n Supervision Frame CFI option: 0\n Supervision Frame VLAN Tag option: Disabled\n Supervision Frame MacDa: 0x00\n Supervision Frame VLAN id: 0\n Supervision Frame Time: 3 ms\n Life Check Interval: 1600 ms\n Pause Time: 25 ms\n fpgamode-DualUplinkEnhancement: Enabled \n",
+      "expected": {
+        "rings": {
+          "HS1": {
+            "layer_type": "L2",
+            "operation_mode": "mode-H",
+            "num_ports": 2,
+            "max_ports": 2,
+            "port_state": "hsr-ring is In use",
+            "protocol": "Disabled",
+            "redbox_mode": "hsr-hsr",
+            "ports": {
+              "GigabitEthernet1/4": {
+                "logical_slot_port": "1/4",
+                "port_state": "Not-In use (link down)",
+                "protocol": "Disabled",
+                "port_number": 1
+              },
+              "GigabitEthernet1/5": {
+                "logical_slot_port": "1/5",
+                "port_state": "Not-In use (link down)",
+                "protocol": "Disabled",
+                "port_number": 2
+              }
+            },
+            "parameters": {
+              "redbox_mac_address": "0000.0003.0004",
+              "node_forget_time_ms": 60000,
+              "node_reboot_interval_ms": 500,
+              "entry_forget_time_ms": 400,
+              "proxy_node_forget_time_ms": 60000,
+              "supervision_frame_cos_option": 0,
+              "supervision_frame_cfi_option": 0,
+              "supervision_frame_vlan_tag_option": "Disabled",
+              "supervision_frame_mac_da": "0x00",
+              "supervision_frame_vlan_id": 0,
+              "supervision_frame_time_ms": 3,
+              "life_check_interval_ms": 1600,
+              "pause_time_ms": 25,
+              "fpga_mode_dual_uplink_enhancement": "Enabled"
+            }
+          },
+          "HS2": {
+            "layer_type": "L2",
+            "operation_mode": "mode-H",
+            "num_ports": 2,
+            "max_ports": 2,
+            "port_state": "hsr-ring is In use",
+            "protocol": "Disabled",
+            "redbox_mode": "hsr-hsr",
+            "ports": {
+              "GigabitEthernet1/6": {
+                "logical_slot_port": "1/6",
+                "port_state": "Not-In use (link down)",
+                "protocol": "Disabled",
+                "port_number": 1
+              },
+              "GigabitEthernet1/7": {
+                "logical_slot_port": "1/7",
+                "port_state": "Not-In use (link down)",
+                "protocol": "Disabled",
+                "port_number": 2
+              }
+            },
+            "parameters": {
+              "redbox_mac_address": "0000.0003.0006",
+              "node_forget_time_ms": 60000,
+              "node_reboot_interval_ms": 500,
+              "entry_forget_time_ms": 400,
+              "proxy_node_forget_time_ms": 60000,
+              "supervision_frame_cos_option": 0,
+              "supervision_frame_cfi_option": 0,
+              "supervision_frame_vlan_tag_option": "Disabled",
+              "supervision_frame_mac_da": "0x00",
+              "supervision_frame_vlan_id": 0,
+              "supervision_frame_time_ms": 3,
+              "life_check_interval_ms": 1600,
+              "pause_time_ms": 25,
+              "fpga_mode_dual_uplink_enhancement": "Enabled"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

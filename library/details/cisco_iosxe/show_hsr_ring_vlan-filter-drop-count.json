@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hsr ring vlan-filter-drop-count",
+  "schema": {
+    "name": "ShowHsrRingVlanFilterDropCountResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HSR ring name.",
+          "value": {
+            "name": "RingCounters",
+            "fields": {
+              "vlan_filter_drop_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN filter drop counters on two rings",
+      "input": "\t\tHSR-ring listing: \n\t\t--------------------\n\nHSR-ring: HS1\n---------------\nVLAN filter drop count : 0\n\nHSR-ring: HS2\n---------------\nVLAN filter drop count : 0\n\n",
+      "expected": {
+        "rings": {
+          "HS1": {
+            "vlan_filter_drop_count": 0
+          },
+          "HS2": {
+            "vlan_filter_drop_count": 0
+          }
+        }
+      }
+    }
+  ]
+}

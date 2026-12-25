@@ -1,0 +1,256 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show spanning-tree summary totals",
+  "schema": {
+    "name": "ShowSpanningTreeSummaryResult",
+    "fields": {
+      "mode": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "root_bridge_for": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "defaults": {
+        "type": {
+          "name": "StpDefaults",
+          "fields": {
+            "etherchannel_misconfig_guard": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "extended_system_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_bpdu_guard_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_bpdu_filter_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_edge_bpdu_guard_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_edge_bpdu_filter_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "loopguard_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pvst_simulation_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "bridge_assurance": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "bpdu_sender_conflict": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "uplinkfast": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "backbonefast": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "pathcost_method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanCounts",
+            "fields": {
+              "blocking": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "listening": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "learning": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "forwarding": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "stp_active": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "mst_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MST instance name, such as `MST0`.",
+          "value": {
+            "type": "ref",
+            "name": "VlanCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "summary": {
+        "type": {
+          "name": "VlanSummary",
+          "fields": {
+            "total_vlans": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_msts": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "blocking": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "listening": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "learning": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "forwarding": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "stp_active": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Rapid PVST totals with Portfast Edge and bridge assurance settings",
+      "input": "Switch is in rapid-pvst mode\nRoot bridge for: none\nExtended system ID                      is enabled\nPortfast Default                        is disabled\nPortfast Edge BPDU Guard Default        is disabled\nPortfast Edge BPDU Filter Default       is disabled\nLoopguard Default                       is disabled\nBPDU sender conflict                    is enabled\nPVST Simulation Default                 is enabled but inactive in rapid-pvst mode\nBridge Assurance                        is disabled\nEtherChannel misconfig guard            is enabled\nUplinkFast                              is disabled\nBackboneFast                            is disabled\nConfigured Pathcost method used is long\n\nName                   Blocking Listening Learning Forwarding STP Active\n---------------------- -------- --------- -------- ---------- ----------\n300 vlans                  300         0        0        600        900",
+      "expected": {
+        "defaults": {
+          "extended_system_id": "enabled",
+          "portfast_default": "disabled",
+          "portfast_edge_bpdu_guard_default": "disabled",
+          "portfast_edge_bpdu_filter_default": "disabled",
+          "loopguard_default": "disabled",
+          "bpdu_sender_conflict": "enabled",
+          "pvst_simulation_default": "enabled but inactive in rapid-pvst mode",
+          "bridge_assurance": "disabled",
+          "etherchannel_misconfig_guard": "enabled",
+          "uplinkfast": "disabled",
+          "backbonefast": "disabled"
+        },
+        "mode": "rapid-pvst",
+        "root_bridge_for": [],
+        "pathcost_method": "long",
+        "summary": {
+          "blocking": 300,
+          "listening": 0,
+          "learning": 0,
+          "forwarding": 600,
+          "stp_active": 900,
+          "total_vlans": 300
+        }
+      }
+    },
+    {
+      "name": "Rapid PVST totals with Portfast defaults",
+      "input": "Switch is in rapid-pvst mode\nRoot bridge for: none\nExtended system ID                      is enabled\nPortfast Default                        is enabled\nPortFast BPDU Guard Default            is disabled\nPortfast BPDU Filter Default           is disabled\nLoopguard Default                      is disabled\nEtherChannel misconfig guard            is enabled\nUplinkFast                              is disabled\nBackboneFast                            is disabled\nConfigured Pathcost method used is long\n\nName                   Blocking Listening Learning Forwarding STP Active\n---------------------- -------- --------- -------- ---------- ----------\n300 vlans                  300         0        0        600        900\n",
+      "expected": {
+        "defaults": {
+          "extended_system_id": "enabled",
+          "portfast_default": "enabled",
+          "portfast_bpdu_guard_default": "disabled",
+          "portfast_bpdu_filter_default": "disabled",
+          "loopguard_default": "disabled",
+          "etherchannel_misconfig_guard": "enabled",
+          "uplinkfast": "disabled",
+          "backbonefast": "disabled"
+        },
+        "mode": "rapid-pvst",
+        "root_bridge_for": [],
+        "pathcost_method": "long",
+        "summary": {
+          "blocking": 300,
+          "listening": 0,
+          "learning": 0,
+          "forwarding": 600,
+          "stp_active": 900,
+          "total_vlans": 300
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ethernet cfm efd meps",
+  "schema": {
+    "name": "ShowEthernetCfmEfdMepsResult",
+    "fields": {
+      "domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CFM maintenance domain name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "CFM service number.",
+            "value": {
+              "name": "CfmService",
+              "fields": {
+                "notify": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "efd": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "meps": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Maintenance endpoint ID.",
+                    "value": {
+                      "name": "Mep",
+                      "fields": {
+                        "interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "service_instance": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "defect": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "threshold": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "triggered": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Controller notification triggered by one endpoint",
+      "input": "Domain g8032_domain, Service number 10: notify G.8032 Controller, EFD triggered\n    ID Interface  SrvcInst Defect        Threshold     Triggered?\n  ---- ---------- -------- ------------- ------------- ----------\n    52 Gi1/4      N/A      None          DefMACstatus  No        \n    61 Gi1/3      N/A      DefRemoteCCM  DefMACstatus  Yes",
+      "expected": {
+        "domains": {
+          "g8032_domain": {
+            "10": {
+              "notify": "G.8032 Controller",
+              "efd": "triggered",
+              "meps": {
+                "52": {
+                  "interface": "GigabitEthernet1/4",
+                  "threshold": "DefMACstatus",
+                  "triggered": "No"
+                },
+                "61": {
+                  "interface": "GigabitEthernet1/3",
+                  "defect": "DefRemoteCCM",
+                  "threshold": "DefMACstatus",
+                  "triggered": "Yes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Single endpoint without a defect",
+      "input": "Domain g8032_domain, Service number 10: notify G.8032 Controller, EFD not triggered\n    ID Interface  SrvcInst Defect        Threshold     Triggered?\n  ---- ---------- -------- ------------- ------------- ----------\n    52 Gi1/4      N/A      None          DefMACstatus  No",
+      "expected": {
+        "domains": {
+          "g8032_domain": {
+            "10": {
+              "notify": "G.8032 Controller",
+              "efd": "not triggered",
+              "meps": {
+                "52": {
+                  "interface": "GigabitEthernet1/4",
+                  "threshold": "DefMACstatus",
+                  "triggered": "No"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Service with no endpoints",
+      "input": "Domain g8032_domain, Service number 10: notify G.8032 Controller, EFD not triggered\n    ID Interface  SrvcInst Defect        Threshold     Triggered?\n  ---- ---------- -------- ------------- ------------- ----------",
+      "expected": {
+        "domains": {
+          "g8032_domain": {
+            "10": {
+              "notify": "G.8032 Controller",
+              "efd": "not triggered",
+              "meps": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

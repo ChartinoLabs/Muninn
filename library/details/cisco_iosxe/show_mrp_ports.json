@@ -1,0 +1,172 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mrp ports",
+  "schema": {
+    "name": "ShowMrpPortsResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MRP ring ID.",
+          "value": {
+            "name": "MrpRing",
+            "fields": {
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "MrpPort",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled ports and unassigned rings",
+      "input": "show mrp ports\n\nRing ID : 1\nPortName                Status\n--------------------------------------\nGi1/0/1                 Disabled\nGi1/0/2                 Disabled\n\n\n\nRing ID : 2\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 3\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 4\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 5\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 6\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n",
+      "expected": {
+        "rings": {
+          "1": {
+            "ports": {
+              "GigabitEthernet1/0/1": {
+                "status": "Disabled"
+              },
+              "GigabitEthernet1/0/2": {
+                "status": "Disabled"
+              }
+            }
+          },
+          "2": {
+            "ports": {}
+          },
+          "3": {
+            "ports": {}
+          },
+          "4": {
+            "ports": {}
+          },
+          "5": {
+            "ports": {}
+          },
+          "6": {
+            "ports": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Forwarding and blocked ports across multiple rings",
+      "input": "\nRing ID : 1\nPortName                Status\n--------------------------------------\nGi1/0/1                 Forwarding\nGi1/0/2                 Blocked\n\n\n\nRing ID : 2\nPortName                Status\n--------------------------------------\nGi1/0/3                 Forwarding\nGi1/0/4                 Forwarding\n\n\n\nRing ID : 3\nPortName                Status\n--------------------------------------\nGi1/0/5                 Forwarding\nGi1/0/6                 Blocked\n\n\n\nRing ID : 4\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 5\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 6\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 7\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 8\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 9\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 10\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 11\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 12\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 13\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 14\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 15\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 16\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 17\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 18\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 19\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 20\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 21\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n\nRing ID : 22\nPortName                Status\n--------------------------------------\nn/a                     n/a\nn/a                     n/a\n\n\n",
+      "expected": {
+        "rings": {
+          "1": {
+            "ports": {
+              "GigabitEthernet1/0/1": {
+                "status": "Forwarding"
+              },
+              "GigabitEthernet1/0/2": {
+                "status": "Blocked"
+              }
+            }
+          },
+          "2": {
+            "ports": {
+              "GigabitEthernet1/0/3": {
+                "status": "Forwarding"
+              },
+              "GigabitEthernet1/0/4": {
+                "status": "Forwarding"
+              }
+            }
+          },
+          "3": {
+            "ports": {
+              "GigabitEthernet1/0/5": {
+                "status": "Forwarding"
+              },
+              "GigabitEthernet1/0/6": {
+                "status": "Blocked"
+              }
+            }
+          },
+          "4": {
+            "ports": {}
+          },
+          "5": {
+            "ports": {}
+          },
+          "6": {
+            "ports": {}
+          },
+          "7": {
+            "ports": {}
+          },
+          "8": {
+            "ports": {}
+          },
+          "9": {
+            "ports": {}
+          },
+          "10": {
+            "ports": {}
+          },
+          "11": {
+            "ports": {}
+          },
+          "12": {
+            "ports": {}
+          },
+          "13": {
+            "ports": {}
+          },
+          "14": {
+            "ports": {}
+          },
+          "15": {
+            "ports": {}
+          },
+          "16": {
+            "ports": {}
+          },
+          "17": {
+            "ports": {}
+          },
+          "18": {
+            "ports": {}
+          },
+          "19": {
+            "ports": {}
+          },
+          "20": {
+            "ports": {}
+          },
+          "21": {
+            "ports": {}
+          },
+          "22": {
+            "ports": {}
+          }
+        }
+      }
+    }
+  ]
+}

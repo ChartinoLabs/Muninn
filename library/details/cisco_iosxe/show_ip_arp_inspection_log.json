@@ -1,0 +1,119 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip arp inspection log",
+  "schema": {
+    "name": "ShowIpArpInspectionLogResult",
+    "fields": {
+      "total_log_buffer_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "syslog_rate_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "syslog_rate_interval_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "smartlog": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "entries": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "InspectionEvent",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "vlan": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sender_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sender_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "num_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two permits sharing a sender and timestamp",
+      "input": "Total Log Buffer Size : 100\nSyslog rate : 10 entries per 120 seconds.\nSmartlog is not enabled\n\n\nInterface   Vlan  Sender MAC      Sender IP        Num Pkts   Reason        Time\n----------  ----  --------------  ---------------  ---------  ------------  ----\nGi1/0/37    10    5006.0484.c213  10.1.1.60                1  DHCP Permit   16:35:37 UTC Fri Aug 26 2022\nGi1/0/38    10    5006.0484.c213  10.1.1.60                1  DHCP Permit   16:35:37 UTC Fri Aug 26 2022\n",
+      "expected": {
+        "total_log_buffer_size": 100,
+        "syslog_rate_entries": 10,
+        "syslog_rate_interval_seconds": 120,
+        "smartlog": "not enabled",
+        "entries": [
+          {
+            "interface": "GigabitEthernet1/0/37",
+            "vlan": "10",
+            "sender_mac": "5006.0484.c213",
+            "sender_ip": "10.1.1.60",
+            "num_packets": 1,
+            "reason": "DHCP Permit",
+            "time": "16:35:37 UTC Fri Aug 26 2022"
+          },
+          {
+            "interface": "GigabitEthernet1/0/38",
+            "vlan": "10",
+            "sender_mac": "5006.0484.c213",
+            "sender_ip": "10.1.1.60",
+            "num_packets": 1,
+            "reason": "DHCP Permit",
+            "time": "16:35:37 UTC Fri Aug 26 2022"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Log settings with an empty buffer",
+      "input": "Total Log Buffer Size : 100\nSyslog rate : 10 entries per 120 seconds.\nSmartlog is not enabled\n\n\nInterface   Vlan  Sender MAC      Sender IP        Num Pkts   Reason        Time\n----------  ----  --------------  ---------------  ---------  ------------  ----",
+      "expected": {
+        "total_log_buffer_size": 100,
+        "syslog_rate_entries": 10,
+        "syslog_rate_interval_seconds": 120,
+        "smartlog": "not enabled",
+        "entries": []
+      }
+    }
+  ]
+}

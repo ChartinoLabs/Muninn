@@ -1,0 +1,114 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2protocol-tunnel summary",
+  "schema": {
+    "name": "ShowL2ProtocolTunnelSummaryResult",
+    "fields": {
+      "cos": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "drop_threshold": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TunnelPort",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Tunneled protocol name.",
+                  "value": {
+                    "name": "TunnelProtocol",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "shutdown_threshold": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "drop_threshold": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Seven tunneled protocols on one port",
+      "input": "show l2protocol-tunnel summary\nCOS for Encapsulated Packets: 5\nDrop Threshold for Encapsulated Packets: 0\nTunnel: Rewrites the destination MAC address of L2 PDUs with Cisco proprietary multicast address\nForward: Transport L2 PDUs to peer device\n\nPort                Status      Protocol     Action  Shutdown    Drop\n                                  Name               Threshold Threshold\n------------------- ----------- ----------- -------- --------- ---------  \nGi1/0/3             up          cdp         tunnel    ----      ----\n                                stp         tunnel    ----      ----\n                                vtp         tunnel    ----      ----\n                                lldp        tunnel    ----      ----\n                                pagp        tunnel    ----      ----\n                                lacp        tunnel    ----      ----\n                                udld        tunnel    ----      ----\n",
+      "expected": {
+        "cos": 5,
+        "drop_threshold": 0,
+        "interfaces": {
+          "GigabitEthernet1/0/3": {
+            "protocols": {
+              "cdp": {
+                "action": "tunnel"
+              },
+              "stp": {
+                "action": "tunnel"
+              },
+              "vtp": {
+                "action": "tunnel"
+              },
+              "lldp": {
+                "action": "tunnel"
+              },
+              "pagp": {
+                "action": "tunnel"
+              },
+              "lacp": {
+                "action": "tunnel"
+              },
+              "udld": {
+                "action": "tunnel"
+              }
+            },
+            "status": "up"
+          }
+        }
+      }
+    },
+    {
+      "name": "Encapsulation settings with an empty port table",
+      "input": "show l2protocol-tunnel summary\nCOS for Encapsulated Packets: 5\nDrop Threshold for Encapsulated Packets: 0\nTunnel: Rewrites the destination MAC address of L2 PDUs with Cisco proprietary multicast address\nForward: Transport L2 PDUs to peer device\n\nPort                Status      Protocol     Action  Shutdown    Drop\n                                  Name               Threshold Threshold\n------------------- ----------- ----------- -------- --------- ---------  ",
+      "expected": {
+        "cos": 5,
+        "drop_threshold": 0,
+        "interfaces": {}
+      }
+    }
+  ]
+}
