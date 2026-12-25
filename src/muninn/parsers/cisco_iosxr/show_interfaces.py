@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME_RE
+from muninn.patterns import INTERFACE_ARGUMENT, INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -86,6 +86,7 @@ class InterfaceEntry(TypedDict):
     rxload: NotRequired[str]
     encapsulation: NotRequired[str]
     vlan_id: NotRequired[int]
+    second_vlan_id: NotRequired[int]
     duplex: NotRequired[str]
     speed: NotRequired[str]
     link_type: NotRequired[str]
@@ -128,6 +129,11 @@ class ShowInterfacesResult(TypedDict):
 _UNKNOWN_SENTINEL = "Unknown"
 
 
+@register(
+    OS.CISCO_IOSXR,
+    rf"show interface(?: (?P<interface>{INTERFACE_ARGUMENT}))? detail",
+    doc_template="show interface [<interface>] detail",
+)
 @register(OS.CISCO_IOSXR, r"show interfaces tunnel-te (?P<tunnel>\d+) detail")
 @register(OS.CISCO_IOSXR, "show interfaces detail")
 @register(OS.CISCO_IOSXR, "show interfaces")
@@ -214,6 +220,7 @@ class ShowInterfacesParser(
     _ENCAPSULATION = re.compile(
         r"^\s+Encapsulation\s+(?P<encap>.+?),"
         r"(?:\s+VLAN Id\s+(?P<vlan_id>\d+),)?"
+        r"(?:\s+2nd VLAN Id\s+(?P<second_vlan_id>\d+),)?"
     )
 
     # "Full-duplex, 1000Mb/s, THD, link type is autonegotiation"
@@ -514,6 +521,8 @@ class ShowInterfacesParser(
             entry["encapsulation"] = match.group("encap")
             if match.group("vlan_id"):
                 entry["vlan_id"] = int(match.group("vlan_id"))
+            if match.group("second_vlan_id"):
+                entry["second_vlan_id"] = int(match.group("second_vlan_id"))
             return True
 
         return cls._parse_load(line, entry)
