@@ -13,8 +13,8 @@ from muninn.schema import SchemaDoc
 class LabelEntryModel(MuninnModel):
     """Schema for a single next-hop label binding."""
 
-    in_label: str | int | None = None
-    out_label: str | int | None = None
+    in_label: int | str | None = None
+    out_label: int | str | None = None
 
 
 class PrefixEntryModel(MuninnModel):

@@ -16,7 +16,7 @@ class TerminalWithNulls(TypedDict):
     width_columns: int | None
     baud_rate: int | None
     parity: str | None
-    stop_bits: int | float | None
+    stop_bits: float | int | None
     data_bits: int | None
     template: str | None
     capabilities: str | None

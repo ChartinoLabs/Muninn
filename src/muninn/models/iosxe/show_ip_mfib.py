@@ -31,7 +31,7 @@ class ItemModel(MuninnModel):
     hw_packets: int | None = None
     fs_packets: int | None = None
     ps_packets: int | None = None
-    rate_pps: int | float | None = None
+    rate_pps: float | int | None = None
 
 
 class EntryModel(MuninnModel):

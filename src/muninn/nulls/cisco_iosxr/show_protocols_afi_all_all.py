@@ -279,7 +279,7 @@ class ResultWithNulls(TypedDict):
                     str,
                     SchemaDoc(text="Routing process ID or autonomous system number."),
                 ],
-                BgpWithNulls | OspfWithNulls | IsisWithNulls | EigrpWithNulls,
+                BgpWithNulls | EigrpWithNulls | IsisWithNulls | OspfWithNulls,
             ],
         ]
         | None

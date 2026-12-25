@@ -95,7 +95,7 @@ class LldpNeighborDetailEntryModel(MuninnModel):
                     text="Power via MDI field, such as `device_type` or `requested_mw`."
                 ),
             ],
-            str | int,
+            int | str,
         ]
         | None
     ) = None

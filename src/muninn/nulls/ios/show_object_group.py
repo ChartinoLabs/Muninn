@@ -37,7 +37,7 @@ class ProtocolMatchesWithNulls(TypedDict):
     range: (
         dict[
             Annotated[str, SchemaDoc(text="Port name or number.")],
-            RangeEndWithNulls | MatchWithNulls,
+            MatchWithNulls | RangeEndWithNulls,
         ]
         | None
     )

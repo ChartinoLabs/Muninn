@@ -16,7 +16,7 @@ class MacEntryWithNulls(TypedDict):
     label: int | str | None
     sid: str | None
     attributes: (
-        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], str | int]
+        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], int | str]
         | None
     )
 

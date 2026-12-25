@@ -26,7 +26,7 @@ class SwitchportEntryWithNulls(TypedDict):
     trunk_native_vlan_name: str | None
     administrative_native_vlan_tagging: str | None
     operational_native_vlan_tagging: str | None
-    voice_vlan: int | Literal["dot1p"] | None
+    voice_vlan: Literal["dot1p"] | int | None
     voice_vlan_name: str | None
     trunk_vlans_allowed: str | None
     pruning_vlans_enabled: str | None

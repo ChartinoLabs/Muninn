@@ -19,7 +19,7 @@ class ShowTerminalModel(MuninnModel):
     width_columns: int | None = None
     baud_rate: int | None = None
     parity: str | None = None
-    stop_bits: int | float | None = None
+    stop_bits: float | int | None = None
     data_bits: int | None = None
     template: str | None = None
     capabilities: str | None = None

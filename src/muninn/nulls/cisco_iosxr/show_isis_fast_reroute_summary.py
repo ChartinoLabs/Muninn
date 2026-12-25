@@ -11,11 +11,11 @@ from muninn.schema import SchemaDoc
 class PrioritiesWithNulls(TypedDict):
     """Values by priority, including the total."""
 
-    critical: int | float
-    high: int | float
-    medium: int | float
-    low: int | float
-    total: int | float
+    critical: float | int
+    high: float | int
+    medium: float | int
+    low: float | int
+    total: float | int
 
 
 class LevelWithNulls(TypedDict):

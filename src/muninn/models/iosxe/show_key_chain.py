@@ -35,7 +35,7 @@ class KeyModel(MuninnModel):
             Annotated[
                 str, SchemaDoc(text="TCP master key tuple field, such as `send_id`.")
             ],
-            int | bool,
+            bool | int,
         ]
         | None
     ) = None

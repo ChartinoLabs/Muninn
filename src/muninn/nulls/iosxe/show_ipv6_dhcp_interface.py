@@ -83,6 +83,6 @@ class ShowIpv6DhcpInterfaceResultWithNulls(TypedDict):
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")],
         ClientInterfaceEntryWithNulls
-        | ServerInterfaceEntryWithNulls
-        | RelayInterfaceEntryWithNulls,
+        | RelayInterfaceEntryWithNulls
+        | ServerInterfaceEntryWithNulls,
     ]

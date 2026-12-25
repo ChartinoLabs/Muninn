@@ -32,7 +32,7 @@ class PrivateEntryModel(MuninnModel):
     label: int | str | None = None
     sid: str | None = None
     attributes: (
-        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], str | int]
+        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], int | str]
         | None
     ) = None
     base_info: (
@@ -40,7 +40,7 @@ class PrivateEntryModel(MuninnModel):
             Annotated[
                 str, SchemaDoc(text="Field name from the base information line.")
             ],
-            str | int,
+            int | str,
         ]
         | None
     ) = None

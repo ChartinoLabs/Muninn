@@ -75,11 +75,11 @@ class ShowInterfaceBriefModel(
         dict[
             Annotated[str, SchemaDoc(text="Interface name.")],
             EthernetEntryModel
-            | PortChannelEntryModel
-            | ManagementEntryModel
             | LoopbackEntryModel
-            | VlanEntryModel
-            | TunnelEntryModel,
+            | ManagementEntryModel
+            | PortChannelEntryModel
+            | TunnelEntryModel
+            | VlanEntryModel,
         ]
     ]
 ):

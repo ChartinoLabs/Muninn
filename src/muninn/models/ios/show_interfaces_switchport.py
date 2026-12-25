@@ -31,7 +31,7 @@ class SwitchportEntryModel(MuninnModel):
     trunk_native_vlan_name: str | None = None
     administrative_native_vlan_tagging: str | None = None
     operational_native_vlan_tagging: str | None = None
-    voice_vlan: int | Literal["dot1p"] | None = None
+    voice_vlan: Literal["dot1p"] | int | None = None
     voice_vlan_name: str | None = None
     trunk_vlans_allowed: str | None = None
     pruning_vlans_enabled: str | None = None
@@ -87,7 +87,7 @@ class ShowInterfaceSwitchportModel(MuninnModel):
     trunk_native_vlan_name: str | None = None
     administrative_native_vlan_tagging: str | None = None
     operational_native_vlan_tagging: str | None = None
-    voice_vlan: int | Literal["dot1p"] | None = None
+    voice_vlan: Literal["dot1p"] | int | None = None
     voice_vlan_name: str | None = None
     trunk_vlans_allowed: str | None = None
     pruning_vlans_enabled: str | None = None

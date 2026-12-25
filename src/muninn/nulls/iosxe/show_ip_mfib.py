@@ -29,7 +29,7 @@ class ItemWithNulls(TypedDict):
     hw_packets: int | None
     fs_packets: int | None
     ps_packets: int | None
-    rate_pps: int | float | None
+    rate_pps: float | int | None
 
 
 class EntryWithNulls(TypedDict):

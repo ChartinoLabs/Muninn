@@ -22,7 +22,7 @@ class MacEntryModel(MuninnModel):
     label: int | str | None = None
     sid: str | None = None
     attributes: (
-        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], str | int]
+        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], int | str]
         | None
     ) = None
 
