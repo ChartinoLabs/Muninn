@@ -1,0 +1,143 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bfd ipv6 neighbors",
+  "schema": {
+    "name": "ShowBfdNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "BfdNeighborEntry",
+              "fields": {
+                "our_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "marker": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_discriminator": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_discriminator": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rh_rs": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "holddown": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "holddown_multiplier": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vrf": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "session_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bsid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped global and link-local IPv6 neighbors",
+      "input": "P1# show bfd ipv6 neighbors \n\nOurAddr                          NeighAddr                        \n LD/RD                 RH/RS           Holdown(mult)     State       Int                   Vrf                              Type    \n2001:db8:12::1                   2001:db8:12::2                   \n 1090519054/1090519043 Up              6000(3)           Up          Eth1/35               default                          SH      \n2001:db8:10::1                   2001:db8:10::2                   \n 1090519056/1090519047 Up              6000(3)           Up          Eth1/33               default                          SH      \nfe80::1                          fe80::2                          \n 1090519058/1090519045 Up              150(3)            Up          Eth1/34               default                          SH ",
+      "expected": {
+        "neighbors": {
+          "2001:db8:12::2": {
+            "Ethernet1/35": {
+              "our_address": "2001:db8:12::1",
+              "local_discriminator": 1090519054,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "remote_discriminator": 1090519043,
+              "session_type": "SH",
+              "holddown": 6000
+            }
+          },
+          "2001:db8:10::2": {
+            "Ethernet1/33": {
+              "our_address": "2001:db8:10::1",
+              "local_discriminator": 1090519056,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "remote_discriminator": 1090519047,
+              "session_type": "SH",
+              "holddown": 6000
+            }
+          },
+          "fe80::2": {
+            "Ethernet1/34": {
+              "our_address": "fe80::1",
+              "local_discriminator": 1090519058,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "remote_discriminator": 1090519045,
+              "session_type": "SH",
+              "holddown": 150
+            }
+          }
+        }
+      }
+    }
+  ]
+}

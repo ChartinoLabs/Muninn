@@ -1,0 +1,90 @@
+{
+  "os": "cisco_nxos",
+  "command": "show candidate summary",
+  "schema": {
+    "name": "ShowCandidateSummaryResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Configuration session name.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "created_timestamp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "created_user": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_last_user": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_action_timestamp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_action_terminal": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "commit_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "commit_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Pending and committed configuration sessions",
+      "input": "Created Timestamp            : 14:35:18 21 Sep 2026\nSession Name                 : session-43\nCreated User                 : admin\nCurrent/Last user            : admin\nLast Action Timestamp        : 14:35:18 21 Sep 2026\nLast Action Terminal         : /dev/ttyS0\nSession State                : PENDING\n\n\nCreated Timestamp            : 11:15:15 18 Sep 2026\nSession Name                 : session-35\nCreated User                 : admin\nCurrent/Last user            : admin\nLast Action Timestamp        : 11:15:49 18 Sep 2026\nLast Action Terminal         : /dev/ttyS0\nSession State                : COMMITTED\ncommit ID                    : 2000001897\ncommit Description           :\n",
+      "expected": {
+        "sessions": {
+          "session-43": {
+            "created_timestamp": "14:35:18 21 Sep 2026",
+            "created_user": "admin",
+            "current_last_user": "admin",
+            "last_action_timestamp": "14:35:18 21 Sep 2026",
+            "last_action_terminal": "/dev/ttyS0",
+            "session_state": "PENDING"
+          },
+          "session-35": {
+            "created_timestamp": "11:15:15 18 Sep 2026",
+            "created_user": "admin",
+            "current_last_user": "admin",
+            "last_action_timestamp": "11:15:49 18 Sep 2026",
+            "last_action_terminal": "/dev/ttyS0",
+            "session_state": "COMMITTED",
+            "commit_id": "2000001897"
+          }
+        }
+      }
+    }
+  ]
+}

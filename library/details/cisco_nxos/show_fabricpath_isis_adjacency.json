@@ -1,0 +1,92 @@
+{
+  "os": "cisco_nxos",
+  "command": "show fabricpath isis adjacency",
+  "schema": {
+    "name": "ShowFabricpathIsisAdjacencyResult",
+    "fields": {
+      "domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "FabricPath IS-IS domain.",
+          "value": {
+            "name": "IsisVrf",
+            "fields": {
+              "adjacencies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS system ID or hostname.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Local interface the neighbor is seen on.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IS-IS level.",
+                      "value": {
+                        "name": "Adjacency",
+                        "fields": {
+                          "snpa": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "state": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "hold_time": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FabricPath adjacencies over two port channels",
+      "input": "\n    204-MSMR#show fabricpath isis adjacency\n    Fabricpath IS-IS domain: default Fabricpath IS-IS adjacency database:\n    System ID       SNPA            Level  State  Hold Time  Interface\n    Switch-A        N/A             1      UP     00:00:28   port-channel1\n    Switch-B        N/A             1      UP     00:00:32   port-channel326\n                ",
+      "expected": {
+        "domains": {
+          "default": {
+            "adjacencies": {
+              "Switch-A": {
+                "Port-channel1": {
+                  "1": {
+                    "state": "UP",
+                    "hold_time": "00:00:28"
+                  }
+                }
+              },
+              "Switch-B": {
+                "Port-channel326": {
+                  "1": {
+                    "state": "UP",
+                    "hold_time": "00:00:32"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

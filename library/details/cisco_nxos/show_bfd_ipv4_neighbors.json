@@ -1,0 +1,143 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bfd ipv4 neighbors",
+  "schema": {
+    "name": "ShowBfdNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "BfdNeighborEntry",
+              "fields": {
+                "our_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "marker": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_discriminator": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_discriminator": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rh_rs": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "holddown": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "holddown_multiplier": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vrf": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "session_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bsid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 sessions with an unavailable BSID",
+      "input": "\nOurAddr         NeighAddr       LD/RD                 RH/RS           Holdown(mult)     State       Int                   Vrf                              Type     BSID        \n   \n10.10.12.1      10.10.12.2      1090519053/1090519042 Up              6000(3)           Up          Eth1/35               default                          SH       N/A         \n   \n10.10.10.1      10.10.10.2      1090519055/1090519046 Up              6000(3)           Up          Eth1/33               default                          SH       N/A         \n   \n10.10.11.1      10.10.11.2      1090519057/1090519044 Up              6000(3)           Up          Eth1/34               default                          SH       N/A         \n   \nP1# ",
+      "expected": {
+        "neighbors": {
+          "10.10.12.2": {
+            "Ethernet1/35": {
+              "our_address": "10.10.12.1",
+              "local_discriminator": 1090519053,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "remote_discriminator": 1090519042,
+              "session_type": "SH",
+              "holddown": 6000
+            }
+          },
+          "10.10.10.2": {
+            "Ethernet1/33": {
+              "our_address": "10.10.10.1",
+              "local_discriminator": 1090519055,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "remote_discriminator": 1090519046,
+              "session_type": "SH",
+              "holddown": 6000
+            }
+          },
+          "10.10.11.2": {
+            "Ethernet1/34": {
+              "our_address": "10.10.11.1",
+              "local_discriminator": 1090519057,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "remote_discriminator": 1090519044,
+              "session_type": "SH",
+              "holddown": 6000
+            }
+          }
+        }
+      }
+    }
+  ]
+}

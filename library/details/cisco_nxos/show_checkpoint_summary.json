@@ -1,0 +1,78 @@
+{
+  "os": "cisco_nxos",
+  "command": "show checkpoint summary",
+  "schema": {
+    "name": "ShowCheckpointSummaryResult",
+    "fields": {
+      "checkpoints": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Checkpoint name.",
+          "value": {
+            "name": "Checkpoint",
+            "fields": {
+              "number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "created_by": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "created_at": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "size_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "checkpoint_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "User and system checkpoints with a missing description",
+      "input": "\n        1) bgp-Wed_May_31_12_56_56_2017:\n        Created by admin\n        Created at Wed, 12:56:56 31 May 2017\n        Size is 26,154 bytes\n        User Checkpoint Summary\n        -----------------------------------------------------\n        Description: None\n\n        2) system-fm-bfd:\n        Created by admin\n        Created at Mon, 12:41:58 29 May 2017\n        Size is 26,154 bytes\n        System Checkpoint Summary\n        -----------------------------------------------------\n        Description: Created by Feature Manager.\n\n        ",
+      "expected": {
+        "checkpoints": {
+          "bgp-Wed_May_31_12_56_56_2017": {
+            "number": 1,
+            "created_by": "admin",
+            "created_at": "Wed, 12:56:56 31 May 2017",
+            "size_bytes": 26154,
+            "checkpoint_type": "User"
+          },
+          "system-fm-bfd": {
+            "number": 2,
+            "created_by": "admin",
+            "created_at": "Mon, 12:41:58 29 May 2017",
+            "size_bytes": 26154,
+            "checkpoint_type": "System",
+            "description": "Created by Feature Manager."
+          }
+        }
+      }
+    }
+  ]
+}

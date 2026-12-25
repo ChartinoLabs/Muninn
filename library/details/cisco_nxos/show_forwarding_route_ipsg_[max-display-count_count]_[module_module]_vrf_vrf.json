@@ -1,0 +1,151 @@
+{
+  "os": "cisco_nxos",
+  "command": "show forwarding route ipsg [max-display-count <count>] [module <module>] vrf <vrf>",
+  "schema": {
+    "name": "ShowForwardingRouteIpsgResult",
+    "fields": {
+      "max_display_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "IpsgVrf",
+            "fields": {
+              "tables": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Forwarding table name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "name": "IpsgRoute",
+                      "fields": {
+                        "next_hops": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Next-hop address or forwarding action.",
+                            "value": {
+                              "name": "IpsgPath",
+                              "fields": {
+                                "interface": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "labels": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      "str"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "partial_install": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Forwarding table name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "ref",
+              "name": "IpsgRoute"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "IpsgTables",
+            "fields": {
+              "max_display_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "IpsgVrf"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tables": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Forwarding table name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "type": "ref",
+                      "name": "IpsgRoute"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

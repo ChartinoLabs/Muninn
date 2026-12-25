@@ -1,0 +1,243 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bgp l2vpn evpn route-type <route-type>",
+  "schema": {
+    "name": "ShowBgpPrefixResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "BgpVrf",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "BgpFamily",
+                    "fields": {
+                      "prefixes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4, IPv6, EVPN, or Link-State prefix.",
+                          "value": {
+                            "name": "BgpPrefix",
+                            "fields": {
+                              "version": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "available_paths": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "best_path": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags_high32": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flag_descriptions": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "paths": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Advertised path ID.",
+                                  "value": {
+                                    "name": "BgpPath",
+                                    "fields": {
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "status": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "imported_from": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "imported_vrf": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "gateway_ip": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "as_path": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "path_source": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "metric": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "source_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "peer_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "origin": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "med": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "local_preference": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "weight": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "received_label": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "extended_communities": {
+                                        "type": {
+                                          "type": "list",
+                                          "items": "str"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "originator_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "cluster_list": {
+                                        "type": {
+                                          "type": "list",
+                                          "items": "str"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "advertised_to": {
+                                        "type": {
+                                          "type": "list",
+                                          "items": "str"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "route_distinguishers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "BGP route distinguisher.",
+                          "value": {
+                            "name": "EvpnRoutes",
+                            "fields": {
+                              "l3vni": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefixes": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IPv4, IPv6, EVPN, or Link-State prefix.",
+                                  "value": {
+                                    "type": "ref",
+                                    "name": "BgpPrefix"
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

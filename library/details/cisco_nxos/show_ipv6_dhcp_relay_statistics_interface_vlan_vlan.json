@@ -1,0 +1,145 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 dhcp relay statistics interface vlan <vlan>",
+  "schema": {
+    "name": "ShowIpDhcpRelayStatisticsInterfaceVlanResult",
+    "fields": {
+      "message_types": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DHCP message type.",
+          "value": {
+            "name": "MessageCounts",
+            "fields": {
+              "rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "drops": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "type": "ref",
+          "name": "MessageCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Server or relay address.",
+          "value": {
+            "name": "ServerCounts",
+            "fields": {
+              "destination_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "request": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "response": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "ServerStats",
+            "fields": {
+              "servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Server or relay address.",
+                  "value": {
+                    "type": "ref",
+                    "name": "ServerCounts"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "dhcp_l3_fwd": {
+        "type": {
+          "name": "PacketCounts",
+          "fields": {
+            "total_packets_received": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_packets_forwarded": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_packets_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "non_dhcp": {
+        "type": {
+          "type": "ref",
+          "name": "PacketCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "drop": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Drop reason as printed in the relay statistics.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

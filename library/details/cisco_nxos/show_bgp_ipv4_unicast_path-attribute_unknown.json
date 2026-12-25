@@ -1,0 +1,38 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bgp ipv4 unicast path-attribute unknown",
+  "schema": {
+    "name": "ShowBgpIpv4UnicastPathAttributeUnknownResult",
+    "fields": {
+      "networks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two networks sharing a next hop",
+      "input": "Network            Next Hop\n2.2.2.2/32         20.1.1.1\n2.2.2.3/32         20.1.1.1\n",
+      "expected": {
+        "networks": {
+          "2.2.2.2/32": [
+            "20.1.1.1"
+          ],
+          "2.2.2.3/32": [
+            "20.1.1.1"
+          ]
+        }
+      }
+    }
+  ]
+}
