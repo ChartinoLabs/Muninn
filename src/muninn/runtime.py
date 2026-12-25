@@ -674,6 +674,13 @@ def _is_empty_reply(os: OS, command: str, text: str) -> bool:
     return bool(nothing and nothing.fullmatch(text))
 
 
+_NXOS_MACSEC_SHUTDOWN = re.compile(
+    r"(?:(?:\S*#\s*)?show\s+macsec\s+[^\n|]+\n\s*)?"
+    r"-+\s+(?P<reply>Macsec is shutdown)\s+-+(?:\s+\S*#)?",
+    re.IGNORECASE,
+)
+
+
 def _feature_off_reply(command: str, text: str) -> str | None:
     """Return the line that says the command's own feature is off, if any."""
     words = command.lower().split()
@@ -718,6 +725,9 @@ def output_error(os: OS, command: str, output: str) -> MuninnError | None:
         )
     if reply := _feature_off_reply(command, text):
         return FeatureNotEnabledError(os_name, command, reply)
+    if os is OS.CISCO_NXOS and command.lower().startswith("show macsec "):
+        if shutdown := _NXOS_MACSEC_SHUTDOWN.fullmatch(text):
+            return FeatureNotEnabledError(os_name, command, shutdown["reply"])
     if _is_empty_reply(os, command, text):
         if off := _OFF_WORDS.fullmatch(text):
             return FeatureNotEnabledError(os_name, command, off["reply"])
