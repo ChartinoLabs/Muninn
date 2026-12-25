@@ -1,0 +1,263 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip bgp all dampening parameters",
+  "schema": {
+    "name": "ShowIpBgpAllDampeningParametersResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "enabled": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "default": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "half_life_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "decay_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_suppress_penalty": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_suppress_time_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "suppress_penalty": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reuse_penalty": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "Dampening",
+                    "fields": {
+                      "enabled": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "default": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "half_life_minutes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "decay_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_suppress_penalty": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_suppress_time_minutes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "suppress_penalty": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "reuse_penalty": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default dampening settings and disabled VRF",
+      "input": "\n          R4_iosv#sh ip bgp all dampening parameters\n            For address family: IPv4 Unicast\n\n             dampening 15 750 2000 60 (DEFAULT)\n              Half-life time      : 15 mins       Decay Time       : 2320 secs\n              Max suppress penalty: 12000         Max suppress time: 60 mins\n              Suppress penalty    :  2000         Reuse penalty    : 750\n\n\n            For address family: IPv6 Unicast\n\n            % dampening not enabled for base\n\n            For address family: VPNv4 Unicast\n\n             dampening 15 750 2000 60 (DEFAULT)\n              Half-life time      : 15 mins       Decay Time       : 2320 secs\n              Max suppress penalty: 12000         Max suppress time: 60 mins\n              Suppress penalty    :  2000         Reuse penalty    : 750\n\n\n            For vrf: VRF1\n\n             dampening 15 750 2000 60 (DEFAULT)\n              Half-life time      : 15 mins       Decay Time       : 2320 secs\n              Max suppress penalty: 12000         Max suppress time: 60 mins\n              Suppress penalty    :  2000         Reuse penalty    : 750\n\n\n            For vrf: VRF2\n\n            % dampening not enabled for vrf VRF2\n                          ",
+      "expected": {
+        "address_families": {
+          "IPv4 Unicast": {
+            "enabled": true,
+            "default": true,
+            "half_life_minutes": 15,
+            "reuse_penalty": 750,
+            "suppress_penalty": 2000,
+            "max_suppress_time_minutes": 60,
+            "decay_time_seconds": 2320,
+            "max_suppress_penalty": 12000
+          },
+          "IPv6 Unicast": {
+            "enabled": false
+          },
+          "VPNv4 Unicast": {
+            "enabled": true,
+            "default": true,
+            "half_life_minutes": 15,
+            "reuse_penalty": 750,
+            "suppress_penalty": 2000,
+            "max_suppress_time_minutes": 60,
+            "decay_time_seconds": 2320,
+            "max_suppress_penalty": 12000,
+            "vrfs": {
+              "VRF1": {
+                "enabled": true,
+                "default": true,
+                "half_life_minutes": 15,
+                "reuse_penalty": 750,
+                "suppress_penalty": 2000,
+                "max_suppress_time_minutes": 60,
+                "decay_time_seconds": 2320,
+                "max_suppress_penalty": 12000
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Custom parameters with repeated VRF names across families",
+      "input": "\n    R4_iosv#show ip bgp all dampening parameters\n        For address family: IPv4 Unicast\n\n         dampening 35 200 200 70\n          Half-life time      : 35 mins       Decay Time       : 4200 secs\n          Max suppress penalty:   800         Max suppress time: 70 mins\n          Suppress penalty    :   200         Reuse penalty    : 200\n\n\n        For address family: IPv6 Unicast\n\n        % dampening not enabled for base\n\n        For address family: VPNv4 Unicast\n\n        % dampening not enabled for base\n\n        For vrf: VRF1\n\n         dampening 36 2001 2001 71\n          Half-life time      : 36 mins       Decay Time       : 4240 secs\n          Max suppress penalty:  7850         Max suppress time: 71 mins\n          Suppress penalty    :  2001         Reuse penalty    : 2001\n\n\n        For vrf: VRF2\n\n        % dampening not enabled for vrf VRF2\n\n        For address family: VPNv6 Unicast\n\n        % dampening not enabled for base\n\n        For vrf: VRF1\n\n        % dampening not enabled for vrf VRF1\n\n        For vrf: VRF2\n\n        % dampening not enabled for vrf VRF2\n\n        For address family: IPv4 Multicast\n\n        % dampening not enabled for base\n\n        For address family: L2VPN E-VPN\n\n        % dampening not enabled for base\n\n        For address family: VPNv4 Multicast\n\n        % dampening not enabled for base\n\n        For vrf: VRF1\n\n        % dampening not enabled for vrf VRF1\n\n        For vrf: VRF2\n\n        % dampening not enabled for vrf VRF2\n\n        For address family: MVPNv4 Unicast\n\n        % dampening not enabled for base\n\n        For vrf: VRF1\n\n        % dampening not enabled for vrf VRF1\n\n        For vrf: VRF2\n\n        % dampening not enabled for vrf VRF2\n\n        For address family: MVPNv6 Unicast\n\n        % dampening not enabled for base\n\n        For vrf: VRF1\n\n        % dampening not enabled for vrf VRF1\n\n        For vrf: VRF2\n\n        % dampening not enabled for vrf VRF2\n\n        For address family: VPNv6 Multicast\n\n        % dampening not enabled for base\n\n        For vrf: VRF1\n\n        % dampening not enabled for vrf VRF1\n\n        For vrf: VRF2\n\n        % dampening not enabled for vrf VRF2\n       ",
+      "expected": {
+        "address_families": {
+          "IPv4 Unicast": {
+            "enabled": true,
+            "half_life_minutes": 35,
+            "reuse_penalty": 200,
+            "suppress_penalty": 200,
+            "max_suppress_time_minutes": 70,
+            "decay_time_seconds": 4200,
+            "max_suppress_penalty": 800
+          },
+          "IPv6 Unicast": {
+            "enabled": false
+          },
+          "VPNv4 Unicast": {
+            "enabled": false,
+            "vrfs": {
+              "VRF1": {
+                "enabled": true,
+                "half_life_minutes": 36,
+                "reuse_penalty": 2001,
+                "suppress_penalty": 2001,
+                "max_suppress_time_minutes": 71,
+                "decay_time_seconds": 4240,
+                "max_suppress_penalty": 7850
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          },
+          "VPNv6 Unicast": {
+            "enabled": false,
+            "vrfs": {
+              "VRF1": {
+                "enabled": false
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          },
+          "IPv4 Multicast": {
+            "enabled": false
+          },
+          "L2VPN E-VPN": {
+            "enabled": false
+          },
+          "VPNv4 Multicast": {
+            "enabled": false,
+            "vrfs": {
+              "VRF1": {
+                "enabled": false
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          },
+          "MVPNv4 Unicast": {
+            "enabled": false,
+            "vrfs": {
+              "VRF1": {
+                "enabled": false
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          },
+          "MVPNv6 Unicast": {
+            "enabled": false,
+            "vrfs": {
+              "VRF1": {
+                "enabled": false
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          },
+          "VPNv6 Multicast": {
+            "enabled": false,
+            "vrfs": {
+              "VRF1": {
+                "enabled": false
+              },
+              "VRF2": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

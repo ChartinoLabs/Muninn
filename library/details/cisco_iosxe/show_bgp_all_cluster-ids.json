@@ -1,0 +1,76 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bgp all cluster-ids",
+  "schema": {
+    "name": "ShowBgpAllClusterIdsResult",
+    "fields": {
+      "global_cluster_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "configured_cluster_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "all": {
+        "type": {
+          "name": "Reflection",
+          "fields": {
+            "configured": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "used": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "intra_cluster": {
+        "type": {
+          "type": "ref",
+          "name": "Reflection"
+        },
+        "required": false,
+        "description": null
+      },
+      "clusters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP cluster ID in dotted decimal.",
+          "value": {
+            "name": "Cluster",
+            "fields": {
+              "configured": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "used": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

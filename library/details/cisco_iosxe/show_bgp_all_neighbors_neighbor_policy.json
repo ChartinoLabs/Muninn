@@ -1,0 +1,143 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bgp all neighbors <neighbor> policy",
+  "schema": {
+    "name": "ShowBgpAllNeighborsPolicyResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "NeighborEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "locally_configured_policies": {
+                        "type": {
+                          "name": "Policies",
+                          "fields": {
+                            "route_maps": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Route map direction, such as in or out.",
+                                "value": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "default_originate_route_map": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "soft_reconfiguration": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "maximum_prefix": {
+                              "type": {
+                                "name": "MaximumPrefix",
+                                "fields": {
+                                  "limit": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "threshold": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "restart": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "as_override": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "allowas_in": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "route_reflector_client": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "next_hop_self": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "send_community": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "soo": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "vrfs": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "VRF name.",
+                          "value": {
+                            "name": "PolicyEntry",
+                            "fields": {
+                              "locally_configured_policies": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "Policies"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

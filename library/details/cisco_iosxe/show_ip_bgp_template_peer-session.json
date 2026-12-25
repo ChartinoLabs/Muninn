@@ -1,0 +1,160 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip bgp template peer-session",
+  "schema": {
+    "name": "ShowIpBgpTemplatePeerSessionResult",
+    "fields": {
+      "templates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP peer template name.",
+          "value": {
+            "name": "SessionTemplate",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_policy_mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inherited_policy_mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "locally_configured_session_commands": {
+                "type": {
+                  "name": "SessionCommands",
+                  "fields": {
+                    "remote_as": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_as": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "password_configured": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "shutdown": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "ebgp_multihop": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "update_source": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "transport_connection_mode": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "description": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "dont_capability_negotiate": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "keepalive_interval": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "hold_time": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "disable_connected_check": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "fall_over": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "inherited_session_commands": {
+                "type": {
+                  "type": "ref",
+                  "name": "SessionCommands"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two session templates with local timers and an update source",
+      "input": "\n        R4_iosv#show ip bgp template peer-session\n        Template:PEER-SESSION, index:1\n        Local policies:0x5025FD, Inherited polices:0x0\n        Locally configured session commands:\n         remote-as 321\n         password is configured\n         shutdown\n         ebgp-multihop 254\n         update-source Loopback0\n         transport connection-mode passive\n         description desc1!\n         dont-capability-negotiate four-octets-as\n         timers 10 30\n         local-as 255\n         disable-connected-check\n         fall-over bfd\n        Inherited session commands:\n\n        Template:PEER-SESSION2, index:2\n        Local policies:0x100000, Inherited polices:0x0\n        Locally configured session commands:\n         fall-over bfd\n        Inherited session commands:\n        ",
+      "expected": {
+        "templates": {
+          "PEER-SESSION": {
+            "index": 1,
+            "local_policy_mask": "0x5025FD",
+            "inherited_policy_mask": "0x0",
+            "locally_configured_session_commands": {
+              "remote_as": "321",
+              "password_configured": true,
+              "shutdown": true,
+              "ebgp_multihop": 254,
+              "update_source": "Loopback0",
+              "transport_connection_mode": "passive",
+              "description": "desc1!",
+              "dont_capability_negotiate": "four-octets-as",
+              "keepalive_interval": 10,
+              "hold_time": 30,
+              "local_as": "255",
+              "disable_connected_check": true,
+              "fall_over": "bfd"
+            },
+            "inherited_session_commands": {}
+          },
+          "PEER-SESSION2": {
+            "index": 2,
+            "local_policy_mask": "0x100000",
+            "inherited_policy_mask": "0x0",
+            "locally_configured_session_commands": {
+              "fall_over": "bfd"
+            },
+            "inherited_session_commands": {}
+          }
+        }
+      }
+    }
+  ]
+}
