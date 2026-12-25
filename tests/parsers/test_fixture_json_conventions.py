@@ -142,6 +142,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_device-tracking_database/003_repeated_addresses/expected.json",
         "iosxe/show_device-tracking_database/004_vlan_summary/expected.json",
         "iosxe/show_device-tracking_database/005_dhcp_lease/expected.json",
+        "iosxe/show_device-tracking_database_interface_Gi2_0_46_details/001_dhcp/expected.json",
+        "iosxe/show_device-tracking_database_vlan_70_details/001_mixed/expected.json",
+        # History order matters and several events and messages share a timestamp.
+        "iosxe/show_device-tracking_events/001_transitions/expected.json",
+        "iosxe/show_device-tracking_messages/001_mixed/expected.json",
         # A tunnel address can repeat with only its attribute differing.
         "iosxe/show_dmvpn/001_basic/expected.json",
         "iosxe/show_dmvpn/002_multiple_interfaces/expected.json",
