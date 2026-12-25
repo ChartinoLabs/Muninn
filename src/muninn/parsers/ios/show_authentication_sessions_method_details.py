@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME, SEPARATOR_DASH_RE
+from muninn.patterns import INTERFACE_ARGUMENT, INTERFACE_NAME, SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -412,6 +412,74 @@ def _parse_block(lines: list[str]) -> tuple[str, str, SessionEntry] | None:
 _INTF_PATTERN = rf"{INTERFACE_NAME}|GigabitEthernet \d+(?:/\d+)+"
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show access-session interface (?P<interface>{INTERFACE_ARGUMENT}) details "
+    r"switch (?P<switch>[^\s|]+) (?P<rp_slot>R\d+)",
+    doc_template="show access-session interface "
+    "<interface> details switch <switch> <rp-slot>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show access-session interface (?P<interface>{INTERFACE_ARGUMENT}) policy",
+    doc_template="show access-session interface <interface> policy",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show access-session interface (?P<interface>{INTERFACE_ARGUMENT}) policy "
+    r"switch (?P<switch>[^\s|]+) R0",
+    doc_template="show access-session interface <interface> policy switch <switch> R0",
+)
+@register(OS.CISCO_IOSXE, "show access-session method dot1x details")
+@register(OS.CISCO_IOSXE, "show access-session method dot1x policy")
+@register(
+    OS.CISCO_IOSXE,
+    r"show access-session method dot1x interface "
+    rf"(?P<interface>{INTERFACE_ARGUMENT}) details",
+    doc_template="show access-session method dot1x interface <interface> details",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show authentication sessions interface (?P<interface>{INTERFACE_ARGUMENT}) "
+    r"details switch (?P<switch>[^\s|]+) R0",
+    doc_template="show authentication sessions "
+    "interface <interface> details switch <switch> R0",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show authentication sessions interface (?P<interface>{INTERFACE_ARGUMENT}) "
+    r"policy",
+    doc_template="show authentication sessions interface <interface> policy",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show authentication sessions interface (?P<interface>{INTERFACE_ARGUMENT}) "
+    r"policy switch (?P<switch>[^\s|]+) R0",
+    doc_template="show authentication sessions "
+    "interface <interface> policy switch <switch> R0",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show authentication sessions method (?P<method>[^\s|]+) details",
+    doc_template="show authentication sessions method <method> details",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show authentication sessions method (?P<method>[^\s|]+) policy",
+    doc_template="show authentication sessions method <method> policy",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show authentication sessions method (?P<method>[^\s|]+) interface "
+    rf"(?P<interface>{INTERFACE_ARGUMENT}) details",
+    doc_template="show authentication sessions "
+    "method <method> interface <interface> details",
+)
+@register(
+    OS.CISCO_IOS,
+    r"show authentication sessions method (?P<method>[^\s|]+) details",
+    doc_template="show authentication sessions method <method> details",
+)
 @register(
     OS.CISCO_IOSXE,
     rf"sh(?:ow)? access-session interface (?P<interface>{_INTF_PATTERN}) details",
